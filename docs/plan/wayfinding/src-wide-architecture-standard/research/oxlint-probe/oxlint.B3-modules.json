@@ -1,0 +1,22 @@
+{
+  "overrides": [
+    {
+      "files": ["src/modules/orders/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          { "patterns": [{ "group": ["#src/modules/*/**", "!#src/modules/orders/**"], "message": "RULE3-ORDERS" }] }
+        ]
+      }
+    },
+    {
+      "files": ["src/modules/users/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          { "patterns": [{ "group": ["#src/modules/*/**", "!#src/modules/users/**"], "message": "RULE3-USERS" }] }
+        ]
+      }
+    }
+  ]
+}

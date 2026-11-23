@@ -1,0 +1,17 @@
+{
+  "overrides": [
+    {
+      "files": ["src/**/domain/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "group": ["@nestjs/*", "#src/infrastructure/**", "#src/generated/**"], "message": "RULE1-DOMAIN" }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

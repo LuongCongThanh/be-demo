@@ -1,0 +1,31 @@
+{
+  "overrides": [
+    {
+      "files": ["src/modules/orders/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["#src/modules/*/**", "!#src/modules/orders/**", "!#src/modules/*/index.js"],
+                "message": "RULE3-BARREL-ALLOWED"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/modules/users/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [{ "regex": "^#src/modules/(?!users/)[^/]+/(?!index\\.js$)", "message": "RULE3-REGEX-BARREL" }]
+          }
+        ]
+      }
+    }
+  ]
+}

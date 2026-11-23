@@ -1,0 +1,13 @@
+{
+  "overrides": [
+    {
+      "files": ["**/*.controller.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          { "paths": [{ "name": "#src/infrastructure/database/prisma.service.js", "message": "RULE2-CONTROLLER" }] }
+        ]
+      }
+    }
+  ]
+}

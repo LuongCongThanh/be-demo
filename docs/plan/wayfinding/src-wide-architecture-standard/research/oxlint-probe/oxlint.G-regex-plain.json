@@ -1,0 +1,19 @@
+{
+  "overrides": [
+    {
+      "files": ["src/modules/orders/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "regex": "^#src/modules/users/", "message": "RULE3-REGEX-PLAIN" },
+              { "regex": "^#src/modules/(?!orders/)", "message": "RULE3-REGEX-LOOKAHEAD" },
+              { "regex": "^#src/modules/(?:users|cart)/", "message": "RULE3-REGEX-ALT" }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

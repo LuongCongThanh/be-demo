@@ -1,0 +1,13 @@
+{
+  "overrides": [
+    {
+      "files": ["src/modules/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          { "patterns": [{ "regex": "^#src/modules/(?!orders/)", "message": "RULE3-REGEX-LOOKAHEAD" }] }
+        ]
+      }
+    }
+  ]
+}

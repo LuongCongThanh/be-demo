@@ -1,0 +1,59 @@
+{
+  "rules": {
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          { "name": "#src/security/authorization/permissions/permissions.guard.js", "message": "TOP-LEVEL-PATHS" }
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["src/**/domain/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              { "name": "#src/security/authorization/permissions/permissions.guard.js", "message": "TOP-LEVEL-PATHS" }
+            ],
+            "patterns": [
+              { "group": ["@nestjs/**", "#src/infrastructure/**", "#src/generated/**"], "message": "RULE1-DOMAIN" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/modules/orders/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              { "name": "#src/security/authorization/permissions/permissions.guard.js", "message": "TOP-LEVEL-PATHS" }
+            ],
+            "patterns": [{ "group": ["#src/modules/*/**", "!#src/modules/orders/**"], "message": "RULE3-ORDERS" }]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/modules/orders/**/*.controller.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              { "name": "#src/security/authorization/permissions/permissions.guard.js", "message": "TOP-LEVEL-PATHS" },
+              { "name": "#src/infrastructure/database/prisma.service.js", "message": "RULE2-CONTROLLER" }
+            ],
+            "patterns": [{ "group": ["#src/modules/*/**", "!#src/modules/orders/**"], "message": "RULE3-ORDERS" }]
+          }
+        ]
+      }
+    }
+  ]
+}

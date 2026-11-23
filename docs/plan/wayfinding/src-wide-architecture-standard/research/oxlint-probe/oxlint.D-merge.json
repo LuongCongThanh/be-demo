@@ -1,0 +1,27 @@
+{
+  "rules": {
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          { "name": "#src/security/authorization/permissions/permissions.guard.js", "message": "TOP-LEVEL-PATHS" }
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["src/**/domain/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "group": ["@nestjs/*", "#src/infrastructure/*", "#src/generated/*"], "message": "RULE1-SINGLE-STAR" }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
