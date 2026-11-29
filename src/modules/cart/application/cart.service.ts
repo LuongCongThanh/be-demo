@@ -72,10 +72,17 @@ export class CartService {
     return availability?.availableQuantity ?? 0;
   }
 
+  /** Khoá giỏ rồi đọc lại trạng thái: giỏ có thể đã được gộp hoặc thanh toán trong lúc chờ khoá. */
+  private async lockActiveCart(cartId: string): Promise<void> {
+    await this.carts.lockCarts([cartId]);
+    const cart = await this.carts.findById(cartId);
+    if (!cart || cart.status !== 'ACTIVE') throw new NotFoundError('Cart not found');
+  }
+
   /** Các thao tác sửa giỏ khoá dòng `carts` (ADR-0009) để nhiều tab cùng một người không ghi đè nhau. */
   private async addItem(cartId: string, variantId: string, quantity: number): Promise<CartView> {
     await this.transactionRunner.run(async () => {
-      await this.carts.lockCarts([cartId]);
+      await this.lockActiveCart(cartId);
       const [variant] = await this.catalog.getVariantSummaries([variantId]);
       if (!variant || variant.status !== 'ACTIVE') throw new NotFoundError('Active variant not found');
       const available = await this.availableQuantity(variantId);
@@ -93,7 +100,7 @@ export class CartService {
 
   private async updateItem(cartId: string, itemId: string, quantity: number): Promise<CartView> {
     await this.transactionRunner.run(async () => {
-      await this.carts.lockCarts([cartId]);
+      await this.lockActiveCart(cartId);
       const item = await this.carts.findItem(cartId, itemId);
       if (!item) throw new NotFoundError('Cart item not found');
       const available = await this.availableQuantity(item.variantId);
@@ -108,7 +115,7 @@ export class CartService {
 
   private async deleteItem(cartId: string, itemId: string): Promise<CartView> {
     await this.transactionRunner.run(async () => {
-      await this.carts.lockCarts([cartId]);
+      await this.lockActiveCart(cartId);
       if (!(await this.carts.deleteItem(cartId, itemId))) throw new NotFoundError('Cart item not found');
     });
     return this.view.byId(cartId);

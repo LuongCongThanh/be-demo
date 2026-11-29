@@ -7,7 +7,7 @@ import type { CatalogService } from '#src/modules/catalog/application/catalog.se
 import type { InventoryService } from '#src/modules/inventory/application/inventory.service.js';
 
 class FakeCartRepository extends CartRepository {
-  findById = vi.fn();
+  findById = vi.fn().mockResolvedValue({ id: 'cart', sessionId: null, status: 'ACTIVE', expiresAt: null });
   findActiveGuest = vi.fn();
   findActiveCustomer = vi.fn();
   createGuest = vi.fn();

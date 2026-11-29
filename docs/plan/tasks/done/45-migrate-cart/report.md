@@ -38,3 +38,9 @@ Ngoài mục này, hành vi giữ nguyên.
 - Cart chưa có test cho `CartMergeService`, `PrismaCartRepository` và `getVariantSummaries` (giai đoạn test được hoãn); thứ tự khoá và nhánh gộp giỏ đồng thời chưa được kiểm chứng bằng test.
 - `getGuestCart` cập nhật `expiresAt` nhưng trả `expiresAt` cũ trong response (như trước).
 - `docs/architecture/modules/cart.md` còn mô tả API/job (cookie, `PATCH /cart/items/:variantId`, job hết hạn) khác code thật; ngoài phạm vi refactor.
+
+## Kết quả review nhánh (mức high)
+
+Đã sửa: sau khi khoá, thêm/sửa/xoá dòng và gộp giỏ đọc lại giỏ và từ chối (404 `Cart not found`) nếu không còn `ACTIVE` (giỏ có thể đã gộp hoặc thanh toán trong lúc chờ khoá); gộp giỏ so `guest.id` với giỏ đã khoá.
+
+Không sửa (ghi lại): tạo giỏ Khách hàng trùng khi hai lần gộp đồng thời (`carts.user_id` không unique, có từ trước); `X-Cart-Session` của giỏ đã gộp gây P2002 → 500 (có từ trước); `expiresAt` cũ trong response `GET /cart` (có từ trước); response sửa dòng dựng sau commit chứ không trong khoá (như trước, không ảnh hưởng dữ liệu); `docs/architecture/modules/cart.md` còn bảng hàm export chưa có; chưa có test cho merge/lock (hoãn sang giai đoạn test).

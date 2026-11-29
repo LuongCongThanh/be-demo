@@ -28,7 +28,9 @@ export class CartMergeService {
       // vì một lần gộp khác có thể đã xong trong lúc chờ khoá.
       await this.carts.lockCarts([found.id, customer.id]);
       const guest = await this.carts.findActiveGuest(sessionId, new Date());
-      if (!guest) throw new NotFoundError('Guest cart not found');
+      if (!guest || guest.id !== found.id) throw new NotFoundError('Guest cart not found');
+      const lockedCustomer = await this.carts.findById(customer.id);
+      if (!lockedCustomer || lockedCustomer.status !== 'ACTIVE') throw new NotFoundError('Cart not found');
 
       const guestItems = await this.carts.listItems(guest.id);
       const variants = new Map(
