@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { UserStatus } from '#src/generated/prisma/enums.js';
-import { RoleSummaryResponseDto } from '#src/modules/identity/access/dto/admin/account-roles-response.dto.js';
+import { AccountStatus } from '#src/modules/identity/internal-account/domain/staff-account.model.js';
+import { RoleSummaryResponseDto } from '#src/modules/identity/access/presentation/role-summary-response.dto.js';
 
 export class StaffResponseDto {
   @ApiProperty()
@@ -12,8 +12,8 @@ export class StaffResponseDto {
   @ApiProperty()
   name: string;
 
-  @ApiProperty({ enum: UserStatus, enumName: 'UserStatus' })
-  status: UserStatus;
+  @ApiProperty({ enum: AccountStatus, enumName: 'UserStatus' })
+  status: AccountStatus;
 
   @ApiProperty({ type: [RoleSummaryResponseDto], description: 'RBAC roles assigned to the account, sorted by name' })
   roles: RoleSummaryResponseDto[];

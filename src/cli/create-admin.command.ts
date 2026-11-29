@@ -1,9 +1,10 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { parseArgs } from 'node:util';
 import { plainToInstance } from 'class-transformer';
 import { IsEmail, IsNotEmpty, IsString, MaxLength, validate } from 'class-validator';
+import { ConflictError } from '#src/common/errors/business-errors.js';
 import { IsStrongPassword } from '#src/common/validation/is-strong-password.decorator.js';
-import { InternalAccountService } from '#src/modules/identity/internal-account.service.js';
+import { InternalAccountService } from '#src/modules/identity/internal-account/application/internal-account.service.js';
 import { PasswordPrompt } from '#src/cli/password-prompt.js';
 
 export interface CliOutput {
@@ -72,7 +73,7 @@ export class CreateAdminCommand {
       out.log(`Created admin ${admin.email} (${admin.id})`);
       return 0;
     } catch (err) {
-      if (err instanceof ConflictException) {
+      if (err instanceof ConflictError) {
         out.error(`${email}: ${err.message} — nothing was changed`);
         return 1;
       }

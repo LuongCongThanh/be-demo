@@ -237,14 +237,12 @@ modules/identity/
 │   ├── strategies/
 │   ├── utils/
 │   └── dto/storefront/
-├── access/
-│   ├── controllers/admin/
-│   ├── services/admin/
-│   └── dto/admin/
-└── internal-account/
-    ├── controllers/admin/
-    ├── services/admin/
-    └── dto/admin/
+├── access/                  # đã chuyển đổi (task 47)
+│   ├── domain/  application/  infrastructure/  presentation/
+│   └── admin/{controllers,dto,mappers}/
+└── internal-account/        # đã chuyển đổi (task 47)
+    ├── domain/  application/  infrastructure/
+    └── admin/{controllers,dto,mappers}/
 
 modules/voucher/          # đã chuyển đổi (task 42), xem §4.1
 ├── voucher.module.ts

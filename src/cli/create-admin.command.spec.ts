@@ -1,7 +1,7 @@
-import { ConflictException } from '@nestjs/common';
+import { ConflictError } from '#src/common/errors/business-errors.js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CreateAdminCommand } from '#src/cli/create-admin.command.js';
-import type { InternalAccountService } from '#src/modules/identity/internal-account.service.js';
+import type { InternalAccountService } from '#src/modules/identity/internal-account/application/internal-account.service.js';
 import type { PasswordPrompt } from '#src/cli/password-prompt.js';
 
 describe('CreateAdminCommand', () => {
@@ -57,7 +57,7 @@ describe('CreateAdminCommand', () => {
 
   it('returns 1 without overwriting when the email exists', async () => {
     answers = ['Abcde@123456789', 'Abcde@123456789'];
-    accounts.create.mockRejectedValue(new ConflictException('Email is already in use'));
+    accounts.create.mockRejectedValue(new ConflictError('Email is already in use'));
     expect(await command.run(['--email', 'a@x.local', '--name', 'A'], out)).toBe(1);
     expect(errors[0]).toMatch(/nothing was changed/);
   });

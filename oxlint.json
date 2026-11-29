@@ -4042,11 +4042,924 @@
       }
     },
     {
+      "files": ["src/modules/identity/access/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "#src/security/authorization/permissions/permissions.guard.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "#src/security/authorization/permissions/permissions.decorator.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^\\.{1,2}(/|$)",
+                "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": [
+                  "#src/modules/cart/**",
+                  "!#src/modules/cart/cart.module.js",
+                  "!#src/modules/cart/application/cart.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import cart.module.js và application/cart.service.js của module cart."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/**",
+                  "!#src/modules/catalog/catalog.module.js",
+                  "!#src/modules/catalog/application/catalog.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import catalog.module.js và application/catalog.service.js của module catalog."
+              },
+              {
+                "group": [
+                  "#src/modules/checkout/**",
+                  "!#src/modules/checkout/checkout.module.js",
+                  "!#src/modules/checkout/application/checkout.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import checkout.module.js và application/checkout.service.js của module checkout."
+              },
+              {
+                "group": [
+                  "#src/modules/inventory/**",
+                  "!#src/modules/inventory/inventory.module.js",
+                  "!#src/modules/inventory/application/inventory.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import inventory.module.js và application/inventory.service.js của module inventory."
+              },
+              {
+                "group": [
+                  "#src/modules/payment/**",
+                  "!#src/modules/payment/payment.module.js",
+                  "!#src/modules/payment/application/payment.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import payment.module.js và application/payment.service.js của module payment."
+              },
+              {
+                "group": [
+                  "#src/modules/voucher/**",
+                  "!#src/modules/voucher/voucher.module.js",
+                  "!#src/modules/voucher/application/voucher.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import voucher.module.js và application/voucher.service.js của module voucher."
+              },
+              {
+                "group": [
+                  "#src/modules/identity/auth/**",
+                  "!#src/modules/identity/auth/domain/**",
+                  "!#src/modules/identity/auth/presentation/**",
+                  "!#src/modules/identity/auth/application/auth.service.js"
+                ],
+                "message": "Luật 6: feature access chỉ import domain/, presentation/ và application/auth.service.js của feature auth."
+              },
+              {
+                "group": [
+                  "#src/modules/identity/internal-account/**",
+                  "!#src/modules/identity/internal-account/domain/**",
+                  "!#src/modules/identity/internal-account/presentation/**",
+                  "!#src/modules/identity/internal-account/application/internal-account.service.js"
+                ],
+                "message": "Luật 6: feature access chỉ import domain/, presentation/ và application/internal-account.service.js của feature internal-account."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/modules/identity/access/domain/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "#src/security/authorization/permissions/permissions.guard.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "#src/security/authorization/permissions/permissions.decorator.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/common",
+                "importNames": [
+                  "HttpException",
+                  "BadGatewayException",
+                  "BadRequestException",
+                  "ConflictException",
+                  "ForbiddenException",
+                  "GatewayTimeoutException",
+                  "GoneException",
+                  "HttpVersionNotSupportedException",
+                  "ImATeapotException",
+                  "InternalServerErrorException",
+                  "MethodNotAllowedException",
+                  "MisdirectedException",
+                  "NotAcceptableException",
+                  "NotFoundException",
+                  "NotImplementedException",
+                  "PayloadTooLargeException",
+                  "PreconditionFailedException",
+                  "RequestTimeoutException",
+                  "ServiceUnavailableException",
+                  "UnauthorizedException",
+                  "UnprocessableEntityException",
+                  "UnsupportedMediaTypeException"
+                ],
+                "message": "Luật 3: domain/ và application/ ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^\\.{1,2}(/|$)",
+                "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": [
+                  "#src/modules/cart/**",
+                  "!#src/modules/cart/cart.module.js",
+                  "!#src/modules/cart/application/cart.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import cart.module.js và application/cart.service.js của module cart."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/**",
+                  "!#src/modules/catalog/catalog.module.js",
+                  "!#src/modules/catalog/application/catalog.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import catalog.module.js và application/catalog.service.js của module catalog."
+              },
+              {
+                "group": [
+                  "#src/modules/checkout/**",
+                  "!#src/modules/checkout/checkout.module.js",
+                  "!#src/modules/checkout/application/checkout.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import checkout.module.js và application/checkout.service.js của module checkout."
+              },
+              {
+                "group": [
+                  "#src/modules/inventory/**",
+                  "!#src/modules/inventory/inventory.module.js",
+                  "!#src/modules/inventory/application/inventory.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import inventory.module.js và application/inventory.service.js của module inventory."
+              },
+              {
+                "group": [
+                  "#src/modules/payment/**",
+                  "!#src/modules/payment/payment.module.js",
+                  "!#src/modules/payment/application/payment.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import payment.module.js và application/payment.service.js của module payment."
+              },
+              {
+                "group": [
+                  "#src/modules/voucher/**",
+                  "!#src/modules/voucher/voucher.module.js",
+                  "!#src/modules/voucher/application/voucher.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import voucher.module.js và application/voucher.service.js của module voucher."
+              },
+              {
+                "group": [
+                  "#src/modules/identity/auth/**",
+                  "!#src/modules/identity/auth/domain/**",
+                  "!#src/modules/identity/auth/presentation/**",
+                  "!#src/modules/identity/auth/application/auth.service.js"
+                ],
+                "message": "Luật 6: feature access chỉ import domain/, presentation/ và application/auth.service.js của feature auth."
+              },
+              {
+                "group": [
+                  "#src/modules/identity/internal-account/**",
+                  "!#src/modules/identity/internal-account/domain/**",
+                  "!#src/modules/identity/internal-account/presentation/**",
+                  "!#src/modules/identity/internal-account/application/internal-account.service.js"
+                ],
+                "message": "Luật 6: feature access chỉ import domain/, presentation/ và application/internal-account.service.js của feature internal-account."
+              },
+              {
+                "group": ["@nestjs/**", "#src/infrastructure/**", "#src/generated/**"],
+                "message": "Luật 1: domain/ thuần, không import @nestjs, infrastructure hay generated."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/modules/identity/access/application/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "#src/security/authorization/permissions/permissions.guard.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "#src/security/authorization/permissions/permissions.decorator.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "#src/infrastructure/database/prisma.service.js",
+                "message": "Luật 2: application/ không import PrismaService; đi qua Port."
+              },
+              {
+                "name": "@nestjs/common",
+                "importNames": [
+                  "HttpException",
+                  "BadGatewayException",
+                  "BadRequestException",
+                  "ConflictException",
+                  "ForbiddenException",
+                  "GatewayTimeoutException",
+                  "GoneException",
+                  "HttpVersionNotSupportedException",
+                  "ImATeapotException",
+                  "InternalServerErrorException",
+                  "MethodNotAllowedException",
+                  "MisdirectedException",
+                  "NotAcceptableException",
+                  "NotFoundException",
+                  "NotImplementedException",
+                  "PayloadTooLargeException",
+                  "PreconditionFailedException",
+                  "RequestTimeoutException",
+                  "ServiceUnavailableException",
+                  "UnauthorizedException",
+                  "UnprocessableEntityException",
+                  "UnsupportedMediaTypeException"
+                ],
+                "message": "Luật 3: domain/ và application/ ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^\\.{1,2}(/|$)",
+                "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": [
+                  "#src/modules/cart/**",
+                  "!#src/modules/cart/cart.module.js",
+                  "!#src/modules/cart/application/cart.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import cart.module.js và application/cart.service.js của module cart."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/**",
+                  "!#src/modules/catalog/catalog.module.js",
+                  "!#src/modules/catalog/application/catalog.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import catalog.module.js và application/catalog.service.js của module catalog."
+              },
+              {
+                "group": [
+                  "#src/modules/checkout/**",
+                  "!#src/modules/checkout/checkout.module.js",
+                  "!#src/modules/checkout/application/checkout.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import checkout.module.js và application/checkout.service.js của module checkout."
+              },
+              {
+                "group": [
+                  "#src/modules/inventory/**",
+                  "!#src/modules/inventory/inventory.module.js",
+                  "!#src/modules/inventory/application/inventory.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import inventory.module.js và application/inventory.service.js của module inventory."
+              },
+              {
+                "group": [
+                  "#src/modules/payment/**",
+                  "!#src/modules/payment/payment.module.js",
+                  "!#src/modules/payment/application/payment.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import payment.module.js và application/payment.service.js của module payment."
+              },
+              {
+                "group": [
+                  "#src/modules/voucher/**",
+                  "!#src/modules/voucher/voucher.module.js",
+                  "!#src/modules/voucher/application/voucher.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import voucher.module.js và application/voucher.service.js của module voucher."
+              },
+              {
+                "group": [
+                  "#src/modules/identity/auth/**",
+                  "!#src/modules/identity/auth/domain/**",
+                  "!#src/modules/identity/auth/presentation/**",
+                  "!#src/modules/identity/auth/application/auth.service.js"
+                ],
+                "message": "Luật 6: feature access chỉ import domain/, presentation/ và application/auth.service.js của feature auth."
+              },
+              {
+                "group": [
+                  "#src/modules/identity/internal-account/**",
+                  "!#src/modules/identity/internal-account/domain/**",
+                  "!#src/modules/identity/internal-account/presentation/**",
+                  "!#src/modules/identity/internal-account/application/internal-account.service.js"
+                ],
+                "message": "Luật 6: feature access chỉ import domain/, presentation/ và application/internal-account.service.js của feature internal-account."
+              },
+              {
+                "group": ["#src/generated/**", "nestjs-cls", "@nestjs-cls/**"],
+                "message": "Luật 2: application/ không import Prisma generated hay nestjs-cls; đi qua Port."
+              },
+              {
+                "group": [
+                  "#src/infrastructure/**",
+                  "!#src/infrastructure/**/*.port.js",
+                  "#src/modules/identity/access/infrastructure/**",
+                  "!#src/modules/identity/access/infrastructure/**/*.port.js"
+                ],
+                "message": "Luật 2: application/ chỉ import port dùng chung (*.port.js) từ infrastructure/, không import adapter."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/modules/identity/access/admin/**",
+        "src/modules/identity/access/storefront/**",
+        "src/modules/identity/access/presentation/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "#src/security/authorization/permissions/permissions.guard.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "#src/security/authorization/permissions/permissions.decorator.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "#src/infrastructure/database/prisma.service.js",
+                "message": "Luật 4: admin/, storefront/, presentation/ không import PrismaService."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^\\.{1,2}(/|$)",
+                "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": [
+                  "#src/modules/cart/**",
+                  "!#src/modules/cart/cart.module.js",
+                  "!#src/modules/cart/application/cart.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import cart.module.js và application/cart.service.js của module cart."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/**",
+                  "!#src/modules/catalog/catalog.module.js",
+                  "!#src/modules/catalog/application/catalog.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import catalog.module.js và application/catalog.service.js của module catalog."
+              },
+              {
+                "group": [
+                  "#src/modules/checkout/**",
+                  "!#src/modules/checkout/checkout.module.js",
+                  "!#src/modules/checkout/application/checkout.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import checkout.module.js và application/checkout.service.js của module checkout."
+              },
+              {
+                "group": [
+                  "#src/modules/inventory/**",
+                  "!#src/modules/inventory/inventory.module.js",
+                  "!#src/modules/inventory/application/inventory.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import inventory.module.js và application/inventory.service.js của module inventory."
+              },
+              {
+                "group": [
+                  "#src/modules/payment/**",
+                  "!#src/modules/payment/payment.module.js",
+                  "!#src/modules/payment/application/payment.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import payment.module.js và application/payment.service.js của module payment."
+              },
+              {
+                "group": [
+                  "#src/modules/voucher/**",
+                  "!#src/modules/voucher/voucher.module.js",
+                  "!#src/modules/voucher/application/voucher.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import voucher.module.js và application/voucher.service.js của module voucher."
+              },
+              {
+                "group": [
+                  "#src/modules/identity/auth/**",
+                  "!#src/modules/identity/auth/domain/**",
+                  "!#src/modules/identity/auth/presentation/**",
+                  "!#src/modules/identity/auth/application/auth.service.js"
+                ],
+                "message": "Luật 6: feature access chỉ import domain/, presentation/ và application/auth.service.js của feature auth."
+              },
+              {
+                "group": [
+                  "#src/modules/identity/internal-account/**",
+                  "!#src/modules/identity/internal-account/domain/**",
+                  "!#src/modules/identity/internal-account/presentation/**",
+                  "!#src/modules/identity/internal-account/application/internal-account.service.js"
+                ],
+                "message": "Luật 6: feature access chỉ import domain/, presentation/ và application/internal-account.service.js của feature internal-account."
+              },
+              {
+                "group": ["#src/generated/**"],
+                "message": "Luật 4: admin/, storefront/, presentation/ không import Prisma generated."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/modules/identity/internal-account/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "#src/security/authorization/permissions/permissions.guard.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "#src/security/authorization/permissions/permissions.decorator.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^\\.{1,2}(/|$)",
+                "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": [
+                  "#src/modules/cart/**",
+                  "!#src/modules/cart/cart.module.js",
+                  "!#src/modules/cart/application/cart.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import cart.module.js và application/cart.service.js của module cart."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/**",
+                  "!#src/modules/catalog/catalog.module.js",
+                  "!#src/modules/catalog/application/catalog.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import catalog.module.js và application/catalog.service.js của module catalog."
+              },
+              {
+                "group": [
+                  "#src/modules/checkout/**",
+                  "!#src/modules/checkout/checkout.module.js",
+                  "!#src/modules/checkout/application/checkout.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import checkout.module.js và application/checkout.service.js của module checkout."
+              },
+              {
+                "group": [
+                  "#src/modules/inventory/**",
+                  "!#src/modules/inventory/inventory.module.js",
+                  "!#src/modules/inventory/application/inventory.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import inventory.module.js và application/inventory.service.js của module inventory."
+              },
+              {
+                "group": [
+                  "#src/modules/payment/**",
+                  "!#src/modules/payment/payment.module.js",
+                  "!#src/modules/payment/application/payment.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import payment.module.js và application/payment.service.js của module payment."
+              },
+              {
+                "group": [
+                  "#src/modules/voucher/**",
+                  "!#src/modules/voucher/voucher.module.js",
+                  "!#src/modules/voucher/application/voucher.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import voucher.module.js và application/voucher.service.js của module voucher."
+              },
+              {
+                "group": [
+                  "#src/modules/identity/auth/**",
+                  "!#src/modules/identity/auth/domain/**",
+                  "!#src/modules/identity/auth/presentation/**",
+                  "!#src/modules/identity/auth/application/auth.service.js"
+                ],
+                "message": "Luật 6: feature internal-account chỉ import domain/, presentation/ và application/auth.service.js của feature auth."
+              },
+              {
+                "group": [
+                  "#src/modules/identity/access/**",
+                  "!#src/modules/identity/access/domain/**",
+                  "!#src/modules/identity/access/presentation/**",
+                  "!#src/modules/identity/access/application/access.service.js"
+                ],
+                "message": "Luật 6: feature internal-account chỉ import domain/, presentation/ và application/access.service.js của feature access."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/modules/identity/internal-account/domain/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "#src/security/authorization/permissions/permissions.guard.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "#src/security/authorization/permissions/permissions.decorator.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/common",
+                "importNames": [
+                  "HttpException",
+                  "BadGatewayException",
+                  "BadRequestException",
+                  "ConflictException",
+                  "ForbiddenException",
+                  "GatewayTimeoutException",
+                  "GoneException",
+                  "HttpVersionNotSupportedException",
+                  "ImATeapotException",
+                  "InternalServerErrorException",
+                  "MethodNotAllowedException",
+                  "MisdirectedException",
+                  "NotAcceptableException",
+                  "NotFoundException",
+                  "NotImplementedException",
+                  "PayloadTooLargeException",
+                  "PreconditionFailedException",
+                  "RequestTimeoutException",
+                  "ServiceUnavailableException",
+                  "UnauthorizedException",
+                  "UnprocessableEntityException",
+                  "UnsupportedMediaTypeException"
+                ],
+                "message": "Luật 3: domain/ và application/ ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^\\.{1,2}(/|$)",
+                "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": [
+                  "#src/modules/cart/**",
+                  "!#src/modules/cart/cart.module.js",
+                  "!#src/modules/cart/application/cart.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import cart.module.js và application/cart.service.js của module cart."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/**",
+                  "!#src/modules/catalog/catalog.module.js",
+                  "!#src/modules/catalog/application/catalog.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import catalog.module.js và application/catalog.service.js của module catalog."
+              },
+              {
+                "group": [
+                  "#src/modules/checkout/**",
+                  "!#src/modules/checkout/checkout.module.js",
+                  "!#src/modules/checkout/application/checkout.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import checkout.module.js và application/checkout.service.js của module checkout."
+              },
+              {
+                "group": [
+                  "#src/modules/inventory/**",
+                  "!#src/modules/inventory/inventory.module.js",
+                  "!#src/modules/inventory/application/inventory.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import inventory.module.js và application/inventory.service.js của module inventory."
+              },
+              {
+                "group": [
+                  "#src/modules/payment/**",
+                  "!#src/modules/payment/payment.module.js",
+                  "!#src/modules/payment/application/payment.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import payment.module.js và application/payment.service.js của module payment."
+              },
+              {
+                "group": [
+                  "#src/modules/voucher/**",
+                  "!#src/modules/voucher/voucher.module.js",
+                  "!#src/modules/voucher/application/voucher.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import voucher.module.js và application/voucher.service.js của module voucher."
+              },
+              {
+                "group": [
+                  "#src/modules/identity/auth/**",
+                  "!#src/modules/identity/auth/domain/**",
+                  "!#src/modules/identity/auth/presentation/**",
+                  "!#src/modules/identity/auth/application/auth.service.js"
+                ],
+                "message": "Luật 6: feature internal-account chỉ import domain/, presentation/ và application/auth.service.js của feature auth."
+              },
+              {
+                "group": [
+                  "#src/modules/identity/access/**",
+                  "!#src/modules/identity/access/domain/**",
+                  "!#src/modules/identity/access/presentation/**",
+                  "!#src/modules/identity/access/application/access.service.js"
+                ],
+                "message": "Luật 6: feature internal-account chỉ import domain/, presentation/ và application/access.service.js của feature access."
+              },
+              {
+                "group": ["@nestjs/**", "#src/infrastructure/**", "#src/generated/**"],
+                "message": "Luật 1: domain/ thuần, không import @nestjs, infrastructure hay generated."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/modules/identity/internal-account/application/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "#src/security/authorization/permissions/permissions.guard.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "#src/security/authorization/permissions/permissions.decorator.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "#src/infrastructure/database/prisma.service.js",
+                "message": "Luật 2: application/ không import PrismaService; đi qua Port."
+              },
+              {
+                "name": "@nestjs/common",
+                "importNames": [
+                  "HttpException",
+                  "BadGatewayException",
+                  "BadRequestException",
+                  "ConflictException",
+                  "ForbiddenException",
+                  "GatewayTimeoutException",
+                  "GoneException",
+                  "HttpVersionNotSupportedException",
+                  "ImATeapotException",
+                  "InternalServerErrorException",
+                  "MethodNotAllowedException",
+                  "MisdirectedException",
+                  "NotAcceptableException",
+                  "NotFoundException",
+                  "NotImplementedException",
+                  "PayloadTooLargeException",
+                  "PreconditionFailedException",
+                  "RequestTimeoutException",
+                  "ServiceUnavailableException",
+                  "UnauthorizedException",
+                  "UnprocessableEntityException",
+                  "UnsupportedMediaTypeException"
+                ],
+                "message": "Luật 3: domain/ và application/ ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^\\.{1,2}(/|$)",
+                "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": [
+                  "#src/modules/cart/**",
+                  "!#src/modules/cart/cart.module.js",
+                  "!#src/modules/cart/application/cart.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import cart.module.js và application/cart.service.js của module cart."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/**",
+                  "!#src/modules/catalog/catalog.module.js",
+                  "!#src/modules/catalog/application/catalog.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import catalog.module.js và application/catalog.service.js của module catalog."
+              },
+              {
+                "group": [
+                  "#src/modules/checkout/**",
+                  "!#src/modules/checkout/checkout.module.js",
+                  "!#src/modules/checkout/application/checkout.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import checkout.module.js và application/checkout.service.js của module checkout."
+              },
+              {
+                "group": [
+                  "#src/modules/inventory/**",
+                  "!#src/modules/inventory/inventory.module.js",
+                  "!#src/modules/inventory/application/inventory.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import inventory.module.js và application/inventory.service.js của module inventory."
+              },
+              {
+                "group": [
+                  "#src/modules/payment/**",
+                  "!#src/modules/payment/payment.module.js",
+                  "!#src/modules/payment/application/payment.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import payment.module.js và application/payment.service.js của module payment."
+              },
+              {
+                "group": [
+                  "#src/modules/voucher/**",
+                  "!#src/modules/voucher/voucher.module.js",
+                  "!#src/modules/voucher/application/voucher.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import voucher.module.js và application/voucher.service.js của module voucher."
+              },
+              {
+                "group": [
+                  "#src/modules/identity/auth/**",
+                  "!#src/modules/identity/auth/domain/**",
+                  "!#src/modules/identity/auth/presentation/**",
+                  "!#src/modules/identity/auth/application/auth.service.js"
+                ],
+                "message": "Luật 6: feature internal-account chỉ import domain/, presentation/ và application/auth.service.js của feature auth."
+              },
+              {
+                "group": [
+                  "#src/modules/identity/access/**",
+                  "!#src/modules/identity/access/domain/**",
+                  "!#src/modules/identity/access/presentation/**",
+                  "!#src/modules/identity/access/application/access.service.js"
+                ],
+                "message": "Luật 6: feature internal-account chỉ import domain/, presentation/ và application/access.service.js của feature access."
+              },
+              {
+                "group": ["#src/generated/**", "nestjs-cls", "@nestjs-cls/**"],
+                "message": "Luật 2: application/ không import Prisma generated hay nestjs-cls; đi qua Port."
+              },
+              {
+                "group": [
+                  "#src/infrastructure/**",
+                  "!#src/infrastructure/**/*.port.js",
+                  "#src/modules/identity/internal-account/infrastructure/**",
+                  "!#src/modules/identity/internal-account/infrastructure/**/*.port.js"
+                ],
+                "message": "Luật 2: application/ chỉ import port dùng chung (*.port.js) từ infrastructure/, không import adapter."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/modules/identity/internal-account/admin/**",
+        "src/modules/identity/internal-account/storefront/**",
+        "src/modules/identity/internal-account/presentation/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "#src/security/authorization/permissions/permissions.guard.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "#src/security/authorization/permissions/permissions.decorator.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "#src/infrastructure/database/prisma.service.js",
+                "message": "Luật 4: admin/, storefront/, presentation/ không import PrismaService."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^\\.{1,2}(/|$)",
+                "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": [
+                  "#src/modules/cart/**",
+                  "!#src/modules/cart/cart.module.js",
+                  "!#src/modules/cart/application/cart.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import cart.module.js và application/cart.service.js của module cart."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/**",
+                  "!#src/modules/catalog/catalog.module.js",
+                  "!#src/modules/catalog/application/catalog.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import catalog.module.js và application/catalog.service.js của module catalog."
+              },
+              {
+                "group": [
+                  "#src/modules/checkout/**",
+                  "!#src/modules/checkout/checkout.module.js",
+                  "!#src/modules/checkout/application/checkout.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import checkout.module.js và application/checkout.service.js của module checkout."
+              },
+              {
+                "group": [
+                  "#src/modules/inventory/**",
+                  "!#src/modules/inventory/inventory.module.js",
+                  "!#src/modules/inventory/application/inventory.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import inventory.module.js và application/inventory.service.js của module inventory."
+              },
+              {
+                "group": [
+                  "#src/modules/payment/**",
+                  "!#src/modules/payment/payment.module.js",
+                  "!#src/modules/payment/application/payment.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import payment.module.js và application/payment.service.js của module payment."
+              },
+              {
+                "group": [
+                  "#src/modules/voucher/**",
+                  "!#src/modules/voucher/voucher.module.js",
+                  "!#src/modules/voucher/application/voucher.service.js"
+                ],
+                "message": "Luật 5: identity chỉ import voucher.module.js và application/voucher.service.js của module voucher."
+              },
+              {
+                "group": [
+                  "#src/modules/identity/auth/**",
+                  "!#src/modules/identity/auth/domain/**",
+                  "!#src/modules/identity/auth/presentation/**",
+                  "!#src/modules/identity/auth/application/auth.service.js"
+                ],
+                "message": "Luật 6: feature internal-account chỉ import domain/, presentation/ và application/auth.service.js của feature auth."
+              },
+              {
+                "group": [
+                  "#src/modules/identity/access/**",
+                  "!#src/modules/identity/access/domain/**",
+                  "!#src/modules/identity/access/presentation/**",
+                  "!#src/modules/identity/access/application/access.service.js"
+                ],
+                "message": "Luật 6: feature internal-account chỉ import domain/, presentation/ và application/access.service.js của feature access."
+              },
+              {
+                "group": ["#src/generated/**"],
+                "message": "Luật 4: admin/, storefront/, presentation/ không import Prisma generated."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": [
         "src/generated/**",
         "**/*.spec.ts",
         "**/*.e2e-spec.ts",
-        "src/modules/identity/access.service.ts",
         "src/modules/identity/auth/services/storefront/session.service.ts"
       ],
       "rules": {

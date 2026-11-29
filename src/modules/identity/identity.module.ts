@@ -7,7 +7,7 @@ import { MailModule } from '#src/infrastructure/mail/mail.module.js';
 import { AuditModule } from '#src/infrastructure/audit/audit.module.js';
 import { AuthController } from '#src/modules/identity/auth/controllers/storefront/auth.controller.js';
 import { MeController } from '#src/modules/identity/auth/controllers/storefront/me.controller.js';
-import { AdminStaffController } from '#src/modules/identity/internal-account/controllers/admin/admin-staff.controller.js';
+import { AdminStaffController } from '#src/modules/identity/internal-account/admin/controllers/admin-staff.controller.js';
 import { RegistrationService } from '#src/modules/identity/auth/services/storefront/registration.service.js';
 import { AccessClaimsService } from '#src/modules/identity/auth/services/shared/access-claims.service.js';
 import { SessionService } from '#src/modules/identity/auth/services/storefront/session.service.js';
@@ -15,9 +15,16 @@ import { PasswordResetService } from '#src/modules/identity/auth/services/storef
 import { AccountProfileService } from '#src/modules/identity/auth/services/storefront/account-profile.service.js';
 import { PasswordService } from '#src/modules/identity/auth/services/shared/password.service.js';
 import { TokenService } from '#src/modules/identity/auth/services/shared/token.service.js';
-import { AdminRoleController } from '#src/modules/identity/access/controllers/admin/admin-role.controller.js';
-import { AccessService } from '#src/modules/identity/access.service.js';
-import { InternalAccountService } from '#src/modules/identity/internal-account.service.js';
+import { AdminRoleController } from '#src/modules/identity/access/admin/controllers/admin-role.controller.js';
+import { AccessService } from '#src/modules/identity/access/application/access.service.js';
+import { AccountRoleService } from '#src/modules/identity/access/application/account-role.service.js';
+import { RoleRepository } from '#src/modules/identity/access/application/ports/role.repository.js';
+import { PrismaRoleRepository } from '#src/modules/identity/access/infrastructure/prisma-role.repository.js';
+import { InternalAccountService } from '#src/modules/identity/internal-account/application/internal-account.service.js';
+import { PasswordHasher } from '#src/modules/identity/internal-account/application/ports/password-hasher.js';
+import { StaffAccountRepository } from '#src/modules/identity/internal-account/application/ports/staff-account.repository.js';
+import { Argon2PasswordHasher } from '#src/modules/identity/internal-account/infrastructure/argon2-password-hasher.js';
+import { PrismaStaffAccountRepository } from '#src/modules/identity/internal-account/infrastructure/prisma-staff-account.repository.js';
 import { JwtStrategy } from '#src/modules/identity/auth/strategies/jwt.strategy.js';
 
 @Module({
@@ -53,7 +60,14 @@ import { JwtStrategy } from '#src/modules/identity/auth/strategies/jwt.strategy.
     TokenService,
     JwtStrategy,
     AccessService,
+    AccountRoleService,
     InternalAccountService,
+    PrismaRoleRepository,
+    PrismaStaffAccountRepository,
+    Argon2PasswordHasher,
+    { provide: RoleRepository, useExisting: PrismaRoleRepository },
+    { provide: StaffAccountRepository, useExisting: PrismaStaffAccountRepository },
+    { provide: PasswordHasher, useExisting: Argon2PasswordHasher },
   ],
   exports: [PassportModule, AccessService, InternalAccountService],
 })
