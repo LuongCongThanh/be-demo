@@ -1,0 +1,120 @@
+import { Injectable } from '@nestjs/common';
+import { ConflictError, InvalidInputError, NotFoundError } from '#src/common/errors/business-errors.js';
+import { CatalogService } from '#src/modules/catalog/application/catalog.service.js';
+import { InventoryService } from '#src/modules/inventory/application/inventory.service.js';
+import { VoucherService } from '#src/modules/voucher/application/voucher.service.js';
+import { safeAmount } from '#src/modules/checkout/domain/checkout-input.js';
+import {
+  calculateShippingFee,
+  calculateVoucherDiscount,
+  DEFAULT_SHIPPING_FEE,
+  fingerprint,
+} from '#src/modules/checkout/domain/checkout-pricing.js';
+import type {
+  CheckoutCalculation,
+  CheckoutInput,
+  CheckoutLine,
+  CheckoutVoucher,
+} from '#src/modules/checkout/domain/checkout.model.js';
+
+/**
+ * Bước gọi tính toán. Cùng một tình huống, Tính thử trả 400/404 còn đặt đơn trả 409 (ADR-0013); đặt đơn
+ * còn khoá dòng theo thứ tự Biến thể → tồn kho → Voucher (sau khoá Tính thử), mỗi loại theo id tăng dần.
+ */
+export type CheckoutStep = 'quote' | 'placement';
+
+/** Tính dòng, giảm giá, phí ship, tổng và dấu vân tay từ Catalog, Inventory và Voucher. */
+@Injectable()
+export class CheckoutCalculatorService {
+  constructor(
+    private readonly catalog: CatalogService,
+    private readonly inventory: InventoryService,
+    private readonly vouchers: VoucherService,
+  ) {}
+
+  async calculate(
+    input: CheckoutInput,
+    userId: string | undefined,
+    now: Date,
+    step: CheckoutStep,
+  ): Promise<CheckoutCalculation> {
+    const placement = step === 'placement';
+    const ids = input.items.map(({ variantId }) => variantId);
+    const variants = await this.catalog.getPurchasableVariants(ids, { lockForUpdate: placement, at: now });
+    if (variants.length !== ids.length) {
+      const Unavailable = placement ? ConflictError : NotFoundError;
+      throw new Unavailable('One or more variants are unavailable; request a new quote');
+    }
+    const stock = await this.inventory.getAvailability(ids, { lockForUpdate: placement });
+    const variantsById = new Map(variants.map((variant) => [variant.id, variant]));
+    const stockById = new Map(stock.map((level) => [level.variantId, level]));
+
+    const lines: CheckoutLine[] = input.items.map(({ variantId, quantity }) => {
+      const variant = variantsById.get(variantId);
+      if (!variant) throw new NotFoundError(`Variant ${variantId} not found`);
+      const reservedQuantity = stockById.get(variantId)?.reservedQuantity ?? 0;
+      const availableQuantity = stockById.get(variantId)?.availableQuantity ?? 0;
+      if (availableQuantity < quantity) {
+        const Short = placement ? ConflictError : InvalidInputError;
+        throw new Short(`Variant ${variantId} has ${availableQuantity} available; ${quantity} requested`);
+      }
+      const listPrice = safeAmount(variant.price);
+      const unitPrice = variant.salePrice === null ? listPrice : safeAmount(variant.salePrice);
+      return {
+        variantId,
+        productName: variant.productName,
+        sku: variant.sku,
+        sizeName: variant.sizeName,
+        colorName: variant.colorName,
+        quantity,
+        listPrice,
+        unitPrice,
+        lineTotal: safeAmount(BigInt(unitPrice) * BigInt(quantity)),
+        availableQuantity,
+        reservedQuantity,
+        weightGrams: variant.weightGrams,
+      };
+    });
+
+    const subtotal = safeAmount(lines.reduce((sum, line) => sum + BigInt(line.lineTotal), 0n));
+    const voucher = await this.findVoucher(input, userId, subtotal, now, placement);
+    const discount = calculateVoucherDiscount(subtotal, voucher);
+    const shippingFee = calculateShippingFee(subtotal, discount, DEFAULT_SHIPPING_FEE);
+    const total = safeAmount(BigInt(subtotal) - BigInt(discount) + BigInt(shippingFee));
+    const totalWeightGrams = lines.reduce((sum, line) => sum + line.weightGrams * line.quantity, 0);
+    if (totalWeightGrams > 2_147_483_647) {
+      throw new InvalidInputError('Total shipment weight exceeds the supported range');
+    }
+    const result = { lines, voucher, subtotal, discount, shippingFee, shippingFeeFallback: true as const, total };
+    return {
+      ...result,
+      totalWeightGrams,
+      fingerprint: fingerprint({ input, ...result, totalWeightGrams }),
+    };
+  }
+
+  /** `VoucherService` báo `InvalidInputError` (400); lúc đặt đơn cùng message đổi sang 409. */
+  private async findVoucher(
+    input: CheckoutInput,
+    userId: string | undefined,
+    subtotal: number,
+    now: Date,
+    placement: boolean,
+  ): Promise<CheckoutVoucher | null> {
+    if (!input.voucherCode) return null;
+    try {
+      return await this.vouchers.evaluate(
+        input.voucherCode,
+        { phone: input.contactPhone, ...(userId ? { userId } : {}) },
+        subtotal,
+        { lockForUpdate: placement, now },
+      );
+    } catch (error) {
+      // Chỉ hai lỗi điều kiện Voucher; lỗi số tiền vượt phạm vi giữ 400 như trước.
+      if (placement && error instanceof InvalidInputError && error.message.startsWith('Voucher "')) {
+        throw new ConflictError(error.message);
+      }
+      throw error;
+    }
+  }
+}

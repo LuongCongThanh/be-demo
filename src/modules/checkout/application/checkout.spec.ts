@@ -1,0 +1,173 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ConflictError, InvalidInputError } from '#src/common/errors/business-errors.js';
+import type { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
+import type { IdempotencyStore } from '#src/infrastructure/idempotency/idempotency.port.js';
+import type { CatalogService } from '#src/modules/catalog/application/catalog.service.js';
+import type { InventoryService } from '#src/modules/inventory/application/inventory.service.js';
+import type { VoucherService } from '#src/modules/voucher/application/voucher.service.js';
+import { CheckoutCalculatorService } from '#src/modules/checkout/application/checkout-calculator.service.js';
+import { CheckoutQuoteService } from '#src/modules/checkout/application/checkout-quote.service.js';
+import { PlaceCodOrderService } from '#src/modules/checkout/application/place-cod-order.service.js';
+import type { CheckoutQuoteRepository } from '#src/modules/checkout/application/ports/checkout-quote.repository.js';
+import type { OrderRepository } from '#src/modules/checkout/application/ports/order.repository.js';
+import type { CheckoutRequest } from '#src/modules/checkout/domain/checkout-input.js';
+import { fingerprint } from '#src/modules/checkout/domain/checkout-pricing.js';
+import type { NewCheckoutQuote } from '#src/modules/checkout/domain/checkout.model.js';
+
+const request: CheckoutRequest = {
+  items: [{ variantId: 'variant-1', quantity: 2 }],
+  contactName: 'Nguyen Van A',
+  contactPhone: '0901234567',
+  shippingProvinceCode: '79',
+  shippingWardCode: '26734',
+  shippingAddress: '123 Nguyen Hue',
+};
+
+const variant = {
+  id: 'variant-1',
+  sku: 'TEE-WHT-M',
+  productName: 'Basic Tee',
+  sizeName: 'M',
+  colorName: 'White',
+  weightGrams: 200,
+  price: 100_000n,
+  salePrice: null as bigint | null,
+};
+
+describe('Checkout quote and COD placement', () => {
+  const catalog = { getPurchasableVariants: vi.fn() };
+  const inventory = { getAvailability: vi.fn(), commitStockForOrder: vi.fn() };
+  const vouchers = { evaluate: vi.fn(), recordUsage: vi.fn() };
+  const quotes = { create: vi.fn(), findById: vi.fn() };
+  const orders = { create: vi.fn() };
+  const idempotency = { find: vi.fn(), start: vi.fn(), complete: vi.fn() };
+  const transactionRunner = { run: vi.fn(<T>(work: () => Promise<T>) => work()) };
+
+  const calculator = new CheckoutCalculatorService(
+    catalog as unknown as CatalogService,
+    inventory as unknown as InventoryService,
+    vouchers as unknown as VoucherService,
+  );
+  const quoteService = new CheckoutQuoteService(calculator, quotes as unknown as CheckoutQuoteRepository);
+  const placeService = new PlaceCodOrderService(
+    calculator,
+    quotes as unknown as CheckoutQuoteRepository,
+    orders as unknown as OrderRepository,
+    inventory as unknown as InventoryService,
+    vouchers as unknown as VoucherService,
+    idempotency as unknown as IdempotencyStore,
+    transactionRunner as unknown as TransactionRunner,
+  );
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-11-22T12:00:00.000Z'));
+
+    catalog.getPurchasableVariants.mockResolvedValue([variant]);
+    inventory.getAvailability.mockResolvedValue([
+      { variantId: 'variant-1', quantity: 5, reservedQuantity: 1, availableQuantity: 4 },
+    ]);
+    quotes.create.mockResolvedValue({ id: 'quote-1' });
+    idempotency.find.mockResolvedValue(null);
+    idempotency.start.mockResolvedValue(true);
+    orders.create.mockResolvedValue({
+      id: 'order-1',
+      orderNumber: 'FS2611-7K3QZD',
+      status: 'PLACED',
+      paymentMethod: 'COD',
+      subtotal: 200_000n,
+      discountAmount: 0n,
+      shippingFee: 30_000n,
+      total: 230_000n,
+      placedAt: new Date(),
+    });
+  });
+
+  /** Tính thử rồi cho `findById` trả đúng Tính thử vừa lưu (như đọc lại từ DB). */
+  async function storedQuote() {
+    await quoteService.quote(request);
+    const saved = quotes.create.mock.calls[0][0] as NewCheckoutQuote;
+    quotes.findById.mockResolvedValue({
+      id: 'quote-1',
+      userId: null,
+      input: saved.input,
+      fingerprint: saved.fingerprint,
+      expiresAt: saved.expiresAt,
+    });
+  }
+
+  it('quotes the effective price and available stock for fifteen minutes without reserving inventory', async () => {
+    catalog.getPurchasableVariants.mockResolvedValue([{ ...variant, salePrice: 80_000n }]);
+
+    const result = await quoteService.quote(request);
+
+    expect(result.calculation.lines[0]).toMatchObject({
+      listPrice: 100_000,
+      unitPrice: 80_000,
+      availableQuantity: 4,
+      lineTotal: 160_000,
+    });
+    expect(result.calculation.shippingFee).toBe(30_000);
+    expect(result.expiresAt.toISOString()).toBe('2026-11-22T12:15:00.000Z');
+    expect(quotes.create).toHaveBeenCalledOnce();
+    expect(inventory.commitStockForOrder).not.toHaveBeenCalled();
+  });
+
+  it('rejects quote totals that cannot be represented exactly in the numeric API contract', async () => {
+    catalog.getPurchasableVariants.mockResolvedValue([{ ...variant, price: BigInt(Number.MAX_SAFE_INTEGER) }]);
+
+    await expect(quoteService.quote(request)).rejects.toThrow(InvalidInputError);
+    expect(quotes.create).not.toHaveBeenCalled();
+  });
+
+  it('rejects shipment weights that exceed the database integer range', async () => {
+    catalog.getPurchasableVariants.mockResolvedValue([{ ...variant, weightGrams: 2_147_483_647 }]);
+
+    await expect(quoteService.quote(request)).rejects.toThrow(InvalidInputError);
+    expect(quotes.create).not.toHaveBeenCalled();
+  });
+
+  it('places a COD order and decrements stock in the same transaction', async () => {
+    await storedQuote();
+
+    const result = await placeService.placeCod({ quoteId: 'quote-1' }, 'key-1');
+
+    expect(result).toMatchObject({ id: 'order-1', paymentMethod: 'COD', total: 230_000 });
+    expect(inventory.commitStockForOrder).toHaveBeenCalledWith('order-1', [{ variantId: 'variant-1', quantity: 2 }]);
+    expect(orders.create).toHaveBeenCalledOnce();
+    expect(idempotency.complete).toHaveBeenCalledOnce();
+  });
+
+  it('rejects a stale quote when the current sale price changes', async () => {
+    await storedQuote();
+    catalog.getPurchasableVariants.mockResolvedValue([{ ...variant, salePrice: 90_000n }]);
+
+    await expect(placeService.placeCod({ quoteId: 'quote-1' }, 'key-2')).rejects.toThrow(ConflictError);
+    expect(inventory.commitStockForOrder).not.toHaveBeenCalled();
+    expect(orders.create).not.toHaveBeenCalled();
+  });
+
+  it('replays a successful request for the same key and body, and rejects a different body', async () => {
+    const response = {
+      id: 'order-1',
+      orderNumber: 'FS2611-7K3QZD',
+      status: 'PLACED',
+      paymentMethod: 'COD',
+      subtotal: 200_000,
+      discount: 0,
+      shippingFee: 30_000,
+      total: 230_000,
+      placedAt: new Date(),
+    };
+    idempotency.find.mockResolvedValue({
+      requestHash: fingerprint({ body: { quoteId: 'quote-1' }, userId: null }),
+      responseStatus: 201,
+      response,
+    });
+
+    await expect(placeService.placeCod({ quoteId: 'quote-1' }, 'key-3')).resolves.toEqual(response);
+    await expect(placeService.placeCod({ quoteId: 'quote-2' }, 'key-3')).rejects.toThrow(ConflictError);
+    expect(transactionRunner.run).not.toHaveBeenCalled();
+  });
+});

@@ -9,6 +9,17 @@ export function getUniqueConstraintTarget(exception: Prisma.PrismaClientKnownReq
   return exception.meta?.target as string[] | undefined;
 }
 
+/**
+ * Tên unique index bị vi phạm khi chạy qua driver adapter (`@prisma/adapter-pg`): lỗi P2002 khi đó không có
+ * `meta.target`, chỉ có `meta.driverAdapterError.cause.constraint.index` (ví dụ `orders_quote_id_key`).
+ */
+export function violatedUniqueIndex(error: unknown): string | undefined {
+  if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== 'P2002') return undefined;
+  const cause = (error.meta?.driverAdapterError as { cause?: { constraint?: { index?: unknown } } } | undefined)?.cause;
+  const index = cause?.constraint?.index;
+  return typeof index === 'string' ? index : undefined;
+}
+
 /** `true` khi `error` là P2002 trên `field` (adapter dịch sang lỗi nghiệp vụ có message riêng). */
 export function isUniqueViolation(error: unknown, field: string): boolean {
   return (
