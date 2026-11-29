@@ -38,3 +38,12 @@ Cấu trúc mới: `domain/` (`account.model.ts`, `auth-token.model.ts`, `auth-r
 - `EmailThrottlerGuard` đếm trong bộ nhớ một process (đã ghi trong chính file), và còn một cảnh báo `no-explicit-any`.
 - `PrismaStaffAccountRepository` và `PrismaRoleRepository` vẫn tự đọc `users` (bảng auth dùng): phần đọc/ghi `users` nội bộ chưa có chủ sở hữu duy nhất, chờ task 49 quyết định.
 - Chưa có unit test cho `GoogleLoginService`, `AccessService.resolveClaims`, `AuthService` và ba adapter mới của auth (chờ giai đoạn test).
+
+## Kết quả review nhánh (mức high), không sửa
+
+- Google login không kiểm `lockedUntil` như login mật khẩu (hành vi cũ, giữ nguyên để không đổi hành vi; cần quyết định riêng).
+- `TokenService.createPasswordResetToken` xoá rồi tạo token không trong giao dịch (hành vi cũ): hai yêu cầu đồng thời có thể để lại hai token hợp lệ.
+- `RoleRepository.endSessions` không còn tự thu hồi refresh token; người gọi phải gọi `AuthService.revokeRefreshTokens` (ba chỗ trong access và một chỗ trong internal-account đều đã gọi). Chưa có helper gộp hai bước.
+- `RefreshTokenCookie` (provider) nằm trong `storefront/controllers/`, lệch nhẹ so với rule layout; chờ audit task 49.
+
+Đã sửa: đường dẫn cũ `auth/controllers/storefront` và `auth/dto/storefront` trong `.claude/rules/api-conventions.md` và `docs/research/mvp-coverage-baseline.md`.
