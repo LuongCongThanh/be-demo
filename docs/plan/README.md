@@ -103,7 +103,7 @@ Kế hoạch tổng thể: [realign-identity-catalog.md](initiatives/realign-ide
 | 46  | [Chuyển module checkout sang kiến trúc chung](./tasks/done/46-migrate-checkout/spec.md)                                                 | #155      |
 | 47  | [Chuyển identity/access và internal-account sang kiến trúc chung](./tasks/done/47-migrate-identity-access-internal-account/spec.md)     |           |
 | 48  | [Chuyển identity/auth sang kiến trúc chung](./tasks/done/48-migrate-identity-auth/spec.md)                                              |           |
-| 49  | [Hoàn tất chuyển đổi kiến trúc](./tasks/done/49-finalize-architecture-migration/spec.md)                                                | #TBD      |
+| 49  | [Hoàn tất chuyển đổi kiến trúc](./tasks/done/49-finalize-architecture-migration/spec.md)                                                | #162      |
 | 50  | [Sửa race khi xác nhận phiếu kiểm kê](./tasks/done/50-fix-stock-count-confirm-race/spec.md)                                             | #145      |
 
 Ghi chú:
