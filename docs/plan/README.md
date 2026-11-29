@@ -59,7 +59,6 @@ Kế hoạch tổng thể: [realign-identity-catalog.md](initiatives/realign-ide
 | 35  | [Thông báo Email theo vòng đời đơn](./tasks/todo/35-order-notifications/spec.md)                                                             | todo       | 28-cod-checkout, 29-online-payment, 32-ghn-fulfillment, 34-returns-refunds               |
 | 36  | [Đồng ý dữ liệu, vận hành và báo cáo](./tasks/todo/36-compliance-operations-reporting/spec.md)                                               | todo       | 17-access-admin-api, 28-cod-checkout, 33-staff-order-operations, 34-returns-refunds      |
 | 45  | [Chuyển module cart sang kiến trúc chung](./tasks/todo/45-migrate-cart/spec.md)                                                              | todo       | 41-migrate-inventory, 44-migrate-catalog-product-option-pricing                          |
-| 46  | [Chuyển module checkout sang kiến trúc chung](./tasks/todo/46-migrate-checkout/spec.md)                                                      | todo       | 41-migrate-inventory, 42-migrate-voucher, 44-migrate-catalog-product-option-pricing      |
 | 47  | [Chuyển identity/access và identity/internal-account sang kiến trúc chung](./tasks/todo/47-migrate-identity-access-internal-account/spec.md) | todo       | 40-lint-boundary-generator                                                               |
 | 48  | [Chuyển identity/auth sang kiến trúc chung](./tasks/todo/48-migrate-identity-auth/spec.md)                                                   | todo       | 47-migrate-identity-access-internal-account                                              |
 | 49  | [Hoàn tất chuyển đổi kiến trúc](./tasks/todo/49-finalize-architecture-migration/spec.md)                                                     | todo       | 45-migrate-cart, 46-migrate-checkout, 48-migrate-identity-auth                           |
@@ -103,6 +102,7 @@ Kế hoạch tổng thể: [realign-identity-catalog.md](initiatives/realign-ide
 | 42  | [Chuyển module voucher sang kiến trúc chung](./tasks/done/42-migrate-voucher/spec.md)                                                   | #146      |
 | 43  | [Chuyển feature catalog/category sang kiến trúc chung](./tasks/done/43-migrate-catalog-category/spec.md)                                | #153      |
 | 44  | [Chuyển catalog/product, product-option, pricing và tạo CatalogService](./tasks/done/44-migrate-catalog-product-option-pricing/spec.md) | #154      |
+| 46  | [Chuyển module checkout sang kiến trúc chung](./tasks/done/46-migrate-checkout/spec.md)                                                 | #155      |
 | 50  | [Sửa race khi xác nhận phiếu kiểm kê](./tasks/done/50-fix-stock-count-confirm-race/spec.md)                                             | #145      |
 
 Ghi chú:
@@ -116,8 +116,8 @@ Ghi chú:
 
 Cập nhật ngày 2026-11-29, theo `blocked-by` của từng nhiệm vụ và [ADR 0015](../adr/0015-one-layered-architecture-for-every-module.md): chuyển kiến trúc module trước, rồi mới làm tính năng đụng tới module đó.
 
-1. **Chuyển đổi kiến trúc (38–49)** theo map [Chuẩn kiến trúc thống nhất cho toàn `src/modules`](initiatives/src-wide-architecture-standard/map.md). Đã xong 38–44. Còn lại:
-   - 45, 46 (cần 41, 42, 44, đã xong) và 47 (chỉ cần 40).
+1. **Chuyển đổi kiến trúc (38–49)** theo map [Chuẩn kiến trúc thống nhất cho toàn `src/modules`](initiatives/src-wide-architecture-standard/map.md). Đã xong 38–44 và 46. Còn lại:
+   - 45 (cần 41, 44, đã xong) và 47 (chỉ cần 40).
    - 48 sau 47.
    - 49 sau 45, 46 và 48.
 2. **Sửa theo review:** 51 (movement khi trừ kho cho đơn) làm ngay sau 46. 50 đã xong.
