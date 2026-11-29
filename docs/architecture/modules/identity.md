@@ -26,7 +26,7 @@ Hồ sơ Khách hàng và địa chỉ thuộc module `customer` trong tương l
 
 ## 3. Interface cho module khác (thiết kế mục tiêu)
 
-Hàm không nhận `tx`: caller bọc lời gọi trong `TransactionRunner.run()` (có từ task 39) và adapter của module này tự nhập vào giao dịch đang mở ([module-architecture-conventions.md §6](../../conventions/module-architecture-conventions.md#6-transaction)).
+Hàm không nhận `tx`: caller bọc lời gọi trong `TransactionRunner.run()` và adapter của module này tự nhập vào giao dịch đang mở ([module-architecture-conventions.md §6](../../conventions/module-architecture-conventions.md#6-transaction)).
 
 | Hàm                                                                           | Dùng bởi                                |
 | ----------------------------------------------------------------------------- | --------------------------------------- |
@@ -121,7 +121,7 @@ Các bảng dưới đây liệt kê toàn bộ **68 file TypeScript không ph�
 | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `identity.module.ts`                                    | Lắp ghép `IdentityModule`; đăng ký controllers/providers và export `AccessService`, `InternalAccountService`, `PassportModule`.         | Nest Config/JWT/Passport; `MailModule`, `AuditModule`; toàn bộ controller/service identity.                       |
 | `auth/storefront/controllers/auth.controller.ts`        | `AuthController`: các endpoint register/verify/resend, login/Google/refresh, forgot/reset, auth-me, logout/logout-all.                  | Các service auth, `EmailThrottlerGuard`, `RefreshTokenCookie`, security decorators, DTO, Swagger.                 |
-| `auth/storefront/controllers/refresh-token-cookie.ts`   | `RefreshTokenCookie`: đọc/đặt/xoá cookie HttpOnly chứa refresh token (path và TTL cố định).                                             | Config, `ms`, express `Request`/`Response`.                                                                       |
+| `auth/presentation/refresh-token-cookie.ts`             | `RefreshTokenCookie`: đọc/đặt/xoá cookie HttpOnly chứa refresh token (path và TTL cố định).                                             | Config, `ms`, express `Request`/`Response`.                                                                       |
 | `auth/storefront/controllers/me.controller.ts`          | `MeController`: `GET /me`, `PATCH /me` và CRUD địa chỉ giao hàng, chỉ CUSTOMER.                                                         | `AccountProfileService`, `AuthorizeAccountType`, `CurrentUser`, DTO.                                              |
 | `auth/storefront/guards/email-throttler.guard.ts`       | `EmailThrottlerGuard`: giới hạn in-memory theo route và email/IP; dùng cho resend và forgot-password.                                   | Nest `CanActivate`/HTTP exception; không dùng throttler store dùng chung.                                         |
 | `auth/domain/account.model.ts`                          | `Account`, `AccountType`, `NewAccount`, `LoginState`, `CustomerAddress`...: model thuần của tài khoản đăng nhập.                        | Không có.                                                                                                         |

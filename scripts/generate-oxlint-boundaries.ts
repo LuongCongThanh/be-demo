@@ -4,38 +4,18 @@
 // oxlint overrides REPLACE (never merge) `no-restricted-imports`, and for a file matched by several
 // overrides only the last one counts. So every override below carries the complete rule set for its
 // file group, and more specific groups come later. Do not edit the generated part of oxlint.json by hand.
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { format, resolveConfig } from 'prettier';
 
 // ---- Inputs (edit these) ----------------------------------------------------------------------
 
-/**
- * Modules whose layer and boundary rules (1-6) are enforced. Each module-refactor PR adds its module.
- * A multi-feature module migrated one feature at a time lists `<module>/<feature>` until every feature is done.
- */
-export const MIGRATED_MODULES: string[] = [
-  'inventory',
-  'voucher',
-  'catalog',
-  'checkout',
-  'payment',
-  'cart',
-  'identity',
-];
-
 /** Features of the multi-feature modules (each repeats the layout inside `src/modules/<module>/<feature>/`). */
 export const MODULE_FEATURES: Record<string, string[]> = {
   catalog: ['category', 'product', 'product-option', 'pricing'],
   identity: ['auth', 'access', 'internal-account'],
 };
-
-/**
- * Temporary exemption from max-lines. Each split PR removes its file; remove this list when empty.
- * Ticket 09 listed 13 files by raw line count; only these 7 exceed 200 lines once blank lines and comments are skipped.
- */
-export const MAX_LINES_TEMPORARY_EXEMPT: string[] = [];
 
 // ---- Generator --------------------------------------------------------------------------------
 
@@ -190,23 +170,6 @@ const crossFeatureRules = (module: string, self: string, features: string[]): Re
 
 type Override = { files: string[]; excludeFiles?: string[]; rules: Record<string, unknown> };
 
-/**
- * A `<module>/<feature>` entry must name a known feature, and a module may not also be listed whole: its
- * module-wide override would come later and replace the feature's layer rules without any error.
- */
-function assertMigratedEntries(migratedModules: string[], features: Record<string, string[]>): void {
-  for (const entry of migratedModules) {
-    const [module, feature] = entry.split('/');
-    if (!feature) continue;
-    if (!(features[module] ?? []).includes(feature)) {
-      throw new Error(`MIGRATED_MODULES entry "${entry}": "${feature}" is not a feature of ${module}`);
-    }
-    if (migratedModules.includes(module)) {
-      throw new Error(`MIGRATED_MODULES lists both "${module}" and "${entry}": drop "${entry}"`);
-    }
-  }
-}
-
 const importOverride = (files: string[], restrictions: Restrictions): Override => ({
   files,
   rules: { 'no-restricted-imports': noRestrictedImports(restrictions) },
@@ -215,14 +178,11 @@ const importOverride = (files: string[], restrictions: Restrictions): Override =
 export type GeneratorInput = {
   /** Directory names under src/modules. */
   modules: string[];
-  migratedModules: string[];
   features: Record<string, string[]>;
-  maxLinesExempt: string[];
 };
 
 export function buildOxlintConfig(input: GeneratorInput) {
-  const { modules, migratedModules, features, maxLinesExempt } = input;
-  assertMigratedEntries(migratedModules, features);
+  const { modules, features } = input;
   const overrides: Override[] = [];
 
   // Every src file: permissions + relative-import ban + max-lines (generated code is exempt).
@@ -237,18 +197,15 @@ export function buildOxlintConfig(input: GeneratorInput) {
   // The authorization module defines the guard, so it may import it; the relative-import ban still applies.
   overrides.push(importOverride(['src/security/authorization/**'], { paths: [], patterns: [RELATIVE_IMPORT] }));
 
-  for (const entry of migratedModules) {
-    // `<module>/<feature>`: only that feature of a multi-feature module is migrated so far.
-    const [module, onlyFeature] = entry.split('/');
+  for (const module of modules) {
     const root = `src/modules/${module}`;
     const moduleFeatures = features[module] ?? [];
     const cross = crossModuleRules(module, modules);
     // Least specific first: the whole module, then each feature, then each layer folder.
-    if (!onlyFeature) overrides.push(importOverride([`${root}/**`], merge(BASE, cross)));
-    const migratedFeatures = onlyFeature ? [onlyFeature] : moduleFeatures;
+    overrides.push(importOverride([`${root}/**`], merge(BASE, cross)));
     const scopes =
-      migratedFeatures.length > 0
-        ? migratedFeatures.map((f) => ({ dir: `${root}/${f}`, feature: f }))
+      moduleFeatures.length > 0
+        ? moduleFeatures.map((f) => ({ dir: `${root}/${f}`, feature: f }))
         : [{ dir: root, feature: undefined }];
     for (const { dir, feature } of scopes) {
       const crossFeature = feature ? crossFeatureRules(module, feature, moduleFeatures) : merge();
@@ -269,7 +226,7 @@ export function buildOxlintConfig(input: GeneratorInput) {
 
   // Exemptions last (max-lines is a different rule, so these do not touch the import rules above).
   overrides.push({
-    files: ['src/generated/**', '**/*.spec.ts', '**/*.e2e-spec.ts', ...maxLinesExempt],
+    files: ['src/generated/**', '**/*.spec.ts', '**/*.e2e-spec.ts'],
     rules: { 'max-lines': 'off' },
   });
 
@@ -283,52 +240,6 @@ export function buildOxlintConfig(input: GeneratorInput) {
     env: { node: true },
     overrides,
   };
-}
-
-/** Counts lines the max-lines rule counts: skips blank lines and `//` / block comment lines. */
-function countCodeLines(text: string): number {
-  let inBlock = false;
-  let count = 0;
-  for (const raw of text.split('\n')) {
-    let line = raw.trim();
-    if (inBlock) {
-      const end = line.indexOf('*/');
-      if (end === -1) continue;
-      inBlock = false;
-      line = line.slice(end + 2).trim();
-    }
-    while (line.startsWith('/*')) {
-      const end = line.indexOf('*/', 2);
-      if (end === -1) {
-        inBlock = true;
-        line = '';
-        break;
-      }
-      line = line.slice(end + 2).trim();
-    }
-    if (line === '' || line.startsWith('//')) continue;
-    count++;
-  }
-  return count;
-}
-
-/** Problems with the temporary exemption list: files that are gone or no longer exceed the limit. */
-export function checkMaxLinesExemptions(exempt: string[], root: string): string[] {
-  const problems: string[] = [];
-  for (const file of exempt) {
-    const path = join(root, file);
-    if (!existsSync(path)) {
-      problems.push(`max-lines exemption points to a missing file: ${file}`);
-      continue;
-    }
-    const lines = countCodeLines(readFileSync(path, 'utf8'));
-    if (lines <= MAX_LINES.max) {
-      problems.push(
-        `${file} has ${lines} counted lines (limit ${MAX_LINES.max}): drop it from MAX_LINES_TEMPORARY_EXEMPT.`,
-      );
-    }
-  }
-  return problems;
 }
 
 // ---- CLI --------------------------------------------------------------------------------------
@@ -352,15 +263,8 @@ async function main(): Promise<void> {
   const mode = process.argv[2];
   const input: GeneratorInput = {
     modules: listModules(),
-    migratedModules: MIGRATED_MODULES,
     features: MODULE_FEATURES,
-    maxLinesExempt: MAX_LINES_TEMPORARY_EXEMPT,
   };
-  const problems = checkMaxLinesExemptions(MAX_LINES_TEMPORARY_EXEMPT, ROOT);
-  if (problems.length > 0) {
-    console.error(problems.join('\n'));
-    process.exit(1);
-  }
   const target = join(ROOT, 'oxlint.json');
   const expected = await render(input);
   if (mode === '--check') {

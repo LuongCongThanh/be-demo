@@ -2,7 +2,7 @@
 paths:
   - 'prisma/**/*.prisma'
   - 'prisma/seed.ts'
-  - 'src/**/*.service.ts'
+  - 'src/**/infrastructure/**/*.ts'
 ---
 
 # Prisma schema and client — agent-condensed (full conventions: docs/conventions/prisma-conventions.md; target schema: docs/architecture/11-database.md)
@@ -24,11 +24,11 @@ This condensed guide lists rules for agents creating or editing schemas and Pris
 
 ## Prisma Client trong NestJS
 
-- Use one module per domain and inject the shared global `PrismaService`. Do not create a separate `PrismaService`; a Repository layer is unnecessary at the project's current scale. In modules covered by [module architecture](module-architecture.md) (new modules and migrated modules), follow that rule instead. There, only Prisma adapters in `infrastructure/` use `PrismaService`, and transactions use the `TransactionRunner` port.
-- For atomic business operations (for example, checkout), use an interactive `prisma.$transaction(async (tx) => {...})`; every query in it must use `tx.`, not `this.prisma.`. Errors inside the transaction roll back all changes.
+- Inject the shared global `PrismaService`; do not create a separate one. Only Prisma adapters in `infrastructure/` use `PrismaService` or `#src/generated/**`; services reach the database through Persistence Ports, and transactions use the `TransactionRunner` port ([module architecture](module-architecture.md)).
+- For atomic business operations (for example, checkout), the service wraps the work in `TransactionRunner.run()`. Adapters join the active transaction automatically, so do not pass `tx` through ports. Errors inside the transaction roll back all changes.
 - Update quantities with atomic operators (for example, `{ decrement: n }`) instead of manual read-then-write logic to avoid race conditions.
 - Avoid N+1 queries: use `include`/`select` to fetch related data in one query instead of looping over database calls. Temporarily enable `log: ['query']` to investigate suspected N+1 queries.
 - Pagination: use offset pagination (`skip`/`take`) for small admin dashboards and cursor pagination (`cursor: { id }` plus `skip: 1`) for large public listings, matching an existing `@@index`.
-- For race conditions, prefer row locks (`SELECT ... FOR UPDATE` via `$queryRaw` in `tx`) or conditional updates, following `docs/architecture/04-data-consistency.md`. Consider `{ isolationLevel: 'Serializable' }` with retry logic only when encountering `P2034`; do not apply it broadly because it is slower than the default `Read Committed`.
+- For race conditions, prefer row locks (`SELECT ... FOR UPDATE` via `$queryRaw` inside the adapter, requested with `{ lockForUpdate: true }`) or conditional updates, following `docs/architecture/04-data-consistency.md`. Consider `{ isolationLevel: 'Serializable' }` with retry logic only when encountering `P2034`; do not apply it broadly because it is slower than the default `Read Committed`.
 - When changing a schema with real data, add a required column with `@default(...)` or make it nullable first. Rename a field with `@map` to preserve the old column, or explicitly rename it in SQL. For changes that could lose data, run `migrate dev --create-only` and inspect the SQL before applying it.
 - Use `migrate dev` only on development machines and `migrate deploy` in production/CI (it does not create migrations). Rollbacks are not automatic; create a new migration that reverses the change.

@@ -115,7 +115,7 @@ infrastructure/
 
 ### 2.6 Ví dụ hoàn chỉnh
 
-Ví dụ cấu trúc đầy đủ theo bộ khung: [`src/modules/catalog/category/`](../../src/modules/catalog/category/). Cây as-built của `identity/`, `voucher/` và các module khác ở [02-modules.md §4](../architecture/02-modules.md#4-cấu-trúc-thư-mục); module nào chưa chuyển đổi thì cây đó có thể chưa theo bộ khung (xem mục _Migration status_ của [rule agent](../../.claude/rules/module-architecture.md)).
+Ví dụ cấu trúc đầy đủ theo bộ khung: [`src/modules/catalog/category/`](../../src/modules/catalog/category/). Cây as-built của `identity/`, `voucher/` và các module khác ở [02-modules.md §4](../architecture/02-modules.md#4-cấu-trúc-thư-mục).
 
 ## 3. Barrel file (`index.ts`) — **cấm**
 

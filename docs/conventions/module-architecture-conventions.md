@@ -4,11 +4,9 @@
 
 Đây là **nguồn chuẩn duy nhất** cho phân tầng, vị trí file, Port/adapter, DI, lỗi, transaction và ranh giới module. Mọi module trong `src/modules` dùng **một** kiến trúc Hexagonal, không có ngoại lệ cho module nhỏ. Tiêu chí chất lượng code nằm ở [code-quality-conventions.md](code-quality-conventions.md); đặt tên file và import alias ở [coding-style-conventions.md](coding-style-conventions.md).
 
-**Trạng thái áp dụng.** Quy tắc áp dụng đầy đủ cho module mới, feature mới và module đã chuyển đổi. Module chưa chuyển đổi giữ cấu trúc hiện tại khi sửa nhỏ, không chuyển đổi nửa chừng; danh sách module đã chuyển đổi nằm ở mục _Migration status_ của rule agent, và mỗi PR refactor cập nhật danh sách đó.
+**Phạm vi áp dụng.** Quy tắc áp dụng cho mọi module và feature trong `src/modules`, không có ngoại lệ.
 
-**Trạng thái triển khai.** Tài liệu này mô tả **trạng thái đích**. Các thành phần dùng chung của task 39 ([nền móng dùng chung](../plan/tasks/done/39-shared-architecture-foundations/spec.md)) và bộ sinh luật lint của task 40 ([bộ sinh luật lint](../plan/tasks/done/40-lint-boundary-generator/spec.md)) **đã có trong repo**: bộ lỗi `src/common/errors/`, `TransactionRunner` (`src/infrastructure/database/transaction-runner.port.ts`) cùng `nestjs-cls`, và các port dùng chung (Idempotency, Mail, Storage, Audit). Chưa module nghiệp vụ nào dùng chúng; module chưa chuyển đổi giữ mẫu hiện tại cho đến task chuyển module (xem `.claude/rules/module-architecture.md`). Luật 7 (`max-lines`, cấm import tương đối) đã chặn thật trên toàn `src/`; luật 1–6 chỉ chặn module nằm trong `MIGRATED_MODULES` của script lint, hiện rỗng.
-
-Marker "(có từ task 39)" / "(có từ task 40)" bên dưới đánh dấu từng điểm này.
+**Thành phần dùng chung.** Bộ lỗi `src/common/errors/`, `TransactionRunner` (`src/infrastructure/database/transaction-runner.port.ts`) cùng `nestjs-cls`, và các port dùng chung (Idempotency, Mail, Storage, Audit) có sẵn trong repo ([nền móng dùng chung](../plan/tasks/done/39-shared-architecture-foundations/spec.md)). Bộ sinh luật lint ([bộ sinh luật lint](../plan/tasks/done/40-lint-boundary-generator/spec.md)) chặn cả bảy luật trên mọi thư mục dưới `src/modules/`, nên module mới được bảo vệ ngay từ commit đầu tiên.
 
 ## 1. Nguyên tắc
 
@@ -82,9 +80,9 @@ constructor(private readonly carts: CartRepository) {}
 
 ## 5. Xử lý lỗi
 
-- Bộ lỗi nghiệp vụ dùng chung ở `src/common/errors/` (có từ task 39), cùng kế thừa một lớp gốc: `NotFoundError` (404), `ConflictError` (409), `InvalidInputError` (400), `UnprocessableError` (422), `UnauthenticatedError` (401), `ForbiddenError` (403), `UnavailableError` (503, dịch vụ ngoài như Cổng thanh toán không dùng được).
+- Bộ lỗi nghiệp vụ dùng chung ở `src/common/errors/`, cùng kế thừa một lớp gốc: `NotFoundError` (404), `ConflictError` (409), `InvalidInputError` (400), `UnprocessableError` (422), `UnauthenticatedError` (401), `ForbiddenError` (403), `UnavailableError` (503, dịch vụ ngoài như Cổng thanh toán không dùng được).
 - `domain/` và `application/` chỉ ném lỗi từ bộ này (hoặc lớp con, ví dụ `CategorySlugConflictError extends ConflictError`); **không** import HTTP exception của `@nestjs/common`.
-- `AllExceptionsFilter` (`src/http/filters/all-exceptions.filter.ts`; nhánh đổi lỗi chung có từ task 39) đổi lỗi sang HTTP ở **một chỗ duy nhất**, giữ nguyên mã HTTP, `message` và shape `{ statusCode, message, requestId }`. Không viết filter/interceptor ánh xạ theo module.
+- `AllExceptionsFilter` (`src/http/filters/all-exceptions.filter.ts`) đổi lỗi sang HTTP ở **một chỗ duy nhất**, giữ nguyên mã HTTP, `message` và shape `{ statusCode, message, requestId }`. Không viết filter/interceptor ánh xạ theo module.
 - Filter vẫn đổi lỗi Prisma (`P2002`, `P2003`, `P2011`, `P2014`, `P2025`) làm lưới an toàn. Adapter chỉ tự bắt lỗi Prisma khi cần message nghiệp vụ cụ thể (ví dụ trùng slug) và đổi sang lỗi chung.
 - Tầng HTTP (guard, strategy, controller trong `presentation/`, `admin/`, `storefront/`) vẫn được ném HTTP exception của NestJS.
 - Response, log level và request-id: [error-logging-conventions.md](error-logging-conventions.md).
@@ -95,7 +93,7 @@ Một cách duy nhất cho toàn app: "hộp giao dịch" dựa trên `AsyncLoca
 
 - Service mở giao dịch bằng `await this.transactionRunner.run(async () => { ... })` rồi gọi port/service công khai như bình thường. Adapter Prisma tự dùng client của giao dịch đang mở (nếu có), không thì dùng client thường.
 - `TransactionRunner.run<T>(work: () => Promise<T>, opts?: { isolationLevel?: Prisma.TransactionIsolationLevel; timeout?: number; maxWait?: number }): Promise<T>`: service chọn mức cô lập khi mở giao dịch (mặc định `Read Committed`); adapter nhập vào giao dịch không tự đặt isolation. Nơi gọi `run` sở hữu việc retry khi gặp `P2034`. Chỉ giao dịch ngoài cùng áp dụng `opts`.
-- `TransactionRunner` (có từ task 39) là `abstract class` ở `src/infrastructure/database/transaction-runner.port.ts` (port dùng chung, khớp mẫu `*.port.js` của luật lint 2), cài đặt bằng `TransactionHost` của `@nestjs-cls/transactional` (kèm `nestjs-cls` và adapter Prisma). **Chỉ** code trong `infrastructure/` được import thư viện. Đổi thư viện sau này chỉ sửa tầng `infrastructure/`.
+- `TransactionRunner` là `abstract class` ở `src/infrastructure/database/transaction-runner.port.ts` (port dùng chung, khớp mẫu `*.port.js` của luật lint 2), cài đặt bằng `TransactionHost` của `@nestjs-cls/transactional` (kèm `nestjs-cls` và adapter Prisma). **Chỉ** code trong `infrastructure/` được import thư viện. Đổi thư viện sau này chỉ sửa tầng `infrastructure/`.
 - **Không** truyền `tx` qua port; **không** dùng `@Transactional()` trong service (gắn `application/` vào thư viện).
 - Giao dịch lồng nhau nhập vào giao dịch ngoài (propagation Required): một service công khai dùng được cả khi gọi riêng lẫn bên trong giao dịch của checkout. Không dùng `Nested`/`RequiresNew` khi chưa có quyết định riêng.
 - **Không gọi ra ngoài trong `run()`:** không gửi mail, upload, gọi Google/provider. Làm sau khi giao dịch xong hoặc qua outbox ([ADR 0003](../adr/0003-inventory-reservations-and-transactional-outbox.md)). Giữ giao dịch ngắn (Prisma hủy sau 5 s mặc định).
@@ -124,14 +122,14 @@ Một cách duy nhất cho toàn app: "hộp giao dịch" dựa trên `AsyncLoca
 
 ## 8. Giới hạn kích thước file
 
-- Mục tiêu khoảng **150** dòng, giới hạn cứng **200** dòng mỗi file (không đếm dòng trống và comment); `max-lines` chặn (có từ task 40). Vượt thì tách theo trách nhiệm, không tách chỉ để đạt con số.
+- Mục tiêu khoảng **150** dòng, giới hạn cứng **200** dòng mỗi file (không đếm dòng trống và comment); `max-lines` chặn. Vượt thì tách theo trách nhiệm, không tách chỉ để đạt con số.
 - **Miễn:** code sinh tự động (`src/generated/`) và file test (`*.spec.ts`, `*.e2e-spec.ts`). Ngoại lệ cho một file cụ thể chỉ khi có comment giải thích lý do ngay trong file.
 
 ## 9. Bộ luật lint
 
-> Script sinh đã có từ task 40. Luật 1–6 chỉ chặn thật với module trong `MIGRATED_MODULES` (mục `<module>/<feature>` chỉ bật cho feature đó, đến khi cả module chuyển xong; `catalog` từng dùng `catalog/category` ở task 43); module chưa chuyển đổi vẫn review thủ công theo các luật này.
+> Luật 1–6 áp dụng tự động cho mọi thư mục dưới `src/modules/` (script đọc danh sách module từ ổ đĩa; feature của module nhiều feature khai báo trong `MODULE_FEATURES`). Luật 7 áp dụng cho toàn `src/`.
 
-Cấu hình bằng `no-restricted-imports` và `max-lines` của oxlint, sinh bởi `scripts/generate-oxlint-boundaries.ts` (có từ task 40; không sửa tay phần sinh trong `oxlint.json`).
+Cấu hình bằng `no-restricted-imports` và `max-lines` của oxlint, sinh bởi `scripts/generate-oxlint-boundaries.ts` (không sửa tay phần sinh trong `oxlint.json`).
 
 1. `domain/` không import `@nestjs/**`, `#src/infrastructure/**`, `#src/generated/**`.
 2. `application/` không import `#src/generated/**`, `PrismaService`, `nestjs-cls`/`@nestjs-cls/**`, adapter trong `infrastructure/`; chỉ được import port dùng chung `#src/infrastructure/**/*.port.js`.

@@ -20,7 +20,7 @@ Chi tiết cột, ràng buộc, enum: [`../11-database.md` §4.5](../11-database
 
 ## 3. Interface cho module khác
 
-Hàm không nhận `tx`: module gọi bọc lời gọi trong `TransactionRunner.run()` (có từ task 39) và adapter của `inventory` tự nhập vào giao dịch đang mở; khoá `inventory` theo `variant_id` tăng dần.
+Hàm không nhận `tx`: module gọi bọc lời gọi trong `TransactionRunner.run()` và adapter của `inventory` tự nhập vào giao dịch đang mở; khoá `inventory` theo `variant_id` tăng dần.
 
 | Hàm                                           | Gọi ở                                                                                                                  |
 | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |

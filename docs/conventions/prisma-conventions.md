@@ -96,7 +96,7 @@ return this.prisma.product.findUnique({
 
 ### 4.1. Transaction
 
-> `TransactionRunner` (`src/infrastructure/database/transaction-runner.port.ts`) có từ task 39; module chưa chuyển đổi giữ cách hiện tại.
+> `TransactionRunner` nằm ở `src/infrastructure/database/transaction-runner.port.ts`.
 
 Service mở giao dịch bằng `transactionRunner.run(...)` và gọi port như bình thường; không truyền `tx` qua port ([module-architecture-conventions.md §6](module-architecture-conventions.md#6-transaction)). Ví dụ dưới là cách **adapter/`TransactionRunner` trong `infrastructure/`** biểu diễn một interactive transaction của Prisma (bên trong callback chỉ dùng `tx`, không dùng `this.prisma`); khoá dòng đặt ở adapter của module chủ bảng:
 
@@ -147,7 +147,7 @@ this.prisma.product.findMany({
 
 ## 6. Testing
 
-- Unit test service: mock `PrismaService` bằng object chỉ chứa các method service gọi (`vi.fn()`), không kết nối DB.
+- Unit test service: dựng fake Persistence Port (object chỉ chứa các method service gọi, `vi.fn()`), không kết nối DB.
 - E2E (`npm run test:e2e`) chạy trên Postgres thật đã `migrate deploy` + seed; dựng app qua `test/support/create-test-app.ts`, tạo dữ liệu qua helper (`create-test-user.ts`). Mỗi test tự tạo dữ liệu với giá trị unique (email/sku ngẫu nhiên) để không phụ thuộc thứ tự chạy.
 - Logic dựa vào ràng buộc DB (partial unique, CHECK, row lock) phải có e2e test — mock không bắt được.
 

@@ -4,7 +4,7 @@
 
 Dùng placeholder **`Resource`/`resource`** — class và feature folder dùng số ít (`Product`, `product/`), route dùng số nhiều (`/products`). Business rule cụ thể của resource sống ở `../architecture/modules/<module>.md`.
 
-Các ví dụ trong file này minh họa **trình tự các bước** cho resource CRUD generic. Code mẫu ở service/test (B5, phần test, phụ lục) đang gọi `PrismaService` trực tiếp và ném HTTP exception theo cách cũ; với module mới và module đã chuyển đổi, service phải gọi Persistence Port, ném lỗi từ `src/common/errors/` và mở giao dịch bằng `TransactionRunner` theo [module-architecture-conventions.md](module-architecture-conventions.md). Phần code mẫu sẽ được cập nhật khi các module được chuyển đổi.
+Các ví dụ trong file này minh họa **trình tự các bước** cho resource CRUD generic. Service gọi Persistence Port (adapter Prisma nằm ở `infrastructure/`), ném lỗi từ `src/common/errors/` và mở giao dịch bằng `TransactionRunner`, theo [module-architecture-conventions.md](module-architecture-conventions.md). Ví dụ thật: [`src/modules/voucher/`](../../src/modules/voucher/).
 
 ## B0. Requirement / Contract (rút gọn cho CRUD)
 
@@ -44,11 +44,23 @@ Cấu trúc đích generic (ESM — **mọi import nội bộ có đuôi `.js`**
 
 ```
 src/modules/resource/
-  dto/
-    create-resource.dto.ts
-    update-resource.dto.ts
-  resource.controller.ts
-  resource.service.ts
+  domain/
+    resource.model.ts            # Domain Model: type thuần
+  application/
+    resource.service.ts
+    ports/
+      resource.repository.ts     # abstract class: Port và token DI
+  infrastructure/
+    prisma-resource.repository.ts
+  admin/                         # bề mặt Back-office (storefront/ tương tự)
+    controllers/
+      resource.controller.ts
+    dto/
+      create-resource.dto.ts
+      update-resource.dto.ts
+      resource-response.dto.ts
+    mappers/
+      resource.mapper.ts
   resource.module.ts
 ```
 
@@ -76,65 +88,88 @@ export class CreateResourceDto {
 
 // update-resource.dto.ts
 import { PartialType } from '@nestjs/swagger';
-import { CreateResourceDto } from '#src/modules/resource/dto/create-resource.dto.js';
+import { CreateResourceDto } from '#src/modules/resource/admin/dto/create-resource.dto.js';
 
 export class UpdateResourceDto extends PartialType(CreateResourceDto) {}
 ```
 
 Quy tắc validation và DTO: [api-rules.md §R1](api-rules.md#r1-request-dto--validation).
 
-## B5. Service
+## B5. Service, Port và adapter
 
-Quy tắc về Repository, lỗi và pre-fetch: [api-rules.md §R2–R3](api-rules.md#r2-service--use-case); Prisma Client và transaction: [prisma-conventions.md §4](prisma-conventions.md#4-prisma-client-trong-nestjs).
+Quy tắc về Port, lỗi và pre-fetch: [api-rules.md §R2–R3](api-rules.md#r2-service--use-case); Prisma Client và transaction: [prisma-conventions.md §4](prisma-conventions.md#4-prisma-client-trong-nestjs).
 
 ```ts
-// resource.service.ts
-import { Injectable, NotFoundException } from '@nestjs/common';
-import type { Resource } from '#src/generated/prisma/client.js';
-import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
-import { CreateResourceDto } from '#src/modules/resource/dto/create-resource.dto.js';
-import { UpdateResourceDto } from '#src/modules/resource/dto/update-resource.dto.js';
+// domain/resource.model.ts
+export type Resource = { id: string; name: string; description: string | null };
+
+// application/ports/resource.repository.ts — abstract class vừa là kiểu vừa là token DI
+export abstract class ResourceRepository {
+  abstract create(data: { name: string; description?: string }): Promise<Resource>;
+  abstract findPage(skip: number, take: number): Promise<{ items: Resource[]; total: number }>;
+  abstract findById(id: string): Promise<Resource | null>;
+  abstract update(id: string, data: { name?: string; description?: string }): Promise<Resource>;
+  abstract remove(id: string): Promise<void>;
+}
+
+// application/resource.service.ts
+import { Injectable } from '@nestjs/common';
+import { NotFoundError } from '#src/common/errors/business-errors.js';
 import { PaginationDto } from '#src/common/pagination/pagination.dto.js';
+import type { Resource } from '#src/modules/resource/domain/resource.model.js';
+import { ResourceRepository } from '#src/modules/resource/application/ports/resource.repository.js';
 
 @Injectable()
 export class ResourceService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly resources: ResourceRepository) {}
 
-  create(createResourceDto: CreateResourceDto): Promise<Resource> {
-    return this.prisma.resource.create({ data: createResourceDto });
+  create(data: { name: string; description?: string }): Promise<Resource> {
+    return this.resources.create(data);
   }
 
   async findAll({ page, limit }: PaginationDto) {
-    const [data, total] = await Promise.all([
-      this.prisma.resource.findMany({
-        skip: (page - 1) * limit,
-        take: limit,
-        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], // tie-breaker, giữ thứ tự ổn định
-      }),
-      this.prisma.resource.count(),
-    ]);
-    return { data, meta: { page, limit, total, totalPages: Math.ceil(total / limit) } };
+    const { items, total } = await this.resources.findPage((page - 1) * limit, limit);
+    return { data: items, meta: { page, limit, total, totalPages: Math.ceil(total / limit) } };
   }
 
   async findOne(id: string): Promise<Resource> {
-    const resource = await this.prisma.resource.findUnique({ where: { id } });
-    if (!resource) {
-      throw new NotFoundException(`Resource #${id} not found`);
-    }
+    const resource = await this.resources.findById(id);
+    if (!resource) throw new NotFoundError(`Resource #${id} not found`);
     return resource;
   }
 
-  async update(id: string, updateResourceDto: UpdateResourceDto): Promise<Resource> {
-    return this.prisma.resource.update({ where: { id }, data: updateResourceDto });
+  update(id: string, data: { name?: string; description?: string }): Promise<Resource> {
+    return this.resources.update(id, data);
   }
 
-  async remove(id: string): Promise<void> {
-    await this.prisma.resource.delete({ where: { id } });
+  remove(id: string): Promise<void> {
+    return this.resources.remove(id);
   }
 }
+
+// infrastructure/prisma-resource.repository.ts — chỗ duy nhất được import PrismaService
+@Injectable()
+export class PrismaResourceRepository extends ResourceRepository {
+  constructor(private readonly prisma: PrismaService) {
+    super();
+  }
+
+  async findPage(skip: number, take: number) {
+    const [items, total] = await Promise.all([
+      this.prisma.resource.findMany({ skip, take, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }] }), // tie-breaker, giữ thứ tự ổn định
+      this.prisma.resource.count(),
+    ]);
+    return { items, total };
+  }
+
+  // create, findById, update, remove: cùng kiểu, ánh xạ record Prisma sang Domain Model
+}
+
+// resource.module.ts — gắn adapter vào Port
+providers: [ResourceService, PrismaResourceRepository, { provide: ResourceRepository, useExisting: PrismaResourceRepository }],
 ```
 
-Nếu use case cần atomicity, xác định boundary theo [api-rules.md §R4](api-rules.md#r4-transaction) và [prisma-conventions.md §4.1](prisma-conventions.md#41-transaction).
+Nếu use case cần atomicity, service bọc công việc trong `transactionRunner.run(async () => { ... })` theo [api-rules.md §R4](api-rules.md#r4-transaction) và [prisma-conventions.md §4.1](prisma-conventions.md#41-transaction).
 
 ## B6. Controller
 
@@ -159,10 +194,14 @@ import { ApiCreatedResponse, ApiNoContentResponse, ApiOkResponse, ApiOperation, 
 import { Authorize } from '#src/security/authorization/permissions/authorize.decorator.js';
 import { Permission } from '#src/security/contracts/permission.enum.js';
 import { API_TAGS } from '#src/common/swagger/api-tags.js';
-import { ResourceService } from '#src/modules/resource/resource.service.js';
-import { CreateResourceDto } from '#src/modules/resource/dto/create-resource.dto.js';
-import { ResourceResponseDto, PaginatedResourceResponseDto } from '#src/modules/resource/dto/resource-response.dto.js';
-import { UpdateResourceDto } from '#src/modules/resource/dto/update-resource.dto.js';
+import { ResourceService } from '#src/modules/resource/application/resource.service.js';
+import { CreateResourceDto } from '#src/modules/resource/admin/dto/create-resource.dto.js';
+import {
+  ResourceResponseDto,
+  PaginatedResourceResponseDto,
+} from '#src/modules/resource/admin/dto/resource-response.dto.js';
+import { UpdateResourceDto } from '#src/modules/resource/admin/dto/update-resource.dto.js';
+import { toResourceResponse } from '#src/modules/resource/admin/mappers/resource.mapper.js';
 import { PaginationDto } from '#src/common/pagination/pagination.dto.js';
 
 @ApiTags(API_TAGS.RESOURCES.name)
@@ -176,8 +215,8 @@ export class ResourceController {
   @Authorize(Permission.RESOURCE_MANAGE)
   @ApiOperation({ summary: 'Create a new resource' })
   @ApiCreatedResponse({ type: ResourceResponseDto })
-  create(@Body() createResourceDto: CreateResourceDto) {
-    return this.resourceService.create(createResourceDto);
+  async create(@Body() createResourceDto: CreateResourceDto) {
+    return toResourceResponse(await this.resourceService.create(createResourceDto));
   }
 
   // Read → public nếu resource không cần bảo vệ, bỏ guard.
@@ -191,16 +230,16 @@ export class ResourceController {
   @Get(':id')
   @ApiOperation({ summary: 'Get a resource by id' })
   @ApiOkResponse({ type: ResourceResponseDto })
-  findOne(@Param('id', ParseUUIDPipe) id: string) {
-    return this.resourceService.findOne(id);
+  async findOne(@Param('id', ParseUUIDPipe) id: string) {
+    return toResourceResponse(await this.resourceService.findOne(id));
   }
 
   @Patch(':id')
   @Authorize(Permission.RESOURCE_MANAGE)
   @ApiOperation({ summary: 'Update a resource' })
   @ApiOkResponse({ type: ResourceResponseDto })
-  update(@Param('id', ParseUUIDPipe) id: string, @Body() updateResourceDto: UpdateResourceDto) {
-    return this.resourceService.update(id, updateResourceDto);
+  async update(@Param('id', ParseUUIDPipe) id: string, @Body() updateResourceDto: UpdateResourceDto) {
+    return toResourceResponse(await this.resourceService.update(id, updateResourceDto));
   }
 
   @Delete(':id')
@@ -214,7 +253,7 @@ export class ResourceController {
 }
 ```
 
-Chi tiết route/status, authorization, error mapping và ID pipe nằm ở [api-rules.md §R1, §R5–R6](api-rules.md#r1-request-dto--validation).
+Controller chỉ nhận request, gọi service và đổi Domain Model sang Response DTO bằng mapper (`admin/mappers/`); `findAll` map từng phần tử của `data` tương tự. Chi tiết route/status, authorization, error mapping và ID pipe nằm ở [api-rules.md §R1, §R5–R6](api-rules.md#r1-request-dto--validation).
 
 ## B7. Response DTO
 
@@ -268,51 +307,43 @@ Chiến lược và mức test cần có: [api-rules.md §R10](api-rules.md#r10-
 ### a. Service unit test
 
 ```ts
-// resource.service.spec.ts
-import { Test } from '@nestjs/testing';
-import { NotFoundException } from '@nestjs/common';
+// application/resource.service.spec.ts — fake Port, không dựng Prisma
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { ResourceService } from '#src/modules/resource/resource.service.js';
-import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
+import { NotFoundError } from '#src/common/errors/business-errors.js';
+import { ResourceService } from '#src/modules/resource/application/resource.service.js';
+import { ResourceRepository } from '#src/modules/resource/application/ports/resource.repository.js';
 
 describe('ResourceService', () => {
   let service: ResourceService;
-  const prismaMock = {
-    resource: {
-      create: vi.fn(),
-      findMany: vi.fn(),
-      count: vi.fn(),
-      findUnique: vi.fn(),
-      update: vi.fn(),
-      delete: vi.fn(),
-    },
-  };
+  const repo = {
+    create: vi.fn(),
+    findPage: vi.fn(),
+    findById: vi.fn(),
+    update: vi.fn(),
+    remove: vi.fn(),
+  } satisfies Record<keyof ResourceRepository, unknown>;
 
-  beforeEach(async () => {
-    const moduleRef = await Test.createTestingModule({
-      providers: [ResourceService, { provide: PrismaService, useValue: prismaMock }],
-    }).compile();
-
-    service = moduleRef.get(ResourceService);
+  beforeEach(() => {
     vi.clearAllMocks();
+    service = new ResourceService(repo as unknown as ResourceRepository);
   });
 
-  it('findOne ném NotFoundException khi không tìm thấy', async () => {
-    prismaMock.resource.findUnique.mockResolvedValue(null);
-    await expect(service.findOne('missing-id')).rejects.toThrow(NotFoundException);
+  it('findOne ném NotFoundError khi không tìm thấy', async () => {
+    repo.findById.mockResolvedValue(null);
+    await expect(service.findOne('missing-id')).rejects.toThrow(NotFoundError);
   });
 
-  it('create gọi prisma.resource.create với đúng data', async () => {
+  it('create chuyển đúng data cho port', async () => {
     const dto = { name: 'Học NestJS' };
-    prismaMock.resource.create.mockResolvedValue({ id: '1', ...dto });
+    repo.create.mockResolvedValue({ id: '1', description: null, ...dto });
     const result = await service.create(dto);
-    expect(prismaMock.resource.create).toHaveBeenCalledWith({ data: dto });
-    expect(result).toEqual({ id: '1', ...dto });
+    expect(repo.create).toHaveBeenCalledWith(dto);
+    expect(result).toEqual({ id: '1', description: null, ...dto });
   });
 });
 ```
 
-Service có business rule riêng → thêm case cho nhánh đó (vd. `create` ném `ConflictException` khi trùng unique).
+Service có business rule riêng → thêm case cho nhánh đó (vd. `create` ném `ConflictError` khi trùng unique).
 
 ### b. API e2e — `supertest`
 
@@ -397,31 +428,19 @@ Git/PR: xem [git-workflow.md](../../CONTRIBUTING.md).
 Minh hoạ cho [api-rules.md §C](api-rules.md#c-businessuse-case-api-non-crud) — chưa implement; đối chiếu schema thật trước khi dùng.
 
 ```ts
-// OrdersService.cancelOrder
-return this.prisma.$transaction(async (tx) => {
-  const order = await tx.order.findUniqueOrThrow({
-    where: { id },
-    include: { items: true },
-  });
-  // check ownership (order.userId === userId) — ném ForbiddenException nếu sai
+// OrderService.cancelOrder — Port thay cho `tx`: adapter tự nhập vào giao dịch đang mở
+return this.transactionRunner.run(async () => {
+  const order = await this.orders.findWithItems(id);
+  if (!order) throw new NotFoundError('Order not found');
+  if (order.userId !== userId) throw new ForbiddenError('Not your order');
 
   // TODO: refund gọi NGOÀI transaction; TODO: audit log
 
-  // Conditional atomic update: điều kiện status nằm trong WHERE, chống 2 request huỷ đồng thời
-  const result = await tx.order.updateMany({
-    where: { id, status: 'PENDING' },
-    data: { status: 'CANCELLED' },
-  });
-  if (result.count === 0) {
-    throw new ConflictException('Order không ở trạng thái có thể huỷ');
-  }
+  // Conditional atomic update: điều kiện status nằm trong WHERE (ở adapter), chống 2 request huỷ đồng thời
+  const cancelled = await this.orders.cancelIfPending(id);
+  if (!cancelled) throw new ConflictError('Order không ở trạng thái có thể huỷ');
 
-  for (const item of order.items) {
-    await tx.inventory.update({
-      where: { variantId: item.variantId },
-      data: { quantity: { increment: item.quantity } },
-    });
-  }
+  await this.inventory.restock(order.items); // qua service công khai của module inventory
   return order;
 });
 
