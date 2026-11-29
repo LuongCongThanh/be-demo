@@ -12,11 +12,19 @@ import { PrismaOrderRepository } from '#src/modules/checkout/infrastructure/pris
 import { CheckoutController } from '#src/modules/checkout/storefront/controllers/checkout.controller.js';
 import { OptionalCustomerAuthGuard } from '#src/modules/checkout/storefront/guards/optional-customer-auth.guard.js';
 import { InventoryModule } from '#src/modules/inventory/inventory.module.js';
+import { PaymentModule } from '#src/modules/payment/payment.module.js';
 import { VoucherModule } from '#src/modules/voucher/voucher.module.js';
 
 /** Tính thử và đặt đơn COD (ADR-0013). Đọc Catalog/Inventory/Voucher qua class công khai của từng module. */
 @Module({
-  imports: [PassportModule.register({}), IdempotencyModule, CatalogModule, InventoryModule, VoucherModule],
+  imports: [
+    PassportModule.register({}),
+    IdempotencyModule,
+    CatalogModule,
+    InventoryModule,
+    PaymentModule,
+    VoucherModule,
+  ],
   controllers: [CheckoutController],
   providers: [
     CheckoutCalculatorService,

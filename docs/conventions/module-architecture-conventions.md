@@ -82,7 +82,7 @@ constructor(private readonly carts: CartRepository) {}
 
 ## 5. Xử lý lỗi
 
-- Bộ lỗi nghiệp vụ dùng chung ở `src/common/errors/` (có từ task 39), cùng kế thừa một lớp gốc: `NotFoundError` (404), `ConflictError` (409), `InvalidInputError` (400), `UnprocessableError` (422), `UnauthenticatedError` (401), `ForbiddenError` (403).
+- Bộ lỗi nghiệp vụ dùng chung ở `src/common/errors/` (có từ task 39), cùng kế thừa một lớp gốc: `NotFoundError` (404), `ConflictError` (409), `InvalidInputError` (400), `UnprocessableError` (422), `UnauthenticatedError` (401), `ForbiddenError` (403), `UnavailableError` (503, dịch vụ ngoài như Cổng thanh toán không dùng được).
 - `domain/` và `application/` chỉ ném lỗi từ bộ này (hoặc lớp con, ví dụ `CategorySlugConflictError extends ConflictError`); **không** import HTTP exception của `@nestjs/common`.
 - `AllExceptionsFilter` (`src/http/filters/all-exceptions.filter.ts`; nhánh đổi lỗi chung có từ task 39) đổi lỗi sang HTTP ở **một chỗ duy nhất**, giữ nguyên mã HTTP, `message` và shape `{ statusCode, message, requestId }`. Không viết filter/interceptor ánh xạ theo module.
 - Filter vẫn đổi lỗi Prisma (`P2002`, `P2003`, `P2011`, `P2014`, `P2025`) làm lưới an toàn. Adapter chỉ tự bắt lỗi Prisma khi cần message nghiệp vụ cụ thể (ví dụ trùng slug) và đổi sang lỗi chung.

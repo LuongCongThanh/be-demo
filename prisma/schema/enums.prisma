@@ -46,6 +46,23 @@ enum PaymentMethod {
   ONLINE
 }
 
+enum PaymentGateway {
+  VNPAY
+  MOMO
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  EXPIRED
+}
+
+enum PaymentConfirmationSource {
+  IPN
+  RECONCILIATION
+}
+
 // English category names: automatic translation or an editorial override.
 enum CategoryTranslationStatus {
   PENDING

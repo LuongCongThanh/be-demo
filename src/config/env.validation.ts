@@ -98,6 +98,52 @@ export class EnvironmentVariables {
   @IsString()
   FRONTEND_URL?: string;
 
+  // Thanh toán online (module payment). Tuỳ chọn: thiếu thì chỉ Cổng đó báo 503 khi người mua chọn, app vẫn chạy.
+  @emptyStringToUndefined()
+  @IsOptional()
+  @IsString()
+  PUBLIC_API_URL?: string;
+
+  @emptyStringToUndefined()
+  @IsOptional()
+  @IsString()
+  VNPAY_TMN_CODE?: string;
+
+  @emptyStringToUndefined()
+  @IsOptional()
+  @IsString()
+  VNPAY_HASH_SECRET?: string;
+
+  @emptyStringToUndefined()
+  @IsOptional()
+  @IsString()
+  VNPAY_PAYMENT_URL?: string;
+
+  @emptyStringToUndefined()
+  @IsOptional()
+  @IsString()
+  VNPAY_API_URL?: string;
+
+  @emptyStringToUndefined()
+  @IsOptional()
+  @IsString()
+  MOMO_PARTNER_CODE?: string;
+
+  @emptyStringToUndefined()
+  @IsOptional()
+  @IsString()
+  MOMO_ACCESS_KEY?: string;
+
+  @emptyStringToUndefined()
+  @IsOptional()
+  @IsString()
+  MOMO_SECRET_KEY?: string;
+
+  @emptyStringToUndefined()
+  @IsOptional()
+  @IsString()
+  MOMO_ENDPOINT?: string;
+
   // Đọc chuỗi gốc `obj[key]`: `enableImplicitConversion` biến mọi chuỗi khác
   // rỗng (kể cả 'false') thành `true`. Giá trị lạ giữ nguyên để @IsBoolean() báo lỗi.
   @Transform(({ obj, key }: { obj: Record<string, unknown>; key: string }) => {

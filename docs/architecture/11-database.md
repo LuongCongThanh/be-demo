@@ -637,30 +637,31 @@ Một dòng cho **mỗi lần thử** thanh toán online (ADR 0004): một đơn
 | id                     | uuid                                          | PK                           |                                      |
 | order_id               | uuid                                          | FK → orders RESTRICT, NN, IX |                                      |
 | gateway                | enum `vnpay`/`momo`                           | NN                           | BR-PAY-01                            |
-| gateway_txn_ref        | text                                          | UK, NN                       | mã gửi Cổng                          |
+| gateway_txn_ref        | varchar(100)                                  | UK, NN                       | mã gửi Cổng (`<mã đơn>-<6 ký tự>`)   |
 | gateway_txn_id         | text                                          |                              | mã giao dịch Cổng trả về             |
-| amount_requested       | bigint                                        | NN                           |                                      |
-| amount_captured        | bigint                                        |                              | BR-PAY-04                            |
+| amount_requested       | bigint                                        | NN, CHECK > 0                |                                      |
+| amount_captured        | bigint                                        | CHECK >= 0                   | BR-PAY-04                            |
 | status                 | enum `pending`/`succeeded`/`failed`/`expired` | NN                           |                                      |
+| payment_url            | text                                          |                              | link Cổng trả, retry dùng lại        |
 | payment_url_expires_at | timestamptz                                   | NN                           | phút thứ 10 (BR-INV-05)              |
 | confirmed_via          | enum `ipn`/`reconciliation`                   |                              | không bao giờ Return URL (BR-PAY-02) |
 | succeeded_at           | timestamptz                                   |                              |                                      |
+| last_reconciled_at     | timestamptz                                   |                              | lần Đối soát gần nhất                |
 | created_at, updated_at | timestamptz                                   | NN                           |                                      |
 
-IX `(status, created_at)` cho job Đối soát 5 phút. Tối đa một dòng `succeeded` được dùng để đưa đơn vào `PLACED`; mọi khoản thu thành công khác của cùng đơn đều sinh yêu cầu Hoàn tiền (BR-PAY-05, kiểm tra ở service).
+IX `(order_id, created_at DESC)` cho lần thử mới nhất của đơn; IX `(status, last_reconciled_at, created_at)` cho job Đối soát 5 phút. Tối đa một dòng `succeeded` được dùng để đưa đơn vào `PLACED`; mọi khoản thu thành công khác của cùng đơn đều sinh yêu cầu Hoàn tiền (BR-PAY-05, kiểm tra ở service).
 
 #### `payment_notifications`
 
-| Cột             | Kiểu                | Ràng buộc              | Ghi chú                                               |
-| --------------- | ------------------- | ---------------------- | ----------------------------------------------------- |
-| id              | uuid                | PK                     |                                                       |
-| payment_id      | uuid                | FK → payments RESTRICT | null nếu không khớp được                              |
-| gateway         | enum `vnpay`/`momo` | NN                     |                                                       |
-| dedup_key       | text                | NN                     | UK `(gateway, dedup_key)` → xử lý một lần (BR-PAY-03) |
-| signature_valid | boolean             | NN                     |                                                       |
-| raw_payload     | jsonb               | NN                     | thời hạn lưu chờ chốt (`business/06` §5)              |
-| processed_at    | timestamptz         |                        |                                                       |
-| received_at     | timestamptz         | NN                     |                                                       |
+| Cột          | Kiểu                | Ràng buộc                        | Ghi chú                                                                        |
+| ------------ | ------------------- | -------------------------------- | ------------------------------------------------------------------------------ |
+| id           | uuid                | PK                               |                                                                                |
+| payment_id   | uuid                | FK → payments RESTRICT           | null nếu không khớp được                                                       |
+| gateway      | enum `vnpay`/`momo` | NN                               |                                                                                |
+| dedup_key    | text                | NN                               | UK `(gateway, dedup_key)` → xử lý một lần (BR-PAY-03)                          |
+| raw_payload  | jsonb               | NN                               | chỉ lưu thông báo đã xác minh chữ ký; thời hạn lưu chờ chốt (`business/06` §5) |
+| processed_at | timestamptz         | IX `(processed_at, received_at)` | đã áp dụng xong; trùng khoá mà chưa có thì xử lý lại                           |
+| received_at  | timestamptz         | NN                               |                                                                                |
 
 #### `cod_collections`
 

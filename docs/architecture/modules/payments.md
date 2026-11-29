@@ -7,7 +7,9 @@
 - Sở hữu: Thanh toán online (mỗi lần thử một bản ghi), thông báo thô từ Cổng (IPN, kết quả Đối soát), khoản thu COD.
 - Adapter `PaymentGateway` cho VNPay và MoMo; tạo link thanh toán; xác minh chữ ký; Đối soát.
 - Quyết định một thông báo có phải **bằng chứng đã thu tiền** (chỉ khi Cổng báo đã thu — `captured`) và số tiền có khớp không (BR-PAY-04).
-- Không sở hữu: trạng thái Đơn (`ordering`), Hoàn tiền (`refunds-returns`). Thanh toán thành công được báo cho `ordering` qua interface `ordering.onPaymentSucceeded` (ordering khai báo, payments gọi — không import ngược, [`../02-modules.md`](../02-modules.md) §3); khoản thu sai gọi `refunds-returns.requestRefund`.
+- Không sở hữu: trạng thái Đơn (`ordering`), Hoàn tiền (`refunds-returns`).
+- **Ai điều phối (chốt 2026-11-29, task 29):** module code `checkout` (phần `ordering` đã có) điều phối thanh toán online; chỉ có chiều `checkout → payment`, `payment` không gọi module nghiệp vụ nào. Endpoint tạo link, webhook IPN, bước xác nhận thanh toán (dùng chung cho IPN và Đối soát) và job hết hạn nằm trong `checkout`; trong một `TransactionRunner.run()` checkout khoá Đơn, gọi `PaymentService` để ghi kết quả lần thử, gọi `InventoryService` để chuyển Giữ hàng, rồi đổi trạng thái Đơn. Lý do: phụ thuộc một chiều kiểu NestJS thường, không cần port gọi ngược hay `forwardRef`. Mô tả cũ "`payments` gọi `ordering.onPaymentSucceeded`" thay bằng cách này.
+- Code: `src/modules/payment/` (adapter VNPay/MoMo ở `infrastructure/`, port `PaymentGatewayClient` ở `application/ports/`).
 
 ## 2. Mô hình
 
@@ -20,6 +22,16 @@ Chi tiết cột, ràng buộc, enum: [`../11-database.md` §4.7](../11-database
 ## 3. Interface public
 
 Hàm không nhận `tx`: caller bọc lời gọi trong `TransactionRunner.run()` (có từ task 39) và adapter của module này tự nhập vào giao dịch đang mở ([module-architecture-conventions.md §6](../../conventions/module-architecture-conventions.md#6-transaction)).
+
+Đã có trong code (`PaymentService`, task 29 phần A):
+
+| Hàm                                           | Ghi chú                                                                                                       |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `startAttempt(order, gateway)`                | Ghi lần thử `pending`, hạn link = `placed_at` + 10'; từ phút 7 ném 409. Không gọi Cổng                        |
+| `issueLink(paymentId, orderNumber, clientIp)` | Gọi Cổng tạo link (ngoài giao dịch); retry trả lại link đã lưu, cùng `gateway_txn_ref`                        |
+| `receiveNotification(gateway, payload)`       | Xác minh chữ ký (sai → 400, không ghi), ghi `payment_notifications` theo UK `(gateway, dedup_key)`, báo trùng |
+
+Bảng dưới là thiết kế ban đầu; phần COD và hoàn tiền làm ở task sau.
 
 | Hàm                                                          | Gọi bởi                             | Ghi chú                                              |
 | ------------------------------------------------------------ | ----------------------------------- | ---------------------------------------------------- |
@@ -104,4 +116,4 @@ BR-PAY-01..06, BR-SHP-07, BR-INV-05 (phút 7/10), US-305, US-306, US-608 (phần
 ## 9. Câu hỏi mở
 
 - Định dạng và danh sách trạng thái giao dịch thực tế của VNPay/MoMo (pending/authorized/captured) — chốt khi nghiệm thu sandbox.
-- Cổng có cho truyền `expiresAt` tuyệt đối không; nếu chỉ nhận thời lượng thì tính lại tại lúc tạo link.
+- Hạn link: VNPay nhận mốc tuyệt đối `vnp_ExpireDate`; MoMo nhận `orderExpireTime` (phút, tính lại lúc tạo link). Tên và đơn vị trường MoMo theo tài liệu v3, cần đối chiếu khi nghiệm thu sandbox.

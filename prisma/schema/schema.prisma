@@ -338,6 +338,7 @@ model Order {
   items                 OrderItem[]
   voucherUses           VoucherUsage[]
   awaitingDispatchItems AwaitingDispatchItem[]
+  payments              Payment[]
 
   @@index([userId, createdAt(sort: Desc)])
   @@index([status, createdAt(sort: Desc)])
@@ -455,4 +456,47 @@ model AuditLog {
   @@index([entityType, entityId])
   @@index([createdAt])
   @@map("audit_logs")
+}
+
+/// Mỗi lần thử thanh toán online là một dòng (BR-PAY-01). Bảng của module `payment`.
+model Payment {
+  id                  String                     @id @default(uuid()) @db.Uuid
+  orderId             String                     @map("order_id") @db.Uuid
+  gateway             PaymentGateway
+  gatewayTxnRef       String                     @unique @map("gateway_txn_ref") @db.VarChar(100)
+  gatewayTxnId        String?                    @map("gateway_txn_id") @db.VarChar(255)
+  amountRequested     BigInt                     @map("amount_requested")
+  amountCaptured      BigInt?                    @map("amount_captured")
+  status              PaymentStatus              @default(PENDING)
+  paymentUrl          String?                    @map("payment_url")
+  paymentUrlExpiresAt DateTime                   @map("payment_url_expires_at") @db.Timestamptz(6)
+  confirmedVia        PaymentConfirmationSource? @map("confirmed_via")
+  succeededAt         DateTime?                  @map("succeeded_at") @db.Timestamptz(6)
+  lastReconciledAt    DateTime?                  @map("last_reconciled_at") @db.Timestamptz(6)
+  createdAt           DateTime                   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime                   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  order         Order                 @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  notifications PaymentNotification[]
+
+  @@index([orderId, createdAt(sort: Desc)])
+  @@index([status, lastReconciledAt, createdAt])
+  @@map("payments")
+}
+
+/// Inbox IPN/Đối soát đã xác minh chữ ký; UK (gateway, dedup_key) chặn xử lý lặp (BR-PAY-03).
+model PaymentNotification {
+  id          String         @id @default(uuid()) @db.Uuid
+  paymentId   String?        @map("payment_id") @db.Uuid
+  gateway     PaymentGateway
+  dedupKey    String         @map("dedup_key") @db.VarChar(255)
+  rawPayload  Json           @map("raw_payload")
+  processedAt DateTime?      @map("processed_at") @db.Timestamptz(6)
+  receivedAt  DateTime       @default(now()) @map("received_at") @db.Timestamptz(6)
+
+  payment Payment? @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+
+  @@unique([gateway, dedupKey])
+  @@index([processedAt, receivedAt])
+  @@map("payment_notifications")
 }
