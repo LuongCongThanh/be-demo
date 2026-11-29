@@ -2,7 +2,7 @@
 
 Quy tắc chung khi viết `schema.prisma`, tạo migration và gọi Prisma Client trong NestJS. Tài liệu này **không** mô tả schema — nguồn sự thật về bảng, cột, quan hệ, index, CHECK là [`../architecture/11-database.md`](../architecture/11-database.md). Khi hai tài liệu mâu thuẫn, `11-database.md` thắng.
 
-Quy tắc phạm vi module: Prisma chỉ được dùng trong adapter ở `infrastructure/`. `domain/`, `application/`, `admin/`, `storefront/`, `presentation/` không import Prisma Client, Prisma Model, `Prisma.TransactionClient` hoặc Persistence Record; mọi truy cập DB đi qua Persistence Port và transaction đi qua `TransactionRunner` theo [module-architecture-conventions.md](module-architecture-conventions.md). Module chưa chuyển đổi xem mục _Migration status_ của [rule agent](../../.claude/rules/module-architecture.md).
+Quy tắc phạm vi module: Prisma chỉ được dùng trong adapter ở `infrastructure/`. `domain/`, `application/`, `admin/`, `storefront/`, `presentation/` không import Prisma Client, Prisma Model, `Prisma.TransactionClient` hoặc Persistence Record; mọi truy cập DB đi qua Persistence Port và transaction đi qua `TransactionRunner` theo [module-architecture-conventions.md](module-architecture-conventions.md).
 
 ## 1. Vị trí file
 
