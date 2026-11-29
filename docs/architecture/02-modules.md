@@ -118,6 +118,12 @@ src/
     │   ├── pricing/
     │   ├── product/
     │   └── product-option/
+    ├── checkout/            # đã chuyển sang kiến trúc chung (task 46); không export
+    │   ├── checkout.module.ts
+    │   ├── domain/          # checkout.model.ts, checkout-input.ts, checkout-pricing.ts
+    │   ├── application/     # checkout-calculator.service.ts, checkout-quote.service.ts, place-cod-order.service.ts, ports/
+    │   ├── infrastructure/  # prisma-checkout-quote.repository.ts, prisma-order.repository.ts, checkout-prisma.ts
+    │   └── storefront/      # controllers/, dto/, mappers/checkout-response.mapper.ts, guards/optional-customer-auth.guard.ts
     ├── identity/
     │   ├── access/
     │   ├── auth/

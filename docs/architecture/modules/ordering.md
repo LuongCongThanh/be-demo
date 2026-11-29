@@ -84,7 +84,8 @@ Hai bước theo BR-ORD-07 và [ADR 0013](../../adr/0013-checkout-must-match-con
 
 - `POST /api/v1/checkout/quote` nhận các dòng Biến thể trực tiếp, địa chỉ hai cấp, thông tin liên hệ và tối đa một Voucher. Dữ liệu giỏ hàng server-side chưa có trong source (task 26 đang chờ); tích hợp cart sẽ thay nguồn `items`, không đổi hợp đồng quote.
 - Giá khuyến mãi đang hiệu lực, tồn kho bán được (`quantity - reserved_quantity`), Voucher, miễn phí ship sau giảm và hạn mức COD được tính ở backend. GHN chưa tích hợp trong source; hiện dùng Phí ship dự phòng 30.000đ và đánh dấu trên quote/đơn.
-- `POST /api/v1/checkout/orders/COD` khoá quote, Biến thể, tồn kho và Voucher; đối chiếu fingerprint trong 15 phút; trong một transaction trừ tồn, ghi `awaiting_dispatch_items`, tạo Order + snapshot dòng + Voucher usage và lưu response idempotency. Chỉ phương thức COD được đặt trong slice này.
+- `POST /api/v1/checkout/orders/COD` khoá quote, Biến thể, tồn kho và Voucher; đối chiếu fingerprint trong 15 phút; trong một transaction tạo Order + snapshot dòng, trừ tồn và ghi `awaiting_dispatch_items`, ghi Voucher usage và lưu response idempotency. Chỉ phương thức COD được đặt trong slice này.
+- Code nằm ở module `checkout` (kiến trúc chung, task 46): `CheckoutQuoteService` (Tính thử) và `PlaceCodOrderService` (đặt đơn trong `TransactionRunner.run()`) dùng chung `CheckoutCalculatorService`. Checkout chỉ ghi bảng của mình (`checkout_quotes`, `orders`, `order_items`); dữ liệu và thao tác của module khác đi qua `CatalogService.getPurchasableVariants`, `InventoryService.getAvailability` / `commitStockForOrder`, `VoucherService.evaluate` / `recordUsage` và port `IdempotencyStore`.
 - `quote_id` nullable trong source để giữ tương thích với các Order legacy chưa có quote; mọi Order mới qua checkout có quote duy nhất. Xác thực địa chỉ theo danh mục hành chính và gắn đơn Guest theo email sẽ được nối khi các module fulfillment/customer tương ứng được triển khai.
 
 ```mermaid

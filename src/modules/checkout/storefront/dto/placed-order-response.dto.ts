@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { OrderStatus, PaymentMethod } from '#src/generated/prisma/enums.js';
+import { OrderStatus, PaymentMethod } from '#src/modules/checkout/domain/checkout.model.js';
 
 export class PlacedOrderResponseDto {
   @ApiProperty()
