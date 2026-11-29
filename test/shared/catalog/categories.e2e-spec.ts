@@ -7,7 +7,7 @@ import { PrismaCategoryTranslationJobRepository } from '#src/modules/catalog/cat
 import type { PrismaTransactionHost } from '#src/infrastructure/database/cls-transaction-runner.js';
 import type { Prisma } from '#src/generated/prisma/client.js';
 import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
-import { PasswordService } from '#src/modules/identity/auth/services/shared/password.service.js';
+import { PasswordService } from '#src/modules/identity/auth/application/password.service.js';
 import type { AccountType } from '#src/generated/prisma/enums.js';
 import { createTestUser } from '../../support/create-test-user.js';
 import { createTestApp } from '../../support/create-test-app.js';

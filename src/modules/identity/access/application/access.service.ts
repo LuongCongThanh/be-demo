@@ -4,6 +4,7 @@ import { ConflictError, NotFoundError } from '#src/common/errors/business-errors
 import type { Paginated } from '#src/common/pagination/paginate.js';
 import { AuditLog, type AuditJson } from '#src/infrastructure/audit/audit-log.port.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
+import { AuthService } from '#src/modules/identity/auth/application/auth.service.js';
 import { RoleRepository } from '#src/modules/identity/access/application/ports/role.repository.js';
 import {
   ADMIN_ROLE_READ_ONLY,
@@ -17,7 +18,13 @@ import {
   permissionGroups,
   sortedUnique,
 } from '#src/modules/identity/access/domain/role-rules.js';
-import type { NewRole, PermissionGroup, Role, RoleChanges } from '#src/modules/identity/access/domain/role.model.js';
+import type {
+  AccountClaims,
+  NewRole,
+  PermissionGroup,
+  Role,
+  RoleChanges,
+} from '#src/modules/identity/access/domain/role.model.js';
 
 export interface RoleEdit {
   name?: string;
@@ -47,6 +54,7 @@ export class AccessService {
     private readonly roles: RoleRepository,
     private readonly auditLog: AuditLog,
     private readonly transactionRunner: TransactionRunner,
+    private readonly auth: AuthService,
   ) {}
 
   listPermissions(): PermissionGroup[] {
@@ -104,6 +112,7 @@ export class AccessService {
       if (renaming || permissionsChanged) {
         affectedAccountIds = await this.roles.findHolderIds(id);
         await this.roles.endSessions(affectedAccountIds);
+        await this.auth.revokeRefreshTokens(affectedAccountIds);
       }
 
       const after = this.requireRole(await this.roles.findById(id));
@@ -143,6 +152,14 @@ export class AccessService {
    */
   async assertNotAdminHolder(accountId: string): Promise<void> {
     if (await this.roles.holdsAdminRole(accountId)) throw new ConflictError(SOLE_ADMIN_NOT_DISABLED);
+  }
+
+  /** Vai trò + Quyền thực của Tài khoản, để auth đưa vào access token. `Admin` luôn bằng toàn bộ enum. */
+  async resolveClaims(accountId: string): Promise<AccountClaims> {
+    const granted = await this.roles.findGrantedRoles(accountId);
+    const permissions = new Set<Permission>();
+    for (const role of granted) for (const permission of grantedPermissions(role)) permissions.add(permission);
+    return { roles: granted.map((r) => r.name).sort(), permissions: [...permissions].sort() };
   }
 
   private requireRole(role: Role | null): Role {

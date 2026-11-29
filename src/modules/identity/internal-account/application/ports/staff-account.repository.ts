@@ -19,6 +19,6 @@ export abstract class StaffAccountRepository {
   /** Chỉ Staff: Admin/Khách hàng trả `null`. Với `lockForUpdate`, khoá dòng `users` trước khi đọc. */
   abstract findStaff(id: string, options?: { lockForUpdate?: boolean }): Promise<StaffAccount | null>;
   abstract updateName(id: string, fullName: string): Promise<StaffAccount>;
-  /** Khi vô hiệu hoá: tăng `session_version` và thu hồi mọi refresh token còn hiệu lực. */
+  /** Khi vô hiệu hoá: tăng `session_version` (refresh token do auth thu hồi). */
   abstract updateStatus(id: string, status: AccountStatus): Promise<StaffAccount>;
 }

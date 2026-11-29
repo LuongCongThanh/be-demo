@@ -8,6 +8,7 @@ import { isUniqueViolation, violatedUniqueIndex } from '#src/infrastructure/data
 import { RoleRepository } from '#src/modules/identity/access/application/ports/role.repository.js';
 import { ADMIN_ROLE_NAME, ROLE_NAME_IN_USE } from '#src/modules/identity/access/domain/role-rules.js';
 import type {
+  GrantedRole,
   InternalAccountRef,
   NewRole,
   Role,
@@ -131,6 +132,18 @@ export class PrismaRoleRepository extends RoleRepository {
     return tx.user.findFirst({ where: { id, role: { in: ['STAFF', 'ADMIN'] } }, select: { id: true, status: true } });
   }
 
+  async findGrantedRoles(userId: string): Promise<GrantedRole[]> {
+    const rows = await this.txHost.tx.userRole.findMany({
+      where: { userId },
+      select: { role: { select: { name: true, isSystem: true, permissions: { select: { permission: true } } } } },
+    });
+    return rows.map(({ role }) => ({
+      name: role.name,
+      isSystem: role.isSystem,
+      permissions: role.permissions.map((p) => p.permission),
+    }));
+  }
+
   async findHeldRoles(userId: string): Promise<RoleSummary[]> {
     const rows = await this.txHost.tx.userRole.findMany({
       where: { userId },
@@ -149,11 +162,9 @@ export class PrismaRoleRepository extends RoleRepository {
 
   async endSessions(userIds: string[]): Promise<void> {
     if (userIds.length === 0) return;
-    const { user, refreshToken } = this.txHost.tx;
-    await user.updateMany({ where: { id: { in: userIds } }, data: { sessionVersion: { increment: 1 } } });
-    await refreshToken.updateMany({
-      where: { userId: { in: userIds }, revokedAt: null },
-      data: { revokedAt: new Date() },
+    await this.txHost.tx.user.updateMany({
+      where: { id: { in: userIds } },
+      data: { sessionVersion: { increment: 1 } },
     });
   }
 }

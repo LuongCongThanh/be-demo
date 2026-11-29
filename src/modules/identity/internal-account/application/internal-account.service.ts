@@ -3,6 +3,7 @@ import { ConflictError, NotFoundError } from '#src/common/errors/business-errors
 import type { Paginated } from '#src/common/pagination/paginate.js';
 import { AuditLog } from '#src/infrastructure/audit/audit-log.port.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
+import { AuthService } from '#src/modules/identity/auth/application/auth.service.js';
 import { AccessService } from '#src/modules/identity/access/application/access.service.js';
 import { PasswordHasher } from '#src/modules/identity/internal-account/application/ports/password-hasher.js';
 import { StaffAccountRepository } from '#src/modules/identity/internal-account/application/ports/staff-account.repository.js';
@@ -46,6 +47,7 @@ export class InternalAccountService {
     private readonly auditLog: AuditLog,
     private readonly access: AccessService,
     private readonly transactionRunner: TransactionRunner,
+    private readonly auth: AuthService,
   ) {}
 
   async create(input: CreateInternalAccountInput): Promise<InternalAccount> {
@@ -133,6 +135,7 @@ export class InternalAccountService {
       // Tài khoản giữ Vai trò Admin là Admin duy nhất: không được vô hiệu hoá.
       if (disabling) await this.access.assertNotAdminHolder(id);
       const user = await this.accounts.updateStatus(id, status);
+      if (disabling) await this.auth.revokeRefreshTokens([id]);
       await this.auditLog.record({
         actorUserId,
         action: disabling ? 'staff.disable' : 'staff.enable',

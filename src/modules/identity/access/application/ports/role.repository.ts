@@ -1,5 +1,6 @@
 import type { Paginated } from '#src/common/pagination/paginate.js';
 import type {
+  GrantedRole,
   InternalAccountRef,
   NewRole,
   Role,
@@ -27,10 +28,12 @@ export abstract class RoleRepository {
   abstract holdsAdminRole(userId: string): Promise<boolean>;
   /** Tài khoản nội bộ = loại STAFF hoặc ADMIN. Với `lockForUpdate`, khoá dòng `users` trước khi đọc. */
   abstract findInternalAccount(id: string, options?: { lockForUpdate?: boolean }): Promise<InternalAccountRef | null>;
+  /** Vai trò Tài khoản đang giữ, kèm Quyền thô. */
+  abstract findGrantedRoles(userId: string): Promise<GrantedRole[]>;
   /** Sắp theo tên. */
   abstract findHeldRoles(userId: string): Promise<RoleSummary[]>;
   abstract assign(userId: string, roleId: string): Promise<void>;
   abstract unassign(userId: string, roleId: string): Promise<void>;
-  /** Tăng `session_version` và thu hồi refresh token còn hiệu lực của các Tài khoản. */
+  /** Tăng `session_version` của các Tài khoản (access token cũ mất hiệu lực). Refresh token do auth thu hồi. */
   abstract endSessions(userIds: string[]): Promise<void>;
 }

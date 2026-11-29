@@ -1,7 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
-import { PasswordService } from '#src/modules/identity/auth/services/shared/password.service.js';
+import { PasswordService } from '#src/modules/identity/auth/application/password.service.js';
 import type { AccountType } from '#src/generated/prisma/enums.js';
 import { createTestUser } from '../../support/create-test-user.js';
 import { createTestApp } from '../../support/create-test-app.js';

@@ -1,0 +1,307 @@
+import { UnauthenticatedError } from '#src/common/errors/business-errors.js';
+import { JwtService } from '@nestjs/jwt';
+import { SessionService } from '#src/modules/identity/auth/application/session.service.js';
+import { AccessClaimsService } from '#src/modules/identity/auth/application/access-claims.service.js';
+import { SessionIssuer } from '#src/modules/identity/auth/application/session-issuer.service.js';
+import { PasswordService } from '#src/modules/identity/auth/application/password.service.js';
+import { TokenService } from '#src/modules/identity/auth/application/token.service.js';
+
+function createHarness() {
+  const accounts = {
+    findByEmail: vi.fn().mockResolvedValue(null),
+    updateLoginState: vi.fn().mockResolvedValue(undefined),
+    clearLoginLock: vi.fn().mockResolvedValue(undefined),
+  };
+
+  const tokens = {
+    findRefreshSession: vi.fn().mockResolvedValue(null),
+    // true by default (the rotation claim succeeds); tests override to
+    // false to simulate losing the race to a concurrent /auth/refresh call.
+    claimRefreshToken: vi.fn().mockResolvedValue(true),
+    revokeRefreshToken: vi.fn().mockResolvedValue(undefined),
+    revokeRefreshTokensOf: vi.fn().mockResolvedValue(undefined),
+  };
+
+  const passwordService = {
+    verify: vi.fn().mockResolvedValue(true),
+  };
+
+  const tokenService = {
+    hashRawToken: vi.fn((rawCode: string) => `hash-of-${rawCode}`),
+    createRefreshToken: vi.fn().mockResolvedValue('raw-refresh-token-abc'),
+  };
+
+  const jwtService = {
+    sign: vi.fn().mockReturnValue('signed-access-token'),
+  };
+
+  const accessClaims = {
+    resolve: vi.fn().mockResolvedValue({ roles: [], permissions: [] }),
+  };
+
+  const issuer = new SessionIssuer(
+    tokenService as unknown as TokenService,
+    jwtService as unknown as JwtService,
+    accessClaims as unknown as AccessClaimsService,
+  );
+  const service = new SessionService(
+    accounts as never,
+    tokens as never,
+    passwordService as unknown as PasswordService,
+    tokenService as unknown as TokenService,
+    issuer,
+  );
+
+  return { service, accounts, tokens, passwordService, tokenService, jwtService };
+}
+
+describe('SessionService.login', () => {
+  // Shared valid user shape — tests override only the field that actually
+  // matters for that case, keeping it visible at a glance (same pattern as
+  // validRegisterDto()/validRecord() above).
+  function validLoginUser(overrides: Record<string, unknown> = {}) {
+    return {
+      id: 'user-1',
+      email: 'user@example.com',
+      fullName: 'Nguyen Van A',
+      passwordHash: 'hashed',
+      status: 'ACTIVE',
+      emailVerifiedAt: new Date(),
+      sessionVersion: 0,
+      role: 'CUSTOMER',
+      failedLoginCount: 0,
+      failedLoginStartedAt: null,
+      lockedUntil: null,
+      ...overrides,
+    };
+  }
+
+  it('throws UnauthenticatedError when the email does not exist', async () => {
+    const { service, accounts, passwordService } = createHarness();
+    accounts.findByEmail.mockResolvedValue(null);
+
+    await expect(service.login({ email: 'nobody@example.com', password: 'Abcde@123456789' })).rejects.toThrow(
+      UnauthenticatedError,
+    );
+    expect(passwordService.verify).not.toHaveBeenCalled();
+  });
+
+  it('throws the exact same error as "email does not exist" when the password is wrong', async () => {
+    // Same error/message on purpose — this is what hides which case
+    // happened (enumeration hiding), see 05-login.md.
+    const { service, accounts, passwordService } = createHarness();
+    accounts.findByEmail.mockResolvedValue(validLoginUser());
+    passwordService.verify.mockResolvedValue(false);
+
+    await expect(service.login({ email: 'user@example.com', password: 'wrong' })).rejects.toThrow(
+      new UnauthenticatedError('Invalid email or password'),
+    );
+    expect(accounts.updateLoginState).toHaveBeenCalled();
+  });
+
+  it('rejects locked customer accounts with the generic credentials error', async () => {
+    const { service, accounts } = createHarness();
+    accounts.findByEmail.mockResolvedValue(validLoginUser({ lockedUntil: new Date(Date.now() + 60_000) }));
+
+    await expect(service.login({ email: 'user@example.com', password: 'Abcde@123456789' })).rejects.toThrow(
+      new UnauthenticatedError('Invalid email or password'),
+    );
+  });
+
+  it.each(['STAFF', 'ADMIN'] as const)('allows %s login through the shared credential flow', async (role) => {
+    const { service, accounts, passwordService } = createHarness();
+    accounts.findByEmail.mockResolvedValue(validLoginUser({ role }));
+
+    const result = await service.login({ email: `${role.toLowerCase()}@example.com`, password: 'Abcde@123456789' });
+
+    expect(passwordService.verify).toHaveBeenCalled();
+    expect(result.user.role).toBe(role);
+  });
+
+  it('throws the generic credentials error, checked only after the password is confirmed correct, when the account is DISABLED', async () => {
+    const { service, accounts, passwordService } = createHarness();
+    accounts.findByEmail.mockResolvedValue(validLoginUser({ status: 'DISABLED' }));
+
+    await expect(service.login({ email: 'user@example.com', password: 'Abcde@123456789' })).rejects.toThrow(
+      new UnauthenticatedError('Invalid email or password'),
+    );
+    expect(passwordService.verify).toHaveBeenCalled();
+  });
+
+  it('throws when the account is ACTIVE but the email is not yet verified', async () => {
+    const { service, accounts } = createHarness();
+    accounts.findByEmail.mockResolvedValue(validLoginUser({ emailVerifiedAt: null }));
+
+    await expect(service.login({ email: 'user@example.com', password: 'Abcde@123456789' })).rejects.toThrow(
+      new UnauthenticatedError('Email is not verified'),
+    );
+  });
+
+  it('returns an access token, a raw refresh token, and the user (without passwordHash) on success', async () => {
+    const { service, accounts, tokenService, jwtService } = createHarness();
+    accounts.findByEmail.mockResolvedValue(validLoginUser());
+    tokenService.createRefreshToken.mockResolvedValue('raw-refresh-token-xyz');
+    jwtService.sign.mockReturnValue('signed-access-token-xyz');
+
+    const result = await service.login({ email: 'user@example.com', password: 'Abcde@123456789' });
+
+    expect(jwtService.sign).toHaveBeenCalledWith({
+      sub: 'user-1',
+      email: 'user@example.com',
+      role: 'CUSTOMER',
+      roles: [],
+      permissions: [],
+      sessionVersion: 0,
+    });
+    expect(tokenService.createRefreshToken).toHaveBeenCalledWith('user-1');
+    // toEqual pins the exact shape below, so it also proves passwordHash is
+    // absent — no separate not.toHaveProperty() assertion needed.
+    expect(result).toEqual({
+      accessToken: 'signed-access-token-xyz',
+      rawRefreshToken: 'raw-refresh-token-xyz',
+      user: {
+        id: 'user-1',
+        email: 'user@example.com',
+        fullName: 'Nguyen Van A',
+        role: 'CUSTOMER',
+        emailVerified: true,
+      },
+    });
+  });
+});
+
+describe('SessionService.refreshToken', () => {
+  // Shared valid record shape — tests override only the field that actually
+  // matters for that case (same pattern as validLoginUser() above).
+  function validRefreshTokenRecord(overrides: Record<string, unknown> = {}) {
+    return {
+      id: 'token-1',
+      userId: 'user-1',
+      revokedAt: null,
+      expiresAt: new Date(Date.now() + 60_000),
+      user: { id: 'user-1', email: 'user@example.com', sessionVersion: 0, role: 'CUSTOMER' },
+      ...overrides,
+    };
+  }
+
+  it('throws UnauthenticatedError when no raw token is given', async () => {
+    const { service } = createHarness();
+
+    await expect(service.refreshToken(undefined)).rejects.toThrow(new UnauthenticatedError('Missing refresh token'));
+  });
+
+  it('throws UnauthenticatedError when the token hash matches no record', async () => {
+    const { service, tokens, tokenService } = createHarness();
+    tokens.findRefreshSession.mockResolvedValue(null);
+    tokenService.hashRawToken.mockReturnValue('hash-of-unknown-token');
+
+    await expect(service.refreshToken('unknown-token')).rejects.toThrow(
+      new UnauthenticatedError('Invalid refresh token'),
+    );
+    expect(tokens.findRefreshSession).toHaveBeenCalledWith('hash-of-unknown-token');
+  });
+
+  it('detects reuse of an already-revoked token: rejects and revokes every other session of that user', async () => {
+    // A revokedAt != null means this exact token already went through
+    // rotation once — someone else presenting it again means it leaked.
+    const { service, tokens } = createHarness();
+    tokens.findRefreshSession.mockResolvedValue(validRefreshTokenRecord({ revokedAt: new Date() }));
+
+    await expect(service.refreshToken('reused-token')).rejects.toThrow(
+      new UnauthenticatedError(
+        'Refresh token has been revoked — all login sessions have been logged out for security reasons',
+      ),
+    );
+    expect(tokens.revokeRefreshTokensOf).toHaveBeenCalledWith(['user-1']);
+  });
+
+  it('throws UnauthenticatedError when the token has expired', async () => {
+    const { service, tokens } = createHarness();
+    tokens.findRefreshSession.mockResolvedValue(validRefreshTokenRecord({ expiresAt: new Date(Date.now() - 1000) }));
+
+    await expect(service.refreshToken('expired-token')).rejects.toThrow(
+      new UnauthenticatedError('Refresh token has expired'),
+    );
+  });
+
+  it('treats losing the rotation-claim race as reuse: rejects and revokes every other session too', async () => {
+    // Simulates 2 concurrent /auth/refresh calls with the same valid token:
+    // both pass the revokedAt/expiresAt checks above before either commits,
+    // but the conditional updateMany's WHERE re-checks revokedAt: null at
+    // write time, so only one of them actually claims it — this one loses
+    // (matches zero rows).
+    const { service, tokens } = createHarness();
+    tokens.findRefreshSession.mockResolvedValue(validRefreshTokenRecord());
+    tokens.claimRefreshToken.mockResolvedValue(false);
+
+    await expect(service.refreshToken('valid-token')).rejects.toThrow(
+      new UnauthenticatedError(
+        'Refresh token has been revoked — all login sessions have been logged out for security reasons',
+      ),
+    );
+    expect(tokens.claimRefreshToken).toHaveBeenCalledWith('token-1');
+    // Losing the claim must still cascade to revoking every other session —
+    // same consequence as genuine reuse detection above.
+    expect(tokens.revokeRefreshTokensOf).toHaveBeenCalledWith(['user-1']);
+  });
+
+  it('rotates: revokes the presented token and returns a new access token + new raw refresh token', async () => {
+    const { service, tokens, tokenService, jwtService } = createHarness();
+    tokens.findRefreshSession.mockResolvedValue(
+      validRefreshTokenRecord({
+        user: {
+          id: 'user-1',
+          email: 'user@example.com',
+          sessionVersion: 0,
+          role: 'CUSTOMER',
+        },
+      }),
+    );
+    tokenService.createRefreshToken.mockResolvedValue('new-raw-refresh-token');
+    jwtService.sign.mockReturnValue('new-signed-access-token');
+
+    const result = await service.refreshToken('valid-token');
+
+    expect(tokens.claimRefreshToken).toHaveBeenCalledWith('token-1');
+    expect(tokenService.createRefreshToken).toHaveBeenCalledWith('user-1');
+    expect(jwtService.sign).toHaveBeenCalledWith({
+      sub: 'user-1',
+      email: 'user@example.com',
+      role: 'CUSTOMER',
+      roles: [],
+      permissions: [],
+      sessionVersion: 0,
+    });
+    expect(result).toEqual({
+      accessToken: 'new-signed-access-token',
+      newRawRefreshToken: 'new-raw-refresh-token',
+    });
+  });
+});
+
+describe('SessionService.logout', () => {
+  it('revokes the refresh token matching the given raw token, hashed and only if not already revoked', async () => {
+    const { service, tokens, tokenService } = createHarness();
+    tokenService.hashRawToken.mockReturnValue('hash-of-raw-refresh-token');
+
+    await service.logout('raw-refresh-token');
+
+    expect(tokenService.hashRawToken).toHaveBeenCalledWith('raw-refresh-token');
+    expect(tokens.revokeRefreshToken).toHaveBeenCalledWith('hash-of-raw-refresh-token');
+  });
+
+  it('does not throw when the token hash matches no record', async () => {
+    const { service } = createHarness();
+    await expect(service.logout('unknown-token')).resolves.toBeUndefined();
+  });
+});
+
+describe('SessionService.logoutAll', () => {
+  it('revokes every not-yet-revoked refresh token belonging to the user', async () => {
+    const { service, tokens } = createHarness();
+
+    await service.logoutAll('user-1');
+
+    expect(tokens.revokeRefreshTokensOf).toHaveBeenCalledWith(['user-1']);
+  });
+});

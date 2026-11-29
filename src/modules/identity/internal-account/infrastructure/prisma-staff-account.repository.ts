@@ -109,16 +109,13 @@ export class PrismaStaffAccountRepository extends StaffAccountRepository {
   }
 
   async updateStatus(id: string, status: AccountStatus): Promise<StaffAccount> {
-    const { user, refreshToken } = this.txHost.tx;
+    const { user } = this.txHost.tx;
     const disabling = status === 'DISABLED';
     const updated = await user.update({
       where: { id },
       data: { status, ...(disabling && { sessionVersion: { increment: 1 } }) },
       include: WITH_ROLES,
     });
-    if (disabling) {
-      await refreshToken.updateMany({ where: { userId: id, revokedAt: null }, data: { revokedAt: new Date() } });
-    }
     return toModel(updated);
   }
 }

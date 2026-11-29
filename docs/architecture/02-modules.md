@@ -226,21 +226,15 @@ modules/catalog/                           # đã chuyển sang kiến trúc chu
     ├── domain/  application/  infrastructure/   # PricingService công khai trong catalog
     └── admin/{controllers,dto}/
 
-modules/identity/
+modules/identity/         # đã chuyển đổi (task 47, 48)
 ├── identity.module.ts
 ├── auth/
-│   ├── controllers/storefront/
-│   ├── services/
-│   │   ├── storefront/
-│   │   └── shared/
-│   ├── guards/
-│   ├── strategies/
-│   ├── utils/
-│   └── dto/storefront/
-├── access/                  # đã chuyển đổi (task 47)
+│   ├── domain/  application/  infrastructure/  presentation/   # application/ có ports/
+│   └── storefront/{controllers,dto,guards}/
+├── access/
 │   ├── domain/  application/  infrastructure/  presentation/
 │   └── admin/{controllers,dto,mappers}/
-└── internal-account/        # đã chuyển đổi (task 47)
+└── internal-account/
     ├── domain/  application/  infrastructure/
     └── admin/{controllers,dto,mappers}/
 

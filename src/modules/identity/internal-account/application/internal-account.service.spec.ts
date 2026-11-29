@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConflictError, NotFoundError } from '#src/common/errors/business-errors.js';
 import { AuditLog } from '#src/infrastructure/audit/audit-log.port.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
+import { AuthService } from '#src/modules/identity/auth/application/auth.service.js';
 import { AccessService } from '#src/modules/identity/access/application/access.service.js';
 import { InternalAccountService } from '#src/modules/identity/internal-account/application/internal-account.service.js';
 import { PasswordHasher } from '#src/modules/identity/internal-account/application/ports/password-hasher.js';
@@ -33,6 +34,7 @@ function setup() {
   const passwords = { hash: vi.fn().mockResolvedValue('hashed') };
   const audit = { record: vi.fn() };
   const access = { assertNotAdminHolder: vi.fn() };
+  const auth = { revokeRefreshTokens: vi.fn() };
   const transactionRunner = { run: vi.fn((work: () => Promise<unknown>) => work()) };
   const service = new InternalAccountService(
     accounts as unknown as StaffAccountRepository,
@@ -40,8 +42,9 @@ function setup() {
     audit as unknown as AuditLog,
     access as unknown as AccessService,
     transactionRunner as unknown as TransactionRunner,
+    auth as unknown as AuthService,
   );
-  return { service, accounts, passwords, audit, access };
+  return { service, accounts, passwords, audit, access, auth };
 }
 
 const input = { email: 'a@x.local', name: 'A', password: 'Abcde@123456789', role: 'ADMIN' as const, actorUserId: null };
