@@ -1,5 +1,5 @@
 ---
-status: todo
+status: done
 pr:
 blocked-by:
   - 41-migrate-inventory

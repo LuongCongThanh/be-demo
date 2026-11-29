@@ -12,7 +12,7 @@ Every module in `src/modules` uses one Hexagonal architecture. No module is exem
 
 Apply the full rule set to **new modules, new features, and modules listed as migrated**. In a module not yet migrated, keep small fixes consistent with that module's current structure and do not migrate it partially; its refactor happens in a dedicated task from `docs/plan/tasks/`.
 
-Migrated modules: `inventory`, `voucher`, `catalog`, `checkout`, `payment` (new, built on this architecture) (each refactor PR adds its module here and to the lint boundary list; a multi-feature module migrated one feature at a time is listed as `<module>/<feature>` until all its features are done).
+Migrated modules: `inventory`, `voucher`, `catalog`, `checkout`, `cart`, `payment` (new, built on this architecture) (each refactor PR adds its module here and to the lint boundary list; a multi-feature module migrated one feature at a time is listed as `<module>/<feature>` until all its features are done).
 
 ## Folder layout (create a folder only when it has a file)
 

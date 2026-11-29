@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { PurchasableVariantRepository } from '#src/modules/catalog/application/ports/purchasable-variant.repository.js';
-import type { PurchasableVariant } from '#src/modules/catalog/domain/purchasable-variant.model.js';
+import type { PurchasableVariant, VariantSummary } from '#src/modules/catalog/domain/purchasable-variant.model.js';
 
-export type { PurchasableVariant } from '#src/modules/catalog/domain/purchasable-variant.model.js';
+export type { PurchasableVariant, VariantSummary } from '#src/modules/catalog/domain/purchasable-variant.model.js';
 
 /** Class công khai duy nhất của `CatalogModule`: chỉ chứa hàm module khác (cart, checkout) cần. */
 @Injectable()
@@ -24,5 +24,15 @@ export class CatalogService {
     return this.variants.findPurchasable(variantIds, options?.at ?? new Date(), {
       lockForUpdate: options?.lockForUpdate ?? false,
     });
+  }
+
+  /**
+   * Tên Sản phẩm, SKU, trạng thái Biến thể, giá bán và Giá khuyến mãi đang chạy tại `at` (mặc định bây giờ) của
+   * `variantIds`, kể cả Biến thể hoặc Sản phẩm đã ngừng bán (giỏ hàng vẫn hiển thị dòng cũ). Id không tồn tại
+   * không có trong kết quả; thứ tự kết quả không theo `variantIds`. Không khoá dòng.
+   */
+  getVariantSummaries(variantIds: string[], options?: { at?: Date }): Promise<VariantSummary[]> {
+    if (variantIds.length === 0) return Promise.resolve([]);
+    return this.variants.findSummaries(variantIds, options?.at ?? new Date());
   }
 }

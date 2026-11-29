@@ -15,7 +15,7 @@ import { format, resolveConfig } from 'prettier';
  * Modules whose layer and boundary rules (1-6) are enforced. Each module-refactor PR adds its module.
  * A multi-feature module migrated one feature at a time lists `<module>/<feature>` until every feature is done.
  */
-export const MIGRATED_MODULES: string[] = ['inventory', 'voucher', 'catalog', 'checkout', 'payment'];
+export const MIGRATED_MODULES: string[] = ['inventory', 'voucher', 'catalog', 'checkout', 'payment', 'cart'];
 
 /** Features of the multi-feature modules (each repeats the layout inside `src/modules/<module>/<feature>/`). */
 export const MODULE_FEATURES: Record<string, string[]> = {
@@ -30,7 +30,6 @@ export const MODULE_FEATURES: Record<string, string[]> = {
 export const MAX_LINES_TEMPORARY_EXEMPT: string[] = [
   'src/modules/identity/access.service.ts',
   'src/modules/identity/auth/services/storefront/session.service.ts',
-  'src/modules/cart/cart.service.ts',
 ];
 
 // ---- Generator --------------------------------------------------------------------------------

@@ -5,8 +5,7 @@ export type { ActiveSalePrice } from '#src/modules/catalog/pricing/domain/sale-p
 
 /**
  * Giá khuyến mãi đang hiệu lực tại `at` của các Biến thể (tối đa một mỗi Biến thể, BR-PRC-02).
- * `PrismaSalePriceRepository.findActive` dùng hàm này; `cart` (chưa chuyển kiến trúc) còn gọi thẳng
- * cho đến task 45, khi cart đọc giá qua `CatalogService.getPurchasableVariants()`.
+ * `PrismaSalePriceRepository.findActive` dùng hàm này; cart đọc giá qua `CatalogService`.
  */
 export async function findActiveSalePrices(
   db: Pick<PrismaService, 'salePrice'>,

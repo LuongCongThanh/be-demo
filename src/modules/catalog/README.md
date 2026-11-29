@@ -59,7 +59,7 @@ Với Category: Controller → Application Service → Port (abstract class) →
 
 ### `application/`, `domain/`, `infrastructure/` (gốc module)
 
-- [`catalog.service.ts`](./application/catalog.service.ts) — `CatalogService`, provider duy nhất `CatalogModule` export: `getPurchasableVariants(variantIds, { lockForUpdate?, at? })` cho cart/checkout.
+- [`catalog.service.ts`](./application/catalog.service.ts) — `CatalogService`, provider duy nhất `CatalogModule` export: `getPurchasableVariants(variantIds, { lockForUpdate?, at? })` cho cart/checkout; `getVariantSummaries(variantIds, { at? })` cho cart (kể cả Biến thể đã ngừng bán).
 - [`purchasable-variant.repository.ts`](./application/ports/purchasable-variant.repository.ts), [`purchasable-variant.model.ts`](./domain/purchasable-variant.model.ts), [`prisma-purchasable-variant.repository.ts`](./infrastructure/prisma-purchasable-variant.repository.ts) — port, model và adapter của hàm trên.
 
 ### `product/`
