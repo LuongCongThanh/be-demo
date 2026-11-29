@@ -1,6 +1,6 @@
 ---
 status: done
-pr:
+pr: #159
 blocked-by:
   - 41-migrate-inventory
   - 44-migrate-catalog-product-option-pricing
