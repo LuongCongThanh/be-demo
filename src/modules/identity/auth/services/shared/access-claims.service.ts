@@ -1,8 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ADMIN_ROLE_PERMISSIONS, Permission } from '#src/security/contracts/permission.enum.js';
+import { ADMIN_ROLE_NAME } from '#src/modules/identity/access/domain/role-rules.js';
 import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
-
-export const ADMIN_ROLE_NAME = 'Admin';
 
 export interface AccessClaims {
   roles: string[];

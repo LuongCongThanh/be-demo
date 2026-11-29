@@ -20,12 +20,17 @@ import { Permission } from '#src/security/contracts/permission.enum.js';
 import { PaginationDto } from '#src/common/pagination/pagination.dto.js';
 import { ApiErrorResponses } from '#src/common/swagger/api-error-responses.decorator.js';
 import { API_TAGS } from '#src/common/swagger/api-tags.js';
-import { AccessService } from '#src/modules/identity/access.service.js';
-import { CreateRoleDto } from '#src/modules/identity/access/dto/admin/create-role.dto.js';
-import { UpdateRoleDto } from '#src/modules/identity/access/dto/admin/update-role.dto.js';
-import { PaginatedRoleResponseDto, RoleResponseDto } from '#src/modules/identity/access/dto/admin/role-response.dto.js';
-import { PermissionGroupResponseDto } from '#src/modules/identity/access/dto/admin/permission-group-response.dto.js';
-import { AccountRolesResponseDto } from '#src/modules/identity/access/dto/admin/account-roles-response.dto.js';
+import { AccessService } from '#src/modules/identity/access/application/access.service.js';
+import { AccountRoleService } from '#src/modules/identity/access/application/account-role.service.js';
+import {
+  toPaginatedRoleResponse,
+  toRoleResponse,
+} from '#src/modules/identity/access/admin/mappers/role-response.mapper.js';
+import { CreateRoleDto } from '#src/modules/identity/access/admin/dto/create-role.dto.js';
+import { UpdateRoleDto } from '#src/modules/identity/access/admin/dto/update-role.dto.js';
+import { PaginatedRoleResponseDto, RoleResponseDto } from '#src/modules/identity/access/admin/dto/role-response.dto.js';
+import { PermissionGroupResponseDto } from '#src/modules/identity/access/admin/dto/permission-group-response.dto.js';
+import { AccountRolesResponseDto } from '#src/modules/identity/access/admin/dto/account-roles-response.dto.js';
 
 const ROLE_CHANGE_ENDS_SESSIONS =
   'Accounts holding the role must log in again: their access tokens stop working and their refresh tokens are revoked.';
@@ -34,7 +39,10 @@ const ROLE_CHANGE_ENDS_SESSIONS =
 @Authorize(Permission.ADMINISTRATION_ROLE_VIEW)
 @Controller('admin')
 export class AdminRoleController {
-  constructor(private readonly access: AccessService) {}
+  constructor(
+    private readonly access: AccessService,
+    private readonly accountRoles: AccountRoleService,
+  ) {}
 
   @Get('permissions')
   @ApiOperation({ summary: 'List every Permission, grouped by prefix (requires ADMINISTRATION_ROLE_VIEW)' })
@@ -48,16 +56,16 @@ export class AdminRoleController {
   @ApiOperation({ summary: 'List roles with their permissions, by name (requires ADMINISTRATION_ROLE_VIEW)' })
   @ApiOkResponse({ type: PaginatedRoleResponseDto })
   @ApiErrorResponses(400, 401, 403)
-  findAllRoles(@Query() pagination: PaginationDto) {
-    return this.access.findAllRoles(pagination);
+  async findAllRoles(@Query() { page, limit }: PaginationDto) {
+    return toPaginatedRoleResponse(await this.access.findAllRoles(page, limit));
   }
 
   @Get('roles/:id')
   @ApiOperation({ summary: 'Get one role (requires ADMINISTRATION_ROLE_VIEW)' })
   @ApiOkResponse({ type: RoleResponseDto })
   @ApiErrorResponses(400, 401, 403, [404, 'Role not found'])
-  findOneRole(@Param('id', ParseUUIDPipe) id: string) {
-    return this.access.findOneRole(id);
+  async findOneRole(@Param('id', ParseUUIDPipe) id: string) {
+    return toRoleResponse(await this.access.findOneRole(id));
   }
 
   @Post('roles')
@@ -65,8 +73,8 @@ export class AdminRoleController {
   @ApiOperation({ summary: 'Create a role with a set of permissions (requires ADMINISTRATION_ROLE_MANAGE)' })
   @ApiCreatedResponse({ type: RoleResponseDto })
   @ApiErrorResponses(400, 401, 403, [409, 'Role name is already in use'])
-  createRole(@Body() dto: CreateRoleDto, @CurrentUser() user: JwtPayload) {
-    return this.access.createRole(dto, user.sub);
+  async createRole(@Body() dto: CreateRoleDto, @CurrentUser() user: JwtPayload) {
+    return toRoleResponse(await this.access.createRole(dto, user.sub));
   }
 
   @Patch('roles/:id')
@@ -82,8 +90,12 @@ export class AdminRoleController {
     [404, 'Role not found'],
     [409, 'Name in use, Admin role is read-only, or system role rename'],
   )
-  updateRole(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateRoleDto, @CurrentUser() user: JwtPayload) {
-    return this.access.updateRole(id, dto, user.sub);
+  async updateRole(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateRoleDto,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return toRoleResponse(await this.access.updateRole(id, dto, user.sub));
   }
 
   @Delete('roles/:id')
@@ -107,7 +119,7 @@ export class AdminRoleController {
   @ApiOkResponse({ type: AccountRolesResponseDto })
   @ApiErrorResponses(400, 401, 403, [404, 'Internal account not found'])
   findAccountRoles(@Param('accountId', ParseUUIDPipe) accountId: string) {
-    return this.access.findAccountRoles(accountId);
+    return this.accountRoles.findAccountRoles(accountId);
   }
 
   @Put('internal-accounts/:accountId/roles/:roleId')
@@ -128,7 +140,7 @@ export class AdminRoleController {
     @Param('roleId', ParseUUIDPipe) roleId: string,
     @CurrentUser() user: JwtPayload,
   ) {
-    return this.access.assignRole(accountId, roleId, user.sub);
+    return this.accountRoles.assignRole(accountId, roleId, user.sub);
   }
 
   @Delete('internal-accounts/:accountId/roles/:roleId')
@@ -149,6 +161,6 @@ export class AdminRoleController {
     @Param('roleId', ParseUUIDPipe) roleId: string,
     @CurrentUser() user: JwtPayload,
   ) {
-    return this.access.removeRoleFromAccount(accountId, roleId, user.sub);
+    return this.accountRoles.removeRoleFromAccount(accountId, roleId, user.sub);
   }
 }

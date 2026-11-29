@@ -24,7 +24,7 @@ Chốt qua grilling ngày 2026-11-24. Người dùng yêu cầu spec viết chi 
 | 44  | [Chuyển catalog/product, product-option, pricing + CatalogService](../../../tasks/done/44-migrate-catalog-product-option-pricing/spec.md) | 41, 43     |
 | 45  | [Chuyển module cart](../../../tasks/done/45-migrate-cart/spec.md)                                                                         | 41, 44     |
 | 46  | [Chuyển module checkout](../../../tasks/done/46-migrate-checkout/spec.md)                                                                 | 41, 42, 44 |
-| 47  | [Chuyển identity/access + internal-account](../../../tasks/todo/47-migrate-identity-access-internal-account/spec.md)                      | 40         |
+| 47  | [Chuyển identity/access + internal-account](../../../tasks/done/47-migrate-identity-access-internal-account/spec.md)                      | 40         |
 | 48  | [Chuyển identity/auth](../../../tasks/todo/48-migrate-identity-auth/spec.md)                                                              | 47         |
 | 49  | [Hoàn tất chuyển đổi kiến trúc](../../../tasks/todo/49-finalize-architecture-migration/spec.md)                                           | 45, 46, 48 |
 

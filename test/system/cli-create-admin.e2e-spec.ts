@@ -5,7 +5,7 @@ import { CliModule } from '#src/cli/cli.module.js';
 import { CreateAdminCommand } from '#src/cli/create-admin.command.js';
 import { PasswordPrompt } from '#src/cli/password-prompt.js';
 import { PasswordService } from '#src/modules/identity/auth/services/shared/password.service.js';
-import { InternalAccountService } from '#src/modules/identity/internal-account.service.js';
+import { InternalAccountService } from '#src/modules/identity/internal-account/application/internal-account.service.js';
 
 const TEST_EMAIL_DOMAIN = '@cli-create-admin.e2e-test.local';
 const VALID_PASSWORD = 'Abcde@123456789';

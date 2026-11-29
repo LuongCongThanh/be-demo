@@ -6,9 +6,9 @@ status: done
 
 ## Điểm sửa
 
-- [InternalAccountService](../../../../../src/modules/identity/internal-account.service.ts): guard `input.role === 'ADMIN'`.
+- [InternalAccountService](../../../../../src/modules/identity/internal-account/application/internal-account.service.ts): guard `input.role === 'ADMIN'`.
 - [CreateAdminCommand](../../../../../src/cli/create-admin.command.ts): chuyển `ConflictException` thành exit code 1.
-- [Unit test](../../../../../src/modules/identity/internal-account/services/admin/internal-account.service.spec.ts): kiểm tra Admin thứ hai.
+- [Unit test](../../../../../src/modules/identity/internal-account/application/internal-account.service.spec.ts): kiểm tra Admin thứ hai.
 - [CLI E2E](../../../../../test/system/cli-create-admin.e2e-spec.ts): kiểm tra tạo/từ chối/race.
 
 ## Luồng bất biến
@@ -21,7 +21,7 @@ status: done
 ## Kiểm tra
 
 ```bash
-npm run test -- src/modules/identity/internal-account/services/admin/internal-account.service.spec.ts src/cli/create-admin.command.spec.ts
+npm run test -- src/modules/identity/internal-account/application/internal-account.service.spec.ts src/cli/create-admin.command.spec.ts
 npm run test:e2e -- test/system/cli-create-admin.e2e-spec.ts
 npm run test:e2e -- test/admin/identity/roles.e2e-spec.ts test/admin/identity/admin-staff.e2e-spec.ts
 ```

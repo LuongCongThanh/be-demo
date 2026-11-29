@@ -10,11 +10,3 @@ export class RoleSummaryResponseDto {
   @ApiProperty()
   isSystem: boolean;
 }
-
-export class AccountRolesResponseDto {
-  @ApiProperty()
-  accountId: string;
-
-  @ApiProperty({ type: [RoleSummaryResponseDto] })
-  roles: RoleSummaryResponseDto[];
-}
