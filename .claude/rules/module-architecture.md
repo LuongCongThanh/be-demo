@@ -12,7 +12,7 @@ Every module in `src/modules` uses one Hexagonal architecture. No module is exem
 
 Apply the full rule set to **new modules, new features, and modules listed as migrated**. In a module not yet migrated, keep small fixes consistent with that module's current structure and do not migrate it partially; its refactor happens in a dedicated task from `docs/plan/tasks/`.
 
-Migrated modules: `inventory`, `voucher`, `catalog/category` (each refactor PR adds its module here and to the lint boundary list; a multi-feature module migrated one feature at a time is listed as `<module>/<feature>` until all its features are done).
+Migrated modules: `inventory`, `voucher`, `catalog` (each refactor PR adds its module here and to the lint boundary list; a multi-feature module migrated one feature at a time is listed as `<module>/<feature>` until all its features are done).
 
 ## Folder layout (create a folder only when it has a file)
 
@@ -66,4 +66,4 @@ Migrated modules: `inventory`, `voucher`, `catalog/category` (each refactor PR a
 
 - `src/common/errors/business-errors.ts` (the six business errors) and `AllExceptionsFilter` mapping them.
 - `TransactionRunner` (`src/infrastructure/database/transaction-runner.port.ts`, `run(work, opts?)` with `isolationLevel`/`timeout`/`maxWait`), implemented with `nestjs-cls` in `infrastructure/database/`.
-- Shared ports: `MailSender`, `ImageStorage`, `AuditLog`, `IdempotencyStore` (`*.port.ts` next to their adapters). Category uses `ImageStorage`; unmigrated code keeps its current pattern until its own refactor task.
+- Shared ports: `MailSender`, `ImageStorage`, `AuditLog`, `IdempotencyStore` (`*.port.ts` next to their adapters). Catalog uses `ImageStorage`; unmigrated code keeps its current pattern until its own refactor task.

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { PrismaCategoryLanguageRepository } from '#src/modules/catalog/category/infrastructure/prisma-category-language.repository.js';
 import { PrismaCategoryTranslationRepository } from '#src/modules/catalog/category/infrastructure/prisma-category-translation.repository.js';
 import { PrismaCategoryRepository } from '#src/modules/catalog/category/infrastructure/prisma-category.repository.js';
-import { fakeTransactionContext } from '#src/modules/catalog/category/infrastructure/testing/category-test-providers.js';
+import { fakeTransactionContext } from '#src/infrastructure/database/testing/fake-transaction-context.js';
 import { AdminCategoryService } from '#src/modules/catalog/category/application/admin-category.service.js';
 import { CategoryLanguageService } from '#src/modules/catalog/category/application/category-language.service.js';
 

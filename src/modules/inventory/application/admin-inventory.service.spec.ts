@@ -5,6 +5,7 @@ import { InventoryRepository } from '#src/modules/inventory/application/ports/in
 
 class FakeInventoryRepository extends InventoryRepository {
   findLevels = vi.fn();
+  createLevel = vi.fn();
   setQuantity = vi.fn();
   decrementIfSufficient = vi.fn();
   addMovement = vi.fn();

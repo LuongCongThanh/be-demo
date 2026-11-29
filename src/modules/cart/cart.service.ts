@@ -2,7 +2,7 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException }
 import { randomUUID } from 'node:crypto';
 import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
 import type { Prisma } from '#src/generated/prisma/client.js';
-import { findActiveSalePrices } from '#src/modules/catalog/pricing/domain/active-sale-prices.js';
+import { findActiveSalePrices } from '#src/modules/catalog/pricing/infrastructure/active-sale-prices.js';
 import { AddCartItemDto } from '#src/modules/cart/dto/cart.dto.js';
 
 const CART_TTL_MS = 30 * 24 * 60 * 60_000;

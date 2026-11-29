@@ -79,20 +79,21 @@ Sale-price routes thuộc `AdminSalePriceController` trong `CatalogModule`; Vouc
 
 ### Kiểm kê runtime theo file
 
-Các đường dẫn sau là toàn bộ 23 file TypeScript không phải spec trong `src/modules/catalog/pricing/**` và `src/modules/voucher/**`.
+Các đường dẫn sau là các file TypeScript không phải spec trong `src/modules/catalog/pricing/**` và `src/modules/voucher/**`.
 
 #### Sale price
 
-| File                                                                           | Trách nhiệm, symbol chính và phụ thuộc đáng kể                                                                                                                           |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/modules/catalog/pricing/controllers/admin/admin-sale-price.controller.ts` | `AdminSalePriceController`: list/create/update/end/delete qua các admin routes; gọi `AdminSalePriceService`, authorization và DTO.                                       |
-| `src/modules/catalog/pricing/domain/active-sale-prices.ts`                     | `ActiveSalePrice`, `findActiveSalePrices`: query khoảng thời gian đang hiệu lực cho các variant, trả map; nhận `PrismaService` từ caller.                                |
-| `src/modules/catalog/pricing/domain/sale-price-guards.ts`                      | `isSalePriceOverlap`, `lockVariants`, `assertPriceAboveSalePrices`: xử lý overlap/lock và bảo vệ Giá bán trước giá sale; được gọi trực tiếp bởi pricing/product service. |
-| `src/modules/catalog/pricing/domain/sale-price-status.ts`                      | `SALE_PRICE_STATUSES`, `SalePriceStatus`, `salePriceStatus`, `priceAfterPercentOff`: trạng thái theo thời điểm và làm tròn giá phần trăm.                                |
-| `src/modules/catalog/pricing/dto/admin/create-sale-price.dto.ts`               | `CreateSalePriceDto`: input tạo lịch cho một/nhiều variant, validator/Swagger.                                                                                           |
-| `src/modules/catalog/pricing/dto/admin/sale-price-response.dto.ts`             | `SalePriceResponseDto`: response lịch sale, dùng `SalePriceStatus`.                                                                                                      |
-| `src/modules/catalog/pricing/dto/admin/update-sale-price.dto.ts`               | `UpdateSalePriceDto`: input sửa lịch sale, validator/Swagger.                                                                                                            |
-| `src/modules/catalog/pricing/services/admin/admin-sale-price.service.ts`       | `AdminSalePriceService`: quản lý lịch sale, validation/transaction/lock/overlap và lifecycle; Prisma, DTO, guard/status helpers.                                         |
+| File                                                                           | Trách nhiệm, symbol chính và phụ thuộc đáng kể                                                                                               |
+| ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/modules/catalog/pricing/admin/controllers/admin-sale-price.controller.ts` | `AdminSalePriceController`: list/create/update/end/delete qua các admin routes; gọi `AdminSalePriceService`.                                 |
+| `src/modules/catalog/pricing/admin/dto/*.dto.ts`                               | `CreateSalePriceDto`, `UpdateSalePriceDto`, `SalePriceResponseDto`.                                                                          |
+| `src/modules/catalog/pricing/domain/sale-price.model.ts`                       | `SalePrice`, `ActiveSalePrice`, `SaleVariant`, `SalePriceView`, `toSalePriceView`, `OVERLAP_MESSAGE`.                                        |
+| `src/modules/catalog/pricing/domain/sale-price-status.ts`                      | `SALE_PRICE_STATUSES`, `SalePriceStatus`, `salePriceStatus`, `priceAfterPercentOff`.                                                         |
+| `src/modules/catalog/pricing/application/ports/sale-price.repository.ts`       | `SalePriceRepository`: `sale_prices`, đọc/khoá `product_variants`; trùng khoảng (exclusion constraint) ném `ConflictError(OVERLAP_MESSAGE)`. |
+| `src/modules/catalog/pricing/application/admin-sale-price.service.ts`          | `AdminSalePriceService`: lịch sale, kiểm giá/khoảng thời gian/trạng thái, khoá Biến thể trong `TransactionRunner.run()`.                     |
+| `src/modules/catalog/pricing/application/pricing.service.ts`                   | `PricingService` (công khai trong `catalog`): `findActiveSalePrices`, `assertPriceAboveSalePrices` (BR-PRC-05).                              |
+| `src/modules/catalog/pricing/infrastructure/prisma-sale-price.repository.ts`   | `PrismaSalePriceRepository`: nhận diện vi phạm `sale_prices_no_overlap`.                                                                     |
+| `src/modules/catalog/pricing/infrastructure/active-sale-prices.ts`             | `findActiveSalePrices`: query Giá khuyến mãi đang hiệu lực; adapter dùng, `cart` còn gọi thẳng đến task 45.                                  |
 
 #### Voucher
 
@@ -125,4 +126,4 @@ Các đường dẫn sau là toàn bộ 23 file TypeScript không phải spec tr
 
 ## Test inventory
 
-Không có unit spec (`*.spec.ts`) dưới `src/modules/catalog/pricing/` hoặc `src/modules/voucher/`. Các test catalog-specific trong những thư mục e2e đã xác định được liệt kê theo từng file ở [`catalog.md`](./catalog.md#test-inventory); không đưa test identity/cross-cutting vào inventory này.
+Unit spec của pricing: `src/modules/catalog/pricing/infrastructure/admin-sale-price.service.spec.ts` (kết thúc Giá khuyến mãi có khoá Biến thể); `src/modules/voucher/` chưa có unit spec. Các test catalog-specific trong những thư mục e2e đã xác định được liệt kê theo từng file ở [`catalog.md`](./catalog.md#test-inventory); không đưa test identity/cross-cutting vào inventory này.

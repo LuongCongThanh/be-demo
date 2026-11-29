@@ -129,7 +129,7 @@ Một cách duy nhất cho toàn app: "hộp giao dịch" dựa trên `AsyncLoca
 
 ## 9. Bộ luật lint
 
-> Script sinh đã có từ task 40. Luật 1–6 chỉ chặn thật với module trong `MIGRATED_MODULES` (mục `<module>/<feature>` như `catalog/category` chỉ bật cho feature đó, đến khi cả module chuyển xong); module chưa chuyển đổi vẫn review thủ công theo các luật này.
+> Script sinh đã có từ task 40. Luật 1–6 chỉ chặn thật với module trong `MIGRATED_MODULES` (mục `<module>/<feature>` chỉ bật cho feature đó, đến khi cả module chuyển xong; `catalog` từng dùng `catalog/category` ở task 43); module chưa chuyển đổi vẫn review thủ công theo các luật này.
 
 Cấu hình bằng `no-restricted-imports` và `max-lines` của oxlint, sinh bởi `scripts/generate-oxlint-boundaries.ts` (có từ task 40; không sửa tay phần sinh trong `oxlint.json`).
 
