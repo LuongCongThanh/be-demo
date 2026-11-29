@@ -248,6 +248,10 @@ _Tránh_: alert, cảnh báo, issue
 Yêu cầu trả lại hàng sau khi Đã giao, trong 7 ngày; "đổi" được xử lý như trả hàng cộng đơn mới.
 _Tránh_: RMA, exchange, hoàn hàng (khác nghĩa)
 
+**Lý do Đổi trả** (`ReturnReason`):
+Lý do bắt buộc của một Đổi trả: hàng lỗi (`defective`), giao sai (`wrong_item`) hoặc theo nhu cầu (`changed_mind`); quyết định quyền Đổi trả hàng giảm sâu và ai chịu phí ship gửi trả.
+_Tránh_: return type, loại đổi trả
+
 **Chấp nhận / Từ chối** (`Accepted` / `Rejected`):
 Kết quả Staff xét Đổi trả theo từng dòng; Chấp nhận khi có ít nhất một sản phẩm được nhận.
 _Tránh_: approve, duyệt

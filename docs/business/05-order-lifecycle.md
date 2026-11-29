@@ -133,6 +133,10 @@ GHN báo mất hàng, hư hàng, sự cố, hoặc tự huỷ một Vận đơn 
 3. Nếu không giao được nữa, Staff huỷ đơn (T14) và bắt buộc nhập lý do. Đơn đã thanh toán online được Hoàn tiền toàn bộ.
 4. Khi huỷ T14, Staff xác nhận tường minh hàng chưa rời Kho (GHN huỷ trước khi lấy hàng) hay mất/hư. Trường hợp chưa rời Kho được đánh dấu cần nhập lại, nhưng chưa cộng tồn ở bước huỷ; Staff xác nhận nhập lại như đơn Hoàn hàng. Hàng mất hoặc hư không được đánh dấu hoặc nhập lại; việc đòi GHN bồi thường làm ngoài hệ thống. T12 luôn được đánh dấu cần nhận lại. Xác nhận nhập lại nhiều lần chỉ cộng tồn một lần và không đổi trạng thái cuối của đơn.
 
+### 4.8. Sửa thông tin giao hàng
+
+Sửa thông tin giao hàng **không** phải chuyển trạng thái nên không có trong bảng mục 3. Staff sửa được họ tên, số điện thoại và địa chỉ chi tiết khi đơn ở `PLACED`, `CONFIRMED`, hoặc `PACKING` mà Vận đơn chưa ở `creating`, `creation_unknown` hay đã tạo xong, tức cùng điều kiện cho phép T9 (mục 4.5). Tỉnh/thành, phường/xã, Dòng đơn hàng và tiền không đổi được (BR-ORD-10). Sửa số điện thoại thì tra cứu của Khách vãng lai dùng số mới; lượt dùng Voucher vẫn theo số lúc đặt (BR-VCH-07).
+
 ## 5. Thời gian và job tự động
 
 | Việc                                           | Tần suất                                                | Liên quan |

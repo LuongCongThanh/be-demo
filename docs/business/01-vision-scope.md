@@ -21,13 +21,13 @@ Backend được thiết kế riêng cho Fashion Store theo phạm vi trong tài
 
 ## 3. Mục tiêu kinh doanh
 
-| #   | Mục tiêu                       | Chỉ số đo (KPI)                                             | Mục tiêu MVP **[Giả định · kiểm chứng: số liệu 3 tháng đầu production]** |
-| --- | ------------------------------ | ----------------------------------------------------------- | ------------------------------------------------------------------------ |
-| G1  | Khách đặt hàng dễ dàng         | Tỉ lệ chuyển đổi (đơn / phiên truy cập)                     | ≥ 1,5%                                                                   |
-| G2  | Không bán vượt tồn kho         | Số đơn bị huỷ do hết hàng thật                              | < 0,5% số đơn                                                            |
-| G3  | Xử lý đơn nhanh                | Thời gian từ Chờ xác nhận đến Đang giao                     | Trung bình ≤ 24 giờ                                                      |
-| G4  | Thanh toán online đáng tin cậy | Tỉ lệ đơn online bị lệch trạng thái thanh toán sau đối soát | 0 đơn lệch quá 15 phút                                                   |
-| G5  | Giữ chân khách                 | Tỉ lệ Khách hàng mua lần 2 trong 90 ngày                    | ≥ 20%                                                                    |
+| #   | Mục tiêu                       | Chỉ số đo (KPI)                                                                                                  | Mục tiêu MVP **[Giả định · kiểm chứng: số liệu 3 tháng đầu production]** |
+| --- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| G1  | Khách đặt hàng dễ dàng         | Tỉ lệ chuyển đổi (đơn / phiên truy cập); số phiên lấy từ công cụ analytics của Storefront, ngoài Backend         | ≥ 1,5%                                                                   |
+| G2  | Không bán vượt tồn kho         | Số đơn bị huỷ do hết hàng thật                                                                                   | < 0,5% số đơn                                                            |
+| G3  | Xử lý đơn nhanh                | Thời gian từ Chờ xác nhận đến Đang giao                                                                          | Trung bình ≤ 24 giờ                                                      |
+| G4  | Thanh toán online đáng tin cậy | Tỉ lệ đơn online bị lệch trạng thái thanh toán sau đối soát                                                      | 0 đơn lệch quá 15 phút                                                   |
+| G5  | Giữ chân khách                 | Tỉ lệ Người mua mua lần 2 trong 90 ngày, nhận diện theo số điện thoại trên đơn, gộp Khách vãng lai và Khách hàng | ≥ 20%                                                                    |
 
 ## 4. Đối tượng sử dụng
 
@@ -62,6 +62,7 @@ Chi tiết xem [02-actors-permissions.md](./02-actors-permissions.md).
 - Đánh giá Sản phẩm, wishlist.
 - Flash sale, điểm thành viên.
 - Đổi trả online (Người mua tự tạo yêu cầu), Hoàn tiền tự động qua API cổng thanh toán.
+- Đơn thay thế 0đ khi Đổi trả hàng lỗi hoặc giao sai ([ADR 0017](../adr/0017-store-fault-returns-without-replacement-orders.md)).
 - Hoá đơn điện tử tích hợp tự động.
 - Thông báo qua SMS và Zalo ZNS, đăng nhập bằng OTP số điện thoại.
 - Nhiều Kho.

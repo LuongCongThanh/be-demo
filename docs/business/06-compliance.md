@@ -26,7 +26,7 @@
 | Ngôn ngữ đã chọn                         | Khách hàng                                       | Hiển thị và gửi email đúng ngôn ngữ |
 | Địa chỉ IP, thông tin phiên              | Mọi người dùng                                   | Bảo mật, chống gian lận             |
 
-Hệ thống **không** lưu thông tin thẻ hoặc tài khoản thanh toán; phần này do VNPay và MoMo xử lý.
+Hệ thống **không** lưu thông tin thẻ hoặc tài khoản thanh toán; phần này do VNPay và MoMo xử lý. Khi hoàn tiền đơn COD bằng chuyển khoản, hệ thống cũng **không** lưu số tài khoản ngân hàng của Người mua, chỉ lưu mã giao dịch và 4 số cuối tài khoản nhận (BR-REF-04, [ADR 0018](../adr/0018-cod-refund-without-stored-bank-account.md)).
 
 ### 2.2. Yêu cầu chức năng
 
@@ -78,6 +78,7 @@ Riêng phiên bản chính sách bảo mật mà Người mua đồng ý vẫn �
 Các mục **[Cần xác minh trước go-live]** ở trên được gom thành danh sách kiểm tra trước khi mở bán thật. Không mục nào chặn việc viết code ở các mốc M0–M7 (roadmap trong [`docs/plan/`](../plan/README.md)).
 
 - [ ] Pháp chế xác nhận các yêu cầu ở mục 2 theo Luật Bảo vệ dữ liệu cá nhân 2025: thời hạn xử lý Yêu cầu xoá dữ liệu (CMP-06), thời hạn thông báo sự cố (CMP-09), hồ sơ chuyển dữ liệu ra nước ngoài (CMP-08).
-- [ ] Kế toán xác nhận cách xuất hoá đơn điện tử theo Nghị định 70/2025/NĐ-CP (mục 3).
+- [ ] Kế toán xác nhận cách xuất hoá đơn điện tử theo Nghị định 70/2025/NĐ-CP (mục 3), và việc mọi giá đã gồm VAT, không tách thuế trên Đơn hàng (BR-PRC-07).
+- [ ] Pháp chế xác nhận ngoại lệ Đổi trả cho hàng lỗi hoặc giao sai, kể cả hàng giảm trên 50%, đáp ứng Luật Bảo vệ quyền lợi người tiêu dùng 2023 (BR-RET-03).
 - [ ] Hoàn tất thông báo website với Bộ Công Thương theo văn bản hiện hành (mục 4).
 - [ ] Pháp chế hoặc kế toán chốt thời hạn lưu `raw_payload`, `creation_input` và địa chỉ trên Đơn hàng (mục 5).

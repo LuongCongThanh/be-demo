@@ -79,7 +79,7 @@ Không có job riêng. Guard T13 của `ordering` đọc `hasOpen`.
 
 ## 8. Bao phủ nghiệp vụ
 
-BR-REF-01..06, BR-RET-01..09, BR-INV-08 (phần Đổi trả), BR-NTF-01 (Hoàn tiền), US-604 AC2, US-605, US-606, US-608; business/05 §4.4; ADR 0006, 0012.
+BR-REF-01..06, BR-RET-01..10, BR-INV-08 (phần Đổi trả), BR-NTF-01 (Hoàn tiền), US-604 AC2, US-605, US-606, US-608; business/05 §4.4; ADR 0006, 0012.
 
 ## 9. Câu hỏi mở
 
