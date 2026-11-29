@@ -211,6 +211,7 @@
 
 - AC1: Staff chuyển Chờ xác nhận → Đã xác nhận → Đang đóng gói (T6, T8).
 - AC2: Chọn nhiều đơn và xác nhận hàng loạt.
+- AC3: Chi tiết đơn COD hiện số đơn Hoàn hàng trước đây của cùng số điện thoại (BR-ORD-11); hệ thống không tự chặn việc xác nhận.
 
 ### US-603 · Bàn giao vận chuyển · P1
 
@@ -227,14 +228,17 @@
 ### US-605 · Ghi nhận Hoàn tiền thủ công · P1
 
 - AC1: Staff nhập mã giao dịch hoàn và ngày hoàn, yêu cầu chuyển sang Đã hoàn tiền (BR-REF-03); Người mua nhận email.
+- AC2: Hoàn tiền đơn COD bằng chuyển khoản thì Staff nhập mã giao dịch và 4 số cuối tài khoản nhận; hệ thống không có ô nhập số tài khoản đầy đủ (BR-REF-04).
 
 ### US-606 · Ghi nhận Đổi trả · P1
 
-- AC1: Chỉ tạo được cho đơn Đã giao trong vòng 7 ngày (BR-RET-01).
-- AC2: Dòng có Giá khuyến mãi giảm trên 50% không được chọn (BR-RET-03).
-- AC3: Staff xác nhận đã nhận hàng thì yêu cầu chuyển sang Đã nhận hàng; Tồn kho **chưa** được cộng lại.
-- AC4: Staff Chấp nhận theo từng dòng: nhập số lượng được chấp nhận (từ 0 tới số lượng gửi trả) và chọn nhập lại Tồn kho hay không (hàng lỗi). Chỉ phần được chấp nhận và chọn nhập lại mới cộng lại Tồn kho (BR-INV-08, BR-RET-08).
-- AC5: Số tiền Hoàn tiền đề xuất = phần Người mua đã thực trả cho số lượng được chấp nhận (BR-RET-07). Không dòng nào được chấp nhận thì yêu cầu bị Từ chối; hàng được gửi lại Người mua (BR-RET-09).
+- AC1: Chỉ tạo được cho đơn Đã giao trong vòng 7 ngày, tính đến lúc Staff ghi nhận; không ghi lùi ngày (BR-RET-01).
+- AC2: Staff bắt buộc chọn Lý do Đổi trả: hàng lỗi, giao sai hoặc theo nhu cầu (BR-RET-10). Sửa được lý do đến khi xét Chấp nhận/Từ chối.
+- AC3: Với lý do theo nhu cầu, dòng có Giá khuyến mãi giảm trên 50% không được chọn; với hàng lỗi hoặc giao sai thì chọn được (BR-RET-03).
+- AC4: Phí ship gửi trả không vào số tiền Hoàn tiền; khi cửa hàng chịu phí, Staff hoàn riêng ngoài hệ thống và ghi chú vào yêu cầu (BR-RET-06).
+- AC5: Staff xác nhận đã nhận hàng thì yêu cầu chuyển sang Đã nhận hàng; Tồn kho **chưa** được cộng lại.
+- AC6: Staff Chấp nhận theo từng dòng: nhập số lượng được chấp nhận (từ 0 tới số lượng gửi trả) và chọn nhập lại Tồn kho hay không (hàng lỗi). Chỉ phần được chấp nhận và chọn nhập lại mới cộng lại Tồn kho (BR-INV-08, BR-RET-08).
+- AC7: Số tiền Hoàn tiền đề xuất = phần Người mua đã thực trả cho số lượng được chấp nhận (BR-RET-07). Không dòng nào được chấp nhận thì yêu cầu bị Từ chối; hàng được gửi lại Người mua (BR-RET-09).
 
 ### US-607 · Xử lý đơn Hoàn hàng · P1
 
@@ -251,6 +255,16 @@
 - AC2: Staff huỷ được đơn đó (T14), bắt buộc nhập lý do; đơn đã thanh toán online được tạo Hoàn tiền toàn bộ (BR-REF-05).
 - AC3: Khi huỷ T14, Staff phải xác nhận hàng chưa rời Kho hay mất/hư. Chỉ hàng chưa rời Kho được đánh dấu chờ nhập lại; huỷ chưa tự tăng tồn. Staff xác nhận nhập lại theo US-607; hàng mất/hư không được nhập lại.
 - AC4: Đơn Đang giao không có cờ này thì Staff không huỷ được.
+
+### US-610 · Sửa thông tin giao hàng của đơn · P2
+
+**Là** Staff, **tôi muốn** sửa thông tin liên hệ khi Người mua gọi báo nhập sai **để** không phải huỷ đơn và đặt lại.
+
+- AC1: Đơn ở Chờ xác nhận, Đã xác nhận, hoặc Đang đóng gói khi chưa có Vận đơn đang tạo hay đã tạo thì Staff sửa được họ tên, số điện thoại, địa chỉ chi tiết (BR-ORD-10).
+- AC2: Không sửa được tỉnh/thành, phường/xã, Dòng đơn hàng hay tiền; hệ thống hướng dẫn huỷ và đặt lại nếu cần đổi phường/xã.
+- AC3: Cho trước đơn vãng lai đặt bằng số A, khi Staff sửa sang số B, thì tra cứu bằng Mã đơn + B tìm được đơn, còn Mã đơn + A báo "Không tìm thấy đơn".
+- AC4: Sửa số điện thoại không đổi lượt dùng Voucher đã tính theo số lúc đặt (BR-VCH-07).
+- AC5: Mỗi lần sửa được ghi lịch sử giá trị cũ và mới.
 
 ---
 

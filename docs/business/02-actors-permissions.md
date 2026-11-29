@@ -58,6 +58,7 @@ Ký hiệu: ✅ được phép · ⚠️ được phép có điều kiện (xem 
 | Xem danh sách và chi tiết Đơn hàng                                                                                      | ✅    | ✅    |
 | Xác nhận đơn, chuyển Đang đóng gói, bàn giao vận chuyển                                                                 | ✅    | ✅    |
 | Huỷ đơn (mọi trạng thái được phép huỷ, bắt buộc nhập lý do)                                                             | ✅    | ✅    |
+| Sửa họ tên, số điện thoại, địa chỉ chi tiết của đơn trước Bàn giao (BR-ORD-10)                                          | ✅    | ✅    |
 | Xem và gỡ Cờ cần xử lý trên Đơn hàng                                                                                    | ✅    | ✅    |
 | Ghi nhận Hoàn tiền thủ công                                                                                             | ✅    | ✅    |
 | Ghi nhận và xử lý Đổi trả (nhận hàng, Chấp nhận theo từng dòng, Từ chối)                                                | ✅    | ✅    |
