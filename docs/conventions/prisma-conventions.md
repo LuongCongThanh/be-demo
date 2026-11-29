@@ -2,7 +2,7 @@
 
 Quy tắc chung khi viết `schema.prisma`, tạo migration và gọi Prisma Client trong NestJS. Tài liệu này **không** mô tả schema — nguồn sự thật về bảng, cột, quan hệ, index, CHECK là [`../architecture/11-database.md`](../architecture/11-database.md). Khi hai tài liệu mâu thuẫn, `11-database.md` thắng.
 
-Quy tắc phạm vi module: Prisma chỉ được dùng trong adapter ở `infrastructure/`. `domain/`, `application/`, `admin/`, `storefront/`, `presentation/` không import Prisma Client, Prisma Model, `Prisma.TransactionClient` hoặc Persistence Record; mọi truy cập DB đi qua Persistence Port và transaction đi qua `TransactionRunner` theo [module-architecture-conventions.md](module-architecture-conventions.md). Module chưa chuyển đổi xem mục _Migration status_ của [rule agent](../../.claude/rules/module-architecture.md).
+Quy tắc phạm vi module: Prisma chỉ được dùng trong adapter ở `infrastructure/`. `domain/`, `application/`, `admin/`, `storefront/`, `presentation/` không import Prisma Client, Prisma Model, `Prisma.TransactionClient` hoặc Persistence Record; mọi truy cập DB đi qua Persistence Port và transaction đi qua `TransactionRunner` theo [module-architecture-conventions.md](module-architecture-conventions.md).
 
 ## 1. Vị trí file
 
@@ -96,7 +96,7 @@ return this.prisma.product.findUnique({
 
 ### 4.1. Transaction
 
-> `TransactionRunner` (`src/infrastructure/database/transaction-runner.port.ts`) có từ task 39; module chưa chuyển đổi giữ cách hiện tại.
+> `TransactionRunner` nằm ở `src/infrastructure/database/transaction-runner.port.ts`.
 
 Service mở giao dịch bằng `transactionRunner.run(...)` và gọi port như bình thường; không truyền `tx` qua port ([module-architecture-conventions.md §6](module-architecture-conventions.md#6-transaction)). Ví dụ dưới là cách **adapter/`TransactionRunner` trong `infrastructure/`** biểu diễn một interactive transaction của Prisma (bên trong callback chỉ dùng `tx`, không dùng `this.prisma`); khoá dòng đặt ở adapter của module chủ bảng:
 
@@ -147,7 +147,7 @@ this.prisma.product.findMany({
 
 ## 6. Testing
 
-- Unit test service: mock `PrismaService` bằng object chỉ chứa các method service gọi (`vi.fn()`), không kết nối DB.
+- Unit test service: dựng fake Persistence Port (object chỉ chứa các method service gọi, `vi.fn()`), không kết nối DB.
 - E2E (`npm run test:e2e`) chạy trên Postgres thật đã `migrate deploy` + seed; dựng app qua `test/support/create-test-app.ts`, tạo dữ liệu qua helper (`create-test-user.ts`). Mỗi test tự tạo dữ liệu với giá trị unique (email/sku ngẫu nhiên) để không phụ thuộc thứ tự chạy.
 - Logic dựa vào ràng buộc DB (partial unique, CHECK, row lock) phải có e2e test — mock không bắt được.
 

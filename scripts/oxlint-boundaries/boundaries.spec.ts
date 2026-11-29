@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
-import { buildOxlintConfig, checkMaxLinesExemptions } from '../generate-oxlint-boundaries.js';
+import { buildOxlintConfig } from '../generate-oxlint-boundaries.js';
 
 const OXLINT = join(dirname(fileURLToPath(import.meta.url)), '../../node_modules/.bin/oxlint');
 const work = mkdtempSync(join(tmpdir(), 'oxlint-boundary-probe-'));
@@ -14,9 +14,7 @@ afterAll(() => rmSync(work, { recursive: true, force: true }));
 
 const config = buildOxlintConfig({
   modules: ['alpha', 'beta', 'gamma', 'shop'],
-  migratedModules: ['alpha', 'shop'],
   features: { shop: ['cat', 'prod'] },
-  maxLinesExempt: ['src/modules/gamma/exempt-big.ts'],
 });
 
 let seq = 0;
@@ -121,9 +119,6 @@ describe('rule 5: modules only see each other through two files', () => {
   it('applies to files at the module root too', () => {
     expect(one('src/modules/alpha/alpha.module.ts', imp('#src/modules/beta/domain/rules.js'))).toContain('L5');
   });
-  it('does not apply to a module that is not migrated', () => {
-    expect(one('src/modules/gamma/application/s.ts', imp('#src/modules/beta/domain/rules.js'))).toEqual([]);
-  });
 });
 
 describe('rule 6: features see each other through three things', () => {
@@ -158,11 +153,10 @@ describe('rule 7: size and relative imports', () => {
     expect(tags['src/modules/gamma/big.ts']).toEqual(['max-lines']);
     expect(tags['src/modules/gamma/padded.ts']).toEqual([]);
   });
-  it('exempts specs, generated code and the temporary list', () => {
+  it('exempts specs and generated code', () => {
     const tags = lint({
       'src/modules/gamma/big.spec.ts': code(201),
       'src/generated/g.ts': code(201),
-      'src/modules/gamma/exempt-big.ts': code(201),
     });
     expect(Object.values(tags).flat()).toEqual([]);
   });
@@ -193,23 +187,8 @@ describe('overlapping groups keep every rule', () => {
       imp(guard, 'w');
     expect(one('src/modules/shop/cat/application/c.service.ts', code)).toEqual(['L2', 'L5', 'L6', 'permissions']);
   });
-  it('permissions stay enforced in unmigrated modules and only src/security/authorization may import the guard', () => {
+  it('permissions are enforced in every module and only src/security/authorization may import the guard', () => {
     expect(one('src/modules/gamma/s.ts', imp(guard))).toEqual(['permissions']);
     expect(one('src/security/authorization/a.ts', imp(guard))).toEqual([]);
-  });
-});
-
-describe('max-lines exemption guard', () => {
-  const code = (n: number) => Array.from({ length: n }, (_, i) => `export const a${i} = 1;`).join('\n') + '\n';
-  it('reports a missing file and a file at or below 200 counted lines, ignoring blanks and comments', () => {
-    const root = join(work, 'guard');
-    mkdirSync(join(root, 'src'), { recursive: true });
-    writeFileSync(join(root, 'src/big.ts'), code(201));
-    writeFileSync(join(root, 'src/small.ts'), code(200) + '\n\n// note\n/* block\n more */\n');
-    const problems = checkMaxLinesExemptions(['src/big.ts', 'src/small.ts', 'src/gone.ts'], root);
-    expect(problems).toHaveLength(2);
-    expect(problems.join('\n')).toContain('src/small.ts');
-    expect(problems.join('\n')).toContain('drop it from MAX_LINES_TEMPORARY_EXEMPT');
-    expect(problems.join('\n')).toContain('src/gone.ts');
   });
 });

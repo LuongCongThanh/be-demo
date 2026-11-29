@@ -18,7 +18,7 @@ import { API_TAGS } from '#src/common/swagger/api-tags.js';
 import { RegistrationService } from '#src/modules/identity/auth/application/registration.service.js';
 import { EmailVerificationService } from '#src/modules/identity/auth/application/email-verification.service.js';
 import { GoogleLoginService } from '#src/modules/identity/auth/application/google-login.service.js';
-import { RefreshTokenCookie } from '#src/modules/identity/auth/storefront/controllers/refresh-token-cookie.js';
+import { RefreshTokenCookie } from '#src/modules/identity/auth/presentation/refresh-token-cookie.js';
 import { SessionService } from '#src/modules/identity/auth/application/session.service.js';
 import { PasswordResetService } from '#src/modules/identity/auth/application/password-reset.service.js';
 import { AccountProfileService } from '#src/modules/identity/auth/application/account-profile.service.js';

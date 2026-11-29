@@ -1,6 +1,6 @@
 ---
-status: todo
-pr:
+status: done
+pr: #162
 blocked-by:
   - 45-migrate-cart
   - 46-migrate-checkout

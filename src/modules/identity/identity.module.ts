@@ -7,7 +7,7 @@ import { MailModule } from '#src/infrastructure/mail/mail.module.js';
 import { AuditModule } from '#src/infrastructure/audit/audit.module.js';
 import { AuthController } from '#src/modules/identity/auth/storefront/controllers/auth.controller.js';
 import { MeController } from '#src/modules/identity/auth/storefront/controllers/me.controller.js';
-import { RefreshTokenCookie } from '#src/modules/identity/auth/storefront/controllers/refresh-token-cookie.js';
+import { RefreshTokenCookie } from '#src/modules/identity/auth/presentation/refresh-token-cookie.js';
 import { AccessClaimsService } from '#src/modules/identity/auth/application/access-claims.service.js';
 import { AccountProfileService } from '#src/modules/identity/auth/application/account-profile.service.js';
 import { AuthService } from '#src/modules/identity/auth/application/auth.service.js';

@@ -135,7 +135,7 @@ Giới hạn kích thước file (150/200 dòng, miễn trừ): [module-architec
 
 Chỉ áp dụng nhóm liên quan đến phạm vi thay đổi.
 
-**Architecture** (với module mới hoặc đã chuyển đổi, xem Migration status; `TransactionRunner` và `src/common/errors/` có từ task 39, `max-lines` có từ task 40)
+**Architecture**
 
 - [ ] File nằm đúng tầng và thư mục theo [module-architecture-conventions.md](module-architecture-conventions.md); không có dependency ngược.
 - [ ] Mọi truy cập DB đi qua Persistence Port; không Prisma/`nestjs-cls` ngoài `infrastructure/`.
@@ -163,7 +163,7 @@ Chỉ áp dụng nhóm liên quan đến phạm vi thay đổi.
 - [ ] Unit/integration test phù hợp đã thêm hoặc cập nhật; regression test cho bug đã sửa; test độc lập.
 - [ ] Build, lint, typecheck, test, `format:check` đạt; Swagger diff rỗng khi chỉ refactor.
 - [ ] Import path và module provider cập nhật; không đổi hành vi ngoài phạm vi ticket.
-- [ ] Tài liệu cây thư mục/đường dẫn và API contract cập nhật trong cùng PR; mục Migration status của rule agent cập nhật khi chuyển module.
+- [ ] Tài liệu cây thư mục/đường dẫn và API contract cập nhật trong cùng PR.
 - [ ] PR nêu rõ thay đổi, rủi ro và cách kiểm chứng.
 
 ## 15. Definition of Done cho một tính năng
