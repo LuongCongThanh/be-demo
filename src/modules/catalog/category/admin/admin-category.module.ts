@@ -3,9 +3,9 @@ import { PassportModule } from '@nestjs/passport';
 import { AdminCategoryImageController } from '#src/modules/catalog/category/admin/controllers/admin-category-image.controller.js';
 import { AdminCategoryLanguageController } from '#src/modules/catalog/category/admin/controllers/admin-category-language.controller.js';
 import { AdminCategoryController } from '#src/modules/catalog/category/admin/controllers/admin-category.controller.js';
-import { AdminCategoryImageService } from '#src/modules/catalog/category/admin/application/image/admin-category-image.service.js';
-import { AdminCategoryService } from '#src/modules/catalog/category/admin/application/category/admin-category.service.js';
-import { AdminCategoryTranslationService } from '#src/modules/catalog/category/admin/application/translation/admin-category-translation.service.js';
+import { AdminCategoryImageService } from '#src/modules/catalog/category/application/admin-category-image.service.js';
+import { AdminCategoryService } from '#src/modules/catalog/category/application/admin-category.service.js';
+import { AdminCategoryTranslationService } from '#src/modules/catalog/category/application/admin-category-translation.service.js';
 import { CategoryCoreModule } from '#src/modules/catalog/category/category-core.module.js';
 
 @Module({

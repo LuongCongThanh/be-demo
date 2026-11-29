@@ -1,4 +1,12 @@
-export type CategoryTranslationStatus = 'PENDING' | 'TRANSLATED' | 'MANUAL' | 'REVIEW' | 'FAILED';
+/** Cùng giá trị và thứ tự với enum Prisma `CategoryTranslationStatus` (Swagger giữ nguyên). */
+export const CategoryTranslationStatus = {
+  PENDING: 'PENDING',
+  TRANSLATED: 'TRANSLATED',
+  MANUAL: 'MANUAL',
+  REVIEW: 'REVIEW',
+  FAILED: 'FAILED',
+} as const;
+export type CategoryTranslationStatus = (typeof CategoryTranslationStatus)[keyof typeof CategoryTranslationStatus];
 
 export interface CategoryTranslation {
   categoryId: string;

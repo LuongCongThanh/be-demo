@@ -4,9 +4,9 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
 import { PasswordService } from '#src/modules/identity/auth/services/shared/password.service.js';
 import type { AccountType } from '#src/generated/prisma/enums.js';
-import { CategoryTranslationClient } from '#src/modules/catalog/category/infrastructure/integrations/translation/category-translation.client.js';
-import { CategoryTranslationService } from '#src/modules/catalog/category/application/shared/translation/category-translation.service.js';
-import { PrismaCategoryRepository } from '#src/modules/catalog/category/infrastructure/persistence/relational/adapters/prisma-category.repository.js';
+import { CategoryTranslationClient } from '#src/modules/catalog/category/infrastructure/category-translation.client.js';
+import { CategoryTranslationService } from '#src/modules/catalog/category/application/category-translation.service.js';
+import { PrismaCategoryTranslationJobRepository } from '#src/modules/catalog/category/infrastructure/prisma-category-translation-job.repository.js';
 import { createTestUser } from '../../support/create-test-user.js';
 import { createTestApp } from '../../support/create-test-app.js';
 
@@ -255,7 +255,7 @@ describe('Categories — Admin CMS (e2e)', () => {
         fakeTranslator.enabled = true;
         fakeTranslator.translate.mockClear();
         const worker = new CategoryTranslationService(
-          app.get(PrismaCategoryRepository),
+          app.get(PrismaCategoryTranslationJobRepository),
           app.get(CategoryTranslationClient),
         );
         let translatedRows = translations;
@@ -374,7 +374,7 @@ describe('Categories — Admin CMS (e2e)', () => {
         ).toMatchObject({ name: null, status: 'PENDING' });
 
         const resumedWorker = new CategoryTranslationService(
-          app.get(PrismaCategoryRepository),
+          app.get(PrismaCategoryTranslationJobRepository),
           app.get(CategoryTranslationClient),
         );
         let resumedTranslation = await prisma.categoryTranslation.findUnique({
@@ -412,7 +412,7 @@ describe('Categories — Admin CMS (e2e)', () => {
         });
         fakeTranslator.enabled = true;
         const worker = new CategoryTranslationService(
-          app.get(PrismaCategoryRepository),
+          app.get(PrismaCategoryTranslationJobRepository),
           app.get(CategoryTranslationClient),
         );
         for (let attempt = 0; attempt < 3; attempt++) {
@@ -593,7 +593,7 @@ describe('Categories — Admin CMS (e2e)', () => {
           });
 
           const worker = new CategoryTranslationService(
-            app.get(PrismaCategoryRepository),
+            app.get(PrismaCategoryTranslationJobRepository),
             app.get(CategoryTranslationClient),
           );
           const tick = worker.tick();
@@ -601,7 +601,7 @@ describe('Categories — Admin CMS (e2e)', () => {
           try {
             if (testTwoWorkers) {
               await new CategoryTranslationService(
-                app.get(PrismaCategoryRepository),
+                app.get(PrismaCategoryTranslationJobRepository),
                 app.get(CategoryTranslationClient),
               ).tick();
               expect(

@@ -6,22 +6,20 @@ Tài liệu này mô tả cây thư mục và trách nhiệm chính của từng
 
 ```text
 catalog/
-├── category/        CategoryModule: Danh mục, cây, locale, ảnh và bản dịch
-│   ├── category.module.ts
+├── category/        CategoryModule: Danh mục, cây, locale, ảnh và bản dịch (kiến trúc chung, ADR 0015)
+│   ├── category.module.ts, category-core.module.ts
 │   ├── domain/
-│   ├── application/   services/ và ports/
-│   ├── controllers/
-│   ├── dto/
-│   ├── presentation/
+│   ├── application/   service và ports/
 │   ├── infrastructure/
-│   └── testing/
+│   ├── admin/         controllers/, dto/, mappers/, admin-category.module.ts
+│   └── storefront/    controllers/, dto/, mappers/, storefront-category.module.ts
 ├── product/         Sản phẩm, biến thể, ảnh và truy vấn storefront
 ├── product-option/  Kích cỡ và màu sắc dùng cho biến thể
 ├── pricing/         Giá khuyến mãi của biến thể
 └── catalog.module.ts Composition root; import CategoryModule
 ```
 
-Với Category: Controller → Application Service → Domain/Port → Infrastructure Adapter; Controller chuyển Application Result thành DTO qua Presentation Mapper. Các feature Catalog khác giữ cách tổ chức hiện tại.
+Với Category: Controller → Application Service → Port (abstract class) → Infrastructure Adapter; Controller chuyển kết quả thành DTO qua mapper của bề mặt (`admin/mappers`, `storefront/mappers`). Các feature Catalog khác giữ cách tổ chức hiện tại.
 
 ## Thư mục và file
 
@@ -35,30 +33,28 @@ Với Category: Controller → Application Service → Domain/Port → Infrastru
 
 #### Domain
 
-- [`category.module.ts`](./category/category.module.ts) — wiring controller, application providers và token-to-adapter bindings.
+- [`category.module.ts`](./category/category.module.ts) — import `AdminCategoryModule` và `StorefrontCategoryModule`; [`category-core.module.ts`](./category/category-core.module.ts) bind port sang adapter (`useExisting`).
 - [`category.model.ts`](./category/domain/models/category.model.ts) — domain model cho danh mục, bản dịch và locale.
 - [`category-tree.ts`](./category/domain/tree/category-tree.ts) — dựng cây hiển thị và kiểm tra visibility thuần, không phụ thuộc DTO/Prisma.
-- `domain/localization/`, `domain/image/`, `domain/errors/` — locale, quy tắc ảnh và lỗi nghiệp vụ.
+- `domain/localization/`, `domain/image/`, `domain/errors/` — locale, quy tắc ảnh và lỗi slug trùng (`CategorySlugConflictError extends ConflictError`).
 
 #### Application
 
-- [`category.repository.ts`](./category/application/ports/persistence/category.repository.ts) — persistence ports và kiểu dữ liệu thuộc Application.
-- `application/ports/storage/` và `application/ports/translation/` — hợp đồng ảnh, dịch thuật và worker dịch.
-- `application/services/admin/` — category, image và translation use cases; `shared/` — localization và worker; `storefront/category/` — truy vấn danh mục công khai.
+- `application/ports/` — `CategoryRepository`, `CategoryLanguageRepository`, `CategoryTranslationRepository`, `CategoryTranslationJobRepository` (hàng đợi worker dịch) và `CategoryTranslator`, đều là abstract class. Ảnh dùng port `ImageStorage` dùng chung.
+- `application/*.service.ts` — `AdminCategoryService`, `AdminCategoryImageService`, `AdminCategoryTranslationService`, `CategoryLanguageService`, `CategoryTranslationService` (worker) và `CategoryService` (storefront). Giao dịch mở bằng `TransactionRunner`; lỗi là lỗi nghiệp vụ dùng chung.
 
-#### HTTP và Presentation
+#### HTTP
 
-- `controllers/admin/` và `controllers/storefront/` là HTTP adapters.
-- `dto/admin/` chia theo category, image và localization; `dto/shared/` và `dto/storefront/` giữ hợp đồng response/query.
-- [`admin category-response.mapper.ts`](./category/admin/presentation/mappers/category-response.mapper.ts) và
-  [`storefront category-response.mapper.ts`](./category/storefront/presentation/mappers/category-response.mapper.ts)
-  chuyển Application/Domain result thành response DTO.
+- `admin/controllers/`, `storefront/controllers/` là HTTP adapter; `admin/dto/` chia theo category, image và localization; `storefront/dto/` giữ hợp đồng response/query.
+- [`admin category-response.mapper.ts`](./category/admin/mappers/category-response.mapper.ts) và
+  [`storefront category-response.mapper.ts`](./category/storefront/mappers/category-response.mapper.ts)
+  chuyển Domain result thành response DTO.
 
 #### Infrastructure và Testing
 
-- `infrastructure/persistence/relational/queries/` chứa Prisma selects; `adapters/` hiện thực persistence ports; module persistence export concrete adapter để `CategoryModule` bind token.
-- `infrastructure/integrations/translation/` hiện thực translation port; `infrastructure/storage/` nối storage dùng chung với category image port.
-- [`category-test-setup.ts`](./category/testing/category-test-setup.ts) là helper dùng chung. Test riêng đặt cạnh thành phần được kiểm thử.
+- `infrastructure/prisma-*.repository.ts` hiện thực các persistence port qua `txHost.tx`; `category-prisma-selects.ts` chứa include dùng chung và kiểm tra giao dịch đang mở.
+- [`category-translation.client.ts`](./category/infrastructure/category-translation.client.ts) hiện thực `CategoryTranslator`.
+- [`category-test-providers.ts`](./category/infrastructure/testing/category-test-providers.ts) là helper unit test (adapter thật trên Prisma giả). Spec chạy service qua adapter Prisma đặt trong `infrastructure/`; các spec khác đặt cạnh thành phần được kiểm thử.
 
 ### `product/`
 
@@ -90,7 +86,7 @@ Các kiểu dữ liệu và xác thực API sản phẩm.
   - [`create-variant.dto.ts`](./product/dto/admin/create-variant.dto.ts) — dữ liệu tạo biến thể.
   - [`paginated-product-response.dto.ts`](./product/dto/admin/paginated-product-response.dto.ts) — response danh sách sản phẩm admin có phân trang.
   - [`presign-image.dto.ts`](./product/dto/admin/presign-image.dto.ts) — dữ liệu yêu cầu URL tải ảnh được ký trước.
-  - [`presigned-image-upload-response.dto.ts`](./product/dto/admin/presigned-image-upload-response.dto.ts) — response thông tin tải ảnh được ký.
+  - [`presigned-image-upload-response.dto.ts`](./product/presentation/presigned-image-upload-response.dto.ts) — response thông tin tải ảnh được ký.
   - [`product-detail-response.dto.ts`](./product/dto/admin/product-detail-response.dto.ts) — response chi tiết sản phẩm cho admin.
   - [`update-image.dto.ts`](./product/dto/admin/update-image.dto.ts) — dữ liệu cập nhật ảnh.
   - [`update-product.dto.ts`](./product/dto/admin/update-product.dto.ts) — dữ liệu cập nhật sản phẩm.
@@ -166,6 +162,6 @@ Quản lý giá khuyến mãi áp dụng cho biến thể; các quy tắc giá n
 
 ## Ghi chú cấu trúc
 
-- Category được tách giữa hợp đồng repository (`category/repositories/`) và adapter Prisma (`category/infrastructure/persistence/relational/`).
+- Category tách port (`category/application/ports/`) và adapter Prisma (`category/infrastructure/`).
 - Product và pricing hiện dùng Prisma trực tiếp trong service, không có repository riêng trong cây thư mục này.
-- Các file `*.spec.ts` là kiểm thử cho domain, DTO, client hoặc service tương ứng; `category-test-setup.ts` là helper phục vụ test.
+- Các file `*.spec.ts` là kiểm thử cho domain, DTO, client hoặc service tương ứng; `category-test-providers.ts` là helper phục vụ test.

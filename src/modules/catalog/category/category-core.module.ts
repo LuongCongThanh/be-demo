@@ -1,43 +1,41 @@
 import { Module } from '@nestjs/common';
 import { StorageModule } from '#src/infrastructure/storage/storage.module.js';
-import {
-  CATEGORY_LANGUAGE_REPOSITORY,
-  CATEGORY_REPOSITORY,
-  CATEGORY_TRANSLATION_REPOSITORY,
-} from '#src/modules/catalog/category/application/ports/persistence/category.repository.js';
-import { CATEGORY_IMAGE_STORAGE } from '#src/modules/catalog/category/application/ports/storage/category-image.storage.js';
-import { CATEGORY_TRANSLATION_PORT } from '#src/modules/catalog/category/application/ports/translation/category-translation.port.js';
-import { CATEGORY_TRANSLATION_WORKER_PORT } from '#src/modules/catalog/category/application/ports/translation/category-translation-worker.port.js';
-import { CategoryLanguageService } from '#src/modules/catalog/category/application/shared/localization/category-language.service.js';
-import { CategoryTranslationService } from '#src/modules/catalog/category/application/shared/translation/category-translation.service.js';
-import { CategoryRelationalPersistenceModule } from '#src/modules/catalog/category/infrastructure/persistence/relational/category-relational-persistence.module.js';
-import { PrismaCategoryRepository } from '#src/modules/catalog/category/infrastructure/persistence/relational/adapters/prisma-category.repository.js';
-import { CategoryTranslationClient } from '#src/modules/catalog/category/infrastructure/integrations/translation/category-translation.client.js';
-import { CloudinaryCategoryImageStorage } from '#src/modules/catalog/category/infrastructure/storage/cloudinary-category-image.storage.js';
+import { CategoryLanguageService } from '#src/modules/catalog/category/application/category-language.service.js';
+import { CategoryTranslationService } from '#src/modules/catalog/category/application/category-translation.service.js';
+import { CategoryLanguageRepository } from '#src/modules/catalog/category/application/ports/category-language.repository.js';
+import { CategoryTranslationJobRepository } from '#src/modules/catalog/category/application/ports/category-translation-job.repository.js';
+import { CategoryTranslationRepository } from '#src/modules/catalog/category/application/ports/category-translation.repository.js';
+import { CategoryTranslator } from '#src/modules/catalog/category/application/ports/category-translator.port.js';
+import { CategoryRepository } from '#src/modules/catalog/category/application/ports/category.repository.js';
+import { CategoryTranslationClient } from '#src/modules/catalog/category/infrastructure/category-translation.client.js';
+import { PrismaCategoryLanguageRepository } from '#src/modules/catalog/category/infrastructure/prisma-category-language.repository.js';
+import { PrismaCategoryTranslationJobRepository } from '#src/modules/catalog/category/infrastructure/prisma-category-translation-job.repository.js';
+import { PrismaCategoryTranslationRepository } from '#src/modules/catalog/category/infrastructure/prisma-category-translation.repository.js';
+import { PrismaCategoryRepository } from '#src/modules/catalog/category/infrastructure/prisma-category.repository.js';
 
+/** Port → adapter của Category, dùng chung cho AdminCategoryModule và StorefrontCategoryModule. */
 @Module({
-  imports: [StorageModule, CategoryRelationalPersistenceModule],
+  imports: [StorageModule],
   providers: [
     CategoryLanguageService,
     CategoryTranslationService,
+    PrismaCategoryRepository,
+    PrismaCategoryLanguageRepository,
+    PrismaCategoryTranslationRepository,
+    PrismaCategoryTranslationJobRepository,
     CategoryTranslationClient,
-    CloudinaryCategoryImageStorage,
-    { provide: CATEGORY_REPOSITORY, useExisting: PrismaCategoryRepository },
-    { provide: CATEGORY_TRANSLATION_REPOSITORY, useExisting: PrismaCategoryRepository },
-    { provide: CATEGORY_LANGUAGE_REPOSITORY, useExisting: PrismaCategoryRepository },
-    { provide: CATEGORY_TRANSLATION_WORKER_PORT, useExisting: PrismaCategoryRepository },
-    { provide: CATEGORY_TRANSLATION_PORT, useExisting: CategoryTranslationClient },
-    { provide: CATEGORY_IMAGE_STORAGE, useExisting: CloudinaryCategoryImageStorage },
+    { provide: CategoryRepository, useExisting: PrismaCategoryRepository },
+    { provide: CategoryLanguageRepository, useExisting: PrismaCategoryLanguageRepository },
+    { provide: CategoryTranslationRepository, useExisting: PrismaCategoryTranslationRepository },
+    { provide: CategoryTranslationJobRepository, useExisting: PrismaCategoryTranslationJobRepository },
+    { provide: CategoryTranslator, useExisting: CategoryTranslationClient },
   ],
   exports: [
-    CATEGORY_REPOSITORY,
-    CATEGORY_TRANSLATION_REPOSITORY,
-    CATEGORY_LANGUAGE_REPOSITORY,
-    CATEGORY_TRANSLATION_WORKER_PORT,
-    CATEGORY_TRANSLATION_PORT,
-    CATEGORY_IMAGE_STORAGE,
+    StorageModule,
+    CategoryRepository,
+    CategoryLanguageRepository,
+    CategoryTranslationRepository,
     CategoryLanguageService,
-    CategoryTranslationService,
   ],
 })
 export class CategoryCoreModule {}

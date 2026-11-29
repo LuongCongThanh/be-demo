@@ -1,9 +1,10 @@
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { CategoryTranslationService } from '#src/modules/catalog/category/application/shared/translation/category-translation.service.js';
-import type { CategoryTranslationClient } from '#src/modules/catalog/category/infrastructure/integrations/translation/category-translation.client.js';
-import { PrismaCategoryRepository } from '#src/modules/catalog/category/infrastructure/persistence/relational/adapters/prisma-category.repository.js';
+import { CategoryTranslationService } from '#src/modules/catalog/category/application/category-translation.service.js';
+import type { CategoryTranslationClient } from '#src/modules/catalog/category/infrastructure/category-translation.client.js';
+import { PrismaCategoryTranslationJobRepository } from '#src/modules/catalog/category/infrastructure/prisma-category-translation-job.repository.js';
+import type { PrismaTransactionHost } from '#src/infrastructure/database/cls-transaction-runner.js';
 import type { Prisma } from '#src/generated/prisma/client.js';
 import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
 import { PasswordService } from '#src/modules/identity/auth/services/shared/password.service.js';
@@ -94,6 +95,11 @@ describe('Categories — cross-audience flows (e2e)', () => {
     request(server()).patch(`/api/v1/admin/categories/${id}`).set(auth(adminToken)).send(body);
 
   const remove = (id: string) => request(server()).delete(`/api/v1/admin/categories/${id}`).set(auth(adminToken));
+
+  /** Worker thật nhưng chỉ thấy dòng dịch của một Danh mục (e2e chạy song song). */
+  function scopedTranslationHost(categoryId: string): PrismaTransactionHost {
+    return { tx: scopedTranslationPrisma(categoryId) } as unknown as PrismaTransactionHost;
+  }
 
   function scopedTranslationPrisma(categoryId: string): PrismaService {
     return {
@@ -302,7 +308,7 @@ describe('Categories — cross-audience flows (e2e)', () => {
           },
         } as unknown as CategoryTranslationClient;
         await new CategoryTranslationService(
-          new PrismaCategoryRepository(scopedTranslationPrisma(category.id)),
+          new PrismaCategoryTranslationJobRepository(scopedTranslationHost(category.id)),
           translator,
         ).tick();
         const response = await request(server()).get(`/api/v1/admin/categories/${category.id}`).set(auth(adminToken));
@@ -318,10 +324,13 @@ describe('Categories — cross-audience flows (e2e)', () => {
 
     it('persists a successful automatic translation and then preserves its slug', async () => {
       const category = await createCategory();
-      await new CategoryTranslationService(new PrismaCategoryRepository(scopedTranslationPrisma(category.id)), {
-        enabled: true,
-        translate: async () => 'T-shirt',
-      } as unknown as CategoryTranslationClient).tick();
+      await new CategoryTranslationService(
+        new PrismaCategoryTranslationJobRepository(scopedTranslationHost(category.id)),
+        {
+          enabled: true,
+          translate: async () => 'T-shirt',
+        } as unknown as CategoryTranslationClient,
+      ).tick();
       const en = await request(server()).get(`/api/v1/categories/${category.id}?locale=en`).expect(200);
       expect(en.body).toMatchObject({ name: 'T-shirt', slug: category.slug });
       const renamed = await patch(category.id, { name: unique('Áo polo') }).expect(200);
