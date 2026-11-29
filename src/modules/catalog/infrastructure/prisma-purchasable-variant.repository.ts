@@ -3,7 +3,7 @@ import { TransactionHost } from '@nestjs-cls/transactional';
 import { Prisma } from '#src/generated/prisma/client.js';
 import type { PrismaTransactionHost } from '#src/infrastructure/database/cls-transaction-runner.js';
 import { PurchasableVariantRepository } from '#src/modules/catalog/application/ports/purchasable-variant.repository.js';
-import type { PurchasableVariant } from '#src/modules/catalog/domain/purchasable-variant.model.js';
+import type { PurchasableVariant, VariantSummary } from '#src/modules/catalog/domain/purchasable-variant.model.js';
 
 @Injectable()
 export class PrismaPurchasableVariantRepository extends PurchasableVariantRepository {
@@ -50,6 +50,26 @@ export class PrismaPurchasableVariantRepository extends PurchasableVariantReposi
       colorName: variant.color.name,
       weightGrams: variant.product.weightGrams,
       price: variant.price,
+      salePrice: saleByVariant.get(variant.id) ?? null,
+    }));
+  }
+
+  async findSummaries(variantIds: string[], at: Date): Promise<VariantSummary[]> {
+    const { tx } = this.txHost;
+    const [variants, sales] = await Promise.all([
+      tx.productVariant.findMany({
+        where: { id: { in: variantIds } },
+        select: { id: true, sku: true, status: true, price: true, product: { select: { name: true } } },
+      }),
+      tx.salePrice.findMany({
+        where: { variantId: { in: variantIds }, startsAt: { lte: at }, endsAt: { gt: at } },
+        select: { variantId: true, price: true },
+      }),
+    ]);
+    const saleByVariant = new Map(sales.map((sale) => [sale.variantId, sale.price]));
+    return variants.map(({ product, ...variant }) => ({
+      ...variant,
+      productName: product.name,
       salePrice: saleByVariant.get(variant.id) ?? null,
     }));
   }

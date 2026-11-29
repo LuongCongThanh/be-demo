@@ -1,8 +1,9 @@
 import { BadRequestException, Body, Controller, Delete, Get, Param, Patch, Post, Req } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
-import { CartService } from '#src/modules/cart/cart.service.js';
-import { AddCartItemDto, UpdateCartItemDto } from '#src/modules/cart/dto/cart.dto.js';
+import { CartMergeService } from '#src/modules/cart/application/cart-merge.service.js';
+import { CartService } from '#src/modules/cart/application/cart.service.js';
+import { AddCartItemDto, UpdateCartItemDto } from '#src/modules/cart/storefront/dto/cart.dto.js';
 import { AuthorizeAccountType } from '#src/security/authorization/account-type/authorize-account-type.decorator.js';
 import { CurrentUser } from '#src/security/authentication/current-user.decorator.js';
 import type { JwtPayload } from '#src/security/contracts/jwt-payload.js';
@@ -10,7 +11,10 @@ import type { JwtPayload } from '#src/security/contracts/jwt-payload.js';
 @ApiTags('Cart')
 @Controller('cart')
 export class CartController {
-  constructor(private readonly service: CartService) {}
+  constructor(
+    private readonly service: CartService,
+    private readonly mergeService: CartMergeService,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'Get or create a guest cart' })
@@ -21,7 +25,7 @@ export class CartController {
   @Post('items')
   @ApiOperation({ summary: 'Add a variant to a guest cart' })
   addGuest(@Req() request: Request, @Body() dto: AddCartItemDto) {
-    return this.service.addGuestItem(this.sessionId(request), dto);
+    return this.service.addGuestItem(this.sessionId(request), dto.variantId, dto.quantity);
   }
 
   @Patch('items/:itemId')
@@ -42,7 +46,7 @@ export class CartController {
   merge(@CurrentUser() user: JwtPayload, @Req() request: Request) {
     const sessionId = this.sessionId(request);
     if (!sessionId) throw new BadRequestException('X-Cart-Session is required');
-    return this.service.mergeGuestCart(user.sub, sessionId);
+    return this.mergeService.mergeGuestCart(user.sub, sessionId);
   }
 
   @Get('me')
@@ -56,17 +60,13 @@ export class CartController {
   @AuthorizeAccountType('CUSTOMER')
   @ApiOperation({ summary: 'Add a variant to the signed-in Customer cart' })
   addCustomer(@CurrentUser() user: JwtPayload, @Body() dto: AddCartItemDto) {
-    return this.service.addCustomerItem(user.sub, dto);
+    return this.service.addCustomerItem(user.sub, dto.variantId, dto.quantity);
   }
 
   @Patch('me/items/:itemId')
   @AuthorizeAccountType('CUSTOMER')
   @ApiOperation({ summary: 'Update a signed-in Customer cart item quantity' })
-  updateCustomer(
-    @CurrentUser() user: JwtPayload,
-    @Param('itemId') itemId: string,
-    @Body() dto: UpdateCartItemDto,
-  ) {
+  updateCustomer(@CurrentUser() user: JwtPayload, @Param('itemId') itemId: string, @Body() dto: UpdateCartItemDto) {
     return this.service.updateCustomerItem(user.sub, itemId, dto.quantity);
   }
 

@@ -1,4 +1,4 @@
-import type { PurchasableVariant } from '#src/modules/catalog/domain/purchasable-variant.model.js';
+import type { PurchasableVariant, VariantSummary } from '#src/modules/catalog/domain/purchasable-variant.model.js';
 
 export abstract class PurchasableVariantRepository {
   /**
@@ -11,4 +11,7 @@ export abstract class PurchasableVariantRepository {
     at: Date,
     options: { lockForUpdate: boolean },
   ): Promise<PurchasableVariant[]>;
+
+  /** Tóm tắt Biến thể trong `variantIds` bất kể trạng thái Biến thể/Sản phẩm, kèm Giá khuyến mãi hiệu lực tại `at`. */
+  abstract findSummaries(variantIds: string[], at: Date): Promise<VariantSummary[]>;
 }

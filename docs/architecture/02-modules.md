@@ -74,7 +74,7 @@ flowchart TB
 
 - Phụ thuộc một chiều, không vòng. Khi module dưới cần báo ngược lên (ví dụ `fulfillment` báo đã giao), dùng **domain event** qua outbox — không import ngược ([07-async-events-jobs.md](./07-async-events-jobs.md)). Thanh toán online không cần chiều ngược: `ordering` (module code `checkout`) nhận IPN và tự xác nhận qua `PaymentService` ([modules/payments.md](./modules/payments.md) §1).
 - `notification`, `administration` chỉ được gọi tới hoặc lắng nghe event; không module nghiệp vụ nào phụ thuộc vào chúng để hoàn thành transaction.
-- **Cửa ngõ module là `exports` trong `<module>.module.ts`.** Mỗi module export đúng một service public (`InventoryService`, `CartService`, `VoucherService`, `PaymentService`, `FulfillmentService`, `OrderingService`, `CatalogService`, `CustomerService`; `identity` export `InternalAccountService` và `AccessService`). Service ruột không export. Module khác `imports: [XModule]` và inject service đó, không import file ruột theo đường dẫn. `CategoryModule` là feature module nội bộ của Catalog: `CatalogModule` import module này để sở hữu Category endpoints và composition, không export provider nghiệp vụ ra ngoài Catalog. Category dùng `CategoryCoreModule` cho persistence/Port binding và `AdminCategoryModule` / `StorefrontCategoryModule` cho controllers/providers; chỉ surface mới import Core trực tiếp. Không có file facade riêng.
+- **Cửa ngõ module là `exports` trong `<module>.module.ts`.** Mỗi module export đúng một service public (`InventoryService`, `VoucherService`, `PaymentService`, `FulfillmentService`, `OrderingService`, `CatalogService`, `CustomerService`; `identity` export `InternalAccountService` và `AccessService`). Service ruột không export. Module khác `imports: [XModule]` và inject service đó, không import file ruột theo đường dẫn. `CategoryModule` là feature module nội bộ của Catalog: `CatalogModule` import module này để sở hữu Category endpoints và composition, không export provider nghiệp vụ ra ngoài Catalog. Category dùng `CategoryCoreModule` cho persistence/Port binding và `AdminCategoryModule` / `StorefrontCategoryModule` cho controllers/providers; chỉ surface mới import Core trực tiếp. Không có file facade riêng.
 - Mọi truy cập DB đi qua Persistence Port (`abstract class` làm token); I/O ngoài DB dùng port dùng chung (`src/infrastructure/**/*.port.ts`) hoặc port riêng của module. Thư viện thuần không I/O không cần port. Xem [module-architecture-conventions.md §4](../conventions/module-architecture-conventions.md#4-port-và-di).
 - `common/` là tầng dùng chung ít phụ thuộc: không import `http/`, `security/`, `infrastructure/` hoặc `modules/`. `http/` và `security/` được phép dùng `common/` và adapter cần thiết từ `infrastructure/`, nhưng không import `modules/`. `infrastructure/` có thể dùng thành phần dùng chung từ `common/`, không import `modules/`. Hợp đồng `Permission` và `JwtPayload` dùng chung giữa authentication/authorization nằm ở `security/contracts/` để tránh phụ thuộc vòng giữa hai nhánh.
 - Mọi module (kể cả các feature Catalog) theo một flow: Controller → Application → Port ← Infrastructure Adapter, wiring DI tại file module ([ADR 0015](../adr/0015-one-layered-architecture-for-every-module.md), [module-architecture-conventions.md](../conventions/module-architecture-conventions.md)). Module chưa chuyển đổi giữ cấu trúc hiện tại đến khi có task refactor riêng (mục _Migration status_ của [rule agent](../../.claude/rules/module-architecture.md)).
@@ -118,6 +118,12 @@ src/
     │   ├── pricing/
     │   ├── product/
     │   └── product-option/
+    ├── cart/                # đã chuyển sang kiến trúc chung (task 45); không export
+    │   ├── cart.module.ts
+    │   ├── domain/          # cart.model.ts, cart-view.ts
+    │   ├── application/     # cart.service.ts, cart-merge.service.ts, cart-view.service.ts, ports/cart.repository.ts
+    │   ├── infrastructure/  # prisma-cart.repository.ts
+    │   └── storefront/      # controllers/cart.controller.ts, dto/cart.dto.ts
     ├── checkout/            # đã chuyển sang kiến trúc chung (task 46); không export
     │   ├── checkout.module.ts
     │   ├── domain/          # checkout.model.ts, checkout-input.ts, checkout-pricing.ts
@@ -180,7 +186,7 @@ src/
     ├── voucher/
     ├── customer/             # planned
     ├── media/                # planned
-    ├── cart/                 # planned
+    ├── cart/                 # đã triển khai: xem §4.1
     ├── inventory/            # đã triển khai: xem §4.1
     ├── ordering/             # planned
     ├── payment/              # planned

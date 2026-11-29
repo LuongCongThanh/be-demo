@@ -24,6 +24,8 @@ Hàm không nhận `tx`: caller bọc lời gọi trong `TransactionRunner.run()
 | `markCheckedOut(cartId)`             | `ordering`                                                                                |
 | `mergeGuestCart(guestToken, userId)` | `identity` sau đăng nhập                                                                  |
 
+Code (task 45): `src/modules/cart/` theo kiến trúc chung, không export gì. `CartService` (đọc/sửa dòng giỏ), `CartMergeService` (gộp giỏ), `CartViewService` (dựng giỏ hiển thị), port `CartRepository`, adapter `PrismaCartRepository`. Tên, SKU, giá đọc qua `CatalogService.getVariantSummaries`, tồn kho qua `InventoryService.getAvailability`. Mọi thao tác sửa giỏ và gộp giỏ chạy trong `TransactionRunner.run()` và khoá `carts` bằng `lockCarts` (ADR 0009; gộp giỏ khoá hai giỏ theo `id` tăng dần).
+
 ## 4. API
 
 | Method         | Path                     | Actor           | Ghi chú                                                         |
