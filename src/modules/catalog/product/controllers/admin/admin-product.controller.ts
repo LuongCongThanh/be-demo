@@ -22,7 +22,7 @@ import { CreateImageDto } from '#src/modules/catalog/product/dto/admin/create-im
 import { UpdateImageDto } from '#src/modules/catalog/product/dto/admin/update-image.dto.js';
 import { ImageResponseDto } from '#src/modules/catalog/product/dto/shared/image-response.dto.js';
 import { PresignImageDto } from '#src/modules/catalog/product/dto/admin/presign-image.dto.js';
-import { PresignedImageUploadResponseDto } from '#src/modules/catalog/product/dto/admin/presigned-image-upload-response.dto.js';
+import { PresignedImageUploadResponseDto } from '#src/modules/catalog/product/presentation/presigned-image-upload-response.dto.js';
 import { CreateProductDto } from '#src/modules/catalog/product/dto/admin/create-product.dto.js';
 import { UpdateProductDto } from '#src/modules/catalog/product/dto/admin/update-product.dto.js';
 import { AdminListProductsQueryDto } from '#src/modules/catalog/product/dto/admin/admin-list-products-query.dto.js';

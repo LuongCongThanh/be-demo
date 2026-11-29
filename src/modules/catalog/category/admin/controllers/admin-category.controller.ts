@@ -5,7 +5,6 @@ import {
   Get,
   HttpCode,
   HttpStatus,
-  Inject,
   Param,
   ParseUUIDPipe,
   Patch,
@@ -13,15 +12,14 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiCreatedResponse, ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { CategoryImageStorage } from '#src/modules/catalog/category/application/ports/storage/category-image.storage.js';
-import { CATEGORY_IMAGE_STORAGE } from '#src/modules/catalog/category/application/ports/storage/category-image.storage.js';
-import { adminCategory } from '#src/modules/catalog/category/admin/presentation/mappers/category-response.mapper.js';
+import { ImageStorage } from '#src/infrastructure/storage/storage.port.js';
+import { adminCategory } from '#src/modules/catalog/category/admin/mappers/category-response.mapper.js';
 import { Authorize } from '#src/security/authorization/permissions/authorize.decorator.js';
 import { Permission } from '#src/security/contracts/permission.enum.js';
 import { ApiErrorResponses } from '#src/common/swagger/api-error-responses.decorator.js';
 import { API_TAGS } from '#src/common/swagger/api-tags.js';
-import { AdminCategoryService } from '#src/modules/catalog/category/admin/application/category/admin-category.service.js';
-import { AdminCategoryTranslationService } from '#src/modules/catalog/category/admin/application/translation/admin-category-translation.service.js';
+import { AdminCategoryService } from '#src/modules/catalog/category/application/admin-category.service.js';
+import { AdminCategoryTranslationService } from '#src/modules/catalog/category/application/admin-category-translation.service.js';
 import { CreateCategoryDto } from '#src/modules/catalog/category/admin/dto/category/create-category.dto.js';
 import { UpdateCategoryDto } from '#src/modules/catalog/category/admin/dto/category/update-category.dto.js';
 import { PaginationDto } from '#src/common/pagination/pagination.dto.js';
@@ -38,7 +36,7 @@ export class AdminCategoryController {
   constructor(
     private readonly service: AdminCategoryService,
     private readonly translationService: AdminCategoryTranslationService,
-    @Inject(CATEGORY_IMAGE_STORAGE) private readonly storage: CategoryImageStorage,
+    private readonly storage: ImageStorage,
   ) {}
 
   @Get()

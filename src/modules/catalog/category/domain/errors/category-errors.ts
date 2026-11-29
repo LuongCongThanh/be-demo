@@ -1,35 +1,7 @@
-export abstract class CategoryDomainError extends Error {
-  protected constructor(message: string) {
-    super(message);
-    this.name = new.target.name;
-  }
-}
+import { ConflictError } from '#src/common/errors/business-errors.js';
 
-export class CategoryInvalidInputError extends CategoryDomainError {
-  constructor(message: string) {
-    super(message);
-  }
-}
-
-export class CategoryConflictError extends CategoryDomainError {
-  constructor(message: string) {
-    super(message);
-  }
-}
-
-export class CategoryNotFoundError extends CategoryDomainError {
-  constructor(message: string) {
-    super(message);
-  }
-}
-
-export class CategoryImageUploadError extends CategoryDomainError {
-  constructor(message: string) {
-    super(message);
-  }
-}
-
-export class CategorySlugConflictError extends CategoryConflictError {
+/** Adapter ném khi unique constraint `slug` bị vi phạm; service đổi sang message theo tên Danh mục. */
+export class CategorySlugConflictError extends ConflictError {
   constructor() {
     super('Category slug already exists');
   }

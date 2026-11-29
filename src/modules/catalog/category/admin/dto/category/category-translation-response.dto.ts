@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { CategoryTranslationStatus } from '#src/generated/prisma/enums.js';
+import { CategoryTranslationStatus } from '#src/modules/catalog/category/domain/models/category.model.js';
 
 export class CategoryTranslationResponseDto {
   @ApiProperty({ example: 'en' })

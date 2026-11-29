@@ -1,20 +1,19 @@
-import { Body, Controller, Inject, Param, ParseEnumPipe, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Param, ParseEnumPipe, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Authorize } from '#src/security/authorization/permissions/authorize.decorator.js';
 import { Permission } from '#src/security/contracts/permission.enum.js';
 import { API_TAGS } from '#src/common/swagger/api-tags.js';
 import { ApiErrorResponses } from '#src/common/swagger/api-error-responses.decorator.js';
-import { AdminCategoryImageService } from '#src/modules/catalog/category/admin/application/image/admin-category-image.service.js';
-import type { CategoryImageStorage } from '#src/modules/catalog/category/application/ports/storage/category-image.storage.js';
-import { CATEGORY_IMAGE_STORAGE } from '#src/modules/catalog/category/application/ports/storage/category-image.storage.js';
-import { adminCategory } from '#src/modules/catalog/category/admin/presentation/mappers/category-response.mapper.js';
+import { AdminCategoryImageService } from '#src/modules/catalog/category/application/admin-category-image.service.js';
+import { ImageStorage } from '#src/infrastructure/storage/storage.port.js';
+import { adminCategory } from '#src/modules/catalog/category/admin/mappers/category-response.mapper.js';
 import { CategoryImageSlot } from '#src/modules/catalog/category/domain/image/category-image-slot.enum.js';
 import {
   PresignCategoryImageDto,
   SetCategoryImageDto,
 } from '#src/modules/catalog/category/admin/dto/image/category-image.dto.js';
 import { CategoryResponseDto } from '#src/modules/catalog/category/admin/dto/category/category-response.dto.js';
-import { PresignedImageUploadResponseDto } from '#src/modules/catalog/product/dto/admin/presigned-image-upload-response.dto.js';
+import { PresignedImageUploadResponseDto } from '#src/modules/catalog/product/presentation/presigned-image-upload-response.dto.js';
 
 @ApiTags(API_TAGS.ADMIN_CATEGORIES.name)
 @Authorize(Permission.CATALOG_CATEGORY_MANAGE)
@@ -22,7 +21,7 @@ import { PresignedImageUploadResponseDto } from '#src/modules/catalog/product/dt
 export class AdminCategoryImageController {
   constructor(
     private readonly images: AdminCategoryImageService,
-    @Inject(CATEGORY_IMAGE_STORAGE) private readonly storage: CategoryImageStorage,
+    private readonly storage: ImageStorage,
   ) {}
 
   @Post('presign')

@@ -4,7 +4,7 @@ import { Authorize } from '#src/security/authorization/permissions/authorize.dec
 import { Permission } from '#src/security/contracts/permission.enum.js';
 import { ApiErrorResponses } from '#src/common/swagger/api-error-responses.decorator.js';
 import { API_TAGS } from '#src/common/swagger/api-tags.js';
-import { CategoryLanguageService } from '#src/modules/catalog/category/application/shared/localization/category-language.service.js';
+import { CategoryLanguageService } from '#src/modules/catalog/category/application/category-language.service.js';
 import { UpdateCategoryLanguageDto } from '#src/modules/catalog/category/admin/dto/localization/category-language.dto.js';
 import { CategoryLanguageResponseDto } from '#src/modules/catalog/category/admin/dto/localization/category-language-response.dto.js';
 

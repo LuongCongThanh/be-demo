@@ -114,7 +114,7 @@ src/
 │   └── storage/
 └── modules/
     ├── catalog/             # CatalogModule import CategoryModule
-    │   ├── category/
+    │   ├── category/        # đã chuyển sang kiến trúc chung (task 43)
     │   ├── pricing/
     │   ├── product/
     │   └── product-option/
@@ -200,27 +200,13 @@ modules/catalog/
 │       ├── storefront/
 │       ├── admin/
 │       └── shared/
-├── category/                              # multi-layer example; own Nest composition root
-│   ├── category.module.ts
-│   ├── domain/
-│   │   ├── models/
-│   │   ├── tree/
-│   │   ├── localization/
-│   │   ├── image/
-│   │   └── errors/
-│   ├── application/
-│   │   ├── ports/
-│   │   └── services/
-│   │       ├── admin/category|image|translation/
-│   │       ├── shared/localization|translation/
-│   │       └── storefront/category/
-│   ├── controllers/{admin,storefront}/
-│   ├── dto/{admin,shared,storefront}/
-│   ├── presentation/mappers/shared/
-│   ├── infrastructure/
-│   │   ├── integrations/translation/
-│   │   └── persistence/relational/{queries,adapters}/
-│   └── testing/                           # shared test setup only
+├── category/                              # đã chuyển sang kiến trúc chung (task 43); tách Core/Admin/Storefront Nest module
+│   ├── category.module.ts  category-core.module.ts
+│   ├── domain/{models,tree,localization,image,errors}/
+│   ├── application/                       # service + ports/ (abstract class)
+│   ├── infrastructure/                    # adapter Prisma, translation client, testing/
+│   ├── admin/{controllers,dto,mappers}/  admin-category.module.ts
+│   └── storefront/{controllers,dto,mappers}/  storefront-category.module.ts
 ├── product-option/
 │   ├── controllers/
 │   │   ├── storefront/

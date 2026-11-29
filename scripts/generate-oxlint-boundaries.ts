@@ -11,8 +11,11 @@ import { format, resolveConfig } from 'prettier';
 
 // ---- Inputs (edit these) ----------------------------------------------------------------------
 
-/** Modules whose layer and boundary rules (1-6) are enforced. Each module-refactor PR adds its module. */
-export const MIGRATED_MODULES: string[] = ['inventory', 'voucher'];
+/**
+ * Modules whose layer and boundary rules (1-6) are enforced. Each module-refactor PR adds its module.
+ * A multi-feature module migrated one feature at a time lists `<module>/<feature>` until every feature is done.
+ */
+export const MIGRATED_MODULES: string[] = ['inventory', 'voucher', 'catalog/category'];
 
 /** Features of the multi-feature modules (each repeats the layout inside `src/modules/<module>/<feature>/`). */
 export const MODULE_FEATURES: Record<string, string[]> = {
@@ -28,8 +31,6 @@ export const MAX_LINES_TEMPORARY_EXEMPT: string[] = [
   'src/modules/checkout/services/storefront/checkout.service.ts',
   'src/modules/identity/access.service.ts',
   'src/modules/identity/auth/services/storefront/session.service.ts',
-  'src/modules/catalog/category/infrastructure/persistence/relational/adapters/prisma-category.repository.ts',
-  'src/modules/catalog/category/infrastructure/persistence/relational/adapters/prisma-category-translation.persistence.ts',
   'src/modules/catalog/product/services/admin/admin-product.service.ts',
   'src/modules/cart/cart.service.ts',
 ];
@@ -187,6 +188,23 @@ const crossFeatureRules = (module: string, self: string, features: string[]): Re
 
 type Override = { files: string[]; excludeFiles?: string[]; rules: Record<string, unknown> };
 
+/**
+ * A `<module>/<feature>` entry must name a known feature, and a module may not also be listed whole: its
+ * module-wide override would come later and replace the feature's layer rules without any error.
+ */
+function assertMigratedEntries(migratedModules: string[], features: Record<string, string[]>): void {
+  for (const entry of migratedModules) {
+    const [module, feature] = entry.split('/');
+    if (!feature) continue;
+    if (!(features[module] ?? []).includes(feature)) {
+      throw new Error(`MIGRATED_MODULES entry "${entry}": "${feature}" is not a feature of ${module}`);
+    }
+    if (migratedModules.includes(module)) {
+      throw new Error(`MIGRATED_MODULES lists both "${module}" and "${entry}": drop "${entry}"`);
+    }
+  }
+}
+
 const importOverride = (files: string[], restrictions: Restrictions): Override => ({
   files,
   rules: { 'no-restricted-imports': noRestrictedImports(restrictions) },
@@ -202,6 +220,7 @@ export type GeneratorInput = {
 
 export function buildOxlintConfig(input: GeneratorInput) {
   const { modules, migratedModules, features, maxLinesExempt } = input;
+  assertMigratedEntries(migratedModules, features);
   const overrides: Override[] = [];
 
   // Every src file: permissions + relative-import ban + max-lines (generated code is exempt).
@@ -216,15 +235,18 @@ export function buildOxlintConfig(input: GeneratorInput) {
   // The authorization module defines the guard, so it may import it; the relative-import ban still applies.
   overrides.push(importOverride(['src/security/authorization/**'], { paths: [], patterns: [RELATIVE_IMPORT] }));
 
-  for (const module of migratedModules) {
+  for (const entry of migratedModules) {
+    // `<module>/<feature>`: only that feature of a multi-feature module is migrated so far.
+    const [module, onlyFeature] = entry.split('/');
     const root = `src/modules/${module}`;
     const moduleFeatures = features[module] ?? [];
     const cross = crossModuleRules(module, modules);
     // Least specific first: the whole module, then each feature, then each layer folder.
-    overrides.push(importOverride([`${root}/**`], merge(BASE, cross)));
+    if (!onlyFeature) overrides.push(importOverride([`${root}/**`], merge(BASE, cross)));
+    const migratedFeatures = onlyFeature ? [onlyFeature] : moduleFeatures;
     const scopes =
-      moduleFeatures.length > 0
-        ? moduleFeatures.map((f) => ({ dir: `${root}/${f}`, feature: f }))
+      migratedFeatures.length > 0
+        ? migratedFeatures.map((f) => ({ dir: `${root}/${f}`, feature: f }))
         : [{ dir: root, feature: undefined }];
     for (const { dir, feature } of scopes) {
       const crossFeature = feature ? crossFeatureRules(module, feature, moduleFeatures) : merge();

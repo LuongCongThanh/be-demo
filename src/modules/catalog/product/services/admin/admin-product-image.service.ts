@@ -13,7 +13,7 @@ import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
 import { CloudinaryClient } from '#src/infrastructure/storage/cloudinary.client.js';
 import { ImageResponseDto } from '#src/modules/catalog/product/dto/shared/image-response.dto.js';
 import { PresignImageDto } from '#src/modules/catalog/product/dto/admin/presign-image.dto.js';
-import { PresignedImageUploadResponseDto } from '#src/modules/catalog/product/dto/admin/presigned-image-upload-response.dto.js';
+import { PresignedImageUploadResponseDto } from '#src/modules/catalog/product/presentation/presigned-image-upload-response.dto.js';
 import {
   IMAGE_FORMATS,
   IMAGE_MAX_BYTES,
