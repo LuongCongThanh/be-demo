@@ -22,8 +22,7 @@ export const MIGRATED_MODULES: string[] = [
   'checkout',
   'payment',
   'cart',
-  'identity/access',
-  'identity/internal-account',
+  'identity',
 ];
 
 /** Features of the multi-feature modules (each repeats the layout inside `src/modules/<module>/<feature>/`). */
@@ -36,9 +35,7 @@ export const MODULE_FEATURES: Record<string, string[]> = {
  * Temporary exemption from max-lines. Each split PR removes its file; remove this list when empty.
  * Ticket 09 listed 13 files by raw line count; only these 7 exceed 200 lines once blank lines and comments are skipped.
  */
-export const MAX_LINES_TEMPORARY_EXEMPT: string[] = [
-  'src/modules/identity/auth/services/storefront/session.service.ts',
-];
+export const MAX_LINES_TEMPORARY_EXEMPT: string[] = [];
 
 // ---- Generator --------------------------------------------------------------------------------
 

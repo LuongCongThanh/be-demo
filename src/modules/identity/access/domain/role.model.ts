@@ -13,6 +13,15 @@ export interface Role {
   updatedAt: Date;
 }
 
+/** Vai trò và Quyền thô của nó, đủ để tính Quyền thực của một Tài khoản. */
+export type GrantedRole = Pick<Role, 'name' | 'isSystem' | 'permissions'>;
+
+/** Vai trò và Quyền thực của một Tài khoản (để đưa vào access token). */
+export interface AccountClaims {
+  roles: string[];
+  permissions: Permission[];
+}
+
 export interface NewRole {
   name: string;
   description?: string;

@@ -24,7 +24,7 @@ export function sortedUnique<T extends string>(permissions: readonly T[]): T[] {
 }
 
 /** Quyền thực của Vai trò: `Admin` = toàn bộ enum trong code; còn lại đọc DB, bỏ chuỗi lạ. */
-export function grantedPermissions(role: Role): Permission[] {
+export function grantedPermissions(role: Pick<Role, 'name' | 'isSystem' | 'permissions'>): Permission[] {
   if (isAdminRole(role)) return sortedUnique(ADMIN_ROLE_PERMISSIONS);
   return sortedUnique(role.permissions.filter((p): p is Permission => KNOWN_PERMISSIONS.has(p)));
 }

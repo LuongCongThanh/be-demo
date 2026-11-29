@@ -59,7 +59,6 @@ Kế hoạch tổng thể: [realign-identity-catalog.md](initiatives/realign-ide
 | 35  | [Thông báo Email theo vòng đời đơn](./tasks/todo/35-order-notifications/spec.md)                    | todo        | 28-cod-checkout, 29-online-payment, 32-ghn-fulfillment, 34-returns-refunds                                               |
 | 36  | [Đồng ý dữ liệu, vận hành và báo cáo](./tasks/todo/36-compliance-operations-reporting/spec.md)      | todo        | 17-access-admin-api, 28-cod-checkout, 33-staff-order-operations, 34-returns-refunds                                      |
 | 45  | [Chuyển module cart sang kiến trúc chung](./tasks/done/45-migrate-cart/spec.md)                     | done        | 41-migrate-inventory, 44-migrate-catalog-product-option-pricing                                                          |
-| 48  | [Chuyển identity/auth sang kiến trúc chung](./tasks/todo/48-migrate-identity-auth/spec.md)          | todo        | 47-migrate-identity-access-internal-account                                                                              |
 | 49  | [Hoàn tất chuyển đổi kiến trúc](./tasks/todo/49-finalize-architecture-migration/spec.md)            | todo        | 45-migrate-cart, 46-migrate-checkout, 48-migrate-identity-auth                                                           |
 | 51  | [Ghi movement khi trừ kho cho đơn hàng](./tasks/todo/51-order-stock-movements/spec.md)              | todo        | 46-migrate-checkout                                                                                                      |
 | 52  | [Cập nhật thiết kế theo quy tắc sau giao hàng](./tasks/todo/52-after-delivery-rules-design/spec.md) | todo        | —                                                                                                                        |
@@ -104,6 +103,7 @@ Kế hoạch tổng thể: [realign-identity-catalog.md](initiatives/realign-ide
 | 44  | [Chuyển catalog/product, product-option, pricing và tạo CatalogService](./tasks/done/44-migrate-catalog-product-option-pricing/spec.md) | #154      |
 | 46  | [Chuyển module checkout sang kiến trúc chung](./tasks/done/46-migrate-checkout/spec.md)                                                 | #155      |
 | 47  | [Chuyển identity/access và internal-account sang kiến trúc chung](./tasks/done/47-migrate-identity-access-internal-account/spec.md)     |           |
+| 48  | [Chuyển identity/auth sang kiến trúc chung](./tasks/done/48-migrate-identity-auth/spec.md)                                              |           |
 | 50  | [Sửa race khi xác nhận phiếu kiểm kê](./tasks/done/50-fix-stock-count-confirm-race/spec.md)                                             | #145      |
 
 Ghi chú:

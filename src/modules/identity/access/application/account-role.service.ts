@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ConflictError, NotFoundError } from '#src/common/errors/business-errors.js';
 import { AuditLog } from '#src/infrastructure/audit/audit-log.port.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
+import { AuthService } from '#src/modules/identity/auth/application/auth.service.js';
 import { RoleRepository } from '#src/modules/identity/access/application/ports/role.repository.js';
 import {
   ACCOUNT_NOT_FOUND,
@@ -23,6 +24,7 @@ export class AccountRoleService {
     private readonly roles: RoleRepository,
     private readonly auditLog: AuditLog,
     private readonly transactionRunner: TransactionRunner,
+    private readonly auth: AuthService,
   ) {}
 
   async findAccountRoles(accountId: string): Promise<AccountRoles> {
@@ -45,6 +47,7 @@ export class AccountRoleService {
 
       await this.roles.assign(accountId, roleId);
       await this.roles.endSessions([accountId]);
+      await this.auth.revokeRefreshTokens([accountId]);
       const roles = await this.roles.findHeldRoles(accountId);
       await this.auditLog.record({
         actorUserId,
@@ -74,6 +77,7 @@ export class AccountRoleService {
 
       await this.roles.unassign(accountId, roleId);
       await this.roles.endSessions([accountId]);
+      await this.auth.revokeRefreshTokens([accountId]);
       const roles = await this.roles.findHeldRoles(accountId);
       await this.auditLog.record({
         actorUserId,

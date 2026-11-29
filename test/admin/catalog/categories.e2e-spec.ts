@@ -2,7 +2,7 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
-import { PasswordService } from '#src/modules/identity/auth/services/shared/password.service.js';
+import { PasswordService } from '#src/modules/identity/auth/application/password.service.js';
 import type { AccountType } from '#src/generated/prisma/enums.js';
 import { CategoryTranslationClient } from '#src/modules/catalog/category/infrastructure/category-translation.client.js';
 import { CategoryTranslationService } from '#src/modules/catalog/category/application/category-translation.service.js';
