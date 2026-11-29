@@ -1,0 +1,123 @@
+import { Injectable } from '@nestjs/common';
+import { NotFoundError } from '#src/common/errors/business-errors.js';
+import { paginate, Paginated } from '#src/common/pagination/paginate.js';
+import { ImageStorage } from '#src/infrastructure/storage/storage.port.js';
+import { isEffectivelyVisible } from '#src/modules/catalog/category/domain/tree/category-tree.js';
+import { PricingService } from '#src/modules/catalog/pricing/application/pricing.service.js';
+import { ProductStorefrontRepository } from '#src/modules/catalog/product/application/ports/product-storefront.repository.js';
+import type { PricedProduct, ProductSearch } from '#src/modules/catalog/product/domain/product-search.js';
+import type { Product } from '#src/modules/catalog/product/domain/product.model.js';
+import type { ImageResponseDto } from '#src/modules/catalog/product/presentation/image-response.dto.js';
+import { toImageResponse } from '#src/modules/catalog/product/presentation/product-image.mapper.js';
+import type { VariantResponseDto } from '#src/modules/catalog/product/presentation/variant-response.dto.js';
+import { toVariantResponse } from '#src/modules/catalog/product/presentation/variant-response.mapper.js';
+import type { StorefrontVariantResponseDto } from '#src/modules/catalog/product/storefront/dto/storefront-product-detail-response.dto.js';
+
+type ProductDetail = Product & { variants: StorefrontVariantResponseDto[]; images: ImageResponseDto[] };
+export type ProductListItem = Product & Omit<PricedProduct, 'id'> & { imageUrl: string | null };
+
+/**
+ * Storefront (công khai): chỉ thấy sản phẩm ACTIVE cùng biến thể ACTIVE.
+ * DRAFT/ARCHIVED → 404 như không tồn tại. Back-office đọc qua
+ * AdminProductService.
+ */
+@Injectable()
+export class ProductService {
+  constructor(
+    private readonly products: ProductStorefrontRepository,
+    private readonly pricing: PricingService,
+    private readonly storage: ImageStorage,
+  ) {}
+
+  /** Lọc, tìm kiếm, sắp xếp: xem `productSearchSql`. */
+  async findAll(query: ProductSearch & { page: number; limit: number }): Promise<Paginated<ProductListItem>> {
+    if (query.categoryId) {
+      const categories = await this.products.findCategoryVisibility();
+      if (!isEffectivelyVisible(query.categoryId, new Map(categories.map((c) => [c.id, c])))) {
+        throw new NotFoundError(`Category #${query.categoryId} not found`);
+      }
+    }
+    const at = new Date();
+    return paginate(
+      query.page,
+      query.limit,
+      async ({ skip, take }) => {
+        const rows = await this.products.searchPage(query, at, skip, take);
+        const products = await this.products.findWithCardImage(rows.map((r) => r.id));
+        const byId = new Map(products.map((product) => [product.id, product]));
+        return rows.flatMap(({ id, ...prices }) => {
+          const found = byId.get(id);
+          if (!found) return [];
+          const { images, ...product } = found;
+          const imageUrl = images[0] ? this.storage.publicUrl(images[0].storageKey) : null;
+          return [{ ...product, ...prices, imageUrl }];
+        });
+      },
+      () => this.products.searchCount(query, at),
+    );
+  }
+
+  findOne(id: string): Promise<ProductDetail> {
+    return this.findDetail({ id }, `#${id}`);
+  }
+
+  /** Storefront dùng slug trong URL trang chi tiết. */
+  findOneBySlug(slug: string): Promise<ProductDetail> {
+    return this.findDetail({ slug }, `"${slug}"`);
+  }
+
+  private async findDetail(where: { id: string } | { slug: string }, label: string): Promise<ProductDetail> {
+    const product = await this.products.findVisibleWithDetails(where);
+    if (!product) {
+      throw new NotFoundError(`Product ${label} not found`);
+    }
+    return {
+      ...product,
+      variants: await this.withEffectivePrices(product.variants.map(toVariantResponse)),
+      images: product.images.map((image) => toImageResponse(image, this.storage)),
+    };
+  }
+
+  private async withEffectivePrices(variants: VariantResponseDto[]): Promise<StorefrontVariantResponseDto[]> {
+    const active = await this.pricing.findActiveSalePrices(
+      variants.map((v) => v.id),
+      new Date(),
+    );
+    return variants.map((variant) => {
+      const sale = active.get(variant.id);
+      return {
+        ...variant,
+        effectivePrice: sale?.price ?? variant.price,
+        salePrice: sale ? { price: sale.price, endsAt: sale.endsAt } : null,
+      };
+    });
+  }
+
+  async findAllVariants(
+    productId: string,
+    { page, limit }: { page: number; limit: number },
+  ): Promise<Paginated<VariantResponseDto>> {
+    await this.assertVisible(productId);
+    const result = await paginate(
+      page,
+      limit,
+      ({ skip, take }) => this.products.findVisibleVariants(productId, skip, take),
+      () => this.products.countVisibleVariants(productId),
+    );
+    return { ...result, data: result.data.map(toVariantResponse) };
+  }
+
+  async findOneVariant(productId: string, variantId: string): Promise<VariantResponseDto> {
+    const variant = await this.products.findVisibleVariant(productId, variantId);
+    if (!variant) {
+      throw new NotFoundError(`Variant #${variantId} not found on product #${productId}`);
+    }
+    return toVariantResponse(variant);
+  }
+
+  private async assertVisible(productId: string): Promise<void> {
+    if (!(await this.products.isVisible(productId))) {
+      throw new NotFoundError(`Product #${productId} not found`);
+    }
+  }
+}

@@ -35,6 +35,10 @@ export class PrismaInventoryRepository extends InventoryRepository {
     return rows.map(({ variantId, quantity, reservedQuantity }) => ({ variantId, quantity, reservedQuantity }));
   }
 
+  async createLevel(variantId: string): Promise<void> {
+    await this.txHost.tx.inventory.create({ data: { variantId, quantity: 0, reservedQuantity: 0 } });
+  }
+
   async setQuantity(variantId: string, quantity: number): Promise<void> {
     await this.txHost.tx.inventory.update({ where: { variantId }, data: { quantity } });
   }

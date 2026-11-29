@@ -40,9 +40,10 @@ Hàm không nhận `tx`: module gọi bọc lời gọi trong `TransactionRunner
 | Hàm                                               | Ý nghĩa                                                                                                                                                                                                                             |
 | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `getAvailability(variantIds, { lockForUpdate? })` | Mỗi variant: `quantity`, `reservedQuantity`, `availableQuantity` (không âm); variant chưa có dòng tồn kho tính 0. `lockForUpdate` khoá dòng `inventory` theo `variant_id` tăng dần, chỉ có tác dụng trong `TransactionRunner.run()` |
+| `createEmptyLevel(variantId)`                     | Tạo dòng `inventory` 0/0 cho Biến thể mới; catalog gọi trong cùng `TransactionRunner.run()` với việc tạo Biến thể (task 44).                                                                                                        |
 | `commitStockForOrder(orderId, lines)`             | Trừ tồn có điều kiện đủ hàng (`quantity >= số lượng + giữ hàng`) và tạo `awaiting_dispatch_items`; thiếu hàng ném `ConflictError` `Insufficient stock for variant <id>`                                                             |
 
-Các hàm còn lại trong bảng trên chưa có. Checkout, cart và product chưa gọi hai hàm này (task 44-46).
+Các hàm còn lại trong bảng trên chưa có. Catalog gọi `createEmptyLevel` khi tạo Biến thể (task 44); checkout và cart chưa gọi `getAvailability`/`commitStockForOrder` (task 45, 46).
 
 ## 4. API
 

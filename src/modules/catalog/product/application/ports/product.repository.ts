@@ -1,0 +1,67 @@
+import type {
+  Gender,
+  Product,
+  ProductStatus,
+  ProductVariant,
+  ProductWithDetails,
+  VariantStatus,
+  VariantWithOptions,
+} from '#src/modules/catalog/product/domain/product.model.js';
+
+export interface NewProduct {
+  categoryId: string;
+  name: string;
+  slug: string;
+  description?: string;
+  weightGrams: number;
+  gender: Gender;
+}
+
+export type ProductChanges = Partial<Omit<NewProduct, 'slug'>> & {
+  slug?: string;
+  status?: ProductStatus;
+  publishedAt?: Date;
+};
+
+export interface AdminProductFilter {
+  categoryId?: string;
+  status?: ProductStatus;
+  q?: string;
+}
+
+export interface NewVariant {
+  productId: string;
+  sku: string;
+  sizeId: string;
+  colorId: string;
+  price: number;
+}
+
+export interface VariantChanges {
+  price?: number;
+  status?: VariantStatus;
+}
+
+/**
+ * Bảng `products` và `product_variants` cho Back-office. Tự tham gia giao dịch đang mở.
+ * Trùng slug/SKU/size×màu khi ghi ném `ConflictError` với message hiện có.
+ */
+export abstract class ProductRepository {
+  abstract categoryExists(categoryId: string): Promise<boolean>;
+  abstract findIdBySlug(slug: string): Promise<string | null>;
+  abstract create(input: NewProduct): Promise<Product>;
+  abstract findPage(filter: AdminProductFilter, skip: number, take: number): Promise<Product[]>;
+  abstract count(filter: AdminProductFilter): Promise<number>;
+  abstract findById(id: string): Promise<Product | null>;
+  /** Mọi Biến thể và ảnh, kể cả ARCHIVED. */
+  abstract findWithDetails(id: string): Promise<ProductWithDetails | null>;
+  abstract update(id: string, changes: ProductChanges): Promise<Product>;
+  abstract findVariantIdBySku(sku: string): Promise<string | null>;
+  abstract findVariantIdByOptions(productId: string, sizeId: string, colorId: string): Promise<string | null>;
+  abstract createVariant(input: NewVariant): Promise<VariantWithOptions>;
+  abstract findVariant(productId: string, variantId: string): Promise<ProductVariant | null>;
+  abstract findVariantWithOptions(variantId: string): Promise<VariantWithOptions>;
+  abstract updateVariant(variantId: string, changes: VariantChanges): Promise<VariantWithOptions>;
+  /** `SELECT ... FOR UPDATE` dòng Biến thể; chỉ gọi trong `TransactionRunner.run()`. */
+  abstract lockVariant(variantId: string): Promise<void>;
+}

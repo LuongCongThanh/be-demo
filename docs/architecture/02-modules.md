@@ -113,8 +113,8 @@ src/
 │   │   └── metrics/
 │   └── storage/
 └── modules/
-    ├── catalog/             # CatalogModule import CategoryModule
-    │   ├── category/        # đã chuyển sang kiến trúc chung (task 43)
+    ├── catalog/             # đã chuyển sang kiến trúc chung (task 43, 44); export CatalogService
+    │   ├── category/
     │   ├── pricing/
     │   ├── product/
     │   └── product-option/
@@ -185,22 +185,17 @@ Chi tiết bên dưới mô tả cấu trúc các module đang triển khai và 
 Trong một module, giữ các thư mục theo **thực thể**; bên trong mỗi thực thể, file được nhóm theo **vai trò**. Chỉ tạo thư mục vai trò có file thực tế. Với audience, `admin/` và `storefront/` là nhánh thư mục chính; tiền tố `admin-` trong tên file được giữ làm tín hiệu bổ trợ để tìm file và bảo toàn tên class/`operationId`:
 
 ```text
-modules/catalog/
-├── catalog.module.ts                      # gốc composition cho product, product-option và pricing
+modules/catalog/                           # đã chuyển sang kiến trúc chung (task 43, 44)
+├── catalog.module.ts                      # gốc composition cho product, product-option và pricing; export CatalogService
+├── application/catalog.service.ts         # CatalogService (công khai) + ports/; domain/ và infrastructure/ của nó
 ├── product/
-│   ├── controllers/
-│   │   ├── storefront/
-│   │   └── admin/
-│   ├── services/
-│   │   ├── storefront/
-│   │   └── admin/
-│   ├── mappers/shared/
-│   ├── domain/                            # constants, query helpers
-│   └── dto/
-│       ├── storefront/
-│       ├── admin/
-│       └── shared/
-├── category/                              # đã chuyển sang kiến trúc chung (task 43); tách Core/Admin/Storefront Nest module
+│   ├── domain/                            # model, const enum, bộ lọc tìm kiếm
+│   ├── application/                       # ProductService, AdminProduct*Service + ports/
+│   ├── infrastructure/                    # adapter Prisma, product-search.query.ts, testing/
+│   ├── presentation/                      # DTO + mapper dùng chung hai bề mặt
+│   ├── admin/{controllers,dto}/
+│   └── storefront/{controllers,dto}/
+├── category/                              # tách Core/Admin/Storefront Nest module
 │   ├── category.module.ts  category-core.module.ts
 │   ├── domain/{models,tree,localization,image,errors}/
 │   ├── application/                       # service + ports/ (abstract class)
@@ -208,20 +203,12 @@ modules/catalog/
 │   ├── admin/{controllers,dto,mappers}/  admin-category.module.ts
 │   └── storefront/{controllers,dto,mappers}/  storefront-category.module.ts
 ├── product-option/
-│   ├── controllers/
-│   │   ├── storefront/
-│   │   └── admin/
-│   ├── services/shared/
-│   ├── decorators/
-│   └── dto/
-│       ├── admin/
-│       └── shared/
-├── pricing/
-│   ├── controllers/admin/
-│   ├── services/admin/
-│   ├── domain/
-│   └── dto/admin/
-└── ...
+│   ├── domain/  application/  infrastructure/  presentation/
+│   ├── admin/{controllers,dto}/
+│   └── storefront/controllers/
+└── pricing/
+    ├── domain/  application/  infrastructure/   # PricingService công khai trong catalog
+    └── admin/{controllers,dto}/
 
 modules/identity/
 ├── identity.module.ts

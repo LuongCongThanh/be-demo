@@ -11,6 +11,8 @@ import type {
 export abstract class InventoryRepository {
   /** Với `lockForUpdate`, khoá dòng theo `variant_id` tăng dần (chỉ có tác dụng trong giao dịch đang mở). */
   abstract findLevels(variantIds: string[], options?: { lockForUpdate?: boolean }): Promise<InventoryLevel[]>;
+  /** Dòng tồn kho rỗng (0/0) cho Biến thể mới. */
+  abstract createLevel(variantId: string): Promise<void>;
   abstract setQuantity(variantId: string, quantity: number): Promise<void>;
   /** Trừ `quantity` nếu `tồn >= quantity + reservedQuantity`; trả `false` khi không đủ hàng. */
   abstract decrementIfSufficient(variantId: string, quantity: number, reservedQuantity: number): Promise<boolean>;

@@ -58,7 +58,6 @@ Kế hoạch tổng thể: [realign-identity-catalog.md](initiatives/realign-ide
 | 34  | [Hoàn hàng, Đổi trả và Hoàn tiền](./tasks/todo/34-returns-refunds/spec.md)                                                                   | todo       | 29-online-payment, 33-staff-order-operations                                             |
 | 35  | [Thông báo Email theo vòng đời đơn](./tasks/todo/35-order-notifications/spec.md)                                                             | todo       | 28-cod-checkout, 29-online-payment, 32-ghn-fulfillment, 34-returns-refunds               |
 | 36  | [Đồng ý dữ liệu, vận hành và báo cáo](./tasks/todo/36-compliance-operations-reporting/spec.md)                                               | todo       | 17-access-admin-api, 28-cod-checkout, 33-staff-order-operations, 34-returns-refunds      |
-| 44  | [Chuyển catalog/product, product-option, pricing và tạo CatalogService](./tasks/todo/44-migrate-catalog-product-option-pricing/spec.md)      | todo       | 41-migrate-inventory, 43-migrate-catalog-category                                        |
 | 45  | [Chuyển module cart sang kiến trúc chung](./tasks/todo/45-migrate-cart/spec.md)                                                              | todo       | 41-migrate-inventory, 44-migrate-catalog-product-option-pricing                          |
 | 46  | [Chuyển module checkout sang kiến trúc chung](./tasks/todo/46-migrate-checkout/spec.md)                                                      | todo       | 41-migrate-inventory, 42-migrate-voucher, 44-migrate-catalog-product-option-pricing      |
 | 47  | [Chuyển identity/access và identity/internal-account sang kiến trúc chung](./tasks/todo/47-migrate-identity-access-internal-account/spec.md) | todo       | 40-lint-boundary-generator                                                               |
@@ -68,42 +67,43 @@ Kế hoạch tổng thể: [realign-identity-catalog.md](initiatives/realign-ide
 
 ### Đã hoàn tất (`tasks/done/`)
 
-| #   | Nhiệm vụ                                                                                                    | PR        |
-| --- | ----------------------------------------------------------------------------------------------------------- | --------- |
-| 01  | [Mô hình bốn vai trò](./tasks/done/01-rename-roles/spec.md)                                                 | #60       |
-| 02  | [Đăng nhập trả vai trò, quản lý nhân viên, lệnh tạo quản trị](./tasks/done/02-login-role-staff-cli/spec.md) | #60       |
-| 03  | [Trạng thái sản phẩm và lưu trữ](./tasks/done/03-product-status-archive/spec.md)                            | #60       |
-| 04  | [Kích cỡ, màu sắc và quy tắc biến thể](./tasks/done/04-sizes-colors-variants/spec.md)                       | #60       |
-| 05  | [Danh mục nhiều cấp](./tasks/done/05-nested-categories/spec.md)                                             | #60       |
-| 06  | [Gộp chức năng danh mục và sản phẩm thành một mô-đun](./tasks/done/06-catalog-module/spec.md)               | #63       |
-| 07  | [Gộp `auth` và `staff` vào mô-đun định danh](./tasks/done/07-identity-module/spec.md)                       | #65       |
-| 08  | [Tách `AuthService` theo từng nghiệp vụ](./tasks/done/08-identity-use-case-services/spec.md)                | #76       |
-| 09  | [Cổng phân quyền `@Authorize` ở `common/auth/`](./tasks/done/09-authorize-decorator/spec.md)                | #67       |
-| 10  | [Gom hạ tầng vào `infrastructure/`](./tasks/done/10-infrastructure-folder/spec.md)                          | #68       |
-| 12  | [`identity/` theo cấu trúc phẳng](./tasks/done/12-identity-subfolders/spec.md)                              | #77       |
-| 13  | [`catalog/` theo cấu trúc phẳng](./tasks/done/13-catalog-subfolders/spec.md)                                | #75       |
-| 14  | [Phát hành hợp đồng OpenAPI theo phiên bản](./tasks/done/14-openapi-contract/spec.md)                       | #80       |
-| 15  | [Lược đồ RBAC và chuyển đổi dữ liệu `ADMIN`/`STAFF`](./tasks/done/15-rbac-schema/spec.md)                   | #81       |
-| 16  | [`PermissionsGuard` và `auth/me`](./tasks/done/16-permissions-guard/spec.md)                                | #82       |
-| 17  | [API quản lý vai trò và quyền](./tasks/done/17-access-admin-api/spec.md)                                    | #83, #115 |
-| 18  | [Chi tiết tài khoản nội bộ kèm vai trò](./tasks/done/18-staff-detail-roles/spec.md)                         | #85       |
-| 19  | [Tìm kiếm, sắp xếp, lọc giá Sản phẩm](./tasks/done/19-catalog-search-sort/spec.md)                          | #86       |
-| 20  | [Tải ảnh sản phẩm lên Cloudinary](./tasks/done/20-product-image-upload/spec.md)                             | #87       |
-| 21  | [Slug sản phẩm, giới tính và lọc danh mục con](./tasks/done/21-product-slug-gender/spec.md)                 | #90       |
-| 22  | [Giá khuyến mãi](./tasks/done/22-sale-prices/spec.md)                                                       | #91       |
-| 23  | [Quản lý voucher](./tasks/done/23-vouchers/spec.md)                                                         | #92       |
-| 24  | [Hoàn thiện hợp đồng danh mục cho CMS và cửa hàng](./tasks/done/24-category-content/spec.md)                | #98, #116 |
-| 26  | [Giỏ hàng Buyer và gộp giỏ](./tasks/done/26-buyer-cart/spec.md)                                             | #118      |
-| 27  | [Tồn kho và điều chỉnh Staff](./tasks/done/27-inventory-availability/spec.md)                               | #119      |
-| 28  | [Tính thử và đặt đơn COD](./tasks/done/28-cod-checkout/spec.md)                                             | #120      |
-| 37  | [Định danh và hồ sơ Khách hàng](./tasks/done/37-customer-identity-profile/spec.md)                          | #117      |
-| 38  | [Viết tài liệu chuẩn kiến trúc module](./tasks/done/38-architecture-standard-docs/spec.md)                  | #141      |
-| 39  | [Nền móng dùng chung cho kiến trúc mới](./tasks/done/39-shared-architecture-foundations/spec.md)            | #142      |
-| 40  | [Script sinh luật lint ranh giới](./tasks/done/40-lint-boundary-generator/spec.md)                          | #143      |
-| 41  | [Chuyển module inventory sang kiến trúc chung](./tasks/done/41-migrate-inventory/spec.md)                   | #144      |
-| 42  | [Chuyển module voucher sang kiến trúc chung](./tasks/done/42-migrate-voucher/spec.md)                       | #146      |
-| 43  | [Chuyển feature catalog/category sang kiến trúc chung](./tasks/done/43-migrate-catalog-category/spec.md)    | #153      |
-| 50  | [Sửa race khi xác nhận phiếu kiểm kê](./tasks/done/50-fix-stock-count-confirm-race/spec.md)                 | #145      |
+| #   | Nhiệm vụ                                                                                                                                | PR        |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| 01  | [Mô hình bốn vai trò](./tasks/done/01-rename-roles/spec.md)                                                                             | #60       |
+| 02  | [Đăng nhập trả vai trò, quản lý nhân viên, lệnh tạo quản trị](./tasks/done/02-login-role-staff-cli/spec.md)                             | #60       |
+| 03  | [Trạng thái sản phẩm và lưu trữ](./tasks/done/03-product-status-archive/spec.md)                                                        | #60       |
+| 04  | [Kích cỡ, màu sắc và quy tắc biến thể](./tasks/done/04-sizes-colors-variants/spec.md)                                                   | #60       |
+| 05  | [Danh mục nhiều cấp](./tasks/done/05-nested-categories/spec.md)                                                                         | #60       |
+| 06  | [Gộp chức năng danh mục và sản phẩm thành một mô-đun](./tasks/done/06-catalog-module/spec.md)                                           | #63       |
+| 07  | [Gộp `auth` và `staff` vào mô-đun định danh](./tasks/done/07-identity-module/spec.md)                                                   | #65       |
+| 08  | [Tách `AuthService` theo từng nghiệp vụ](./tasks/done/08-identity-use-case-services/spec.md)                                            | #76       |
+| 09  | [Cổng phân quyền `@Authorize` ở `common/auth/`](./tasks/done/09-authorize-decorator/spec.md)                                            | #67       |
+| 10  | [Gom hạ tầng vào `infrastructure/`](./tasks/done/10-infrastructure-folder/spec.md)                                                      | #68       |
+| 12  | [`identity/` theo cấu trúc phẳng](./tasks/done/12-identity-subfolders/spec.md)                                                          | #77       |
+| 13  | [`catalog/` theo cấu trúc phẳng](./tasks/done/13-catalog-subfolders/spec.md)                                                            | #75       |
+| 14  | [Phát hành hợp đồng OpenAPI theo phiên bản](./tasks/done/14-openapi-contract/spec.md)                                                   | #80       |
+| 15  | [Lược đồ RBAC và chuyển đổi dữ liệu `ADMIN`/`STAFF`](./tasks/done/15-rbac-schema/spec.md)                                               | #81       |
+| 16  | [`PermissionsGuard` và `auth/me`](./tasks/done/16-permissions-guard/spec.md)                                                            | #82       |
+| 17  | [API quản lý vai trò và quyền](./tasks/done/17-access-admin-api/spec.md)                                                                | #83, #115 |
+| 18  | [Chi tiết tài khoản nội bộ kèm vai trò](./tasks/done/18-staff-detail-roles/spec.md)                                                     | #85       |
+| 19  | [Tìm kiếm, sắp xếp, lọc giá Sản phẩm](./tasks/done/19-catalog-search-sort/spec.md)                                                      | #86       |
+| 20  | [Tải ảnh sản phẩm lên Cloudinary](./tasks/done/20-product-image-upload/spec.md)                                                         | #87       |
+| 21  | [Slug sản phẩm, giới tính và lọc danh mục con](./tasks/done/21-product-slug-gender/spec.md)                                             | #90       |
+| 22  | [Giá khuyến mãi](./tasks/done/22-sale-prices/spec.md)                                                                                   | #91       |
+| 23  | [Quản lý voucher](./tasks/done/23-vouchers/spec.md)                                                                                     | #92       |
+| 24  | [Hoàn thiện hợp đồng danh mục cho CMS và cửa hàng](./tasks/done/24-category-content/spec.md)                                            | #98, #116 |
+| 26  | [Giỏ hàng Buyer và gộp giỏ](./tasks/done/26-buyer-cart/spec.md)                                                                         | #118      |
+| 27  | [Tồn kho và điều chỉnh Staff](./tasks/done/27-inventory-availability/spec.md)                                                           | #119      |
+| 28  | [Tính thử và đặt đơn COD](./tasks/done/28-cod-checkout/spec.md)                                                                         | #120      |
+| 37  | [Định danh và hồ sơ Khách hàng](./tasks/done/37-customer-identity-profile/spec.md)                                                      | #117      |
+| 38  | [Viết tài liệu chuẩn kiến trúc module](./tasks/done/38-architecture-standard-docs/spec.md)                                              | #141      |
+| 39  | [Nền móng dùng chung cho kiến trúc mới](./tasks/done/39-shared-architecture-foundations/spec.md)                                        | #142      |
+| 40  | [Script sinh luật lint ranh giới](./tasks/done/40-lint-boundary-generator/spec.md)                                                      | #143      |
+| 41  | [Chuyển module inventory sang kiến trúc chung](./tasks/done/41-migrate-inventory/spec.md)                                               | #144      |
+| 42  | [Chuyển module voucher sang kiến trúc chung](./tasks/done/42-migrate-voucher/spec.md)                                                   | #146      |
+| 43  | [Chuyển feature catalog/category sang kiến trúc chung](./tasks/done/43-migrate-catalog-category/spec.md)                                | #153      |
+| 44  | [Chuyển catalog/product, product-option, pricing và tạo CatalogService](./tasks/done/44-migrate-catalog-product-option-pricing/spec.md) | #154      |
+| 50  | [Sửa race khi xác nhận phiếu kiểm kê](./tasks/done/50-fix-stock-count-confirm-race/spec.md)                                             | #145      |
 
 Ghi chú:
 
@@ -116,10 +116,9 @@ Ghi chú:
 
 Cập nhật ngày 2026-11-29, theo `blocked-by` của từng nhiệm vụ và [ADR 0015](../adr/0015-one-layered-architecture-for-every-module.md): chuyển kiến trúc module trước, rồi mới làm tính năng đụng tới module đó.
 
-1. **Chuyển đổi kiến trúc (38–49)** theo map [Chuẩn kiến trúc thống nhất cho toàn `src/modules`](initiatives/src-wide-architecture-standard/map.md). Đã xong 38–43. Còn lại:
-   - 44 (cần 43, đã xong) và 47 (chỉ cần 40).
+1. **Chuyển đổi kiến trúc (38–49)** theo map [Chuẩn kiến trúc thống nhất cho toàn `src/modules`](initiatives/src-wide-architecture-standard/map.md). Đã xong 38–44. Còn lại:
+   - 45, 46 (cần 41, 42, 44, đã xong) và 47 (chỉ cần 40).
    - 48 sau 47.
-   - 45 và 46 sau 44 (cùng 41, 42 đã xong).
    - 49 sau 45, 46 và 48.
 2. **Sửa theo review:** 51 (movement khi trừ kho cho đơn) làm ngay sau 46. 50 đã xong.
 3. **Tính năng đơn hàng**, đều đụng module `checkout` nên làm sau 46:

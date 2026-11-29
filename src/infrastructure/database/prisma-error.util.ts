@@ -9,6 +9,15 @@ export function getUniqueConstraintTarget(exception: Prisma.PrismaClientKnownReq
   return exception.meta?.target as string[] | undefined;
 }
 
+/** `true` khi `error` là P2002 trên `field` (adapter dịch sang lỗi nghiệp vụ có message riêng). */
+export function isUniqueViolation(error: unknown, field: string): boolean {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.code === 'P2002' &&
+    (getUniqueConstraintTarget(error)?.includes(field) ?? false)
+  );
+}
+
 // Pre-check unique ở mỗi caller (findUnique trước khi create/update) chỉ
 // chặn được phần lớn trường hợp trùng — 2 request gần như đồng thời vẫn có
 // thể cùng pass pre-check (race window), nên unique constraint của DB mới là
@@ -25,13 +34,7 @@ export async function writeUnique<T>(
   try {
     return await write();
   } catch (err) {
-    if (
-      err instanceof Prisma.PrismaClientKnownRequestError &&
-      err.code === 'P2002' &&
-      getUniqueConstraintTarget(err)?.includes(uniqueField)
-    ) {
-      throw new ConflictException(conflictMessage);
-    }
+    if (isUniqueViolation(err, uniqueField)) throw new ConflictException(conflictMessage);
     throw err;
   }
 }

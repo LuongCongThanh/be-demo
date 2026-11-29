@@ -37,6 +37,14 @@ export class InventoryService {
   }
 
   /**
+   * Tạo dòng tồn kho rỗng (`quantity`/`reservedQuantity` = 0) cho Biến thể vừa tạo. Catalog gọi trong cùng
+   * `TransactionRunner.run()` với việc tạo Biến thể để hai dòng cùng tồn tại hoặc cùng không.
+   */
+  async createEmptyLevel(variantId: string): Promise<void> {
+    await this.inventory.createLevel(variantId);
+  }
+
+  /**
    * Trừ tồn có điều kiện đủ hàng rồi ghi hàng chờ xuất của đơn, trong một giao dịch.
    * Khoá các dòng theo `variant_id` tăng dần. Thiếu hàng ném `ConflictError`; `quantity` không phải
    * số nguyên dương hoặc `variantId` trùng trong `lines` ném `InvalidInputError`.
