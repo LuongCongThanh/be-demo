@@ -4,6 +4,7 @@ import {
   BusinessError,
   ConflictError,
   ForbiddenError,
+  UnavailableError,
   InvalidInputError,
   NotFoundError,
   UnauthenticatedError,
@@ -28,6 +29,7 @@ describe('AllExceptionsFilter business errors', () => {
     [UnprocessableError, HttpStatus.UNPROCESSABLE_ENTITY],
     [UnauthenticatedError, HttpStatus.UNAUTHORIZED],
     [ForbiddenError, HttpStatus.FORBIDDEN],
+    [UnavailableError, HttpStatus.SERVICE_UNAVAILABLE],
   ] as [new (message: string) => BusinessError, number][])('%o maps to %i keeping message and shape', (Err, code) => {
     const { status, body } = run(new Err('boom'));
     expect(status).toBe(code);

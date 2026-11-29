@@ -7,6 +7,7 @@ import {
   InvalidInputError,
   NotFoundError,
   UnauthenticatedError,
+  UnavailableError,
   UnprocessableError,
 } from '#src/common/errors/business-errors.js';
 import { Prisma } from '#src/generated/prisma/client.js';
@@ -20,6 +21,7 @@ const BUSINESS_ERROR_STATUS: [abstract new (...args: never[]) => BusinessError, 
   [UnprocessableError, HttpStatus.UNPROCESSABLE_ENTITY],
   [UnauthenticatedError, HttpStatus.UNAUTHORIZED],
   [ForbiddenError, HttpStatus.FORBIDDEN],
+  [UnavailableError, HttpStatus.SERVICE_UNAVAILABLE],
 ];
 
 interface ResolvedError {

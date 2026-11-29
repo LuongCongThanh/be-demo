@@ -145,15 +145,15 @@ Thuật toán ở `business/04-business-rules.md` §5 ("Phân bổ Voucher về 
 
 ## 7. Tình huống đặc biệt
 
-| `business/05`                                 | Cài đặt                                                                                                                                                                                                          |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| §4.1 Tiền về cho đơn không còn chờ thanh toán | `payments` gọi `ordering.onPaymentSucceeded`; xử lý theo [04-data-consistency](../04-data-consistency.md) §3; phát `ordering.unexpected-payment-received`                                                        |
-| §4.2 Thông báo không theo thứ tự              | `ordering` chỉ áp dụng chuyển hợp lệ từ trạng thái hiện tại; trùng/đã qua → bỏ qua; tới sớm → `fulfillment` giữ lại và retry ([../07-async-events-jobs.md](../07-async-events-jobs.md) mục 1.3); mâu thuẫn → log |
-| §4.3 Huỷ khi Đang giao                        | Bảng chuyển chỉ cho T14 từ `SHIPPING`                                                                                                                                                                            |
-| §4.4 Đổi trả                                  | Không đổi `orders.status`; guard T13 hỏi `refunds-returns.hasOpen(orderId)` (đang mở = `recorded`/`received`, hoặc `accepted` còn Hoàn tiền `requested`)                                                         |
-| §4.5 Huỷ khi Vận đơn đang tạo                 | Guard T9; Vận đơn tạo xong cho đơn `CANCELLED` → `fulfillment` tự huỷ Vận đơn + Cờ                                                                                                                               |
-| §4.6 Sai số tiền                              | `payments` không gọi T3; tạo Hoàn tiền + Cờ `amount_mismatch` trên đơn                                                                                                                                           |
-| §4.7 Vận đơn gặp sự cố                        | Cờ `shipment_exception`; Staff gỡ cờ hoặc T14                                                                                                                                                                    |
+| `business/05`                                 | Cài đặt                                                                                                                                                                                                              |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| §4.1 Tiền về cho đơn không còn chờ thanh toán | `checkout` xác nhận thanh toán (IPN/Đối soát) qua `PaymentService`, xem [payments.md](./payments.md) §1; xử lý theo [04-data-consistency](../04-data-consistency.md) §3; phát `ordering.unexpected-payment-received` |
+| §4.2 Thông báo không theo thứ tự              | `ordering` chỉ áp dụng chuyển hợp lệ từ trạng thái hiện tại; trùng/đã qua → bỏ qua; tới sớm → `fulfillment` giữ lại và retry ([../07-async-events-jobs.md](../07-async-events-jobs.md) mục 1.3); mâu thuẫn → log     |
+| §4.3 Huỷ khi Đang giao                        | Bảng chuyển chỉ cho T14 từ `SHIPPING`                                                                                                                                                                                |
+| §4.4 Đổi trả                                  | Không đổi `orders.status`; guard T13 hỏi `refunds-returns.hasOpen(orderId)` (đang mở = `recorded`/`received`, hoặc `accepted` còn Hoàn tiền `requested`)                                                             |
+| §4.5 Huỷ khi Vận đơn đang tạo                 | Guard T9; Vận đơn tạo xong cho đơn `CANCELLED` → `fulfillment` tự huỷ Vận đơn + Cờ                                                                                                                                   |
+| §4.6 Sai số tiền                              | `payments` không gọi T3; tạo Hoàn tiền + Cờ `amount_mismatch` trên đơn                                                                                                                                               |
+| §4.7 Vận đơn gặp sự cố                        | Cờ `shipment_exception`; Staff gỡ cờ hoặc T14                                                                                                                                                                        |
 
 ## 8. Job
 

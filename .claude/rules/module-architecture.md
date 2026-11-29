@@ -12,7 +12,7 @@ Every module in `src/modules` uses one Hexagonal architecture. No module is exem
 
 Apply the full rule set to **new modules, new features, and modules listed as migrated**. In a module not yet migrated, keep small fixes consistent with that module's current structure and do not migrate it partially; its refactor happens in a dedicated task from `docs/plan/tasks/`.
 
-Migrated modules: `inventory`, `voucher`, `catalog`, `checkout` (each refactor PR adds its module here and to the lint boundary list; a multi-feature module migrated one feature at a time is listed as `<module>/<feature>` until all its features are done).
+Migrated modules: `inventory`, `voucher`, `catalog`, `checkout`, `payment` (new, built on this architecture) (each refactor PR adds its module here and to the lint boundary list; a multi-feature module migrated one feature at a time is listed as `<module>/<feature>` until all its features are done).
 
 ## Folder layout (create a folder only when it has a file)
 
@@ -32,7 +32,7 @@ Migrated modules: `inventory`, `voucher`, `catalog`, `checkout` (each refactor P
 
 ## Errors
 
-- `domain/` and `application/` throw only the shared business errors from `src/common/errors/` (`NotFoundError`, `ConflictError`, `InvalidInputError`, `UnprocessableError`, `UnauthenticatedError`, `ForbiddenError`) or subclasses; `AllExceptionsFilter` maps them to HTTP. Keep the existing status codes and messages.
+- `domain/` and `application/` throw only the shared business errors from `src/common/errors/` (`NotFoundError`, `ConflictError`, `InvalidInputError`, `UnprocessableError`, `UnauthenticatedError`, `ForbiddenError`, `UnavailableError`) or subclasses; `AllExceptionsFilter` maps them to HTTP. Keep the existing status codes and messages.
 - `admin/`, `storefront/`, and `presentation/` (controllers, guards, strategies) may throw NestJS HTTP exceptions.
 - The filter keeps mapping Prisma errors as a safety net; an adapter catches a Prisma error only to raise a specific business message.
 
@@ -48,7 +48,7 @@ Migrated modules: `inventory`, `voucher`, `catalog`, `checkout` (each refactor P
 
 - Only the owning module writes or reads its tables (ownership matrix: `docs/architecture/02-modules.md` §2).
 - Module A may import from module B only `#src/modules/<b>/<b>.module.js` and B's single public class `#src/modules/<b>/application/<b>.service.js`. Public classes contain only methods other modules need, return plain types, and are the only provider B exports for business use.
-- Allowed call direction: checkout → catalog, inventory, voucher, identity; cart → catalog, inventory, identity; catalog → inventory; inventory and voucher call no business module.
+- Allowed call direction: checkout → catalog, inventory, voucher, payment, identity; cart → catalog, inventory, identity; catalog → inventory; inventory, voucher and payment call no business module (checkout orchestrates online payment: IPN, settlement and expiry live in checkout).
 - Inside one module, feature X may import only `domain/`, `presentation/` and `application/<y>.service.ts` (Y's public service) of feature Y; never Y's `ports/`, `infrastructure/` or other `application/` files.
 - `common/`, `infrastructure/`, and `security/` never import `modules/`.
 
@@ -64,6 +64,6 @@ Migrated modules: `inventory`, `voucher`, `catalog`, `checkout` (each refactor P
 
 ## Shared pieces that already exist (task 39)
 
-- `src/common/errors/business-errors.ts` (the six business errors) and `AllExceptionsFilter` mapping them.
+- `src/common/errors/business-errors.ts` (the seven business errors) and `AllExceptionsFilter` mapping them.
 - `TransactionRunner` (`src/infrastructure/database/transaction-runner.port.ts`, `run(work, opts?)` with `isolationLevel`/`timeout`/`maxWait`), implemented with `nestjs-cls` in `infrastructure/database/`.
 - Shared ports: `MailSender`, `ImageStorage`, `AuditLog`, `IdempotencyStore` (`*.port.ts` next to their adapters). Catalog uses `ImageStorage`; unmigrated code keeps its current pattern until its own refactor task.
