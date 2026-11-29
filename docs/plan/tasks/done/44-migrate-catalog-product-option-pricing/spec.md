@@ -1,6 +1,6 @@
 ---
-status: todo
-pr:
+status: done
+pr: #154
 blocked-by:
   - 41-migrate-inventory
   - 43-migrate-catalog-category
