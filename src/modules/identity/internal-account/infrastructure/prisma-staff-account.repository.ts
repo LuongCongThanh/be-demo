@@ -4,7 +4,7 @@ import type { Prisma } from '#src/generated/prisma/client.js';
 import { ConflictError } from '#src/common/errors/business-errors.js';
 import { NEWEST_FIRST, paginate, type Paginated } from '#src/common/pagination/paginate.js';
 import type { PrismaTransactionHost } from '#src/infrastructure/database/cls-transaction-runner.js';
-import { isUniqueViolation } from '#src/infrastructure/database/prisma-error.util.js';
+import { isUniqueViolation, violatedUniqueIndex } from '#src/infrastructure/database/prisma-error.util.js';
 import { StaffAccountRepository } from '#src/modules/identity/internal-account/application/ports/staff-account.repository.js';
 import { EMAIL_IN_USE_MESSAGE } from '#src/modules/identity/internal-account/domain/staff-account-rules.js';
 import type {
@@ -78,7 +78,8 @@ export class PrismaStaffAccountRepository extends StaffAccountRepository {
       });
       return { id: user.id, email: user.email, fullName: user.fullName, role: account.role };
     } catch (error) {
-      if (isUniqueViolation(error, 'email')) throw new ConflictError(EMAIL_IN_USE_MESSAGE);
+      if (violatedUniqueIndex(error) === 'users_email_key' || isUniqueViolation(error, 'email'))
+        throw new ConflictError(EMAIL_IN_USE_MESSAGE);
       throw error;
     }
   }

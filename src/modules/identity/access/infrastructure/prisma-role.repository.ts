@@ -4,7 +4,7 @@ import type { Prisma } from '#src/generated/prisma/client.js';
 import { ConflictError } from '#src/common/errors/business-errors.js';
 import { paginate, type Paginated } from '#src/common/pagination/paginate.js';
 import type { PrismaTransactionHost } from '#src/infrastructure/database/cls-transaction-runner.js';
-import { isUniqueViolation } from '#src/infrastructure/database/prisma-error.util.js';
+import { isUniqueViolation, violatedUniqueIndex } from '#src/infrastructure/database/prisma-error.util.js';
 import { RoleRepository } from '#src/modules/identity/access/application/ports/role.repository.js';
 import { ADMIN_ROLE_NAME, ROLE_NAME_IN_USE } from '#src/modules/identity/access/domain/role-rules.js';
 import type {
@@ -79,7 +79,8 @@ export class PrismaRoleRepository extends RoleRepository {
       });
       return toModel(row);
     } catch (error) {
-      if (isUniqueViolation(error, 'name')) throw new ConflictError(ROLE_NAME_IN_USE);
+      if (violatedUniqueIndex(error) === 'roles_name_key' || isUniqueViolation(error, 'name'))
+        throw new ConflictError(ROLE_NAME_IN_USE);
       throw error;
     }
   }
@@ -88,7 +89,8 @@ export class PrismaRoleRepository extends RoleRepository {
     try {
       await this.txHost.tx.role.update({ where: { id }, data: changes });
     } catch (error) {
-      if (isUniqueViolation(error, 'name')) throw new ConflictError(ROLE_NAME_IN_USE);
+      if (violatedUniqueIndex(error) === 'roles_name_key' || isUniqueViolation(error, 'name'))
+        throw new ConflictError(ROLE_NAME_IN_USE);
       throw error;
     }
   }

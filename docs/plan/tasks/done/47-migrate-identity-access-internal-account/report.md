@@ -33,3 +33,8 @@
 - `findAccountRoles` đọc hai lần ngoài transaction.
 - `endSessions` thu hồi `refresh_tokens`, bảng thuộc auth.
 - Chưa có test cho `AccessService`, `AccountRoleService` và hai adapter mới.
+
+## Kết quả review (mức high) và xử lý
+
+- Đã sửa: adapter `PrismaRoleRepository` và `PrismaStaffAccountRepository` dịch P2002 qua `violatedUniqueIndex` (`roles_name_key`, `users_email_key`), vì qua driver adapter P2002 không có `meta.target`; trước đó race trùng tên role/email không ra đúng lỗi 409 và CLI không bắt được `ConflictError`. Kiểm đúng: `PasswordHasher` dùng `argon2.hash` mặc định, trùng `PasswordService`; không có import nào trong `application/**` từ `admin/**` hay `storefront/**`.
+- Không sửa (ghi nhận): chưa có unit test cho `AccessService`, `AccountRoleService` và hai adapter (chờ giai đoạn test); `Argon2PasswordHasher` lặp một dòng băm của `PasswordService` (gộp ở task 48/49); `endSessions` ghi bảng của auth (chuyển qua port của auth ở task 48); `findAccountRoles` đọc hai lần ngoài transaction (hành vi cũ); tên role 'Admin'/'Staff' còn là chuỗi trong adapter internal-account; `AccountRoles` trả thẳng từ controller không qua mapper (hình dạng domain khớp DTO, `openapi.json` không đổi).
