@@ -6,13 +6,14 @@ blocked-by:
   - 32-ghn-fulfillment
   - 17-access-admin-api
   - 41-migrate-inventory
+  - 52-after-delivery-rules-design
 ---
 
 # Nghiệp vụ Staff xử lý đơn
 
 **What to build:** Staff có thể điều hành danh sách Đơn hàng, xác nhận, đóng gói, bàn giao, xử lý Cờ và huỷ hoặc hoàn tất các tình huống giao hàng hợp lệ.
 
-**Blocked by:** 27-inventory-availability, 32-ghn-fulfillment, 17-access-admin-api, 41-migrate-inventory
+**Blocked by:** 27-inventory-availability, 32-ghn-fulfillment, 17-access-admin-api, 41-migrate-inventory, 52-after-delivery-rules-design
 
 - [ ] Danh sách và chi tiết đơn cho phép lọc theo trạng thái và loại Cờ; quyền truy cập tuân RBAC.
 - [ ] Staff xác nhận đơn và chuyển sang ĐANG ĐÓNG GÓI; mọi thao tác ghi audit with người thực hiện và giá trị trước/sau.
