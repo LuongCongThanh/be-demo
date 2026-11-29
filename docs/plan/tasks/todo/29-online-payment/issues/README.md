@@ -1,6 +1,6 @@
 # Task 29: các phần triển khai
 
-Chốt ngày 2026-11-29 khi làm lại PR #129 theo [ADR 0015](../../../../adr/0015-one-layered-architecture-for-every-module.md): `checkout` điều phối thanh toán online, chỉ có chiều `checkout → payment` ([payments.md §1](../../../../architecture/modules/payments.md#1-trách-nhiệm)). Ba PR làm tuần tự, mỗi PR review và merge khi CI xanh.
+Chốt ngày 2026-11-29 khi làm lại PR #129 theo [ADR 0015](../../../../../adr/0015-one-layered-architecture-for-every-module.md): `checkout` điều phối thanh toán online, chỉ có chiều `checkout → payment` ([payments.md §1](../../../../../architecture/modules/payments.md#1-trách-nhiệm)). Ba PR làm tuần tự, mỗi PR review và merge khi CI xanh.
 
 | #   | Phần                                                                               | Trạng thái  | PR  |
 | --- | ---------------------------------------------------------------------------------- | ----------- | --- |
