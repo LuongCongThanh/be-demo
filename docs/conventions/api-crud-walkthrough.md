@@ -421,7 +421,7 @@ Lệnh Prisma, kể cả `--config prisma7.config.ts`, nằm trong [prisma-conve
 
 Sau khi cập nhật Swagger endpoint, đồng bộ Postman bằng `npm run start:dev` rồi `npm run postman:sync` ([api-rules.md §R8](api-rules.md#r8-swagger--openapi)).
 
-Git/PR: xem [git-workflow.md](../../CONTRIBUTING.md).
+Git/PR: xem [git flow](../agents/git-flow.md).
 
 ## Phụ lục B — Ví dụ non-CRUD: `cancelOrder`
 
