@@ -1,11 +1,13 @@
 ---
-status: todo
+status: wontfix
 pr:
 blocked-by: []
 labels: []
 ---
 
 # Spec 11: Deploy backend miễn phí (Render + Neon)
+
+**Quyết định (2026-12-01): không làm.** Kế hoạch phát hành của workspace đặt AWS staging ở Phase 3 (`fashion-store/docs/business-implementation/phases/phase-3.md`); môi trường đó phục vụ cả demo lẫn E2E và load test, nên deploy Render + Neon chỉ để demo là việc trùng. Nội dung dưới đây giữ lại để tham khảo.
 
 Branch dự kiến: `chore/deploy-render` · Plan: [plan.md](./plan.md)
 
