@@ -7,16 +7,17 @@ blocked-by:
   - 17-access-admin-api
   - 41-migrate-inventory
   - 52-after-delivery-rules-design
+  - 53-staff-cod-order-operations
 ---
 
 # Nghiệp vụ Staff xử lý đơn
 
-**What to build:** Staff có thể điều hành danh sách Đơn hàng, xác nhận, đóng gói, bàn giao, xử lý Cờ và huỷ hoặc hoàn tất các tình huống giao hàng hợp lệ.
+**What to build:** Staff bàn giao đơn cho GHN, xử lý Cờ, huỷ đơn gặp sự cố vận chuyển hoặc đã thanh toán online, và hoàn tất đơn đã giao. Danh sách, chi tiết, xác nhận, đóng gói và huỷ đơn COD trước Bàn giao đã làm ở [53-staff-cod-order-operations](../53-staff-cod-order-operations/spec.md).
 
-**Blocked by:** 27-inventory-availability, 32-ghn-fulfillment, 17-access-admin-api, 41-migrate-inventory, 52-after-delivery-rules-design
+**Blocked by:** 27-inventory-availability, 32-ghn-fulfillment, 17-access-admin-api, 41-migrate-inventory, 52-after-delivery-rules-design, 53-staff-cod-order-operations
 
-- [ ] Danh sách và chi tiết đơn cho phép lọc theo trạng thái và loại Cờ; quyền truy cập tuân RBAC.
-- [ ] Staff xác nhận đơn và chuyển sang ĐANG ĐÓNG GÓI; mọi thao tác ghi audit with người thực hiện và giá trị trước/sau.
+- [ ] Danh sách đơn lọc thêm theo từng loại Cờ; Staff gỡ Cờ khi xử lý xong (US-601 AC2).
 - [ ] Bàn giao theo quy trình GHN chỉ xoá Hàng chờ xuất sau khi Vận đơn tạo thành công.
-- [ ] Staff huỷ đơn ở trạng thái vận hành được phép với lý do bắt buộc; huỷ vận đơn gặp sự cố xác nhận hàng chưa rời kho hay mất/hư.
+- [ ] T9 bị từ chối khi Vận đơn đang được tạo (05-order-lifecycle mục 4.5); mọi thao tác mới ghi audit với người thực hiện và giá trị trước/sau.
+- [ ] Staff huỷ đơn đã thanh toán online tạo yêu cầu Hoàn tiền (US-604 AC2); huỷ vận đơn gặp sự cố xác nhận hàng chưa rời kho hay mất/hư.
 - [ ] Đơn đã giao chuyển Hoàn tất sau 7 ngày chỉ khi không còn Đổi trả mở; thời điểm chốt ghi Doanh thu.
