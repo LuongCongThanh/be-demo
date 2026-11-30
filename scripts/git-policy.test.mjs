@@ -1,3 +1,4 @@
+// Synced from the fashion-store workspace (shared/git/). Edit it there, not here.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 

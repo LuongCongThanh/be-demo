@@ -1,25 +1,27 @@
-branch=$(git rev-parse --abbrev-ref HEAD)
+# Synced from the fashion-store workspace (shared/git/husky/). Edit it there, not here.
+# Blocks pushing a branch straight into main/dev/master and checks the branch name.
+# Tags are allowed from any branch, so a Contract Version or release tag can be pushed from dev.
+if [ -f pnpm-lock.yaml ]; then run="pnpm run"; else run="npm run"; fi
 
+pushes_branch=0
 while read -r local_ref local_sha remote_ref remote_sha; do
   case "$remote_ref" in
     refs/heads/main|refs/heads/dev|refs/heads/master)
       echo "✖ Không push thẳng vào '$remote_ref' — mở Pull Request."
       exit 1
       ;;
+    refs/heads/*) pushes_branch=1 ;;
   esac
 done
 
-case "$branch" in
-  main|dev|master)
-    echo "✖ Không push thẳng lên '$branch' — mở Pull Request (CONTRIBUTING.md)."
-    exit 1
-    ;;
-esac
+# A push of tags only needs no branch check and no build.
+[ "$pushes_branch" = 1 ] || exit 0
 
+branch=$(git rev-parse --abbrev-ref HEAD)
 if ! echo "$branch" | grep -Eq '^(feature|fix|chore|docs|hotfix)/[a-z0-9]+(-[a-z0-9]+)*$'; then
-  echo "✖ Tên branch '$branch' sai quy ước: <feature|fix|chore|docs|hotfix>/kebab-case."
+  echo "✖ Tên branch '$branch' sai quy ước: <feature|fix|chore|docs|hotfix>/kebab-case (docs/agents/git-flow.md)."
   exit 1
 fi
 
-npm run typecheck
-npm run test
+$run typecheck
+$run test
