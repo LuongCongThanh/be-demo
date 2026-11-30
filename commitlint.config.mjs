@@ -1,3 +1,4 @@
+// Synced from the fashion-store workspace (shared/git/). Edit it there, not here.
 // Conventional Commits + chặn AI attribution (CONTRIBUTING.md).
 import { isDependabotCommit, validateCommitMessage } from './scripts/git-policy.mjs';
 

@@ -1,3 +1,7 @@
-npm run agents:check
-npm run git-policy:test
-npx lint-staged
+# Synced from the fashion-store workspace (shared/git/husky/). Edit it there, not here.
+if [ -f pnpm-lock.yaml ]; then run="pnpm run"; else run="npm run"; fi
+has() { node -e "process.exit(require('./package.json').scripts?.['$1'] ? 0 : 1)"; }
+
+if has agents:check; then $run agents:check; fi
+$run git-policy:test
+if [ -f pnpm-lock.yaml ]; then pnpm exec lint-staged; else npx lint-staged; fi

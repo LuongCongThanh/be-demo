@@ -1,3 +1,4 @@
+# Synced from the fashion-store workspace (shared/git/github/workflows/). Edit it there, not here.
 name: PR body
 
 on:

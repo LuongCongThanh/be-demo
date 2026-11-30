@@ -1,3 +1,4 @@
+// Synced from the fashion-store workspace (shared/git/). Edit it there, not here.
 import { readFile } from 'node:fs/promises';
 
 const AI_AGENT_NAMES =
@@ -84,16 +85,23 @@ export function validatePullRequestBody(body) {
   return { valid: errors.length === 0, errors };
 }
 
+async function readStdin() {
+  let data = '';
+  for await (const chunk of process.stdin) data += chunk;
+  return data;
+}
+
 async function main() {
   const [kind, file] = process.argv.slice(2);
   if (!kind || !file) {
-    console.error('Usage: node scripts/git-policy.mjs <pr|commit> <file>');
+    console.error('Usage: node scripts/git-policy.mjs <pr|commit> <file|->');
     process.exit(2);
   }
 
   let content;
   try {
-    content = await readFile(file, 'utf8');
+    // `-` reads stdin, so wrappers such as scripts/check-pr-body.sh can pipe a body in.
+    content = file === '-' ? await readStdin() : await readFile(file, 'utf8');
   } catch (error) {
     console.error(`Could not read ${file}: ${error.message}`);
     process.exit(2);
