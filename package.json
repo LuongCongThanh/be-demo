@@ -82,7 +82,7 @@
     "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.0",
     "@types/ms": "^2.1.0",
-    "@types/node": "^24.0.0",
+    "@types/node": "^26.6.11",
     "@types/nodemailer": "^8.0.1",
     "@types/passport-jwt": "^4.0.1",
     "@types/supertest": "^7.0.0",
