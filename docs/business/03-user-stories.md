@@ -2,7 +2,7 @@
 
 > Trạng thái: **Đã chốt cho MVP** ([quy ước](../README.md#trạng-thái-tài-liệu)). Chỉ gồm phạm vi **MVP**.
 > Mỗi story có tiêu chí nghiệm thu (AC) viết theo dạng _Cho trước / Khi / Thì_, và tham chiếu tới quy tắc `BR-xxx` trong [04-business-rules.md](./04-business-rules.md).
-> Độ ưu tiên: **P1** bắt buộc cho MVP, **P2** nên có trong MVP.
+> Độ ưu tiên: **P1** bắt buộc cho MVP. **P2** cũng thuộc MVP; chỉ được bỏ một story P2 khỏi đợt phát hành khi có ngoại lệ được duyệt, ghi rõ người chịu trách nhiệm, rủi ro và cách giảm thiểu.
 
 ## Danh sách epic
 
