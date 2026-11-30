@@ -1,6 +1,16 @@
 #!/usr/bin/env bash
 # Synced from the fashion-store workspace (shared/git/). Edit it there, not here.
-# Checks the PR body in $BODY (or stdin) against .github/pull_request_template.md, for local guards and scripts.
+# Checks a PR body against .github/pull_request_template.md for local guards and scripts.
+#   scripts/check-pr-body.sh body.md        a file
+#   BODY="..." scripts/check-pr-body.sh     an environment variable
+#   ... | scripts/check-pr-body.sh          stdin
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
-if [[ -n "${BODY:-}" ]]; then printf '%s' "$BODY"; else cat; fi | node "$root/scripts/git-policy.mjs" pr -
+policy="$root/scripts/git-policy.mjs"
+if [[ $# -gt 0 ]]; then
+  node "$policy" pr "$1"
+elif [[ -n "${BODY:-}" ]]; then
+  printf '%s' "$BODY" | node "$policy" pr -
+else
+  node "$policy" pr -
+fi
