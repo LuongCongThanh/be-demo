@@ -1,5 +1,5 @@
 # Stage 1: build — full devDependencies, compile TS, generate Prisma client.
-FROM node:24-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
@@ -8,7 +8,7 @@ RUN npx prisma generate --schema prisma/schema
 RUN npm run build
 
 # Stage 2: runtime — production dependencies only, no source/TS toolchain.
-FROM node:24-alpine AS runtime
+FROM node:26-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 COPY package.json package-lock.json ./
