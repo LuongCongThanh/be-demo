@@ -23,9 +23,9 @@ docs/plan/
 
 | Thư mục                           | Số nhiệm vụ | Ý nghĩa                                    |
 | --------------------------------- | ----------- | ------------------------------------------ |
-| [tasks/todo/](./tasks/todo)       | 16          | Chưa hoàn tất: 15 `todo`, 1 `in-progress`. |
+| [tasks/todo/](./tasks/todo)       | 24          | Chưa hoàn tất: 23 `todo`, 1 `in-progress`. |
 | [tasks/done/](./tasks/done)       | 40          | Đã hợp nhất.                               |
-| [tasks/wontfix/](./tasks/wontfix) | 1           | Đã quyết định không làm, lý do trong spec. |
+| [tasks/wontfix/](./tasks/wontfix) | 2           | Đã quyết định không làm, lý do trong spec. |
 
 Quy ước:
 
@@ -46,24 +46,32 @@ Kế hoạch tổng thể: [realign-identity-catalog.md](initiatives/realign-ide
 
 ### Chưa hoàn tất (`tasks/todo/`)
 
-| #   | Nhiệm vụ                                                                                                  | Trạng thái  | Phụ thuộc                                                                                                                                               |
-| --- | --------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 25  | [MVP thương mại end-to-end](./tasks/todo/25-mvp-commerce-end-to-end/spec.md) (nhiệm vụ cha)               | todo        | 17-access-admin-api, 24-category-content                                                                                                                |
-| 29  | [Thanh toán online và đối soát](./tasks/todo/29-online-payment/spec.md)                                   | in-progress | 28-cod-checkout, 46-migrate-checkout                                                                                                                    |
-| 30  | [Tra cứu và xem đơn Buyer](./tasks/todo/30-buyer-order-access/spec.md)                                    | todo        | 28-cod-checkout                                                                                                                                         |
-| 31  | [Huỷ đơn Buyer và hoàn nghĩa vụ](./tasks/todo/31-buyer-cancellation/spec.md)                              | todo        | 28-cod-checkout, 29-online-payment                                                                                                                      |
-| 32  | [Vận đơn GHN và đối soát giao hàng](./tasks/todo/32-ghn-fulfillment/spec.md)                              | todo        | 28-cod-checkout, 29-online-payment                                                                                                                      |
-| 33  | [Nghiệp vụ Staff xử lý đơn](./tasks/todo/33-staff-order-operations/spec.md)                               | todo        | 27-inventory-availability, 41-migrate-inventory, 32-ghn-fulfillment, 17-access-admin-api, 52-after-delivery-rules-design, 53-staff-cod-order-operations |
-| 34  | [Hoàn hàng, Đổi trả và Hoàn tiền](./tasks/todo/34-returns-refunds/spec.md)                                | todo        | 29-online-payment, 33-staff-order-operations, 52-after-delivery-rules-design                                                                            |
-| 35  | [Thông báo Email theo vòng đời đơn](./tasks/todo/35-order-notifications/spec.md)                          | todo        | 28-cod-checkout, 29-online-payment, 32-ghn-fulfillment, 34-returns-refunds                                                                              |
-| 36  | [Đồng ý dữ liệu, vận hành và báo cáo](./tasks/todo/36-compliance-operations-reporting/spec.md)            | todo        | 17-access-admin-api, 28-cod-checkout, 33-staff-order-operations, 34-returns-refunds                                                                     |
-| 51  | [Ghi movement khi trừ kho cho đơn hàng](./tasks/todo/51-order-stock-movements/spec.md)                    | todo        | 46-migrate-checkout                                                                                                                                     |
-| 52  | [Cập nhật thiết kế theo quy tắc sau giao hàng](./tasks/todo/52-after-delivery-rules-design/spec.md)       | todo        | —                                                                                                                                                       |
-| 53  | [Staff xử lý đơn COD cơ bản](./tasks/todo/53-staff-cod-order-operations/spec.md)                          | todo        | 17-access-admin-api, 27-inventory-availability, 28-cod-checkout, 41-migrate-inventory, 51-order-stock-movements                                         |
-| 54  | [Đăng nhập Google tôn trọng khoá tài khoản](./tasks/todo/54-google-login-lock-check/spec.md)              | todo        | —                                                                                                                                                       |
-| 55  | [Khoá Biến thể theo thứ tự cố định khi sửa Giá khuyến mãi](./tasks/todo/55-ordered-variant-locks/spec.md) | todo        | —                                                                                                                                                       |
-| 56  | [Dọn hai ngoại lệ còn lại của kiến trúc chung](./tasks/todo/56-application-boundary-cleanup/spec.md)      | todo        | —                                                                                                                                                       |
-| 57  | [Chốt module sở hữu bảng `users`](./tasks/todo/57-users-table-ownership/spec.md)                          | todo        | —                                                                                                                                                       |
+| #   | Nhiệm vụ                                                                                                          | Trạng thái  | Phụ thuộc                                                                                                                                               |
+| --- | ----------------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 25  | [MVP thương mại end-to-end](./tasks/todo/25-mvp-commerce-end-to-end/spec.md) (nhiệm vụ cha)                       | todo        | 17-access-admin-api, 24-category-content                                                                                                                |
+| 29  | [Thanh toán online và đối soát](./tasks/todo/29-online-payment/spec.md)                                           | in-progress | 28-cod-checkout, 46-migrate-checkout                                                                                                                    |
+| 30  | [Tra cứu và xem đơn Buyer](./tasks/todo/30-buyer-order-access/spec.md)                                            | todo        | 28-cod-checkout                                                                                                                                         |
+| 31  | [Huỷ đơn Buyer và hoàn nghĩa vụ](./tasks/todo/31-buyer-cancellation/spec.md)                                      | todo        | 28-cod-checkout, 29-online-payment                                                                                                                      |
+| 32  | [Vận đơn GHN và đối soát giao hàng](./tasks/todo/32-ghn-fulfillment/spec.md)                                      | todo        | 28-cod-checkout, 29-online-payment                                                                                                                      |
+| 33  | [Nghiệp vụ Staff xử lý đơn](./tasks/todo/33-staff-order-operations/spec.md)                                       | todo        | 27-inventory-availability, 41-migrate-inventory, 32-ghn-fulfillment, 17-access-admin-api, 52-after-delivery-rules-design, 53-staff-cod-order-operations |
+| 34  | [Hoàn hàng, Đổi trả và Hoàn tiền](./tasks/todo/34-returns-refunds/spec.md)                                        | todo        | 29-online-payment, 33-staff-order-operations, 52-after-delivery-rules-design                                                                            |
+| 35  | [Thông báo Email theo vòng đời đơn](./tasks/todo/35-order-notifications/spec.md)                                  | todo        | 28-cod-checkout, 29-online-payment, 32-ghn-fulfillment, 34-returns-refunds                                                                              |
+| 36  | [Đồng ý dữ liệu, vận hành và báo cáo](./tasks/todo/36-compliance-operations-reporting/spec.md)                    | todo        | 17-access-admin-api, 28-cod-checkout, 33-staff-order-operations, 34-returns-refunds                                                                     |
+| 51  | [Ghi movement khi trừ kho cho đơn hàng](./tasks/todo/51-order-stock-movements/spec.md)                            | todo        | 46-migrate-checkout                                                                                                                                     |
+| 52  | [Cập nhật thiết kế theo quy tắc sau giao hàng](./tasks/todo/52-after-delivery-rules-design/spec.md)               | todo        | —                                                                                                                                                       |
+| 53  | [Staff xử lý đơn COD cơ bản](./tasks/todo/53-staff-cod-order-operations/spec.md)                                  | todo        | 17-access-admin-api, 27-inventory-availability, 28-cod-checkout, 41-migrate-inventory, 51-order-stock-movements                                         |
+| 54  | [Đăng nhập Google tôn trọng khoá tài khoản](./tasks/todo/54-google-login-lock-check/spec.md)                      | todo        | —                                                                                                                                                       |
+| 55  | [Khoá Biến thể theo thứ tự cố định khi sửa Giá khuyến mãi](./tasks/todo/55-ordered-variant-locks/spec.md)         | todo        | —                                                                                                                                                       |
+| 57  | [Chốt module sở hữu bảng `users`](./tasks/todo/57-users-table-ownership/spec.md)                                  | todo        | —                                                                                                                                                       |
+| 58  | [E2e chặn merge trong CI và báo cáo operation chưa có e2e](./tasks/todo/58-e2e-ci-gate/spec.md)                   | todo        | —                                                                                                                                                       |
+| 59  | [E2e cho Giỏ hàng](./tasks/todo/59-cart-e2e/spec.md)                                                              | todo        | 58-e2e-ci-gate                                                                                                                                          |
+| 60  | [E2e cho Giá khuyến mãi và Voucher ở Back-office](./tasks/todo/60-sale-price-voucher-e2e/spec.md)                 | todo        | 58-e2e-ci-gate                                                                                                                                          |
+| 61  | [E2e HTTP cho Tồn kho](./tasks/todo/61-inventory-http-e2e/spec.md)                                                | todo        | 58-e2e-ci-gate                                                                                                                                          |
+| 62  | [E2e cho phần Định danh còn thiếu](./tasks/todo/62-identity-e2e-gaps/spec.md)                                     | todo        | 58-e2e-ci-gate                                                                                                                                          |
+| 63  | [E2e đồng thời và quote lỗi thời cho đặt đơn COD](./tasks/todo/63-checkout-concurrency-e2e/spec.md)               | todo        | 58-e2e-ci-gate                                                                                                                                          |
+| 64  | [E2e cho luồng ảnh Sản phẩm](./tasks/todo/64-product-image-presign-e2e/spec.md)                                   | todo        | 58-e2e-ci-gate                                                                                                                                          |
+| 65  | [Danh sách Tồn kho và lịch sử biến động cho Back-office](./tasks/todo/65-inventory-list-movement-history/spec.md) | todo        | 51-order-stock-movements, 58-e2e-ci-gate                                                                                                                |
+| 66  | [Khai header `X-Cart-Session` trong API Contract](./tasks/todo/66-cart-session-header-contract/spec.md)           | todo        | —                                                                                                                                                       |
 
 ### Đã hoàn tất (`tasks/done/`)
 
@@ -119,22 +127,23 @@ Ghi chú:
 
 ## Thứ tự tiếp tục công việc
 
-Cập nhật ngày 2026-11-29, theo `blocked-by` của từng nhiệm vụ và [ADR 0015](../adr/0015-one-layered-architecture-for-every-module.md): chuyển kiến trúc module trước, rồi mới làm tính năng đụng tới module đó.
+Cập nhật ngày 2026-12-01, theo `blocked-by` của từng nhiệm vụ và kế hoạch phát hành của workspace: Phase 0 là **Foundation**, Backend xong nền móng rồi mới làm tính năng. Phase của từng nhiệm vụ do bảng Work breakdown trong `docs/business-implementation/phases/` của workspace quyết định.
 
-1. **Chuyển đổi kiến trúc (38–49)** theo map [Chuẩn kiến trúc thống nhất cho toàn `src/modules`](initiatives/src-wide-architecture-standard/map.md). Đã xong cả 38–49: mọi module dùng một kiến trúc và luật lint áp cho mọi thư mục dưới `src/modules/`.
-2. **Sửa theo review:** 51 (movement khi trừ kho cho đơn) làm ngay sau 46. 50 đã xong.
-3. **Tính năng đơn hàng**, đều đụng module `checkout` nên làm sau 46:
-   - 29 (thanh toán online), rồi 30 (tra cứu đơn). 30 chỉ bị chặn bởi 28 nhưng xếp sau 46 để không sửa `checkout` hai lần.
+1. **Foundation (Phase 0):** 58 (e2e chặn merge trong CI) trước; sau đó 59–64 (e2e cho API đã phát hành) làm theo thứ tự bất kỳ, 57 (module sở hữu bảng `users`) và 66 (khai `X-Cart-Session` trong contract, không bị chặn). Ngoại lệ: 29 đang làm tiếp tục; 54 (bảo mật) được làm trước khi gate đóng.
+2. **Sửa theo review:** 51 (movement khi trừ kho cho đơn). 50 đã xong. 38–49 (chuyển đổi kiến trúc theo [map](initiatives/src-wide-architecture-standard/map.md)) đã xong.
+3. **Tính năng đơn hàng và tồn kho**, sau khi gate Foundation của Backend đạt:
+   - 29 (thanh toán online), rồi 30 (tra cứu đơn).
    - 31 và 32 sau 29.
    - 33 sau 32; rồi 34, 35, 36 theo `blocked-by`.
+   - 65 (danh sách tồn kho và sổ biến động) sau 51.
 4. **25** đóng sau cùng, khi 26–37 đã `done` và kiểm thử end-to-end tổng thể đạt.
-5. **11 (triển khai Render + Neon) vẫn hoãn:** trước khi bắt đầu cần chọn nhánh triển khai, cách chạy chuyển đổi cơ sở dữ liệu và cấu hình môi trường, đồng thời chuẩn bị thông tin truy cập Render/Neon.
 
 ### Không làm (`tasks/wontfix/`)
 
-| #   | Nhiệm vụ                                                                                     | Lý do                                                          |
-| --- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| 11  | [Triển khai backend miễn phí (Render + Neon)](./tasks/wontfix/11-deploy-render-free/spec.md) | AWS staging ở Phase 3 của kế hoạch phát hành thay cho bản demo |
+| #   | Nhiệm vụ                                                                                                | Lý do                                                                       |
+| --- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| 11  | [Triển khai backend miễn phí (Render + Neon)](./tasks/wontfix/11-deploy-render-free/spec.md)            | AWS staging ở Phase 3 của kế hoạch phát hành thay cho bản demo              |
+| 56  | [Dọn hai ngoại lệ còn lại của kiến trúc chung](./tasks/wontfix/56-application-boundary-cleanup/spec.md) | Kế hoạch phát hành (2026-12-01) hoãn đến sau khi MVP go-live; mở lại khi đó |
 
 ### Mức độ xác nhận
 

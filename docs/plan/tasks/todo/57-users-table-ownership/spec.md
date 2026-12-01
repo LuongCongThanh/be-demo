@@ -10,7 +10,9 @@ blocked-by: []
 
 **Blocked by:** —
 
-**Nguồn:** follow-up mở khi hoàn tất task 49 (2026-11-30): `identity/auth`, `identity/internal-account` và hồ sơ Khách hàng (task 37) cùng đọc ghi `users`, trái quy tắc mỗi bảng một module sở hữu của ADR 0015. Kế hoạch phát hành của workspace xếp việc này vào Phase 2, vì task 30 (tra cứu đơn của Khách hàng) và 53 thêm nơi đọc người dùng mới.
+**Nguồn:** follow-up mở khi hoàn tất task 49 (2026-11-30): `identity/auth`, `identity/internal-account` và hồ sơ Khách hàng (task 37) cùng đọc ghi `users`, trái quy tắc mỗi bảng một module sở hữu của ADR 0015. Kế hoạch phát hành của workspace xếp việc này vào Phase 0 (Foundation, quyết định 2026-12-01), vì task 30 (tra cứu đơn của Khách hàng) và 53 thêm nơi đọc người dùng mới.
+
+Work Item: `P0-IDN-BE-57` trong Phase 0 (workspace `docs/business-implementation/phases/phase-0.md`).
 
 ## Phạm vi
 
