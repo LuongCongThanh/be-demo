@@ -1,6 +1,6 @@
 ---
-status: ready-for-agent
-pr:
+status: done
+pr: #194
 blocked-by: []
 ---
 

@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { chmod, lstat, mkdir, readFile, readdir, realpath, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve, sep } from 'node:path';
@@ -40,6 +41,11 @@ const HOOK_CONFIGS = [
   },
 ];
 
+/** A repository-relative path with `/`, the same on Windows as on Linux, for messages. */
+function displayPath(root, path) {
+  return relative(root, path).split(sep).join('/');
+}
+
 function isIncluded(group, path) {
   return !group.include || group.include(path);
 }
@@ -55,7 +61,42 @@ async function assertDirectory(path) {
   if (!details.isDirectory()) throw new Error(`Expected a mirror directory: ${path}`);
 }
 
-async function listFiles(directory, aliasDirectory = directory) {
+/**
+ * Symlinks that a checkout without symlink support (Windows, `core.symlinks=false`) wrote as plain text files
+ * holding the target path. Git's index still records them with mode 120000, so one `git ls-files -s` call finds
+ * them. Returns a map from each stub's absolute path to its resolved target; empty outside a git repository.
+ */
+export async function symlinkStubs(root) {
+  const stubs = new Map();
+  const result = spawnSync('git', ['ls-files', '-s', '-z'], { cwd: root, encoding: 'utf8' });
+  if (result.status !== 0) return stubs;
+  for (const record of result.stdout.split('\0')) {
+    const match = record.match(/^120000 [0-9a-f]+ \d+\t(.+)$/);
+    if (!match) continue;
+    const stubPath = resolve(root, match[1]);
+    let details;
+    try {
+      details = await lstat(stubPath);
+    } catch {
+      continue;
+    }
+    if (!details.isFile()) continue; // a real symlink: followed by listFiles as usual
+    const target = (await readFile(stubPath, 'utf8')).trim();
+    stubs.set(stubPath, resolve(dirname(stubPath), target));
+  }
+  return stubs;
+}
+
+/** Rewrites a path that runs through a symlink stub into the path under the stub's target. */
+export function throughStubs(path, stubs) {
+  for (const [stubPath, target] of stubs) {
+    if (path === stubPath) return target;
+    if (path.startsWith(stubPath + sep)) return target + path.slice(stubPath.length);
+  }
+  return path;
+}
+
+async function listFiles(directory, aliasDirectory = directory, stubs = new Map()) {
   let entries;
   try {
     entries = await readdir(directory, { withFileTypes: true });
@@ -68,11 +109,11 @@ async function listFiles(directory, aliasDirectory = directory) {
   for (const entry of entries) {
     const absolutePath = join(directory, entry.name);
     const aliasedPath = join(aliasDirectory, entry.name);
-    if (entry.isSymbolicLink()) {
-      const resolvedPath = await realpath(absolutePath);
+    if (entry.isSymbolicLink() || stubs.has(absolutePath)) {
+      const resolvedPath = stubs.get(absolutePath) ?? (await realpath(absolutePath));
       const details = await lstat(resolvedPath);
       if (details.isDirectory()) {
-        files.push(...(await listFiles(resolvedPath, aliasedPath)));
+        files.push(...(await listFiles(resolvedPath, aliasedPath, stubs)));
         continue;
       }
       if (details.isFile()) {
@@ -82,7 +123,7 @@ async function listFiles(directory, aliasDirectory = directory) {
       throw new Error(`Unsupported symbolic link target: ${absolutePath}`);
     }
     if (entry.isDirectory()) {
-      files.push(...(await listFiles(absolutePath, aliasedPath)));
+      files.push(...(await listFiles(absolutePath, aliasedPath, stubs)));
     } else if (entry.isFile()) {
       files.push(aliasedPath);
     }
@@ -91,13 +132,14 @@ async function listFiles(directory, aliasDirectory = directory) {
 }
 
 export async function discoverMirrorEntries(root, groups = MIRROR_GROUPS) {
+  const stubs = await symlinkStubs(root);
   const entries = [];
   for (const group of groups) {
     const relativeNames = new Set();
     for (const mirrorRoot of group.roots) {
       const absoluteRoot = resolve(root, mirrorRoot);
       await assertDirectory(absoluteRoot);
-      for (const file of await listFiles(absoluteRoot)) {
+      for (const file of await listFiles(absoluteRoot, absoluteRoot, stubs)) {
         const relativePath = relative(absoluteRoot, file).split(sep).join('/');
         if (!isIncluded(group, relativePath)) continue;
         relativeNames.add(relativePath);
@@ -109,7 +151,7 @@ export async function discoverMirrorEntries(root, groups = MIRROR_GROUPS) {
         id: `${group.name}:${relativePath}`,
         group,
         relativePath,
-        paths: group.roots.map((mirrorRoot) => resolve(root, mirrorRoot, relativePath)),
+        paths: group.roots.map((mirrorRoot) => throughStubs(resolve(root, mirrorRoot, relativePath), stubs)),
       });
     }
   }
@@ -142,7 +184,7 @@ export async function checkMirrors(root = REPO_ROOT, groups = MIRROR_GROUPS) {
     if (!states.every((state) => equalStates(state, states[0]))) {
       const missing = entry.paths.filter((path, index) => states[index] === null);
       const details = missing.length
-        ? `missing from ${missing.map((path) => relative(root, path)).join(', ')}`
+        ? `missing from ${missing.map((path) => displayPath(root, path)).join(', ')}`
         : 'content or file mode differs';
       errors.push(`${entry.group.name}/${entry.relativePath}: ${details}`);
     }
@@ -177,13 +219,14 @@ export async function syncMirrors(root = REPO_ROOT, { groups = MIRROR_GROUPS, fr
   const conflicts = [];
   const operations = [];
   const targetRootsToCreate = new Set();
+  const stubs = await symlinkStubs(root);
   for (const group of groups) {
     const sourceRoot = resolveSelectedSource(root, group, fromPath);
     if (!sourceRoot) continue;
     await assertDirectory(sourceRoot);
 
     const sourceFiles = new Map();
-    for (const file of await listFiles(sourceRoot)) {
+    for (const file of await listFiles(sourceRoot, sourceRoot, stubs)) {
       const relativePath = relative(sourceRoot, file).split(sep).join('/');
       if (isIncluded(group, relativePath)) sourceFiles.set(relativePath, file);
     }
@@ -193,7 +236,7 @@ export async function syncMirrors(root = REPO_ROOT, { groups = MIRROR_GROUPS, fr
       if (targetRoot === sourceRoot) continue;
       targetRootsToCreate.add(targetRoot);
 
-      const targetFiles = await listFiles(targetRoot);
+      const targetFiles = await listFiles(targetRoot, targetRoot, stubs);
       const targetByRelativeName = new Map(
         targetFiles
           .map((file) => [relative(targetRoot, file).split(sep).join('/'), file])
@@ -201,12 +244,12 @@ export async function syncMirrors(root = REPO_ROOT, { groups = MIRROR_GROUPS, fr
       );
 
       for (const [relativePath, sourcePath] of sourceFiles) {
-        const targetPath = resolve(targetRoot, relativePath);
-        const sourceState = await fileState(sourcePath);
+        const targetPath = throughStubs(resolve(targetRoot, relativePath), stubs);
+        const sourceState = await fileState(throughStubs(sourcePath, stubs));
         const targetState = await fileState(targetPath);
         if (!equalStates(sourceState, targetState)) {
           if (targetState && !fromPath && !force) {
-            conflicts.push(`${relative(root, targetPath)} differs from ${relative(root, sourcePath)}`);
+            conflicts.push(`${displayPath(root, targetPath)} differs from ${displayPath(root, sourcePath)}`);
           } else {
             operations.push({ type: 'write', sourcePath, targetPath });
           }
@@ -216,7 +259,7 @@ export async function syncMirrors(root = REPO_ROOT, { groups = MIRROR_GROUPS, fr
 
       for (const stalePath of targetByRelativeName.values()) {
         if (!fromPath && !force) {
-          conflicts.push(`${relative(root, stalePath)} exists only in the target mirror`);
+          conflicts.push(`${displayPath(root, stalePath)} exists only in the target mirror`);
         } else {
           operations.push({ type: 'remove', targetPath: stalePath });
         }
@@ -237,10 +280,10 @@ export async function syncMirrors(root = REPO_ROOT, { groups = MIRROR_GROUPS, fr
   for (const operation of operations) {
     if (operation.type === 'write') {
       await writeAtomic(operation.sourcePath, operation.targetPath);
-      copied.push(relative(root, operation.targetPath));
+      copied.push(displayPath(root, operation.targetPath));
     } else {
       await rm(operation.targetPath);
-      copied.push(`${relative(root, operation.targetPath)} (removed)`);
+      copied.push(`${displayPath(root, operation.targetPath)} (removed)`);
     }
   }
 
@@ -262,7 +305,7 @@ export async function propagateDetectedChange(root, entry, previousStates) {
   if (!changedStates.every((state) => equalStates(state, changedStates[0]))) {
     throw new Error(
       `Sync conflict in ${entry.group.name}/${entry.relativePath}; changed copies: ${changedPaths
-        .map((path) => relative(root, path))
+        .map((path) => displayPath(root, path))
         .join(', ')}. Resolve the file, then run agents:sync --from <mirror-root>.`,
     );
   }
@@ -364,7 +407,7 @@ export async function checkHookRegistrations(root = REPO_ROOT) {
       for (const script of scripts) {
         const scriptPath = resolve(root, specification.scriptRoot, script);
         if (!(await fileState(scriptPath))) {
-          errors.push(`${specification.path} registers missing hook ${relative(root, scriptPath)}`);
+          errors.push(`${specification.path} registers missing hook ${displayPath(root, scriptPath)}`);
         }
       }
     }
@@ -492,7 +535,8 @@ export async function checkFileScopedRules(root = REPO_ROOT) {
 
 async function readOptional(path) {
   try {
-    return await readFile(path, 'utf8');
+    // A Windows checkout may have CRLF line endings.
+    return (await readFile(path, 'utf8')).replace(/\r\n/g, '\n');
   } catch (error) {
     if (error.code === 'ENOENT') return null;
     throw error;
