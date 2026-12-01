@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
+import { spawnSync } from 'node:child_process';
 import {
   checkCopilotHookSource,
   checkHookRegistrations,
@@ -426,4 +427,59 @@ test('file-scoped rule check ignores paths: outside the frontmatter and reads CR
   const errors = await checkFileScopedRules(root);
   assert.ok(!errors.some((error) => error.includes('body-only.md')));
   assert.ok(errors.some((error) => error.includes('.claude/rules/crlf.md') && error.includes('prisma/AGENTS.md')));
+});
+
+// A Windows checkout with core.symlinks=false turns each symlinked mirror into a small text file holding the
+// target path, while the git index keeps mode 120000 (task 67).
+async function createSymlinkStubFixture() {
+  const root = await createTestRoot('stub');
+  const run = (...args) => {
+    const result = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout.trim();
+  };
+  run('init', '-q');
+  await mkdir(join(root, '.agents/rules/tool'), { recursive: true });
+  await mkdir(join(root, '.codex/rules'), { recursive: true });
+  await mkdir(join(root, '.github/rules/tool'), { recursive: true });
+  await writeFile(join(root, '.agents/rules/tool/SKILL.md'), 'tool skill\n');
+  await writeFile(join(root, '.github/rules/tool/SKILL.md'), 'tool skill\n');
+  // The stub: a regular file whose content is the link target, staged as a symlink.
+  const target = '../../.agents/rules/tool';
+  await writeFile(join(root, '.codex/rules/tool'), target);
+  const blob = run('hash-object', '-w', '.codex/rules/tool');
+  run('update-index', '--add', '--cacheinfo', `120000,${blob},.codex/rules/tool`);
+  return root;
+}
+
+test('check follows a symlink stub (core.symlinks=false) like a real symlink', async () => {
+  const root = await createSymlinkStubFixture();
+  try {
+    assert.deepEqual(await checkMirrors(root, fixtureGroups), []);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('check still reports drift next to a symlink stub', async () => {
+  const root = await createSymlinkStubFixture();
+  try {
+    await writeFile(join(root, '.github/rules/tool/SKILL.md'), 'edited by hand\n');
+    assert.deepEqual(await checkMirrors(root, fixtureGroups), [
+      'fixture rules/tool/SKILL.md: content or file mode differs',
+    ]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('sync leaves a symlink stub in place and converges', async () => {
+  const root = await createSymlinkStubFixture();
+  try {
+    await syncMirrors(root, { groups: fixtureGroups });
+    assert.equal(await readFile(join(root, '.codex/rules/tool'), 'utf8'), '../../.agents/rules/tool');
+    assert.deepEqual(await checkMirrors(root, fixtureGroups), []);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });

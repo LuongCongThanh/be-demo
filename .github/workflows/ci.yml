@@ -26,6 +26,19 @@ jobs:
       - run: npm run agents:check
       - run: npm run git-policy:test
 
+  # A Windows checkout without symlinks (task 67): the symlinked skill mirrors arrive as text files holding the target.
+  agent-config-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out without symlinks, as on a Windows machine without Developer Mode
+        run: git config --global core.symlinks false
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: node --test scripts/sync-agent-configs.test.mjs
+      - run: npm run agents:check
+
   commit-message-policy:
     runs-on: ubuntu-latest
     steps:
