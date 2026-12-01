@@ -72,8 +72,8 @@ Kế hoạch tổng thể: [realign-identity-catalog.md](initiatives/realign-ide
 | 64  | [E2e cho luồng ảnh Sản phẩm](./tasks/todo/64-product-image-presign-e2e/spec.md)                                      | ready-for-agent | 58-e2e-ci-gate                                                                                                                                          |
 | 65  | [Danh sách Tồn kho và lịch sử biến động cho Back-office](./tasks/todo/65-inventory-list-movement-history/spec.md)    | todo            | 51-order-stock-movements, 58-e2e-ci-gate                                                                                                                |
 | 66  | [Khai header `X-Cart-Session` trong API Contract](./tasks/todo/66-cart-session-header-contract/spec.md)              | ready-for-agent | —                                                                                                                                                       |
-| 67  | [`agents:check` chạy được trên checkout Windows không có symlink](./tasks/todo/67-agents-check-windows/spec.md)      | todo            | —                                                                                                                                                       |
-| 68  | [Chặn PR nâng dependency làm đổi API Contract ngoài ý muốn](./tasks/todo/68-contract-change-from-dependency/spec.md) | todo            | —                                                                                                                                                       |
+| 67  | [`agents:check` chạy được trên checkout Windows không có symlink](./tasks/todo/67-agents-check-windows/spec.md)      | ready-for-agent | —                                                                                                                                                       |
+| 68  | [Chặn PR nâng dependency làm đổi API Contract ngoài ý muốn](./tasks/todo/68-contract-change-from-dependency/spec.md) | ready-for-agent | —                                                                                                                                                       |
 
 ### Đã hoàn tất (`tasks/done/`)
 
@@ -137,7 +137,7 @@ Cập nhật ngày 2026-12-02. Thứ tự giữa bốn repo, các đợt (wave) 
    - [58 e2e chặn merge trong CI](./tasks/todo/58-e2e-ci-gate/spec.md) trước tiên: 59–64 và 65 chờ nó.
    - [66 khai `X-Cart-Session` trong contract](./tasks/todo/66-cart-session-header-contract/spec.md): khi merge, CI phát hành bản patch kế tiếp của Contract Version; Storefront 51 chờ bản này.
    - [52 thiết kế sau giao hàng](./tasks/todo/52-after-delivery-rules-design/spec.md): chỉ sửa tài liệu.
-   - [67 `agents:check` trên Windows](./tasks/todo/67-agents-check-windows/spec.md) và [68 chặn contract đổi do nâng dependency](./tasks/todo/68-contract-change-from-dependency/spec.md): còn `todo`, người dùng chuyển sang `ready-for-agent`.
+   - [67 `agents:check` trên Windows](./tasks/todo/67-agents-check-windows/spec.md) và [68 chặn contract đổi do nâng dependency](./tasks/todo/68-contract-change-from-dependency/spec.md).
 2. **Đợt 2:**
    - Sau 58: [59 Giỏ hàng](./tasks/todo/59-cart-e2e/spec.md), [60 Giá khuyến mãi và Voucher](./tasks/todo/60-sale-price-voucher-e2e/spec.md), [61 Tồn kho](./tasks/todo/61-inventory-http-e2e/spec.md), [62 Định danh](./tasks/todo/62-identity-e2e-gaps/spec.md), [63 checkout đồng thời](./tasks/todo/63-checkout-concurrency-e2e/spec.md), [64 ảnh Product](./tasks/todo/64-product-image-presign-e2e/spec.md); thứ tự bất kỳ, song song được.
    - [57 module sở hữu bảng `users`](./tasks/todo/57-users-table-ownership/spec.md): chờ người dùng chọn phương án ở map `phase-0-decisions` (ticket 05) của workspace, rồi chuyển code theo ADR.
