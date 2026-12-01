@@ -353,7 +353,7 @@ Repo tham chiếu:
 
 Nội bộ repo:
 
-- `docs/plan/initiatives/src-wide-architecture-standard/issues/10-nestjs-reference-architectures.md`, `issues/01-canonical-standard-documents.md`
+- `docs/archive/initiatives/src-wide-architecture-standard/issues/10-nestjs-reference-architectures.md`, `issues/01-canonical-standard-documents.md`
 - `01-category-folder-structure-convention-v1.6.md` (đã xoá; xem lịch sử git)
 - `docs/adr/0003-inventory-reservations-and-transactional-outbox.md`, `docs/adr/0007-outbox-done-means-downstream-ack.md`
 - `src/modules/catalog/category/`, `src/modules/cart/`, `src/modules/checkout/`

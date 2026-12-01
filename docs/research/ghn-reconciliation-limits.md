@@ -1,7 +1,7 @@
 # GHN API: giới hạn, độ mới trạng thái và chu kỳ đối soát
 
 - **Ngày truy cập tài liệu:** 2026-11-21
-- **Ticket:** `docs/plan/initiatives/fashion-store-mvp-implementation/issues/05-ghn-reconciliation-limits.md`
+- **Ticket:** `docs/archive/initiatives/fashion-store-mvp-implementation/issues/05-ghn-reconciliation-limits.md`
 - **Phạm vi:** tài liệu API chính thức tại `developer.ghn.vn`; đây là đánh giá cho MVP, không phải SLA hay cam kết hạn mức của GHN.
 
 ## Kết luận
