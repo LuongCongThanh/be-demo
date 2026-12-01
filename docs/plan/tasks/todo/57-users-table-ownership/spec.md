@@ -1,5 +1,5 @@
 ---
-status: ready-for-agent
+status: todo
 pr:
 blocked-by: []
 ---
@@ -9,6 +9,8 @@ blocked-by: []
 **What to build:** Một quyết định, ghi thành ADR, về module nào sở hữu bảng `users` (đọc ghi qua Persistence Port của mình), và các module khác lấy dữ liệu người dùng qua đâu. Sau đó chuyển code theo quyết định.
 
 **Blocked by:** —
+
+**Chờ quyết định:** ticket 05 "Module nào sở hữu bảng `users`" của Initiative `phase-0-decisions` trong workspace (`docs/plan/initiatives/phase-0-decisions/`). Người dùng chọn phương án ở đó (quyết định 2026-12-01: agent không tự chọn kiến trúc); task này giữ `todo` tới khi có ADR, rồi chỉ chuyển code theo ADR.
 
 **Nguồn:** follow-up mở khi hoàn tất task 49 (2026-11-30): `identity/auth`, `identity/internal-account` và hồ sơ Khách hàng (task 37) cùng đọc ghi `users`, trái quy tắc mỗi bảng một module sở hữu của ADR 0015. Kế hoạch phát hành của workspace xếp việc này vào Phase 0 (Foundation, quyết định 2026-12-01), vì task 30 (tra cứu đơn của Khách hàng) và 53 thêm nơi đọc người dùng mới.
 
