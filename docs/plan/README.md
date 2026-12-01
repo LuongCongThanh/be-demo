@@ -23,7 +23,7 @@ docs/plan/
 
 | Thư mục                           | Số nhiệm vụ | Ý nghĩa                                    |
 | --------------------------------- | ----------- | ------------------------------------------ |
-| [tasks/todo/](./tasks/todo)       | 24          | Chưa hoàn tất: 23 `todo`, 1 `in-progress`. |
+| [tasks/todo/](./tasks/todo)       | 25          | Chưa hoàn tất: 24 `todo`, 1 `in-progress`. |
 | [tasks/done/](./tasks/done)       | 40          | Đã hợp nhất.                               |
 | [tasks/wontfix/](./tasks/wontfix) | 2           | Đã quyết định không làm, lý do trong spec. |
 
@@ -72,6 +72,7 @@ Kế hoạch tổng thể: [realign-identity-catalog.md](initiatives/realign-ide
 | 64  | [E2e cho luồng ảnh Sản phẩm](./tasks/todo/64-product-image-presign-e2e/spec.md)                                   | ready-for-agent | 58-e2e-ci-gate                                                                                                                                          |
 | 65  | [Danh sách Tồn kho và lịch sử biến động cho Back-office](./tasks/todo/65-inventory-list-movement-history/spec.md) | todo            | 51-order-stock-movements, 58-e2e-ci-gate                                                                                                                |
 | 66  | [Khai header `X-Cart-Session` trong API Contract](./tasks/todo/66-cart-session-header-contract/spec.md)           | ready-for-agent | —                                                                                                                                                       |
+| 67  | [`agents:check` chạy được trên checkout Windows không có symlink](./tasks/todo/67-agents-check-windows/spec.md)   | todo            | —                                                                                                                                                       |
 
 ### Đã hoàn tất (`tasks/done/`)
 

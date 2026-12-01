@@ -17,6 +17,12 @@ updates:
     groups:
       npm-minor-patch:
         update-types: [minor, patch]
+    # Majors move with the runtime (Node 24, TypeScript the Nest CLI supports, Postgres on CI/AWS); planned, not automatic.
+    ignore:
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions
     directory: /
@@ -47,6 +53,10 @@ updates:
     groups:
       docker-minor-patch:
         update-types: [minor, patch]
+    # Majors move with the runtime (Node 24, TypeScript the Nest CLI supports, Postgres on CI/AWS); planned, not automatic.
+    ignore:
+      - dependency-name: 'node'
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: docker-compose
     directory: /
@@ -62,3 +72,7 @@ updates:
     groups:
       compose-minor-patch:
         update-types: [minor, patch]
+    # Majors move with the runtime (Node 24, TypeScript the Nest CLI supports, Postgres on CI/AWS); planned, not automatic.
+    ignore:
+      - dependency-name: 'postgres'
+        update-types: ['version-update:semver-major']
