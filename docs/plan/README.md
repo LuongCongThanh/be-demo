@@ -71,7 +71,7 @@ Kế hoạch phát hành liên repo (Phase, việc của từng repo): `docs/bus
 | 63  | [E2e đồng thời và quote lỗi thời cho đặt đơn COD](./tasks/todo/63-checkout-concurrency-e2e/spec.md)                  | ready-for-agent | 58-e2e-ci-gate                                                                                                                                          |
 | 64  | [E2e cho luồng ảnh Sản phẩm](./tasks/todo/64-product-image-presign-e2e/spec.md)                                      | ready-for-agent | 58-e2e-ci-gate                                                                                                                                          |
 | 65  | [Danh sách Tồn kho và lịch sử biến động cho Back-office](./tasks/todo/65-inventory-list-movement-history/spec.md)    | todo            | 51-order-stock-movements, 58-e2e-ci-gate                                                                                                                |
-| 66  | [Khai header `X-Cart-Session` trong API Contract](./tasks/todo/66-cart-session-header-contract/spec.md)              | ready-for-agent | —                                                                                                                                                       |
+| 66  | [Khai header `X-Cart-Session` trong API Contract](./tasks/done/66-cart-session-header-contract/spec.md)              | done            | —                                                                                                                                                       |
 | 67  | [`agents:check` chạy được trên checkout Windows không có symlink](./tasks/todo/67-agents-check-windows/spec.md)      | ready-for-agent | —                                                                                                                                                       |
 | 68  | [Chặn PR nâng dependency làm đổi API Contract ngoài ý muốn](./tasks/todo/68-contract-change-from-dependency/spec.md) | ready-for-agent | —                                                                                                                                                       |
 
@@ -135,7 +135,7 @@ Cập nhật ngày 2026-12-02. Thứ tự giữa bốn repo, các đợt (wave) 
 
 1. **Đợt 1 (làm ngay, song song):**
    - [58 e2e chặn merge trong CI](./tasks/done/58-e2e-ci-gate/spec.md) trước tiên: 59–64 và 65 chờ nó.
-   - [66 khai `X-Cart-Session` trong contract](./tasks/todo/66-cart-session-header-contract/spec.md): khi merge, CI phát hành bản patch kế tiếp của Contract Version; Storefront 51 chờ bản này.
+   - [66 khai `X-Cart-Session` trong contract](./tasks/done/66-cart-session-header-contract/spec.md): khi merge, CI phát hành Contract Version kế tiếp (bản minor: header bắt buộc của `merge` là breaking theo oasdiff, xem report); Storefront 51 chờ bản này.
    - [52 thiết kế sau giao hàng](./tasks/todo/52-after-delivery-rules-design/spec.md): chỉ sửa tài liệu.
    - [67 `agents:check` trên Windows](./tasks/todo/67-agents-check-windows/spec.md) và [68 chặn contract đổi do nâng dependency](./tasks/todo/68-contract-change-from-dependency/spec.md).
 2. **Đợt 2:**

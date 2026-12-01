@@ -114,6 +114,103 @@
         ],
         "type": "object"
       },
+      "CartItemResponseDto": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "lineTotal": {
+            "description": "unitPrice × quantity; integer VND",
+            "type": "number"
+          },
+          "priceChanged": {
+            "description": "The unit price differs from the price when the line was added",
+            "type": "boolean"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "quantity": {
+            "maximum": 10,
+            "minimum": 1,
+            "type": "number"
+          },
+          "regularPrice": {
+            "description": "Price before any Sale Price; integer VND",
+            "type": "number"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "unitPrice": {
+            "description": "Running Sale Price, else the regular price; integer VND",
+            "type": "number"
+          },
+          "variantId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "variantId",
+          "sku",
+          "productName",
+          "quantity",
+          "regularPrice",
+          "unitPrice",
+          "lineTotal",
+          "priceChanged"
+        ],
+        "type": "object"
+      },
+      "CartResponseDto": {
+        "properties": {
+          "expiresAt": {
+            "description": "Guest cart expiry; null for a Customer cart",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CartItemResponseDto"
+            },
+            "type": "array"
+          },
+          "sessionId": {
+            "description": "Guest cart session; send it back in the cart session request header. Null for a Customer cart.",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ACTIVE",
+              "CHECKED_OUT",
+              "MERGED"
+            ],
+            "type": "string"
+          },
+          "subtotal": {
+            "description": "Sum of the line totals; integer VND",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "sessionId",
+          "status",
+          "expiresAt",
+          "items",
+          "subtotal"
+        ],
+        "type": "object"
+      },
       "CategoryLanguageResponseDto": {
         "properties": {
           "createdAt": {
@@ -9099,9 +9196,26 @@
     "/api/v1/cart": {
       "get": {
         "operationId": "CartController_getGuest_v1",
-        "parameters": [],
+        "parameters": [
+          {
+            "description": "The `sessionId` returned by a previous guest cart response. Without it the Backend creates a new guest cart and returns its new `sessionId`.",
+            "in": "header",
+            "name": "X-Cart-Session",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartResponseDto"
+                }
+              }
+            },
             "description": ""
           },
           "429": {
@@ -9124,7 +9238,17 @@
     "/api/v1/cart/items": {
       "post": {
         "operationId": "CartController_addGuest_v1",
-        "parameters": [],
+        "parameters": [
+          {
+            "description": "The `sessionId` returned by a previous guest cart response. Without it the Backend creates a new guest cart and returns its new `sessionId`.",
+            "in": "header",
+            "name": "X-Cart-Session",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -9137,6 +9261,13 @@
         },
         "responses": {
           "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartResponseDto"
+                }
+              }
+            },
             "description": ""
           },
           "429": {
@@ -9167,10 +9298,26 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "The `sessionId` returned by a previous guest cart response. Without it the Backend creates a new guest cart and returns its new `sessionId`.",
+            "in": "header",
+            "name": "X-Cart-Session",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartResponseDto"
+                }
+              }
+            },
             "description": ""
           },
           "429": {
@@ -9199,6 +9346,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "The `sessionId` returned by a previous guest cart response. Without it the Backend creates a new guest cart and returns its new `sessionId`.",
+            "in": "header",
+            "name": "X-Cart-Session",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -9213,6 +9369,13 @@
         },
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartResponseDto"
+                }
+              }
+            },
             "description": ""
           },
           "429": {
@@ -9391,10 +9554,30 @@
     "/api/v1/cart/merge": {
       "post": {
         "operationId": "CartController_merge_v1",
-        "parameters": [],
+        "parameters": [
+          {
+            "description": "The `sessionId` of the guest cart to merge into the signed-in Customer cart.",
+            "in": "header",
+            "name": "X-Cart-Session",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "201": {
-            "description": ""
+            "description": "The signed-in Customer cart after the merge, with a warning per capped or unavailable line"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "X-Cart-Session header is missing"
           },
           "429": {
             "content": {
