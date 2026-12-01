@@ -3,71 +3,46 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
-import { PasswordService } from '#src/modules/identity/auth/application/password.service.js';
-import type { AccountType } from '#src/generated/prisma/enums.js';
-import { createTestUser } from '../../support/create-test-user.js';
+import { CatalogFixtures } from '../../support/catalog-fixtures.js';
 import { createTestApp } from '../../support/create-test-app.js';
+import { TestAccounts } from '../../support/test-accounts.js';
+import { VoucherFixtures } from '../../support/voucher-fixtures.js';
 
-const TEST_NAME_PREFIX = 'CheckoutCodE2E';
 const TEST_EMAIL_DOMAIN = '@checkout-cod.e2e-test.local';
 const TEST_CODE_PREFIX = 'E2CO';
-const VALID_PASSWORD = 'Abc@1234';
 const IDEMPOTENCY_PREFIX = 'cod-checkout-e2e-';
 
 describe('Checkout — COD (e2e)', () => {
   let app: INestApplication;
   let prisma: PrismaService;
-  let passwordService: PasswordService;
-  let adminToken: string;
+  let accounts: TestAccounts;
+  let catalog: CatalogFixtures;
+  let vouchers: VoucherFixtures;
   let adminId: string;
   let customerToken: string;
   let customerId: string;
   let categoryId: string;
   let colorId: string;
   let sizeId: string;
-  const productIds: string[] = [];
-  const variantIds: string[] = [];
   const quoteIds: string[] = [];
-  const voucherIds: string[] = [];
 
   beforeAll(async () => {
     const created = await createTestApp();
     app = created.app;
     prisma = created.moduleFixture.get(PrismaService);
-    passwordService = created.moduleFixture.get(PasswordService);
+    accounts = new TestAccounts(app, created.moduleFixture, TEST_EMAIL_DOMAIN);
 
-    adminToken = await tokenFor('ADMIN');
-    const customer = await createTestUser(prisma, {
-      emailDomain: TEST_EMAIL_DOMAIN,
-      emailSuffix: 'customer-',
-      passwordHash: await passwordService.hash(VALID_PASSWORD),
-      role: 'CUSTOMER',
-      emailVerifiedAt: new Date(),
-    });
+    const admin = await accounts.create('ADMIN');
+    adminId = admin.id;
+    const customer = await accounts.create('CUSTOMER');
     customerId = customer.id;
-    customerToken = await login(customer.email);
+    customerToken = customer.token;
 
-    const category = await prisma.category.create({
-      data: {
-        name: `${TEST_NAME_PREFIX} category`,
-        slug: `${TEST_NAME_PREFIX.toLowerCase()}-${randomUUID()}`,
-      },
-    });
-    categoryId = category.id;
-    colorId = (
-      await prisma.color.create({
-        data: {
-          code: `${TEST_CODE_PREFIX}C${randomUUID().slice(0, 8).toUpperCase()}`,
-          name: 'Checkout test',
-          hex: '#123456',
-        },
-      })
-    ).id;
-    sizeId = (
-      await prisma.size.create({
-        data: { code: `${TEST_CODE_PREFIX}S${randomUUID().slice(0, 8).toUpperCase()}`, name: 'Checkout test' },
-      })
-    ).id;
+    catalog = new CatalogFixtures(app, prisma, admin.token, TEST_CODE_PREFIX);
+    vouchers = new VoucherFixtures(prisma, TEST_CODE_PREFIX);
+    categoryId = await catalog.category();
+    colorId = await catalog.color();
+    sizeId = await catalog.size();
   });
 
   afterAll(async () => {
@@ -78,78 +53,24 @@ describe('Checkout — COD (e2e)', () => {
     const orderIds = orders.map(({ id }) => id);
     await prisma.awaitingDispatchItem.deleteMany({ where: { orderId: { in: orderIds } } });
     await prisma.voucherUsage.deleteMany({ where: { orderId: { in: orderIds } } });
-    if (voucherIds.length > 0) {
-      await prisma.voucherUsage.deleteMany({ where: { voucherId: { in: voucherIds } } });
-      await prisma.voucher.updateMany({ where: { id: { in: voucherIds } }, data: { usedCount: 0 } });
-      await prisma.voucher.deleteMany({ where: { id: { in: voucherIds } } });
-    }
+    await vouchers.cleanup();
     await prisma.orderItem.deleteMany({ where: { orderId: { in: orderIds } } });
     await prisma.order.deleteMany({ where: { id: { in: orderIds } } });
     await prisma.idempotencyKey.deleteMany({
       where: { scope: 'checkout.place-order', key: { startsWith: IDEMPOTENCY_PREFIX } },
     });
     await prisma.checkoutQuote.deleteMany({ where: { id: { in: quoteIds } } });
-    await prisma.inventory.deleteMany({ where: { variantId: { in: variantIds } } });
-    await prisma.productVariant.deleteMany({ where: { id: { in: variantIds } } });
-    await prisma.product.deleteMany({ where: { id: { in: productIds } } });
-    await prisma.size.deleteMany({ where: { id: sizeId } });
-    await prisma.color.deleteMany({ where: { id: colorId } });
-    await prisma.category.deleteMany({ where: { id: categoryId } });
-    await prisma.user.deleteMany({ where: { email: { endsWith: TEST_EMAIL_DOMAIN } } });
+    await catalog.cleanup();
+    await accounts.cleanup();
     await app.close();
   });
 
   const server = () => app.getHttpServer();
   const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
 
-  async function login(email: string): Promise<string> {
-    const response = await request(server())
-      .post('/api/v1/auth/login')
-      .send({ email, password: VALID_PASSWORD })
-      .expect(200);
-    return response.body.accessToken as string;
-  }
-
-  async function tokenFor(role: AccountType): Promise<string> {
-    const user = await createTestUser(prisma, {
-      emailDomain: TEST_EMAIL_DOMAIN,
-      emailSuffix: `${role.toLowerCase()}-`,
-      passwordHash: await passwordService.hash(VALID_PASSWORD),
-      role,
-      emailVerifiedAt: new Date(),
-    });
-    if (role === 'ADMIN') adminId = user.id;
-    return login(user.email);
-  }
-
   async function createVariant(price = 150_000) {
-    const productResponse = await request(server())
-      .post('/api/v1/admin/products')
-      .set(auth(adminToken))
-      .send({
-        name: `${TEST_NAME_PREFIX} ${randomUUID()}`,
-        categoryId,
-        weightGrams: 250,
-        gender: 'UNISEX',
-      })
-      .expect(201);
-    const productId = productResponse.body.id as string;
-    productIds.push(productId);
-    await request(server())
-      .patch(`/api/v1/admin/products/${productId}`)
-      .set(auth(adminToken))
-      .send({ status: 'ACTIVE' })
-      .expect(200);
-
-    const variantResponse = await request(server())
-      .post(`/api/v1/admin/products/${productId}/variants`)
-      .set(auth(adminToken))
-      .send({ sku: `${TEST_CODE_PREFIX}-${randomUUID().slice(0, 12).toUpperCase()}`, sizeId, colorId, price })
-      .expect(201);
-    const variantId = variantResponse.body.id as string;
-    variantIds.push(variantId);
-    await prisma.inventory.update({ where: { variantId }, data: { quantity: 5 } });
-    return variantId;
+    const productId = await catalog.activeProduct(categoryId);
+    return catalog.variant(productId, { price, sizeId, colorId, stock: 5 });
   }
 
   function quoteBody(variantId: string, phone = '09990001234') {
@@ -240,20 +161,8 @@ describe('Checkout — COD (e2e)', () => {
   });
 
   it('records voucher usage with the order and rejects COD over the default limit', async () => {
-    const code = `${TEST_CODE_PREFIX}V${randomUUID().slice(0, 8).toUpperCase()}`;
-    const voucher = await prisma.voucher.create({
-      data: {
-        code,
-        type: 'FIXED',
-        value: 10_000n,
-        minSubtotal: 0n,
-        startsAt: new Date(Date.now() - 60_000),
-        endsAt: new Date(Date.now() + 86_400_000),
-        isActive: true,
-        createdById: adminId,
-      },
-    });
-    voucherIds.push(voucher.id);
+    const voucher = await vouchers.create(adminId);
+    const code = voucher.code;
 
     const discountedVariant = await createVariant();
     const discountedQuoteResponse = await request(server())

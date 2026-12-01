@@ -6,6 +6,7 @@ import { EmailThrottlerGuard } from '#src/modules/identity/auth/storefront/guard
 import { configureApp } from '#src/bootstrap/configure-app.js';
 import { CloudinaryClient } from '#src/infrastructure/storage/cloudinary.client.js';
 import { CategoryTranslationClient } from '#src/modules/catalog/category/infrastructure/category-translation.client.js';
+import { recordContractOperations } from './contract-operation-recorder.js';
 
 const ALWAYS_ALLOW = { canActivate: () => true };
 
@@ -58,6 +59,7 @@ export async function createTestApp(
 
   const app = moduleFixture.createNestApplication();
   configureApp(app);
+  recordContractOperations(app);
   await app.init();
 
   return { app, moduleFixture };

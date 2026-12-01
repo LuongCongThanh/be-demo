@@ -100,11 +100,21 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 5
+      redis:
+        image: redis:8-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
     env:
       DATABASE_URL: postgresql://nestjs_demo:nestjs_demo@localhost:5432/nestjs_demo
       JWT_ACCESS_SECRET: ci-test-secret-at-least-32-characters-long
       ADMIN_BOOTSTRAP_EMAIL: admin@example.com
       ADMIN_BOOTSTRAP_PASSWORD: CI-Test-Only-Password-123!
+      REDIS_URL: redis://localhost:6379
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -119,6 +129,11 @@ jobs:
         run: npx prisma migrate diff --config prisma7.config.ts --from-config-datasource --to-schema prisma/schema --exit-code
       - run: npm run db:seed
       - run: npm run test:e2e
+      # Operations of the contract that no e2e calls, or calls only with status >= 400. Report only:
+      # `--strict` closes the Backend gate once tickets 59-64 are done.
+      - name: Contract operations without e2e
+        if: always()
+        run: npm run e2e:contract-report -- --summary "$GITHUB_STEP_SUMMARY"
 
   openapi-contract:
     runs-on: ubuntu-latest

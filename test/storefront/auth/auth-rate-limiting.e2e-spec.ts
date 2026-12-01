@@ -6,6 +6,7 @@ import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
 import { PasswordService } from '#src/modules/identity/auth/application/password.service.js';
 import { configureApp } from '#src/bootstrap/configure-app.js';
 import { createTestUser } from '../../support/create-test-user.js';
+import { recordContractOperations } from '../../support/contract-operation-recorder.js';
 
 const TEST_EMAIL_DOMAIN = '@auth-rate-limiting.e2e-test.local';
 const VALID_PASSWORD = 'Abcde@123456789';
@@ -25,6 +26,7 @@ describe('Auth — rate limiting (e2e)', () => {
 
     app = moduleFixture.createNestApplication();
     configureApp(app);
+    recordContractOperations(app);
     await app.init();
 
     prisma = moduleFixture.get(PrismaService);
