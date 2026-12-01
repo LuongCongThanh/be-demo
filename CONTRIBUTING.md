@@ -12,7 +12,7 @@ Phần dưới chỉ ghi những gì riêng của Backend.
 
 ## CI (`.github/workflows/`)
 
-- `ci.yml` — chạy trên mọi PR và push vào `dev`/`main`: kiểm tra agent config, commit-message policy, lint, typecheck, unit test + coverage, e2e trên Postgres và Redis, schema/migration drift, báo cáo operation chưa có e2e (`npm run e2e:contract-report`, ở step summary), OpenAPI contract, Markdown link, build và Docker build.
+- `ci.yml` — chạy trên mọi PR và push vào `dev`/`main`: kiểm tra agent config, commit-message policy, lint, typecheck, unit test + coverage, e2e trên Postgres và Redis, schema/migration drift, báo cáo operation chưa có e2e (`npm run e2e:contract-report`, ở step summary), OpenAPI contract, `contract-guard` (PR nâng dependency không được đổi contract, xem `docs/agents/dependency-contract-change.md`), Markdown link, build và Docker build.
 - `pr-title.yml`, `pr-body.yml` — chép từ workspace (`shared/git/`), xem [git flow](docs/agents/git-flow.md) mục 6.
 - `openapi-version.yml` — khi `docs/openapi/openapi.json` thay đổi trên `dev`, tự gắn tag `openapi-vX.Y.Z` rồi gọi `openapi-release.yml` để phát hành. `scripts/next-contract-version.sh` chọn số: thay đổi breaking (theo `oasdiff`) tăng minor, thay đổi khác tăng patch. **Không gắn tag `openapi-v*` bằng tay sau khi merge**; chỉ dùng `workflow_dispatch` của `openapi-release.yml` để phát hành lại một tag có sẵn.
 - Dependabot (`.github/dependabot.yml`) — mở PR cập nhật `npm`, GitHub Actions, `Dockerfile`, Docker Compose vào `dev` hằng tuần. `pr-body.yml` bỏ qua PR do `dependabot[bot]` tạo. `commitlint` bỏ qua commit Dependabot (header `chore|ci(deps…): bump` kèm trailer `Signed-off-by: dependabot[bot]`, xem `isDependabotCommit` trong `scripts/git-policy.mjs`), kể cả sau khi squash-merge; khi sửa message squash, giữ nguyên header và trailer đó.
@@ -21,7 +21,7 @@ Template: `.github/pull_request_template.md`. Task theo dõi ở `docs/plan/`.
 
 ## Check bắt buộc trên `main` và `dev`
 
-Branch protection không được kiểm chứng từ file trong repository. Trong GitHub settings, xác nhận `main`/`dev` yêu cầu Pull Request, block force push và require các check thích hợp từ `ci.yml`, `pr-title.yml`, `pr-body.yml` (bao gồm `agent-config`, `commit-message-policy`, `lint`, `typecheck`, `unit-test`, `e2e-test`, `openapi-contract`, `docs-links`, `build`, `conventional-title`, `template-sections`).
+Branch protection không được kiểm chứng từ file trong repository. Trong GitHub settings, xác nhận `main`/`dev` yêu cầu Pull Request, block force push và require các check thích hợp từ `ci.yml`, `pr-title.yml`, `pr-body.yml` (bao gồm `agent-config`, `commit-message-policy`, `lint`, `typecheck`, `unit-test`, `e2e-test`, `openapi-contract`, `contract-guard`, `docs-links`, `build`, `conventional-title`, `template-sections`).
 
 Hook local có thể bị bỏ qua bằng `--no-verify`; branch protection là lớp chặn phía remote nếu đã bật.
 
