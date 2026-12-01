@@ -27,3 +27,4 @@ commitlint.config.mjs
 .github/pull_request_template.md
 .github/workflows/pr-title.yml
 .github/workflows/pr-body.yml
+docs/agents/ticket-flow.md

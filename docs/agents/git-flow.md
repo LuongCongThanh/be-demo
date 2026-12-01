@@ -83,7 +83,9 @@ Commit, tiêu đề PR và PR body không được nhắc tên công cụ AI, mo
 - Feature, fix, chore, docs nhắm vào `dev`; release và hotfix nhắm vào `main`.
 - Tiêu đề PR theo Conventional Commits và không chứa tên công cụ AI (`pr-title.yml`), vì squash dùng nó làm commit message.
 - Body theo `.github/pull_request_template.md` (`pr-body.yml`): đủ các mục `# Pull Request`, `## 1. Type` (tick đúng một ô), `## 2. Summary`, `## 3. Input / Output` (`### Input`, `### Output`), `## 4. Changes`, `## 5. Verification` (có dòng `- [x] Code review: <kết quả>`). Kiểm ở máy: `BODY="$(cat body.md)" bash scripts/check-pr-body.sh`.
+- Mở PR ở trạng thái ready for review. Chỉ để draft khi người dùng yêu cầu.
 - Merge khi không còn conflict, review không còn yêu cầu sửa và mọi check bắt buộc xanh.
+- PR chồng nhau (base là branch của một PR khác): merge lần lượt từ PR có base là `dev`. Sau mỗi lần merge, đổi base của PR kế tiếp sang `dev`, rebase phần riêng của nó lên `dev` (`git rebase --onto origin/dev <branch cũ làm base>`), push bằng `--force-with-lease`, chờ check xanh rồi mới merge. Không merge một PR khi PR làm base của nó chưa vào `dev`.
 - `pr-title.yml` và `pr-body.yml` trong mỗi repo chỉ gọi reusable workflow cùng tên ở repo workspace (`LuongCongThanh/fashion-store`), nên luật kiểm PR chỉ có một bản.
 
 ## 7. Merge
