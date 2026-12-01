@@ -1,6 +1,6 @@
 ---
-status: ready-for-agent
-pr:
+status: done
+pr: #195
 blocked-by: []
 ---
 
@@ -24,7 +24,7 @@ blocked-by: []
    - Tra cứu Khách vãng lai dùng số điện thoại hiện tại của đơn; lượt dùng Voucher lưu số lúc đặt, tách khỏi số liên hệ hiện tại (kiểm tra `voucher_usages` hoặc nơi đang đếm BR-VCH-07).
    - Audit giá trị cũ và mới.
 4. **Lịch sử Hoàn hàng COD** (BR-ORD-11): cách đếm số đơn `RETURNED_TO_SENDER` theo số điện thoại liên hệ trên chi tiết đơn back-office, kèm index nếu cần.
-5. Cập nhật tiêu chí nghiệm thu của task [33](../33-staff-order-operations/spec.md) (US-602 AC3, US-610) và [34](../34-returns-refunds/spec.md) (lý do Đổi trả, hoàn tiền COD) cho khớp thiết kế mới.
+5. Cập nhật tiêu chí nghiệm thu của task [33](../../todo/33-staff-order-operations/spec.md) (US-602 AC3, US-610) và [34](../../todo/34-returns-refunds/spec.md) (lý do Đổi trả, hoàn tiền COD) cho khớp thiết kế mới.
 
 Nếu một điểm cần đổi quyết định nghiệp vụ đã chốt, dừng lại hỏi người dùng.
 

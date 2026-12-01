@@ -21,3 +21,7 @@ blocked-by:
 - [ ] T9 bị từ chối khi Vận đơn đang được tạo (05-order-lifecycle mục 4.5); mọi thao tác mới ghi audit với người thực hiện và giá trị trước/sau.
 - [ ] Staff huỷ đơn đã thanh toán online tạo yêu cầu Hoàn tiền (US-604 AC2); huỷ vận đơn gặp sự cố xác nhận hàng chưa rời kho hay mất/hư.
 - [ ] Đơn đã giao chuyển Hoàn tất sau 7 ngày chỉ khi không còn Đổi trả mở; thời điểm chốt ghi Doanh thu.
+- [ ] Chi tiết đơn COD back-office có `previousReturnedToSenderCount`: số đơn khác ở `RETURNED_TO_SENDER` cùng SĐT liên hệ hiện tại, đếm bằng partial index `(contact_phone) WHERE status = 'RETURNED_TO_SENDER'`; không chặn xác nhận (US-602 AC3, BR-ORD-11, [ordering.md](../../../../architecture/modules/ordering.md) mục 5.5).
+- [ ] `PATCH /admin/orders/:id/contact` sửa họ tên, SĐT, địa chỉ chi tiết khi đơn ở `PLACED`/`CONFIRMED`/`PACKING` và `fulfillment.hasShipmentInProgress` là `false`; ngoài điều kiện đó trả 409 và không đổi gì; tỉnh/thành, phường/xã, dòng, tiền không có trong DTO (US-610 AC1–AC2, BR-ORD-10, [ordering.md](../../../../architecture/modules/ordering.md) mục 5.4).
+- [ ] Đơn vãng lai đặt bằng số A, Staff sửa sang số B: tra cứu bằng Mã đơn + B tìm được đơn, Mã đơn + A trả 404, phiên tra cứu cũ bị thu hồi; lượt dùng Voucher vẫn đếm theo số A (US-610 AC3–AC4, BR-VCH-07).
+- [ ] Mỗi lần sửa ghi một dòng `audit_logs` `order.contact-update` với giá trị cũ và mới của trường đổi (US-610 AC5).
