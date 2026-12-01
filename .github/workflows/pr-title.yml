@@ -1,4 +1,5 @@
 # Synced from the fashion-store workspace (shared/git/github/workflows/). Edit it there, not here.
+# The check itself lives once in LuongCongThanh/fashion-store/.github/workflows/pr-title.yml (ADR 0005).
 name: PR title
 
 on:
@@ -9,24 +10,5 @@ permissions:
   pull-requests: read
 
 jobs:
-  conventional-title:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: amannn/action-semantic-pull-request@v6
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          types: |
-            feat
-            fix
-            refactor
-            test
-            docs
-            chore
-            style
-            perf
-            ci
-            build
-            revert
-            security
-            architecture
+  pr-title:
+    uses: LuongCongThanh/fashion-store/.github/workflows/pr-title.yml@main

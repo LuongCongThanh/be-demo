@@ -4,11 +4,11 @@
 
 This repository is one of three applications that are developed side by side:
 
-| Application | Repository                | Local port |
-| ----------- | ------------------------- | ---------- |
-| Backend     | `be-demo`                 | 8080       |
-| CMS         | `fashion-store-cms`       | 3001       |
-| Storefront  | `fe-ecommerce-nike-style` | 3000       |
+| Application | Repository | Local port |
+|---|---|---|
+| Backend | `be-demo` | 8080 |
+| CMS | `fashion-store-cms` | 3001 |
+| Storefront | `fe-ecommerce-nike-style` | 3000 |
 
 The three meet at one point: the **API Contract**, the Backend's OpenAPI document. It is published as numbered **Contract Versions** (git tags `openapi-vX.Y.Z` on the Backend). The CMS and Storefront each pin one Contract Version in a committed file and generate their API types from it.
 

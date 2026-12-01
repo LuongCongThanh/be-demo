@@ -14,8 +14,8 @@ docs/*    ─┘                       │
                                hotfix/*
 ```
 
-- **`main`**: production, luôn ổn định. Chỉ nhận PR từ `dev` (release) hoặc `hotfix/*`. Là default branch trên GitHub.
-- **`dev`**: nhánh tích hợp, tồn tại lâu dài. Chỉ nhận PR.
+- **`main`**: production, luôn ổn định. Chỉ nhận PR từ `dev` (release) hoặc `hotfix/*`. Trở thành default branch trên GitHub sau lần release đầu tiên.
+- **`dev`**: nhánh tích hợp, tồn tại lâu dài. Chỉ nhận PR. Là default branch trên GitHub cho tới lần release đầu tiên, vì GitHub chạy workflow hẹn giờ và `workflow_dispatch` từ default branch.
 - **`feature/*`, `fix/*`, `chore/*`, `docs/*`**: tạo từ `dev`, merge về `dev`.
 - **`hotfix/*`**: tạo từ `main` cho lỗi production khẩn cấp; merge vào `main` rồi đồng bộ về `dev` (merge `main` vào `dev` hoặc cherry-pick). Chỉ dùng khi đã có production thật; lỗi thường dùng `fix/*`.
 - Không commit hay push thẳng vào `main`, `dev`, `master`.
@@ -24,13 +24,13 @@ docs/*    ─┘                       │
 
 `<prefix>/<kebab-case>`: tiếng Anh, chữ thường, không dấu. Prefix là `feature`, `fix`, `chore`, `docs` hoặc `hotfix`; hook `pre-push` kiểm. Khi có Ticket, đặt số Ticket ở đầu slug: `feature/51-server-cart`, `docs/52-after-delivery-rules`.
 
-| Loại việc                         | Prefix     | Ghi chú                        |
-| --------------------------------- | ---------- | ------------------------------ |
-| Tính năng                         | `feature/` | Ticket `kind: ui` hoặc `logic` |
-| Sửa lỗi                           | `fix/`     |                                |
-| Bảo trì, refactor, cấu hình, test | `chore/`   | Ticket `kind: refactor`        |
-| Tài liệu                          | `docs/`    | Ticket `kind: docs`            |
-| Lỗi production khẩn cấp           | `hotfix/`  | Tạo từ `main`                  |
+| Loại việc | Prefix | Ghi chú |
+|---|---|---|
+| Tính năng | `feature/` | Ticket `kind: ui` hoặc `logic` |
+| Sửa lỗi | `fix/` | |
+| Bảo trì, refactor, cấu hình, test | `chore/` | Ticket `kind: refactor` |
+| Tài liệu | `docs/` | Ticket `kind: docs` |
+| Lỗi production khẩn cấp | `hotfix/` | Tạo từ `main` |
 
 Tránh: `feature/UserAuth`, `feature/user_auth`, `fix/bug`, tên gom nhiều việc như `feature/auth-and-payment`.
 
@@ -56,20 +56,20 @@ Không dùng `git push --force`.
 
 Conventional Commits, tiêu đề tối đa 100 ký tự, `commitlint` kiểm ở hook `commit-msg` và ở CI.
 
-| Type           | Dùng khi                    |
-| -------------- | --------------------------- |
-| `feat`         | Tính năng mới               |
-| `fix`          | Sửa lỗi                     |
-| `refactor`     | Đổi cấu trúc, giữ hành vi   |
-| `perf`         | Hiệu năng                   |
-| `test`         | Thêm hoặc sửa test          |
-| `docs`         | Tài liệu                    |
-| `style`        | Định dạng, không đổi logic  |
-| `chore`        | Bảo trì, cấu hình           |
-| `ci`           | CI                          |
-| `build`        | Build, dependency           |
-| `revert`       | Hoàn tác commit trước       |
-| `security`     | Thay đổi về bảo mật         |
+| Type | Dùng khi |
+|---|---|
+| `feat` | Tính năng mới |
+| `fix` | Sửa lỗi |
+| `refactor` | Đổi cấu trúc, giữ hành vi |
+| `perf` | Hiệu năng |
+| `test` | Thêm hoặc sửa test |
+| `docs` | Tài liệu |
+| `style` | Định dạng, không đổi logic |
+| `chore` | Bảo trì, cấu hình |
+| `ci` | CI |
+| `build` | Build, dependency |
+| `revert` | Hoàn tác commit trước |
+| `security` | Thay đổi về bảo mật |
 | `architecture` | Ranh giới module, kiến trúc |
 
 `scope` không bắt buộc. Commit của Dependabot được bỏ qua.
@@ -81,9 +81,10 @@ Commit, tiêu đề PR và PR body không được nhắc tên công cụ AI, mo
 ## 6. Pull Request
 
 - Feature, fix, chore, docs nhắm vào `dev`; release và hotfix nhắm vào `main`.
-- Tiêu đề PR theo Conventional Commits (`pr-title.yml`), vì squash dùng nó làm commit message.
+- Tiêu đề PR theo Conventional Commits và không chứa tên công cụ AI (`pr-title.yml`), vì squash dùng nó làm commit message.
 - Body theo `.github/pull_request_template.md` (`pr-body.yml`): đủ các mục `# Pull Request`, `## 1. Type` (tick đúng một ô), `## 2. Summary`, `## 3. Input / Output` (`### Input`, `### Output`), `## 4. Changes`, `## 5. Verification` (có dòng `- [x] Code review: <kết quả>`). Kiểm ở máy: `BODY="$(cat body.md)" bash scripts/check-pr-body.sh`.
 - Merge khi không còn conflict, review không còn yêu cầu sửa và mọi check bắt buộc xanh.
+- `pr-title.yml` và `pr-body.yml` trong mỗi repo chỉ gọi reusable workflow cùng tên ở repo workspace (`LuongCongThanh/fashion-store`), nên luật kiểm PR chỉ có một bản.
 
 ## 7. Merge
 
@@ -108,11 +109,11 @@ Production chỉ deploy từ `main`. Tag `openapi-vX.Y.Z` của Backend là Cont
 
 ## 9. Hook local (husky)
 
-| Hook         | Chạy                                                           | Chặn khi                                                                                   |
-| ------------ | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `pre-commit` | `agents:check` (nếu repo có), `git-policy:test`, `lint-staged` | Cấu hình agent lệch, policy hỏng, file staged không qua lint/format                        |
-| `commit-msg` | `commitlint`                                                   | Sai Conventional Commits, tiêu đề > 100 ký tự, có AI attribution                           |
-| `pre-push`   | Kiểm tra đích và tên branch, `typecheck`, `test`               | Push branch thẳng vào `main`/`dev`/`master`; tên branch sai mục 2; typecheck hoặc test lỗi |
+| Hook | Chạy | Chặn khi |
+|---|---|---|
+| `pre-commit` | `agents:check` (nếu repo có), `git-policy:test`, `lint-staged` | Cấu hình agent lệch, policy hỏng, file staged không qua lint/format |
+| `commit-msg` | `commitlint` | Sai Conventional Commits, tiêu đề > 100 ký tự, có AI attribution |
+| `pre-push` | Kiểm tra đích và tên branch, `typecheck`, `test` | Push branch thẳng vào `main`/`dev`/`master`; tên branch sai mục 2; typecheck hoặc test lỗi |
 
 Push chỉ có tag (ví dụ `git push origin vX.Y.Z`) bỏ qua kiểm tra tên branch, typecheck và test, kể cả khi đang đứng ở `dev`. Hook có thể bị bỏ qua bằng `--no-verify`; branch protection là lớp chặn phía GitHub.
 
@@ -121,8 +122,9 @@ Push chỉ có tag (ví dụ `git push origin vX.Y.Z`) bỏ qua kiểm tra tên 
 Cả ba repo, cho `main` và `dev`:
 
 - Bắt buộc Pull Request; chặn force push và xoá branch.
-- Check bắt buộc: các job CI của repo, `conventional-title` và `template-sections`.
+- Check bắt buộc: các job CI của repo, `pr-title / conventional-title` và `pr-body / template-sections`.
 - Không bắt buộc review (một người phát triển); không bật linear history, vì release dùng merge commit.
 - Repo cho phép squash và merge commit, tắt rebase merge, bật tự xoá branch sau merge.
+- Default branch là `dev` cho tới lần release đầu tiên; sau release đó đổi sang `main`.
 
-Repo workspace `fashion-store` theo mục 2, 4, 5 và tiêu đề PR ở mục 6, nhưng chỉ có `main`: không có `dev`, không release, không có hook npm.
+Repo workspace `fashion-store` theo mục 2, 4, 5 và tiêu đề PR ở mục 6, nhưng chỉ có `main`: không có `dev`, không release, không có hook npm. Workflow `Workspace` của nó chạy mỗi ngày trên `dev` của cả ba repo: `scripts/sync.sh --check` (bản chép phải giống hệt `shared/`), `audit.mjs --strict` (mọi Ticket mở thuộc một Phase), test policy và kiểm link.
