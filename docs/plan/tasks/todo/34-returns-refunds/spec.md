@@ -13,7 +13,7 @@ blocked-by:
 
 **Blocked by:** 29-online-payment, 33-staff-order-operations, 52-after-delivery-rules-design
 
-Thiết kế: [refunds-returns.md](../../../architecture/modules/refunds-returns.md), [11-database.md mục 4.8](../../../architecture/11-database.md#48-refunds-returns).
+Thiết kế: [refunds-returns.md](../../../../architecture/modules/refunds-returns.md), [11-database.md mục 4.8](../../../../architecture/11-database.md#48-refunds-returns).
 
 - [ ] Chỉ tạo Đổi trả cho đơn Đã giao trong 7×24 giờ, tính tới lúc server nhận yêu cầu của Staff (`requested_at` do server đặt, không nhận từ request) (BR-RET-01). Đơn chưa giao, quá hạn hoặc không còn dòng đủ điều kiện bị từ chối, không tạo yêu cầu rỗng.
 - [ ] Mỗi yêu cầu có `reason` bắt buộc `defective`/`wrong_item`/`changed_mind` (BR-RET-10). Dòng giảm trên 50% theo `(list_price − unit_price) × 2 > list_price` không được chọn khi `reason = changed_mind`, được chọn với hai lý do còn lại (BR-RET-03, ADR 0017).
