@@ -27,6 +27,7 @@ Hàm không nhận `tx`: caller bọc lời gọi trong `TransactionRunner.run()
 | `quoteShippingFee(address, weightGrams, subtotalAfterVoucher)` | `ordering` (Tính thử, đặt đơn)                         | Trả `{ fee, isFallback }`; GHN lỗi/timeout hoặc phường chưa ánh xạ → 35.000đ, `isFallback` để `ordering` gắn Cờ `shipping_fee_fallback` (BR-SHP-02) |
 | `requestHandover(orderId)`                                     | `ordering` (Staff bàn giao)                            | Upsert `shipments` `creating`, ghi outbox `fulfillment.handover-requested`                                                                          |
 | `hasPendingCreation(orderId)`                                  | `ordering` (guard T9)                                  | `true` khi `creating`/`creation_unknown` (business/05 §4.5)                                                                                         |
+| `hasShipmentInProgress(orderId)`                               | `ordering` (sửa thông tin giao hàng, BR-ORD-10)        | `true` khi đơn có Vận đơn `creating`, `creation_unknown` hoặc đã tạo xong và chưa huỷ: từ lúc đó thông tin giao hàng chỉ sửa được ở phía GHN        |
 | `cancelShipment(orderId)`                                      | `ordering` (T14, hoặc Vận đơn tạo xong cho đơn đã huỷ) |                                                                                                                                                     |
 
 ## 4. API

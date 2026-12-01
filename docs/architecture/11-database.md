@@ -398,16 +398,16 @@ Tối đa một Giá khuyến mãi hiệu lực mỗi thời điểm (BR-PRC-02)
 
 #### `voucher_usages`
 
-| Cột             | Kiểu        | Ràng buộc                    | Ghi chú                                                       |
-| --------------- | ----------- | ---------------------------- | ------------------------------------------------------------- |
-| id              | uuid        | PK                           |                                                               |
-| voucher_id      | uuid        | FK → vouchers RESTRICT, NN   |                                                               |
-| order_id        | uuid        | FK → orders RESTRICT, UK, NN | tối đa một Voucher mỗi đơn (BR-VCH-01)                        |
-| user_id         | uuid        | FK → users, IX               |                                                               |
-| phone           | text        | NN, IX                       | SĐT đã chuẩn hoá; đếm theo Tài khoản **hoặc** SĐT (BR-VCH-07) |
-| discount_amount | bigint      | NN                           |                                                               |
-| released_at     | timestamptz |                              | trả lượt khi huỷ trước Đang giao (BR-VCH-08)                  |
-| created_at      | timestamptz | NN                           |                                                               |
+| Cột             | Kiểu        | Ràng buộc                    | Ghi chú                                                                                                                               |
+| --------------- | ----------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| id              | uuid        | PK                           |                                                                                                                                       |
+| voucher_id      | uuid        | FK → vouchers RESTRICT, NN   |                                                                                                                                       |
+| order_id        | uuid        | FK → orders RESTRICT, UK, NN | tối đa một Voucher mỗi đơn (BR-VCH-01)                                                                                                |
+| user_id         | uuid        | FK → users, IX               |                                                                                                                                       |
+| phone           | text        | NN, IX                       | SĐT đã chuẩn hoá **lúc đặt**; đếm theo Tài khoản **hoặc** SĐT (BR-VCH-07); không đổi khi Staff sửa `orders.contact_phone` (BR-ORD-10) |
+| discount_amount | bigint      | NN                           |                                                                                                                                       |
+| released_at     | timestamptz |                              | trả lượt khi huỷ trước Đang giao (BR-VCH-08)                                                                                          |
+| created_at      | timestamptz | NN                           |                                                                                                                                       |
 
 IX `(voucher_id, user_id) WHERE released_at IS NULL`, `(voucher_id, phone) WHERE released_at IS NULL`.
 
@@ -579,6 +579,10 @@ Source checkout hiện tại (task 28) nhận dòng hàng trực tiếp nên tha
 
 CHECK `total = subtotal - discount_amount + shipping_fee`. IX `(status, created_at DESC)`, `(user_id, created_at DESC)`, `(status, delivered_at)` cho job T13, `(status, created_at) WHERE status = 'PENDING_PAYMENT'` cho job T4.
 
+Sửa thông tin giao hàng (BR-ORD-10): Staff sửa được `contact_name`, `contact_phone`, `shipping_recipient`, `shipping_phone`, `shipping_street` trước Bàn giao; `shipping_province_code`, `shipping_ward_code`, Dòng đơn hàng và tiền không đổi. Không có cột lịch sử riêng: mỗi lần sửa ghi một dòng `audit_logs` (`action = order.contact-update`, `before`/`after` chỉ gồm trường đổi). `contact_phone` luôn là số hiện tại: tra cứu của Khách vãng lai dùng nó, còn lượt dùng Voucher đếm theo `voucher_usages.phone` chụp lúc đặt (BR-VCH-07).
+
+Lịch sử Hoàn hàng COD (BR-ORD-11): chi tiết đơn back-office đếm `COUNT(*) FROM orders WHERE contact_phone = $phone AND status = 'RETURNED_TO_SENDER' AND id <> $orderId`, theo số liên hệ hiện tại của các đơn. Partial IX `(contact_phone) WHERE status = 'RETURNED_TO_SENDER'` cho phép đếm này.
+
 #### `order_items`
 
 Bản chụp lúc đặt (BR-ORD-02, ADR 0012).
@@ -681,38 +685,44 @@ Khoản thu COD (`business/05` T2, T7, T11).
 
 ADR 0006. Gắn với đúng **một** nguồn tiền đã nhận (BR-REF-01).
 
-| Cột                | Kiểu                                                                                                 | Ràng buộc                     | Ghi chú                                                |
-| ------------------ | ---------------------------------------------------------------------------------------------------- | ----------------------------- | ------------------------------------------------------ |
-| id                 | uuid                                                                                                 | PK                            |                                                        |
-| order_id           | uuid                                                                                                 | FK → orders RESTRICT, NN, IX  |                                                        |
-| payment_id         | uuid                                                                                                 | FK → payments RESTRICT        | đơn online                                             |
-| cod_collection_id  | uuid                                                                                                 | FK → cod_collections RESTRICT | đơn COD Đổi trả (BR-REF-04)                            |
-| return_id          | uuid                                                                                                 | FK → returns RESTRICT         |                                                        |
-| reason             | enum `order_cancelled`/`returned_to_sender`/`return_accepted`/`amount_mismatch`/`unexpected_payment` | NN                            | BR-REF-02                                              |
-| amount             | bigint                                                                                               | NN, CHECK > 0                 | BR-REF-05, BR-RET-07                                   |
-| status             | enum `requested`/`refunded`                                                                          | NN                            |                                                        |
-| gateway_refund_ref | text                                                                                                 |                               | mã giao dịch hoàn, bắt buộc khi `refunded` (BR-REF-03) |
-| recorded_by        | uuid                                                                                                 | FK → users                    |                                                        |
-| refunded_at        | timestamptz                                                                                          |                               |                                                        |
-| created_at         | timestamptz                                                                                          | NN                            |                                                        |
+| Cột                     | Kiểu                                                                                                 | Ràng buộc                     | Ghi chú                                                                                            |
+| ----------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------- |
+| id                      | uuid                                                                                                 | PK                            |                                                                                                    |
+| order_id                | uuid                                                                                                 | FK → orders RESTRICT, NN, IX  |                                                                                                    |
+| payment_id              | uuid                                                                                                 | FK → payments RESTRICT        | đơn online                                                                                         |
+| cod_collection_id       | uuid                                                                                                 | FK → cod_collections RESTRICT | đơn COD Đổi trả (BR-REF-04)                                                                        |
+| return_id               | uuid                                                                                                 | FK → returns RESTRICT         |                                                                                                    |
+| reason                  | enum `order_cancelled`/`returned_to_sender`/`return_accepted`/`amount_mismatch`/`unexpected_payment` | NN                            | BR-REF-02                                                                                          |
+| amount                  | bigint                                                                                               | NN, CHECK > 0                 | BR-REF-05, BR-RET-07                                                                               |
+| status                  | enum `requested`/`refunded`                                                                          | NN                            |                                                                                                    |
+| gateway_refund_ref      | text                                                                                                 |                               | mã hoàn của cổng, bắt buộc khi `refunded` và có `payment_id` (BR-REF-03)                           |
+| bank_transfer_ref       | text                                                                                                 |                               | mã giao dịch chuyển khoản, bắt buộc khi `refunded` và có `cod_collection_id` (BR-REF-04, ADR 0018) |
+| receiving_account_last4 | char(4)                                                                                              | CHECK `~ '^[0-9]{4}$'`        | 4 số cuối tài khoản nhận; cùng điều kiện với `bank_transfer_ref` (BR-REF-04)                       |
+| recorded_by             | uuid                                                                                                 | FK → users                    |                                                                                                    |
+| refunded_at             | timestamptz                                                                                          |                               |                                                                                                    |
+| created_at              | timestamptz                                                                                          | NN                            |                                                                                                    |
 
-CHECK đúng một trong `payment_id`/`cod_collection_id`. UK `(payment_id, reason, return_id)` (NULLS NOT DISTINCT) → một thao tác một yêu cầu (BR-REF-06). Tổng ≤ số thực nhận: kiểm tra ở service ([04-data-consistency.md](./04-data-consistency.md)).
+CHECK đúng một trong `payment_id`/`cod_collection_id`. CHECK khi `status = 'refunded'`: có `payment_id` thì `gateway_refund_ref` NN; có `cod_collection_id` thì `bank_transfer_ref` và `receiving_account_last4` NN. **Không có cột số tài khoản ngân hàng đầy đủ** và không lưu tên chủ tài khoản (ADR 0018). UK `(payment_id, reason, return_id)` (NULLS NOT DISTINCT) → một thao tác một yêu cầu (BR-REF-06); đơn COD dùng UK `(cod_collection_id, reason, return_id)` (NULLS NOT DISTINCT) tương tự. Tổng ≤ số thực nhận: kiểm tra ở service ([04-data-consistency.md](./04-data-consistency.md)).
 
 #### `returns`
 
 Đổi trả do Staff ghi nhận (BR-RET-04).
 
-| Cột                                 | Kiểu                                             | Ràng buộc                    | Ghi chú                                                         |
-| ----------------------------------- | ------------------------------------------------ | ---------------------------- | --------------------------------------------------------------- |
-| id                                  | uuid                                             | PK                           |                                                                 |
-| order_id                            | uuid                                             | FK → orders RESTRICT, NN, IX |                                                                 |
-| status                              | enum `recorded`/`received`/`accepted`/`rejected` | NN                           | business/05 §4.4, BR-RET-08; "Đã hoàn tiền" suy ra từ `refunds` |
-| requested_at                        | timestamptz                                      | NN                           | trong 7 ngày từ `delivered_at` (BR-RET-01)                      |
-| channel                             | enum `hotline`/`zalo`                            | NN                           |                                                                 |
-| return_shipping_paid_by             | enum `store`/`buyer`                             |                              | BR-RET-06                                                       |
-| notes                               | text                                             |                              | gửi lại hàng không chấp nhận (BR-RET-09)                        |
-| created_by, received_by, decided_by | uuid                                             | FK → users                   |                                                                 |
-| received_at, decided_at             | timestamptz                                      |                              |                                                                 |
+| Cột                                 | Kiểu                                             | Ràng buộc                    | Ghi chú                                                                                                                   |
+| ----------------------------------- | ------------------------------------------------ | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| id                                  | uuid                                             | PK                           |                                                                                                                           |
+| order_id                            | uuid                                             | FK → orders RESTRICT, NN, IX |                                                                                                                           |
+| status                              | enum `recorded`/`received`/`accepted`/`rejected` | NN                           | business/05 §4.4, BR-RET-08; "Đã hoàn tiền" suy ra từ `refunds`                                                           |
+| requested_at                        | timestamptz                                      | NN, default `now()`          | lúc Staff ghi nhận, server đặt, không nhận từ request (không ghi lùi); trong 7×24h từ `delivered_at` (BR-RET-01)          |
+| channel                             | enum `hotline`/`zalo`                            | NN                           |                                                                                                                           |
+| reason                              | enum `defective`/`wrong_item`/`changed_mind`     | NN                           | Lý do Đổi trả (BR-RET-10); sửa được khi `recorded`/`received`, mỗi lần sửa một dòng `audit_logs` (`return.reason-update`) |
+| notes                               | text                                             |                              | gửi lại hàng không chấp nhận (BR-RET-09); ghi chú phí ship gửi trả cửa hàng hoàn ngoài hệ thống (BR-RET-06)               |
+| created_by, received_by, decided_by | uuid                                             | FK → users                   |                                                                                                                           |
+| received_at, decided_at             | timestamptz                                      |                              |                                                                                                                           |
+
+Bỏ cột `return_shipping_paid_by`: ai chịu phí ship gửi trả suy ra hoàn toàn từ `reason` (`defective`/`wrong_item` → cửa hàng, `changed_mind` → Người mua, BR-RET-06), và phí này xử lý ngoài hệ thống, không cộng vào Hoàn tiền. Lưu cả hai sẽ có hai nguồn sự thật có thể lệch nhau khi Staff sửa lý do.
+
+Điều kiện dòng (BR-RET-03, BR-PRC-04): dòng có Giá khuyến mãi giảm trên 50%, tức `(list_price − unit_price) × 2 > list_price` trên `order_items` (số nguyên, không làm tròn), không được chọn khi `reason = 'changed_mind'`. Kiểm khi tạo yêu cầu và khi sửa lý do sang `changed_mind`: yêu cầu có dòng như vậy thì từ chối (409), không đổi gì.
 
 Partial IX `(order_id) WHERE status IN ('recorded','received')` cho guard T13. Đổi trả **đang mở** còn gồm `accepted` có `refunds` `requested` gắn `return_id` (tra qua `refunds`).
 

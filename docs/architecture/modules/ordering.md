@@ -49,17 +49,19 @@ Trạng thái và chuyển T1–T14 theo [`05-order-lifecycle.md`](../../busines
 
 Prefix `/api/v1` ([ADR 0002](../../adr/0002-uri-versioned-api-contract.md)). Chi tiết quy ước ở [../03-api.md](../03-api.md).
 
-| Method | Path                                                                      | Actor                  | Ghi chú                                                                                                               |
-| ------ | ------------------------------------------------------------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `POST` | `/checkout/quote`                                                         | guest, customer        | Tạo Tính thử có hạn từ các dòng hàng + địa chỉ + Voucher; không giữ hàng                                              |
-| `POST` | `/checkout/orders/COD`                                                    | guest, customer        | Đặt đơn COD từ `quoteId`; bắt buộc `Idempotency-Key`                                                                  |
-| `GET`  | `/orders/:code`                                                           | owner / guest có phiên |                                                                                                                       |
-| `POST` | `/orders/lookup`                                                          | guest                  | Mã đơn + SĐT → phiên 30 phút (`guest_order_sessions`, `origin = lookup`, qua `identity`); rate-limit theo IP (US-401) |
-| `POST` | `/orders/:code/cancel`                                                    | owner / guest có phiên | T5, T7                                                                                                                |
-| `GET`  | `/me/orders`                                                              | customer               | US-402                                                                                                                |
-| `GET`  | `/admin/orders`                                                           | staff                  | Lọc theo trạng thái, Cờ (US-601)                                                                                      |
-| `POST` | `/admin/orders/:id/confirm` · `/start-packing` · `/hand-over` · `/cancel` | staff                  | T6, T8, bàn giao (kích hoạt tạo Vận đơn), T7/T9/T14                                                                   |
-| `POST` | `/admin/orders/:id/flags/:flagId/resolve`                                 | staff                  | Gỡ Cờ: ghi `resolved_at`, `resolved_by` (không xoá dòng)                                                              |
+| Method  | Path                                                                      | Actor                  | Ghi chú                                                                                                               |
+| ------- | ------------------------------------------------------------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `POST`  | `/checkout/quote`                                                         | guest, customer        | Tạo Tính thử có hạn từ các dòng hàng + địa chỉ + Voucher; không giữ hàng                                              |
+| `POST`  | `/checkout/orders/COD`                                                    | guest, customer        | Đặt đơn COD từ `quoteId`; bắt buộc `Idempotency-Key`                                                                  |
+| `GET`   | `/orders/:code`                                                           | owner / guest có phiên |                                                                                                                       |
+| `POST`  | `/orders/lookup`                                                          | guest                  | Mã đơn + SĐT → phiên 30 phút (`guest_order_sessions`, `origin = lookup`, qua `identity`); rate-limit theo IP (US-401) |
+| `POST`  | `/orders/:code/cancel`                                                    | owner / guest có phiên | T5, T7                                                                                                                |
+| `GET`   | `/me/orders`                                                              | customer               | US-402                                                                                                                |
+| `GET`   | `/admin/orders`                                                           | staff                  | Lọc theo trạng thái, Cờ (US-601)                                                                                      |
+| `POST`  | `/admin/orders/:id/confirm` · `/start-packing` · `/hand-over` · `/cancel` | staff                  | T6, T8, bàn giao (kích hoạt tạo Vận đơn), T7/T9/T14                                                                   |
+| `POST`  | `/admin/orders/:id/flags/:flagId/resolve`                                 | staff                  | Gỡ Cờ: ghi `resolved_at`, `resolved_by` (không xoá dòng)                                                              |
+| `GET`   | `/admin/orders/:id`                                                       | staff                  | Chi tiết đơn; đơn COD có `previousReturnedToSenderCount` (BR-ORD-11, mục 5.5)                                         |
+| `PATCH` | `/admin/orders/:id/contact`                                               | staff                  | Sửa họ tên, SĐT, địa chỉ chi tiết trước Bàn giao (BR-ORD-10, mục 5.4)                                                 |
 
 ## 5. Luồng
 
@@ -138,6 +140,21 @@ sequenceDiagram
 - Sau khi đặt: phiên 30 phút do `identity` tạo (`guest_order_sessions`, token ngắn hạn gắn `order_id`, chỉ lưu hash) trả về cho client.
 - Tra cứu: `orders.code` + SĐT chuẩn hoá khớp → `identity.issueGuestOrderSession` tạo phiên mới 30 phút; sai → luôn `404` chung, đếm sai theo IP (US-401).
 - Gắn đơn vào Tài khoản (BR-ORD-08): khi email được xác thực (kể cả Google), một handler của event `identity.email-verified` gán `user_id` cho các đơn có email trùng (không phân biệt hoa thường) và `user_id IS NULL`; lúc đặt đơn, nếu email đã thuộc Tài khoản xác thực thì gán ngay. Không bao giờ gán theo SĐT.
+
+### 5.4. Sửa thông tin giao hàng (BR-ORD-10)
+
+`PATCH /admin/orders/:id/contact` với `{ contactName?, contactPhone?, shippingRecipient?, shippingPhone?, shippingStreet? }`; trường khác (tỉnh/thành, phường/xã, dòng, tiền) không có trong DTO nên bị từ chối 400. Use case `UpdateOrderContactService`, trong một transaction:
+
+1. Khoá dòng Order (`SELECT … FOR UPDATE`). Cho phép khi `status IN ('PLACED','CONFIRMED','PACKING')` và Vận đơn chưa ở `creating`, `creation_unknown` hay đã tạo: cùng điều kiện với T9 (`fulfillment.hasShipmentInProgress`, [business/05 §4.8](../../business/05-order-lifecycle.md)). Không thoả → 409, không đổi gì.
+2. Chuẩn hoá SĐT như lúc đặt; cập nhật các trường được gửi.
+3. Ghi `audit_logs` (`action = order.contact-update`, `before`/`after` chỉ gồm trường đổi, `actor_user_id`).
+4. SĐT liên hệ đổi: thu hồi các `guest_order_sessions` `origin = lookup` của đơn qua `identity`, để số cũ hết tác dụng ngay; tra cứu sau đó (`POST /orders/lookup`) so với `orders.contact_phone` hiện tại.
+
+Lượt dùng Voucher không đổi: `voucher_usages.phone` là số lúc đặt và là cột BR-VCH-07 đếm ([`pricing-promotions` repository](../../../src/modules/voucher/infrastructure/prisma-voucher.repository.ts) lọc theo `phone` của lượt dùng). Sau Bàn giao, sửa địa chỉ làm ở phía GHN, ngoài hệ thống.
+
+### 5.5. Lịch sử Hoàn hàng COD (BR-ORD-11)
+
+Chi tiết đơn COD trên back-office có `previousReturnedToSenderCount`: số đơn **khác** có `status = 'RETURNED_TO_SENDER'` và `contact_phone` bằng SĐT liên hệ hiện tại của đơn này. Một câu `COUNT` dùng partial index `(contact_phone) WHERE status = 'RETURNED_TO_SENDER'` ([`../11-database.md` §4.6](../11-database.md#46-ordering)). Chỉ để Staff cân nhắc gọi xác nhận trước T6; MVP không tự chặn COD theo con số này.
 
 ## 6. Phân bổ Voucher
 
