@@ -4978,7 +4978,12 @@
             "name": "status",
             "required": false,
             "schema": {
-              "$ref": "#/components/schemas/ProductStatus"
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProductStatus"
+                }
+              ],
+              "example": "DRAFT"
             }
           },
           {
@@ -10247,6 +10252,9 @@
             "name": "gender",
             "required": false,
             "schema": {
+              "example": [
+                "MEN"
+              ],
               "items": {
                 "$ref": "#/components/schemas/Gender"
               },
@@ -10291,7 +10299,12 @@
             "name": "sort",
             "required": false,
             "schema": {
-              "$ref": "#/components/schemas/ProductSort"
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProductSort"
+                }
+              ],
+              "default": "newest"
             }
           }
         ],
