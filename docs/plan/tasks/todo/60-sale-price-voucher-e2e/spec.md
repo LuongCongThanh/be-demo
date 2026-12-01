@@ -24,7 +24,7 @@ Work Item: `P0-TST-BE-PRC` trong Phase 0 (workspace `docs/business-implementatio
 
 ## Phạm vi
 
-Theo mục "Quy ước cho 59–64" của [ticket 58](../58-e2e-ci-gate/spec.md). File: `test/admin/catalog/sale-prices.e2e-spec.ts`, `test/admin/voucher/vouchers.e2e-spec.ts`. Quyền tuỳ biến qua `test-accounts.ts`; Biến thể qua `catalog-fixtures.ts`; Voucher đã dùng qua `voucher-fixtures.ts` cộng một dòng `voucher_usages`.
+Theo mục "Quy ước cho 59–64" của [ticket 58](../../done/58-e2e-ci-gate/spec.md). File: `test/admin/catalog/sale-prices.e2e-spec.ts`, `test/admin/voucher/vouchers.e2e-spec.ts`. Quyền tuỳ biến qua `test-accounts.ts`; Biến thể qua `catalog-fixtures.ts`; Voucher đã dùng qua `voucher-fixtures.ts` cộng một dòng `voucher_usages`.
 
 Status lỗi lấy theo `@ApiErrorResponses` của route và message của service; chỗ nào luật và code lệch thì theo quy ước "test lộ lỗi".
 

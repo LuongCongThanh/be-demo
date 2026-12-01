@@ -28,7 +28,7 @@ Logic: `src/modules/checkout/application/place-cod-order.service.ts` (khoá quot
 
 ## Phạm vi
 
-Theo mục "Quy ước cho 59–64" của [ticket 58](../58-e2e-ci-gate/spec.md). Test đồng thời ở file mới `test/system/checkout-race.e2e-spec.ts`; case tuần tự thêm vào `checkout.e2e-spec.ts`. Biến thể qua `catalog-fixtures.ts`, Voucher qua `voucher-fixtures.ts`, tài khoản qua `test-accounts.ts`. Mỗi lần bị từ chối: kiểm số đơn, `inventory.quantity`, `awaiting_dispatch_items`, `vouchers.used_count`, `voucher_usages` không đổi. Không kiểm `inventory_movements` của đơn: thuộc ticket 51.
+Theo mục "Quy ước cho 59–64" của [ticket 58](../../done/58-e2e-ci-gate/spec.md). Test đồng thời ở file mới `test/system/checkout-race.e2e-spec.ts`; case tuần tự thêm vào `checkout.e2e-spec.ts`. Biến thể qua `catalog-fixtures.ts`, Voucher qua `voucher-fixtures.ts`, tài khoản qua `test-accounts.ts`. Mỗi lần bị từ chối: kiểm số đơn, `inventory.quantity`, `awaiting_dispatch_items`, `vouchers.used_count`, `voucher_usages` không đổi. Không kiểm `inventory_movements` của đơn: thuộc ticket 51.
 
 ### Đồng thời (`checkout-race.e2e-spec.ts`)
 

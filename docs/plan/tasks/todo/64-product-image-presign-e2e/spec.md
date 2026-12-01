@@ -24,7 +24,7 @@ Work Item: `P0-TST-BE-IMG` trong Phase 0 (workspace `docs/business-implementatio
 
 ## Phạm vi
 
-Theo mục "Quy ước cho 59–64" của [ticket 58](../58-e2e-ci-gate/spec.md). File: `test/admin/catalog/product-images.e2e-spec.ts`.
+Theo mục "Quy ước cho 59–64" của [ticket 58](../../done/58-e2e-ci-gate/spec.md). File: `test/admin/catalog/product-images.e2e-spec.ts`.
 
 ### Stub kho ảnh (ticket này sở hữu)
 
