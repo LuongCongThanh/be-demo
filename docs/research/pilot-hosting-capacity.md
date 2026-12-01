@@ -28,7 +28,7 @@ Kiến trúc dự án mô tả modular monolith NestJS/PostgreSQL/Prisma, API st
 
 ## 2. Task 11 — demo miễn phí, không phải baseline production
 
-Wayfinder quy định pilot là 500 đơn/ngày và 5.000 đơn/ngày là nấc scale-up; đồng thời nêu rõ task 11 hiện hữu chỉ là demo Render/Neon miễn phí, không xem là production configuration. Đây là nội dung trong `docs/plan/initiatives/fashion-store-mvp-implementation/map.md` của source checkout; thư mục Wayfinder đang untracked nên không được sao chép vào docs/research branch. Task 11 spec nhắm đến URL HTTPS miễn phí cho demo và ghi “production thật” ngoài phạm vi. [Task 11 spec](../plan/tasks/wontfix/11-deploy-render-free/spec.md).
+Wayfinder quy định pilot là 500 đơn/ngày và 5.000 đơn/ngày là nấc scale-up; đồng thời nêu rõ task 11 hiện hữu chỉ là demo Render/Neon miễn phí, không xem là production configuration. Đây là nội dung trong `docs/archive/initiatives/fashion-store-mvp-implementation/map.md` của source checkout; thư mục Wayfinder đang untracked nên không được sao chép vào docs/research branch. Task 11 spec nhắm đến URL HTTPS miễn phí cho demo và ghi “production thật” ngoài phạm vi. [Task 11 spec](../plan/tasks/wontfix/11-deploy-render-free/spec.md).
 
 Giới hạn hiện hành cần lưu ý:
 

@@ -9,7 +9,7 @@ oxlint (phiên bản trong `package.json`, cấu hình `oxlint.json`) có hỗ t
 
 ## Answer
 
-Đã kiểm chứng thực nghiệm trên oxlint 1.81.0 (bản đang cài), bằng fixture và các config probe. Chi tiết, các config chạy được và nguồn nằm trong file findings `docs/plan/initiatives/src-wide-architecture-standard/research/04-oxlint-boundary-capability.md` trên branch local `docs/research-oxlint-boundary-capability` (commit `2e10ca8`, chưa push vì pre-push hook fail typecheck trong worktree thiếu `node_modules`).
+Đã kiểm chứng thực nghiệm trên oxlint 1.81.0 (bản đang cài), bằng fixture và các config probe. Chi tiết, các config chạy được và nguồn nằm trong file findings `docs/archive/initiatives/src-wide-architecture-standard/research/04-oxlint-boundary-capability.md` trên branch local `docs/research-oxlint-boundary-capability` (commit `2e10ca8`, chưa push vì pre-push hook fail typecheck trong worktree thiếu `node_modules`).
 
 - **Luật domain: hỗ trợ.** Đặt trong override `files: ["src/**/domain/**"]`, dùng `patterns[].group` với `**`: `["@nestjs/**", "#src/infrastructure/**", "#src/generated/**"]`. Nếu dùng `*` thì chỉ bắt con trực tiếp và để lọt `#src/infrastructure/database/prisma.service.js`.
 - **Luật controller: hỗ trợ.** Override `**/*.controller.ts` với `paths: [{ name: "#src/infrastructure/database/prisma.service.js" }]`.

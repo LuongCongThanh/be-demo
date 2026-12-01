@@ -7,8 +7,8 @@ Nơi theo dõi công việc của dự án (thay cho GitHub Issues).
 ```
 docs/plan/
 ├── README.md                     ← file này: bảng tổng hợp nhiệm vụ
-├── initiatives/<effort>/         ← map quyết định (map.md + issues/), không phải hàng đợi triển khai; kết quả chốt đi vào docs/adr/ và sinh ra nhiệm vụ trong tasks/
-│                                   ví dụ realign-identity-catalog/ (map.md + metric.md, đã hoàn thành cho 01–05)
+├── initiatives/<effort>/         ← map quyết định (map.md + issues/) khi có; kết quả chốt đi vào docs/adr/ và sinh ra nhiệm vụ trong tasks/.
+│                                   Initiative đã đóng nằm ở docs/archive/initiatives/ (ví dụ realign-identity-catalog, src-wide-architecture-standard).
 └── tasks/
     ├── todo/                     ← nhiệm vụ chưa hoàn tất (status todo hoặc in-progress)
     ├── done/                     ← nhiệm vụ đã hợp nhất (status done)
@@ -42,7 +42,7 @@ Quy ước:
 
 ## Danh sách nhiệm vụ
 
-Kế hoạch tổng thể: [realign-identity-catalog.md](initiatives/realign-identity-catalog/map.md)
+Kế hoạch phát hành liên repo (Phase, việc của từng repo): `docs/business-implementation/plan.md` trong workspace. Initiative đã đóng: [`docs/archive/initiatives/`](../archive/initiatives/).
 
 ### Chưa hoàn tất (`tasks/todo/`)
 

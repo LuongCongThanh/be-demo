@@ -1,6 +1,6 @@
 # Convention: kiến trúc module (mọi module trong `src/modules`)
 
-> 📖 Xem [README.md](README.md) để biết vị trí file này trong bộ convention. Quyết định gốc: [ADR 0015](../adr/0015-one-layered-architecture-for-every-module.md). Lý do và các phương án đã loại: [map chuẩn kiến trúc toàn src](../plan/initiatives/src-wide-architecture-standard/map.md). Bản rút gọn cho agent: [`.claude/rules/module-architecture.md`](../../.claude/rules/module-architecture.md).
+> 📖 Xem [README.md](README.md) để biết vị trí file này trong bộ convention. Quyết định gốc: [ADR 0015](../adr/0015-one-layered-architecture-for-every-module.md). Lý do và các phương án đã loại: [map chuẩn kiến trúc toàn src](../archive/initiatives/src-wide-architecture-standard/map.md). Bản rút gọn cho agent: [`.claude/rules/module-architecture.md`](../../.claude/rules/module-architecture.md).
 
 Đây là **nguồn chuẩn duy nhất** cho phân tầng, vị trí file, Port/adapter, DI, lỗi, transaction và ranh giới module. Mọi module trong `src/modules` dùng **một** kiến trúc Hexagonal, không có ngoại lệ cho module nhỏ. Tiêu chí chất lượng code nằm ở [code-quality-conventions.md](code-quality-conventions.md); đặt tên file và import alias ở [coding-style-conventions.md](coding-style-conventions.md).
 

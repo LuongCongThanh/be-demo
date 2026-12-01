@@ -11,7 +11,7 @@ Một implementation plan có thứ tự và phụ thuộc cho các capability s
 - Ưu tiên critical path theo vertical slice của tính năng: catalog/identity, cart/checkout/order, tồn kho/thanh toán/giao hàng và các màn hình CMS/store cần thiết.
 - Giữ các yêu cầu security/tích hợp khi trực tiếp cần để tính năng hoạt động; không mở rộng thành audit compliance hoặc lập kế hoạch hạ tầng.
 - Tính đến task 17 và 24 để không tạo trùng lặp tính năng. Task 11 là deploy demo, ngoài phạm vi map tính năng này.
-- Phạm vi và các quy tắc xuyên luồng được định hướng trong [tài liệu umbrella MVP thương mại](../../tasks/todo/25-mvp-commerce-end-to-end/spec.md); tiêu chí nghiệm thu và triển khai thuộc các nhiệm vụ 26–36. Dùng `docs/research` cho dữ kiện còn thiếu và `grilling`/`domain-modeling` cho quyết định cần chủ dự án, nhưng không giao quyền sở hữu triển khai cho tài liệu umbrella.
+- Phạm vi và các quy tắc xuyên luồng được định hướng trong [tài liệu umbrella MVP thương mại](../../../plan/tasks/todo/25-mvp-commerce-end-to-end/spec.md); tiêu chí nghiệm thu và triển khai thuộc các nhiệm vụ 26–36. Dùng `docs/research` cho dữ kiện còn thiếu và `grilling`/`domain-modeling` cho quyết định cần chủ dự án, nhưng không giao quyền sở hữu triển khai cho tài liệu umbrella.
 
 ## Decisions so far
 
@@ -24,7 +24,7 @@ Một implementation plan có thứ tự và phụ thuộc cho các capability s
 ## Current implementation frontier
 
 - Phạm vi tính năng, thứ tự vertical slice và các trạng thái ngoại lệ đã được tổng hợp trong tài liệu umbrella và các đặc tả nhiệm vụ 26–36; map này không còn theo dõi các yêu cầu tính năng chưa đặc tả.
-- Nhiệm vụ 17 và 24 là các điều kiện nền trước khi những lát cắt phụ thuộc vào quyền quản trị và hợp đồng danh mục/locale được triển khai. Trạng thái hiện tại và thứ tự tiếp theo được theo dõi trong [bảng nhiệm vụ](../../README.md).
+- Nhiệm vụ 17 và 24 là các điều kiện nền trước khi những lát cắt phụ thuộc vào quyền quản trị và hợp đồng danh mục/locale được triển khai. Trạng thái hiện tại và thứ tự tiếp theo được theo dõi trong [bảng nhiệm vụ](../../../plan/README.md).
 
 ## Out of scope
 

@@ -1,6 +1,6 @@
 # Chuẩn kiến trúc thống nhất cho toàn `src/modules`
 
-> **Đã triển khai xong** (task 38–49, task cuối: [49](../../tasks/done/49-finalize-architecture-migration/spec.md), PR #162). Mọi module trong `src/modules` dùng một kiến trúc và luật lint tự áp cho mọi module.
+> **Đã triển khai xong** (task 38–49, task cuối: [49](../../../plan/tasks/done/49-finalize-architecture-migration/spec.md), PR #162). Mọi module trong `src/modules` dùng một kiến trúc và luật lint tự áp cho mọi module.
 
 ## Destination
 
