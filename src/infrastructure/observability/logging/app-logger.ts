@@ -11,7 +11,7 @@ import { RequestContext } from '#src/infrastructure/observability/logging/reques
 // Error, object, ...) và cho MỌI log level — bao gồm cả `fatal`. Wrap ở từng
 // method log() như trước chỉ hoạt động khi message là string, bỏ sót Error/object.
 export class AppLogger extends ConsoleLogger {
-  protected override stringifyMessage(message: unknown, logLevel: LogLevel): unknown {
+  protected override stringifyMessage(message: unknown, logLevel: LogLevel): string {
     const formatted = super.stringifyMessage(message, logLevel);
     const requestId = RequestContext.getRequestId();
     return requestId ? `[${requestId}] ${formatted}` : formatted;

@@ -22,7 +22,8 @@ export function Authorize(...permissions: Permission[]): ClassDecorator & Method
   );
 
   return <T>(target: object, key?: string | symbol, descriptor?: TypedPropertyDescriptor<T>) => {
-    if (descriptor) {
+    // A method decorator always receives its property key; a class decorator receives neither.
+    if (descriptor && key !== undefined) {
       decorateWithGuardsAndPermissions(target, key, descriptor);
       Reflect.defineMetadata(METHOD_AUTHORIZE_KEY, true, descriptor.value as object);
       return;
