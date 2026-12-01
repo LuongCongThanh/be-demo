@@ -24,7 +24,7 @@ Work Item: `P0-TST-BE-IDN` trong Phase 0 (workspace `docs/business-implementatio
 
 ## Phạm vi
 
-Theo mục "Quy ước cho 59–64" của [ticket 58](../58-e2e-ci-gate/spec.md). File:
+Theo mục "Quy ước cho 59–64" của [ticket 58](../../done/58-e2e-ci-gate/spec.md). File:
 
 - `test/storefront/auth/auth-google.e2e-spec.ts`
 - `test/storefront/auth/me-profile.e2e-spec.ts`

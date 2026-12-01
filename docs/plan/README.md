@@ -63,7 +63,7 @@ Kế hoạch phát hành liên repo (Phase, việc của từng repo): `docs/bus
 | 54  | [Đăng nhập Google tôn trọng khoá tài khoản](./tasks/todo/54-google-login-lock-check/spec.md)                         | todo            | —                                                                                                                                                       |
 | 55  | [Khoá Biến thể theo thứ tự cố định khi sửa Giá khuyến mãi](./tasks/todo/55-ordered-variant-locks/spec.md)            | todo            | —                                                                                                                                                       |
 | 57  | [Chốt module sở hữu bảng `users`](./tasks/todo/57-users-table-ownership/spec.md)                                     | todo            | —                                                                                                                                                       |
-| 58  | [E2e chặn merge trong CI và báo cáo operation chưa có e2e](./tasks/todo/58-e2e-ci-gate/spec.md)                      | ready-for-agent | —                                                                                                                                                       |
+| 58  | [E2e chặn merge trong CI và báo cáo operation chưa có e2e](./tasks/done/58-e2e-ci-gate/spec.md)                      | done            | —                                                                                                                                                       |
 | 59  | [E2e cho Giỏ hàng](./tasks/todo/59-cart-e2e/spec.md)                                                                 | ready-for-agent | 58-e2e-ci-gate                                                                                                                                          |
 | 60  | [E2e cho Giá khuyến mãi và Voucher ở Back-office](./tasks/todo/60-sale-price-voucher-e2e/spec.md)                    | ready-for-agent | 58-e2e-ci-gate                                                                                                                                          |
 | 61  | [E2e HTTP cho Tồn kho](./tasks/todo/61-inventory-http-e2e/spec.md)                                                   | ready-for-agent | 58-e2e-ci-gate                                                                                                                                          |
@@ -134,7 +134,7 @@ Cập nhật ngày 2026-12-02. Thứ tự giữa bốn repo, các đợt (wave) 
 **Phase 0 (Foundation): Backend xong nền móng rồi mới làm tính năng.**
 
 1. **Đợt 1 (làm ngay, song song):**
-   - [58 e2e chặn merge trong CI](./tasks/todo/58-e2e-ci-gate/spec.md) trước tiên: 59–64 và 65 chờ nó.
+   - [58 e2e chặn merge trong CI](./tasks/done/58-e2e-ci-gate/spec.md) trước tiên: 59–64 và 65 chờ nó.
    - [66 khai `X-Cart-Session` trong contract](./tasks/todo/66-cart-session-header-contract/spec.md): khi merge, CI phát hành bản patch kế tiếp của Contract Version; Storefront 51 chờ bản này.
    - [52 thiết kế sau giao hàng](./tasks/todo/52-after-delivery-rules-design/spec.md): chỉ sửa tài liệu.
    - [67 `agents:check` trên Windows](./tasks/todo/67-agents-check-windows/spec.md) và [68 chặn contract đổi do nâng dependency](./tasks/todo/68-contract-change-from-dependency/spec.md).

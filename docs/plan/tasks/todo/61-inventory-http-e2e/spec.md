@@ -25,7 +25,7 @@ Work Item: `P0-TST-BE-INV` trong Phase 0 (workspace `docs/business-implementatio
 
 ## Phạm vi
 
-Theo mục "Quy ước cho 59–64" của [ticket 58](../58-e2e-ci-gate/spec.md). File: `test/admin/inventory/inventory.e2e-spec.ts`. Biến thể qua `catalog-fixtures.ts`; tài khoản và Vai trò tuỳ biến qua `test-accounts.ts`. Giữ hàng dựng bằng cách đặt `reserved_quantity` qua Prisma; Hàng chờ xuất dựng bằng một đơn COD thật (`POST /checkout/quote` rồi `POST /checkout/orders/COD`), không chèn tay `awaiting_dispatch_items`.
+Theo mục "Quy ước cho 59–64" của [ticket 58](../../done/58-e2e-ci-gate/spec.md). File: `test/admin/inventory/inventory.e2e-spec.ts`. Biến thể qua `catalog-fixtures.ts`; tài khoản và Vai trò tuỳ biến qua `test-accounts.ts`. Giữ hàng dựng bằng cách đặt `reserved_quantity` qua Prisma; Hàng chờ xuất dựng bằng một đơn COD thật (`POST /checkout/quote` rồi `POST /checkout/orders/COD`), không chèn tay `awaiting_dispatch_items`.
 
 - [ ] `GET /admin/inventory/:variantId`: trả `onShelfQuantity`, `reservedQuantity`, `availableQuantity`, `maximumDecrease` đúng công thức BR-INV-02; Biến thể không có dòng tồn 404; không token 401; Khách hàng 403; Staff 200.
 - [ ] `POST /adjust` tăng: tồn tăng đúng `delta`, đúng một movement có `reason`, `quantityDelta`, before/after, `actorUserId` là người gọi (BR-INV-09).

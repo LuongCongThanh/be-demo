@@ -18,6 +18,8 @@ lerna-debug.log*
 
 # Tests
 /coverage
+# Operations recorded by `npm run test:e2e` for `npm run e2e:contract-report`
+/.e2e-contract
 /.nyc_output
 
 # IDEs and editors

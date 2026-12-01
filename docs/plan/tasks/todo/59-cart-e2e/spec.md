@@ -25,7 +25,7 @@ Work Item: `P0-TST-BE-CART` trong Phase 0 (workspace `docs/business-implementati
 
 ## Phạm vi
 
-Theo mục "Quy ước cho 59–64" của [ticket 58](../58-e2e-ci-gate/spec.md). File: `test/storefront/cart/cart.e2e-spec.ts` (vãng lai và Khách hàng), `test/storefront/cart/cart-merge.e2e-spec.ts`. Biến thể và tồn kho qua `catalog-fixtures.ts`, tài khoản qua `test-accounts.ts`. Helper gửi `X-Cart-Session` chỉ ticket này cần, để trong spec. Status thành công lấy theo contract (`POST` không có `@HttpCode` trả 201).
+Theo mục "Quy ước cho 59–64" của [ticket 58](../../done/58-e2e-ci-gate/spec.md). File: `test/storefront/cart/cart.e2e-spec.ts` (vãng lai và Khách hàng), `test/storefront/cart/cart-merge.e2e-spec.ts`. Biến thể và tồn kho qua `catalog-fixtures.ts`, tài khoản qua `test-accounts.ts`. Helper gửi `X-Cart-Session` chỉ ticket này cần, để trong spec. Status thành công lấy theo contract (`POST` không có `@HttpCode` trả 201).
 
 ### Giỏ vãng lai
 

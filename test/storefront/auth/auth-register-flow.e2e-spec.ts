@@ -7,6 +7,7 @@ import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
 import { MailService } from '#src/infrastructure/mail/mail.service.js';
 import { EmailThrottlerGuard } from '#src/modules/identity/auth/storefront/guards/email-throttler.guard.js';
 import { configureApp } from '#src/bootstrap/configure-app.js';
+import { recordContractOperations } from '../../support/contract-operation-recorder.js';
 
 const ALWAYS_ALLOW = { canActivate: () => true };
 
@@ -46,6 +47,7 @@ describe('Auth — full register flow (e2e)', () => {
 
     app = moduleFixture.createNestApplication();
     configureApp(app);
+    recordContractOperations(app);
     await app.init();
 
     prisma = moduleFixture.get(PrismaService);

@@ -1,0 +1,108 @@
+import { randomUUID } from 'node:crypto';
+import type { INestApplication } from '@nestjs/common';
+import request from 'supertest';
+import type { PrismaService } from '#src/infrastructure/database/prisma.service.js';
+
+export interface CatalogVariantOptions {
+  price?: number;
+  stock?: number;
+  sizeId?: string;
+  colorId?: string;
+}
+
+/**
+ * Danh mục, size, màu (Prisma, mã duy nhất) và Sản phẩm `ACTIVE` kèm Biến thể (qua API admin), có đặt tồn kho.
+ * Nhớ mọi id đã tạo; `cleanup()` xoá theo thứ tự khoá ngoại. Đơn, quote, giỏ do spec tự dọn trước.
+ */
+export class CatalogFixtures {
+  readonly productIds: string[] = [];
+  readonly variantIds: string[] = [];
+  private readonly categoryIds: string[] = [];
+  private readonly sizeIds: string[] = [];
+  private readonly colorIds: string[] = [];
+
+  constructor(
+    private readonly app: INestApplication,
+    private readonly prisma: PrismaService,
+    private readonly adminToken: string,
+    private readonly prefix: string,
+  ) {}
+
+  private code(kind: string): string {
+    return `${this.prefix}${kind}${randomUUID().slice(0, 8).toUpperCase()}`;
+  }
+
+  private admin(method: 'post' | 'patch', path: string) {
+    return request(this.app.getHttpServer())
+      [method](`/api/v1/admin${path}`)
+      .set('Authorization', `Bearer ${this.adminToken}`);
+  }
+
+  async category(): Promise<string> {
+    const category = await this.prisma.category.create({
+      data: { name: `${this.prefix} category`, slug: `${this.prefix.toLowerCase()}-${randomUUID()}` },
+    });
+    this.categoryIds.push(category.id);
+    return category.id;
+  }
+
+  async size(): Promise<string> {
+    const size = await this.prisma.size.create({ data: { code: this.code('S'), name: `${this.prefix} size` } });
+    this.sizeIds.push(size.id);
+    return size.id;
+  }
+
+  async color(): Promise<string> {
+    const color = await this.prisma.color.create({
+      data: { code: this.code('C'), name: `${this.prefix} color`, hex: '#123456' },
+    });
+    this.colorIds.push(color.id);
+    return color.id;
+  }
+
+  /** Sản phẩm `ACTIVE` trong một danh mục mới (hoặc `categoryId` cho sẵn). */
+  async activeProduct(categoryId?: string): Promise<string> {
+    const res = await this.admin('post', '/products')
+      .send({
+        name: `${this.prefix} ${randomUUID()}`,
+        categoryId: categoryId ?? (await this.category()),
+        weightGrams: 250,
+        gender: 'UNISEX',
+      })
+      .expect(201);
+    const productId = res.body.id as string;
+    this.productIds.push(productId);
+    await this.admin('patch', `/products/${productId}`).send({ status: 'ACTIVE' }).expect(200);
+    return productId;
+  }
+
+  /** Một Biến thể trên Sản phẩm cho sẵn, đặt tồn kho `stock` (mặc định 5). */
+  async variant(productId: string, options: CatalogVariantOptions = {}): Promise<string> {
+    const res = await this.admin('post', `/products/${productId}/variants`)
+      .send({
+        sku: this.code('-'),
+        sizeId: options.sizeId ?? (await this.size()),
+        colorId: options.colorId ?? (await this.color()),
+        price: options.price ?? 150_000,
+      })
+      .expect(201);
+    const variantId = res.body.id as string;
+    this.variantIds.push(variantId);
+    await this.prisma.inventory.update({ where: { variantId }, data: { quantity: options.stock ?? 5 } });
+    return variantId;
+  }
+
+  async cleanup(): Promise<void> {
+    const variantId = { in: this.variantIds };
+    await this.prisma.inventoryMovement.deleteMany({ where: { variantId } });
+    await this.prisma.inventoryStockCount.deleteMany({ where: { variantId } });
+    await this.prisma.salePrice.deleteMany({ where: { variantId } });
+    await this.prisma.inventory.deleteMany({ where: { variantId } });
+    await this.prisma.productVariant.deleteMany({ where: { id: variantId } });
+    await this.prisma.productImage.deleteMany({ where: { productId: { in: this.productIds } } });
+    await this.prisma.product.deleteMany({ where: { id: { in: this.productIds } } });
+    await this.prisma.size.deleteMany({ where: { id: { in: this.sizeIds } } });
+    await this.prisma.color.deleteMany({ where: { id: { in: this.colorIds } } });
+    await this.prisma.category.deleteMany({ where: { id: { in: this.categoryIds } } });
+  }
+}
