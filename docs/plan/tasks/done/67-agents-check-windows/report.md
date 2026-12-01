@@ -7,6 +7,7 @@
   - `throughStubs(path, stubs)`: đổi đường dẫn đi qua stub thành đường dẫn dưới đích.
   - `listFiles` đi theo stub như symlink thật; `discoverMirrorEntries` và `syncMirrors` dùng đường dẫn đã resolve, nên `check`, `watch` và `sync` cho kết quả như trên Linux. Không có điều kiện `process.platform` trong logic so sánh.
   - `sync` không ghi lại stub: mirror qua stub trỏ đúng file nguồn nên đã khớp.
+- Hai lỗi Windows có sẵn mà job mới lộ ra: frontmatter của flow có CRLF không đọc được (`readOptional` chuẩn hoá `\r\n`), và message dùng `\` (`displayPath` luôn dùng `/`).
 - `ci.yml`: job `agent-config-windows` (`windows-latest`, `core.symlinks false` trước checkout) chạy test của script và `agents:check`.
 
 ## Kiểm tra

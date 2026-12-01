@@ -41,6 +41,11 @@ const HOOK_CONFIGS = [
   },
 ];
 
+/** A repository-relative path with `/`, the same on Windows as on Linux, for messages. */
+function displayPath(root, path) {
+  return relative(root, path).split(sep).join('/');
+}
+
 function isIncluded(group, path) {
   return !group.include || group.include(path);
 }
@@ -179,7 +184,7 @@ export async function checkMirrors(root = REPO_ROOT, groups = MIRROR_GROUPS) {
     if (!states.every((state) => equalStates(state, states[0]))) {
       const missing = entry.paths.filter((path, index) => states[index] === null);
       const details = missing.length
-        ? `missing from ${missing.map((path) => relative(root, path)).join(', ')}`
+        ? `missing from ${missing.map((path) => displayPath(root, path)).join(', ')}`
         : 'content or file mode differs';
       errors.push(`${entry.group.name}/${entry.relativePath}: ${details}`);
     }
@@ -244,7 +249,7 @@ export async function syncMirrors(root = REPO_ROOT, { groups = MIRROR_GROUPS, fr
         const targetState = await fileState(targetPath);
         if (!equalStates(sourceState, targetState)) {
           if (targetState && !fromPath && !force) {
-            conflicts.push(`${relative(root, targetPath)} differs from ${relative(root, sourcePath)}`);
+            conflicts.push(`${displayPath(root, targetPath)} differs from ${displayPath(root, sourcePath)}`);
           } else {
             operations.push({ type: 'write', sourcePath, targetPath });
           }
@@ -254,7 +259,7 @@ export async function syncMirrors(root = REPO_ROOT, { groups = MIRROR_GROUPS, fr
 
       for (const stalePath of targetByRelativeName.values()) {
         if (!fromPath && !force) {
-          conflicts.push(`${relative(root, stalePath)} exists only in the target mirror`);
+          conflicts.push(`${displayPath(root, stalePath)} exists only in the target mirror`);
         } else {
           operations.push({ type: 'remove', targetPath: stalePath });
         }
@@ -275,10 +280,10 @@ export async function syncMirrors(root = REPO_ROOT, { groups = MIRROR_GROUPS, fr
   for (const operation of operations) {
     if (operation.type === 'write') {
       await writeAtomic(operation.sourcePath, operation.targetPath);
-      copied.push(relative(root, operation.targetPath));
+      copied.push(displayPath(root, operation.targetPath));
     } else {
       await rm(operation.targetPath);
-      copied.push(`${relative(root, operation.targetPath)} (removed)`);
+      copied.push(`${displayPath(root, operation.targetPath)} (removed)`);
     }
   }
 
@@ -300,7 +305,7 @@ export async function propagateDetectedChange(root, entry, previousStates) {
   if (!changedStates.every((state) => equalStates(state, changedStates[0]))) {
     throw new Error(
       `Sync conflict in ${entry.group.name}/${entry.relativePath}; changed copies: ${changedPaths
-        .map((path) => relative(root, path))
+        .map((path) => displayPath(root, path))
         .join(', ')}. Resolve the file, then run agents:sync --from <mirror-root>.`,
     );
   }
@@ -402,7 +407,7 @@ export async function checkHookRegistrations(root = REPO_ROOT) {
       for (const script of scripts) {
         const scriptPath = resolve(root, specification.scriptRoot, script);
         if (!(await fileState(scriptPath))) {
-          errors.push(`${specification.path} registers missing hook ${relative(root, scriptPath)}`);
+          errors.push(`${specification.path} registers missing hook ${displayPath(root, scriptPath)}`);
         }
       }
     }
@@ -530,7 +535,8 @@ export async function checkFileScopedRules(root = REPO_ROOT) {
 
 async function readOptional(path) {
   try {
-    return await readFile(path, 'utf8');
+    // A Windows checkout may have CRLF line endings.
+    return (await readFile(path, 'utf8')).replace(/\r\n/g, '\n');
   } catch (error) {
     if (error.code === 'ENOENT') return null;
     throw error;
