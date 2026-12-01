@@ -127,18 +127,27 @@ Ghi chú:
 - Nhiệm vụ 25 là nhiệm vụ cha/điều phối của 26–37, không có PR triển khai riêng. Chỉ chuyển sang `tasks/done/` khi 26–37 đã `done` và kiểm thử end-to-end tổng thể trong spec đã đạt.
 - Nhiệm vụ 28 là một vertical slice độc lập: quote nhận danh sách dòng trực tiếp; tích hợp Cart (26), GHN (32) và cấu hình vận hành là phần mở rộng.
 
-## Thứ tự tiếp tục công việc
+## Thứ tự thực hiện
 
-Cập nhật ngày 2026-12-01, theo `blocked-by` của từng nhiệm vụ và kế hoạch phát hành của workspace: Phase 0 là **Foundation**, Backend xong nền móng rồi mới làm tính năng. Phase của từng nhiệm vụ do bảng Work breakdown trong `docs/business-implementation/phases/` của workspace quyết định.
+Cập nhật ngày 2026-12-02. Thứ tự giữa bốn repo, các đợt (wave) và điểm chờ repo khác nằm ở mục "Execution plan" của `docs/business-implementation/roadmap.md` trong workspace. Phase của từng nhiệm vụ do bảng Work breakdown trong `docs/business-implementation/phases/` của workspace quyết định. Trạng thái chỉ ghi trong `spec.md`. Agent chạy song song tối đa năm worktree.
 
-1. **Foundation (Phase 0):** 58 (e2e chặn merge trong CI) trước; sau đó 59–64 (e2e cho API đã phát hành) làm theo thứ tự bất kỳ, 57 (module sở hữu bảng `users`) và 66 (khai `X-Cart-Session` trong contract, không bị chặn). Ngoại lệ: 29 đang làm tiếp tục; 54 (bảo mật) được làm trước khi gate đóng.
-2. **Sửa theo review:** 51 (movement khi trừ kho cho đơn). 50 đã xong. 38–49 (chuyển đổi kiến trúc theo [map](initiatives/src-wide-architecture-standard/map.md)) đã xong.
-3. **Tính năng đơn hàng và tồn kho**, sau khi gate Foundation của Backend đạt:
-   - 29 (thanh toán online), rồi 30 (tra cứu đơn).
-   - 31 và 32 sau 29.
-   - 33 sau 32; rồi 34, 35, 36 theo `blocked-by`.
-   - 65 (danh sách tồn kho và sổ biến động) sau 51.
-4. **25** đóng sau cùng, khi 26–37 đã `done` và kiểm thử end-to-end tổng thể đạt.
+**Phase 0 (Foundation): Backend xong nền móng rồi mới làm tính năng.**
+
+1. **Đợt 1 (làm ngay, song song):**
+   - [58 e2e chặn merge trong CI](./tasks/todo/58-e2e-ci-gate/spec.md) trước tiên: 59–64 và 65 chờ nó.
+   - [66 khai `X-Cart-Session` trong contract](./tasks/todo/66-cart-session-header-contract/spec.md): khi merge, CI phát hành bản patch kế tiếp của Contract Version; Storefront 51 chờ bản này.
+   - [52 thiết kế sau giao hàng](./tasks/todo/52-after-delivery-rules-design/spec.md): chỉ sửa tài liệu.
+   - [67 `agents:check` trên Windows](./tasks/todo/67-agents-check-windows/spec.md) và [68 chặn contract đổi do nâng dependency](./tasks/todo/68-contract-change-from-dependency/spec.md): còn `todo`, người dùng chuyển sang `ready-for-agent`.
+2. **Đợt 2:**
+   - Sau 58: [59 Giỏ hàng](./tasks/todo/59-cart-e2e/spec.md), [60 Giá khuyến mãi và Voucher](./tasks/todo/60-sale-price-voucher-e2e/spec.md), [61 Tồn kho](./tasks/todo/61-inventory-http-e2e/spec.md), [62 Định danh](./tasks/todo/62-identity-e2e-gaps/spec.md), [63 checkout đồng thời](./tasks/todo/63-checkout-concurrency-e2e/spec.md), [64 ảnh Product](./tasks/todo/64-product-image-presign-e2e/spec.md); thứ tự bất kỳ, song song được.
+   - [57 module sở hữu bảng `users`](./tasks/todo/57-users-table-ownership/spec.md): chờ người dùng chọn phương án ở map `phase-0-decisions` (ticket 05) của workspace, rồi chuyển code theo ADR.
+3. **Ngoại lệ:** 29 (thanh toán online) đang làm thì làm tiếp; 54 (bảo mật) được làm trước khi Phase 0 đóng.
+
+**Phase 1:** [51 movement khi trừ kho](./tasks/todo/51-order-stock-movements/spec.md), [54 Google login tôn trọng khóa tài khoản](./tasks/todo/54-google-login-lock-check/spec.md), [55 khóa Variant theo thứ tự id](./tasks/todo/55-ordered-variant-locks/spec.md).
+
+**Phase 2:** [30 tra cứu và xem đơn Buyer](./tasks/todo/30-buyer-order-access/spec.md); [53 Staff xử lý đơn COD](./tasks/todo/53-staff-cod-order-operations/spec.md) sau 51; [65 danh sách tồn kho và sổ biến động](./tasks/todo/65-inventory-list-movement-history/spec.md) sau 51 và 58.
+
+**Phase 3–5:** 29, 31–36 theo `blocked-by` và Phase của workspace. 25 đóng sau cùng, khi 26–37 đã `done` và kiểm thử end-to-end tổng thể đạt.
 
 ### Không làm (`tasks/wontfix/`)
 
