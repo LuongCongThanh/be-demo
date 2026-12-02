@@ -8,7 +8,7 @@ blocked-by: []
 
 **Blocked by:** —
 
-**Nguồn:** phát hiện ở ticket [63](../63-checkout-concurrency-e2e/spec.md). Thiết kế: `docs/architecture/modules/ordering.md` mục 5.1 (fingerprint = hash của dòng `variant_id`, số lượng, đơn giá, giảm theo dòng, mã Voucher + giảm, phí ship, phương thức, địa chỉ, tổng); BR-ORD-07, BR-INV-06.
+**Nguồn:** phát hiện ở ticket [63](../../done/63-checkout-concurrency-e2e/spec.md). Thiết kế: `docs/architecture/modules/ordering.md` mục 5.1 (fingerprint = hash của dòng `variant_id`, số lượng, đơn giá, giảm theo dòng, mã Voucher + giảm, phí ship, phương thức, địa chỉ, tổng); BR-ORD-07, BR-INV-06.
 
 **Lỗi:** `CheckoutCalculatorService.calculate` đưa `availableQuantity` và `reservedQuantity` của từng dòng vào `fingerprint`. Mọi biến động tồn của Biến thể (người khác đặt đơn, Staff điều chỉnh) làm **mọi** Tính thử đang mở của Biến thể đó lệch fingerprint, nên `POST /checkout/orders/COD` trả 409 "Price, stock, voucher, or shipping changed" dù vẫn đủ hàng. Ví dụ: tồn 2, năm Khách vãng lai mỗi người Tính thử 1 đơn vị rồi đặt song song: chỉ 1 đơn thành công (kỳ vọng 2).
 
