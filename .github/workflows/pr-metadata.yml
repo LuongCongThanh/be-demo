@@ -1,0 +1,56 @@
+name: PR metadata
+
+on:
+  pull_request:
+    types: [opened, reopened, edited, synchronize]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  triage:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.type == 'User'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Apply label and assign PR author
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs';
+          import { execFileSync } from 'node:child_process';
+
+          const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
+          const { pull_request: pr, repository, action } = event;
+          const path = `repos/${repository.full_name}/issues/${pr.number}`;
+          const api = (...args) => execFileSync('gh', ['api', ...args], { encoding: 'utf8' });
+          const common = { docs: 'documentation', fix: 'bug', feat: 'enhancement' };
+          const storefrontTypes = ['style', 'fix', 'revert', 'test', 'feat', 'ci', 'refactor', 'chore', 'build', 'docs', 'perf'];
+          function labelFor(title) {
+            const type = /^(\w+)(?:\([^)]*\))?!?:/.exec(title)?.[1];
+            if (repository.name === 'fe-ecommerce-nike-style' && storefrontTypes.includes(type)) {
+              return `type:${type}`;
+            }
+            return Object.hasOwn(common, type) ? common[type] : undefined;
+          }
+
+          const titleChange = event.changes?.title;
+          if (action === 'edited' && !titleChange) process.exit(0);
+
+          const current = JSON.parse(api(path));
+          const label = labelFor(current.title);
+          const hasLabel = label => current.labels.some(({ name }) => name === label);
+          const previous = titleChange && labelFor(titleChange.from);
+          if (previous && previous !== label && hasLabel(previous)) {
+            api('--method', 'DELETE', `${path}/labels/${encodeURIComponent(previous)}`);
+          }
+          if (label && !hasLabel(label)) {
+            api('--method', 'POST', `${path}/labels`, '-f', `labels[]=${label}`);
+          }
+          if (action !== 'edited') {
+            const { assignees } = JSON.parse(api(path));
+            if (assignees.length === 0) {
+              api('--method', 'POST', `${path}/assignees`, '-f', `assignees[]=${pr.user.login}`);
+            }
+          }
+          JS
