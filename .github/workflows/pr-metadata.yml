@@ -5,8 +5,7 @@ on:
     types: [opened, reopened, edited]
 
 permissions:
-  issues: write
-  pull-requests: read
+  pull-requests: write
 
 jobs:
   triage:
@@ -35,7 +34,10 @@ jobs:
           if (label && !pr.labels.some(({ name }) => name === label)) {
             api('--method', 'POST', `${path}/labels`, '-f', `labels[]=${label}`);
           }
-          if (action === 'opened' && pr.assignees.length === 0) {
-            api('--method', 'POST', `${path}/assignees`, '-f', `assignees[]=${pr.user.login}`);
+          if (action === 'opened') {
+            const { assignees } = JSON.parse(api(path));
+            if (assignees.length === 0) {
+              api('--method', 'POST', `${path}/assignees`, '-f', `assignees[]=${pr.user.login}`);
+            }
           }
           JS
