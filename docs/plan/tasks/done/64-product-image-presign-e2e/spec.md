@@ -1,6 +1,6 @@
 ---
-status: ready-for-agent
-pr:
+status: done
+pr: #201
 blocked-by:
   - 58-e2e-ci-gate
 ---
@@ -33,21 +33,21 @@ Theo mục "Quy ước cho 59–64" của [ticket 58](../../done/58-e2e-ci-gate/
 
 ### Case
 
-- [ ] Presign: 201 trả `uploadUrl`, `fields`, `expiresAt`, `storageKey` có tiền tố `products/<productId>/`; stub ghi nhận key đó.
-- [ ] Presign 400: `contentType` `image/gif`, `size` 0, `size` vượt 5 MB. Sản phẩm không tồn tại 404. Không token 401. Staff 403.
-- [ ] Gắn ảnh bằng key vừa presign: 201, ảnh có trong `GET /admin/products/:id`.
-- [ ] Key presign cho Sản phẩm khác: 400.
-- [ ] 422: stub báo key chưa upload; file quá 5 MB; định dạng không cho phép. Hai trường hợp sau stub ghi nhận đã xoá key; không có dòng ảnh nào được tạo.
-- [ ] BR-CAT-05 ảnh chính theo màu: Sản phẩm có hai màu, mỗi màu một ảnh chính; đặt ảnh chính mới cho màu A không đổi ảnh chính của màu B.
-- [ ] Ảnh chính đồng thời: hai request gắn ảnh `isPrimary: true` cùng màu chạy song song: cuối cùng đúng một ảnh chính cho (Sản phẩm, màu), không có 500.
-- [ ] `PATCH` ảnh của Sản phẩm khác 404.
-- [ ] Xoá: 204, dòng ảnh mất, stub ghi nhận đã xoá key. Stub `destroy` ném lỗi: vẫn 204 (best effort). Xoá lần hai 404. Staff 403.
+- [x] Presign: 201 trả `uploadUrl`, `fields`, `expiresAt`, `storageKey` có tiền tố `products/<productId>/`; stub ghi nhận key đó.
+- [x] Presign 400: `contentType` `image/gif`, `size` 0, `size` vượt 5 MB. Sản phẩm không tồn tại 404. Không token 401. Staff 403.
+- [x] Gắn ảnh bằng key vừa presign: 201, ảnh có trong `GET /admin/products/:id`.
+- [x] Key presign cho Sản phẩm khác: 400.
+- [x] 422: stub báo key chưa upload; file quá 5 MB; định dạng không cho phép. Hai trường hợp sau stub ghi nhận đã xoá key; không có dòng ảnh nào được tạo.
+- [x] BR-CAT-05 ảnh chính theo màu: Sản phẩm có hai màu, mỗi màu một ảnh chính; đặt ảnh chính mới cho màu A không đổi ảnh chính của màu B.
+- [x] Ảnh chính đồng thời: hai request gắn ảnh `isPrimary: true` cùng màu chạy song song: cuối cùng đúng một ảnh chính cho (Sản phẩm, màu), không có 500.
+- [x] `PATCH` ảnh của Sản phẩm khác 404.
+- [x] Xoá: 204, dòng ảnh mất, stub ghi nhận đã xoá key. Stub `destroy` ném lỗi: vẫn 204 (best effort). Xoá lần hai 404. Staff 403.
 
 ## Tiêu chí nghiệm thu
 
-- [ ] Mọi case ở mục Phạm vi có test đạt, hoặc `it.skip` kèm ticket follow-up.
-- [ ] `npm run e2e:contract-report` không còn ở bảng (a) hay (b): `AdminProductController_presignImage_v1`, `_createImage_v1`, `_updateImage_v1`, `_removeImage_v1`.
-- [ ] Mọi spec e2e khác vẫn đạt với `FakeImageStorage` mặc định.
-- [ ] Không đổi file trong `src/`; Swagger diff rỗng.
-- [ ] `npm run lint`, `typecheck`, `test:e2e` đạt; CI xanh.
-- [ ] `report.md` ghi kết quả và lỗi tìm thấy.
+- [x] Mọi case ở mục Phạm vi có test đạt, hoặc `it.skip` kèm ticket follow-up.
+- [x] `npm run e2e:contract-report` không còn ở bảng (a) hay (b): `AdminProductController_presignImage_v1`, `_createImage_v1`, `_updateImage_v1`, `_removeImage_v1`.
+- [x] Mọi spec e2e khác vẫn đạt với `FakeImageStorage` mặc định.
+- [x] Không đổi file trong `src/`; Swagger diff rỗng.
+- [x] `npm run lint`, `typecheck`, `test:e2e` đạt; CI xanh.
+- [x] `report.md` ghi kết quả và lỗi tìm thấy.
