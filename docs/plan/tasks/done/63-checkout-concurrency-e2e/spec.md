@@ -1,6 +1,6 @@
 ---
-status: ready-for-agent
-pr:
+status: done
+pr: #200
 blocked-by:
   - 58-e2e-ci-gate
 ---
