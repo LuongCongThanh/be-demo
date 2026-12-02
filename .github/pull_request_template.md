@@ -8,7 +8,7 @@
 
 ## 1. Type
 
-<!-- Chọn đúng một loại và giữ tiêu đề PR theo Conventional Commits. -->
+<!-- Chọn đúng một loại, trùng với type trong tiêu đề PR (Conventional Commits). Cách chọn: docs/agents/git-flow.md mục 4. -->
 
 - [ ] feat
 - [ ] fix
@@ -19,6 +19,10 @@
 - [ ] docs
 - [ ] test
 - [ ] architecture
+- [ ] style
+- [ ] ci
+- [ ] build
+- [ ] revert
 
 ## 2. Summary
 

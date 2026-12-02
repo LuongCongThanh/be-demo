@@ -24,7 +24,7 @@ jobs:
             gh api --method POST "$path/assignees" -f "assignees[]=$PR_AUTHOR"
           fi
       - name: Add Conventional Commit type label
-        if: success() || failure()
+        if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -36,14 +36,17 @@ jobs:
           const { pull_request: pr, repository } = event;
           const path = `repos/${repository.full_name}/issues/${pr.number}`;
           const api = (...args) => execFileSync('gh', ['api', ...args], { encoding: 'utf8' });
+          // Keep in sync with the types in pr-title.yml and COMMIT_TYPES in shared/git/git-policy.mjs.
           const types = new Set([
             'architecture', 'build', 'chore', 'ci', 'docs', 'feat', 'fix',
             'perf', 'refactor', 'revert', 'security', 'style', 'test',
           ]);
           const current = JSON.parse(api(path));
           const type = /^(\w+)(?:\([^)]*\))?!?:/.exec(current.title)?.[1];
-          const label = `type:${type}`;
-          if (types.has(type) && !current.labels.some(({ name }) => name === label)) {
-            api('--method', 'POST', `${path}/labels`, '-f', `labels[]=${label}`);
+          if (types.has(type)) {
+            const label = `type:${type}`;
+            if (!current.labels.some(({ name }) => name === label)) {
+              api('--method', 'POST', `${path}/labels`, '-f', `labels[]=${label}`);
+            }
           }
           JS
