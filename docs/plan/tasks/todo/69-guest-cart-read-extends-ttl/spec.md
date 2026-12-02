@@ -8,7 +8,7 @@ blocked-by: []
 
 **Blocked by:** —
 
-**Nguồn:** BR-CRT-02, `cart.model.ts` ("Giỏ Khách vãng lai sống 30 ngày kể từ lần đọc/tạo gần nhất"). Phát hiện ở ticket [59](../59-cart-e2e/spec.md).
+**Nguồn:** BR-CRT-02, `cart.model.ts` ("Giỏ Khách vãng lai sống 30 ngày kể từ lần đọc/tạo gần nhất"). Phát hiện ở ticket [59](../../done/59-cart-e2e/spec.md).
 
 **Lỗi:** `GET /cart` với `X-Cart-Session` của giỏ còn hạn trả đúng giỏ nhưng không đổi `expires_at`.
 

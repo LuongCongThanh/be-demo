@@ -1,6 +1,6 @@
 ---
-status: in-progress
-pr:
+status: done
+pr: #196
 blocked-by:
   - 58-e2e-ci-gate
 ---

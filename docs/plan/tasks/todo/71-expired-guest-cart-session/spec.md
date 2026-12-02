@@ -8,7 +8,7 @@ blocked-by: []
 
 **Blocked by:** —
 
-**Nguồn:** BR-CRT-02. Phát hiện ở ticket [59](../59-cart-e2e/spec.md).
+**Nguồn:** BR-CRT-02. Phát hiện ở ticket [59](../../done/59-cart-e2e/spec.md).
 
 **Lỗi:** `GET /cart` với `sessionId` của giỏ đã hết hạn trả 409: `ensureGuestCart` tạo giỏ mới với **cùng** `sessionId`, đụng unique `carts.session_id` của giỏ cũ.
 
