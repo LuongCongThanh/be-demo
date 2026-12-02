@@ -29,9 +29,9 @@ Hai case Voucher cho mỗi người mua một Biến thể riêng: nếu dùng c
 
 ## Lỗi tìm thấy
 
-| Task                                                        | Tình huống                                                           | Thực tế                                                           | Đúng              |
-| ----------------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------- | ----------------- |
-| [75](../../todo/75-quote-fingerprint-without-stock/spec.md) | Tồn 2, năm Khách vãng lai mỗi người quote 1 đơn vị rồi đặt song song | 1 đơn; 4 request 409 "Price, stock, voucher, or shipping changed" | 2 đơn (BR-INV-06) |
+| Task                                                | Tình huống                                                           | Thực tế                                                           | Đúng              |
+| --------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------- | ----------------- |
+| [75](../75-quote-fingerprint-without-stock/spec.md) | Tồn 2, năm Khách vãng lai mỗi người quote 1 đơn vị rồi đặt song song | 1 đơn; 4 request 409 "Price, stock, voucher, or shipping changed" | 2 đơn (BR-INV-06) |
 
 Nguyên nhân: `CheckoutCalculatorService` đưa `availableQuantity` và `reservedQuantity` của từng dòng vào `fingerprint`, nên mọi biến động tồn làm mọi quote đang mở của Biến thể đó lỗi thời, dù vẫn đủ hàng. Thiết kế (`ordering.md` mục 5.1) không có số tồn trong fingerprint. Case "đơn vị cuối" vẫn đạt vì kết quả mong đợi giống nhau, nhưng 409 ở đó có thể đến từ lỗi này thay vì từ kiểm tồn.
 
