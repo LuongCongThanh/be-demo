@@ -1,6 +1,6 @@
 ---
-status: todo
-pr:
+status: done
+pr: #210
 blocked-by: []
 ---
 
@@ -16,7 +16,7 @@ blocked-by: []
 
 ## Tiêu chí nghiệm thu
 
-- [ ] `npm test` đạt trên một checkout Windows (Git Bash), không `it.skip` theo nền tảng.
-- [ ] Hai bản hook ở `.claude/hooks/` và `.codex/hooks/` vẫn giống nhau (hook-parity đạt).
-- [ ] Push từ Windows không cần `--no-verify`.
-- [ ] Job CI Windows của ticket [67](../../done/67-agents-check-windows/spec.md) (nếu có) chạy thêm hai spec này, hoặc ghi lý do không chạy.
+- [x] `npm test` đạt trên một checkout Windows (Git Bash), không `it.skip` theo nền tảng.
+- [x] Hai bản hook ở `.claude/hooks/` và `.codex/hooks/` vẫn giống nhau (hook-parity đạt).
+- [x] Push từ Windows không cần `--no-verify`.
+- [x] Job CI Windows của ticket [67](../../done/67-agents-check-windows/spec.md) (nếu có) chạy thêm hai spec này, hoặc ghi lý do không chạy.
