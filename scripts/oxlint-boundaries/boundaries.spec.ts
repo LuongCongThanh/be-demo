@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import { buildOxlintConfig } from '../generate-oxlint-boundaries.js';
 
-const OXLINT = join(dirname(fileURLToPath(import.meta.url)), '../../node_modules/.bin/oxlint');
+// The package's JS entry run with node: the `.bin` shim is `oxlint.cmd` on Windows, which spawnSync cannot run without a shell.
+const OXLINT = join(dirname(fileURLToPath(import.meta.url)), '../../node_modules/oxlint/bin/oxlint');
 const work = mkdtempSync(join(tmpdir(), 'oxlint-boundary-probe-'));
 afterAll(() => rmSync(work, { recursive: true, force: true }));
 
@@ -26,7 +27,13 @@ function lint(files: Record<string, string>): Record<string, string[]> {
     writeFileSync(join(dir, path), content);
   }
   writeFileSync(join(dir, 'oxlint.json'), JSON.stringify(config));
-  const run = spawnSync(OXLINT, ['-c', 'oxlint.json', '-f', 'json', 'src'], { cwd: dir, encoding: 'utf8' });
+  const run = spawnSync(process.execPath, [OXLINT, '-c', 'oxlint.json', '-f', 'json', 'src'], {
+    cwd: dir,
+    encoding: 'utf8',
+  });
+  if (run.error || !run.stdout) {
+    throw new Error(`oxlint did not run: ${run.error?.message ?? ''}\n${run.stderr ?? ''}`);
+  }
   const { diagnostics } = JSON.parse(run.stdout) as {
     diagnostics: { code: string; help?: string; filename: string }[];
   };
