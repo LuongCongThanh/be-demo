@@ -1,5 +1,5 @@
 ---
-status: todo
+status: in-progress
 pr:
 blocked-by: []
 ---
@@ -16,4 +16,4 @@ blocked-by: []
 
 ## Tiêu chí nghiệm thu
 
-- [ ] Case e2e trên đạt; `npm run lint`, `typecheck`, `test`, `test:e2e` đạt.
+- [x] Case e2e trên đạt; `npm run lint`, `typecheck`, `test`, `test:e2e` đạt.

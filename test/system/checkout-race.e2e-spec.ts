@@ -98,8 +98,7 @@ describe('Checkout — concurrent COD placement (e2e)', () => {
     expect(await awaiting(variantId)).toBe(1);
   });
 
-  // Lỗi: fingerprint của quote chứa số tồn, nên đơn đầu tiên làm mọi quote còn lại lỗi thời (follow-up task 75).
-  it.skip('BR-INV-06 many buyers: stock 2, five quotes placed together: exactly two orders; stock 0, never negative', async () => {
+  it('BR-INV-06 many buyers: stock 2, five quotes placed together: exactly two orders; stock 0, never negative', async () => {
     const variantId = await variant(2);
     const quotes: string[] = [];
     for (let i = 0; i < 5; i++) quotes.push(await quote(variantId));
