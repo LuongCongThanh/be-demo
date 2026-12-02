@@ -19,6 +19,7 @@ describe('Checkout — COD (e2e)', () => {
   let catalog: CatalogFixtures;
   let vouchers: VoucherFixtures;
   let adminId: string;
+  let adminToken: string;
   let customerToken: string;
   let customerId: string;
   let categoryId: string;
@@ -34,6 +35,7 @@ describe('Checkout — COD (e2e)', () => {
 
     const admin = await accounts.create('ADMIN');
     adminId = admin.id;
+    adminToken = admin.token;
     const customer = await accounts.create('CUSTOMER');
     customerId = customer.id;
     customerToken = customer.token;
@@ -192,5 +194,96 @@ describe('Checkout — COD (e2e)', () => {
       .send({ quoteId: overLimitQuote.quoteId })
       .expect(409);
     expect(await prisma.order.findUnique({ where: { quoteId: overLimitQuote.quoteId } })).toBeNull();
+  });
+
+  describe('stale quotes (sequential)', () => {
+    /** Places a COD order and checks a refusal left orders, stock and awaiting dispatch as they were. */
+    async function expectRefused(quoteId: string, variantId: string, status: number, token?: string) {
+      const before = {
+        orders: await prisma.order.count({ where: { quoteId } }),
+        stock: (await prisma.inventory.findUniqueOrThrow({ where: { variantId } })).quantity,
+        awaiting: await prisma.awaitingDispatchItem.count({ where: { variantId } }),
+      };
+      const req = request(server()).post('/api/v1/checkout/orders/COD');
+      if (token) req.set(auth(token));
+      await req.set('Idempotency-Key', `${IDEMPOTENCY_PREFIX}${randomUUID()}`).send({ quoteId }).expect(status);
+      expect({
+        orders: await prisma.order.count({ where: { quoteId } }),
+        stock: (await prisma.inventory.findUniqueOrThrow({ where: { variantId } })).quantity,
+        awaiting: await prisma.awaitingDispatchItem.count({ where: { variantId } }),
+      }).toEqual(before);
+    }
+
+    it('stock dropping below the quoted quantity after the quote is 409', async () => {
+      const variantId = await createVariant();
+      const quote = await createQuote(variantId);
+      await request(server())
+        .post(`/api/v1/admin/inventory/${variantId}/adjust`)
+        .set(auth(adminToken))
+        .send({ delta: -4, reason: 'Damaged after quote' })
+        .expect(201);
+
+      await expectRefused(quote.quoteId, variantId, 409);
+    });
+
+    it('a sale price starting after the quote is 409; a new quote carries the sale price into the order line', async () => {
+      const variantId = await createVariant(150_000);
+      const productId = (await prisma.productVariant.findUniqueOrThrow({ where: { id: variantId } })).productId;
+      const stale = await createQuote(variantId);
+      await request(server())
+        .post(`/api/v1/admin/products/${productId}/sale-prices`)
+        .set(auth(adminToken))
+        .send({ variantIds: [variantId], price: 120_000, endsAt: new Date(Date.now() + 86_400_000).toISOString() })
+        .expect(201);
+
+      await expectRefused(stale.quoteId, variantId, 409);
+
+      const fresh = await createQuote(variantId);
+      const placed = await request(server())
+        .post('/api/v1/checkout/orders/COD')
+        .set('Idempotency-Key', `${IDEMPOTENCY_PREFIX}${randomUUID()}`)
+        .send({ quoteId: fresh.quoteId })
+        .expect(201);
+      expect(await prisma.orderItem.findFirstOrThrow({ where: { orderId: placed.body.id as string } })).toMatchObject({
+        unitPrice: 120_000n,
+      });
+      await prisma.salePrice.deleteMany({ where: { variantId } });
+    });
+
+    it('a Variant archived after the quote is 409', async () => {
+      const variantId = await createVariant();
+      const productId = (await prisma.productVariant.findUniqueOrThrow({ where: { id: variantId } })).productId;
+      const quote = await createQuote(variantId);
+      await request(server())
+        .post(`/api/v1/admin/products/${productId}/variants/${variantId}/archive`)
+        .set(auth(adminToken))
+        .expect(200);
+
+      await expectRefused(quote.quoteId, variantId, 409);
+    });
+
+    it('an expired quote is 409', async () => {
+      const variantId = await createVariant();
+      const quote = await createQuote(variantId);
+      await prisma.checkoutQuote.update({
+        where: { id: quote.quoteId },
+        data: { expiresAt: new Date(Date.now() - 60_000) },
+      });
+
+      await expectRefused(quote.quoteId, variantId, 409);
+    });
+
+    it("Customer B placing Customer A's quote is 403; an unknown quote is 404", async () => {
+      const variantId = await createVariant();
+      const quoteOfA = await createQuote(variantId, customerToken);
+      const customerB = await accounts.create('CUSTOMER');
+
+      await expectRefused(quoteOfA.quoteId, variantId, 403, customerB.token);
+      await request(server())
+        .post('/api/v1/checkout/orders/COD')
+        .set('Idempotency-Key', `${IDEMPOTENCY_PREFIX}${randomUUID()}`)
+        .send({ quoteId: randomUUID() })
+        .expect(404);
+    });
   });
 });

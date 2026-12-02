@@ -1,5 +1,5 @@
 ---
-status: ready-for-agent
+status: in-progress
 pr:
 blocked-by:
   - 58-e2e-ci-gate
