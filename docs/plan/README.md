@@ -79,6 +79,7 @@ Kế hoạch phát hành liên repo (Phase, việc của từng repo): `docs/bus
 | 71  | [Giỏ vãng lai hết hạn trả giỏ trống mới thay vì 409](./tasks/todo/71-expired-guest-cart-session/spec.md)                        | todo            | —                                                                                                                                                       |
 | 72  | [`itemId` của giỏ không phải UUID trả 404 hoặc 400, không phải 500](./tasks/todo/72-cart-item-id-uuid/spec.md)                  | todo            | —                                                                                                                                                       |
 | 73  | [`variantId`/`countId` của Tồn kho không phải UUID trả 404 hoặc 400, không phải 500](./tasks/todo/73-inventory-id-uuid/spec.md) | todo            | —                                                                                                                                                       |
+| 74  | [`addressId` không phải UUID trả 404 hoặc 400, không phải 500](./tasks/todo/74-me-address-id-uuid/spec.md)                      | todo            | —                                                                                                                                                       |
 
 ### Đã hoàn tất (`tasks/done/`)
 

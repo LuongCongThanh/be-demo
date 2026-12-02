@@ -79,6 +79,8 @@ export class TestAccounts {
   }
 
   async cleanup(): Promise<void> {
+    // Thao tác back-office ghi audit với actor là tài khoản test; audit giữ khoá ngoại tới user.
+    await this.prisma.auditLog.deleteMany({ where: { actor: { email: { endsWith: this.emailDomain } } } });
     await this.prisma.user.deleteMany({ where: { email: { endsWith: this.emailDomain } } });
     if (this.roleIds.length > 0) await this.prisma.role.deleteMany({ where: { id: { in: this.roleIds } } });
   }
