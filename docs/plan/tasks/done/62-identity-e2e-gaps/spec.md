@@ -1,6 +1,6 @@
 ---
-status: ready-for-agent
-pr:
+status: done
+pr: #199
 blocked-by:
   - 58-e2e-ci-gate
 ---
@@ -45,7 +45,7 @@ Theo mục "Quy ước cho 59–64" của [ticket 58](../../done/58-e2e-ci-gate/
 - [ ] `emailVerified: false` 401; stub trả `null` 401; thiếu hoặc rỗng `idToken` 400.
 - [ ] Email của Staff hoặc Admin 401; Khách hàng `DISABLED` 401; tài khoản local chưa xác thực email 401.
 - [ ] Stub nhận đúng `clientId` từ env; access token trả về dùng được với `GET /me`.
-- [ ] Không test tài khoản đang bị khoá (`lockedUntil`): thuộc ticket [54](../54-google-login-lock-check/spec.md), test của 54 thêm vào file này.
+- [ ] Không test tài khoản đang bị khoá (`lockedUntil`): thuộc ticket [54](../../todo/54-google-login-lock-check/spec.md), test của 54 thêm vào file này.
 
 ### `PATCH /me`
 

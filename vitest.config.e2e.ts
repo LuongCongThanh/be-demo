@@ -16,5 +16,7 @@ export default defineConfig({
     globalSetup: ['./test/support/e2e-global-setup.ts'],
     // E2E specs share one PostgreSQL database and mutate global locale state.
     fileParallelism: false,
+    // One Google client id locally and in CI; the Google ID token check itself is stubbed per spec.
+    env: { GOOGLE_CLIENT_ID: 'e2e-google-client-id' },
   },
 });

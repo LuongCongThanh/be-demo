@@ -1,0 +1,135 @@
+import { randomUUID } from 'node:crypto';
+import { INestApplication } from '@nestjs/common';
+import request from 'supertest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
+import { PasswordService } from '#src/modules/identity/auth/application/password.service.js';
+import { createTestApp } from '../../support/create-test-app.js';
+import { createTestUser } from '../../support/create-test-user.js';
+import { FakeGoogleIdentityVerifier } from '../../support/fake-google-identity-verifier.js';
+import { TEST_PASSWORD, TestAccounts } from '../../support/test-accounts.js';
+
+const EMAIL_DOMAIN = '@auth-google.e2e-test.local';
+
+describe('Auth — Google login (e2e)', () => {
+  let app: INestApplication;
+  let prisma: PrismaService;
+  let passwords: PasswordService;
+  let accounts: TestAccounts;
+  const google = new FakeGoogleIdentityVerifier();
+
+  beforeAll(async () => {
+    const created = await createTestApp({ googleIdentityVerifier: google });
+    app = created.app;
+    prisma = created.moduleFixture.get(PrismaService);
+    passwords = created.moduleFixture.get(PasswordService);
+    accounts = new TestAccounts(app, created.moduleFixture, EMAIL_DOMAIN);
+  });
+
+  afterAll(async () => {
+    await accounts.cleanup();
+    await app.close();
+  });
+
+  const server = () => app.getHttpServer();
+  const email = (tag: string) => `${tag}-${randomUUID().slice(0, 8)}${EMAIL_DOMAIN}`;
+  const login = (idToken: unknown) => request(server()).post('/api/v1/auth/google').send({ idToken });
+  /** A verified Google identity for a new subject. */
+  const identity = (address: string, extra: Record<string, unknown> = {}) =>
+    google.register({
+      subject: `sub-${randomUUID()}`,
+      email: address,
+      emailVerified: true,
+      name: 'Google User',
+      ...extra,
+    });
+
+  async function localUser(options: {
+    role?: 'CUSTOMER' | 'STAFF' | 'ADMIN';
+    status?: 'ACTIVE' | 'DISABLED';
+    verified?: boolean;
+  }) {
+    return createTestUser(prisma, {
+      emailDomain: EMAIL_DOMAIN,
+      emailSuffix: 'local-',
+      passwordHash: await passwords.hash(TEST_PASSWORD),
+      role: options.role ?? 'CUSTOMER',
+      status: options.status ?? 'ACTIVE',
+      emailVerifiedAt: options.verified === false ? null : new Date(),
+    });
+  }
+
+  it('a new identity creates a verified Customer, sets the refresh cookie, and a second login returns the same account', async () => {
+    const address = email('new');
+    const subject = `sub-${randomUUID()}`;
+    const token = google.register({ subject, email: address, emailVerified: true, name: 'Lan' });
+
+    const first = await login(token).expect(200);
+    expect(first.body.accessToken).toEqual(expect.any(String));
+    expect(first.body.user).toMatchObject({ email: address, role: 'CUSTOMER' });
+    expect(String(first.headers['set-cookie'])).toContain('refresh_token=');
+    const user = await prisma.user.findUniqueOrThrow({ where: { email: address } });
+    expect(user.googleSubject).toBe(subject);
+    expect(user.emailVerifiedAt).not.toBeNull();
+
+    const second = await login(token).expect(200);
+    expect(second.body.user.id).toBe(user.id);
+    expect(await prisma.user.count({ where: { email: address } })).toBe(1);
+  });
+
+  it('links a verified password account with the same email; password login keeps working', async () => {
+    const local = await localUser({});
+    const subject = `sub-${randomUUID()}`;
+    const token = google.register({ subject, email: local.email, emailVerified: true });
+
+    const res = await login(token).expect(200);
+
+    expect(res.body.user.id).toBe(local.id);
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: local.id } })).googleSubject).toBe(subject);
+    await expect(accounts.login(local.email)).resolves.toEqual(expect.any(String));
+  });
+
+  it('an account linked to another subject is 401', async () => {
+    const local = await localUser({});
+    await login(google.register({ subject: `sub-${randomUUID()}`, email: local.email, emailVerified: true })).expect(
+      200,
+    );
+
+    await login(google.register({ subject: `sub-${randomUUID()}`, email: local.email, emailVerified: true })).expect(
+      401,
+    );
+  });
+
+  it('an unverified Google email or an invalid token is 401; a missing or empty idToken is 400', async () => {
+    await login(identity(email('unverified'), { emailVerified: false })).expect(401);
+    await login('unknown-token').expect(401);
+    await request(server()).post('/api/v1/auth/google').send({}).expect(400);
+    await login('').expect(400);
+  });
+
+  it('a Staff or Admin email, a DISABLED Customer and an unverified local account are 401', async () => {
+    for (const user of [
+      await localUser({ role: 'STAFF' }),
+      await localUser({ role: 'ADMIN' }),
+      await localUser({ status: 'DISABLED' }),
+      await localUser({ verified: false }),
+    ]) {
+      await login(google.register({ subject: `sub-${randomUUID()}`, email: user.email, emailVerified: true })).expect(
+        401,
+      );
+      expect((await prisma.user.findUniqueOrThrow({ where: { id: user.id } })).googleSubject).toBeNull();
+    }
+  });
+
+  it('passes the configured client id to the verifier, and the access token works on GET /me', async () => {
+    google.clientIds.length = 0;
+    const res = await login(identity(email('me'))).expect(200);
+
+    expect(google.clientIds).toEqual(['e2e-google-client-id']);
+    const me = await request(server())
+      .get('/api/v1/me')
+      .set('Authorization', `Bearer ${res.body.accessToken as string}`)
+      .expect(200);
+    expect(me.body.id).toBe(res.body.user.id);
+  });
+});

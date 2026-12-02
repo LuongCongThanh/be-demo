@@ -6,6 +6,7 @@ import { EmailThrottlerGuard } from '#src/modules/identity/auth/storefront/guard
 import { configureApp } from '#src/bootstrap/configure-app.js';
 import { CloudinaryClient } from '#src/infrastructure/storage/cloudinary.client.js';
 import { CategoryTranslationClient } from '#src/modules/catalog/category/infrastructure/category-translation.client.js';
+import { GoogleIdentityVerifier } from '#src/modules/identity/auth/application/ports/google-identity.verifier.js';
 import { recordContractOperations } from './contract-operation-recorder.js';
 
 const ALWAYS_ALLOW = { canActivate: () => true };
@@ -20,6 +21,8 @@ const FAKE_STORAGE: Partial<CloudinaryClient> = {
 
 type TestAppOptions = {
   categoryTranslationClient?: Pick<CategoryTranslationClient, 'enabled' | 'translate'>;
+  /** Replaces the Google ID token check (test/support/fake-google-identity-verifier.ts). */
+  googleIdentityVerifier?: GoogleIdentityVerifier;
 };
 
 /**
@@ -53,6 +56,9 @@ export async function createTestApp(
 
   if (options.categoryTranslationClient) {
     moduleBuilder.overrideProvider(CategoryTranslationClient).useValue(options.categoryTranslationClient);
+  }
+  if (options.googleIdentityVerifier) {
+    moduleBuilder.overrideProvider(GoogleIdentityVerifier).useValue(options.googleIdentityVerifier);
   }
 
   const moduleFixture = await moduleBuilder.compile();
