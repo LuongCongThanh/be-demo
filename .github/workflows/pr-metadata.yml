@@ -1,0 +1,41 @@
+name: PR metadata
+
+on:
+  pull_request:
+    types: [opened, reopened, edited]
+
+permissions:
+  issues: write
+  pull-requests: read
+
+jobs:
+  triage:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.type == 'User'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Apply label and assign PR author
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs';
+          import { execFileSync } from 'node:child_process';
+
+          const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
+          const { pull_request: pr, repository, action } = event;
+          const path = `repos/${repository.full_name}/issues/${pr.number}`;
+          const api = (...args) => execFileSync('gh', ['api', ...args], { encoding: 'utf8' });
+          const type = /^(\w+)(?:\([^)]*\))?!?:/.exec(pr.title)?.[1];
+          const common = { docs: 'documentation', fix: 'bug', feat: 'enhancement' };
+          const storefrontTypes = ['style', 'fix', 'revert', 'test', 'feat', 'ci', 'refactor', 'chore', 'build', 'docs', 'perf'];
+          const label = repository.name === 'fe-ecommerce-nike-style' && storefrontTypes.includes(type)
+            ? `type:${type}`
+            : Object.hasOwn(common, type) ? common[type] : undefined;
+
+          if (label && !pr.labels.some(({ name }) => name === label)) {
+            api('--method', 'POST', `${path}/labels`, '-f', `labels[]=${label}`);
+          }
+          if (action === 'opened' && pr.assignees.length === 0) {
+            api('--method', 'POST', `${path}/assignees`, '-f', `assignees[]=${pr.user.login}`);
+          }
+          JS
