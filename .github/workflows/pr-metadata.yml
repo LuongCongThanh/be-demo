@@ -2,7 +2,7 @@ name: PR metadata
 
 on:
   pull_request:
-    types: [opened, reopened, edited]
+    types: [opened, reopened, edited, synchronize]
 
 permissions:
   pull-requests: write
@@ -24,17 +24,30 @@ jobs:
           const { pull_request: pr, repository, action } = event;
           const path = `repos/${repository.full_name}/issues/${pr.number}`;
           const api = (...args) => execFileSync('gh', ['api', ...args], { encoding: 'utf8' });
-          const type = /^(\w+)(?:\([^)]*\))?!?:/.exec(pr.title)?.[1];
           const common = { docs: 'documentation', fix: 'bug', feat: 'enhancement' };
           const storefrontTypes = ['style', 'fix', 'revert', 'test', 'feat', 'ci', 'refactor', 'chore', 'build', 'docs', 'perf'];
-          const label = repository.name === 'fe-ecommerce-nike-style' && storefrontTypes.includes(type)
-            ? `type:${type}`
-            : Object.hasOwn(common, type) ? common[type] : undefined;
+          function labelFor(title) {
+            const type = /^(\w+)(?:\([^)]*\))?!?:/.exec(title)?.[1];
+            if (repository.name === 'fe-ecommerce-nike-style' && storefrontTypes.includes(type)) {
+              return `type:${type}`;
+            }
+            return Object.hasOwn(common, type) ? common[type] : undefined;
+          }
 
-          if (label && !pr.labels.some(({ name }) => name === label)) {
+          const titleChange = event.changes?.title;
+          if (action === 'edited' && !titleChange) process.exit(0);
+
+          const current = JSON.parse(api(path));
+          const label = labelFor(current.title);
+          const hasLabel = label => current.labels.some(({ name }) => name === label);
+          const previous = titleChange && labelFor(titleChange.from);
+          if (previous && previous !== label && hasLabel(previous)) {
+            api('--method', 'DELETE', `${path}/labels/${encodeURIComponent(previous)}`);
+          }
+          if (label && !hasLabel(label)) {
             api('--method', 'POST', `${path}/labels`, '-f', `labels[]=${label}`);
           }
-          if (action === 'opened') {
+          if (action !== 'edited') {
             const { assignees } = JSON.parse(api(path));
             if (assignees.length === 0) {
               api('--method', 'POST', `${path}/assignees`, '-f', `assignees[]=${pr.user.login}`);
