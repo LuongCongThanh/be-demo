@@ -1,6 +1,6 @@
 ---
-status: ready-for-agent
-pr:
+status: done
+pr: #197
 blocked-by:
   - 58-e2e-ci-gate
 ---
@@ -35,7 +35,7 @@ Status lỗi lấy theo `@ApiErrorResponses` của route và message của servi
 - [ ] Validation 400: gửi cả `price` và `percentOff` hoặc không gửi cái nào; `percentOff` 0 hoặc 100; `endsAt` ≤ `startsAt`; `startsAt` ở quá khứ; `variantIds` rỗng, trùng, không phải UUID.
 - [ ] BR-PRC-01: giá ≥ Giá bán bị từ chối. Biến thể của Sản phẩm khác và Sản phẩm không tồn tại trả 404.
 - [ ] BR-PRC-02: chồng thời gian với Giá khuyến mãi có sẵn của cùng Biến thể trả 409; liền kề (`endsAt` cũ = `startsAt` mới) được. Lô nhiều Biến thể có một Biến thể chồng: 409 và không dòng nào được tạo.
-- [ ] BR-PRC-02 đồng thời: hai `POST` song song chồng nhau trên **một** Biến thể: một 201, một 409, DB còn một dòng. Trường hợp nhiều Biến thể khoá ngược thứ tự thuộc ticket [55](../55-ordered-variant-locks/spec.md).
+- [ ] BR-PRC-02 đồng thời: hai `POST` song song chồng nhau trên **một** Biến thể: một 201, một 409, DB còn một dòng. Trường hợp nhiều Biến thể khoá ngược thứ tự thuộc ticket [55](../../todo/55-ordered-variant-locks/spec.md).
 - [ ] `GET` danh sách: thứ tự `startsAt` mới nhất trước, `status` đúng theo lúc gọi (sắp diễn ra, đang hiệu lực, đã kết thúc).
 - [ ] BR-PRC-06 `PATCH`: sắp diễn ra đổi được `price`, `startsAt`, `endsAt`; đang hiệu lực chỉ đổi `endsAt` (đổi `price`/`startsAt` 409); đã kết thúc 409; `endsAt` ở quá khứ 400; sửa thành chồng thời gian 409; id không tồn tại 404.
 - [ ] `POST /sale-prices/:id/end`: đang hiệu lực trả 200 với trạng thái đã kết thúc; sắp diễn ra 409; không tồn tại 404.
