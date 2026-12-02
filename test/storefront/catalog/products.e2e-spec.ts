@@ -146,6 +146,31 @@ describe('Products — Storefront (e2e)', () => {
       await request(server()).get(`/api/v1/products/${draft.id}/variants`).expect(404);
     });
 
+    it('GET /products/slug/:slug returns an ACTIVE product; a draft slug is 404', async () => {
+      const active = await publishedProduct();
+      await createVariant(active.id);
+      const draft = (await createProduct()) as { id: string; slug?: string };
+      const { slug } = (await request(server()).get(`/api/v1/products/${active.id}`).expect(200)).body as {
+        slug: string;
+      };
+
+      const res = await request(server()).get(`/api/v1/products/slug/${slug}`).expect(200);
+
+      expect(res.body).toMatchObject({ id: active.id, slug });
+      await request(server())
+        .get(`/api/v1/products/slug/${String(draft.slug)}`)
+        .expect(404);
+    });
+
+    it('GET /products/:id/variants/:variantId returns an ACTIVE Variant of an ACTIVE product', async () => {
+      const product = await publishedProduct();
+      const variant = await createVariant(product.id);
+
+      const res = await request(server()).get(`/api/v1/products/${product.id}/variants/${variant.id}`).expect(200);
+
+      expect(res.body).toMatchObject({ id: variant.id, sku: variant.sku });
+    });
+
     it('rejects a status filter on the storefront list', async () => {
       await request(server()).get('/api/v1/products?status=DRAFT').expect(400);
     });

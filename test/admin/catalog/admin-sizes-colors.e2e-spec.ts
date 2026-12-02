@@ -127,6 +127,21 @@ describe('Admin — sizes & colors (e2e)', () => {
       await createColor({ code: c, name: 'Đen 2', hex: '#000001' }).expect(409);
     });
 
+    it('ADMIN updates name, hex and isHidden of a color; the code stays; STAFF gets 403', async () => {
+      const c = code();
+      const created = await createColor({ code: c, name: 'Xanh', hex: '#0000FF' }).expect(201);
+      const id = created.body.id as string;
+
+      const res = await request(server())
+        .patch(`/api/v1/admin/colors/${id}`)
+        .set(auth(adminToken))
+        .send({ name: 'Xanh dương', hex: '#0000AA', isHidden: true })
+        .expect(200);
+
+      expect(res.body).toMatchObject({ id, code: c, name: 'Xanh dương', hex: '#0000AA', isHidden: true });
+      await request(server()).patch(`/api/v1/admin/colors/${id}`).set(auth(staffToken)).send({ name: 'X' }).expect(403);
+    });
+
     it('STAFF can list but gets 403 on color writes', async () => {
       await request(server()).get('/api/v1/admin/colors').set(auth(staffToken)).expect(200);
       await createColor({ code: code(), name: 'X', hex: '#123456' }, staffToken).expect(403);
