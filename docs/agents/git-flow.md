@@ -56,21 +56,33 @@ Không dùng `git push --force`.
 
 Conventional Commits, tiêu đề tối đa 100 ký tự, `commitlint` kiểm ở hook `commit-msg` và ở CI.
 
-| Type | Dùng khi |
-|---|---|
-| `feat` | Tính năng mới |
-| `fix` | Sửa lỗi |
-| `refactor` | Đổi cấu trúc, giữ hành vi |
-| `perf` | Hiệu năng |
-| `test` | Thêm hoặc sửa test |
-| `docs` | Tài liệu |
-| `style` | Định dạng, không đổi logic |
-| `chore` | Bảo trì, cấu hình |
-| `ci` | CI |
-| `build` | Build, dependency |
-| `revert` | Hoàn tác commit trước |
-| `security` | Thay đổi về bảo mật |
-| `architecture` | Ranh giới module, kiến trúc |
+Mỗi commit và mỗi PR có đúng một type. Chọn theo thứ tự dưới đây, dừng ở bước đầu tiên khớp:
+
+1. Chỉ hoàn tác một PR hoặc commit trước: `revert`.
+2. Lý do chính là vá lỗ hổng, siết quyền, auth hoặc secret: `security`, kể cả khi chỉ đụng CI hay tài liệu.
+3. Chỉ đụng một vùng không chạy trong sản phẩm: chỉ tài liệu là `docs`, chỉ test là `test`, chỉ `.github/workflows` là `ci`, chỉ dependency, runtime hoặc Docker là `build`, chỉ định dạng là `style`. Áp dụng cả khi mục đích là sửa lỗi.
+4. Đổi code chạy được (sản phẩm hoặc script tooling): `feat`, `fix`, `perf`, `architecture` hoặc `refactor` theo bảng.
+5. Còn lại: `chore`.
+
+Khi PR đụng nhiều vùng, chọn theo lý do chính ghi ở mục `Lý do` của body. Hai lý do ngang nhau thì tách PR. "Người dùng" tính theo từng repository: với repository workspace, tool mới cho dev là `feat`. Commit của Dependabot giữ type nó tự đặt.
+
+| Type | Dùng khi | Không dùng khi |
+|---|---|---|
+| `feat` | Thêm hành vi mới mà người dùng của repository hoặc client của API thấy được | Chỉ thêm test hay bộ E2E (`test`); thêm lớp hạ tầng mà hành vi không đổi (`architecture`, `refactor`) |
+| `fix` | Code chạy được đang làm sai so với spec hoặc ý định, và PR sửa code đó | Lỗi chỉ nằm trong tài liệu, test hoặc workflow (`docs`, `test`, `ci`); khả năng trước đây chưa có (`feat`) |
+| `refactor` | Đổi tên, dời file, tách hàm, xoá code chết trong một module, hành vi giữ nguyên | Phải sửa sơ đồ module trong `docs/architecture` hoặc luật kiểm ranh giới module (`architecture`) |
+| `architecture` | Đổi ranh giới module hoặc hướng phụ thuộc: sau khi merge phải sửa sơ đồ module hoặc luật kiểm ranh giới | Chỉ viết ADR hay tài liệu thiết kế (`docs`); đổi tên bên trong một module (`refactor`) |
+| `perf` | Mục tiêu chính là nhanh hơn hoặc nhẹ hơn, body có số đo trước và sau | Tối ưu là tác dụng phụ của việc khác |
+| `security` | Vá lỗ hổng, siết quyền, auth, secret, chặn injection | Bump dependency thường lệ (`build`); thêm tính năng đăng nhập (`feat`) |
+| `test` | Chỉ thêm hoặc sửa test, fixture, stub, bộ E2E, kể cả workflow chỉ phục vụ test | Test đi kèm một feat hoặc fix (lấy type của thay đổi đó) |
+| `docs` | Chỉ đổi tài liệu, ADR, plan, tracker, `AGENTS.md`, hoặc file sinh lại như `plan.md` | Có đổi script hay code đi kèm |
+| `style` | Chỉ đổi định dạng, khoảng trắng, thứ tự import | Đổi CSS hay giao diện (`feat`, `fix`) |
+| `ci` | Đổi `.github/workflows`, pipeline CI, phiên bản GitHub Actions | Workflow chỉ phục vụ một bộ test mới (`test`); vá lỗ hổng trong workflow (`security`) |
+| `build` | Đổi dependency, lockfile, phiên bản Node hay runtime, Dockerfile, compose, bundler, Contract Version được pin | Tool chỉ dùng ở máy dev như mise, mani, mprocs, husky (`chore`); GitHub Actions (`ci`) |
+| `chore` | Release, sync hướng dẫn và skill, cấu hình tooling cho dev hay Dependabot, git hooks | Khớp bất kỳ type nào ở trên |
+| `revert` | Tiêu đề `revert: <tiêu đề cũ>`, body ghi PR hoặc commit bị hoàn tác | Viết lại theo cách khác (type của cách mới) |
+
+Label GitHub `type:<type>` của PR theo type trong tiêu đề. Label `bug`, `enhancement`, `documentation` chỉ dùng cho Issue.
 
 `scope` không bắt buộc. Commit của Dependabot được bỏ qua.
 
@@ -82,7 +94,7 @@ Commit, tiêu đề PR và PR body không được nhắc tên công cụ AI, mo
 
 - Feature, fix, chore, docs nhắm vào `dev`; release và hotfix nhắm vào `main`.
 - Tiêu đề PR theo Conventional Commits và không chứa tên công cụ AI (`pr-title.yml`), vì squash dùng nó làm commit message.
-- Body theo `.github/pull_request_template.md` (`pr-body.yml`): đủ các mục `# Pull Request`, `## 1. Type` (tick đúng một ô), `## 2. Summary`, `## 3. Input / Output` (`### Input`, `### Output`), `## 4. Changes`, `## 5. Verification` (có dòng `- [x] Code review: <kết quả>`). Kiểm ở máy: `BODY="$(cat body.md)" bash scripts/check-pr-body.sh`.
+- Body theo `.github/pull_request_template.md` (`pr-body.yml`): đủ các mục `# Pull Request`, `## 1. Type` (tick đúng một ô, trùng type trong tiêu đề), `## 2. Summary`, `## 3. Input / Output` (`### Input`, `### Output`), `## 4. Changes`, `## 5. Verification` (có dòng `- [x] Code review: <kết quả>`). Kiểm ở máy: `BODY="$(cat body.md)" TITLE="<tiêu đề PR>" bash scripts/check-pr-body.sh`.
 - Mở PR ở trạng thái ready for review. Chỉ để draft khi người dùng yêu cầu.
 - Workflow `PR metadata` áp dụng cho PR do người dùng mở từ nhánh cùng repo, kể cả draft. Khi PR được mở, mở lại, chỉnh sửa hoặc cập nhật nhánh, workflow gán tác giả nếu chưa có assignee và thêm label GitHub `type:<type>` theo tiêu đề. Workflow giữ các label đã gắn, kể cả khi loại trong tiêu đề thay đổi. Tạo các label `type:*` trong từng repository trước khi bật workflow.
 - Merge khi không còn conflict, review không còn yêu cầu sửa và mọi check bắt buộc xanh.

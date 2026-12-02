@@ -1,8 +1,85 @@
 // Synced from the fashion-store workspace (shared/git/). Edit it there, not here.
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 
-import { isDependabotCommit, validateCommitMessage, validatePullRequestBody } from './git-policy.mjs';
+import {
+  COMMIT_TYPES,
+  commitTypeOf,
+  isDependabotCommit,
+  validateCommitMessage,
+  validatePullRequestBody,
+} from './git-policy.mjs';
+
+const bodyWithType = (type) => `# Pull Request
+
+## 1. Type
+- [x] ${type}
+
+## 2. Summary
+- **Thay đổi:** x.
+
+## 3. Input / Output
+### Input
+- x.
+### Output
+- x.
+
+## 4. Changes
+- **Other:** x.
+
+## 5. Verification
+- [x] Code review: no findings
+`;
+
+test('accepts every commit type as the PR Type', () => {
+  assert.equal(COMMIT_TYPES.length, 13);
+  for (const type of COMMIT_TYPES) {
+    assert.deepEqual(validatePullRequestBody(bodyWithType(type)), { valid: true, errors: [] }, type);
+  }
+});
+
+test('reads the type from a Conventional Commits title', () => {
+  assert.equal(commitTypeOf('feat(cart)!: add guest cart'), 'feat');
+  assert.equal(commitTypeOf('ci: bump actions'), 'ci');
+  assert.equal(commitTypeOf('Update readme'), undefined);
+});
+
+test('requires the ticked PR Type to match the title type when a title is given', () => {
+  assert.equal(validatePullRequestBody(bodyWithType('ci'), { title: 'ci(workflows): add labels' }).valid, true);
+  const mismatch = validatePullRequestBody(bodyWithType('chore'), { title: 'fix(tooling): pass on Windows' });
+  assert.equal(mismatch.valid, false);
+  assert.match(mismatch.errors.join('\n'), /"chore" must match the title type "fix"/);
+  assert.equal(validatePullRequestBody(bodyWithType('docs'), { title: 'Update docs' }).valid, false);
+});
+
+// CI runs shared/git/git-policy.mjs; applications run scripts/git-policy.mjs. Both must block.
+test('the CLI blocks an invalid body from any folder name', () => {
+  const policy = fileURLToPath(new URL('./git-policy.mjs', import.meta.url));
+  const dir = mkdtempSync(join(tmpdir(), 'git-policy-'));
+  try {
+    const copy = join(dir, 'shared', 'git', 'git-policy.mjs');
+    mkdirSync(join(dir, 'shared', 'git'), { recursive: true });
+    copyFileSync(policy, copy);
+    const bad = join(dir, 'bad.md');
+    const good = join(dir, 'good.md');
+    writeFileSync(bad, 'no template here');
+    writeFileSync(good, bodyWithType('fix'));
+    for (const script of [policy, copy]) {
+      const run = (...args) => spawnSync(process.execPath, [script, ...args], { encoding: 'utf8' });
+      assert.equal(run('pr', bad).status, 1, script);
+      assert.equal(run('pr', good).status, 0, script);
+      assert.equal(run('pr', good, 'docs: x').status, 1, script);
+      assert.equal(run('pr', good, 'fix: x').status, 0, script);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
 
 test('rejects AI attribution in commit messages', () => {
   const result = validateCommitMessage(

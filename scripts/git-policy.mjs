@@ -1,5 +1,7 @@
 // Synced from the fashion-store workspace (shared/git/). Edit it there, not here.
+import { realpathSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 
 const AI_AGENT_NAMES =
   '(claude|copilot|codex|chatgpt|openai|gpt|gemini|cursor|windsurf|cline|aider|devin|codeium|cody|tabnine|opencode|roo|continue|augment|replit|ai|agent|bot)';
@@ -23,7 +25,29 @@ const REQUIRED_PR_SECTIONS = [
   '## 5. Verification',
 ];
 
-const PR_TYPE_VALUES = '(feat|fix|refactor|perf|security|chore|docs|test|architecture)';
+// The Conventional Commits types of docs/agents/git-flow.md section 4. commitlint reads this list;
+// .github/workflows/pr-title.yml and pr-metadata.yml in the workspace keep their own copy.
+export const COMMIT_TYPES = [
+  'feat',
+  'fix',
+  'refactor',
+  'perf',
+  'security',
+  'chore',
+  'docs',
+  'test',
+  'architecture',
+  'style',
+  'ci',
+  'build',
+  'revert',
+];
+const PR_TYPE_LINE = new RegExp(`^- \\[[xX]\\] (${COMMIT_TYPES.join('|')})$`);
+
+// `feat(cart)!: add guest cart` -> `feat`
+export function commitTypeOf(title) {
+  return /^(\w+)(?:\([^)]*\))?!?:/.exec(title ?? '')?.[1];
+}
 
 export function validateCommitMessage(message) {
   const errors = [];
@@ -44,7 +68,8 @@ export function isDependabotCommit(message) {
   return DEPENDABOT_HEADER.test(normalized) && DEPENDABOT_SIGNOFF.test(normalized);
 }
 
-export function validatePullRequestBody(body) {
+// With `title`, the ticked Type must be the title's type, because the PR label follows the title.
+export function validatePullRequestBody(body, { title } = {}) {
   const errors = [];
   const normalized = (body ?? '').replace(/\r/g, '');
 
@@ -56,9 +81,12 @@ export function validatePullRequestBody(body) {
 
   const ticked = normalized
     .split('\n')
-    .filter((line) => new RegExp(`^- \\[[xX]\\] ${PR_TYPE_VALUES}$`).test(line)).length;
-  if (ticked !== 1) {
-    errors.push(`Tick exactly one PR Type checkbox (found ${ticked})`);
+    .map((line) => PR_TYPE_LINE.exec(line)?.[1])
+    .filter(Boolean);
+  if (ticked.length !== 1) {
+    errors.push(`Tick exactly one PR Type checkbox (found ${ticked.length})`);
+  } else if (title !== undefined && ticked[0] !== commitTypeOf(title)) {
+    errors.push(`PR Type checkbox "${ticked[0]}" must match the title type "${commitTypeOf(title) ?? '(none)'}"`);
   }
 
   const verificationStart = normalized.indexOf('## 5. Verification');
@@ -92,9 +120,9 @@ async function readStdin() {
 }
 
 async function main() {
-  const [kind, file] = process.argv.slice(2);
+  const [kind, file, title] = process.argv.slice(2);
   if (!kind || !file) {
-    console.error('Usage: node scripts/git-policy.mjs <pr|commit> <file|->');
+    console.error('Usage: node scripts/git-policy.mjs <pr|commit> <file|-> [PR title]');
     process.exit(2);
   }
 
@@ -108,7 +136,11 @@ async function main() {
   }
 
   const result =
-    kind === 'pr' ? validatePullRequestBody(content) : kind === 'commit' ? validateCommitMessage(content) : null;
+    kind === 'pr'
+      ? validatePullRequestBody(content, { title })
+      : kind === 'commit'
+        ? validateCommitMessage(content)
+        : null;
 
   if (!result) {
     console.error(`Unknown policy kind: ${kind}`);
@@ -120,6 +152,18 @@ async function main() {
   }
 }
 
-if (process.argv[1]?.endsWith('/scripts/git-policy.mjs')) {
+// Run the CLI only when this file is the entry point, wherever it lives: scripts/ in an
+// application, shared/git/ in the workspace and in CI. Compare real paths so Windows
+// separators and short (8.3) names do not hide the match.
+function isEntryPoint() {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync.native(process.argv[1]) === realpathSync.native(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+if (isEntryPoint()) {
   await main();
 }
