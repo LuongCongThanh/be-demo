@@ -82,6 +82,7 @@ Kế hoạch phát hành liên repo (Phase, việc của từng repo): `docs/bus
 | 74  | [`addressId` không phải UUID trả 404 hoặc 400, không phải 500](./tasks/todo/74-me-address-id-uuid/spec.md)                               | todo        | —                                                                                                                                                       |
 | 75  | [Fingerprint của Tính thử không chứa số tồn](./tasks/done/75-quote-fingerprint-without-stock/spec.md)                                    | done        | —                                                                                                                                                       |
 | 76  | [Bỏ index cũ "một ảnh chính cho mỗi Sản phẩm" để mỗi màu có ảnh chính riêng](./tasks/todo/76-drop-one-primary-per-product-index/spec.md) | todo        | —                                                                                                                                                       |
+| 77  | [E2e happy path cho 4 operation còn thiếu](./tasks/done/77-e2e-remaining-operations/spec.md)                                             | done        | 58-e2e-ci-gate                                                                                                                                          |
 
 ### Đã hoàn tất (`tasks/done/`)
 

@@ -136,6 +136,23 @@ describe('Admin — staff management (e2e)', () => {
       expect(ids).not.toContain(adminId);
     });
 
+    it('GET /admin/staff/:id returns the staff account; an admin or missing id is 404', async () => {
+      const { id } = await createStaff('Chi Tiet');
+
+      const res = await request(server())
+        .get(`/api/v1/admin/staff/${id}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .expect(200);
+
+      expect(res.body).toMatchObject({ id, name: 'Chi Tiet', status: 'ACTIVE' });
+      for (const other of [adminId, MISSING_ID]) {
+        await request(server())
+          .get(`/api/v1/admin/staff/${other}`)
+          .set('Authorization', `Bearer ${adminToken}`)
+          .expect(404);
+      }
+    });
+
     it('renames a staff account and records staff.rename', async () => {
       const { id } = await createStaff();
       const res = await request(server())
