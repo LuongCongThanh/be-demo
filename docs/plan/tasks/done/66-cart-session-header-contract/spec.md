@@ -10,7 +10,7 @@ blocked-by: []
 
 **What to build:** Ghi header `X-Cart-Session` của giỏ Khách vãng lai vào API Contract, để Storefront sinh kiểu từ contract thay vì tự đoán. Chỉ sửa tài liệu OpenAPI (decorator Swagger) và `docs/openapi/openapi.json`; hành vi API không đổi.
 
-**Nguồn:** Quyết định của người dùng ngày 2026-12-01: giữ cơ chế header, không chuyển sang cookie, và Backend khai header trong contract. BR-CRT-01, BR-CRT-02 (`docs/business/04-business-rules.md`). Phát hiện khi viết [ticket 59](../../todo/59-cart-e2e/spec.md) và storefront#51.
+**Nguồn:** Quyết định của người dùng ngày 2026-12-01: giữ cơ chế header, không chuyển sang cookie, và Backend khai header trong contract. BR-CRT-01, BR-CRT-02 (`docs/business/04-business-rules.md`). Phát hiện khi viết [ticket 59](../59-cart-e2e/spec.md) và storefront#51.
 
 Work Item: `P0-CON-BE-CART` trong Phase 0 (workspace `docs/business-implementation/phases/phase-0.md`).
 
