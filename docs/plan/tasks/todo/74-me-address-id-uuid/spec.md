@@ -8,7 +8,7 @@ blocked-by: []
 
 **Blocked by:** —
 
-**Nguồn:** phát hiện ở ticket [62](../62-identity-e2e-gaps/spec.md); cùng loại lỗi với [72](../72-cart-item-id-uuid/spec.md) và [73](../73-inventory-id-uuid/spec.md).
+**Nguồn:** phát hiện ở ticket [62](../../done/62-identity-e2e-gaps/spec.md); cùng loại lỗi với [72](../72-cart-item-id-uuid/spec.md) và [73](../73-inventory-id-uuid/spec.md).
 
 **Lỗi:** `PATCH /me/addresses/not-a-uuid` và `DELETE /me/addresses/not-a-uuid` trả 500: `me.controller.ts` không có `ParseUUIDPipe` cho `addressId`.
 
