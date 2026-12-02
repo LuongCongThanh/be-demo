@@ -38,6 +38,9 @@ jobs:
           node-version-file: .nvmrc
       - run: node --test scripts/sync-agent-configs.test.mjs
       - run: npm run agents:check
+      # Task 78: the specs that spawn tools or resolve paths, the ones that broke only on Windows.
+      - run: npm ci
+      - run: npx vitest run scripts/oxlint-boundaries/boundaries.spec.ts scripts/hooks/hook-parity.spec.ts
 
   commit-message-policy:
     runs-on: ubuntu-latest

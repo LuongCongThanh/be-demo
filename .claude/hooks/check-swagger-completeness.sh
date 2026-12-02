@@ -18,7 +18,7 @@ emit_reminder() {
 # Codex apply_patch can touch several files; check each one.
 while IFS= read -r FILE_PATH; do
   FILE_PATH="${FILE_PATH//\\//}"
-  [[ "$FILE_PATH" == /* ]] || FILE_PATH="$REPO_ROOT/$FILE_PATH"
+  [[ "$FILE_PATH" == /* || "$FILE_PATH" =~ ^[A-Za-z]:/ ]] || FILE_PATH="$REPO_ROOT/$FILE_PATH" # C:/... is absolute on Windows
   [[ -f "$FILE_PATH" ]] || continue
   BASENAME="${FILE_PATH##*/}"
 
