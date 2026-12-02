@@ -148,6 +148,41 @@ describe('Checkout quote and COD placement', () => {
     expect(orders.create).not.toHaveBeenCalled();
   });
 
+  it('BR-INV-06: keeps the quote valid when stock changes but still covers the order', async () => {
+    await storedQuote();
+    inventory.getAvailability.mockResolvedValue([
+      { variantId: 'variant-1', quantity: 3, reservedQuantity: 0, availableQuantity: 3 },
+    ]);
+
+    const result = await placeService.placeCod({ quoteId: 'quote-1' }, 'key-stock-moved');
+
+    expect(result).toMatchObject({ id: 'order-1' });
+    expect(inventory.commitStockForOrder).toHaveBeenCalledWith('order-1', [{ variantId: 'variant-1', quantity: 2 }]);
+  });
+
+  it('BR-INV-06: rejects placement with 409 when stock fell below the quoted quantity', async () => {
+    await storedQuote();
+    inventory.getAvailability.mockResolvedValue([
+      { variantId: 'variant-1', quantity: 1, reservedQuantity: 0, availableQuantity: 1 },
+    ]);
+
+    await expect(placeService.placeCod({ quoteId: 'quote-1' }, 'key-stock-short')).rejects.toThrow(ConflictError);
+    expect(inventory.commitStockForOrder).not.toHaveBeenCalled();
+    expect(orders.create).not.toHaveBeenCalled();
+  });
+
+  it('gives the same fingerprint for the same quote whatever the stock level', async () => {
+    const first = await calculator.calculate(request, undefined, new Date(), 'quote');
+    inventory.getAvailability.mockResolvedValue([
+      { variantId: 'variant-1', quantity: 9, reservedQuantity: 2, availableQuantity: 7 },
+    ]);
+
+    const second = await calculator.calculate(request, undefined, new Date(), 'quote');
+
+    expect(second.fingerprint).toBe(first.fingerprint);
+    expect(second.lines[0]?.availableQuantity).toBe(7);
+  });
+
   it('replays a successful request for the same key and body, and rejects a different body', async () => {
     const response = {
       id: 'order-1',

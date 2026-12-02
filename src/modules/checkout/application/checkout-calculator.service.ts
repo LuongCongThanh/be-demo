@@ -89,7 +89,9 @@ export class CheckoutCalculatorService {
     return {
       ...result,
       totalWeightGrams,
-      fingerprint: fingerprint({ input, ...result, totalWeightGrams }),
+      // Số tồn không thuộc fingerprint (ordering.md mục 5.1): tồn đổi mà vẫn đủ hàng thì quote còn hiệu lực;
+      // thiếu hàng do bước đặt đơn kiểm dưới khoá dòng.
+      fingerprint: fingerprint({ input, ...result, lines: lines.map(withoutStock), totalWeightGrams }),
     };
   }
 
@@ -117,4 +119,8 @@ export class CheckoutCalculatorService {
       throw error;
     }
   }
+}
+
+function withoutStock({ availableQuantity: _available, reservedQuantity: _reserved, ...line }: CheckoutLine) {
+  return line;
 }

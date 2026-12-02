@@ -1,6 +1,6 @@
 ---
-status: todo
-pr:
+status: done
+pr: #204
 blocked-by: []
 ---
 
@@ -16,4 +16,4 @@ blocked-by: []
 
 ## Tiêu chí nghiệm thu
 
-- [ ] Case e2e trên đạt; `npm run lint`, `typecheck`, `test`, `test:e2e` đạt.
+- [x] Case e2e trên đạt; `npm run lint`, `typecheck`, `test`, `test:e2e` đạt.
