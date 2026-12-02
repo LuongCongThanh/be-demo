@@ -8,21 +8,16 @@ import { CloudinaryClient } from '#src/infrastructure/storage/cloudinary.client.
 import { CategoryTranslationClient } from '#src/modules/catalog/category/infrastructure/category-translation.client.js';
 import { GoogleIdentityVerifier } from '#src/modules/identity/auth/application/ports/google-identity.verifier.js';
 import { recordContractOperations } from './contract-operation-recorder.js';
+import { FakeImageStorage } from './fake-image-storage.js';
 
 const ALWAYS_ALLOW = { canActivate: () => true };
-
-/** E2e không gọi kho ảnh thật: mọi key coi như đã upload một JPEG 1 KB. */
-const FAKE_STORAGE: Partial<CloudinaryClient> = {
-  publicUrl: () => null,
-  signUpload: () => ({ uploadUrl: 'https://storage.test/upload', fields: {}, expiresAt: new Date() }),
-  findImage: () => Promise.resolve({ bytes: 1024, format: 'jpg' }),
-  destroy: () => Promise.resolve(),
-};
 
 type TestAppOptions = {
   categoryTranslationClient?: Pick<CategoryTranslationClient, 'enabled' | 'translate'>;
   /** Replaces the Google ID token check (test/support/fake-google-identity-verifier.ts). */
   googleIdentityVerifier?: GoogleIdentityVerifier;
+  /** Kho ảnh giả của spec (mặc định một `FakeImageStorage` mới: mọi key là JPEG 1 KB). */
+  imageStorage?: FakeImageStorage;
 };
 
 /**
@@ -34,8 +29,8 @@ type TestAppOptions = {
  * what that spec is testing.
  *
  * Rate limiting itself is verified for real, unstubbed, in
- * `auth-rate-limiting.e2e-spec.ts`. The image storage adapter is stubbed too,
- * so specs never call Cloudinary.
+ * `auth-rate-limiting.e2e-spec.ts`. The image storage adapter is replaced by
+ * `FakeImageStorage` too, so specs never call Cloudinary.
  */
 export async function createTestApp(
   options: TestAppOptions = {},
@@ -52,7 +47,7 @@ export async function createTestApp(
     .overrideGuard(EmailThrottlerGuard)
     .useValue(ALWAYS_ALLOW)
     .overrideProvider(CloudinaryClient)
-    .useValue(FAKE_STORAGE);
+    .useValue(options.imageStorage ?? new FakeImageStorage());
 
   if (options.categoryTranslationClient) {
     moduleBuilder.overrideProvider(CategoryTranslationClient).useValue(options.categoryTranslationClient);
