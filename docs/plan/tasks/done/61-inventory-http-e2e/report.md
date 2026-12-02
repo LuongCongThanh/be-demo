@@ -23,9 +23,9 @@ Code: `GET` cần `CATALOG_PRODUCT_VIEW`, ba route ghi cần `CATALOG_PRODUCT_MA
 
 ## Lỗi tìm thấy
 
-| Task                                  | Route và input                                                                       | Thực tế | Đúng         |
-| ------------------------------------- | ------------------------------------------------------------------------------------ | ------- | ------------ |
-| [73](../73-inventory-id-uuid/spec.md) | `GET /admin/inventory/not-a-uuid`, `/adjust`, `/counts`, `counts/not-a-uuid/confirm` | 500     | 404 hoặc 400 |
+| Task                                          | Route và input                                                                       | Thực tế | Đúng         |
+| --------------------------------------------- | ------------------------------------------------------------------------------------ | ------- | ------------ |
+| [73](../../todo/73-inventory-id-uuid/spec.md) | `GET /admin/inventory/not-a-uuid`, `/adjust`, `/counts`, `counts/not-a-uuid/confirm` | 500     | 404 hoặc 400 |
 
 ## Kiểm tra
 

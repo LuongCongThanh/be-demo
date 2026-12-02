@@ -8,7 +8,7 @@ blocked-by: []
 
 **Blocked by:** —
 
-**Nguồn:** phát hiện ở ticket [61](../61-inventory-http-e2e/spec.md); cùng loại lỗi với [72](../72-cart-item-id-uuid/spec.md).
+**Nguồn:** phát hiện ở ticket [61](../../done/61-inventory-http-e2e/spec.md); cùng loại lỗi với [72](../72-cart-item-id-uuid/spec.md).
 
 **Lỗi:** `GET /admin/inventory/not-a-uuid`, `POST /admin/inventory/not-a-uuid/adjust`, `POST /admin/inventory/not-a-uuid/counts`, `POST /admin/inventory/counts/not-a-uuid/confirm` trả 500: `inventory.controller.ts` không có `ParseUUIDPipe` cho `variantId` và `countId`, Prisma ném lỗi định dạng UUID.
 
