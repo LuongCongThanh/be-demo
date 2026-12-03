@@ -23,8 +23,5 @@ if ! echo "$branch" | grep -Eq '^(feature|fix|chore|docs|hotfix)/[a-z0-9]+(-[a-z
   exit 1
 fi
 
-has() { node -e "process.exit(require('./package.json').scripts?.['$1'] ? 0 : 1)"; }
-
+# Tests run in CI, which every PR must pass before merge; a push only needs to type-check.
 $run typecheck
-# A repository may define test:push to run a narrower suite here; CI still runs the full one.
-if has test:push; then $run test:push; else $run test; fi
