@@ -90,4 +90,4 @@ BR-INV-01–12; US-701–703; ADR 0003, ADR 0010.
 
 ## 9. Câu hỏi mở
 
-- Danh sách lý do điều chỉnh cố định hay Staff nhập tự do? Business chỉ ví dụ (kiểm kê, hàng lỗi, hàng mẫu) — schema lưu `inventory_movements.reason` dạng text tự do; nếu cần danh sách cố định thì validate ở DTO.
+- ~~Danh sách lý do điều chỉnh cố định hay Staff nhập tự do?~~ Chốt 2026-12-02 (workspace `phase-0-decisions` ticket 03): danh sách cố định `RECEIPT`, `DAMAGED`, `SAMPLE`, `COUNT_CORRECTION`, `OTHER` (bắt buộc ghi chú); Nhập kho là lý do `RECEIPT` của Điều chỉnh tồn kho, không có operation riêng. Làm trong task 65.

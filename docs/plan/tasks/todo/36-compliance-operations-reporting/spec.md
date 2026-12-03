@@ -15,7 +15,7 @@ blocked-by:
 **Blocked by:** 17-access-admin-api, 28-cod-checkout, 33-staff-order-operations, 34-returns-refunds
 
 - [ ] Đăng ký và checkout thu Consent không tick sẵn; lưu riêng consent xử lý dữ liệu và email marketing kèm phiên bản chính sách, thời điểm và kênh.
-- [ ] Cấu hình FallbackShippingFee, FreeShippingThreshold, CodLimit và ánh xạ phường/xã GHN chỉ bởi Admin.
+- [ ] Cấu hình FallbackShippingFee, FreeShippingThreshold, CodLimit và ánh xạ phường/xã GHN chỉ bởi Admin, qua Quyền `ADMINISTRATION_SETTINGS_VIEW` và `ADMINISTRATION_SETTINGS_MANAGE` (tên chốt 2026-12-02, workspace `phase-0-decisions` ticket 03); role mặc định của Staff không có hai Quyền này. API cho CMS (cms#05/07, quyết định 2026-12-02: Settings ở lại Phase 4 trong ticket này): đọc và cập nhật ba giá trị qua endpoint Back-office; mỗi lần thay đổi ghi lịch sử (giá trị trước/sau, người thực hiện, thời điểm) và có endpoint đọc lịch sử đó.
 - [ ] Yêu cầu xoá dữ liệu chỉ bắt đầu khi mọi đơn liên quan đã chót và không còn Hoàn tiền chờ; hoàn tất chỉ khi tất cả bước bắt buộc thành công.
 - [ ] Đơn Khách vãng lai chưa gắn Tài khoản không dùng yêu cầu xoá trong tài khoản; Staff có thể lập yêu cầu riêng qua kênh hỗ trợ với số điện thoại và mã đơn, xác minh người yêu cầu trước khi xử lý, rồi chỉ ẩn danh khi mọi đơn liên quan đã ở trạng thái cuối và không còn Hoàn tiền chờ (US-1101 AC1, AC4–5; CMP-05).
 - [ ] Mở chi tiết Khách hàng hoặc Đơn hàng và tra cứu số điện thoại tạo lịch sử truy cập; mở danh sách đơn không tạo log.
