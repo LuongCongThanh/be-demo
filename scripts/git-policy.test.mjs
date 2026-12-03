@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   COMMIT_TYPES,
+  SHORT_BODY_TYPES,
   commitTypeOf,
   isDependabotCommit,
   validateCommitMessage,
@@ -142,6 +143,19 @@ test('accepts a template-shaped PR body', () => {
 `;
 
   assert.deepEqual(validatePullRequestBody(body), { valid: true, errors: [] });
+});
+
+test('a chore/docs-style PR may keep only sections 1, 2 and 5; a feat/fix PR may not', () => {
+  const short = (type) =>
+    `# Pull Request\n\n## 1. Type\n\n- [x] ${type}\n\n## 2. Summary\n\n- **Thay đổi:** x\n\n## 5. Verification\n\n- [x] Code review: no findings\n`;
+  for (const type of SHORT_BODY_TYPES) {
+    assert.deepEqual(validatePullRequestBody(short(type), { title: `${type}: x` }), { valid: true, errors: [] }, type);
+  }
+  assert.deepEqual(validatePullRequestBody(short('docs')), { valid: true, errors: [] });
+  const feat = validatePullRequestBody(short('feat'), { title: 'feat(cart): x' });
+  assert.equal(feat.valid, false);
+  assert.ok(feat.errors.includes('Missing required section: ## 3. Input / Output'));
+  assert.equal(validatePullRequestBody(short('fix')).valid, false);
 });
 
 test('accepts the template without an optional section 6', () => {

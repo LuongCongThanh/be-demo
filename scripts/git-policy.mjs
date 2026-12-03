@@ -69,20 +69,28 @@ export function isDependabotCommit(message) {
 }
 
 // With `title`, the ticked Type must be the title's type, because the PR label follows the title.
+// A PR of these types may keep only sections 1, 2 and 5 of the template (docs/agents/git-flow.md section 6).
+export const SHORT_BODY_TYPES = ['chore', 'docs', 'ci', 'test', 'style', 'build', 'revert'];
+const SHORT_BODY_SECTIONS = ['# Pull Request', '## 1. Type', '## 2. Summary', '## 5. Verification'];
+
 export function validatePullRequestBody(body, { title } = {}) {
   const errors = [];
   const normalized = (body ?? '').replace(/\r/g, '');
-
-  for (const section of REQUIRED_PR_SECTIONS) {
-    if (!normalized.includes(section)) {
-      errors.push(`Missing required section: ${section}`);
-    }
-  }
 
   const ticked = normalized
     .split('\n')
     .map((line) => PR_TYPE_LINE.exec(line)?.[1])
     .filter(Boolean);
+  // Without a title the ticked box decides; with one, a mismatch is reported below anyway.
+  const type = title !== undefined ? commitTypeOf(title) : ticked.length === 1 ? ticked[0] : undefined;
+  const required = SHORT_BODY_TYPES.includes(type) ? SHORT_BODY_SECTIONS : REQUIRED_PR_SECTIONS;
+
+  for (const section of required) {
+    if (!normalized.includes(section)) {
+      errors.push(`Missing required section: ${section}`);
+    }
+  }
+
   if (ticked.length !== 1) {
     errors.push(`Tick exactly one PR Type checkbox (found ${ticked.length})`);
   } else if (title !== undefined && ticked[0] !== commitTypeOf(title)) {

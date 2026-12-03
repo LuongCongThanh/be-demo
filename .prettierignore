@@ -30,3 +30,4 @@ commitlint.config.mjs
 docs/agents/ticket-flow.md
 .github/workflows/pr-metadata.yml
 .github/dependabot.yml
+scripts/check-pr-command.mjs

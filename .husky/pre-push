@@ -23,5 +23,5 @@ if ! echo "$branch" | grep -Eq '^(feature|fix|chore|docs|hotfix)/[a-z0-9]+(-[a-z
   exit 1
 fi
 
+# Tests run in CI, which every PR must pass before merge; a push only needs to type-check.
 $run typecheck
-$run test
