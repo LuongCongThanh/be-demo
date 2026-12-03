@@ -158,7 +158,11 @@ export function validateTypeMatchesChanges(title, files) {
   const allowed = TYPE_ALLOWED_GROUPS[type];
   const errors = [];
   if (allowed) {
-    const outside = files.filter((file) => !allowed.includes(changeGroupOf(file)));
+    // A test file counts as a test wherever it lives, so a tooling spec under scripts/ fits a `test` PR.
+    const isTestFile = (file) => TEST_FILE.test(file.replace(/\\/g, '/'));
+    const outside = files.filter(
+      (file) => !allowed.includes(changeGroupOf(file)) && !(allowed.includes('test') && isTestFile(file)),
+    );
     if (outside.length > 0) {
       errors.push(`A "${type}" PR may change only ${allowed.join(' and ')} files; pick another type for: ${outside.slice(0, 5).join(', ')}`);
     }

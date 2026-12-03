@@ -180,6 +180,9 @@ test('a docs PR changes only docs and a test PR only tests and docs', () => {
   assert.equal(validateTypeMatchesChanges('docs(plan): x', ['docs/a.md', 'src/a.ts']).valid, false);
   assert.equal(validateTypeMatchesChanges('test(cart): x', ['src/a.test.ts', 'docs/a.md']).valid, true);
   assert.equal(validateTypeMatchesChanges('test(cart): x', ['src/a.ts']).valid, false);
+  assert.equal(validateTypeMatchesChanges('test(tooling): x', ['scripts/hooks/hook-parity.spec.ts']).valid, true);
+  assert.equal(validateTypeMatchesChanges('test(tooling): x', ['scripts/hooks/run.ts']).valid, false);
+  assert.equal(validateTypeMatchesChanges('docs(x): x', ['scripts/a.spec.ts']).valid, false);
   assert.equal(validateTypeMatchesChanges('chore(config): x', ['src/a.ts']).valid, true);
 });
 
