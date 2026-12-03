@@ -218,7 +218,9 @@ function outcomesFor(event: Event, build: Scenario['build']) {
   return Object.fromEntries(AGENTS.map((agent) => [agent, outcome(agent, event, build(agent))]));
 }
 
-describe('hook outcomes are identical across agents', () => {
+// Each case spawns every agent's hook through bash, about 1-2.5 s on Windows alone; a full
+// parallel run pushes that past the 5 s default, so this file gets a wider budget.
+describe('hook outcomes are identical across agents', { timeout: 20_000 }, () => {
   it.each(PRE_TOOL_SCENARIOS)('before: $name → $expected for every agent', ({ build, expected }) => {
     expect(outcomesFor('PreToolUse', build)).toEqual({ claude: expected, codex: expected, copilot: expected });
   });
