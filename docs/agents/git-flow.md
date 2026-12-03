@@ -105,6 +105,7 @@ Commit, tiêu đề PR và PR body không được nhắc tên công cụ AI, mo
 
 ## 7. Merge
 
+- **Người dùng duyệt trước khi merge.** CI xanh chưa đủ: agent chỉ chạy `gh pr merge` sau khi người dùng đã xem PR và bảo merge PR đó trong cuộc trò chuyện. Khi CI xanh, agent báo link PR rồi dừng chờ. `.claude/settings.json` đặt `gh pr merge` vào danh sách `ask`, nên lệnh merge luôn hỏi lại người dùng.
 - Branch → `dev`: **Squash and merge**. Lịch sử `dev` mỗi PR một commit.
 - `dev` → `main`: **Create a merge commit**, để giữ mốc release.
 - GitHub tự xoá branch sau khi merge.

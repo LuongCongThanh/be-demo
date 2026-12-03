@@ -34,8 +34,8 @@ Ticket cũ giữ nguyên trạng thái đã ghi, không sửa lại cho khớp b
 
 ## 2. Quyền
 
-- **Chỉ người:** chuyển `todo` sang `ready-for-agent`; quyết định `wontfix`; merge `dev` vào `main` và tag release; đặt secret; đổi cấu hình bảo vệ branch.
-- **Agent tự làm:** đặt `in-progress` và `done`; tạo branch, commit, push, mở PR; review diff; squash merge vào `dev` khi review xong và mọi check bắt buộc xanh.
+- **Chỉ người:** chuyển `todo` sang `ready-for-agent`; duyệt từng PR trước khi merge (`git-flow.md` mục 7); quyết định `wontfix`; merge `dev` vào `main` và tag release; đặt secret; đổi cấu hình bảo vệ branch.
+- **Agent tự làm:** đặt `in-progress` và `done`; tạo branch, commit, push, mở PR; review diff; squash merge vào `dev` khi review xong, mọi check bắt buộc xanh và người dùng đã bảo merge PR đó.
 - **Agent hỏi người trước khi:** merge một PR mà muốn giải conflict thì phải viết lại tính năng; đụng file, lệnh hoặc secret bị chặn (`.agent-stop`, file được bảo vệ).
 
 ## 3. Các bước
@@ -54,7 +54,7 @@ Ticket cũ giữ nguyên trạng thái đã ghi, không sửa lại cho khớp b
 7. **Làm.** Tạo branch `<prefix>/NN-slug` từ `origin/dev`, đặt `in-progress` trên branch. Làm theo kỹ năng của repo ghi trong `issue-tracker.md`, viết test theo mức rủi ro trong chiến lược test của repo. Chạy nhiều Ticket song song thì mỗi Ticket một git worktree, tối đa khoảng 5 worktree cùng lúc.
 8. **Mở PR** vào `dev` theo `git-flow.md` mục 6, ở trạng thái ready for review.
 9. **Đóng Ticket trong cùng PR.** Khi đã có số PR, đẩy thêm một commit: `status: done`, `pr: #N`, artifact repo yêu cầu (ví dụ `report.md`), `git mv` thư mục sang `done/` (CMS: khi mọi issue của feature đã xong), sửa link trỏ tới nó và bảng `docs/plan/README.md`. Ticket thành `done` trên `dev` đúng lúc PR merge. Không mở PR riêng chỉ để đánh dấu `done`.
-10. **Review và merge.** Review diff thật và sửa các phát hiện; CI xanh chưa đủ. Ghi kết quả vào dòng `Code review:` của PR body. Rebase lên `origin/dev`, rồi squash merge khi mọi check bắt buộc xanh.
+10. **Review và merge.** Review diff thật và sửa các phát hiện; CI xanh chưa đủ. Ghi kết quả vào dòng `Code review:` của PR body. Rebase lên `origin/dev`. Khi mọi check bắt buộc xanh, báo link PR và chờ người dùng xem; chỉ squash merge sau khi người dùng bảo merge.
 
 ### Hoàn tất
 
