@@ -149,7 +149,7 @@ Kiểm tra nào cần chạy được quyết định theo **file thay đổi**,
 | `tooling` | `scripts/`, `.claude/`, `.husky/`, `.agents/`, `.codex/` | Lint, typecheck và test của tooling; không build hay test `src` |
 | `code` | Mọi file khác, kể cả config ở root (`package.json`, lockfile, `tsconfig*`, config ESLint/Vitest/Vite/Next) | Đầy đủ |
 
-Script mà build hoặc test của app gọi tới tính là `code`; mỗi repo tự liệt kê các script đó khi lọc CI theo nhóm. Type phải khớp với file: PR `docs` chỉ được sửa file nhóm `docs`, PR `test` chỉ được sửa file nhóm `test` và `docs` (`git-policy.mjs changes`, chạy trong `pr-title.yml`).
+Script mà build hoặc test của app gọi tới tính là `code`; mỗi repo tự liệt kê các script đó khi lọc CI theo nhóm. Type phải khớp với file: PR `docs` chỉ được sửa file nhóm `docs`, PR `test` chỉ được sửa file test (ở bất kỳ đâu, kể cả test của tooling) và file `docs` (`git-policy.mjs changes`, chạy trong `pr-title.yml`).
 
 ## 10. Bảo vệ branch trên GitHub
 
