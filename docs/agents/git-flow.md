@@ -52,6 +52,8 @@ git push --force-with-lease
 
 Không dùng `git push --force`.
 
+Khi người dùng bảo commit hoặc push, việc chỉ xong khi branch đã push **và** có PR mở vào `dev` (tạo mới hoặc cập nhật PR đang mở của branch), body qua được kiểm tra ở mục 6. Thay đổi cùng chủ đề đi tiếp vào PR đang mở của branch hiện tại; chỉ tách PR mới khi khác repository, khác Ticket, hoặc mục 4 bắt tách vì hai lý do ngang nhau.
+
 ## 4. Commit
 
 Conventional Commits, tiêu đề tối đa 100 ký tự, `commitlint` kiểm ở hook `commit-msg` và ở CI.
@@ -94,7 +96,7 @@ Commit, tiêu đề PR và PR body không được nhắc tên công cụ AI, mo
 
 - Feature, fix, chore, docs nhắm vào `dev`; release và hotfix nhắm vào `main`.
 - Tiêu đề PR theo Conventional Commits và không chứa tên công cụ AI (`pr-title.yml`), vì squash dùng nó làm commit message.
-- Body theo `.github/pull_request_template.md` (`pr-body.yml`): đủ các mục `# Pull Request`, `## 1. Type` (tick đúng một ô, trùng type trong tiêu đề), `## 2. Summary`, `## 3. Input / Output` (`### Input`, `### Output`), `## 4. Changes`, `## 5. Verification` (có dòng `- [x] Code review: <kết quả>`). Kiểm ở máy: `BODY="$(cat body.md)" TITLE="<tiêu đề PR>" bash scripts/check-pr-body.sh`.
+- Body theo `.github/pull_request_template.md` (`pr-body.yml`): đủ các mục `# Pull Request`, `## 1. Type` (tick đúng một ô, trùng type trong tiêu đề), `## 2. Summary`, `## 3. Input / Output` (`### Input`, `### Output`), `## 4. Changes`, `## 5. Verification` (có dòng `- [x] Code review: <kết quả>`). Kiểm ở máy: `BODY="$(cat body.md)" TITLE="<tiêu đề PR>" bash scripts/check-pr-body.sh`. Với agent, hook PreToolUse `check-pr-command.mjs` (workspace: `shared/git/`, repo: `scripts/`) tự chạy kiểm tra này trước `gh pr create` / `gh pr edit` và chặn lệnh khi body sai, nên body phải nằm trong file và truyền bằng `--body-file`.
 - Mở PR ở trạng thái ready for review. Chỉ để draft khi người dùng yêu cầu.
 - Workflow `PR metadata` áp dụng cho PR do người dùng mở từ nhánh cùng repo, kể cả draft. Khi PR được mở, mở lại, chỉnh sửa hoặc cập nhật nhánh, workflow gán tác giả nếu chưa có assignee và thêm label GitHub `type:<type>` theo tiêu đề. Workflow giữ các label đã gắn, kể cả khi loại trong tiêu đề thay đổi. Tạo các label `type:*` trong từng repository trước khi bật workflow.
 - Merge khi không còn conflict, review không còn yêu cầu sửa và mọi check bắt buộc xanh.
@@ -127,8 +129,8 @@ Production chỉ deploy từ `main`. Tag `openapi-vX.Y.Z` của Backend là Cont
 | Hook | Chạy | Chặn khi |
 |---|---|---|
 | `pre-commit` | `agents:check` (nếu repo có), `git-policy:test`, `lint-staged` | Cấu hình agent lệch, policy hỏng, file staged không qua lint/format |
-| `commit-msg` | `commitlint` | Sai Conventional Commits, tiêu đề > 100 ký tự, có AI attribution |
-| `pre-push` | Kiểm tra đích và tên branch, `typecheck`, `test` | Push branch thẳng vào `main`/`dev`/`master`; tên branch sai mục 2; typecheck hoặc test lỗi |
+| `commit-msg` | `commitlint` (gọi thẳng `node node_modules/@commitlint/cli/cli.js`, vì `npx` trên Windows có thể chạy shim `.CMD` sai thư mục) | Sai Conventional Commits, tiêu đề > 100 ký tự, có AI attribution |
+| `pre-push` | Kiểm tra đích và tên branch, `typecheck`, `test:push` nếu repo có (bộ test hẹp hơn), không thì `test` | Push branch thẳng vào `main`/`dev`/`master`; tên branch sai mục 2; typecheck hoặc test lỗi |
 
 Push chỉ có tag (ví dụ `git push origin vX.Y.Z`) bỏ qua kiểm tra tên branch, typecheck và test, kể cả khi đang đứng ở `dev`. Hook có thể bị bỏ qua bằng `--no-verify`; branch protection là lớp chặn phía GitHub.
 

@@ -1,2 +1,4 @@
 # Synced from the fashion-store workspace (shared/git/husky/). Edit it there, not here.
-npx --no -- commitlint --edit "$1"
+# Runs commitlint's own entry point with node: on Windows, npx can start the .CMD shim
+# from the wrong folder and fail with "Cannot find module ...\@commitlint\cli\cli.js".
+node node_modules/@commitlint/cli/cli.js --edit "$1"
