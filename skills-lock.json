@@ -1,186 +1,186 @@
 {
-  "version": 2,
   "skills": {
     "api-security-review": {
-      "source": "OWASP/secure-agent-playbook",
       "commit": "65d4efd2cd0b081d52101e9708792b944e4ddebb",
-      "sourceType": "github",
+      "computedHash": "3278d70ea006ffb3c0457114fae4fa45263fefadec48d08487969aba195aa673",
       "skillPath": "plugins/code-security-skills/skills/api-security-review/SKILL.md",
-      "computedHash": "3278d70ea006ffb3c0457114fae4fa45263fefadec48d08487969aba195aa673"
+      "source": "OWASP/secure-agent-playbook",
+      "sourceType": "github"
     },
     "code-review": {
-      "source": "mattpocock/skills",
-      "commit": "5863806dd4e15c63174bee4e7515a4256792ecfa",
-      "sourceType": "github",
+      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "computedHash": "ce86b40a3d1648a0018b712f0c70704e6c2316b2a9b9e915ab116916a31273dc",
       "skillPath": "skills/engineering/code-review/SKILL.md",
-      "computedHash": ""
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "codebase-design": {
-      "source": "mattpocock/skills",
-      "commit": "5863806dd4e15c63174bee4e7515a4256792ecfa",
-      "sourceType": "github",
+      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "computedHash": "d40f025dc1b0f2020663260f38f2bcb8d6ed3523afb11e5fda624b01238677e8",
       "skillPath": "skills/engineering/codebase-design/SKILL.md",
-      "computedHash": ""
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "diagnosing-bugs": {
-      "source": "mattpocock/skills",
-      "commit": "5863806dd4e15c63174bee4e7515a4256792ecfa",
-      "sourceType": "github",
+      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "computedHash": "87c78ae966e591f9ceb177789cc5cc9de69277cd26679ffd36ca5300f430d513",
       "skillPath": "skills/engineering/diagnosing-bugs/SKILL.md",
-      "computedHash": ""
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "docker-compose-patterns": {
-      "source": "docker/skills",
       "commit": "caeee2024f7527d890a29dd1732b62a112f56d0e",
-      "sourceType": "github",
+      "computedHash": "fd752b44e789bbf42f8c0edd92df89c84871d46aee92785230e5260f866e8f99",
       "skillPath": "skills/docker-compose-patterns/SKILL.md",
-      "computedHash": "fd752b44e789bbf42f8c0edd92df89c84871d46aee92785230e5260f866e8f99"
+      "source": "docker/skills",
+      "sourceType": "github"
     },
     "domain-modeling": {
-      "source": "mattpocock/skills",
-      "commit": "5863806dd4e15c63174bee4e7515a4256792ecfa",
-      "sourceType": "github",
+      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "computedHash": "ac7f5e4da794edf7939deeef09bce56c3e5d24de32d63c04eea2b8adb8b05880",
       "skillPath": "skills/engineering/domain-modeling/SKILL.md",
-      "computedHash": ""
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "finishing-a-development-branch": {
-      "source": "sickn33/agentic-awesome-skills",
       "commit": "55d9399a4ea05dccbfccfa63ad430478c74ca1e9",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/finishing-a-development-branch/SKILL.md",
-      "computedHash": ""
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
     },
     "grill-with-docs": {
-      "source": "mattpocock/skills",
-      "commit": "5863806dd4e15c63174bee4e7515a4256792ecfa",
-      "sourceType": "github",
+      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "computedHash": "02e258f41d210f9b2e7cce9faf62b3c59e8fcebe5d2736369c3cd07d471324f8",
       "skillPath": "skills/engineering/grill-with-docs/SKILL.md",
-      "computedHash": ""
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "grilling": {
-      "source": "mattpocock/skills",
-      "commit": "5863806dd4e15c63174bee4e7515a4256792ecfa",
-      "sourceType": "github",
+      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "computedHash": "485451958784497cd4c4dbea13cb5bbb579da58fac0d0e45f3bcb310fab68ac7",
       "skillPath": "skills/productivity/grilling/SKILL.md",
-      "computedHash": ""
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "implement": {
-      "source": "mattpocock/skills",
       "commit": "5863806dd4e15c63174bee4e7515a4256792ecfa",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/engineering/implement/SKILL.md",
-      "computedHash": ""
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "nestjs-best-practices": {
-      "source": "Kadajett/agent-nestjs-skills",
       "commit": "3986e0cede33958e000f959031cbee0cd83c2941",
-      "sourceType": "github",
+      "computedHash": "15dfabf74412bab8e6232cbe111b56048aac496d2f151a08995f305475d82fad",
       "skillPath": "skills/nestjs-best-practices/SKILL.md",
-      "computedHash": "15dfabf74412bab8e6232cbe111b56048aac496d2f151a08995f305475d82fad"
+      "source": "Kadajett/agent-nestjs-skills",
+      "sourceType": "github"
     },
     "prisma-cli": {
-      "source": "prisma/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "prisma-cli/SKILL.md",
-      "computedHash": ""
+      "source": "prisma/skills",
+      "sourceType": "github"
     },
     "prisma-client-api": {
-      "source": "prisma/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "prisma-client-api/SKILL.md",
-      "computedHash": ""
+      "source": "prisma/skills",
+      "sourceType": "github"
     },
     "prisma-compute": {
-      "source": "prisma/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "prisma-compute/SKILL.md",
-      "computedHash": ""
+      "source": "prisma/skills",
+      "sourceType": "github"
     },
     "prisma-database-setup": {
-      "source": "prisma/skills",
       "commit": "a6f192959cf43b08aa330fe1ffca090267215812",
-      "sourceType": "github",
+      "computedHash": "79848d903a92d69c3ee173fe26e565381b7b8a2ca66f82da156093e981087ce5",
       "skillPath": "prisma-database-setup/SKILL.md",
-      "computedHash": "79848d903a92d69c3ee173fe26e565381b7b8a2ca66f82da156093e981087ce5"
+      "source": "prisma/skills",
+      "sourceType": "github"
     },
     "prisma-driver-adapter-implementation": {
-      "source": "prisma/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "prisma-driver-adapter-implementation/SKILL.md",
-      "computedHash": ""
+      "source": "prisma/skills",
+      "sourceType": "github"
     },
     "prisma-mongodb-upgrade": {
-      "source": "prisma/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "prisma-mongodb-upgrade/SKILL.md",
-      "computedHash": ""
+      "source": "prisma/skills",
+      "sourceType": "github"
     },
     "prisma-postgres": {
-      "source": "prisma/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "prisma-postgres/SKILL.md",
-      "computedHash": ""
+      "source": "prisma/skills",
+      "sourceType": "github"
     },
     "prisma-postgres-setup": {
-      "source": "prisma/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "prisma-postgres-setup/SKILL.md",
-      "computedHash": ""
+      "source": "prisma/skills",
+      "sourceType": "github"
     },
     "prisma-upgrade-v7": {
-      "source": "prisma/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "prisma-upgrade-v7/SKILL.md",
-      "computedHash": ""
+      "source": "prisma/skills",
+      "sourceType": "github"
     },
     "subagent-driven-development": {
-      "source": "sickn33/agentic-awesome-skills",
       "commit": "55d9399a4ea05dccbfccfa63ad430478c74ca1e9",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/subagent-driven-development/SKILL.md",
-      "computedHash": ""
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
     },
     "systematic-debugging": {
-      "source": "sickn33/agentic-awesome-skills",
       "commit": "55d9399a4ea05dccbfccfa63ad430478c74ca1e9",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/systematic-debugging/SKILL.md",
-      "computedHash": ""
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
     },
     "tdd": {
-      "source": "mattpocock/skills",
-      "commit": "5863806dd4e15c63174bee4e7515a4256792ecfa",
-      "sourceType": "github",
+      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "computedHash": "e3e0f78ff1c2d52ffefa0378baa1e80e129d359288cf9a56f4e59afcd2aac86c",
       "skillPath": "skills/engineering/tdd/SKILL.md",
-      "computedHash": ""
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "to-spec": {
-      "source": "mattpocock/skills",
-      "commit": "5863806dd4e15c63174bee4e7515a4256792ecfa",
-      "sourceType": "github",
+      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "computedHash": "eb934b5eda9523c7853a2741544bd4721ee1bea471f5a04f8397827f67bdbdda",
       "skillPath": "skills/engineering/to-spec/SKILL.md",
-      "computedHash": ""
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "to-tickets": {
-      "source": "mattpocock/skills",
-      "commit": "5863806dd4e15c63174bee4e7515a4256792ecfa",
-      "sourceType": "github",
+      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "computedHash": "47fd8213fdeb06518742443d9acee53deeded22572a88d8528dfca523234503b",
       "skillPath": "skills/engineering/to-tickets/SKILL.md",
-      "computedHash": ""
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "verification-before-completion": {
-      "source": "sickn33/agentic-awesome-skills",
       "commit": "55d9399a4ea05dccbfccfa63ad430478c74ca1e9",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/verification-before-completion/SKILL.md",
-      "computedHash": ""
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
     },
     "vitest": {
-      "source": "antfu/skills",
       "commit": "4a6bb39e7b45e26402eb215393c51ccf5df1ca4c",
-      "sourceType": "github",
+      "computedHash": "bd95e41d66d76da9008893c9bc48c30f0a68f352cd2b00017767f5e4c129501d",
       "skillPath": "skills/vitest/SKILL.md",
-      "computedHash": "bd95e41d66d76da9008893c9bc48c30f0a68f352cd2b00017767f5e4c129501d"
+      "source": "antfu/skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

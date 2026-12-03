@@ -23,5 +23,13 @@ if ! echo "$branch" | grep -Eq '^(feature|fix|chore|docs|hotfix)/[a-z0-9]+(-[a-z
   exit 1
 fi
 
-# Tests run in CI, which every PR must pass before merge; a push only needs to type-check.
-$run typecheck
+# Tests run in CI, which every PR must pass before merge; a push only needs to type-check,
+# and not even that when the branch changes only docs or CI files (git-flow.md section 9).
+group=code
+if git rev-parse --verify -q origin/dev >/dev/null; then
+  group=$(git diff --name-only origin/dev...HEAD | node scripts/git-policy.mjs group -) || group=code
+fi
+case "$group" in
+  docs|ci) echo "pre-push: only $group files changed, typecheck skipped" ;;
+  *) $run typecheck ;;
+esac

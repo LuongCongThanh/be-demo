@@ -47,7 +47,6 @@ Perform comprehensive API security assessment following `plays/api-security-revi
 ## Output
 
 Comprehensive API security report including:
-
 - API surface inventory with authentication mechanisms
 - Risk matrix with severity ratings for all 10 categories
 - Detailed findings with proof-of-concept examples

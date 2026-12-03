@@ -133,9 +133,23 @@ Production chỉ deploy từ `main`. Tag `openapi-vX.Y.Z` của Backend là Cont
 |---|---|---|
 | `pre-commit` | `agents:check` (nếu repo có), `git-policy:test`, `lint-staged` | Cấu hình agent lệch, policy hỏng, file staged không qua lint/format |
 | `commit-msg` | `commitlint` (gọi thẳng `node node_modules/@commitlint/cli/cli.js`, vì `npx` trên Windows có thể chạy shim `.CMD` sai thư mục) | Sai Conventional Commits, tiêu đề > 100 ký tự, có AI attribution |
-| `pre-push` | Kiểm tra đích và tên branch, `typecheck` (test chạy trên CI) | Push branch thẳng vào `main`/`dev`/`master`; tên branch sai mục 2; typecheck lỗi |
+| `pre-push` | Kiểm tra đích và tên branch, `typecheck` (bỏ qua khi nhóm thay đổi là `docs` hoặc `ci`; test chạy trên CI) | Push branch thẳng vào `main`/`dev`/`master`; tên branch sai mục 2; typecheck lỗi |
 
 Push chỉ có tag (ví dụ `git push origin vX.Y.Z`) bỏ qua kiểm tra tên branch và typecheck, kể cả khi đang đứng ở `dev`. Hook có thể bị bỏ qua bằng `--no-verify`; branch protection là lớp chặn phía GitHub.
+
+### Nhóm thay đổi
+
+Kiểm tra nào cần chạy được quyết định theo **file thay đổi**, không theo type trong tiêu đề. `node scripts/git-policy.mjs group -` đọc danh sách file và in nhóm nặng nhất:
+
+| Nhóm | File | Kiểm tra cần chạy |
+|---|---|---|
+| `docs` | `*.md`, `*.mdx` | Format, kiểm tra tài liệu, PR title/body |
+| `ci` | `.github/**` | Chính workflow đó, PR title/body |
+| `test` | `*.test.*`, `*.spec.*`, `e2e/`, `test/` | Lint, typecheck, test; không build |
+| `tooling` | `scripts/`, `.claude/`, `.husky/`, `.agents/`, `.codex/` | Lint, typecheck và test của tooling; không build hay test `src` |
+| `code` | Mọi file khác, kể cả config ở root (`package.json`, lockfile, `tsconfig*`, config ESLint/Vitest/Vite/Next) | Đầy đủ |
+
+Script mà build hoặc test của app gọi tới tính là `code`; mỗi repo tự liệt kê các script đó khi lọc CI theo nhóm. Type phải khớp với file: PR `docs` chỉ được sửa file nhóm `docs`, PR `test` chỉ được sửa file nhóm `test` và `docs` (`git-policy.mjs changes`, chạy trong `pr-title.yml`).
 
 ## 10. Bảo vệ branch trên GitHub
 
