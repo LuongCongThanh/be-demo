@@ -2,7 +2,6 @@
 # enforce-pr-template.sh — gate `gh pr create`:
 #   1. body follows required sections in .github/pull_request_template.md (exactly one Type)
 #   2. /code-review outcome recorded under "## 5. Verification"
-#   3. `npm run lint`, `typecheck`, `test` are green
 #
 # Why: GitHub only pre-fills the template in the web UI. `gh pr create --body/--fill` bypasses it,
 # so PRs created by agents silently skipped the template and the pre-PR checks.
@@ -52,16 +51,5 @@ if ! POLICY_OUTPUT=$(node "$REPO_ROOT/scripts/git-policy.mjs" pr "$POLICY_FILE" 
 fi
 rm -f "$POLICY_FILE"
 
-# Build must be green (SKIP_PR_VERIFY=1 is only for testing this hook)
-if [[ "$SKIP_PR_VERIFY" != 1 ]]; then
-  cd "$REPO_ROOT" || exit 2
-  for s in lint typecheck test; do
-    if ! OUT=$(npm run -s "$s" 2>&1); then
-      echo "Blocked: \`npm run $s\` failed — fix before opening the PR:" >&2
-      tail -20 <<< "$OUT" >&2
-      exit 2
-    fi
-  done
-fi
-
+# lint, typecheck and test run in CI, which must pass before merge (docs/agents/git-flow.md).
 exit 0
