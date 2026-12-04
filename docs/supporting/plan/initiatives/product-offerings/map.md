@@ -13,11 +13,21 @@ Chốt mọi quyết định còn mở trong [đề xuất Backend](../../roadma
 
 ## Decisions so far
 
-Chưa có.
+- [Sơ mi bán theo Phương thức bán nào](issues/01-shirt-offering.md): cả hai; May đo sơ mi có Vải & màu, Phom, Kiểu cổ.
+- [Phom và Giới tính của Hàng có sẵn](issues/02-ready-to-wear-fit-and-gender.md): Loại trang phục là danh sách cố định; một Phom mỗi Sản phẩm Hàng có sẵn; đồ vest chỉ Nam hoặc Nữ.
+- [Mô hình Phương thức bán](issues/03-offering-model-and-publish-rule.md): một vòng đời Sản phẩm, Phương thức bán bật/tắt (ADR 0019).
+- [Bộ vest trong Giỏ hàng và Đơn hàng](issues/04-suit-in-cart-and-order.md): Bộ vest là Sản phẩm liên kết các món; giỏ và đơn chỉ có Biến thể (ADR 0020).
+- [Tồn kho, Đổi trả, Hoàn tiền của Bộ vest](issues/05-suit-inventory-returns-refunds.md): theo luật hiện có của từng Biến thể.
+- [Bảng số đo](issues/06-size-chart.md): theo Loại trang phục × Giới tính, số đo cơ thể, Admin quản lý.
+- [Vải và tuỳ chọn May đo](issues/07-fabric-and-bespoke-options.md): Vải hiện/ẩn với màu và ảnh; Kiểu ve, Kiểu cổ do Admin quản lý.
+- [Sản phẩm chỉ có May đo trên Storefront](issues/09-bespoke-only-on-storefront.md): hiện trong danh sách, loại khi lọc size/màu, lọc giá theo Giá từ.
+- [Contract và migration](issues/11-contract-and-migration.md): Breaking Change; migrate bật Hàng có sẵn cho Sản phẩm cũ; bảy Ticket Backend.
+- [Ghi quyết định](issues/12-record-decisions.md): GLOSSARY, ADR 0019–0020, BR-CAT-20..27, US-806..808.
 
 ## Not yet specified
 
-- Gán Phase và mã Feature trong workspace: làm sau ticket 12, theo bước 2 của Ticket flow.
+- Gán Phase và mã Feature trong workspace, rồi viết bảy Ticket theo ticket 11 (bước 2 và 3 của Ticket flow).
+- Ticket 08 (gắn mẫu vào Yêu cầu tư vấn) chờ map `consultation-request` của workspace; ticket 10 (đối chiếu luật dữ liệu cá nhân) là việc tuân thủ chung, không chặn map này.
 - Hồ sơ Số đo, lần đo, lần thử và tiến độ đơn May đo: giai đoạn sau, chờ luật sư kết luận Số đo có là dữ liệu nhạy cảm không.
 
 ## Out of scope

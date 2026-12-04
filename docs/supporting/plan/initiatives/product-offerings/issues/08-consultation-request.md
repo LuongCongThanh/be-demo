@@ -1,13 +1,11 @@
 Type: grilling
 Status: open
-Blocked by: 07, 10
+Blocked by: 07
 
 ## Question
 
-Yêu cầu tư vấn có dữ liệu, vòng đời và quy tắc dữ liệu cá nhân nào?
+Khi đã có danh mục May đo, Yêu cầu tư vấn gắn mẫu và tuỳ chọn thế nào?
 
-- Dữ liệu (D10): tên, số điện thoại, ghi chú, mẫu và tuỳ chọn đã chọn. Lưu tuỳ chọn theo snapshot hay tham chiếu để vẫn đúng khi danh mục Vải, Kiểu ve đổi.
-- Khách hàng đã đăng nhập có gắn Yêu cầu tư vấn với Tài khoản không.
-- Vòng đời phía Staff (ví dụ mới → đã liên hệ → đóng) và ai được xem.
-- Chống lạm dụng từ Khách vãng lai: giới hạn tần suất, chống spam.
-- Đồng ý và bằng chứng đồng ý (CMP-01, CMP-02), ẩn danh khi có Yêu cầu xoá dữ liệu (CMP-05), ghi lịch sử Staff xem (CMP-07), thời hạn lưu (06-compliance.md mục 5).
+- Yêu cầu tư vấn bản đầu (dữ liệu, vòng đời phía cửa hàng, chống spam, đồng ý, thời hạn lưu) do map `docs/plan/initiatives/consultation-request/` của workspace quyết định; ticket này không mở lại các điểm đó.
+- Còn lại cho ticket này: gắn Sản phẩm (mẫu) và các tuỳ chọn Vải & màu, Phom, Kiểu ve hoặc Kiểu cổ (BR-CAT-25) vào Yêu cầu tư vấn; lưu theo snapshot hay tham chiếu để vẫn đúng khi Vải, Kiểu ve, Kiểu cổ bị ẩn hoặc sửa.
+- Chờ map `consultation-request` của workspace đóng.

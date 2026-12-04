@@ -65,7 +65,7 @@ Tên của cùng một Danh mục trong một ngôn ngữ khác, được tự d
 _Tránh_: Danh mục mới (khi chỉ khác ngôn ngữ)
 
 **Sản phẩm** (`Product`):
-Một mẫu hàng có tên, mô tả, cân nặng và ảnh theo màu; không được mua trực tiếp.
+Một mẫu hàng có tên, mô tả, ảnh và một hoặc hai Phương thức bán; không được mua trực tiếp.
 _Tránh_: item, mặt hàng, SKU
 
 **Giới tính** (`Gender`):
@@ -73,7 +73,7 @@ _Tránh_: item, mặt hàng, SKU
 _Tránh_: đối tượng, giới (khi nói về Danh mục)
 
 **Biến thể** (`Variant`):
-Tổ hợp duy nhất size × màu của một Sản phẩm; là thứ Người mua thực sự mua và có giá, tồn kho riêng.
+Tổ hợp duy nhất size × màu của một Sản phẩm bán Hàng có sẵn; là thứ Người mua thực sự mua và có giá, tồn kho riêng.
 _Tránh_: product variant (dài), option, mẫu
 
 **SKU** (`Sku`):
@@ -87,6 +87,66 @@ _Tránh_: kích cỡ tự do
 **Bảng màu** (`Color`):
 Bộ màu dùng chung do Admin quản lý, mỗi màu có mã, tên và mã hex.
 _Tránh_: màu tự nhập
+
+**Phương thức bán** (`Offering`):
+Cách một Sản phẩm được bán: Hàng có sẵn hoặc May đo. Một Sản phẩm bật một hoặc cả hai.
+_Tránh_: offer, kênh bán
+
+**Hàng có sẵn** (`ReadyToWear`):
+Phương thức bán theo size và màu xác định, qua Biến thể có giá và tồn kho.
+_Tránh_: may đo (khi nói về hàng có sẵn), hàng may sẵn
+
+**May đo** (`Bespoke`):
+Phương thức bán làm trang phục riêng: thợ cắt rập riêng theo Số đo và các lựa chọn đã thống nhất, qua các lần thử. Người mua bắt đầu bằng Yêu cầu tư vấn; không mua qua web.
+_Tránh_: made-to-measure, sửa từ size chuẩn
+
+**Giá từ** (`PriceFrom`):
+Mức giá thấp nhất cửa hàng công bố cho một mẫu May đo; giá chính xác báo khi tư vấn.
+_Tránh_: giá bán, giá khởi điểm (khi nói về May đo)
+
+**Loại trang phục** (`GarmentType`):
+Loại món của Sản phẩm vest: Áo vest, Quần âu, Gile, Sơ mi hoặc Bộ vest. Không phải Danh mục.
+_Tránh_: loại sản phẩm, category (khi nói về loại trang phục)
+
+**Bộ vest** (`Suit`):
+Áo vest và Quần âu cùng một loại vải, Gile là món thêm. Từng món vẫn bán riêng được.
+_Tránh_: suit (trong văn bản tiếng Việt), com-lê
+
+**Áo vest** (`Jacket`):
+Áo khoác có ve mặc ngoài trong Bộ vest; bán hoặc may riêng được.
+_Tránh_: vest (khi chỉ nói về cái áo), blazer
+
+**Quần âu** (`Trousers`):
+Quần đi cùng Bộ vest; bán Hàng có sẵn hoặc May đo.
+_Tránh_: quần tây
+
+**Gile** (`Waistcoat`):
+Áo không tay mặc giữa sơ mi và Áo vest; món thêm của Bộ vest hoặc bán, may riêng.
+_Tránh_: áo ghi-lê, waistcoat (trong văn bản tiếng Việt)
+
+**Phom** (`Fit`):
+Độ rộng tổng thể của trang phục so với cơ thể: Ôm, Vừa hoặc Rộng.
+_Tránh_: fit, dáng (khi nói về độ rộng), size
+
+**Bảng số đo** (`SizeChart`):
+Số đo cơ thể tham chiếu cho từng size Hàng có sẵn, theo Loại trang phục và Giới tính.
+_Tránh_: size guide, bảng size
+
+**Vải** (`Fabric`):
+Một loại vải trong danh mục của cửa hàng, Người mua chọn khi May đo.
+_Tránh_: chất liệu (khi nói về một vải cụ thể), material
+
+**Kiểu ve** (`LapelStyle`):
+Kiểu ve áo mà Người mua chọn khi May đo Áo vest hoặc Bộ vest.
+_Tránh_: lapel
+
+**Kiểu cổ** (`CollarStyle`):
+Kiểu cổ áo mà Người mua chọn khi May đo Sơ mi.
+_Tránh_: collar
+
+**Số đo** (`Measurements`):
+Kích thước cơ thể của một Người mua do thợ của cửa hàng đo, dùng để cắt rập May đo.
+_Tránh_: size (size chỉ dùng cho Hàng có sẵn)
 
 **Đang bán / Nháp / Ngừng bán** (`active` / `draft` / `archived`):
 Trạng thái hiển thị của Sản phẩm; chỉ Đang bán hiển thị trên storefront.
