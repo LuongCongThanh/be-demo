@@ -1,7 +1,8 @@
 ---
 status: todo
 pr:
-blocked-by: [79-garment-type-fit-gender]
+blocked-by:
+  - 79-garment-type-fit-gender
 ---
 
 # Phương thức bán Hàng có sẵn và May đo, điều kiện đăng bán

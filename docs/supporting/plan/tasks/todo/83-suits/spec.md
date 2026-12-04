@@ -1,7 +1,8 @@
 ---
 status: todo
 pr:
-blocked-by: [80-product-offerings-publish-rule]
+blocked-by:
+  - 80-product-offerings-publish-rule
 ---
 
 # Bộ vest liên kết Áo vest, Quần âu và Gile

@@ -1,7 +1,8 @@
 ---
 status: todo
 pr:
-blocked-by: [79-garment-type-fit-gender]
+blocked-by:
+  - 79-garment-type-fit-gender
 ---
 
 # Bảng số đo theo Loại trang phục và Giới tính
