@@ -1,28 +1,28 @@
-# Fashion Store workspace
+# Workspace Fashion Store
 
 <!-- Synced from the fashion-store workspace repository (shared/agents/workspace.md). Edit it there, not here. -->
 
-This repository is one of three applications that are developed side by side:
+Repo này là một trong ba ứng dụng được phát triển song song:
 
-| Application | Repository | Local port |
+| Ứng dụng | Repository | Cổng local |
 |---|---|---|
 | Backend | `be-demo` | 8080 |
 | CMS | `fashion-store-cms` | 3001 |
 | Storefront | `fe-ecommerce-nike-style` | 3000 |
 
-The three meet at one point: the **API Contract**, the Backend's OpenAPI document. It is published as numbered **Contract Versions** (git tags `openapi-vX.Y.Z` on the Backend). The CMS and Storefront each pin one Contract Version in a committed file and generate their API types from it.
+Ba ứng dụng gặp nhau ở một điểm: **API Contract**, tài liệu OpenAPI của Backend. Nó được phát hành thành các **Contract Version** có số (git tag `openapi-vX.Y.Z` trên Backend). CMS và Storefront mỗi bên pin một Contract Version trong một file đã commit và sinh kiểu API từ đó.
 
-## Changing the API Contract
+## Đổi API Contract
 
-- The Backend tags a new Contract Version automatically when `docs/openapi/openapi.json` changes on `dev`. A Breaking Change bumps the minor number; anything else bumps the patch number.
-- Do not hand-edit generated API types in the CMS or Storefront. Run `gen:api`.
-- The Contract Version is not the URI version (`/api/v1`). A Breaking Change does not create `/v2`.
+- Backend tự tag Contract Version mới khi `docs/openapi/openapi.json` đổi trên `dev`. Breaking Change tăng số minor; thay đổi khác tăng số patch.
+- Không sửa tay kiểu API đã sinh trong CMS hay Storefront. Chạy `gen:api`.
+- Contract Version không phải version của URI (`/api/v1`). Breaking Change không tạo `/v2`.
 
-## A feature that needs both the Backend and the CMS or Storefront
+## Tính năng cần cả Backend và CMS hoặc Storefront
 
-1. Work locally against the unreleased contract: `OPENAPI_URL=../be-demo/docs/openapi/openapi.json` before `gen:api`.
-2. Merge the Backend PR into `dev`. CI then tags and releases a new Contract Version.
-3. Wait for the `chore/contract-openapi-v*` PR that `contract-bump.yml` opens in the CMS or Storefront (daily, or on the next push to its `dev`), and merge it. A patch bump merges itself on green CI; a minor bump carries the `breaking-contract` label and needs your fixes on that branch first.
-4. Rebase the feature PR onto it and merge it only after that. CI regenerates the types from the pinned version and fails if the PR still depends on the local contract.
+1. Làm local với contract chưa phát hành: đặt `OPENAPI_URL=../be-demo/docs/openapi/openapi.json` trước khi chạy `gen:api`.
+2. Merge PR Backend vào `dev`. CI tag và phát hành Contract Version mới.
+3. Chờ PR `chore/contract-openapi-v*` mà `contract-bump.yml` mở ở CMS hoặc Storefront (hằng ngày, hoặc ở lần push kế tiếp lên `dev` của repo đó) rồi merge. Bump patch tự merge khi CI xanh; bump minor có nhãn `breaking-contract` và cần bạn sửa trên nhánh đó trước.
+4. Rebase PR tính năng lên đó và chỉ merge sau bước này. CI sinh lại kiểu từ version đã pin và báo lỗi nếu PR vẫn dựa vào contract local.
 
-Never merge a CMS or Storefront PR that only works with a locally generated contract.
+Không bao giờ merge PR CMS hay Storefront chỉ chạy được với contract sinh local.

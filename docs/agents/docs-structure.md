@@ -1,56 +1,84 @@
-# Documentation folder standard
+# Chuẩn thư mục tài liệu
 
 <!-- Synced from the fashion-store workspace repository (shared/agents/docs-structure.md). Edit it there, not here. -->
 
-Every repository in the Fashion Store workspace lays out `docs/` the same way. Content differs per repository; folder and file names do not. Why: workspace ADR 0004.
+Mọi repo trong workspace Fashion Store xếp `docs/` cùng một kiểu. Nội dung khác nhau theo repo; tên thư mục và tên file thì không. Lý do: ADR 0004 và ADR 0007 của workspace.
 
-## Folders
+## Hai nhóm tài liệu
 
-Create a folder only when there is something to put in it. When it exists, it has this name and this role.
-
-| Folder | Holds |
-|---|---|
-| `docs/README.md` | Index of the folders below, plus a section **"Khác biệt của repo này"** listing every folder or rule that only this repository has. |
-| `adr/` | Architecture decision records, `NNNN-<slug>.md`. |
-| `agents/` | Instructions for coding agents: issue tracker, triage labels, workflows. Subfolders are allowed. `workspace.md` and this file are synced here. |
-| `architecture/` | How the system is built: modules, runtime, data flow, integrations. |
-| `conventions/` | How to write code here: naming, structure, boundaries, tooling. |
-| `testing/` | `strategy.md` and `traceability.md`, plus any other test guidance. |
-| `business/` | What the product does: scope, actors, rules, lifecycles. |
-| `plan/` | Work to do and work done (see below). |
-| `research/` | Investigations and learning material. Not a requirement until a plan or ADR adopts it. |
-| `archive/` | Documents that no longer apply, kept for reference. Nothing links here as current guidance. |
-
-A repository may add a folder this table does not list, such as the Backend's `openapi/`. It must list it under "Khác biệt của repo này" in `docs/README.md`.
-
-## `plan/`
-
-```
-plan/
-  README.md                         status of every Ticket and Initiative
-  roadmap.md                        optional: work not yet broken into Tickets
-  tasks/{todo,done,wontfix}/<ticket>/
-  initiatives/<slug>/map.md         plus issues/, research/, assets/ as needed
-```
-
-A Ticket folder is `NN-<slug>`. It holds:
-
-| File | Required | Role |
+| Nhóm | Thư mục | Dùng thế nào |
 |---|---|---|
-| `spec.md` | yes | Requirement, acceptance criteria and the Ticket's status. The source of truth for status. |
-| `plan.md` | once work starts | Steps to deliver it. |
-| `guide.md` | no | Target layout or design. |
-| `manifest.md` | no | Files in scope. |
-| `metric.md` | no | Measurements before and after. |
-| `report.md` | when done | Outcome and how it differed from the plan. |
-| `issues/` | no | Sub-issues. |
+| **Tài liệu chính thống** | `docs/canonical/`, cùng `DESIGN.md`, `GLOSSARY.md`, `CONTRIBUTING.md` ở gốc repo | Luật phải tuân theo khi viết code và xây tính năng |
+| **Tài liệu bổ trợ** | `docs/supporting/` | Thiết kế từng tính năng, nghiên cứu, report, lịch sử. Chỉ tham khảo, không phải luật |
 
-Move the folder between `todo/`, `done/` and `wontfix/` when its status changes.
+Khi tài liệu nói khác nhau:
 
-## Root files
+1. Source và config đúng về hành vi hiện tại. Guide nói khác thì sửa guide, trừ khi source có bug.
+2. ADR đúng về quyết định và lý do. Guide dẫn lại ADR, không nói ngược.
+3. Tài liệu bổ trợ không bao giờ là căn cứ để viết code.
 
-`README.md`, `AGENTS.md`, `CLAUDE.md`, `GLOSSARY.md` and `CONTRIBUTING.md` (Git, commit and PR rules) in every application. `DESIGN.md` in the CMS and Storefront. `SECURITY.md` in the Backend. Names are upper case.
+Một Ticket đang mở là căn cứ cho riêng tính năng của nó. Khi Ticket xong, quy tắc còn dùng lâu dài chuyển vào `canonical/`.
 
-## Moving a document
+## Thư mục
 
-Use `git mv`, and fix every relative link to it in the same PR. Do not leave a redirect file behind.
+Chỉ tạo thư mục khi có nội dung. Đã có thì dùng đúng tên và vai trò này.
+
+| Thư mục | Giữ gì |
+|---|---|
+| `docs/README.md` | Bảng hai nhóm, mục lục các thư mục dưới đây, và mục **"Khác biệt của repo này"** liệt kê mọi thư mục hoặc luật chỉ repo này có. |
+| `agents/` | Hướng dẫn cho agent: issue tracker, nhãn triage, workflow. Được có thư mục con. File sync từ workspace nằm ở đây. Đứng ngoài hai nhóm. |
+| `canonical/adr/` | Quyết định kiến trúc, `NNNN-<slug>.md`. |
+| `canonical/architecture/` | Hệ thống được dựng thế nào: module, runtime, luồng dữ liệu, tích hợp. |
+| `canonical/conventions/` | Cách viết code ở repo này: naming, cấu trúc, ranh giới, tooling. |
+| `canonical/testing/` | `strategy.md`, `traceability.md` và hướng dẫn test khác. |
+| `canonical/business/` | Sản phẩm làm gì: phạm vi, actor, luật, vòng đời. |
+| `supporting/plan/` | Việc cần làm và đã làm (xem dưới). |
+| `supporting/research/` | Nghiên cứu và tài liệu học. Chỉ thành yêu cầu khi một Ticket hoặc ADR chấp nhận. |
+| `supporting/archive/` | Tài liệu không còn áp dụng, giữ để tra. Không gì trỏ tới đây như hướng dẫn hiện hành. |
+| `supporting/guides/` | Hướng dẫn thao tác: chạy app, chụp màn hình, quy trình tay. |
+
+Repo được thêm thư mục bảng này không có (ví dụ `openapi/` của Backend). Phải liệt kê ở "Khác biệt của repo này" trong `docs/README.md`. Repo chưa dời sang cây này vẫn dùng cây cũ (`docs/plan/`, `docs/adr/`, …) tới PR dời của nó.
+
+Mỗi file mục lục (`README.md`) trong `canonical/` mở đầu bằng dòng "**Tài liệu chính thống**: phải tuân theo khi code"; trong `supporting/` là "**Tài liệu bổ trợ**: chỉ tham khảo, không phải luật".
+
+## `supporting/plan/`
+
+```
+supporting/plan/
+  README.md                         trạng thái mọi Ticket và Initiative
+  roadmap.md                        tuỳ chọn: việc chưa chia thành Ticket
+  tasks/{todo,done,wontfix}/<ticket>/
+  initiatives/<slug>/map.md         cùng issues/, research/, assets/ khi cần
+```
+
+Thư mục Ticket là `NN-<slug>`, gồm:
+
+| File | Bắt buộc | Vai trò |
+|---|---|---|
+| `spec.md` | có | Yêu cầu, tiêu chí nghiệm thu và trạng thái Ticket. Nguồn gốc của trạng thái. |
+| `plan.md` | khi bắt đầu làm | Các bước thực hiện. |
+| `guide.md` | không | Bố cục hoặc thiết kế đích. |
+| `manifest.md` | không | File trong phạm vi. |
+| `metric.md` | không | Số đo trước và sau. |
+| `report.md` | khi xong | Kết quả và chỗ khác so với plan. |
+| `issues/` | không | Issue con. |
+
+Dời thư mục giữa `todo/`, `done/` và `wontfix/` khi trạng thái đổi.
+
+## Ngôn ngữ
+
+| Loại | Ngôn ngữ |
+|---|---|
+| Tên file, thư mục, nhánh, identifier, route, key; code, tên test; commit, tiêu đề PR | Anh |
+| Lời văn tài liệu, comment, nội dung PR, `CLAUDE.md`, `AGENTS.md` | Việt |
+| Thuật ngữ | Một tên tiếng Anh theo `GLOSSARY.md`, không dịch |
+
+Viết cho agent đọc: file agent đọc mọi phiên giữ ngắn; luật là câu mệnh lệnh ngắn; luật máy kiểm được thì để ESLint hoặc CI kiểm.
+
+## File ở gốc repo
+
+`README.md`, `AGENTS.md`, `CLAUDE.md`, `GLOSSARY.md` và `CONTRIBUTING.md` (luật Git, commit và PR) ở mọi ứng dụng. `DESIGN.md` ở CMS và Storefront. `SECURITY.md` ở Backend. Tên viết hoa.
+
+## Dời một tài liệu
+
+Dùng `git mv`, sửa mọi link tương đối tới nó trong cùng PR. Không để lại file chuyển hướng.
