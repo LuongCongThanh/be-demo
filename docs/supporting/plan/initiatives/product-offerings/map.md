@@ -26,7 +26,7 @@ Chốt mọi quyết định còn mở trong [đề xuất Backend](../../roadma
 
 ## Not yet specified
 
-- Gán Phase và mã Feature trong workspace, rồi viết bảy Ticket theo ticket 11 (bước 2 và 3 của Ticket flow).
+- Phase 2 của workspace (Feature F24, F25). Ticket 1–6 của ticket 11 là nhiệm vụ 79–84; Ticket 7 viết sau khi ticket 08 xong.
 - Ticket 08 (gắn mẫu vào Yêu cầu tư vấn) chờ map `consultation-request` của workspace; ticket 10 (đối chiếu luật dữ liệu cá nhân) là việc tuân thủ chung, không chặn map này.
 - Hồ sơ Số đo, lần đo, lần thử và tiến độ đơn May đo: giai đoạn sau, chờ luật sư kết luận Số đo có là dữ liệu nhạy cảm không.
 
