@@ -1,7 +1,8 @@
 ---
 status: todo
 pr:
-blocked-by: [80-product-offerings-publish-rule]
+blocked-by:
+  - 80-product-offerings-publish-rule
 ---
 
 # Vải, Kiểu ve, Kiểu cổ và danh sách Vải của mẫu May đo

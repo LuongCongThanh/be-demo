@@ -1,7 +1,8 @@
 ---
 status: todo
 pr:
-blocked-by: [80-product-offerings-publish-rule]
+blocked-by:
+  - 80-product-offerings-publish-rule
 ---
 
 # Danh sách, tìm kiếm và bộ lọc Storefront cho Phương thức bán
