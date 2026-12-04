@@ -13,7 +13,7 @@ blocked-by: [80-product-offerings-publish-rule]
 **Việc cần làm:**
 
 - Sản phẩm Loại trang phục Bộ vest không có Biến thể riêng và không cần cân nặng. Hàng có sẵn của nó liên kết đúng một Áo vest, một Quần âu, tối đa một Gile; các món cùng Giới tính với Bộ vest. Backend từ chối sai loại, sai số lượng, khác Giới tính, hoặc thêm Biến thể vào Bộ vest.
-- BR-CAT-20: Hàng có sẵn của Bộ vest hợp lệ khi Áo vest và Quần âu đều `active` với Hàng có sẵn hợp lệ. Khi một món mất điều kiện, Bộ vest `active` chỉ còn May đo (nếu bật) hoặc phải bị chặn: thao tác trên món đó bị từ chối nếu nó làm Bộ vest `active` mất Phương thức bán hợp lệ cuối cùng.
+- BR-CAT-20: Hàng có sẵn của Bộ vest hợp lệ khi Áo vest và Quần âu đều `active` với Hàng có sẵn hợp lệ. Thao tác trên một món (archive, tắt Hàng có sẵn, archive Biến thể cuối) bị từ chối nếu nó làm một Bộ vest `active` mất Phương thức bán hợp lệ cuối cùng; nếu Bộ vest còn May đo hợp lệ thì thao tác được phép và Bộ vest chỉ còn bán May đo.
 - May đo của Bộ vest dùng Giá từ và danh sách Vải như Sản phẩm khác (ticket 80, 81).
 - API Admin liên kết các món. Chi tiết công khai của Bộ vest trả các món kèm Biến thể, Giá áp dụng và tồn kho của từng món.
 - Giỏ hàng, Tính thử, Đơn hàng **không đổi**: Storefront thêm từng Biến thể của các món bằng API Giỏ hàng hiện có. Không có giảm giá theo bộ.
