@@ -1,0 +1,25 @@
+---
+status: todo
+pr:
+blocked-by: []
+---
+
+# Loại trang phục, Phom và luật Giới tính của Sản phẩm
+
+**Blocked by:** —
+
+**Nguồn:** BR-CAT-14, BR-CAT-22 (`docs/canonical/business/04-business-rules.md`); US-802 AC5; [map quyết định](../../../initiatives/product-offerings/map.md) ticket 02, 11.
+
+**Việc cần làm:**
+
+- Thêm vào Sản phẩm Loại trang phục (Áo vest, Quần âu, Gile, Sơ mi, Bộ vest, hoặc trống) và Phom (Ôm, Vừa, Rộng, hoặc trống). Hai cột nullable; migration không điền giá trị cho Sản phẩm cũ và không suy đoán từ tên.
+- API Admin tạo và sửa Sản phẩm nhận và trả hai trường này.
+- Kiểm ở Backend: Sản phẩm có Loại trang phục chỉ nhận Giới tính Nam hoặc Nữ; Sản phẩm có Loại trang phục (trừ Bộ vest) phải có Phom. Ở ticket này mọi Sản phẩm đều là Hàng có sẵn; ticket 80 nới luật Phom thành "khi bật Hàng có sẵn".
+- Response Sản phẩm công khai trả Loại trang phục và Phom.
+- Cập nhật OpenAPI Contract (thêm trường, không phá).
+
+## Tiêu chí nghiệm thu
+
+- [ ] Unit test cho luật Giới tính và Phom; API e2e: tạo/sửa đúng, Unisex hoặc Trẻ em với Loại trang phục trả 400, thiếu Phom trả 400.
+- [ ] Sản phẩm cũ sau migration giữ nguyên dữ liệu, Loại trang phục và Phom trống.
+- [ ] `npm run lint`, `typecheck`, `test`, `test:e2e` đạt; `prisma migrate diff` rỗng; OpenAPI diff chỉ thêm trường.
