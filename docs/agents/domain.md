@@ -49,3 +49,7 @@ If the concept you need isn't in the glossary yet, that's a signal: either you'r
 If your output contradicts an existing ADR, surface it explicitly rather than silently overriding:
 
 > _Contradicts ADR-0007 (event-sourced orders), but worth reopening because…_
+
+## ADR
+
+ADR của repo này nằm ở `docs/canonical/adr/` (workspace ADR 0007), không phải `docs/adr/` như skill mặc định ghi. Tạo ADR mới ở đó, đánh số tiếp theo số lớn nhất.

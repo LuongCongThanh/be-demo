@@ -5,7 +5,7 @@ paths:
   - 'src/**/infrastructure/**/*.ts'
 ---
 
-# Prisma schema and client — agent-condensed (full conventions: docs/conventions/prisma-conventions.md; target schema: docs/architecture/11-database.md)
+# Prisma schema and client — agent-condensed (full conventions: docs/canonical/conventions/prisma-conventions.md; target schema: docs/canonical/architecture/11-database.md)
 
 This condensed guide lists rules for agents creating or editing schemas and Prisma Client calls. Check `11-database.md` for specific tables, columns, and indexes.
 
@@ -29,6 +29,6 @@ This condensed guide lists rules for agents creating or editing schemas and Pris
 - Update quantities with atomic operators (for example, `{ decrement: n }`) instead of manual read-then-write logic to avoid race conditions.
 - Avoid N+1 queries: use `include`/`select` to fetch related data in one query instead of looping over database calls. Temporarily enable `log: ['query']` to investigate suspected N+1 queries.
 - Pagination: use offset pagination (`skip`/`take`) for small admin dashboards and cursor pagination (`cursor: { id }` plus `skip: 1`) for large public listings, matching an existing `@@index`.
-- For race conditions, prefer row locks (`SELECT ... FOR UPDATE` via `$queryRaw` inside the adapter, requested with `{ lockForUpdate: true }`) or conditional updates, following `docs/architecture/04-data-consistency.md`. Consider `{ isolationLevel: 'Serializable' }` with retry logic only when encountering `P2034`; do not apply it broadly because it is slower than the default `Read Committed`.
+- For race conditions, prefer row locks (`SELECT ... FOR UPDATE` via `$queryRaw` inside the adapter, requested with `{ lockForUpdate: true }`) or conditional updates, following `docs/canonical/architecture/04-data-consistency.md`. Consider `{ isolationLevel: 'Serializable' }` with retry logic only when encountering `P2034`; do not apply it broadly because it is slower than the default `Read Committed`.
 - When changing a schema with real data, add a required column with `@default(...)` or make it nullable first. Rename a field with `@map` to preserve the old column, or explicitly rename it in SQL. For changes that could lose data, run `migrate dev --create-only` and inspect the SQL before applying it.
 - Use `migrate dev` only on development machines and `migrate deploy` in production/CI (it does not create migrations). Rollbacks are not automatic; create a new migration that reverses the change.

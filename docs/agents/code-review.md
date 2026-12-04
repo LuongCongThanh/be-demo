@@ -23,7 +23,7 @@ Review working changes hoặc diff/PR được yêu cầu theo base branch hoặ
 Trước khi kết luận:
 
 1. Đọc root `AGENTS.md` và mọi `AGENTS.md` áp dụng cho changed paths.
-2. Đọc Task/User Story, acceptance criteria trong `docs/plan/`.
+2. Đọc Task/User Story, acceptance criteria trong `docs/supporting/plan/`.
 3. Đọc business rules, glossary, architecture và ADR liên quan.
 4. Đọc convention phù hợp: API, Prisma, coding, config, error/log và git workflow.
 5. Kiểm tra implementation, DTO, validator, service, repository, schema, migration, test và caller.

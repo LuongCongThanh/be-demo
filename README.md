@@ -67,7 +67,7 @@ be-demo/
 │   ├── migrations/
 │   └── seed.ts
 ├── scripts/               # script phụ trợ (đồng bộ Postman, …)
-├── src/                   # mã nguồn — chi tiết: docs/architecture/02-modules.md §4
+├── src/                   # mã nguồn — chi tiết: docs/canonical/architecture/02-modules.md §4
 ├── test/                  # e2e (*.e2e-spec.ts) và test/support
 ├── GLOSSARY.md            # thuật ngữ domain chuẩn
 ├── commitlint.config.mjs
@@ -76,11 +76,11 @@ be-demo/
 └── prisma7.config.ts
 ```
 
-Cấu trúc bên trong `src/` (hiện tại và mục tiêu): [`docs/architecture/02-modules.md` §4](docs/architecture/02-modules.md#4-cấu-trúc-thư-mục).
+Cấu trúc bên trong `src/` (hiện tại và mục tiêu): [`docs/canonical/architecture/02-modules.md` §4](docs/canonical/architecture/02-modules.md#4-cấu-trúc-thư-mục).
 
 ## Tài liệu
 
-Mục lục ở [`docs/README.md`](docs/README.md). Thứ tự đọc: [`docs/business/`](docs/business/) (nghiệp vụ, nguồn ưu tiên) → [`GLOSSARY.md`](GLOSSARY.md) → [`docs/architecture/`](docs/architecture/) → [`docs/adr/`](docs/adr/) → [`docs/conventions/`](docs/conventions/).
+Mục lục ở [`docs/README.md`](docs/README.md). Thứ tự đọc: [`docs/canonical/business/`](docs/canonical/business/) (nghiệp vụ, nguồn ưu tiên) → [`GLOSSARY.md`](GLOSSARY.md) → [`docs/canonical/architecture/`](docs/canonical/architecture/) → [`docs/canonical/adr/`](docs/canonical/adr/) → [`docs/canonical/conventions/`](docs/canonical/conventions/).
 
 ## Quy trình đóng góp
 
