@@ -74,7 +74,7 @@ Khi PR đụng nhiều vùng, chọn theo lý do chính ghi ở mục `Lý do` c
 |---|---|---|
 | `feat` | Thêm hành vi mới mà người dùng của repository hoặc client của API thấy được | Chỉ thêm test hay bộ E2E (`test`); thêm lớp hạ tầng mà hành vi không đổi (`architecture`, `refactor`) |
 | `fix` | Code chạy được đang làm sai so với spec hoặc ý định, và PR sửa code đó | Lỗi chỉ nằm trong tài liệu, test hoặc workflow (`docs`, `test`, `ci`); khả năng trước đây chưa có (`feat`) |
-| `refactor` | Đổi tên, dời file, tách hàm, xoá code chết trong một module, hành vi giữ nguyên | Phải sửa sơ đồ module trong `docs/architecture` hoặc luật kiểm ranh giới module (`architecture`) |
+| `refactor` | Đổi tên, dời file, tách hàm, xoá code chết trong một module, hành vi giữ nguyên | Phải sửa sơ đồ module trong `docs/canonical/architecture` hoặc luật kiểm ranh giới module (`architecture`) |
 | `architecture` | Đổi ranh giới module hoặc hướng phụ thuộc: sau khi merge phải sửa sơ đồ module hoặc luật kiểm ranh giới | Chỉ viết ADR hay tài liệu thiết kế (`docs`); đổi tên bên trong một module (`refactor`) |
 | `perf` | Mục tiêu chính là nhanh hơn hoặc nhẹ hơn, body có số đo trước và sau | Tối ưu là tác dụng phụ của việc khác |
 | `security` | Vá lỗ hổng, siết quyền, auth, secret, chặn injection | Bump dependency thường lệ (`build`); thêm tính năng đăng nhập (`feat`) |
