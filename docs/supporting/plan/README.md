@@ -46,7 +46,7 @@ Quy ước:
 
 Kế hoạch phát hành liên repo (Phase, việc của từng repo): `docs/business-implementation/plan.md` trong workspace. Initiative đã đóng: [`docs/supporting/archive/initiatives/`](../archive/initiatives/).
 
-Đề xuất Backend-only về Hàng có sẵn và May đo (bản nháp, chưa phải Ticket): [roadmap.md](./roadmap.md).
+Đề xuất Backend-only về Hàng có sẵn và May đo (bản nháp, chưa phải Ticket): [roadmap.md](./roadmap.md). Map quyết định: [initiatives/product-offerings/](./initiatives/product-offerings/map.md).
 
 ### Chưa hoàn tất (`tasks/todo/`)
 

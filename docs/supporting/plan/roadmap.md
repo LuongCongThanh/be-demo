@@ -109,7 +109,7 @@ Dữ liệu cá nhân: Yêu cầu tư vấn chứa tên và số điện thoại
 
 Theo [Ticket flow](../../agents/ticket-flow.md):
 
-1. **Chốt quyết định:** grill D1–D14 và mục 3; ghi thuật ngữ vào `GLOSSARY.md` và ADR; sửa quy tắc và user story ở mục 1.
+1. **Chốt quyết định:** grill D1–D14 và mục 3; ghi thuật ngữ vào `GLOSSARY.md` và ADR; sửa quy tắc và user story ở mục 1. Các câu hỏi mở được theo dõi trong [map quyết định](initiatives/product-offerings/map.md).
 2. **Đặt vào Phase:** thêm Work Item vào Phase trong workspace.
 3. **Viết Ticket** Backend với tiêu chí nghiệm thu và phụ thuộc liên repo.
 4. **Thực hiện** theo mục 2 và 4; Backend merge trước để CI phát hành Contract Version, consumer tích hợp sau.
