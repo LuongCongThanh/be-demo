@@ -1,20 +1,34 @@
 # Tài liệu dự án
 
-Cấu trúc thư mục theo [chuẩn tài liệu chung của workspace](agents/docs-structure.md).
+Tài liệu chia hai nhóm theo [chuẩn tài liệu chung](agents/docs-structure.md) (workspace ADR 0004, ADR 0007).
 
-## Thứ tự đọc
+| Nhóm                     | Ở đâu                                                                                          | Dùng thế nào                                                                      |
+| ------------------------ | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| **Tài liệu chính thống** | [canonical/](canonical/), [GLOSSARY.md](../GLOSSARY.md), [CONTRIBUTING.md](../CONTRIBUTING.md) | Luật phải tuân theo khi viết code và xây tính năng                                |
+| **Tài liệu bổ trợ**      | [supporting/](supporting/)                                                                     | Thiết kế từng tính năng, nghiên cứu, lịch sử. Chỉ tham khảo, không phải luật      |
+| API Contract             | [openapi/openapi.json](openapi/openapi.json)                                                   | Sinh từ code; CMS và Storefront pin theo Contract Version                         |
+| Hướng dẫn agent          | [agents/](agents/)                                                                             | Execution workflow, flows, issue tracker, code review; một phần sync từ workspace |
 
-1. [`business/`](business/) — yêu cầu nghiệp vụ, **nguồn ưu tiên** khi có mâu thuẫn: tầm nhìn & phạm vi, vai trò & phân quyền, user stories, quy tắc nghiệp vụ (`BR-*`), vòng đời Đơn hàng, tuân thủ pháp lý.
-2. [`../GLOSSARY.md`](../GLOSSARY.md) — thuật ngữ chuẩn.
-3. [`architecture/`](architecture/) — kiến trúc & thiết kế hệ thống, chia theo chủ đề và theo module.
-4. [`architecture/11-database.md`](architecture/11-database.md) — thiết kế database (schema mục tiêu).
-5. [`adr/`](adr/) — các quyết định khó đảo ngược.
-6. [`conventions/`](conventions/) — quy ước code, API, config, lỗi/log, Prisma. Git, commit và PR ở [`CONTRIBUTING.md`](../CONTRIBUTING.md).
-7. [`plan/`](plan/README.md) — plan & task (spec, plan, hướng dẫn tự code, metric, report); nơi theo dõi công việc.
-8. [`testing/`](testing/strategy.md) — chiến lược kiểm thử Backend và traceability luật → kịch bản → tầng test.
-9. [`agents/`](agents/) — quy trình cho agent: execution workflow, flows, issue tracker, [Shared AI Code Review](agents/code-review.md); `workspace.md` và `docs-structure.md` được sync từ workspace.
-10. [`research/`](research/) — nghiên cứu và tài liệu học (pháp lý, hosting, handbook kiểm thử); chưa là yêu cầu cho tới khi plan hoặc ADR áp dụng.
-11. [`archive/`](archive/) — tài liệu hết hiệu lực, chỉ để tham khảo.
+Khi tài liệu nói khác nhau: source/config đúng về hành vi hiện tại → `canonical/business/` đúng về nghiệp vụ → ADR đúng về quyết định → guide trong `canonical/`. Tài liệu bổ trợ không bao giờ là căn cứ để viết code. Ticket đang mở là căn cứ cho riêng tính năng của nó; khi xong, quy tắc còn dùng lâu dài phải chuyển vào `canonical/`.
+
+## Tài liệu chính thống
+
+Thứ tự đọc:
+
+1. [`canonical/business/`](canonical/business/): yêu cầu nghiệp vụ, **nguồn ưu tiên** khi có mâu thuẫn: tầm nhìn & phạm vi, vai trò & phân quyền, user stories, quy tắc nghiệp vụ (`BR-*`), vòng đời Đơn hàng, tuân thủ pháp lý.
+2. [`../GLOSSARY.md`](../GLOSSARY.md): thuật ngữ chuẩn.
+3. [`canonical/architecture/`](canonical/architecture/README.md): kiến trúc & thiết kế hệ thống, chia theo chủ đề và theo module; [`11-database.md`](canonical/architecture/11-database.md) là schema mục tiêu.
+4. [`canonical/adr/`](canonical/adr/): các quyết định khó đảo ngược.
+5. [`canonical/conventions/`](canonical/conventions/README.md): quy ước code, API, config, lỗi/log, Prisma. Git, commit và PR ở [`CONTRIBUTING.md`](../CONTRIBUTING.md).
+6. [`canonical/testing/`](canonical/testing/strategy.md): chiến lược kiểm thử Backend và traceability luật → kịch bản → tầng test.
+
+## Tài liệu bổ trợ
+
+| Thư mục                                       | Giữ gì                                                                                                            |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| [supporting/plan/](supporting/plan/README.md) | Tracker: Ticket (`tasks/{todo,done,wontfix}`) và Initiative; trạng thái implement thực tế chỉ ghi ở đây           |
+| [supporting/research/](supporting/research/)  | Nghiên cứu và tài liệu học (pháp lý, hosting, handbook kiểm thử); chỉ thành yêu cầu khi Ticket hoặc ADR chấp nhận |
+| [supporting/archive/](supporting/archive/)    | Tài liệu hết hiệu lực và các Initiative đã đóng, chỉ để tra                                                       |
 
 ## Trạng thái tài liệu
 
@@ -28,12 +42,29 @@ Mỗi tài liệu ghi trạng thái ở dòng đầu:
 
 Trong nội dung, **[Giả định · kiểm chứng: …]** đánh dấu điều chưa được xác minh, kèm cách xác minh; **[Cần xác minh trước go-live]** là điều không chặn việc code nhưng phải xong trước khi mở bán thật.
 
-Trạng thái implement thực tế theo dõi trong [`plan/`](plan/README.md), không ghi trong các tài liệu khác.
+## Cây thư mục
+
+```text
+docs/
+├── README.md
+├── agents/             # execution workflow, flows/, workflows/, issue tracker, code review (một phần sync từ workspace)
+├── canonical/          # TÀI LIỆU CHÍNH THỐNG
+│   ├── adr/            # quyết định đã chấp nhận
+│   ├── architecture/   # 01-…11- theo chủ đề, modules/<module>.md
+│   ├── business/       # tầm nhìn, actor, user story, BR-*, vòng đời Đơn hàng, tuân thủ
+│   ├── conventions/    # README + quy ước viết code theo chủ đề
+│   └── testing/        # strategy, traceability
+├── openapi/            # openapi.json: API Contract
+└── supporting/         # TÀI LIỆU BỔ TRỢ
+    ├── plan/           # README, tasks/{todo,done,wontfix}
+    ├── research/       # pháp lý, hosting, handbook kiểm thử
+    └── archive/        # tài liệu cũ, initiatives/ đã đóng
+```
 
 ## Khác biệt của repo này
 
-- [`openapi/openapi.json`](openapi/openapi.json) là API Contract. Workflow tag Contract Version đọc đúng đường dẫn này; không di chuyển.
-- `business/` là nguồn ưu tiên khi mâu thuẫn với `architecture/`, `adr/` hoặc `conventions/`.
-- `architecture/` đánh số theo chủ đề (`01-`…`11-`) và có `modules/<module>.md` cho từng module.
-- `agents/` có thư mục con `flows/` (flow dùng chung `feature`, `ship`) và `workflows/` (adapter theo nền tảng); xem ADR 0014.
-- Ticket có thêm `guide.md` (hướng dẫn tự code); Initiative trong `plan/initiatives/` có thể có `research/` và `assets/` riêng.
+- [`openapi/openapi.json`](openapi/openapi.json) là API Contract, nằm ngoài hai nhóm. Workflow tag Contract Version (`openapi-version.yml`) và `contract-bump` của CMS, Storefront đọc đúng đường dẫn này; không di chuyển.
+- `canonical/business/` là nguồn ưu tiên khi mâu thuẫn với `canonical/architecture/`, `canonical/adr/` hoặc `canonical/conventions/`.
+- `canonical/architecture/` đánh số theo chủ đề (`01-`…`11-`) và có `modules/<module>.md` cho từng module.
+- `agents/` có thư mục con `flows/` (flow dùng chung `feature`, `ship`) và `workflows/` (adapter theo nền tảng); xem [ADR 0014](canonical/adr/0014-shared-agent-flow-native-adapters.md).
+- Ticket có thêm `guide.md` (hướng dẫn tự code); Initiative có thể có `research/` và `assets/` riêng.

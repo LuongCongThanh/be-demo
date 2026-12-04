@@ -18,7 +18,7 @@ skills:
 
 # Feature flow
 
-The single definition of the `feature` workflow for every agent (Claude Code, Codex, GitHub Copilot). Agent entrypoints (`.agents/skills/feature/SKILL.md` and its mirrors) only point here; they must not add, drop, or reorder steps. See [ADR 0014](../../adr/0014-shared-agent-flow-native-adapters.md).
+The single definition of the `feature` workflow for every agent (Claude Code, Codex, GitHub Copilot). Agent entrypoints (`.agents/skills/feature/SKILL.md` and its mirrors) only point here; they must not add, drop, or reorder steps. See [ADR 0014](../../canonical/adr/0014-shared-agent-flow-native-adapters.md).
 
 Follow [`docs/agents/execution-workflow.md`](../execution-workflow.md) for scope, preserving existing work, verification, and the completion report. This flow ends at "implemented + verified"; publishing is the separate [ship flow](ship.md).
 
@@ -28,7 +28,7 @@ Some vendored skills mention skills that are not vendored (for example `superpow
 
 ## Invariants
 
-1. Do not docs/research what is already known, and do not plan obvious work.
+1. Do not docs/supporting/research what is already known, and do not plan obvious work.
 2. Do not code while a consequential ambiguity remains.
 3. Do not split one vertical behavior across agents by layer or file type.
 4. Do not claim completion without fresh verification evidence.
@@ -49,7 +49,7 @@ When the size is unclear, take the branch with the stronger verification. When i
 
 ## Step 1 — Discover: `grill-with-docs`
 
-Understand the task; do not change production code. Challenge business rules, API contracts, validation, database constraints, races, test seams, and error handling against `GLOSSARY.md`, `docs/adr/`, `docs/business/`, `docs/architecture/`, and `docs/conventions/`. Use the agent's read-only exploration subagent for broad code searches when it has one.
+Understand the task; do not change production code. Challenge business rules, API contracts, validation, database constraints, races, test seams, and error handling against `GLOSSARY.md`, `docs/canonical/adr/`, `docs/canonical/business/`, `docs/canonical/architecture/`, and `docs/canonical/conventions/`. Use the agent's read-only exploration subagent for broad code searches when it has one.
 
 Exit when you know the current behavior, relevant code paths, conventions, constraints/ADRs, affected modules, and any unknowns that block planning. Ask about a blocking unknown before Step 2.
 

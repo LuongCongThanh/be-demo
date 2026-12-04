@@ -41,46 +41,46 @@ Continue the current skill if its phase is still unresolved; otherwise select th
 
 ### Issue tracker
 
-Work is tracked as local Markdown tasks in `docs/plan/` (not GitHub Issues). See `docs/agents/issue-tracker.md`.
+Work is tracked as local Markdown tasks in `docs/supporting/plan/` (not GitHub Issues). See `docs/agents/issue-tracker.md`.
 
 ### Domain docs
 
-Single-context: `GLOSSARY.md` + `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+Single-context: `GLOSSARY.md` + `docs/canonical/adr/` at the repo root. See `docs/agents/domain.md`.
 
 ### Conventions (coding style, config, error handling, API, schema)
 
-Top-down index and reading order for all convention docs: `docs/conventions`.
+Top-down index and reading order for all convention docs: `docs/canonical/conventions`.
 
 ### API conventions (NestJS)
 
-Two docs: `api-rules.md` (flow for any API — CRUD or business/use-case — plus rules, Definition of Done, checklists) and `api-crud-walkthrough.md` (step-by-step CRUD code using a placeholder `Resource` entity, CLI appendix). Written for devs to read and write the code themselves, not as agent context for autogenerating code. See `docs/conventions`. Resource-specific business rules and real implementation status live in that resource's own plan doc (`docs/architecture/modules/<module>.md`), not in this convention doc.
+Two docs: `api-rules.md` (flow for any API — CRUD or business/use-case — plus rules, Definition of Done, checklists) and `api-crud-walkthrough.md` (step-by-step CRUD code using a placeholder `Resource` entity, CLI appendix). Written for devs to read and write the code themselves, not as agent context for autogenerating code. See `docs/canonical/conventions`. Resource-specific business rules and real implementation status live in that resource's own plan doc (`docs/canonical/architecture/modules/<module>.md`), not in this convention doc.
 
 ### Config & environment conventions
 
-Naming, required-vs-optional env vars, startup fail-fast validation (`src/config/env.validation.ts`), `.env.example` sync rule, and secrets handling. See `docs/conventions`.
+Naming, required-vs-optional env vars, startup fail-fast validation (`src/config/env.validation.ts`), `.env.example` sync rule, and secrets handling. See `docs/canonical/conventions`.
 
 ### Coding style & naming conventions
 
-File/class naming, folder structure per module, barrel files banned, `#src/*` import alias (Node subpath imports) for every import into `src/` — never relative, never `@src/*` (see the doc for why), `no-explicit-any` lint rule, when to split large files. See `docs/conventions`.
+File/class naming, folder structure per module, barrel files banned, `#src/*` import alias (Node subpath imports) for every import into `src/` — never relative, never `@src/*` (see the doc for why), `no-explicit-any` lint rule, when to split large files. See `docs/canonical/conventions`.
 
 ### Error handling & logging conventions
 
-Global `AllExceptionsFilter` (`src/http/filters/all-exceptions.filter.ts`) unifying HttpException/Prisma/unexpected-error responses, log-level policy (log 5xx only, never 4xx), request-id tracing via `AsyncLocalStorage` + `AppLogger` (auto-injected into every existing `Logger` call site, no code changes needed at call sites). See `docs/conventions`.
+Global `AllExceptionsFilter` (`src/http/filters/all-exceptions.filter.ts`) unifying HttpException/Prisma/unexpected-error responses, log-level policy (log 5xx only, never 4xx), request-id tracing via `AsyncLocalStorage` + `AppLogger` (auto-injected into every existing `Logger` call site, no code changes needed at call sites). See `docs/canonical/conventions`.
 
 ### Prisma schema convention
 
-Schema/migration/Prisma Client rules (naming & mapping, hand-written SQL migrations, safe schema changes, transactions & row locks, pagination, N+1, seeding, testing) in `docs/conventions/prisma-conventions.md`. Target schema itself lives in `docs/architecture/11-database.md`. See `docs/conventions`.
+Schema/migration/Prisma Client rules (naming & mapping, hand-written SQL migrations, safe schema changes, transactions & row locks, pagination, N+1, seeding, testing) in `docs/canonical/conventions/prisma-conventions.md`. Target schema itself lives in `docs/canonical/architecture/11-database.md`. See `docs/canonical/conventions`.
 
 ### Docs layout
 
-Index: `docs/README.md`. Business requirements (`docs/business/`) take priority over `docs/architecture/`, `docs/architecture/11-database.md` and `docs/adr/` when they conflict.
+Index: `docs/README.md`. Business requirements (`docs/canonical/business/`) take priority over `docs/canonical/architecture/`, `docs/canonical/architecture/11-database.md` and `docs/canonical/adr/` when they conflict.
 
 ## Agent configuration synchronization
 
-Shared repository policy lives in this file and `docs/agents/` / `docs/conventions/`; platform files are entrypoints or adapters. Edit the shared source instead of duplicating a rule in a platform file.
+Shared repository policy lives in this file and `docs/agents/` / `docs/canonical/conventions/`; platform files are entrypoints or adapters. Edit the shared source instead of duplicating a rule in a platform file.
 
 - `.agents/skills/` is canonical for every project skill, mirrored byte-for-byte to `.github/skills/` (Copilot) and `.claude/skills/` (Claude Code); Codex reads `.agents/skills/` directly. Vendored skills are pinned in `skills-lock.json` and must not be edited locally.
-- `feature` and `ship` are defined once in `docs/agents/flows/`; their entry skills only point there. A shared flow may name only skills vendored in `.agents/skills/`, and no agent keeps a private copy of a flow (for example a Claude `.claude/commands/` file). See [ADR 0014](docs/adr/0014-shared-agent-flow-native-adapters.md).
+- `feature` and `ship` are defined once in `docs/agents/flows/`; their entry skills only point there. A shared flow may name only skills vendored in `.agents/skills/`, and no agent keeps a private copy of a flow (for example a Claude `.claude/commands/` file). See [ADR 0014](docs/canonical/adr/0014-shared-agent-flow-native-adapters.md).
 - `.claude/hooks/` is canonical for the byte-for-byte `.codex/hooks/` mirror. Claude Code and Copilot in VS Code both run them from `.claude/settings.json`; Codex runs the mirror from `.codex/hooks.json`. Do not add `.github/hooks/*.json` (Copilot would run every hook twice). `scripts/hooks/hook-parity.spec.ts` checks that all three agents reach the same allow/block decision for the same action.
 - `.claude/settings.json`, `.codex/config.toml`, hook registries, and `.github/instructions/` keep their native formats. Do not copy agent-specific permissions or settings such as `.claude/settings.local.json` between agents.
 - Project MCP servers are the same for every agent, each in its native file: `.mcp.json` (Claude Code), `.codex/config.toml` (Codex), and `.vscode/mcp.json` (Copilot in VS Code). Add or remove a server in all three; `agents:check` compares the server names.
@@ -95,7 +95,7 @@ Whenever any agent is asked to review code, including by a slash skill such as `
 1. Perform a read-only review.
 2. Follow this section as the repository review policy; use the invoked review skill's report format unless it conflicts with this policy.
 3. If a code-review skill or sub-agent is used, apply this section alongside its Standards/Spec workflow. Repository policy overrides the skill where they conflict.
-4. Read the relevant Task/User Story and acceptance criteria under `docs/plan/`, applicable business rules, architecture docs, ADRs and conventions.
+4. Read the relevant Task/User Story and acceptance criteria under `docs/supporting/plan/`, applicable business rules, architecture docs, ADRs and conventions.
 5. Prioritize correctness, security, data integrity, module boundaries, regressions and compatibility.
 6. Report only actionable findings backed by exact code and diff evidence.
 7. Separate confirmed defects from verification gaps.

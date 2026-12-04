@@ -1,6 +1,6 @@
 # Thời trang online (B2C)
 
-Cửa hàng thời trang bán lẻ trực tuyến trong nước. Người mua đặt Biến thể size × màu, thanh toán COD hoặc online, giao qua GHN; nhân sự nội bộ vận hành qua back-office. Thuật ngữ dưới đây là ngôn ngữ chuẩn cho `docs/business/`, `docs/architecture/`, `docs/adr/` và tên trong code.
+Cửa hàng thời trang bán lẻ trực tuyến trong nước. Người mua đặt Biến thể size × màu, thanh toán COD hoặc online, giao qua GHN; nhân sự nội bộ vận hành qua back-office. Thuật ngữ dưới đây là ngôn ngữ chuẩn cho `docs/canonical/business/`, `docs/canonical/architecture/`, `docs/canonical/adr/` và tên trong code.
 
 ## Định danh & phân quyền
 
