@@ -31,6 +31,7 @@
 - AC1: Cho trước danh mục "Áo thun" có 30 Sản phẩm `active`, khi Người mua mở danh mục, thì thấy danh sách có phân trang, mỗi Sản phẩm hiện ảnh, tên, Giá áp dụng thấp nhất trong các Biến thể (BR-PRC-03) và Giá bán nếu đang có Giá khuyến mãi.
 - AC2: Sản phẩm `draft` hoặc `archived` không xuất hiện (BR-CAT-07).
 - AC3: Sản phẩm hết hàng mọi Biến thể vẫn hiện, kèm nhãn "Hết hàng" (BR-CAT-08).
+- AC4: Sản phẩm chỉ có May đo hiện "Giá từ" thay cho Giá áp dụng (BR-CAT-21, BR-CAT-27).
 
 ### US-102 · Lọc và sắp xếp · P1
 
@@ -41,6 +42,7 @@
 - AC3: Lọc theo giá dùng Giá áp dụng (đã tính Giá khuyến mãi).
 - AC4: Bộ lọc size chỉ hiện các size có trong kết quả hiện tại, theo thứ tự hiển thị của danh sách size.
 - AC5: Lọc theo giới tính Nam hoặc Nữ hiện cả Sản phẩm Unisex (BR-CAT-14).
+- AC6: Lọc size hoặc màu loại Sản phẩm chỉ có May đo; lọc và sắp xếp theo giá dùng Giá từ cho chúng (BR-CAT-27).
 
 ### US-103 · Tìm kiếm theo tên · P1
 
@@ -59,6 +61,8 @@
 - AC1: Chọn màu thì đổi bộ ảnh theo màu (BR-CAT-05).
 - AC2: Chọn size × màu thì hiện đúng giá, SKU và trạng thái còn hàng của Biến thể đó.
 - AC3: Tổ hợp size × màu không tồn tại hoặc hết hàng thì không chọn được để thêm vào giỏ.
+- AC4: Sản phẩm bật May đo hiện Giá từ và các tuỳ chọn May đo của nó (BR-CAT-21, BR-CAT-25).
+- AC5: Với Bộ vest có Hàng có sẵn, Người mua chọn size từng món; thêm vào giỏ tạo một dòng cho mỗi Biến thể đã chọn, giá bằng tổng (BR-CAT-26).
 
 ---
 
@@ -299,14 +303,17 @@
 
 ### US-802 · Tạo Sản phẩm và Biến thể · P1
 
-- AC1: Nhập tên, mô tả (tiếng Việt), danh mục, cân nặng (bắt buộc, BR-CAT-06).
-- AC2: Chọn size và màu từ danh sách size và bảng màu dùng chung (BR-CAT-11) thì hệ thống sinh ma trận Biến thể; Admin nhập SKU và giá cho từng Biến thể. Sản phẩm không có size dùng size `FREESIZE` (BR-CAT-02).
+- AC1: Nhập tên, mô tả (tiếng Việt), danh mục, Giới tính; cân nặng bắt buộc khi bật Hàng có sẵn (BR-CAT-06, BR-CAT-14).
+- AC2: Chọn size và màu từ danh sách size và bảng màu dùng chung (BR-CAT-11) thì hệ thống sinh ma trận Biến thể; Admin nhập SKU và giá cho từng Biến thể. Chỉ áp dụng khi bật Hàng có sẵn. Sản phẩm không có size dùng size `FREESIZE` (BR-CAT-02).
 - AC3: SKU trùng thì báo lỗi (BR-CAT-03).
-- AC4: Upload ảnh theo màu (BR-CAT-05).
+- AC4: Upload ảnh theo màu hoặc ảnh chung không gắn màu (BR-CAT-05).
+- AC5: Chọn Loại trang phục và Phom; Sản phẩm có Loại trang phục chỉ nhận Giới tính Nam hoặc Nữ (BR-CAT-14, BR-CAT-22).
+- AC6: Bật hoặc tắt Hàng có sẵn và May đo; bật May đo thì nhập Giá từ và chọn danh sách Vải (BR-CAT-20, BR-CAT-21, BR-CAT-25).
 
 ### US-803 · Đăng bán và ngừng bán · P1
 
 - AC1: Chuyển Sản phẩm `draft` → `active` → `archived`. Sản phẩm đã có đơn không xoá được (BR-CAT-09).
+- AC2: Đăng hoặc giữ `active` khi không còn Phương thức bán nào bật và hợp lệ thì báo lỗi, kể cả khi gọi API trực tiếp (BR-CAT-20).
 
 ### US-804 · Đặt Giá khuyến mãi · P1
 
@@ -320,6 +327,22 @@
 
 - AC1: Thêm size (tên, thứ tự hiển thị) và màu (mã, tên tiếng Việt, mã hex) (BR-CAT-11).
 - AC2: Size hoặc màu đã có Biến thể dùng thì chỉ ẩn được, không xoá được; size hoặc màu đã ẩn không chọn được cho Biến thể mới.
+
+### US-806 · Quản lý Bảng số đo · P2
+
+- AC1: Với mỗi cặp Loại trang phục × Giới tính, nhập số đo cơ thể cho từng size theo các cột cố định của Loại trang phục; số đo tính bằng cm, làm tròn 0,5 cm (BR-CAT-23).
+- AC2: Storefront đọc được Bảng số đo của một Sản phẩm theo Loại trang phục và Giới tính của nó.
+
+### US-807 · Quản lý Vải, Kiểu ve, Kiểu cổ · P2
+
+- AC1: Thêm và sửa Vải với đủ thông tin, màu trong bảng màu và ảnh (BR-CAT-24).
+- AC2: Thêm Kiểu ve và Kiểu cổ với tên và ảnh người mẫu mặc kiểu đó (BR-CAT-25).
+- AC3: Vải, Kiểu ve, Kiểu cổ chỉ ẩn được; mục đã ẩn không hiện trên web và không chọn được mới, nơi đã dùng giữ nguyên (BR-CAT-24).
+
+### US-808 · Tạo Bộ vest · P2
+
+- AC1: Tạo Sản phẩm Loại trang phục Bộ vest, liên kết đúng một Áo vest, một Quần âu và tối đa một Gile cùng Giới tính; sai loại hoặc khác Giới tính thì báo lỗi (BR-CAT-26).
+- AC2: Hàng có sẵn của Bộ vest chỉ hợp lệ khi Áo vest và Quần âu đều `active` với Hàng có sẵn hợp lệ (BR-CAT-20, BR-CAT-26).
 
 ---
 

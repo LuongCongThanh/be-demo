@@ -1,6 +1,6 @@
 # Đề xuất Backend: Sản phẩm có Hàng có sẵn và May đo
 
-**Trạng thái:** Bản nháp để xem xét. Chưa qua bước 1 (Chốt quyết định) của [Ticket flow](../../agents/ticket-flow.md), chưa có Phase, chưa có Ticket; không phải căn cứ để bắt đầu code.
+**Trạng thái:** Đã qua bước 1 (Chốt quyết định) của [Ticket flow](../../agents/ticket-flow.md) qua [map quyết định](initiatives/product-offerings/map.md), ngày 2026-12-04. Nguồn sự thật nay là `GLOSSARY.md`, [ADR 0019](../../canonical/adr/0019-product-lifecycle-with-toggled-offerings.md), [ADR 0020](../../canonical/adr/0020-suit-links-products-and-cart-holds-only-variants.md), BR-CAT-20..27 và US-806..808; khi khác nhau, các nguồn đó thắng tài liệu này. Chưa có Phase, chưa có Ticket.
 
 ## Mục tiêu
 
