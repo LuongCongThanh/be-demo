@@ -2,8 +2,11 @@
 // Synced from the fashion-store workspace (shared/git/). Edit it there, not here.
 // Agent PreToolUse hook for Bash: before `gh pr create` or `gh pr edit` sends a PR body,
 // check it with the same rules as the pr-body CI job (git-policy.mjs), so a bad body is
-// fixed locally instead of after a red check.
-//   stdin: the hook's JSON ({ tool_input: { command }, cwd }); exit 2 blocks the command.
+// fixed locally instead of after a red check. Before a PR merge (`gh pr merge`, or the merge
+// endpoint through `gh api`), ask the user, even when local settings or the permission mode
+// would allow it (docs/agents/git-flow.md section 7).
+//   stdin: the hook's JSON ({ tool_input: { command }, cwd }); exit 2 blocks the command;
+//   a merge prints a PreToolUse `ask` decision on stdout and exits 0.
 // The body must come from a file (--body-file / -F) so it can be read and checked.
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { isAbsolute, resolve } from 'node:path';
@@ -73,6 +76,28 @@ function optionValue(words, names) {
   return undefined;
 }
 
+/** True when the command merges a pull request: `gh [flags] pr merge …` or `gh api …/pulls/<n>/merge`. */
+export function mergesPullRequest(command) {
+  return simpleCommands(command).some((words) => {
+    const gh = words.indexOf('gh');
+    if (gh === -1) return false;
+    const args = words.slice(gh + 1);
+    const pr = args.indexOf('pr');
+    if (pr !== -1 && args[pr + 1] === 'merge') return true;
+    return args.includes('api') && args.some((word) => /(^|\/)pulls\/\d+\/merge\/?$/.test(word));
+  });
+}
+
+/** The PreToolUse output that hands a PR merge back to the user to approve. */
+export const MERGE_ASK = {
+  hookSpecificOutput: {
+    hookEventName: 'PreToolUse',
+    permissionDecision: 'ask',
+    permissionDecisionReason:
+      'Merging a PR needs the user: merge only after they have looked at this PR and said to merge it (docs/agents/git-flow.md section 7).',
+  },
+};
+
 /**
  * Returns the problems with the PR body a `gh pr create|edit` command would send, or [] when
  * the command sends no body to check.
@@ -129,6 +154,10 @@ if (isMain()) {
     }
     const command = payload?.tool_input?.command;
     if (typeof command !== 'string') process.exit(0);
+    if (mergesPullRequest(command)) {
+      process.stdout.write(`${JSON.stringify(MERGE_ASK)}\n`);
+      process.exit(0);
+    }
     const problems = checkPrCommand(command, payload.cwd ?? process.cwd());
     if (problems.length === 0) process.exit(0);
     process.stderr.write(

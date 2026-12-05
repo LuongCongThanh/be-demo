@@ -3,27 +3,31 @@
     "api-security-review": {
       "commit": "65d4efd2cd0b081d52101e9708792b944e4ddebb",
       "computedHash": "3278d70ea006ffb3c0457114fae4fa45263fefadec48d08487969aba195aa673",
+      "installMode": "copy",
       "skillPath": "plugins/code-security-skills/skills/api-security-review/SKILL.md",
       "source": "OWASP/secure-agent-playbook",
       "sourceType": "github"
     },
     "code-review": {
-      "commit": "58af1d77d729302e277e034758973e42561a63f8",
+      "commit": "72188b29f453b07d5759c56e303e1542cb1cea92",
       "computedHash": "0754aabfc90c431bd4c6136283c4f950deaec881673747d2e4ea01c5d6081e39",
+      "installMode": "copy",
       "skillPath": "skills/engineering/code-review/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
     "codebase-design": {
-      "commit": "58af1d77d729302e277e034758973e42561a63f8",
+      "commit": "72188b29f453b07d5759c56e303e1542cb1cea92",
       "computedHash": "d40f025dc1b0f2020663260f38f2bcb8d6ed3523afb11e5fda624b01238677e8",
+      "installMode": "copy",
       "skillPath": "skills/engineering/codebase-design/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
     "diagnosing-bugs": {
-      "commit": "58af1d77d729302e277e034758973e42561a63f8",
+      "commit": "72188b29f453b07d5759c56e303e1542cb1cea92",
       "computedHash": "87c78ae966e591f9ceb177789cc5cc9de69277cd26679ffd36ca5300f430d513",
+      "installMode": "copy",
       "skillPath": "skills/engineering/diagnosing-bugs/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
@@ -36,8 +40,9 @@
       "sourceType": "github"
     },
     "domain-modeling": {
-      "commit": "58af1d77d729302e277e034758973e42561a63f8",
-      "computedHash": "ac7f5e4da794edf7939deeef09bce56c3e5d24de32d63c04eea2b8adb8b05880",
+      "commit": "72188b29f453b07d5759c56e303e1542cb1cea92",
+      "computedHash": "0309daaa3e5520b6a1d9c8496bb20284c478748148910730294311ee5690e364",
+      "installMode": "copy",
       "skillPath": "skills/engineering/domain-modeling/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
@@ -50,15 +55,17 @@
       "sourceType": "github"
     },
     "grill-with-docs": {
-      "commit": "58af1d77d729302e277e034758973e42561a63f8",
+      "commit": "72188b29f453b07d5759c56e303e1542cb1cea92",
       "computedHash": "02e258f41d210f9b2e7cce9faf62b3c59e8fcebe5d2736369c3cd07d471324f8",
+      "installMode": "copy",
       "skillPath": "skills/engineering/grill-with-docs/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
     "grilling": {
-      "commit": "58af1d77d729302e277e034758973e42561a63f8",
-      "computedHash": "485451958784497cd4c4dbea13cb5bbb579da58fac0d0e45f3bcb310fab68ac7",
+      "commit": "72188b29f453b07d5759c56e303e1542cb1cea92",
+      "computedHash": "2ec305e94fd9cc7fb73af2d068c70ab9afe7f9a90d5a0dfb982b00a8f8f350a3",
+      "installMode": "copy",
       "skillPath": "skills/productivity/grilling/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
@@ -147,22 +154,25 @@
       "sourceType": "github"
     },
     "tdd": {
-      "commit": "58af1d77d729302e277e034758973e42561a63f8",
+      "commit": "72188b29f453b07d5759c56e303e1542cb1cea92",
       "computedHash": "e3e0f78ff1c2d52ffefa0378baa1e80e129d359288cf9a56f4e59afcd2aac86c",
+      "installMode": "copy",
       "skillPath": "skills/engineering/tdd/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
     "to-spec": {
-      "commit": "58af1d77d729302e277e034758973e42561a63f8",
+      "commit": "72188b29f453b07d5759c56e303e1542cb1cea92",
       "computedHash": "eb934b5eda9523c7853a2741544bd4721ee1bea471f5a04f8397827f67bdbdda",
+      "installMode": "copy",
       "skillPath": "skills/engineering/to-spec/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
     "to-tickets": {
-      "commit": "58af1d77d729302e277e034758973e42561a63f8",
+      "commit": "72188b29f453b07d5759c56e303e1542cb1cea92",
       "computedHash": "47fd8213fdeb06518742443d9acee53deeded22572a88d8528dfca523234503b",
+      "installMode": "copy",
       "skillPath": "skills/engineering/to-tickets/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
