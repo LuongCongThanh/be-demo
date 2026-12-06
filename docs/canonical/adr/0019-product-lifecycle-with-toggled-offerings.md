@@ -1,14 +1,33 @@
+---
+status: accepted
+date: 2026-12-05
+implementation: partial
+supersedes: []
+superseded-by: []
+---
+
 # Sản phẩm một vòng đời, Phương thức bán chỉ bật hoặc tắt
+
+## Bối cảnh
+
+ADR gốc không ghi riêng mục này.
+
+## Quyết định
 
 Một Sản phẩm bán Hàng có sẵn, May đo hoặc cả hai, vì cùng một mẫu thường có size chuẩn để bán sẵn, còn Người mua cần may riêng thì được đo Số đo riêng. Sản phẩm giữ **một** vòng đời `draft → active → archived` (BR-CAT-07). Mỗi Phương thức bán chỉ có cờ bật/tắt. Backend kiểm một luật ở mọi thao tác: Sản phẩm `active` phải có ít nhất một Phương thức bán bật và hợp lệ (BR-CAT-20). Luật này thay "mỗi Sản phẩm có ít nhất một Biến thể" cũ của BR-CAT-01.
 
-## Considered Options
+## Các phương án đã cân nhắc
 
 - **Mỗi Phương thức bán có vòng đời `draft/active/archived` riêng**: tả được trạng thái như "May đo đang nháp trong khi Hàng có sẵn đang bán", nhưng Sản phẩm có tới ba trạng thái để kết hợp, storefront phải suy ra Sản phẩm có hiện hay không từ nhiều nguồn, và luật đăng bán phải kiểm ở nhiều chuyển trạng thái.
 - **Tách hai Sản phẩm cho cùng một mẫu** (một Hàng có sẵn, một May đo): không cần Phương thức bán, nhưng trùng tên, ảnh, mô tả, và Người mua thấy hai mục cho một mẫu.
 
-## Consequences
+## Hệ quả
 
 - Tắt Phương thức bán cuối cùng của một Sản phẩm `active` bị từ chối; Admin phải chuyển `archived` trước.
 - Biến thể, cân nặng (BR-CAT-06) và ảnh theo màu (BR-CAT-05) chỉ bắt buộc với Hàng có sẵn; response Sản phẩm có thể không có Biến thể. Đây là Breaking Change của Contract.
 - Sản phẩm cũ được bật Hàng có sẵn khi migrate; không đổi trạng thái Sản phẩm nào.
+
+## Trạng thái triển khai
+
+- Đã có: vòng đời Sản phẩm `DRAFT → ACTIVE → ARCHIVED` (`ProductStatus`).
+- Chưa có: Phương thức bán và luật BR-CAT-20. Cân nặng vẫn bắt buộc với mọi Sản phẩm (`products.weight_grams`). Theo dõi: [Ticket 79](../../supporting/plan/tasks/todo/79-garment-type-fit-gender/spec.md), [Ticket 80](../../supporting/plan/tasks/todo/80-product-offerings-publish-rule/spec.md).

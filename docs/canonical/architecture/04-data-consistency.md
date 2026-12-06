@@ -2,6 +2,14 @@
 
 > Trạng thái: **Đã chốt cho MVP**. Nguồn nghiệp vụ: [`../business/04-business-rules.md`](../business/04-business-rules.md), [`../business/05-order-lifecycle.md`](../business/05-order-lifecycle.md). Schema: [`./11-database.md`](./11-database.md).
 
+**Chưa triển khai** (đọc là thiết kế đích, không phải hành vi hiện tại):
+
+- Giữ hàng bằng bản ghi `inventory_reservations` (§2, §2.1, §3): code dùng bộ đếm `inventory.reserved_quantity` và chưa có code nào tăng nó ([ADR 0003](../adr/0003-inventory-reservations-and-transactional-outbox.md) mục Trạng thái triển khai; [Ticket 29](../../supporting/plan/tasks/todo/29-online-payment/spec.md)).
+- Outbox (§1, §8): chưa có bảng outbox hay worker ([Ticket 35](../../supporting/plan/tasks/todo/35-order-notifications/spec.md)).
+- Checkout khoá và đóng giỏ (§4): [Ticket 87](../../supporting/plan/tasks/todo/87-checkout-locks-and-closes-cart/spec.md).
+- Cuộc đua thanh toán ↔ hết hạn (§3) và Hoàn tiền (§5): chưa có IPN, `refunds` ([Ticket 29](../../supporting/plan/tasks/todo/29-online-payment/spec.md), [Ticket 34](../../supporting/plan/tasks/todo/34-returns-refunds/spec.md)).
+- Sổ biến động khi trừ kho cho đơn (§2.1): [Ticket 51](../../supporting/plan/tasks/todo/51-order-stock-movements/spec.md).
+
 ## 1. Nguyên tắc
 
 - PostgreSQL là nguồn dữ liệu duy nhất cho trạng thái thương mại (Order, Tồn kho, Giữ hàng, Thanh toán, Hoàn tiền, Voucher). Redis chỉ là cache/rate-limit/queue ([ADR 0008](../adr/0008-redis-outage-degrades-not-unready.md)).
@@ -13,13 +21,13 @@
 
 ## 2. Ba đại lượng Tồn kho
 
-| Đại lượng           | Ý nghĩa                                                                             | Nguồn                                                                              |
-| ------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Tồn kho (`on_hand`) | Hàng có thể bán theo Biến thể × Kho (MVP một Kho)                                   | BR-INV-01                                                                          |
-| Giữ hàng            | Bản ghi `inventory_reservations` có hạn 15 phút, chỉ cho đơn online chưa thanh toán | BR-INV-05, ADR 0003                                                                |
-| Hàng chờ xuất       | Phần đã trừ Tồn kho nhưng chưa Bàn giao, theo Mã đơn × Biến thể                     | BR-INV-10, [ADR 0010](../adr/0010-stock-decremented-at-order-awaiting-dispatch.md) |
+| Đại lượng           | Ý nghĩa                                                                                               | Nguồn                                                                              |
+| ------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Tồn kho (`on_hand`) | Hàng có thể bán theo Biến thể × Kho (MVP một Kho)                                                     | BR-INV-01                                                                          |
+| Giữ hàng            | Bản ghi `inventory_reservations` có hạn 15 phút, chỉ cho đơn online chưa thanh toán (chưa triển khai) | BR-INV-05, ADR 0003                                                                |
+| Hàng chờ xuất       | Phần đã trừ Tồn kho nhưng chưa Bàn giao, theo Mã đơn × Biến thể                                       | BR-INV-10, [ADR 0010](../adr/0010-stock-decremented-at-order-awaiting-dispatch.md) |
 
-- **Số lượng bán được** = Tồn kho − tổng Giữ hàng `active` còn hạn (BR-INV-02). Lưu bộ đếm `reserved` trên dòng tồn kho để đọc O(1); bộ đếm và bản ghi Giữ hàng luôn đổi trong cùng transaction.
+- **Số lượng bán được** = Tồn kho − tổng Giữ hàng `active` còn hạn (BR-INV-02). Lưu bộ đếm `reserved` trên dòng tồn kho để đọc O(1); bộ đếm và bản ghi Giữ hàng luôn đổi trong cùng transaction. Hiện tại: cột `inventory.reserved_quantity` có nhưng luôn 0, chưa có bản ghi Giữ hàng.
 - **Hàng trên kệ** = Tồn kho + Hàng chờ xuất (dùng cho Kiểm kê, BR-INV-12).
 - Ràng buộc DB: `on_hand >= 0`, `reserved >= 0`, `reserved <= on_hand`; số lượng dòng > 0.
 - Giỏ hàng không chạm Tồn kho (BR-INV-03).
@@ -41,14 +49,13 @@ Mọi dòng trên ghi một bản ghi sổ biến động (loại, số lượng
 
 ### 2.2. Trừ/giữ có điều kiện
 
-Mỗi Biến thể của đơn được giữ/trừ bằng một câu lệnh:
+Mỗi Biến thể của đơn được giữ/trừ bằng một câu lệnh. Code hiện chỉ có nhánh trừ cho COD (`PrismaInventoryRepository.decrementIfSufficient`), trên bảng `inventory` (một dòng mỗi Biến thể, chưa có Kho):
 
 ```sql
-UPDATE inventory_levels
-SET reserved = reserved + :qty            -- hoặc on_hand = on_hand - :qty với COD
-WHERE variant_id = :v AND warehouse_id = :w
-  AND on_hand - reserved >= :qty
-RETURNING on_hand - reserved AS available;
+UPDATE inventory
+SET quantity = quantity - :qty            -- giữ hàng online (reserved_quantity + :qty): chưa triển khai
+WHERE variant_id = :v
+  AND quantity >= :qty + reserved_quantity;
 ```
 
 Các dòng được khoá theo **`variant_id` tăng dần** để hai đơn chung nhiều Biến thể không deadlock. Bất kỳ dòng nào trả 0 dòng → rollback toàn bộ, trả danh sách Biến thể thiếu và số còn lại (BR-INV-06). Hai người cùng mua món cuối: câu lệnh của B bị chặn bởi row lock của A, đánh giá lại sau khi A commit và thua; nếu A rollback thì B thắng.
@@ -69,6 +76,7 @@ Job huỷ đơn quá hạn (T4) cũng khoá dòng Order và chỉ huỷ khi vẫ
 ## 4. Giỏ hàng
 
 - Checkout và mọi thao tác sửa giỏ đều `SELECT ... FOR UPDATE` dòng `carts` và yêu cầu `status='active'` ([ADR 0009](../adr/0009-cart-row-lock-over-optimistic-version.md)). Checkout chuyển `active → checked_out` trong cùng transaction tạo Order, nên checkout thứ hai trên cùng giỏ (khác Idempotency-Key) thua.
+  - Hiện tại: chỉ thao tác sửa giỏ khoá `carts`. Checkout chỉ khoá dòng `checkout_quotes`, không đọc giỏ và không đặt `CHECKED_OUT` ([Ticket 87](../../supporting/plan/tasks/todo/87-checkout-locks-and-closes-cart/spec.md)). Lần đặt thứ hai trên cùng Tính thử (khác Idempotency-Key) thua nhờ unique `orders.quote_id`.
 - Gộp giỏ khi đăng nhập (BR-CRT-03): khoá **cả hai** giỏ theo `id` tăng dần, cộng dồn số lượng, cắt theo `min(Số lượng bán được, 10)` (BR-CRT-05), đóng giỏ vãng lai (`merged`).
 - Ràng buộc unique `(cart_id, variant_id)`; số lượng 1..10.
 
@@ -88,7 +96,7 @@ Job huỷ đơn quá hạn (T4) cũng khoá dòng Order và chỉ huỷ khi vẫ
 ## 7. Mã đơn
 
 - Định dạng `FS<YYMM>-` + 6 ký tự ngẫu nhiên từ bảng chữ không dễ nhầm, sinh bằng CSPRNG (BR-ORD-03). Không dùng sequence (lộ thứ tự/số lượng).
-- Unique index trên `orders.code`; trùng (xác suất rất thấp) → sinh lại và thử lại trong cùng request, tối đa vài lần.
+- Unique index trên `orders.order_number`; trùng (xác suất rất thấp) → sinh lại và thử lại trong cùng request, tối đa vài lần. Hiện tại chưa thử lại: trùng làm request lỗi.
 - Khoá nội bộ vẫn là UUID; Mã đơn chỉ dùng hiển thị và tra cứu ([ADR 0011](../adr/0011-guest-identity-by-order-code-and-phone.md)).
 
 ## 8. Idempotency

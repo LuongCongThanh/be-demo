@@ -8,7 +8,7 @@
 
 - Sở hữu: Tài khoản (Khách hàng, Staff, Admin), vai trò và phân quyền, xác thực/đăng nhập, phiên (refresh token, `session_version`), token xác thực email và đặt lại mật khẩu.
 - Không sở hữu: hồ sơ Khách hàng và sổ địa chỉ. Module `customer` trong tương lai sở hữu hồ sơ Khách hàng và quản lý địa chỉ; hiện chưa triển khai module này hay quản lý địa chỉ.
-- Quy tắc: mỗi email thuộc **một** Tài khoản (không phân biệt hoa thường); Tài khoản nội bộ có đúng một vai trò `staff` hoặc `admin` và không dùng được storefront: một endpoint `/auth/login` chung trả `role`, FE từ chối sai kênh, server chặn mua hàng bằng `@Roles` ([ADR 0005](../../adr/0005-four-actor-authorization-model.md)).
+- Quy tắc: mỗi email thuộc **một** Tài khoản (không phân biệt hoa thường); Tài khoản nội bộ có đúng một vai trò `staff` hoặc `admin` và không dùng được storefront: một endpoint `/auth/login` chung trả `role`, FE từ chối sai kênh, server chặn route chỉ dành cho Khách hàng bằng `@AuthorizeAccountType('CUSTOMER')` ([ADR 0005](../../adr/0005-four-actor-authorization-model.md)).
 - Không sở hữu: đơn của Khách vãng lai (`ordering` gắn `user_id` theo luồng email xác thực mục tiêu), audit log (`admin-config`).
 
 ## 2. Mô hình (thiết kế mục tiêu)

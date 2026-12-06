@@ -7,29 +7,30 @@ Cột:
 - **Tầng**: **U** unit, **A** API, **I** integration DB, **C** đồng thời, **J** hành trình full-stack (mã J ở repo workspace).
 - **Mức**: theo nhóm luật (P0 `ORD`, `INV`, `VCH`, `PRC`, `PAY`, `REF`, xác thực, phân quyền, lộ dữ liệu; P1 `CRT`, `CAT`, `SHP`, `RET`, `NTF`, `REV`; P2 tìm kiếm, sắp xếp, bản dịch).
 - **Task**: task trong `docs/supporting/plan/tasks/` phải làm cho dòng này đạt. `—`: không gắn với task nào đang mở. Trạng thái implement của task xem trong `docs/supporting/plan/`.
+- **qua `Clock`**: kịch bản cần `Clock` port ([ADR 0016](../adr/0016-clock-port-for-time-based-rules.md)), chưa có trong `src/`; chờ [Ticket 86](../../supporting/plan/tasks/todo/86-clock-port/spec.md).
 - **Test**: chỉ trạng thái test. `Not assessed` = chưa audit, không có nghĩa là chưa có test. `PASS` chỉ ghi khi có test trỏ tới luật và có bằng chứng chạy (commit, lệnh).
 
 ## Danh mục, Sản phẩm (`CAT` P1), Giá khuyến mãi (`PRC` P0)
 
-| Mã                            | Kịch bản                                                                                                                        | Tầng    | Mức | Task | Test         |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------- | --- | ---- | ------------ |
-| BR-CAT-01, BR-CAT-02          | Sản phẩm không Biến thể bị từ chối; hai Biến thể trùng size × màu bị từ chối (unique ở DB); thiếu size dùng `FREESIZE`          | U, I    | P1  | —    | Not assessed |
-| BR-CAT-03                     | SKU sai định dạng bị từ chối; SKU trùng toàn hệ thống bị từ chối; đổi SKU đã có đơn bị từ chối                                  | U, A, I | P1  | —    | Not assessed |
-| BR-CAT-04                     | Giá 0, âm, số lẻ bị từ chối                                                                                                     | U, A    | P1  | —    | Not assessed |
-| BR-CAT-05                     | Ảnh gắn theo màu: mọi size cùng màu trả cùng bộ ảnh                                                                             | A       | P1  | —    | Not assessed |
-| BR-CAT-06                     | Sản phẩm thiếu cân nặng bị từ chối                                                                                              | U, A    | P1  | —    | Not assessed |
-| BR-CAT-07, BR-CAT-08          | Storefront chỉ thấy `active`; `draft` và `archived` trả 404; hết hàng vẫn hiện, không thêm giỏ được                             | A, J0   | P1  | —    | Not assessed |
-| BR-CAT-09                     | Xoá Sản phẩm hoặc Biến thể đã có đơn bị từ chối; `archived` không làm đổi Dòng đơn hàng cũ                                      | A, I    | P1  | —    | Not assessed |
-| BR-CAT-11                     | Size hoặc màu đã dùng chỉ ẩn được, không xoá được                                                                               | A       | P1  | —    | Not assessed |
-| BR-CAT-12                     | Bán chạy chỉ tính đơn đã vào `PLACED`, chưa huỷ, không Hoàn hàng, trong 30 ngày                                                 | I       | P2  | —    | Not assessed |
-| BR-CAT-13                     | Tìm theo chuỗi con, không phân biệt hoa thường và dấu; từ khoá rỗng hoặc toàn khoảng trắng = không lọc                          | U, A    | P2  | —    | Not assessed |
-| BR-CAT-14, BR-CAT-15          | Lọc Nam/Nữ gồm Unisex, Trẻ em thì không; lọc danh mục gồm mọi danh mục con cháu, bỏ nhánh ẩn; phân trang không trùng, không sót | A       | P1  | —    | Not assessed |
-| Category (bổ sung 2026-11-19) | Slug ổn định khi đổi tên hoặc cha; ẩn danh mục ẩn cả nhánh, đọc nhánh ẩn trả 404; đổi cha đồng thời không tạo vòng              | U, A, C | P1  | —    | Not assessed |
-| BR-CAT-10                     | Bản dịch Anh tự dịch nền, sửa tay được, thiếu thì dùng tiếng Việt; đổi tên Việt giữ bản Anh sửa tay và đánh dấu rà soát         | U, A    | P2  | —    | Not assessed |
-| BR-PRC-01, BR-PRC-02          | Giá khuyến mãi ≥ Giá bán bị từ chối; hai Giá khuyến mãi chồng thời gian trên một Biến thể bị từ chối, kể cả song song           | U, A, C | P0  | —    | Not assessed |
-| BR-PRC-03                     | Giá áp dụng ngay trước, đúng và sau mốc bắt đầu và kết thúc (qua `Clock`)                                                       | U       | P0  | —    | Not assessed |
-| BR-PRC-04                     | Mức giảm tính chính xác không làm tròn; đúng 50% và trên 50% (dùng cho BR-RET-03)                                               | U       | P0  | —    | Not assessed |
-| BR-PRC-05, BR-PRC-06          | Hạ Giá bán ≤ Giá khuyến mãi đang hoặc sắp hiệu lực bị từ chối; sửa theo trạng thái sắp, đang, đã kết thúc                       | U, A    | P0  | —    | Not assessed |
+| Mã                            | Kịch bản                                                                                                                                                                          | Tầng    | Mức | Task | Test         |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | --- | ---- | ------------ |
+| BR-CAT-01, BR-CAT-02          | Sản phẩm `active` không có Phương thức bán nào bật và hợp lệ bị từ chối (BR-CAT-20, ADR 0019); hai Biến thể trùng size × màu bị từ chối (unique ở DB); thiếu size dùng `FREESIZE` | U, I    | P1  | 80   | Not assessed |
+| BR-CAT-03                     | SKU sai định dạng bị từ chối; SKU trùng toàn hệ thống bị từ chối; đổi SKU đã có đơn bị từ chối                                                                                    | U, A, I | P1  | —    | Not assessed |
+| BR-CAT-04                     | Giá 0, âm, số lẻ bị từ chối                                                                                                                                                       | U, A    | P1  | —    | Not assessed |
+| BR-CAT-05                     | Ảnh gắn theo màu: mọi size cùng màu trả cùng bộ ảnh                                                                                                                               | A       | P1  | —    | Not assessed |
+| BR-CAT-06                     | Sản phẩm thiếu cân nặng bị từ chối                                                                                                                                                | U, A    | P1  | —    | Not assessed |
+| BR-CAT-07, BR-CAT-08          | Storefront chỉ thấy `active`; `draft` và `archived` trả 404; hết hàng vẫn hiện, không thêm giỏ được                                                                               | A, J0   | P1  | —    | Not assessed |
+| BR-CAT-09                     | Xoá Sản phẩm hoặc Biến thể đã có đơn bị từ chối; `archived` không làm đổi Dòng đơn hàng cũ                                                                                        | A, I    | P1  | —    | Not assessed |
+| BR-CAT-11                     | Size hoặc màu đã dùng chỉ ẩn được, không xoá được                                                                                                                                 | A       | P1  | —    | Not assessed |
+| BR-CAT-12                     | Bán chạy chỉ tính đơn đã vào `PLACED`, chưa huỷ, không Hoàn hàng, trong 30 ngày                                                                                                   | I       | P2  | —    | Not assessed |
+| BR-CAT-13                     | Tìm theo chuỗi con, không phân biệt hoa thường và dấu; từ khoá rỗng hoặc toàn khoảng trắng = không lọc                                                                            | U, A    | P2  | —    | Not assessed |
+| BR-CAT-14, BR-CAT-15          | Lọc Nam/Nữ gồm Unisex, Trẻ em thì không; lọc danh mục gồm mọi danh mục con cháu, bỏ nhánh ẩn; phân trang không trùng, không sót                                                   | A       | P1  | —    | Not assessed |
+| Category (bổ sung 2026-11-19) | Slug ổn định khi đổi tên hoặc cha; ẩn danh mục ẩn cả nhánh, đọc nhánh ẩn trả 404; đổi cha đồng thời không tạo vòng                                                                | U, A, C | P1  | —    | Not assessed |
+| BR-CAT-10                     | Bản dịch Anh tự dịch nền, sửa tay được, thiếu thì dùng tiếng Việt; đổi tên Việt giữ bản Anh sửa tay và đánh dấu rà soát                                                           | U, A    | P2  | —    | Not assessed |
+| BR-PRC-01, BR-PRC-02          | Giá khuyến mãi ≥ Giá bán bị từ chối; hai Giá khuyến mãi chồng thời gian trên một Biến thể bị từ chối, kể cả song song                                                             | U, A, C | P0  | —    | Not assessed |
+| BR-PRC-03                     | Giá áp dụng ngay trước, đúng và sau mốc bắt đầu và kết thúc (qua `Clock`)                                                                                                         | U       | P0  | —    | Not assessed |
+| BR-PRC-04                     | Mức giảm tính chính xác không làm tròn; đúng 50% và trên 50% (dùng cho BR-RET-03)                                                                                                 | U       | P0  | —    | Not assessed |
+| BR-PRC-05, BR-PRC-06          | Hạ Giá bán ≤ Giá khuyến mãi đang hoặc sắp hiệu lực bị từ chối; sửa theo trạng thái sắp, đang, đã kết thúc                                                                         | U, A    | P0  | —    | Not assessed |
 
 ## Voucher (`VCH` P0)
 

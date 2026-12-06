@@ -9,8 +9,9 @@ Quy tắc phạm vi module: Prisma chỉ được dùng trong adapter ở `infra
 ```
 prisma/
   schema/
-    schema.prisma   — generator, datasource, toàn bộ model
-    enums.prisma    — toàn bộ enum
+    schema.prisma   — generator, datasource, mọi model trừ model của identity
+    enums.prisma    — mọi enum trừ enum của identity
+    identity.prisma — model và enum của identity (User, CustomerAddress, token, RBAC)
   migrations/       — SQL migration (commit vào git, không sửa migration đã merge)
   seed.ts           — dữ liệu khởi tạo
 prisma7.config.ts   — config CLI, trỏ schema: "prisma/schema"
@@ -19,6 +20,7 @@ src/infrastructure/database/ — PrismaService + PrismaModule (@Global)
 ```
 
 - Multi-file schema: Prisma tự merge mọi `.prisma` trong `prisma/schema/`, không cần import giữa các file.
+- Model mới vào `schema.prisma`, enum mới vào `enums.prisma`; model và enum của `identity` vào `identity.prisma`. Đây là nơi duy nhất mô tả cách chia file; tài liệu khác link tới đây.
 - **Mọi lệnh `prisma` cần `--config prisma7.config.ts`** (project không dùng tên mặc định `prisma.config.ts`).
 
 ## 2. Naming & mapping

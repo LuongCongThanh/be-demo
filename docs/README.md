@@ -15,12 +15,12 @@ Khi tài liệu nói khác nhau: source/config đúng về hành vi hiện tại
 
 Thứ tự đọc:
 
-1. [`canonical/business/`](canonical/business/): yêu cầu nghiệp vụ, **nguồn ưu tiên** khi có mâu thuẫn: tầm nhìn & phạm vi, vai trò & phân quyền, user stories, quy tắc nghiệp vụ (`BR-*`), vòng đời Đơn hàng, tuân thủ pháp lý.
+1. [`canonical/business/`](canonical/business/README.md): yêu cầu nghiệp vụ, **nguồn ưu tiên** khi có mâu thuẫn: tầm nhìn & phạm vi, vai trò & phân quyền, user stories, quy tắc nghiệp vụ (`BR-*`), vòng đời Đơn hàng, tuân thủ pháp lý.
 2. [`../GLOSSARY.md`](../GLOSSARY.md): thuật ngữ chuẩn.
 3. [`canonical/architecture/`](canonical/architecture/README.md): kiến trúc & thiết kế hệ thống, chia theo chủ đề và theo module; [`11-database.md`](canonical/architecture/11-database.md) là schema mục tiêu.
-4. [`canonical/adr/`](canonical/adr/): các quyết định khó đảo ngược.
+4. [`canonical/adr/`](canonical/adr/README.md): các quyết định khó đảo ngược; đọc `implementation` của từng ADR trước khi dựa vào nó.
 5. [`canonical/conventions/`](canonical/conventions/README.md): quy ước code, API, config, lỗi/log, Prisma. Git, commit và PR ở [`CONTRIBUTING.md`](../CONTRIBUTING.md).
-6. [`canonical/testing/`](canonical/testing/strategy.md): chiến lược kiểm thử Backend và traceability luật → kịch bản → tầng test.
+6. [`canonical/testing/`](canonical/testing/README.md): chiến lược kiểm thử Backend và traceability luật → kịch bản → tầng test.
 
 ## Tài liệu bổ trợ
 

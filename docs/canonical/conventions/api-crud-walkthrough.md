@@ -28,7 +28,7 @@ model Resource {
 }
 ```
 
-Schema tách nhiều file: model → `prisma/schema/schema.prisma`, enum → `prisma/schema/enums.prisma`; Prisma tự merge cả thư mục (`prisma7.config.ts` trỏ `schema: "prisma/schema"`), không cần import. Kiểu `id` (uuid hay autoincrement) quyết định pipe ở B6. Chi tiết: [prisma-conventions.md](prisma-conventions.md).
+Schema tách nhiều file theo [prisma-conventions.md §1](prisma-conventions.md#1-vị-trí-file); Prisma tự merge cả thư mục (`prisma7.config.ts` trỏ `schema: "prisma/schema"`), không cần import. Kiểu `id` (uuid hay autoincrement) quyết định pipe ở B6. Chi tiết: [prisma-conventions.md](prisma-conventions.md).
 
 ## B2. Migration + generate
 

@@ -1,6 +1,6 @@
 # Convention — mục lục & thứ tự đọc
 
-> **Tài liệu chính thống**: phải tuân theo khi viết code và xây tính năng.
+> **Tài liệu chính thống**: phải tuân theo khi code.
 
 Thư mục này chứa các convention **chung, generic** cho toàn bộ ecommerce project — mô tả _cách_ viết code (naming, cấu trúc, config, error handling, API flow, schema), không phải business rule của 1 resource cụ thể (business rule nằm ở [`../business/`](../business/), thiết kế từng module ở [`../architecture/modules/`](../architecture/modules/)).
 

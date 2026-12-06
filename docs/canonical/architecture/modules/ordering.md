@@ -49,6 +49,8 @@ Trạng thái và chuyển T1–T14 theo [`05-order-lifecycle.md`](../../busines
 
 Prefix `/api/v1` ([ADR 0002](../../adr/0002-uri-versioned-api-contract.md)). Chi tiết quy ước ở [../03-api.md](../03-api.md).
 
+Hiện chỉ có hai route `POST /checkout/quote` và `POST /checkout/orders/COD` (`checkout/storefront/controllers/checkout.controller.ts`). Các route còn lại chưa triển khai: tra cứu và xem đơn ([Ticket 30](../../../supporting/plan/tasks/todo/30-buyer-order-access/spec.md)), huỷ ([Ticket 31](../../../supporting/plan/tasks/todo/31-buyer-cancellation/spec.md)), back-office ([Ticket 33](../../../supporting/plan/tasks/todo/33-staff-order-operations/spec.md), [Ticket 53](../../../supporting/plan/tasks/todo/53-staff-cod-order-operations/spec.md)).
+
 | Method  | Path                                                                      | Actor                  | Ghi chú                                                                                                               |
 | ------- | ------------------------------------------------------------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `POST`  | `/checkout/quote`                                                         | guest, customer        | Tạo Tính thử có hạn từ các dòng hàng + địa chỉ + Voucher; không giữ hàng                                              |
@@ -70,21 +72,21 @@ Prefix `/api/v1` ([ADR 0002](../../adr/0002-uri-versioned-api-contract.md)). Chi
 Hai bước theo BR-ORD-07 và [ADR 0013](../../adr/0013-checkout-must-match-confirmed-quote.md):
 
 1. **Tính thử** — backend đọc giỏ, Giá áp dụng (BR-PRC-_), kiểm tra Số lượng bán được (không giữ), Voucher (BR-VCH-_), phí ship GHN theo cân nặng (BR-CAT-06, BR-SHP-*), hạn mức COD (BR-PAY-06), tổng > 0 (BR-ORD-09). Lưu `checkout_quotes` với `fingerprint` = hash chuẩn hoá của (dòng `variant_id`, số lượng, đơn giá, giảm theo dòng, mã Voucher + giảm, phí ship, phương thức, địa chỉ, tổng) và `expires_at`.
-2. **Đặt đơn** — `POST /orders { quoteId }` với `Idempotency-Key`. Trong **một transaction**:
-   1. Khoá giỏ qua `cart.lockActiveCart` (`FOR UPDATE`, `status='active'`, ADR 0009); `checkout_quotes` chưa hết hạn và thuộc đúng giỏ/người.
+2. **Đặt đơn** — `POST /checkout/orders/COD { quoteId }` với `Idempotency-Key` (đặt đơn online: [Ticket 29](../../../supporting/plan/tasks/todo/29-online-payment/spec.md)). Trong **một transaction**:
+   1. Khoá giỏ qua `cart.lockActiveCart` (`FOR UPDATE`, `status='active'`, ADR 0009); `checkout_quotes` chưa hết hạn và thuộc đúng giỏ/người. Hiện tại: chỉ khoá dòng `checkout_quotes` và kiểm người đặt; chưa khoá giỏ ([Ticket 87](../../../supporting/plan/tasks/todo/87-checkout-locks-and-closes-cart/spec.md)).
    2. Tính lại toàn bộ như bước 1 từ dữ liệu hiện tại; so `fingerprint`. **Khác bất kỳ điểm nào → rollback, `409 QUOTE_CHANGED`** kèm Tính thử mới để Người mua xác nhận — kể cả khi tổng không đổi.
    3. Tổng ≤ 0 → `422`, không tạo gì (BR-ORD-09).
    4. Gọi `pricing.recordUsage` (khoá Voucher, ghi `voucher_usages` — §6 của [04](../04-data-consistency.md)).
-   5. Sinh `orders.code`; tạo `orders` + `order_items` bản chụp, phân bổ Voucher (§6 dưới).
+   5. Sinh `orders.order_number`; tạo `orders` + `order_items` bản chụp, phân bổ Voucher (§6 dưới).
    6. Giữ hàng (online, T1) hoặc trừ Tồn kho → Hàng chờ xuất (COD, T2), khoá Biến thể theo `variant_id` tăng dần; thiếu → rollback, `409 OUT_OF_STOCK` + danh sách (BR-INV-06).
    7. Gọi `payments.createPending` (online) / `payments.createCodReceivable` (`cod_collections` `pending`).
-   8. Giỏ `active → checked_out` qua `cart.markCheckedOut`; ghi history + outbox; với guest gọi `identity.issueGuestOrderSession(orderId)` → `guest_order_sessions` 30 phút (`origin = checkout`).
+   8. Giỏ `active → checked_out` qua `cart.markCheckedOut` (chưa triển khai: [Ticket 87](../../../supporting/plan/tasks/todo/87-checkout-locks-and-closes-cart/spec.md)); ghi history + outbox; với guest gọi `identity.issueGuestOrderSession(orderId)` → `guest_order_sessions` 30 phút (`origin = checkout`).
    9. Commit; lưu response vào bản ghi idempotency.
 3. Online: client gọi `payments` để lấy link VNPay/MoMo (hạn phút 10, không cấp mới từ phút 7 — BR-INV-05).
 
 ### 5.1a. Slice nguồn hiện tại (task 28)
 
-- `POST /api/v1/checkout/quote` nhận các dòng Biến thể trực tiếp, địa chỉ hai cấp, thông tin liên hệ và tối đa một Voucher. Dữ liệu giỏ hàng server-side chưa có trong source (task 26 đang chờ); tích hợp cart sẽ thay nguồn `items`, không đổi hợp đồng quote.
+- `POST /api/v1/checkout/quote` nhận các dòng Biến thể trực tiếp, địa chỉ hai cấp, thông tin liên hệ và tối đa một Voucher. Giỏ hàng server-side đã có (Ticket 26, module `cart`), nhưng checkout chưa đọc giỏ: Tính thử vẫn nhận `items` từ client và `CheckoutModule` không import `CartModule`. Nối giỏ vào checkout: [Ticket 87](../../../supporting/plan/tasks/todo/87-checkout-locks-and-closes-cart/spec.md).
 - Giá khuyến mãi đang hiệu lực, tồn kho bán được (`quantity - reserved_quantity`), Voucher, miễn phí ship sau giảm và hạn mức COD được tính ở backend. GHN chưa tích hợp trong source; hiện dùng Phí ship dự phòng 30.000đ và đánh dấu trên quote/đơn.
 - `POST /api/v1/checkout/orders/COD` khoá quote, Biến thể, tồn kho và Voucher; đối chiếu fingerprint trong 15 phút; trong một transaction tạo Order + snapshot dòng, trừ tồn và ghi `awaiting_dispatch_items`, ghi Voucher usage và lưu response idempotency. Chỉ phương thức COD được đặt trong slice này.
 - Code nằm ở module `checkout` (kiến trúc chung, task 46): `CheckoutQuoteService` (Tính thử) và `PlaceCodOrderService` (đặt đơn trong `TransactionRunner.run()`) dùng chung `CheckoutCalculatorService`. Checkout chỉ ghi bảng của mình (`checkout_quotes`, `orders`, `order_items`); dữ liệu và thao tác của module khác đi qua `CatalogService.getPurchasableVariants`, `InventoryService.getAvailability` / `commitStockForOrder`, `VoucherService.evaluate` / `recordUsage` và port `IdempotencyStore`.
@@ -100,13 +102,13 @@ sequenceDiagram
     participant P as payments
     participant DB as PostgreSQL
 
-    B->>O: POST /checkout/quotes
+    B->>O: POST /checkout/quote
     O->>C: đọc giỏ
     O->>CAT: Giá áp dụng, Voucher, phí ship GHN
     O->>I: Số lượng bán được (không giữ)
     O->>DB: lưu checkout_quotes(fingerprint, expires_at)
     O-->>B: Tính thử
-    B->>O: POST /orders {quoteId} + Idempotency-Key
+    B->>O: POST /checkout/orders/COD {quoteId} + Idempotency-Key
     O->>DB: BEGIN
     O->>C: khoá giỏ FOR UPDATE
     O->>CAT: tính lại
@@ -138,7 +140,7 @@ sequenceDiagram
 ### 5.3. Truy cập của Khách vãng lai
 
 - Sau khi đặt: phiên 30 phút do `identity` tạo (`guest_order_sessions`, token ngắn hạn gắn `order_id`, chỉ lưu hash) trả về cho client.
-- Tra cứu: `orders.code` + SĐT chuẩn hoá khớp → `identity.issueGuestOrderSession` tạo phiên mới 30 phút; sai → luôn `404` chung, đếm sai theo IP (US-401).
+- Tra cứu: `orders.order_number` + SĐT chuẩn hoá khớp → `identity.issueGuestOrderSession` tạo phiên mới 30 phút; sai → luôn `404` chung, đếm sai theo IP (US-401).
 - Gắn đơn vào Tài khoản (BR-ORD-08): khi email được xác thực (kể cả Google), một handler của event `identity.email-verified` gán `user_id` cho các đơn có email trùng (không phân biệt hoa thường) và `user_id IS NULL`; lúc đặt đơn, nếu email đã thuộc Tài khoản xác thực thì gán ngay. Không bao giờ gán theo SĐT.
 
 ### 5.4. Sửa thông tin giao hàng (BR-ORD-10)

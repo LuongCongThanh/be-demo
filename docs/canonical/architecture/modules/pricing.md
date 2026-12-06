@@ -1,6 +1,6 @@
 # Module `pricing`
 
-> Trạng thái: **Bản nháp cho tái cấu trúc** ([quy ước](../../../README.md#trạng-thái-tài-liệu)). Bảng: [`../11-database.md`](../11-database.md). Ranh giới: [`../02-modules.md`](../02-modules.md). Nguồn nghiệp vụ: [business/04](../../business/04-business-rules.md) §2 (BR-PRC-_, BR-VCH-_), [business/03](../../business/03-user-stories.md) US-804, E9.
+> Trạng thái: **Nháp** ([quy ước](../../../README.md#trạng-thái-tài-liệu)). Bảng: [`../11-database.md`](../11-database.md). Ranh giới: [`../02-modules.md`](../02-modules.md). Nguồn nghiệp vụ: [business/04](../../business/04-business-rules.md) §2 (BR-PRC-_, BR-VCH-_), [business/03](../../business/03-user-stories.md) US-804, E9.
 
 ## 1. Trách nhiệm
 
