@@ -31,7 +31,7 @@ Các route ghi sau không ghi audit:
 | Voucher                 | `POST /admin/vouchers`, `PATCH /admin/vouchers/:id`, `DELETE /admin/vouchers/:id`                                                                                                              | `voucher/admin/controllers/admin-voucher.controller.ts:41-63`                       |
 | Tồn kho                 | `POST /admin/inventory/:variantId/adjust`, `POST :variantId/counts`, `POST counts/:countId/confirm`                                                                                            | `inventory/admin/controllers/inventory.controller.ts:22-40`                         |
 
-Route `presign` (`POST …/images/presign`) không ghi DB nên không cần audit. Tồn kho đã có sổ biến động (`inventory_movements`, có `actor_user_id`) nhưng chưa ghi `audit_logs`.
+Route `presign` (`POST …/images/presign`) không ghi DB nên không cần audit. Tồn kho đã có sổ biến động (`inventory_movements`, có `actor_user_id`); phiếu kiểm kê cũng lưu người tạo. Người dùng chốt 07/12/2026 rằng các bản ghi này là audit của Tồn kho, nên Ticket này không ghi `audit_logs` cho ba route Tồn kho.
 
 ## Hành vi mong đợi
 
@@ -43,8 +43,12 @@ Route `presign` (`POST …/images/presign`) không ghi DB nên không cần audi
 
 - [ ] Inject `AuditLog` vào service ghi của từng module trong bảng; ghi audit trong `TransactionRunner.run()` hiện có.
 - [ ] Chốt `entity_type`, `action` cho từng route; ghi danh sách trong `report.md`.
-- [ ] `PATCH /admin/languages/:locale`: `audit_logs.entity_id` là `uuid` nhưng khoá của ngôn ngữ là `locale`. Dừng lại hỏi người dùng trước khi đổi schema; không tự đổi kiểu cột.
-- [ ] Tồn kho: ghi `audit_logs` ngoài movement, hoặc nếu người dùng chấp nhận movement là audit của Tồn kho thì ghi quyết định đó vào ADR 0005 mục Trạng thái triển khai. Hỏi trước khi làm.
+- [ ] `PATCH /admin/languages/:locale`: `audit_logs.entity_id` là `uuid` nhưng khoá của `category_languages` là `locale`. Chờ người dùng chọn một phương án (phân tích 07/12/2026):
+  - **A. Đổi `entity_id` sang `text`** (đề xuất): migration `ALTER COLUMN … TYPE text`, dữ liệu uuid cũ giữ nguyên dạng chuỗi, index `(entity_type, entity_id)` dựng lại. Dùng được cho mọi khoá không phải uuid sau này, ví dụ Cấu hình vận hành của Ticket 36 (khoá theo tên). Mất kiểm tra kiểu uuid ở DB; service vẫn truyền id đúng kiểu.
+  - **B. Thêm khoá uuid cho `category_languages`**, giữ `locale` unique: API không đổi, `audit_logs` không đổi. Mỗi bảng khoá bằng chuỗi sau này phải làm lại việc này.
+  - **C. Không đổi schema**: `entity_id` = uuid cố định cho "ngôn ngữ", `locale` để trong `before`/`after`. Không lọc audit theo từng ngôn ngữ bằng index được.
+  - Dịch Danh mục theo `:locale` (`PATCH /admin/categories/:id/translations/:locale`) không vướng: `entity_id` là id Danh mục, `locale` ghi trong `after`.
+- [x] Tồn kho: người dùng chốt 07/12/2026 rằng sổ biến động `inventory_movements` là audit của Tồn kho (có `actor_user_id`, `reason`, số trước/sau, `created_at`); không ghi thêm `audit_logs`. Đã ghi vào ADR 0005 mục Trạng thái triển khai.
 - [ ] Sửa ADR 0005 mục Trạng thái triển khai khi xong; cập nhật [05-auth-security.md](../../../../../canonical/architecture/05-auth-security.md) nếu nó liệt kê phạm vi audit.
 
 ## Tiêu chí hoàn tất
