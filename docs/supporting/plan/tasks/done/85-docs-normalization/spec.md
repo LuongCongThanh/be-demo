@@ -8,7 +8,9 @@ blocked-by: []
 
 **Blocked by:** —
 
-**Cross-repo blocked by:** — (khuôn ADR ở workspace#07; PR này làm theo khuôn đó, merge theo thứ tự nào cũng được)
+**Cross-repo blocked by:** —
+
+Khuôn ADR ở workspace#07; PR này làm theo khuôn đó, merge theo thứ tự nào cũng được.
 
 **Nguồn:** rà soát tài liệu bốn repo ngày 07/12/2026. Ticket cùng đợt: workspace#07, cms#11, storefront#79.
 
