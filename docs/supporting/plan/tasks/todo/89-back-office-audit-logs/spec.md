@@ -43,7 +43,7 @@ Route `presign` (`POST …/images/presign`) không ghi DB nên không cần audi
 
 - [ ] Inject `AuditLog` vào service ghi của từng module trong bảng; ghi audit trong `TransactionRunner.run()` hiện có.
 - [ ] Chốt `entity_type`, `action` cho từng route; ghi danh sách trong `report.md`.
-- [ ] `PATCH /admin/languages/:locale`: `audit_logs.entity_id` là `uuid` nhưng khoá của `category_languages` là `locale`. Chờ người dùng chọn một phương án (phân tích 07/12/2026):
+- [ ] `PATCH /admin/languages/:locale`: `audit_logs.entity_id` là `uuid` nhưng khoá của `category_languages` là `locale`. Người dùng chọn **A** ngày 07/12/2026: migration đổi `entity_id` sang `text`, rồi ghi audit với `entity_id` = `locale`. Các phương án đã cân nhắc:
   - **A. Đổi `entity_id` sang `text`** (đề xuất): migration `ALTER COLUMN … TYPE text`, dữ liệu uuid cũ giữ nguyên dạng chuỗi, index `(entity_type, entity_id)` dựng lại. Dùng được cho mọi khoá không phải uuid sau này, ví dụ Cấu hình vận hành của Ticket 36 (khoá theo tên). Mất kiểm tra kiểu uuid ở DB; service vẫn truyền id đúng kiểu.
   - **B. Thêm khoá uuid cho `category_languages`**, giữ `locale` unique: API không đổi, `audit_logs` không đổi. Mỗi bảng khoá bằng chuỗi sau này phải làm lại việc này.
   - **C. Không đổi schema**: `entity_id` = uuid cố định cho "ngôn ngữ", `locale` để trong `before`/`after`. Không lọc audit theo từng ngôn ngữ bằng index được.
