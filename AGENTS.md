@@ -36,6 +36,10 @@ Apply this routing to ordinary prompts; the user does not need to type a slash c
 - Docker Compose services, health checks, dependency order, volumes, networks, environment, or overrides → `docker-compose-patterns`.
 - API authentication/authorization or OWASP API security review → `api-security-review` for read-only code/spec review. Active testing requires explicit authorization and a scoped, controlled test environment.
 - Ambiguous domain terms, entity boundaries, or relationships → `domain-modeling`, with `docs/agents/domain.md` for this repository's layout.
+- Postgres-level design or performance — column types, constraints, indexes, migration SQL, slow queries, `EXPLAIN`, locking, connection pooling → `supabase-postgres-best-practices`. Apply its rules through Prisma schema and migrations; its Supabase-specific notes (RLS via `auth.uid()`, Supabase dashboard) do not apply here.
+- Designing or changing an HTTP endpoint contract, DTO shape, error format, pagination, or idempotency → `api-and-interface-design`. The repository's `api-rules.md` convention (see `docs/canonical/conventions`) wins where they differ.
+- Writing, reviewing, or hardening `.github/workflows/*.yml` → `github-actions-hardening`. It reports findings; apply fixes only after the user approves them.
+- For fork-originated `pull_request` workflows, verify the repository's Actions fork-PR settings and effective token permissions; read-only tokens and withheld secrets are defaults, not guarantees.
 
 Continue the current skill if its phase is still unresolved; otherwise select the next unfinished phase. Skip phases already completed, and skip the full pipeline for quick, well-specified work. If there is no active request, or multiple plausible requests to continue, ask one focused question. Invoke a named skill only if the active agent actually has it; otherwise follow the equivalent repository workflow and do not claim the skill was invoked.
 
