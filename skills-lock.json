@@ -1,5 +1,12 @@
 {
   "skills": {
+    "api-and-interface-design": {
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "computedHash": "f8cb4ee59fe787bf94bfe40086ca4652d3cb738e16805d10acca2da3b80a001e",
+      "skillPath": "skills/api-and-interface-design/SKILL.md",
+      "source": "addyosmani/agent-skills",
+      "sourceType": "github"
+    },
     "api-security-review": {
       "commit": "65d4efd2cd0b081d52101e9708792b944e4ddebb",
       "computedHash": "3278d70ea006ffb3c0457114fae4fa45263fefadec48d08487969aba195aa673",
@@ -52,6 +59,13 @@
       "computedHash": "",
       "skillPath": "skills/finishing-a-development-branch/SKILL.md",
       "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "github-actions-hardening": {
+      "commit": "43a11657b19afaa96568f4736a14f80583b8f583",
+      "computedHash": "ce7df8e90622480a41ffae4a81c78dbf4de3a6965cc21a91693efdf15fb3284c",
+      "skillPath": "skills/github-actions-hardening/SKILL.md",
+      "source": "github/awesome-copilot",
       "sourceType": "github"
     },
     "grill-with-docs": {
@@ -144,6 +158,13 @@
       "computedHash": "",
       "skillPath": "skills/subagent-driven-development/SKILL.md",
       "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "supabase-postgres-best-practices": {
+      "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+      "computedHash": "3eb972c2d7c818e544e35cc33ea8d7147d4d78ae08142ef40037b0fbac7a2505",
+      "skillPath": "skills/supabase-postgres-best-practices/SKILL.md",
+      "source": "supabase/agent-skills",
       "sourceType": "github"
     },
     "systematic-debugging": {
