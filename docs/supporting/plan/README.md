@@ -25,8 +25,8 @@ docs/supporting/plan/
 
 | Thư mục                           | Số nhiệm vụ | Ý nghĩa                                    |
 | --------------------------------- | ----------- | ------------------------------------------ |
-| [tasks/todo/](./tasks/todo)       | 31          | Chưa hoàn tất: 29 `todo`, 2 `in-progress`. |
-| [tasks/done/](./tasks/done)       | 54          | Đã hợp nhất.                               |
+| [tasks/todo/](./tasks/todo)       | 30          | Chưa hoàn tất: 29 `todo`, 1 `in-progress`. |
+| [tasks/done/](./tasks/done)       | 55          | Đã hợp nhất.                               |
 | [tasks/wontfix/](./tasks/wontfix) | 2           | Đã quyết định không làm, lý do trong spec. |
 
 Quy ước:
@@ -80,7 +80,6 @@ Kế hoạch phát hành liên repo (Phase, việc của từng repo): `docs/bus
 | 82  | [Bảng số đo](./tasks/todo/82-size-charts/spec.md)                                                                                        | todo        | 79-garment-type-fit-gender                                                                                                                              |
 | 83  | [Bộ vest](./tasks/todo/83-suits/spec.md)                                                                                                 | todo        | 80-product-offerings-publish-rule                                                                                                                       |
 | 84  | [Danh sách Storefront cho Phương thức bán](./tasks/todo/84-storefront-offering-listing/spec.md)                                          | todo        | 80-product-offerings-publish-rule                                                                                                                       |
-| 85  | [Chuẩn hoá ADR và sửa tài liệu chính thống lệch với code](./tasks/todo/85-docs-normalization/spec.md)                                    | in-progress | —                                                                                                                                                       |
 | 86  | [Đưa `Clock` port vào cho luật dựa trên thời gian](./tasks/todo/86-clock-port/spec.md)                                                   | todo        | —                                                                                                                                                       |
 | 87  | [Checkout khoá giỏ và đóng giỏ sau khi đặt đơn](./tasks/todo/87-checkout-locks-and-closes-cart/spec.md)                                  | todo        | —                                                                                                                                                       |
 
@@ -142,6 +141,7 @@ Kế hoạch phát hành liên repo (Phase, việc của từng repo): `docs/bus
 | 75  | [Fingerprint của Tính thử không chứa số tồn](./tasks/done/75-quote-fingerprint-without-stock/spec.md)                                   | #204      |
 | 77  | [E2e happy path cho 4 operation còn thiếu](./tasks/done/77-e2e-remaining-operations/spec.md)                                            | #205      |
 | 78  | [`npm test` đạt trên Windows](./tasks/done/78-windows-unit-tests/spec.md)                                                               | #210      |
+| 85  | [Chuẩn hoá ADR và sửa tài liệu chính thống lệch với code](./tasks/done/85-docs-normalization/spec.md)                                   | #227      |
 
 Ghi chú:
 
