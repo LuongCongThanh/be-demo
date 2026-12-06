@@ -25,7 +25,7 @@ docs/supporting/plan/
 
 | Thư mục                           | Số nhiệm vụ | Ý nghĩa                                    |
 | --------------------------------- | ----------- | ------------------------------------------ |
-| [tasks/todo/](./tasks/todo)       | 30          | Chưa hoàn tất: 29 `todo`, 1 `in-progress`. |
+| [tasks/todo/](./tasks/todo)       | 35          | Chưa hoàn tất: 34 `todo`, 1 `in-progress`. |
 | [tasks/done/](./tasks/done)       | 55          | Đã hợp nhất.                               |
 | [tasks/wontfix/](./tasks/wontfix) | 2           | Đã quyết định không làm, lý do trong spec. |
 
@@ -82,6 +82,11 @@ Kế hoạch phát hành liên repo (Phase, việc của từng repo): `docs/bus
 | 84  | [Danh sách Storefront cho Phương thức bán](./tasks/todo/84-storefront-offering-listing/spec.md)                                          | todo        | 80-product-offerings-publish-rule                                                                                                                       |
 | 86  | [Đưa `Clock` port vào cho luật dựa trên thời gian](./tasks/todo/86-clock-port/spec.md)                                                   | todo        | —                                                                                                                                                       |
 | 87  | [Checkout khoá giỏ và đóng giỏ sau khi đặt đơn](./tasks/todo/87-checkout-locks-and-closes-cart/spec.md)                                  | todo        | —                                                                                                                                                       |
+| 88  | [Giữ hàng bằng bản ghi `inventory_reservations`, bỏ bộ đếm `reserved_quantity`](./tasks/todo/88-inventory-reservation-rows/spec.md)      | todo        | —                                                                                                                                                       |
+| 89  | [Ghi audit cho mọi thao tác ghi ở back-office](./tasks/todo/89-back-office-audit-logs/spec.md)                                           | todo        | —                                                                                                                                                       |
+| 90  | [Lưu hash của `sessionId` giỏ vãng lai, không lưu nguyên văn](./tasks/todo/90-hash-guest-cart-session/spec.md)                           | todo        | —                                                                                                                                                       |
+| 91  | [Sinh lại Mã đơn khi trùng thay vì làm hỏng request đặt đơn](./tasks/todo/91-retry-order-number-conflict/spec.md)                        | todo        | —                                                                                                                                                       |
+| 92  | [Bỏ `PaymentModule` khỏi `imports` của `CheckoutModule` khi chưa dùng](./tasks/todo/92-checkout-drop-payment-import/spec.md)             | todo        | —                                                                                                                                                       |
 
 ### Đã hoàn tất (`tasks/done/`)
 

@@ -29,3 +29,4 @@ Mỗi ADR theo khuôn ở [docs-structure.md](../../agents/docs-structure.md) m�
 | [0018](./0018-cod-refund-without-stored-bank-account.md)           | Hoàn tiền COD bằng chuyển khoản không lưu số tài khoản ngân hàng                                           | `not-started`    |
 | [0019](./0019-product-lifecycle-with-toggled-offerings.md)         | Sản phẩm một vòng đời, Phương thức bán chỉ bật hoặc tắt                                                    | `partial`        |
 | [0020](./0020-suit-links-products-and-cart-holds-only-variants.md) | Bộ vest là Sản phẩm liên kết các món; Giỏ hàng và Đơn hàng chỉ có Biến thể                                 | `partial`        |
+| [0021](./0021-rbac-permissions-per-route.md)                       | Back-office phân quyền theo Quyền của Vai trò do Admin cấu hình                                            | `done`           |
