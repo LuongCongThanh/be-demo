@@ -16,7 +16,7 @@ Work Item: `P2-IDN-BE-97` trong Phase 2.
 
 **Phạm vi.**
 
-- [ ] `POST /admin/staff` body chỉ `{ email }`. Email đã thuộc bất kỳ Tài khoản nào: `409` "Email đã được sử dụng" (ngoại lệ duy nhất của BR-AUTH-01). Tạo Tài khoản `STAFF` `PENDING`, không có mật khẩu, họ tên để trống, rồi gửi Lời mời (token loại `invitation`, 24 giờ, của Ticket 96). Thư tiếng Việt, link trỏ tới `CMS_URL`.
+- [ ] `POST /admin/staff` body chỉ `{ email }`. Email đã thuộc bất kỳ Tài khoản nào: `409` "Email đã được sử dụng" (ngoại lệ duy nhất của BR-AUTH-01). Tạo Tài khoản `STAFF` `PENDING`, không có mật khẩu, họ tên để trống, rồi gửi Lời mời (token loại `invitation`, 24 giờ, của Ticket 96). Thư tiếng Việt, link `{CMS_URL}/set-password?token=…`.
 - [ ] Lời mời có trạng thái Đang chờ, Đã chấp nhận, Hết hạn và được giữ lại để hiện trạng thái. Hết hạn khi quá 24 giờ, khi gửi lại, khi đổi email, khi vô hiệu hoá.
 - [ ] `POST /auth/set-password` với token `invitation`: `PENDING → ACTIVE`, Lời mời Đã chấp nhận, cấp phiên back-office.
 - [ ] `POST /admin/staff/:id/invitations`: chỉ Tài khoản `PENDING`; Lời mời cũ hết hạn, gửi Lời mời mới.
