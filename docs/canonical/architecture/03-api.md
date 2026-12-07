@@ -71,14 +71,15 @@ Mọi route dưới `/api/v1`, Swagger ở `/docs` (ADR 0002).
 
 Bảng dưới là phân nhóm mục tiêu. Route đang có: [`../../openapi/openapi.json`](../../openapi/openapi.json).
 
-| Nhóm                 | Prefix              | Người gọi                                      | Ví dụ                                                                                                                     |
-| -------------------- | ------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Storefront public    | `/api/v1/`          | Mọi người                                      | `GET /products`, `GET /products/slug/:slug`, `GET /categories`, `POST /checkout/quote`                                    |
-| Storefront Người mua | `/api/v1/`          | `guest` (header/phiên tra cứu) hoặc `customer` | `/cart`, `POST /checkout/orders/COD`, `POST /orders/{code}/payments`, `POST /orders/{code}/cancel`, `POST /order-lookups` |
-| Tài khoản            | `/api/v1/me`        | `customer`                                     | hồ sơ, sổ địa chỉ, lịch sử đơn, ngôn ngữ                                                                                  |
-| Back-office          | `/api/v1/admin/`    | `staff`, `admin`                               | đơn, tồn kho, Kiểm kê, Sản phẩm, Voucher, Đổi trả, Hoàn tiền                                                              |
-| Chỉ Admin            | `/api/v1/admin/`    | `admin`                                        | Tài khoản Staff, cấu hình, báo cáo                                                                                        |
-| Callback             | `/api/v1/webhooks/` | VNPay, MoMo, GHN                               | `/webhooks/vnpay`, `/webhooks/momo`, `/webhooks/ghn`                                                                      |
+| Nhóm                 | Prefix              | Người gọi                                      | Ví dụ                                                                                                                                                                   |
+| -------------------- | ------------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Storefront public    | `/api/v1/`          | Mọi người                                      | `GET /products`, `GET /products/slug/:slug`, `GET /categories`, `POST /checkout/quote`                                                                                  |
+| Storefront Người mua | `/api/v1/`          | `guest` (header/phiên tra cứu) hoặc `customer` | `/cart`, `POST /checkout/orders/COD`, `POST /orders/{code}/payments`, `POST /orders/{code}/cancel`, `POST /order-lookups`                                               |
+| Xác thực             | `/api/v1/auth/`     | Mọi loại Tài khoản, chưa đăng nhập             | `POST /auth/login` (header `X-Client-Surface`), `/auth/set-password`, `/auth/refresh`; chi tiết [modules/identity.md §4](./modules/identity.md#4-api-thiết-kế-mục-tiêu) |
+| Tài khoản            | `/api/v1/me`        | Mọi loại Tài khoản đã đăng nhập                | hồ sơ, đổi mật khẩu; chỉ `customer`: sổ địa chỉ, lịch sử đơn, ngôn ngữ                                                                                                  |
+| Back-office          | `/api/v1/admin/`    | `staff`, `admin`                               | đơn, tồn kho, Kiểm kê, Sản phẩm, Voucher, Đổi trả, Hoàn tiền                                                                                                            |
+| Chỉ Admin            | `/api/v1/admin/`    | `admin`                                        | Tài khoản Quản lý shop (`/admin/staff`), cấu hình, báo cáo                                                                                                              |
+| Callback             | `/api/v1/webhooks/` | VNPay, MoMo, GHN                               | `/webhooks/vnpay`, `/webhooks/momo`, `/webhooks/ghn`                                                                                                                    |
 
 Ma trận quyền đầy đủ: [02-actors-permissions.md](../business/02-actors-permissions.md) §3. Đơn được tham chiếu bằng Mã đơn (BR-ORD-03) ở storefront, không lộ `id` nội bộ.
 

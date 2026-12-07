@@ -4,20 +4,24 @@
 
 ## 1. Các vai trò
 
-| Vai trò            | Mã (code)  | Mô tả                                                                                       | Kênh sử dụng |
-| ------------------ | ---------- | ------------------------------------------------------------------------------------------- | ------------ |
-| Khách vãng lai     | `GUEST`    | Người mua không có Tài khoản, được nhận diện bằng số điện thoại khi đặt hàng và tra cứu đơn | Storefront   |
-| Khách hàng         | `CUSTOMER` | Người mua có Tài khoản                                                                      | Storefront   |
-| Nhân viên vận hành | `STAFF`    | Người của doanh nghiệp, xử lý công việc hằng ngày                                           | Back-office  |
-| Quản trị viên      | `ADMIN`    | Người của doanh nghiệp, quản lý cấu hình và nhân sự                                         | Back-office  |
+| Vai trò        | Mã (code)  | Mô tả                                                                                       | Kênh sử dụng |
+| -------------- | ---------- | ------------------------------------------------------------------------------------------- | ------------ |
+| Khách vãng lai | `GUEST`    | Người mua không có Tài khoản, được nhận diện bằng số điện thoại khi đặt hàng và tra cứu đơn | Storefront   |
+| Khách hàng     | `CUSTOMER` | Người mua có Tài khoản                                                                      | Storefront   |
+| Quản lý shop   | `STAFF`    | Người của doanh nghiệp, vận hành shop hằng ngày                                             | Back-office  |
+| Admin          | `ADMIN`    | Người của doanh nghiệp, quản lý toàn bộ: cấu hình, hàng hoá, Voucher và Quản lý shop        | Back-office  |
 
 Các quy tắc chung:
 
-- Mỗi Tài khoản nội bộ có đúng một vai trò `STAFF` hoặc `ADMIN`. `ADMIN` có toàn bộ quyền của `STAFF`.
-- Mỗi email chỉ thuộc **một** Tài khoản, dù là Khách hàng, Staff hay Admin.
-- Tài khoản nội bộ **không** dùng để mua hàng. Nhân viên muốn mua hàng thì đăng ký một Tài khoản Khách hàng riêng bằng **email khác**. Đăng nhập storefront (kể cả bằng Google) với email của Tài khoản nội bộ bị từ chối với thông báo lỗi chung. Với đăng nhập email/mật khẩu, việc từ chối do storefront thực hiện dựa trên vai trò trả về khi đăng nhập; hệ thống vẫn chặn Tài khoản nội bộ ở mọi thao tác mua hàng (Giỏ hàng, đặt đơn) theo vai trò. Đăng nhập Google chỉ dành cho storefront nên hệ thống từ chối trực tiếp email của Tài khoản nội bộ.
-- Tài khoản Admin chỉ được tạo bằng lệnh CLI `npm run cli -- create-admin`. Trên back-office, Admin chỉ quản lý Tài khoản Staff.
+- Back-office có đúng **hai Vai trò cố định**: Admin và Quản lý shop. Mỗi Tài khoản nội bộ có đúng một Vai trò. Không ai tạo, sửa hay xoá Vai trò; Quyền của mỗi Vai trò theo ma trận ở mục 3.2. Admin có mọi quyền của Quản lý shop.
+- Hệ thống luôn có **đúng một Admin**. Dev tạo Admin một lần khi triển khai, bằng lệnh `npm run cli -- create-admin`, với một **hộp thư chung của công ty** (ví dụ `admin@<tên-shop>`). Không tạo được Admin thứ hai, trên back-office hay bằng CLI.
+- Admin không bị vô hiệu hoá và không đổi được email. Admin đổi được họ tên và mật khẩu của mình (US-1204); quên mật khẩu thì dùng luồng quên mật khẩu chung (US-1203). Đổi người phụ trách Admin: người cũ bàn giao thông tin đăng nhập, người mới đổi mật khẩu ngay.
+- Quản lý shop có Tài khoản nhờ **Lời mời** của Admin (US-1001). Chỉ Admin quản lý Tài khoản nội bộ.
+- Mỗi email chỉ thuộc **một** Tài khoản, dù là Khách hàng, Quản lý shop hay Admin.
+- Mỗi bề mặt chỉ nhận đúng loại Tài khoản của nó. Tài khoản nội bộ không đăng nhập storefront được, kể cả bằng Google; Tài khoản Khách hàng không đăng nhập back-office được. Cả hai trường hợp báo lỗi chung như sai mật khẩu. Người nội bộ muốn mua hàng thì đăng ký một Tài khoản Khách hàng riêng bằng **email khác**.
 - Kế toán **không** phải vai trò của hệ thống ở MVP: Admin xuất danh sách đơn đã thu tiền (US-1003) rồi gửi cho kế toán.
+
+Luồng đăng ký, kích hoạt, mời, đăng nhập và sơ đồ use-case: [07-identity-access.md](./07-identity-access.md). Quy tắc chung về xác thực: [BR-AUTH](./04-business-rules.md#12-xác-thực-và-phiên-đăng-nhập).
 
 ## 2. Nhận diện Khách vãng lai
 
@@ -53,31 +57,32 @@ Ký hiệu: ✅ được phép · ⚠️ được phép có điều kiện (xem 
 
 ### 3.2. Back-office
 
-| Hành động                                                                                                               | Staff | Admin |
-| ----------------------------------------------------------------------------------------------------------------------- | ----- | ----- |
-| Xem danh sách và chi tiết Đơn hàng                                                                                      | ✅    | ✅    |
-| Xác nhận đơn, chuyển Đang đóng gói, bàn giao vận chuyển                                                                 | ✅    | ✅    |
-| Huỷ đơn (mọi trạng thái được phép huỷ, bắt buộc nhập lý do)                                                             | ✅    | ✅    |
-| Sửa họ tên, số điện thoại, địa chỉ chi tiết của đơn trước Bàn giao (BR-ORD-10)                                          | ✅    | ✅    |
-| Xem và gỡ Cờ cần xử lý trên Đơn hàng                                                                                    | ✅    | ✅    |
-| Ghi nhận Hoàn tiền thủ công                                                                                             | ✅    | ✅    |
-| Ghi nhận và xử lý Đổi trả (nhận hàng, Chấp nhận theo từng dòng, Từ chối)                                                | ✅    | ✅    |
-| Nhập kho, điều chỉnh Tồn kho (có ghi lý do)                                                                             | ✅    | ✅    |
-| Kiểm kê                                                                                                                 | ✅    | ✅    |
-| Xem thông tin Khách hàng                                                                                                | ✅    | ✅    |
-| Xử lý yêu cầu xoá hoặc ẩn danh dữ liệu                                                                                  | ✅    | ✅    |
-| Tạo, sửa, ẩn Sản phẩm và Biến thể                                                                                       | —     | ✅    |
-| Quản lý danh sách size và bảng màu                                                                                      | —     | ✅    |
-| Đặt giá bán và Giá khuyến mãi                                                                                           | —     | ✅    |
-| Tạo, sửa, vô hiệu Voucher                                                                                               | —     | ✅    |
-| Quản lý Tài khoản Staff                                                                                                 | —     | ✅    |
-| Cấu hình vận hành: Phí ship dự phòng, Ngưỡng miễn phí ship, Hạn mức COD (thời gian Giữ hàng là cố định, không cấu hình) | —     | ✅    |
-| Sửa ánh xạ phường/xã sang GHN                                                                                           | —     | ✅    |
-| Xem báo cáo Doanh thu, xuất danh sách đơn đã thu tiền cho kế toán                                                       | —     | ✅    |
+| Hành động                                                                                                               | Quản lý shop | Admin |
+| ----------------------------------------------------------------------------------------------------------------------- | ------------ | ----- |
+| Đăng nhập, đăng xuất, đổi họ tên và mật khẩu của chính mình                                                             | ✅           | ✅    |
+| Xem danh sách và chi tiết Đơn hàng                                                                                      | ✅           | ✅    |
+| Xác nhận đơn, chuyển Đang đóng gói, bàn giao vận chuyển                                                                 | ✅           | ✅    |
+| Huỷ đơn (mọi trạng thái được phép huỷ, bắt buộc nhập lý do)                                                             | ✅           | ✅    |
+| Sửa họ tên, số điện thoại, địa chỉ chi tiết của đơn trước Bàn giao (BR-ORD-10)                                          | ✅           | ✅    |
+| Xem và gỡ Cờ cần xử lý trên Đơn hàng                                                                                    | ✅           | ✅    |
+| Ghi nhận Hoàn tiền thủ công                                                                                             | ✅           | ✅    |
+| Ghi nhận và xử lý Đổi trả (nhận hàng, Chấp nhận theo từng dòng, Từ chối)                                                | ✅           | ✅    |
+| Nhập kho, điều chỉnh Tồn kho (có ghi lý do)                                                                             | ✅           | ✅    |
+| Kiểm kê                                                                                                                 | ✅           | ✅    |
+| Xem thông tin Khách hàng                                                                                                | ✅           | ✅    |
+| Xử lý yêu cầu xoá hoặc ẩn danh dữ liệu                                                                                  | ✅           | ✅    |
+| Tạo, sửa, ẩn Sản phẩm và Biến thể                                                                                       | —            | ✅    |
+| Quản lý danh sách size và bảng màu                                                                                      | —            | ✅    |
+| Đặt giá bán và Giá khuyến mãi                                                                                           | —            | ✅    |
+| Tạo, sửa, vô hiệu Voucher                                                                                               | —            | ✅    |
+| Mời, gửi lại Lời mời, sửa họ tên và email, vô hiệu hoá và bật lại Tài khoản Quản lý shop                                | —            | ✅    |
+| Cấu hình vận hành: Phí ship dự phòng, Ngưỡng miễn phí ship, Hạn mức COD (thời gian Giữ hàng là cố định, không cấu hình) | —            | ✅    |
+| Sửa ánh xạ phường/xã sang GHN                                                                                           | —            | ✅    |
+| Xem báo cáo Doanh thu, xuất danh sách đơn đã thu tiền cho kế toán                                                       | —            | ✅    |
 
 ## 4. Quy tắc kiểm soát
 
 - Mọi thao tác ghi trên back-office được **ghi lịch sử**: ai làm, lúc nào, giá trị trước và sau.
 - Điều chỉnh Tồn kho thủ công bắt buộc nhập lý do (ví dụ: kiểm kê, hàng lỗi, hàng mẫu).
 - Staff huỷ đơn ở bất kỳ trạng thái nào cũng bắt buộc nhập lý do. Người mua tự huỷ thì không cần.
-- Tài khoản Staff bị vô hiệu hoá thì mọi phiên đăng nhập của tài khoản đó mất hiệu lực ngay.
+- Tài khoản Quản lý shop bị vô hiệu hoá, hoặc bị Admin đổi email, thì mọi Phiên đăng nhập của tài khoản đó mất hiệu lực ngay (BR-AUTH-06).

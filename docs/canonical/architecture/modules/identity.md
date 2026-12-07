@@ -4,6 +4,8 @@
 
 > **Phân biệt thiết kế mục tiêu và hiện trạng:** §§1–9 dưới đây ghi thiết kế mục tiêu/kế hoạch; chúng không khẳng định các luồng đã được triển khai. Kiểm kê mã hiện tại, các khác biệt và giới hạn phạm vi nằm ở §10.
 
+> **Đã có thiết kế mới hơn:** [ADR 0022](../../adr/0022-two-fixed-roles-and-link-based-activation.md) và [../05-auth-security.md](../05-auth-security.md) §§2–3 (hai Vai trò cố định, Link kích hoạt, Lời mời, không khoá đăng nhập, một endpoint đổi mật khẩu). Chỗ nào §§1–9 dưới đây mâu thuẫn với chúng thì ADR 0022 thắng; viết lại §§1–9 khi hiện thực Ticket của ADR 0022.
+
 ## 1. Trách nhiệm (thiết kế mục tiêu)
 
 - Sở hữu: Tài khoản (Khách hàng, Staff, Admin), vai trò và phân quyền, xác thực/đăng nhập, phiên (refresh token, `session_version`), token xác thực email và đặt lại mật khẩu.
@@ -39,15 +41,70 @@ Các interface trong bảng là hợp đồng mục tiêu, không phải toàn b
 
 ## 4. API (thiết kế mục tiêu)
 
-| Method     | Path                                                                                   | Actor           | Ghi chú                                                                                                   |
-| ---------- | -------------------------------------------------------------------------------------- | --------------- | --------------------------------------------------------------------------------------------------------- |
-| `POST`     | `/auth/register`                                                                       | guest           | US-501; gửi email xác thực                                                                                |
-| `POST`     | `/auth/verify-email` · `/auth/resend-verification`                                     | guest, customer |                                                                                                           |
-| `POST`     | `/auth/login` · `/auth/google` · `/auth/refresh` · `/auth/logout`                      | —               | US-502; login chung mọi vai trò, trả `role`; `/auth/google` từ chối email Tài khoản nội bộ bằng lỗi chung |
-| `POST`     | `/auth/forgot-password` · `/auth/reset-password`                                       | guest           | US-503; luôn trả cùng một phản hồi                                                                        |
-| `GET/POST` | `/admin/staff` · `PATCH /admin/staff/:id` · `POST /admin/staff/:id/disable`, `/enable` | admin           | US-1001; không tạo được `admin`                                                                           |
+Theo [ADR 0022](../../adr/0022-two-fixed-roles-and-link-based-activation.md) và use-case ở [business/07](../../business/07-identity-access.md). Mọi path có tiền tố `/api/v1`. Có **19 API**: 9 dùng chung, 3 chỉ storefront, 7 chỉ back-office. Quy tắc chia nhóm:
 
-Hồ sơ Customer (`/me`) và `/me/addresses` là trách nhiệm mục tiêu của module `customer` trong tương lai, không phải API mục tiêu của `identity`.
+- `/auth/*`: mở và đóng Phiên đăng nhập, và các luồng bằng token gửi qua email. Không cần đăng nhập, trừ `logout`, `logout-all`.
+- `/me/*`: dữ liệu của chính Tài khoản đang đăng nhập, cho **mọi** loại Tài khoản.
+- `/admin/staff/*`: Admin quản lý Tài khoản Quản lý shop. URL dùng tên trong code `staff`; nhãn "Quản lý shop" chỉ ở giao diện.
+
+### 4.1. Header `X-Client-Surface`
+
+Storefront và CMS gắn header này vào **mọi** request trong API client dùng chung của mình: `storefront` hoặc `backoffice`. Chỉ `POST /auth/login` và `POST /auth/google` đọc nó (BR-AUTH-08); các API khác bỏ qua.
+
+- Thiếu header hoặc giá trị lạ: `400` (lỗi của client, không phải lỗi đăng nhập).
+- Loại Tài khoản không khớp header: cùng lỗi `401` với sai mật khẩu.
+- Gửi sai header không vượt quyền được, vì nó chỉ thu hẹp loại Tài khoản được nhận.
+- Không đoán bề mặt từ `Origin`: hỏng khi gọi từ server Next.js, Swagger, test, và khi hai app chung domain.
+
+### 4.2. Dùng chung mọi loại Tài khoản (9)
+
+| Method  | Path                    | Auth                         | Use-case                | Ghi chú                                                                                                                                                                                                                         |
+| ------- | ----------------------- | ---------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST`  | `/auth/login`           | —, header `X-Client-Surface` | US-502, US-1202         | Body `{ email, password }`. Không khoá Tài khoản; chỉ rate limit (BR-AUTH-07)                                                                                                                                                   |
+| `POST`  | `/auth/forgot-password` | —                            | US-503, US-1203         | Luôn cùng một phản hồi. Server chọn link storefront (`FRONTEND_URL`) hay CMS (`CMS_URL`) theo loại Tài khoản                                                                                                                    |
+| `POST`  | `/auth/set-password`    | —                            | US-501, US-1201, US-503 | Body `{ token, password }`. Một endpoint cho Link kích hoạt, Lời mời và link đặt lại; server tra loại token để chạy đúng hiệu ứng. Token chỉ được kiểm ở đây, không có API kiểm token riêng. Thành công thì cấp phiên như login |
+| `POST`  | `/auth/refresh`         | cookie refresh               | —                       | Xoay vòng refresh token (BR-AUTH-05)                                                                                                                                                                                            |
+| `POST`  | `/auth/logout`          | Đăng nhập                    | US-508, US-1205         | Thu hồi phiên của thiết bị này                                                                                                                                                                                                  |
+| `POST`  | `/auth/logout-all`      | Đăng nhập                    | US-508, US-1205         | Thu hồi mọi phiên (BR-AUTH-06)                                                                                                                                                                                                  |
+| `GET`   | `/me`                   | Đăng nhập                    | —                       | Tài khoản đang đăng nhập; Tài khoản nội bộ có thêm Vai trò và Quyền                                                                                                                                                             |
+| `PATCH` | `/me`                   | Đăng nhập                    | US-506, US-1204         | Họ tên. Khách hàng có thêm số điện thoại và ngôn ngữ. Không sửa email                                                                                                                                                           |
+| `PUT`   | `/me/password`          | Đăng nhập                    | US-507, US-1204         | Body `{ currentPassword, newPassword }`. Thu hồi mọi phiên khác, trả cặp token mới cho phiên đang dùng (BR-AUTH-06)                                                                                                             |
+
+### 4.3. Chỉ storefront (3)
+
+| Method | Path                      | Auth                         | Use-case | Ghi chú                                                                                                          |
+| ------ | ------------------------- | ---------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------- |
+| `POST` | `/auth/register`          | —                            | US-501   | Body `{ email, fullName, consent }`. Luôn cùng một phản hồi (BR-AUTH-01)                                         |
+| `POST` | `/auth/resend-activation` | —                            | US-501   | Body `{ email }`. Luôn cùng một phản hồi                                                                         |
+| `POST` | `/auth/google`            | —, header `X-Client-Surface` | US-502   | Body `{ idToken, consent? }`; `consent` bắt buộc khi email chưa có Tài khoản. Header `backoffice` thì bị từ chối |
+
+`/me/addresses` (4 route) chỉ cho Khách hàng, nằm ngoài phạm vi tài liệu này.
+
+### 4.4. Chỉ back-office, chỉ Admin (7)
+
+| Method  | Path                           | Use-case    | Ghi chú                                                                                     |
+| ------- | ------------------------------ | ----------- | ------------------------------------------------------------------------------------------- |
+| `GET`   | `/admin/staff`                 | US-1001 AC3 | Kèm trạng thái Tài khoản và trạng thái Lời mời; chưa có họ tên thì client hiện email        |
+| `GET`   | `/admin/staff/:id`             | US-1001     |                                                                                             |
+| `POST`  | `/admin/staff`                 | US-1001 AC1 | Mời. Body chỉ `{ email }`. Email đã dùng thì `409`                                          |
+| `POST`  | `/admin/staff/:id/invitations` | US-1001 AC4 | Gửi lại Lời mời; Lời mời cũ hết hiệu lực                                                    |
+| `PATCH` | `/admin/staff/:id`             | US-1001 AC5 | `{ fullName?, email? }`. Đổi email thì về Chờ kích hoạt, thu hồi mọi phiên, gửi Lời mời mới |
+| `POST`  | `/admin/staff/:id/disable`     | US-1001 AC6 | Thu hồi mọi phiên ngay                                                                      |
+| `POST`  | `/admin/staff/:id/enable`      | US-1001 AC6 | Đã có mật khẩu thì về Hoạt động; chưa có thì về Chờ kích hoạt                               |
+
+### 4.5. Gỡ bỏ so với code hiện tại (Breaking Change)
+
+| Route hiện tại                                                                                       | Thay bằng                      |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------ |
+| `POST /auth/verify-email`                                                                            | `POST /auth/set-password`      |
+| `POST /auth/resend-verification`                                                                     | `POST /auth/resend-activation` |
+| `POST /auth/reset-password`                                                                          | `POST /auth/set-password`      |
+| `GET /auth/me`                                                                                       | `GET /me`                      |
+| 9 route Vai trò: `/admin/permissions`, `/admin/roles*`, `/admin/internal-accounts/:accountId/roles*` | Không thay (ADR 0022)          |
+
+Theo [workspace.md](../../../agents/workspace.md), Breaking Change tăng số minor của Contract Version; CMS và Storefront sửa trên PR bump `chore/contract-openapi-v*`. Không giữ route cũ song song, không tạo `/v2`.
+
+Hồ sơ (`/me`) thuộc `identity` vì dùng cho mọi loại Tài khoản. `/me/addresses` là trách nhiệm mục tiêu của module `customer` trong tương lai.
 
 ## 5. Luồng mục tiêu (chưa đồng nghĩa đã triển khai)
 
@@ -76,7 +133,7 @@ npm run cli -- create-admin --email admin@example.com
 ```
 
 - Entrypoint riêng `src/cli.ts` dùng **nest-commander**, khởi tạo Nest application context (không mở HTTP server). Lệnh **không** có endpoint HTTP tương ứng (US-1001 AC3).
-- Hỏi mật khẩu qua prompt ẩn (hoặc đọc từ biến môi trường khi chạy trong CI/ops), kiểm tra email chưa thuộc Tài khoản nào (US-1001 AC2), tạo `users` với `role=admin`, `email_verified_at=now`, ghi `audit_logs` với `actor_user_id = null` (hệ thống — schema không có actor `cli`), `action = 'admin.create'`.
+- Hỏi mật khẩu qua prompt ẩn (hoặc đọc từ biến môi trường khi chạy trong CI/ops), kiểm tra email chưa thuộc Tài khoản nào (US-1001 AC1), tạo `users` với `role=admin`, `email_verified_at=now`, ghi `audit_logs` với `actor_user_id = null` (hệ thống — schema không có actor `cli`), `action = 'admin.create'`.
 - Chạy được trong container production bằng `node dist/cli.js create-admin`.
 
 ## 6. Sự kiện mục tiêu
