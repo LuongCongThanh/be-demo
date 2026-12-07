@@ -14,10 +14,11 @@
 Các quy tắc chung:
 
 - Back-office có đúng **hai Vai trò cố định**: Admin và Quản lý shop. Mỗi Tài khoản nội bộ có đúng một Vai trò. Không ai tạo, sửa hay xoá Vai trò; Quyền của mỗi Vai trò theo ma trận ở mục 3.2. Admin có mọi quyền của Quản lý shop.
-- Hệ thống luôn có **đúng một Admin**. Dev tạo Admin một lần khi triển khai, bằng lệnh `npm run cli -- create-admin`, với một **hộp thư chung của công ty** (ví dụ `admin@<tên-shop>`). Không tạo được Admin thứ hai, trên back-office hay bằng CLI.
+- Hệ thống luôn có **đúng một Admin**. Dev tạo Admin một lần khi triển khai, bằng lệnh `npm run cli -- create-admin`, với một **hộp thư chung của công ty** (ví dụ `admin@<tên-shop>`), và nhập mật khẩu ban đầu ngay trong lệnh. Đây là ngoại lệ duy nhất của quy tắc "đặt mật khẩu qua link gửi tới email" (BR-AUTH-02). Không tạo được Admin thứ hai, trên back-office hay bằng CLI.
 - Admin không bị vô hiệu hoá và không đổi được email. Admin đổi được họ tên và mật khẩu của mình (US-1204); quên mật khẩu thì dùng luồng quên mật khẩu chung (US-1203). Đổi người phụ trách Admin: người cũ bàn giao thông tin đăng nhập, người mới đổi mật khẩu ngay.
 - Quản lý shop có Tài khoản nhờ **Lời mời** của Admin (US-1001). Chỉ Admin quản lý Tài khoản nội bộ.
-- Mỗi email chỉ thuộc **một** Tài khoản, dù là Khách hàng, Quản lý shop hay Admin.
+- Mỗi email chỉ thuộc **một** Tài khoản, dù là Khách hàng, Quản lý shop hay Admin. Email của một Tài khoản Đã ẩn danh không bao giờ dùng lại được để đăng ký (BR-AUTH-09).
+- Quản lý shop và Admin khoá được Tài khoản Khách hàng (Vô hiệu hoá) khi cần, ví dụ người mua bom hàng. Khoá chỉ chặn đăng nhập; người đó vẫn đặt hàng như Khách vãng lai được. Chặn theo số điện thoại (danh sách đen) không thuộc MVP. Quản lý Tài khoản Khách hàng ở back-office: [08-customer-account.md](./08-customer-account.md).
 - Mỗi bề mặt chỉ nhận đúng loại Tài khoản của nó. Tài khoản nội bộ không đăng nhập storefront được, kể cả bằng Google; Tài khoản Khách hàng không đăng nhập back-office được. Cả hai trường hợp báo lỗi chung như sai mật khẩu. Người nội bộ muốn mua hàng thì đăng ký một Tài khoản Khách hàng riêng bằng **email khác**.
 - Kế toán **không** phải vai trò của hệ thống ở MVP: Admin xuất danh sách đơn đã thu tiền (US-1003) rồi gửi cho kế toán.
 
@@ -69,7 +70,8 @@ Ký hiệu: ✅ được phép · ⚠️ được phép có điều kiện (xem 
 | Ghi nhận và xử lý Đổi trả (nhận hàng, Chấp nhận theo từng dòng, Từ chối)                                                | ✅           | ✅    |
 | Nhập kho, điều chỉnh Tồn kho (có ghi lý do)                                                                             | ✅           | ✅    |
 | Kiểm kê                                                                                                                 | ✅           | ✅    |
-| Xem thông tin Khách hàng                                                                                                | ✅           | ✅    |
+| Xem danh sách và chi tiết Khách hàng (US-1301)                                                                          | ✅           | ✅    |
+| Khoá và mở khoá Tài khoản Khách hàng, bắt buộc nhập lý do khi khoá (US-1302)                                            | ✅           | ✅    |
 | Xử lý yêu cầu xoá hoặc ẩn danh dữ liệu                                                                                  | ✅           | ✅    |
 | Tạo, sửa, ẩn Sản phẩm và Biến thể                                                                                       | —            | ✅    |
 | Quản lý danh sách size và bảng màu                                                                                      | —            | ✅    |
@@ -85,4 +87,5 @@ Ký hiệu: ✅ được phép · ⚠️ được phép có điều kiện (xem 
 - Mọi thao tác ghi trên back-office được **ghi lịch sử**: ai làm, lúc nào, giá trị trước và sau.
 - Điều chỉnh Tồn kho thủ công bắt buộc nhập lý do (ví dụ: kiểm kê, hàng lỗi, hàng mẫu).
 - Staff huỷ đơn ở bất kỳ trạng thái nào cũng bắt buộc nhập lý do. Người mua tự huỷ thì không cần.
-- Tài khoản Quản lý shop bị vô hiệu hoá, hoặc bị Admin đổi email, thì mọi Phiên đăng nhập của tài khoản đó mất hiệu lực ngay (BR-AUTH-06).
+- Khoá Tài khoản Khách hàng bắt buộc nhập lý do. Mở khoá thì không cần.
+- Tài khoản Quản lý shop hoặc Khách hàng bị vô hiệu hoá, hoặc Tài khoản Quản lý shop bị Admin đổi email, thì mọi Phiên đăng nhập của tài khoản đó mất hiệu lực ngay (BR-AUTH-06).

@@ -20,6 +20,7 @@
 | E10  | Quản trị hệ thống            | Admin                  |
 | E11  | Dữ liệu cá nhân              | Guest, Customer, Staff |
 | E12  | Đăng nhập back-office        | Quản lý shop, Admin    |
+| E13  | Quản lý Khách hàng           | Quản lý shop, Admin    |
 
 ---
 
@@ -177,8 +178,8 @@ Luồng và sơ đồ của epic này: [07-identity-access.md](./07-identity-acc
 **Là** Khách vãng lai, **tôi muốn** tạo Tài khoản bằng email **để** lưu sổ địa chỉ và xem lịch sử đơn.
 
 - AC1: Form đăng ký chỉ gồm email, họ tên và một checkbox đồng ý xử lý dữ liệu cá nhân, không tick sẵn, có liên kết tới chính sách bảo mật (CMP-01). Không có ô mật khẩu, không có ô số điện thoại. Chưa tick đồng ý thì không gửi được.
-- AC2: Cho trước email chưa thuộc Tài khoản nào, khi gửi form hợp lệ, thì hệ thống tạo Tài khoản Khách hàng ở trạng thái Chờ kích hoạt, lưu bằng chứng đồng ý (CMP-02) và gửi Link kích hoạt (BR-AUTH-02).
-- AC3: Mọi lần đăng ký hợp lệ về định dạng nhận cùng một phản hồi "Kiểm tra email để kích hoạt tài khoản", dù email đã có Tài khoản hay chưa (BR-AUTH-01). Email thuộc Tài khoản Khách hàng Chờ kích hoạt thì gửi Link kích hoạt mới; email thuộc Tài khoản Hoạt động hoặc Tài khoản nội bộ thì gửi cho chủ email thư báo "có người vừa thử đăng ký bằng email của bạn". Không tạo Tài khoản mới và không đổi gì ở Tài khoản đã có.
+- AC2: Cho trước email chưa thuộc Tài khoản nào, khi gửi form hợp lệ, thì hệ thống tạo Tài khoản Khách hàng ở trạng thái Chờ kích hoạt, lưu bằng chứng đồng ý (CMP-02) và gửi Link kích hoạt (BR-AUTH-02) theo ngôn ngữ storefront đang dùng (BR-AUTH-10).
+- AC3: Mọi lần đăng ký hợp lệ về định dạng nhận cùng một phản hồi "Kiểm tra email để kích hoạt tài khoản", dù email đã có Tài khoản hay chưa (BR-AUTH-01). Email thuộc Tài khoản Khách hàng Chờ kích hoạt thì gửi Link kích hoạt mới; email thuộc Tài khoản Hoạt động, Vô hiệu hoá hoặc Tài khoản nội bộ thì gửi cho chủ email thư báo "có người vừa thử đăng ký bằng email của bạn"; email của Tài khoản Đã ẩn danh thì không gửi gì (BR-AUTH-09). Không tạo Tài khoản mới và không đổi gì ở Tài khoản đã có.
 - AC4: Mở Link kích hoạt còn hiệu lực thì vào trang đặt mật khẩu: nhập mật khẩu và nhập lại (BR-AUTH-03). Đặt xong thì Tài khoản chuyển sang Hoạt động, email được coi là đã xác thực, và Khách hàng được đăng nhập luôn, không phải nhập lại.
 - AC5: Link đã dùng, đã bị thay bằng link mới hoặc quá hạn thì báo "Link không còn hiệu lực", kèm nút gửi lại Link kích hoạt.
 - AC6: Tài khoản Chờ kích hoạt đăng nhập bằng email + mật khẩu thì nhận lỗi chung như sai mật khẩu. Hệ thống không tự xoá Tài khoản Chờ kích hoạt.
@@ -187,16 +188,16 @@ Luồng và sơ đồ của epic này: [07-identity-access.md](./07-identity-acc
 
 ### US-502 · Đăng nhập bằng email hoặc Google · P1
 
-- AC1: Tài khoản Khách hàng Hoạt động đăng nhập bằng email và mật khẩu đúng thì vào được. Sai email, sai mật khẩu, Tài khoản Chờ kích hoạt hay Đã ẩn danh đều nhận cùng một lỗi "Email hoặc mật khẩu không đúng".
-- AC2: Đăng nhập Google lần đầu bằng email chưa có Tài khoản thì tạo Tài khoản Khách hàng Hoạt động, email coi như đã xác thực, không cần đặt mật khẩu. Trước khi tạo, Người mua phải tick đồng ý xử lý dữ liệu cá nhân như ở US-501 (CMP-01, CMP-02). **[Giả định · kiểm chứng: chủ shop xác nhận bước đồng ý cho đăng ký qua Google]**
+- AC1: Tài khoản Khách hàng Hoạt động đăng nhập bằng email và mật khẩu đúng thì vào được. Sai email, sai mật khẩu, Tài khoản Chờ kích hoạt, Vô hiệu hoá hay Đã ẩn danh đều nhận cùng một lỗi "Email hoặc mật khẩu không đúng".
+- AC2: Đăng nhập Google lần đầu bằng email chưa có Tài khoản thì tạo Tài khoản Khách hàng Hoạt động, email coi như đã xác thực, không cần đặt mật khẩu. Trước khi tạo, Người mua phải tick đồng ý xử lý dữ liệu cá nhân như ở US-501 (CMP-01, CMP-02).
 - AC3: Đăng nhập Google bằng email của một Tài khoản Khách hàng đã có thì liên kết vào Tài khoản đó. Tài khoản đang Chờ kích hoạt thì chuyển sang Hoạt động, email coi như đã xác thực, Link kích hoạt cũ hết hiệu lực.
-- AC4: Email thuộc Tài khoản nội bộ thì không đăng nhập storefront được, kể cả bằng Google; báo lỗi chung như AC1 (xem [02-actors-permissions.md](./02-actors-permissions.md) mục 1).
+- AC4: Email thuộc Tài khoản nội bộ, Tài khoản Khách hàng Vô hiệu hoá, hoặc email của Tài khoản Đã ẩn danh (BR-AUTH-09) thì không đăng nhập storefront được, kể cả bằng Google; báo lỗi chung như AC1 (xem [02-actors-permissions.md](./02-actors-permissions.md) mục 1).
 - AC5: Không khoá Tài khoản sau nhiều lần đăng nhập sai; hệ thống chỉ giới hạn số lần thử theo mạng (BR-AUTH-07).
 
 ### US-503 · Quên mật khẩu · P1
 
 - AC1: Nhập email thì luôn hiện "Nếu email tồn tại, chúng tôi đã gửi hướng dẫn" (BR-AUTH-01).
-- AC2: Tài khoản Hoạt động nhận link đặt lại mật khẩu (BR-AUTH-04). Tài khoản Chờ kích hoạt nhận Link kích hoạt mới thay cho link đặt lại.
+- AC2: Tài khoản Hoạt động nhận link đặt lại mật khẩu (BR-AUTH-04). Tài khoản Chờ kích hoạt nhận Link kích hoạt mới thay cho link đặt lại. Tài khoản Vô hiệu hoá hoặc Đã ẩn danh không nhận thư nào.
 - AC3: Đặt lại mật khẩu thành công thì mọi Phiên đăng nhập cũ mất hiệu lực (BR-AUTH-06).
 - AC4: Tài khoản chỉ đăng nhập bằng Google, chưa có mật khẩu, dùng luồng này để đặt mật khẩu lần đầu.
 
@@ -419,11 +420,11 @@ Luồng và sơ đồ của epic này: [07-identity-access.md](./07-identity-acc
 
 ### US-1101 · Yêu cầu xoá dữ liệu · P1
 
-- AC1: Khách hàng gửi yêu cầu xoá trong tài khoản; Khách vãng lai gửi qua kênh hỗ trợ.
+- AC1: Khách hàng gửi yêu cầu xoá trong tài khoản; Khách vãng lai và Khách hàng Chờ kích hoạt hoặc bị Vô hiệu hoá (không đăng nhập được) gửi qua kênh hỗ trợ, Quản lý shop xác minh người yêu cầu.
 - AC2: Staff xử lý yêu cầu thì thông tin cá nhân được ẩn danh, dữ liệu đơn vẫn giữ cho kế toán (CMP-05).
-- AC3: Tài khoản đã ẩn danh không đăng nhập được nữa.
+- AC3: Tài khoản đã ẩn danh không đăng nhập được nữa, và email của nó không đăng ký lại được (BR-AUTH-09).
 - AC4: Yêu cầu chỉ được hoàn thành khi mọi Đơn hàng của người đó đã ở trạng thái cuối (Hoàn tất, Đã huỷ, Hoàn hàng) và không còn Hoàn tiền nào chờ xử lý; trước đó yêu cầu ở trạng thái chờ.
-- AC5: Yêu cầu của Khách hàng chỉ ẩn danh các đơn đã gắn vào Tài khoản. Đơn vãng lai chưa gắn cần một Yêu cầu xoá dữ liệu riêng, Staff xác minh người yêu cầu (CMP-05).
+- AC5: Yêu cầu của Khách hàng chỉ ẩn danh các đơn đã gắn vào Tài khoản. Đơn vãng lai chưa gắn cần một Yêu cầu xoá dữ liệu riêng, Quản lý shop xác minh người yêu cầu (CMP-05).
 
 ### US-1102 · Lịch sử truy cập dữ liệu Người mua · P2
 
@@ -466,3 +467,30 @@ Epic này là phía back-office của E5: cùng quy tắc `BR-AUTH-*`, nhưng T�
 ### US-1205 · Đăng xuất back-office · P2
 
 - AC1: Giống US-508: đăng xuất thiết bị đang dùng, hoặc đăng xuất khỏi mọi thiết bị.
+
+---
+
+## E13. Quản lý Khách hàng (back-office)
+
+Quản lý shop và Admin xem và khoá Tài khoản Khách hàng. Luồng và sơ đồ: [08-customer-account.md](./08-customer-account.md).
+
+### US-1301 · Xem Khách hàng · P2
+
+**Là** Quản lý shop, **tôi muốn** tìm và xem một Khách hàng **để** xử lý đơn, Yêu cầu xoá dữ liệu và quyết định có khoá Tài khoản hay không.
+
+- AC1: Danh sách Khách hàng có phân trang, tìm theo email hoặc số điện thoại, lọc theo Trạng thái Tài khoản. Tài khoản Đã ẩn danh hiện như mọi Tài khoản khác nhưng không còn thông tin cá nhân.
+- AC2: Chi tiết Khách hàng hiện họ tên, email, số điện thoại, Trạng thái Tài khoản, ngày tạo, cách đăng nhập (mật khẩu, Google hay cả hai), danh sách đơn đã gắn (Mã đơn, ngày đặt, trạng thái, Tổng tiền đơn) và lý do của lần khoá gần nhất nếu có.
+- AC3: Chi tiết không hiện sổ địa chỉ và không cho sửa thông tin Khách hàng.
+- AC4: Mỗi lần mở chi tiết Khách hàng được ghi lịch sử truy cập (CMP-07, US-1102). Mở danh sách thì không ghi.
+
+### US-1302 · Khoá và mở khoá Tài khoản Khách hàng · P2
+
+**Là** Quản lý shop, **tôi muốn** khoá Tài khoản của một Khách hàng gây hại, ví dụ bom hàng, **để** họ không dùng Tài khoản đó được nữa.
+
+- AC1: Khoá được Tài khoản Khách hàng đang Chờ kích hoạt hoặc Hoạt động. Khoá bắt buộc nhập lý do; thao tác được ghi lịch sử (ai, lúc nào, lý do).
+- AC2: Khoá xong thì Tài khoản ở trạng thái Vô hiệu hoá, mọi Phiên đăng nhập mất hiệu lực ngay (BR-AUTH-06), và Link kích hoạt hoặc link đặt lại đang còn hạn hết hiệu lực. Hệ thống không gửi thư báo cho Khách hàng.
+- AC3: Tài khoản Vô hiệu hoá đăng nhập bằng mật khẩu hay Google đều nhận lỗi chung (BR-AUTH-01); quên mật khẩu không gửi thư nào.
+- AC4: Khoá chỉ chặn đăng nhập. Người đó vẫn đặt hàng như Khách vãng lai được; đơn vãng lai cùng email vẫn gắn vào Tài khoản theo BR-ORD-08.
+- AC5: Mở khoá Tài khoản đã có mật khẩu hoặc đã liên kết Google thì về Hoạt động; chưa có cả hai thì về Chờ kích hoạt. Mở khoá được ghi lịch sử, không cần lý do.
+- AC6: Tài khoản Đã ẩn danh không khoá và không mở khoá được. Tài khoản Chờ kích hoạt hoặc Vô hiệu hoá vẫn được ẩn danh khi Yêu cầu xoá dữ liệu hoàn thành (US-1101).
+- AC7: Chỉ khoá được Tài khoản Khách hàng ở chức năng này; Tài khoản Quản lý shop do Admin quản lý theo US-1001.

@@ -41,11 +41,12 @@ Các interface trong bảng là hợp đồng mục tiêu, không phải toàn b
 
 ## 4. API (thiết kế mục tiêu)
 
-Theo [ADR 0022](../../adr/0022-two-fixed-roles-and-link-based-activation.md) và use-case ở [business/07](../../business/07-identity-access.md). Mọi path có tiền tố `/api/v1`. Có **19 API**: 9 dùng chung, 3 chỉ storefront, 7 chỉ back-office. Quy tắc chia nhóm:
+Theo [ADR 0022](../../adr/0022-two-fixed-roles-and-link-based-activation.md) và use-case ở [business/07](../../business/07-identity-access.md), [business/08](../../business/08-customer-account.md). Mọi path có tiền tố `/api/v1`. Có **23 API**: 9 dùng chung, 3 chỉ storefront, 7 chỉ Admin, 4 cho Quản lý shop và Admin quản lý Khách hàng (§4.6). Quy tắc chia nhóm:
 
 - `/auth/*`: mở và đóng Phiên đăng nhập, và các luồng bằng token gửi qua email. Không cần đăng nhập, trừ `logout`, `logout-all`.
 - `/me/*`: dữ liệu của chính Tài khoản đang đăng nhập, cho **mọi** loại Tài khoản.
 - `/admin/staff/*`: Admin quản lý Tài khoản Quản lý shop. URL dùng tên trong code `staff`; nhãn "Quản lý shop" chỉ ở giao diện.
+- `/admin/customers/*`: Quản lý shop và Admin xem và khoá Tài khoản Khách hàng.
 
 ### 4.1. Header `X-Client-Surface`
 
@@ -72,11 +73,11 @@ Storefront và CMS gắn header này vào **mọi** request trong API client dù
 
 ### 4.3. Chỉ storefront (3)
 
-| Method | Path                      | Auth                         | Use-case | Ghi chú                                                                                                          |
-| ------ | ------------------------- | ---------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------- |
-| `POST` | `/auth/register`          | —                            | US-501   | Body `{ email, fullName, consent }`. Luôn cùng một phản hồi (BR-AUTH-01)                                         |
-| `POST` | `/auth/resend-activation` | —                            | US-501   | Body `{ email }`. Luôn cùng một phản hồi                                                                         |
-| `POST` | `/auth/google`            | —, header `X-Client-Surface` | US-502   | Body `{ idToken, consent? }`; `consent` bắt buộc khi email chưa có Tài khoản. Header `backoffice` thì bị từ chối |
+| Method | Path                      | Auth                         | Use-case | Ghi chú                                                                                                                                                                 |
+| ------ | ------------------------- | ---------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST` | `/auth/register`          | —                            | US-501   | Body `{ email, fullName, consent, locale }`; `locale` (`vi`/`en`) là ngôn ngữ storefront, thành ngôn ngữ email (BR-AUTH-10). Luôn cùng một phản hồi (BR-AUTH-01)        |
+| `POST` | `/auth/resend-activation` | —                            | US-501   | Body `{ email }`. Luôn cùng một phản hồi                                                                                                                                |
+| `POST` | `/auth/google`            | —, header `X-Client-Surface` | US-502   | Body `{ idToken, consent?, locale? }`; `consent` bắt buộc khi email chưa có Tài khoản, `locale` dùng khi tạo Tài khoản (BR-AUTH-10). Header `backoffice` thì bị từ chối |
 
 `/me/addresses` (4 route) chỉ cho Khách hàng, nằm ngoài phạm vi tài liệu này.
 
@@ -105,6 +106,19 @@ Storefront và CMS gắn header này vào **mọi** request trong API client dù
 Theo [workspace.md](../../../agents/workspace.md), Breaking Change tăng số minor của Contract Version; CMS và Storefront sửa trên PR bump `chore/contract-openapi-v*`. Không giữ route cũ song song, không tạo `/v2`.
 
 Hồ sơ (`/me`) thuộc `identity` vì dùng cho mọi loại Tài khoản. `/me/addresses` là trách nhiệm mục tiêu của module `customer` trong tương lai.
+
+### 4.6. Back-office, Quản lý shop và Admin: Khách hàng (4)
+
+Use-case ở [business/08](../../business/08-customer-account.md), US-1301 và US-1302. Thêm route, không phải Breaking Change. Nằm trong `identity` vì cùng ghi `users` và cùng luật thu hồi phiên; chuyển sang module `customer` khi module đó được tạo.
+
+| Method | Path                           | Use-case    | Ghi chú                                                                                                                                                    |
+| ------ | ------------------------------ | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`  | `/admin/customers`             | US-1301 AC1 | Phân trang; `q` tìm theo email hoặc số điện thoại; lọc `status`. Tìm theo số điện thoại thì ghi lịch sử truy cập (CMP-07, Ticket 36); theo email thì không |
+| `GET`  | `/admin/customers/:id`         | US-1301 AC2 | Hồ sơ, Trạng thái, cách đăng nhập, đơn đã gắn, lý do khoá gần nhất. Không trả sổ địa chỉ. Ghi lịch sử truy cập khi có (CMP-07, Ticket 36)                  |
+| `POST` | `/admin/customers/:id/disable` | US-1302 AC1 | Body `{ reason }` bắt buộc. Một transaction: Vô hiệu hoá, `session_version += 1`, thu hồi refresh token và token email còn hạn, ghi audit                  |
+| `POST` | `/admin/customers/:id/enable`  | US-1302 AC5 | Có mật khẩu hoặc `google_subject` thì về Hoạt động, không thì về Chờ kích hoạt. Ghi audit                                                                  |
+
+Tài khoản Đã ẩn danh: `disable` và `enable` trả `409`. `:id` không phải Khách hàng: `404`.
 
 ## 5. Luồng mục tiêu (chưa đồng nghĩa đã triển khai)
 

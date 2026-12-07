@@ -1,0 +1,172 @@
+# 08. Tài khoản Khách hàng: use-case, mô hình, luồng
+
+> Trạng thái: **Đã chốt cho MVP** ([quy ước](../../README.md#trạng-thái-tài-liệu)). Thuật ngữ dùng theo [GLOSSARY.md](../../../GLOSSARY.md).
+> Tài liệu này vẽ lại bằng sơ đồ những gì đã ghi ở [02-actors-permissions.md](./02-actors-permissions.md), E5, E11 và E13 của [03-user-stories.md](./03-user-stories.md), [04-business-rules.md](./04-business-rules.md) và [06-compliance.md](./06-compliance.md). Khi sơ đồ và chữ lệch nhau, chữ ở các tài liệu đó thắng; sửa sơ đồ cho khớp.
+> Đăng ký, đăng nhập, mật khẩu và Phiên đăng nhập ở [07-identity-access.md](./07-identity-access.md). Tài liệu này lo phần còn lại của một Tài khoản Khách hàng: hồ sơ, sổ địa chỉ, ngôn ngữ, xoá dữ liệu, và việc Quản lý shop xem và khoá Khách hàng.
+
+## 1. Sơ đồ use-case
+
+```mermaid
+flowchart LR
+    customer(["👤 Khách hàng"])
+    guest(["👤 Khách vãng lai"])
+    staff(["👤 Quản lý shop"])
+    admin(["👤 Admin"])
+
+    subgraph SF["Storefront"]
+        uc504(["Sổ địa chỉ · US-504"])
+        uc505(["Chọn ngôn ngữ · US-505"])
+        uc506(["Cập nhật hồ sơ · US-506"])
+        uc1101a(["Gửi Yêu cầu xoá dữ liệu · US-1101"])
+    end
+
+    support(["Gửi Yêu cầu xoá dữ liệu qua kênh hỗ trợ · US-1101"])
+
+    subgraph BO["Back-office"]
+        uc1301(["Xem Khách hàng · US-1301"])
+        uc1302(["Khoá và mở khoá Tài khoản Khách hàng · US-1302"])
+        uc1101b(["Xử lý Yêu cầu xoá dữ liệu · US-1101"])
+    end
+
+    customer --> uc504
+    customer --> uc505
+    customer --> uc506
+    customer --> uc1101a
+    guest --> support
+    staff --> uc1301
+    staff --> uc1302
+    staff --> uc1101b
+    admin --> uc1301
+    admin --> uc1302
+    admin --> uc1101b
+    support -.-> uc1101b
+```
+
+Ghi chú:
+
+- Khách hàng Chờ kích hoạt hoặc bị Vô hiệu hoá không đăng nhập được, nên gửi Yêu cầu xoá dữ liệu qua kênh hỗ trợ như Khách vãng lai (US-1101 AC1).
+- Đổi mật khẩu và đăng xuất của Khách hàng ở [07 §3.6](./07-identity-access.md#36-đổi-mật-khẩu-và-đăng-xuất-us-507-us-508-us-1204-us-1205).
+- MVP không cho Khách hàng tự đổi email (US-506 AC2) và không có chặn theo số điện thoại.
+
+## 2. Trạng thái
+
+### 2.1. Tài khoản Khách hàng
+
+Sơ đồ duy nhất ở [07 §2.1](./07-identity-access.md#21-tài-khoản-khách-hàng), gồm cả các chuyển trạng thái thuộc tài liệu này: khoá và mở khoá (US-1302, luồng ở §4.1), ẩn danh (US-1101, luồng ở §4.2).
+
+### 2.2. Yêu cầu xoá dữ liệu
+
+```mermaid
+stateDiagram-v2
+    [*] --> Cho: Khách hàng gửi, hoặc Quản lý shop lập sau khi xác minh người yêu cầu
+    Cho --> DangXuLy: Mọi Đơn hàng liên quan ở trạng thái cuối, không còn Hoàn tiền chờ
+    DangXuLy --> DangXuLy: Một bước ẩn danh lỗi, thử lại
+    DangXuLy --> HoanTat: Mọi bước ẩn danh bắt buộc thành công
+    HoanTat --> [*]
+
+    Cho: Chờ
+    DangXuLy: Đang xử lý
+    HoanTat: Hoàn tất
+```
+
+Theo CMP-05: không báo Hoàn tất khi còn bước lỗi. Yêu cầu của Khách hàng chỉ ẩn danh các đơn đã gắn vào Tài khoản; đơn vãng lai chưa gắn cần một yêu cầu riêng (US-1101 AC5).
+
+## 3. Mô hình khái niệm
+
+Tài khoản, Phiên đăng nhập, Đồng ý xử lý dữ liệu và Lần khoá ở [07 §4](./07-identity-access.md#4-mô-hình-khái-niệm). Dưới đây là phần riêng của Khách hàng.
+
+```mermaid
+classDiagram
+    class TaiKhoan["Tài khoản Khách hàng"] {
+        email
+        họ tên
+        số điện thoại
+        ngôn ngữ giao diện: vi | en
+        ngôn ngữ email: vi | en
+        Trạng thái Tài khoản
+    }
+    class DiaChi["Địa chỉ"] {
+        họ tên người nhận
+        số điện thoại
+        địa chỉ chi tiết, phường/xã, tỉnh/thành
+        mặc định?
+    }
+    class YeuCauXoa["Yêu cầu xoá dữ liệu"] {
+        kênh: trong tài khoản | hỗ trợ
+        người xác minh (khi qua hỗ trợ)
+        trạng thái: Chờ | Đang xử lý | Hoàn tất
+        thời điểm hoàn tất
+    }
+    class LichSuTruyCap["Lịch sử truy cập"] {
+        người xem: Quản lý shop | Admin
+        thời điểm
+        loại: chi tiết Khách hàng | chi tiết Đơn hàng | tìm theo số điện thoại
+    }
+    class DonHang["Đơn hàng"]
+    class Khoa["Lần khoá"]
+
+    TaiKhoan "1" --> "0..*" DiaChi
+    TaiKhoan "1" --> "0..*" DonHang : đã gắn (BR-ORD-08)
+    TaiKhoan "1" --> "0..*" YeuCauXoa
+    TaiKhoan "1" --> "0..*" Khoa
+    LichSuTruyCap "0..*" --> "1" TaiKhoan : dữ liệu của ai
+```
+
+- Mỗi Tài khoản có nhiều nhất một Địa chỉ mặc định; chọn mặc định mới thì địa chỉ cũ thôi là mặc định (US-504).
+- Sau khi ẩn danh, Tài khoản chỉ còn hash của email (BR-AUTH-09); họ tên, số điện thoại và sổ địa chỉ bị ẩn danh hoặc xoá (CMP-05).
+
+## 4. Luồng
+
+### 4.1. Khoá và mở khoá Tài khoản Khách hàng (US-1302)
+
+```mermaid
+flowchart TD
+    A["Quản lý shop mở chi tiết Khách hàng (ghi lịch sử, CMP-07)"] --> B{"Trạng thái Tài khoản"}
+    B -- "Chờ kích hoạt, Hoạt động" --> C["Bấm Khoá, nhập lý do bắt buộc"]
+    C --> D["Tài khoản Vô hiệu hoá, ghi lịch sử: ai, lúc nào, lý do"]
+    D --> E["Thu hồi mọi Phiên đăng nhập (BR-AUTH-06), huỷ Link kích hoạt hoặc link đặt lại còn hạn"]
+    E --> F["Không gửi thư cho Khách hàng"]
+    B -- "Vô hiệu hoá" --> G["Bấm Mở khoá"]
+    G --> H{"Đã có mật khẩu hoặc liên kết Google?"}
+    H -- "Có" --> I["Hoạt động"]
+    H -- "Không" --> J["Chờ kích hoạt: Khách hàng tự gửi lại Link kích hoạt"]
+    B -- "Đã ẩn danh" --> K["Không có thao tác Khoá hay Mở khoá"]
+```
+
+Khoá chỉ chặn đăng nhập. Người bị khoá vẫn đặt hàng như Khách vãng lai được (US-1302 AC4).
+
+### 4.2. Yêu cầu xoá dữ liệu (US-1101)
+
+```mermaid
+sequenceDiagram
+    actor KH as Khách hàng
+    actor QL as Quản lý shop
+    participant HT as Hệ thống
+
+    alt Khách hàng đăng nhập được
+        KH->>HT: Gửi Yêu cầu xoá dữ liệu trong tài khoản
+    else Khách vãng lai, Tài khoản Chờ kích hoạt hoặc Vô hiệu hoá
+        KH->>QL: Liên hệ kênh hỗ trợ
+        QL->>QL: Xác minh người yêu cầu (Mã đơn, số điện thoại)
+        QL->>HT: Lập Yêu cầu xoá dữ liệu
+    end
+    HT->>HT: Yêu cầu ở trạng thái Chờ
+    loop Tới khi mọi Đơn hàng liên quan ở trạng thái cuối và không còn Hoàn tiền chờ
+        HT->>HT: Giữ Chờ
+    end
+    HT->>HT: Đang xử lý: ẩn danh họ tên, số điện thoại, email, địa chỉ (CMP-05)
+    HT->>HT: Tài khoản Đã ẩn danh, chỉ giữ hash email (BR-AUTH-09), thu hồi mọi Phiên
+    HT-->>QL: Hoàn tất, ghi thời điểm
+```
+
+## 5. Truy vết
+
+| Story   | Quy tắc               | Sơ đồ          |
+| ------- | --------------------- | -------------- |
+| US-504  | —                     | 1, 3           |
+| US-505  | BR-NTF-02, BR-AUTH-10 | 1, 3           |
+| US-506  | CMP-04                | 1, 3           |
+| US-1101 | CMP-05, BR-AUTH-09    | 1, 2.2, 3, 4.2 |
+| US-1102 | CMP-07                | 3, 4.1         |
+| US-1301 | CMP-07                | 1, 3, 4.1      |
+| US-1302 | BR-AUTH-01, 06        | 1, 4.1         |

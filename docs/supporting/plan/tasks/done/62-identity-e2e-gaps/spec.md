@@ -45,7 +45,7 @@ Theo mục "Quy ước cho 59–64" của [ticket 58](../58-e2e-ci-gate/spec.md)
 - [ ] `emailVerified: false` 401; stub trả `null` 401; thiếu hoặc rỗng `idToken` 400.
 - [ ] Email của Staff hoặc Admin 401; Khách hàng `DISABLED` 401; tài khoản local chưa xác thực email 401.
 - [ ] Stub nhận đúng `clientId` từ env; access token trả về dùng được với `GET /me`.
-- [ ] Không test tài khoản đang bị khoá (`lockedUntil`): thuộc ticket [54](../../todo/54-google-login-lock-check/spec.md), test của 54 thêm vào file này.
+- [ ] Không test tài khoản đang bị khoá (`lockedUntil`): thuộc ticket [54](../../wontfix/54-google-login-lock-check/spec.md), test của 54 thêm vào file này. Ticket 54 chuyển `wontfix` ngày 2026-12-07 vì Ticket 95 bỏ khoá đăng nhập.
 
 ### `PATCH /me`
 

@@ -1,10 +1,12 @@
 ---
-status: todo
+status: wontfix
 pr:
 blocked-by: []
 ---
 
 # Đăng nhập Google tôn trọng khoá tài khoản
+
+**Quyết định (2026-12-07): không làm.** [ADR 0022](../../../../../canonical/adr/0022-two-fixed-roles-and-link-based-activation.md) và BR-AUTH-07 bỏ việc khoá Tài khoản sau nhiều lần đăng nhập sai; Ticket [95](../../todo/95-drop-login-lockout.md) gỡ các cột `locked_until`… Không còn khoá để Google login phải tôn trọng. Tài khoản Khách hàng bị Vô hiệu hoá (US-1302) bị chặn ở Google login theo Ticket [98](../../todo/98-google-login-links-pending-account.md). Nội dung dưới đây giữ lại để tham khảo.
 
 **What to build:** Tài khoản đang bị khoá vì đăng nhập sai nhiều lần (`lockedUntil` trong tương lai) không đăng nhập được bằng Google, giống đăng nhập bằng mật khẩu.
 

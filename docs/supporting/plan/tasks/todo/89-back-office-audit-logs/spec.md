@@ -16,6 +16,9 @@ blocked-by: []
 
 - `identity/access/application/access.service.ts:76,119,139` (`role.create|update|delete`).
 - `identity/access/application/account-role.service.ts:52,82` (`account.role.assign|remove`).
+
+  Ticket [94](../94-two-fixed-roles.md) gỡ Vai trò tuỳ biến (ADR 0022), nên hai nguồn `role.*` và `account.role.*` ở trên sẽ biến mất; Ticket này không cần giữ chúng. Ticket [101](../101-back-office-customers.md) thêm audit `customer.disable|enable`.
+
 - `identity/internal-account/application/internal-account.service.ts:69,102,139` (tạo, đổi tên, khoá/mở Tài khoản nội bộ).
 
 Các route ghi sau không ghi audit:
