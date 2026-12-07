@@ -51,8 +51,8 @@ Một trong hai tập Quyền cố định của Tài khoản nội bộ: Admin 
 _Tránh_: role (khi nói về loại Tài khoản), nhóm quyền, user group, vai trò tuỳ biến
 
 **Trạng thái Tài khoản** (`AccountStatus`):
-Chờ kích hoạt (đã tạo, chưa đặt mật khẩu), Hoạt động, Vô hiệu hoá (Tài khoản nội bộ bị Admin khoá) hoặc Đã ẩn danh (sau Yêu cầu xoá dữ liệu). Chỉ Tài khoản Hoạt động mới đăng nhập được.
-_Tránh_: pending user, inactive (khi muốn nói Vô hiệu hoá)
+Chờ kích hoạt (đã tạo, chưa đặt mật khẩu), Hoạt động, Vô hiệu hoá (bị khoá: Tài khoản Quản lý shop do Admin khoá, Tài khoản Khách hàng do Quản lý shop hoặc Admin khoá) hoặc Đã ẩn danh (sau Yêu cầu xoá dữ liệu, không quay lại được). Chỉ Tài khoản Hoạt động mới đăng nhập được. Tài khoản Admin luôn Hoạt động.
+_Tránh_: pending user, inactive, banned, bị chặn (khi muốn nói Vô hiệu hoá)
 
 **Link kích hoạt** (`ActivationLink`):
 Link dùng một lần gửi tới email Khách hàng vừa đăng ký; mở link và đặt mật khẩu thì Tài khoản chuyển sang Hoạt động và email được coi là đã xác thực.

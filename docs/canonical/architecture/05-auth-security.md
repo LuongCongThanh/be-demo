@@ -45,9 +45,9 @@ Theo ADR 0011:
 - Tra cứu bằng **Mã đơn + số điện thoại** khớp nhau cấp một phiên mới 30 phút. Sai bất kỳ trường nào → "Không tìm thấy đơn", không phân biệt nguyên nhân (US-401 AC2).
 - Phiên vãng lai chỉ cho phép xem, thanh toán và huỷ đúng đơn đó.
 
-## 5. Vô hiệu hoá Quản lý shop và thu hồi phiên
+## 5. Vô hiệu hoá Tài khoản và thu hồi phiên
 
-Các sự kiện ở BR-AUTH-06 (đặt lại mật khẩu, đăng xuất mọi thiết bị, Admin vô hiệu hoá hoặc đổi email Tài khoản) làm **mọi phiên mất hiệu lực ngay**; đổi mật khẩu thì cấp lại phiên đang dùng ngay sau khi thu hồi ([business/02 §4](../business/02-actors-permissions.md)):
+Các sự kiện ở BR-AUTH-06 (đặt lại mật khẩu, đăng xuất mọi thiết bị, vô hiệu hoá Quản lý shop hoặc Khách hàng, Admin đổi email Quản lý shop) làm **mọi phiên mất hiệu lực ngay**; đổi mật khẩu thì cấp lại phiên đang dùng ngay sau khi thu hồi ([business/02 §4](../business/02-actors-permissions.md)):
 
 - Mỗi User có `session_version`; access token mang version lúc cấp.
 - Request có xác thực so version trong token với giá trị hiện tại (cache ngắn trong Redis, nguồn là PostgreSQL). Lệch → 401.
@@ -228,4 +228,25 @@ sequenceDiagram
         API->>DB: Một transaction: hash mật khẩu, email_verified_at, Hoạt động, đánh dấu token đã dùng, gắn đơn vãng lai (Khách hàng)
         API-->>C: Cấp phiên như đăng nhập
     end
+```
+
+### 10.4. Khoá Tài khoản Khách hàng (US-1302)
+
+```mermaid
+sequenceDiagram
+    participant CMS as Back-office
+    participant API as Backend
+    participant DB as PostgreSQL
+    participant R as Redis
+
+    CMS->>API: POST /admin/customers/:id/disable { reason }
+    API->>API: Kiểm Quyền của Quản lý shop hoặc Admin
+    API->>DB: Một transaction: status Vô hiệu hoá, session_version += 1, thu hồi refresh token, thu hồi Link kích hoạt và link đặt lại còn hạn, ghi audit có lý do
+    API->>R: Xoá cache session_version của User
+    API-->>CMS: 200, Tài khoản Vô hiệu hoá
+
+    Note over API: Request kế tiếp của Khách hàng
+    API->>R: Đọc session_version (miss thì đọc DB)
+    API-->>API: Lệch version trong access token → 401
+    Note over API: Refresh token đã thu hồi → refresh cũng 401, storefront về Khách vãng lai
 ```

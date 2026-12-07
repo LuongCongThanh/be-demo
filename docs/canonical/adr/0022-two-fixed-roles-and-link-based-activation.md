@@ -18,7 +18,7 @@ Cùng lần rà đó, chủ shop chốt thứ tự kích hoạt: xác thực ema
 
 - Back-office có đúng hai Vai trò cố định: **Admin** và **Quản lý shop** (`STAFF`). Mỗi Tài khoản nội bộ có đúng một Vai trò. Không có API hay màn hình tạo, sửa, xoá, gán Vai trò.
 - Quyền vẫn là enum trong code và vẫn khai ở từng route bằng `@Authorize(Permission…)`. Quyền của mỗi Vai trò là hằng số trong code: Admin bằng toàn bộ enum, Quản lý shop theo ma trận [business/02 §3.2](../business/02-actors-permissions.md).
-- Đúng một Admin, do dev tạo một lần bằng CLI với hộp thư chung của công ty. Admin không bị vô hiệu hoá, không đổi email, đổi được mật khẩu trên back-office. Chỉ Admin quản lý Tài khoản nội bộ.
+- Đúng một Admin, do dev tạo một lần bằng CLI với hộp thư chung của công ty và nhập mật khẩu ban đầu ngay trong lệnh (ngoại lệ duy nhất của việc đặt mật khẩu qua link: lúc triển khai có thể chưa cấu hình email, và dev đang ở máy). Admin không bị vô hiệu hoá, không đổi email, đổi được mật khẩu trên back-office. Chỉ Admin quản lý Tài khoản nội bộ.
 - Mọi Tài khoản có mật khẩu đều đặt mật khẩu qua một link dùng một lần, hạn 24 giờ, gửi tới email: **Link kích hoạt** khi Khách hàng tự đăng ký, **Lời mời** khi Admin mời Quản lý shop (Admin chỉ nhập email). Đặt mật khẩu xong thì email được coi là đã xác thực.
 - Bỏ khoá Tài khoản sau nhiều lần đăng nhập sai; chỉ giữ rate limit theo mạng.
 - Một bộ API xác thực dùng chung cho storefront và back-office. Lúc đăng nhập (`POST /auth/login`, `POST /auth/google`) client khai bề mặt bằng header `X-Client-Surface`; server từ chối loại Tài khoản sai bề mặt bằng cùng lỗi với sai mật khẩu, không để client tự lọc. Các API khác không đọc header này vì access token đã mang loại Tài khoản.
@@ -36,12 +36,13 @@ Cùng lần rà đó, chủ shop chốt thứ tự kích hoạt: xác thực ema
 
 ## Hệ quả
 
-- Gỡ `admin-role.controller.ts` cùng các bảng gán Vai trò khỏi luồng nghiệp vụ, và gỡ module `roles` và `InternalAccountRoles.vue` ở CMS. Cách lưu Vai trò trong DB (giữ bảng `roles` với hai bản ghi cố định hay bỏ hẳn) do Ticket hiện thực quyết định.
+- Gỡ `admin-role.controller.ts`, và gỡ module `roles` và `InternalAccountRoles.vue` ở CMS. Bỏ hẳn ba bảng `roles`, `role_permissions`, `user_roles` (người dùng chốt 2026-12-07): `AccountType` đã phân biệt `STAFF` và `ADMIN`, nên Vai trò của một Tài khoản nội bộ chính là loại Tài khoản của nó.
 - User phải lưu được trạng thái Chờ kích hoạt khi chưa có mật khẩu: `password_hash` thành nullable, họ tên của Quản lý shop thành tuỳ chọn.
 - Bỏ các cột khoá đăng nhập (`failed_login_count`, `locked_until`, `lock_cycles_24h`…) và luật xoá mật khẩu khi liên kết Google.
 - Đăng ký phải lưu bằng chứng đồng ý; đăng nhập Google lần đầu cũng phải hỏi đồng ý.
 - Thêm Quyền mới vẫn là thêm giá trị enum và cập nhật hằng số Quyền của Quản lý shop; Admin tự có.
+- Cùng lần rà (2026-12-07), chủ shop thêm việc Quản lý shop và Admin khoá được Tài khoản Khách hàng ([business/08](../business/08-customer-account.md), US-1302), dùng chung trạng thái Vô hiệu hoá và luật thu hồi Phiên đăng nhập.
 
 ## Trạng thái triển khai
 
-Chưa có phần nào. Code đang chạy theo ADR 0021 và luồng cũ; danh sách chỗ khác nhau ở [architecture/05-auth-security.md §9.2](../architecture/05-auth-security.md). Ticket theo dõi: chưa tạo.
+Chưa có phần nào. Code đang chạy theo ADR 0021 và luồng cũ; danh sách chỗ khác nhau ở [architecture/05-auth-security.md §9.2](../architecture/05-auth-security.md). Ticket theo dõi: Backend 94–101 ([supporting/plan/README.md](../../supporting/plan/README.md)), CMS 12–16, Storefront 50, 81, 82.
