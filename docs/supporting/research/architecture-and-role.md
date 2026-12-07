@@ -7,22 +7,22 @@ Phạm vi: dự án Fashion Store trong backend `be-demo`; chỉ kết luận t�
 
 ## 1. Tóm tắt
 
-- **Mục tiêu được tài liệu gọi là modular monolith**, nhưng hiện trạng chính xác hơn là một NestJS monolith đã chia module, với mức độ bảo vệ ranh giới chưa đồng đều. Không nên nói dự án “chưa phải monolith”, cũng không nên nói mọi module đã đạt cấu trúc mục tiêu. [Nguồn: [Tổng quan kiến trúc](../../../../canonical/architecture/01-overview.md), [AppModule](../../../../../src/app.module.ts), [Quy tắc kiến trúc module](../../../../../.claude/rules/module-architecture.md)]
-- Kiến trúc đích theo ADR 0015 có **4 trách nhiệm logic**: Presentation, Application, Domain và Infrastructure. Đây không phải bốn dịch vụ triển khai độc lập; `Port` là hợp đồng, không phải tầng thứ năm. Hiện chưa có module nào được đánh dấu migrate theo quy tắc mới; Category có cấu trúc hexagonal riêng từ trước. [Nguồn: [ADR 0015](../../../../canonical/adr/0015-one-layered-architecture-for-every-module.md), [Trạng thái migration](../../../../../.claude/rules/module-architecture.md)]
-- Target triển khai production là một codebase/image NestJS chạy API và Worker; hiện source/runtime đã xác minh được API nhưng chưa có Worker entrypoint. [Nguồn: [Tổng quan kiến trúc](../../../../canonical/architecture/01-overview.md), [Docker Compose](../../../../../docker-compose.yml), [AppModule](../../../../../src/app.module.ts)]
-- Vai trò Software Architect ở dự án này là vai trò dẫn dắt **các cấu trúc của hệ thống để đạt yêu cầu, ranh giới module, quyết định khó đảo ngược và bằng chứng nghiệm thu**. Đây là vai trò governance/thiết kế, không phải một actor nghiệp vụ như Guest, Customer, Staff hay Admin. [Nguồn: [Vai trò & phân quyền](../../../../canonical/business/02-actors-permissions.md), [ISO/IEC/IEEE 42010](https://www.iso.org/standard/74393.html), [SEI Software Architecture](https://insights.sei.cmu.edu/blog/software-architecture-in-practice/)]
+- **Mục tiêu được tài liệu gọi là modular monolith**, nhưng hiện trạng chính xác hơn là một NestJS monolith đã chia module, với mức độ bảo vệ ranh giới chưa đồng đều. Không nên nói dự án “chưa phải monolith”, cũng không nên nói mọi module đã đạt cấu trúc mục tiêu. [Nguồn: [Tổng quan kiến trúc](../../canonical/architecture/01-overview.md), [AppModule](../../../src/app.module.ts), [Quy tắc kiến trúc module](../../../.claude/rules/module-architecture.md)]
+- Kiến trúc đích theo ADR 0015 có **4 trách nhiệm logic**: Presentation, Application, Domain và Infrastructure. Đây không phải bốn dịch vụ triển khai độc lập; `Port` là hợp đồng, không phải tầng thứ năm. Hiện chưa có module nào được đánh dấu migrate theo quy tắc mới; Category có cấu trúc hexagonal riêng từ trước. [Nguồn: [ADR 0015](../../canonical/adr/0015-one-layered-architecture-for-every-module.md), [Trạng thái migration](../../../.claude/rules/module-architecture.md)]
+- Target triển khai production là một codebase/image NestJS chạy API và Worker; hiện source/runtime đã xác minh được API nhưng chưa có Worker entrypoint. [Nguồn: [Tổng quan kiến trúc](../../canonical/architecture/01-overview.md), [Docker Compose](../../../docker-compose.yml), [AppModule](../../../src/app.module.ts)]
+- Vai trò Software Architect ở dự án này là vai trò dẫn dắt **các cấu trúc của hệ thống để đạt yêu cầu, ranh giới module, quyết định khó đảo ngược và bằng chứng nghiệm thu**. Đây là vai trò governance/thiết kế, không phải một actor nghiệp vụ như Guest, Customer, Staff hay Admin. [Nguồn: [Vai trò & phân quyền](../../canonical/business/02-actors-permissions.md), [ISO/IEC/IEEE 42010](https://www.iso.org/standard/74393.html), [SEI Software Architecture](https://insights.sei.cmu.edu/blog/software-architecture-in-practice/)]
 
 ## 2. Kiến trúc cụ thể của ecommerce này
 
 ### 2.1 Bối cảnh nghiệp vụ và phong cách hệ thống
 
-Dự án bán một nhóm hàng trong nước, chỉ dùng VND, có quy tắc size×màu, nhiều cấp danh mục và một kho ở MVP. Người mua đặt hàng qua Storefront; nhân viên và quản trị dùng Back-office. Backend được phép dùng VNPay, MoMo, COD, GHN và nhà cung cấp email. [Nguồn: [Tầm nhìn & phạm vi §1–6](../../../../canonical/business/01-vision-scope.md), [Tổng quan kiến trúc §1–2](../../../../canonical/architecture/01-overview.md)]
+Dự án bán một nhóm hàng trong nước, chỉ dùng VND, có quy tắc size×màu, nhiều cấp danh mục và một kho ở MVP. Người mua đặt hàng qua Storefront; nhân viên và quản trị dùng Back-office. Backend được phép dùng VNPay, MoMo, COD, GHN và nhà cung cấp email. [Nguồn: [Tầm nhìn & phạm vi §1–6](../../canonical/business/01-vision-scope.md), [Tổng quan kiến trúc §1–2](../../canonical/architecture/01-overview.md)]
 
 Tài liệu chọn **modular monolith** làm kiến trúc đích: một ứng dụng/deployable chứa nhiều module theo nghiệp vụ, có ownership và hợp đồng nội bộ rõ ràng. “Monolith” nói về ranh giới triển khai; “modular” nói về ranh giới bên trong. Vì vậy nó không đồng nghĩa với kiến trúc ba tầng, và cũng không phải tập hợp microservice chỉ vì có nhiều Nest module.
 
-Hiện tại, backend đã là một NestJS application với `AppModule` làm composition root. `AppModule` nạp `identity`, `catalog`, `voucher`, `checkout`, `cart`, `inventory` cùng hạ tầng HTTP; `CheckoutModule` import `PaymentModule`. Nhưng một số service còn truy cập `PrismaService` trực tiếp, và quy tắc repo ghi nhận **chưa có module nào migrate** sang ADR 0015. Category có một cấu trúc hexagonal trước đó, nhưng không chứng minh các module khác đã theo ADR 0015. Kết luận: đây là monolith được module hóa một phần, đang tiến về modular monolith; chất lượng modularity cần được kiểm tra theo từng ranh giới. [Nguồn: [AppModule](../../../../../src/app.module.ts), [CheckoutModule](../../../../../src/modules/checkout/checkout.module.ts), [Quy tắc kiến trúc module](../../../../../.claude/rules/module-architecture.md), [ADR 0015](../../../../canonical/adr/0015-one-layered-architecture-for-every-module.md)]
+Hiện tại, backend đã là một NestJS application với `AppModule` làm composition root. `AppModule` nạp `identity`, `catalog`, `voucher`, `checkout`, `cart`, `inventory` cùng hạ tầng HTTP; `CheckoutModule` import `PaymentModule`. Nhưng một số service còn truy cập `PrismaService` trực tiếp, và quy tắc repo ghi nhận **chưa có module nào migrate** sang ADR 0015. Category có một cấu trúc hexagonal trước đó, nhưng không chứng minh các module khác đã theo ADR 0015. Kết luận: đây là monolith được module hóa một phần, đang tiến về modular monolith; chất lượng modularity cần được kiểm tra theo từng ranh giới. [Nguồn: [AppModule](../../../src/app.module.ts), [CheckoutModule](../../../src/modules/checkout/checkout.module.ts), [Quy tắc kiến trúc module](../../../.claude/rules/module-architecture.md), [ADR 0015](../../canonical/adr/0015-one-layered-architecture-for-every-module.md)]
 
-Quy mô MVP 500–5.000 đơn/ngày là giả định trong tài liệu, không phải bằng chứng tải đã đo. Không nên dùng con số này một mình để biện minh cho microservices hoặc cho một thiết kế scale cụ thể. [Nguồn: [NFR](../../../../canonical/architecture/10-nfr.md)]
+Quy mô MVP 500–5.000 đơn/ngày là giả định trong tài liệu, không phải bằng chứng tải đã đo. Không nên dùng con số này một mình để biện minh cho microservices hoặc cho một thiết kế scale cụ thể. [Nguồn: [NFR](../../canonical/architecture/10-nfr.md)]
 
 #### Modular monolith gồm những gì?
 
@@ -45,17 +45,17 @@ ADR 0015 quy định một kiến trúc Hexagonal cho mọi module (`domain/`, `
 | Domain         | Quy tắc/kiểu dữ liệu nghiệp vụ thuần công nghệ                           | `domain/`               |
 | Infrastructure | Adapter Prisma, storage, mail, payment/shipping và hạ tầng kỹ thuật khác | `infrastructure/`       |
 
-`Port` không phải tầng thứ năm: nó là hợp đồng trong application (hoặc shared infrastructure port), còn adapter Prisma/outbound nằm ở Infrastructure. Nest composition root `*.module.ts` cũng không tạo tầng mới; nó lắp bề mặt, use case, Port và adapter lại. [Nguồn: [ADR 0015](../../../../canonical/adr/0015-one-layered-architecture-for-every-module.md), [Module & ranh giới §4](../../../../canonical/architecture/02-modules.md)]
+`Port` không phải tầng thứ năm: nó là hợp đồng trong application (hoặc shared infrastructure port), còn adapter Prisma/outbound nằm ở Infrastructure. Nest composition root `*.module.ts` cũng không tạo tầng mới; nó lắp bề mặt, use case, Port và adapter lại. [Nguồn: [ADR 0015](../../canonical/adr/0015-one-layered-architecture-for-every-module.md), [Module & ranh giới §4](../../canonical/architecture/02-modules.md)]
 
-Luồng điển hình được tài liệu quy định là `Controller → Application → Port`; Infrastructure Adapter triển khai Port và Prisma chỉ nằm ở adapter. Luồng HTTP hai kênh đều đi qua cùng backend, nhưng `admin/` và `storefront/` giữ riêng phần bề mặt. [Nguồn: [ADR 0015](../../../../canonical/adr/0015-one-layered-architecture-for-every-module.md)]
+Luồng điển hình được tài liệu quy định là `Controller → Application → Port`; Infrastructure Adapter triển khai Port và Prisma chỉ nằm ở adapter. Luồng HTTP hai kênh đều đi qua cùng backend, nhưng `admin/` và `storefront/` giữ riêng phần bề mặt. [Nguồn: [ADR 0015](../../canonical/adr/0015-one-layered-architecture-for-every-module.md)]
 
 ### 2.3 Ranh giới module: ownership thay vì phân tầng kỹ thuật
 
-Kiến trúc mục tiêu liệt kê **13 module nghiệp vụ**: `identity`, `customer`, `catalog`, `voucher`, `media`, `cart`, `inventory`, `ordering`, `payment`, `fulfillment`, `returns-refunds`, `notification` và `administration`. Ngoài ra còn hạ tầng dùng chung `config`, `common`, `http`, `security`, `infrastructure` và outbox. Đây là danh sách mục tiêu, không phải danh sách đã chạy. [Nguồn: [Module & ranh giới §1](../../../../canonical/architecture/02-modules.md)]
+Kiến trúc mục tiêu liệt kê **13 module nghiệp vụ**: `identity`, `customer`, `catalog`, `voucher`, `media`, `cart`, `inventory`, `ordering`, `payment`, `fulfillment`, `returns-refunds`, `notification` và `administration`. Ngoài ra còn hạ tầng dùng chung `config`, `common`, `http`, `security`, `infrastructure` và outbox. Đây là danh sách mục tiêu, không phải danh sách đã chạy. [Nguồn: [Module & ranh giới §1](../../canonical/architecture/02-modules.md)]
 
-Chỉ module sở hữu mới được ghi bảng; module khác dùng service public đã export hoặc domain event qua outbox. Một use case ghi nhiều module phải chạy trong một transaction do module điều phối mở. Dependency ngược được tránh: module dưới không import module trên. [Nguồn: [Module & ranh giới §2–3](../../../../canonical/architecture/02-modules.md), [Data consistency](../../../../canonical/architecture/04-data-consistency.md)]
+Chỉ module sở hữu mới được ghi bảng; module khác dùng service public đã export hoặc domain event qua outbox. Một use case ghi nhiều module phải chạy trong một transaction do module điều phối mở. Dependency ngược được tránh: module dưới không import module trên. [Nguồn: [Module & ranh giới §2–3](../../canonical/architecture/02-modules.md), [Data consistency](../../canonical/architecture/04-data-consistency.md)]
 
-Hiện trạng source không khớp hoàn toàn với inventory trong `02-modules.md`: composition root thực tế đăng ký `identity`, `catalog`, `voucher`, `checkout`, `cart` và `inventory`; `CheckoutModule` lắp thêm `PaymentModule`. `customer`, `media`, `ordering`, `fulfillment`, `returns-refunds`, `notification` và `administration` chưa phải các module độc lập đã được xác minh trong `AppModule`. `pricing` là feature trong `catalog`, còn `checkout` đang hiện diện trong source dù tên này không phải module trong danh sách mục tiêu. Do đó cần phân biệt tên/ranh giới đang có với tên/ranh giới mục tiêu, rồi đồng bộ inventory trong một công việc tài liệu riêng. [Nguồn: [AppModule](../../../../../src/app.module.ts), [CheckoutModule](../../../../../src/modules/checkout/checkout.module.ts), `PaymentModule` (`src/modules/payment/payment.module.ts`, hiện có trên nhánh của PR #129), [Module & ranh giới §1, §4](../../../../canonical/architecture/02-modules.md)]
+Hiện trạng source không khớp hoàn toàn với inventory trong `02-modules.md`: composition root thực tế đăng ký `identity`, `catalog`, `voucher`, `checkout`, `cart` và `inventory`; `CheckoutModule` lắp thêm `PaymentModule`. `customer`, `media`, `ordering`, `fulfillment`, `returns-refunds`, `notification` và `administration` chưa phải các module độc lập đã được xác minh trong `AppModule`. `pricing` là feature trong `catalog`, còn `checkout` đang hiện diện trong source dù tên này không phải module trong danh sách mục tiêu. Do đó cần phân biệt tên/ranh giới đang có với tên/ranh giới mục tiêu, rồi đồng bộ inventory trong một công việc tài liệu riêng. [Nguồn: [AppModule](../../../src/app.module.ts), [CheckoutModule](../../../src/modules/checkout/checkout.module.ts), `PaymentModule` (`src/modules/payment/payment.module.ts`, hiện có trên nhánh của PR #129), [Module & ranh giới §1, §4](../../canonical/architecture/02-modules.md)]
 
 ### 2.4 Số service triển khai và deployed topology
 
@@ -65,13 +65,13 @@ Ba cách đếm khác nhau, không trộn nhau:
 2. **Runtime roles theo target:** cùng image chạy hai vai trò tiến trình: `api` và `worker` (outbox/BullMQ/job định kỳ). Có thể scale/restart riêng nhưng vẫn cùng một codebase và không tự biến thành hai microservice.
 3. **Phụ thuộc và ứng dụng khách:** Storefront và Back-office là hai frontend kênh; production còn Load balancer/CDN/WAF, PostgreSQL, Redis, object storage, VNPay, MoMo, GHN và email provider.
 
-[Nguồn: [Tổng quan kiến trúc §3–4](../../../../canonical/architecture/01-overview.md), [Triển khai §1 và §4](../../../../canonical/architecture/09-deployment.md)]
+[Nguồn: [Tổng quan kiến trúc §3–4](../../canonical/architecture/01-overview.md), [Triển khai §1 và §4](../../canonical/architecture/09-deployment.md)]
 
-PostgreSQL là nguồn sự thật thương mại; Redis không thay thế database, chỉ là cache/rate limit/queue. Side effect như email, vận đơn và thông báo đi qua outbox, worker xử lý at-least-once và idempotent. [Nguồn: [Nguyên tắc kiến trúc](../../../../canonical/architecture/01-overview.md), [ADR 0003](../../../../canonical/adr/0003-inventory-reservations-and-transactional-outbox.md), [ADR 0007](../../../../canonical/adr/0007-outbox-done-means-downstream-ack.md)]
+PostgreSQL là nguồn sự thật thương mại; Redis không thay thế database, chỉ là cache/rate limit/queue. Side effect như email, vận đơn và thông báo đi qua outbox, worker xử lý at-least-once và idempotent. [Nguồn: [Nguyên tắc kiến trúc](../../canonical/architecture/01-overview.md), [ADR 0003](../../canonical/adr/0003-inventory-reservations-and-transactional-outbox.md), [ADR 0007](../../canonical/adr/0007-outbox-done-means-downstream-ack.md)]
 
 Compose local khai báo `api`, `postgres`, `redis` và `mailpit`; source hiện tại không cho thấy Worker entrypoint. Vì vậy sơ đồ API + Worker là kiến trúc mục tiêu, không phải hiện trạng đã triển khai.
 
-Tuy vậy, một phần việc nền **đã chạy, nhưng chạy trong tiến trình API**: `AppModule` nạp `ScheduleModule`, và `PaymentService` có hai `@Cron` — đối soát thanh toán đang chờ (mỗi 5 phút) và huỷ đơn quá hạn giữ hàng (mỗi phút). `PaymentService` cũng đã **ghi** `OutboxEvent` trong transaction, nhưng source chưa có dispatcher nào **đọc** và gửi các event đó. Hệ quả: scale API ra nhiều replica sẽ chạy trùng các cron này, và event outbox tích lại mà chưa có side effect tương ứng. [Nguồn: [AppModule](../../../../../src/app.module.ts), `PaymentService` (`src/modules/payment/payment.service.ts`, hiện có trên nhánh của PR #129), [Prisma schema `OutboxEvent`](../../../../../prisma/schema/schema.prisma), [Async events & jobs](../../../../canonical/architecture/07-async-events-jobs.md)] [Nguồn: [docker-compose.yml](../../../../../docker-compose.yml), [Tài liệu deployment §2](../../../../canonical/architecture/09-deployment.md), [AppModule](../../../../../src/app.module.ts)]
+Tuy vậy, một phần việc nền **đã chạy, nhưng chạy trong tiến trình API**: `AppModule` nạp `ScheduleModule`, và `PaymentService` có hai `@Cron` — đối soát thanh toán đang chờ (mỗi 5 phút) và huỷ đơn quá hạn giữ hàng (mỗi phút). `PaymentService` cũng đã **ghi** `OutboxEvent` trong transaction, nhưng source chưa có dispatcher nào **đọc** và gửi các event đó. Hệ quả: scale API ra nhiều replica sẽ chạy trùng các cron này, và event outbox tích lại mà chưa có side effect tương ứng. [Nguồn: [AppModule](../../../src/app.module.ts), `PaymentService` (`src/modules/payment/payment.service.ts`, hiện có trên nhánh của PR #129), [Prisma schema `OutboxEvent`](../../../prisma/schema/schema.prisma), [Async events & jobs](../../canonical/architecture/07-async-events-jobs.md)] [Nguồn: [docker-compose.yml](../../../docker-compose.yml), [Tài liệu deployment §2](../../canonical/architecture/09-deployment.md), [AppModule](../../../src/app.module.ts)]
 
 ### 2.5 Hai sơ đồ: hiện trạng và kiến trúc mục tiêu
 
@@ -112,7 +112,7 @@ flowchart LR
     APP --> PG
 ```
 
-CMS proxy tới backend; Storefront có API rewrite nhưng tài liệu tích hợp cho biết Catalog mới đọc API thật, các flow khác còn dùng MSW. Local Compose có Redis và Mailpit nhưng đây không phải bằng chứng rằng mọi dependency đã được tích hợp vào runtime. Worker không xuất hiện trong source/runtime đã kiểm tra; cron của Payment chạy ngay trong API và bảng outbox (nằm trong PostgreSQL) mới chỉ được ghi. [Nguồn: [CMS Vite config](https://github.com/LuongCongThanh/fashion-store-cms/blob/dev/vite.config.ts), [Storefront API integration](https://github.com/LuongCongThanh/fe-ecommerce-nike-style/blob/dev/docs/architecture/api-integration.md), [AppModule](../../../../../src/app.module.ts), [docker-compose.yml](../../../../../docker-compose.yml)]
+CMS proxy tới backend; Storefront có API rewrite nhưng tài liệu tích hợp cho biết Catalog mới đọc API thật, các flow khác còn dùng MSW. Local Compose có Redis và Mailpit nhưng đây không phải bằng chứng rằng mọi dependency đã được tích hợp vào runtime. Worker không xuất hiện trong source/runtime đã kiểm tra; cron của Payment chạy ngay trong API và bảng outbox (nằm trong PostgreSQL) mới chỉ được ghi. [Nguồn: [CMS Vite config](https://github.com/LuongCongThanh/fashion-store-cms/blob/dev/vite.config.ts), [Storefront API integration](https://github.com/LuongCongThanh/fe-ecommerce-nike-style/blob/dev/docs/architecture/api-integration.md), [AppModule](../../../src/app.module.ts), [docker-compose.yml](../../../docker-compose.yml)]
 
 #### Kiến trúc mục tiêu
 
@@ -161,7 +161,7 @@ flowchart LR
     WORKER --> EXT
 ```
 
-Trong sơ đồ, các nhóm module là cách gom để dễ đọc, không phải module Nest mới hay định nghĩa ranh giới chính thức. API/Worker là hai vai trò runtime của cùng codebase theo thiết kế; module độc lập triển khai riêng chỉ nên xuất hiện nếu có lý do và quyết định kiến trúc mới. [Nguồn: [Tổng quan kiến trúc §3–4](../../../../canonical/architecture/01-overview.md), [ADR 0015](../../../../canonical/adr/0015-one-layered-architecture-for-every-module.md), [Module & ranh giới](../../../../canonical/architecture/02-modules.md)]
+Trong sơ đồ, các nhóm module là cách gom để dễ đọc, không phải module Nest mới hay định nghĩa ranh giới chính thức. API/Worker là hai vai trò runtime của cùng codebase theo thiết kế; module độc lập triển khai riêng chỉ nên xuất hiện nếu có lý do và quyết định kiến trúc mới. [Nguồn: [Tổng quan kiến trúc §3–4](../../canonical/architecture/01-overview.md), [ADR 0015](../../canonical/adr/0015-one-layered-architecture-for-every-module.md), [Module & ranh giới](../../canonical/architecture/02-modules.md)]
 
 ### 2.6 Đánh giá kiến trúc: có cần vẽ lại không?
 
@@ -195,7 +195,7 @@ Trong bối cảnh dự án này, **Software Architect không phải vai trò đ
 1. giữ đồng bộ với business rule và state machine của đơn hàng;
 2. bảo vệ ranh giới module, ownership dữ liệu, nhất quán transaction, tích hợp outbox, idempotency và khả năng triển khai.
 
-[Nguồn: [Vai trò & phân quyền](../../../../canonical/business/02-actors-permissions.md), [Quy tắc nghiệp vụ](../../../../canonical/business/04-business-rules.md), [Nguyên tắc kiến trúc](../../../../canonical/architecture/01-overview.md)]
+[Nguồn: [Vai trò & phân quyền](../../canonical/business/02-actors-permissions.md), [Quy tắc nghiệp vụ](../../canonical/business/04-business-rules.md), [Nguyên tắc kiến trúc](../../canonical/architecture/01-overview.md)]
 
 ### 3.1 Software Architect, Solution Architect và Enterprise Architect
 
@@ -213,17 +213,17 @@ Một người có thể đảm nhận nhiều phạm vi, nhất là trong nhóm
 
 ### 4.1 Quy trình bắt buộc
 
-1. **Xác nhận nguồn authority:** business docs ưu tiên hơn architecture/ADR/convention; Google/Github hoặc nguồn thứ ba không thay tài liệu dự án. Với quyết định khó đảo ngược, ghi ADR trước hoặc cùng lúc khi thay đổi. [Nguồn: [Thứ tự đọc tài liệu](../../../../README.md), [Quy trình thực thi](../../../../agents/execution-workflow.md)]
+1. **Xác nhận nguồn authority:** business docs ưu tiên hơn architecture/ADR/convention; Google/Github hoặc nguồn thứ ba không thay tài liệu dự án. Với quyết định khó đảo ngược, ghi ADR trước hoặc cùng lúc khi thay đổi. [Nguồn: [Thứ tự đọc tài liệu](../../README.md), [Quy trình thực thi](../../agents/execution-workflow.md)]
 2. **Đặt acceptance criteria theo user story/BR trước:** phân ranh giới module, trạng thái đơn, tồn kho, thanh toán và dữ liệu cá nhân phải có bằng chứng test.
 3. **Chốt kiến trúc hiện tại vs mục tiêu:** không tạo module/tầng placeholder; chỉ tạo khi có implementation thực tế. Nên công nhận source hiện có trong `AppModule`, không biến toàn bộ danh sách mục tiêu thành backlog đã chạy.
 4. **Thực thi theo vertical slice nhỏ:** một slice hoàn chỉnh từ HTTP controller/DTO → use case/service → Port/adapter → Prisma/schema/test; không đồng thời viết toàn bộ module mục tiêu.
-5. **Dừng gate kỹ thuật và go-live:** chạy test PostgreSQL/Redis thật, test thanh toán/đối soát/idempotency/concurrency, replay worker/outbox, migration rollback/rolling migration và smoke/staging trước production. [Nguồn: [Triển khai §5–8](../../../../canonical/architecture/09-deployment.md)]
+5. **Dừng gate kỹ thuật và go-live:** chạy test PostgreSQL/Redis thật, test thanh toán/đối soát/idempotency/concurrency, replay worker/outbox, migration rollback/rolling migration và smoke/staging trước production. [Nguồn: [Triển khai §5–8](../../canonical/architecture/09-deployment.md)]
 
 ### 4.2 Thứ tự triển khai phù hợp dự án
 
-Repo đã có thứ tự migrate kiến trúc riêng: chuẩn hoá tài liệu kiến trúc → nền móng dùng chung → luật lint → migrate từng module theo dependency → hoàn tất migration. Mục tiêu này phải đặt trước các task tính năng chạm module nếu ranh giới đang thay đổi. [Nguồn: [Danh sách plan](../../../plan/README.md), [ADR 0015](../../../../canonical/adr/0015-one-layered-architecture-for-every-module.md)]
+Repo đã có thứ tự migrate kiến trúc riêng: chuẩn hoá tài liệu kiến trúc → nền móng dùng chung → luật lint → migrate từng module theo dependency → hoàn tất migration. Mục tiêu này phải đặt trước các task tính năng chạm module nếu ranh giới đang thay đổi. [Nguồn: [Danh sách plan](../plan/README.md), [ADR 0015](../../canonical/adr/0015-one-layered-architecture-for-every-module.md)]
 
-Cho sản phẩm ecommerce end-to-end, thứ tự kỹ thuật nên dùng các slice đã track trong plan: identity/RBAC và catalog, cart, inventory, quote/COD, thanh toán online/đối soát, fulfillment GHN, state machine đơn, notification và returns/refunds. Không tự dịch `todo` thành code đang hoạt động; trạng thái hoàn tất được đối chiếu bằng PR/migration/test thực tế. [Nguồn: [Plan tổng thể](../../../plan/README.md), [Spec MVP](../../../plan/tasks/todo/25-mvp-commerce-end-to-end/spec.md)]
+Cho sản phẩm ecommerce end-to-end, thứ tự kỹ thuật nên dùng các slice đã track trong plan: identity/RBAC và catalog, cart, inventory, quote/COD, thanh toán online/đối soát, fulfillment GHN, state machine đơn, notification và returns/refunds. Không tự dịch `todo` thành code đang hoạt động; trạng thái hoàn tất được đối chiếu bằng PR/migration/test thực tế. [Nguồn: [Plan tổng thể](../plan/README.md), [Spec MVP](../plan/tasks/todo/25-mvp-commerce-end-to-end/spec.md)]
 
 ### 4.3 Định nghĩa “hoàn tất”
 
@@ -235,7 +235,7 @@ Một thay đổi kiến trúc được coi là hoàn tất khi:
 - trạng thái tài liệu và implement không trái nhau;
 - những rủi ro chưa xác minh được ghi rõ thay vì biến thành giả định thành kiến.
 
-[Nguồn: [Quy trình thực thi §2–5](../../../../agents/execution-workflow.md), [ADR 0015](../../../../canonical/adr/0015-one-layered-architecture-for-every-module.md), [Triển khai §7](../../../../canonical/architecture/09-deployment.md)]
+[Nguồn: [Quy trình thực thi §2–5](../../agents/execution-workflow.md), [ADR 0015](../../canonical/adr/0015-one-layered-architecture-for-every-module.md), [Triển khai §7](../../canonical/architecture/09-deployment.md)]
 
 ### 4.4 Những việc nên làm tiếp theo trên Fashion Store
 
@@ -281,30 +281,30 @@ Tài liệu tham khảo để học từ nguồn sở hữu:
 - Worker, một số module mục tiêu, MinIO local và một số tích hợp bên ngoài chưa đồng nhất hoàn toàn với source/deployment hiện tại; tài liệu cần được đối chiếu trước khi đặt kế hoạch scale hoặc go-live.
 - Sandbox VNPay/MoMo/GHN và dữ liệu merchant credentials chưa xác nhận UAT; gate thanh toán thật chưa thể coi là đạt chỉ từ spec.
 
-[Nguồn: [Tầm nhìn & phạm vi §6–7](../../../../canonical/business/01-vision-scope.md), [Tổng quan kiến trúc](../../../../canonical/architecture/01-overview.md), [Triển khai §7](../../../../canonical/architecture/09-deployment.md), [Plan tổng thể](../../../plan/README.md)]
+[Nguồn: [Tầm nhìn & phạm vi §6–7](../../canonical/business/01-vision-scope.md), [Tổng quan kiến trúc](../../canonical/architecture/01-overview.md), [Triển khai §7](../../canonical/architecture/09-deployment.md), [Plan tổng thể](../plan/README.md)]
 
 ## 7. Nguồn đã khảo sát
 
 ### Nguồn chính của dự án
 
-- [Tầm nhìn và phạm vi](../../../../canonical/business/01-vision-scope.md)
-- [Vai trò và phân quyền](../../../../canonical/business/02-actors-permissions.md)
-- [Quy tắc nghiệp vụ](../../../../canonical/business/04-business-rules.md)
-- [Chỉ mục tài liệu](../../../../README.md)
-- [Tổng quan kiến trúc](../../../../canonical/architecture/01-overview.md)
-- [Module và ranh giới](../../../../canonical/architecture/02-modules.md)
-- [Nhất quán dữ liệu](../../../../canonical/architecture/04-data-consistency.md)
-- [Triển khai](../../../../canonical/architecture/09-deployment.md)
-- [ADR 0015 — một kiến trúc nhiều tầng cho mọi module](../../../../canonical/adr/0015-one-layered-architecture-for-every-module.md)
-- [ADR 0003 — giữ hàng và transactional outbox](../../../../canonical/adr/0003-inventory-reservations-and-transactional-outbox.md)
-- [ADR 0007 — outbox chỉ xong khi downstream xác nhận](../../../../canonical/adr/0007-outbox-done-means-downstream-ack.md)
-- [Execution workflow](../../../../agents/execution-workflow.md)
-- [Plan và danh sách nhiệm vụ](../../../plan/README.md)
-- [Composition root `AppModule`](../../../../../src/app.module.ts)
-- [CheckoutModule](../../../../../src/modules/checkout/checkout.module.ts) và `PaymentModule` (`src/modules/payment/payment.module.ts`, hiện có trên nhánh của PR #129)
-- [Quy tắc migration module](../../../../../.claude/rules/module-architecture.md)
-- [Runtime HTTP `main.ts`](../../../../../src/main.ts)
-- [Docker Compose local](../../../../../docker-compose.yml)
+- [Tầm nhìn và phạm vi](../../canonical/business/01-vision-scope.md)
+- [Vai trò và phân quyền](../../canonical/business/02-actors-permissions.md)
+- [Quy tắc nghiệp vụ](../../canonical/business/04-business-rules.md)
+- [Chỉ mục tài liệu](../../README.md)
+- [Tổng quan kiến trúc](../../canonical/architecture/01-overview.md)
+- [Module và ranh giới](../../canonical/architecture/02-modules.md)
+- [Nhất quán dữ liệu](../../canonical/architecture/04-data-consistency.md)
+- [Triển khai](../../canonical/architecture/09-deployment.md)
+- [ADR 0015 — một kiến trúc nhiều tầng cho mọi module](../../canonical/adr/0015-one-layered-architecture-for-every-module.md)
+- [ADR 0003 — giữ hàng và transactional outbox](../../canonical/adr/0003-inventory-reservations-and-transactional-outbox.md)
+- [ADR 0007 — outbox chỉ xong khi downstream xác nhận](../../canonical/adr/0007-outbox-done-means-downstream-ack.md)
+- [Execution workflow](../../agents/execution-workflow.md)
+- [Plan và danh sách nhiệm vụ](../plan/README.md)
+- [Composition root `AppModule`](../../../src/app.module.ts)
+- [CheckoutModule](../../../src/modules/checkout/checkout.module.ts) và `PaymentModule` (`src/modules/payment/payment.module.ts`, hiện có trên nhánh của PR #129)
+- [Quy tắc migration module](../../../.claude/rules/module-architecture.md)
+- [Runtime HTTP `main.ts`](../../../src/main.ts)
+- [Docker Compose local](../../../docker-compose.yml)
 - [CMS Vite config](https://github.com/LuongCongThanh/fashion-store-cms/blob/dev/vite.config.ts)
 - [Storefront API integration](https://github.com/LuongCongThanh/fe-ecommerce-nike-style/blob/dev/docs/architecture/api-integration.md)
 
