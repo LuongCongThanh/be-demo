@@ -2,7 +2,7 @@
 
 > Trạng thái: **Đã chốt cho MVP** ([quy ước](../../README.md#trạng-thái-tài-liệu)). Thuật ngữ dùng theo [GLOSSARY.md](../../../GLOSSARY.md).
 > Tài liệu này vẽ lại bằng sơ đồ những gì đã ghi ở [02-actors-permissions.md](./02-actors-permissions.md), E5 và E12 của [03-user-stories.md](./03-user-stories.md), và mục 12 (`BR-AUTH-*`) của [04-business-rules.md](./04-business-rules.md). Khi sơ đồ và chữ lệch nhau, chữ ở các tài liệu đó thắng; sửa sơ đồ cho khớp.
-> Sơ đồ kiến trúc và luồng token: [architecture/05-auth-security.md](../architecture/05-auth-security.md).
+> Sơ đồ kiến trúc và luồng token: [architecture/05-auth-security.md](../architecture/05-auth-security.md). Danh mục API hiện thực các use-case này (19 API, cái nào dùng chung): [architecture/modules/identity.md §4](../architecture/modules/identity.md#4-api-thiết-kế-mục-tiêu).
 
 ## 1. Sơ đồ use-case
 

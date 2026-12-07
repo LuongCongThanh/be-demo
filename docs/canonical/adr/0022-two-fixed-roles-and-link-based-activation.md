@@ -21,7 +21,7 @@ Cùng lần rà đó, chủ shop chốt thứ tự kích hoạt: xác thực ema
 - Đúng một Admin, do dev tạo một lần bằng CLI với hộp thư chung của công ty. Admin không bị vô hiệu hoá, không đổi email, đổi được mật khẩu trên back-office. Chỉ Admin quản lý Tài khoản nội bộ.
 - Mọi Tài khoản có mật khẩu đều đặt mật khẩu qua một link dùng một lần, hạn 24 giờ, gửi tới email: **Link kích hoạt** khi Khách hàng tự đăng ký, **Lời mời** khi Admin mời Quản lý shop (Admin chỉ nhập email). Đặt mật khẩu xong thì email được coi là đã xác thực.
 - Bỏ khoá Tài khoản sau nhiều lần đăng nhập sai; chỉ giữ rate limit theo mạng.
-- Server từ chối loại Tài khoản sai bề mặt bằng cùng lỗi với sai mật khẩu, không để client tự lọc.
+- Một bộ API xác thực dùng chung cho storefront và back-office. Lúc đăng nhập (`POST /auth/login`, `POST /auth/google`) client khai bề mặt bằng header `X-Client-Surface`; server từ chối loại Tài khoản sai bề mặt bằng cùng lỗi với sai mật khẩu, không để client tự lọc. Các API khác không đọc header này vì access token đã mang loại Tài khoản.
 - Một endpoint đổi mật khẩu cho mọi loại Tài khoản.
 
 ## Các phương án đã cân nhắc
@@ -29,6 +29,9 @@ Cùng lần rà đó, chủ shop chốt thứ tự kích hoạt: xác thực ema
 - **Giữ RBAC cấu hình được** (ADR 0021): bị loại vì shop chỉ cần hai cấp; chi phí màn hình, chốt chặn chống leo quyền và test không đổi lại được gì.
 - **Chuyển giao Admin trên back-office** (Admin chọn một Quản lý shop để nhận Admin): bị loại vì chủ shop muốn Admin là một danh tính cố định; bàn giao bằng cách đổi mật khẩu của hộp thư chung.
 - **Mã xác thực 6 chữ số** (cách hiện tại): bị loại vì bước tiếp theo là trang đặt mật khẩu, mở link thì liền mạch hơn nhập mã; link cũng không cần giới hạn số lần đoán.
+- **Hai endpoint đăng nhập** (`/auth/login` và `/admin/auth/login`): bị loại vì chủ shop muốn một bộ API dùng chung; chỉ login cần biết bề mặt.
+- **Đoán bề mặt từ header `Origin`**: bị loại vì không có `Origin` khi gọi từ server Next.js, Swagger hay test, và không phân biệt được khi hai app chung domain.
+- **Bắt buộc `X-Client-Surface` ở mọi API**: bị loại vì sau đăng nhập header không thêm thông tin nào, mà webhook, `/metrics`, Swagger và test phải làm ngoại lệ.
 - **Admin đặt mật khẩu ban đầu cho Quản lý shop** (cách hiện tại): bị loại vì Admin biết mật khẩu của người khác.
 
 ## Hệ quả
