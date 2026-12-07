@@ -44,7 +44,7 @@ flowchart LR
 
 Ghi chú:
 
-- Khách hàng bị Vô hiệu hoá không đăng nhập được, nên gửi Yêu cầu xoá dữ liệu qua kênh hỗ trợ như Khách vãng lai (US-1101 AC1).
+- Khách hàng Chờ kích hoạt hoặc bị Vô hiệu hoá không đăng nhập được, nên gửi Yêu cầu xoá dữ liệu qua kênh hỗ trợ như Khách vãng lai (US-1101 AC1).
 - Đổi mật khẩu và đăng xuất của Khách hàng ở [07 §3.6](./07-identity-access.md#36-đổi-mật-khẩu-và-đăng-xuất-us-507-us-508-us-1204-us-1205).
 - MVP không cho Khách hàng tự đổi email (US-506 AC2) và không có chặn theo số điện thoại.
 
@@ -52,20 +52,13 @@ Ghi chú:
 
 ### 2.1. Tài khoản Khách hàng
 
-Sơ đồ duy nhất ở [07 §2.1](./07-identity-access.md#21-tài-khoản-khách-hàng). Tóm tắt phần thuộc tài liệu này:
-
-| Từ                       | Sang          | Khi                                                    | Ai                  |
-| ------------------------ | ------------- | ------------------------------------------------------ | ------------------- |
-| Chờ kích hoạt, Hoạt động | Vô hiệu hoá   | Khoá, có lý do (US-1302)                               | Quản lý shop, Admin |
-| Vô hiệu hoá              | Hoạt động     | Mở khoá, Tài khoản đã có mật khẩu hoặc liên kết Google | Quản lý shop, Admin |
-| Vô hiệu hoá              | Chờ kích hoạt | Mở khoá, Tài khoản chưa có mật khẩu và chưa có Google  | Quản lý shop, Admin |
-| Hoạt động, Vô hiệu hoá   | Đã ẩn danh    | Yêu cầu xoá dữ liệu hoàn thành (US-1101)               | Hệ thống            |
+Sơ đồ duy nhất ở [07 §2.1](./07-identity-access.md#21-tài-khoản-khách-hàng), gồm cả các chuyển trạng thái thuộc tài liệu này: khoá và mở khoá (US-1302, luồng ở §4.1), ẩn danh (US-1101, luồng ở §4.2).
 
 ### 2.2. Yêu cầu xoá dữ liệu
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Cho: Khách hàng gửi, hoặc Staff lập sau khi xác minh người yêu cầu
+    [*] --> Cho: Khách hàng gửi, hoặc Quản lý shop lập sau khi xác minh người yêu cầu
     Cho --> DangXuLy: Mọi Đơn hàng liên quan ở trạng thái cuối, không còn Hoàn tiền chờ
     DangXuLy --> DangXuLy: Một bước ẩn danh lỗi, thử lại
     DangXuLy --> HoanTat: Mọi bước ẩn danh bắt buộc thành công
@@ -105,16 +98,12 @@ classDiagram
         thời điểm hoàn tất
     }
     class LichSuTruyCap["Lịch sử truy cập"] {
-        Staff xem
+        người xem: Quản lý shop | Admin
         thời điểm
         loại: chi tiết Khách hàng | chi tiết Đơn hàng | tìm theo số điện thoại
     }
     class DonHang["Đơn hàng"]
-    class Khoa["Lần khoá"] {
-        người khoá
-        thời điểm
-        lý do
-    }
+    class Khoa["Lần khoá"]
 
     TaiKhoan "1" --> "0..*" DiaChi
     TaiKhoan "1" --> "0..*" DonHang : đã gắn (BR-ORD-08)
@@ -135,7 +124,7 @@ flowchart TD
     A["Quản lý shop mở chi tiết Khách hàng (ghi lịch sử, CMP-07)"] --> B{"Trạng thái Tài khoản"}
     B -- "Chờ kích hoạt, Hoạt động" --> C["Bấm Khoá, nhập lý do bắt buộc"]
     C --> D["Tài khoản Vô hiệu hoá, ghi lịch sử: ai, lúc nào, lý do"]
-    D --> E["Thu hồi mọi Phiên đăng nhập (BR-AUTH-06), huỷ link kích hoạt hoặc đặt lại còn hạn"]
+    D --> E["Thu hồi mọi Phiên đăng nhập (BR-AUTH-06), huỷ Link kích hoạt hoặc link đặt lại còn hạn"]
     E --> F["Không gửi thư cho Khách hàng"]
     B -- "Vô hiệu hoá" --> G["Bấm Mở khoá"]
     G --> H{"Đã có mật khẩu hoặc liên kết Google?"}
@@ -156,7 +145,7 @@ sequenceDiagram
 
     alt Khách hàng đăng nhập được
         KH->>HT: Gửi Yêu cầu xoá dữ liệu trong tài khoản
-    else Khách vãng lai hoặc Tài khoản Vô hiệu hoá
+    else Khách vãng lai, Tài khoản Chờ kích hoạt hoặc Vô hiệu hoá
         KH->>QL: Liên hệ kênh hỗ trợ
         QL->>QL: Xác minh người yêu cầu (Mã đơn, số điện thoại)
         QL->>HT: Lập Yêu cầu xoá dữ liệu
@@ -180,4 +169,4 @@ sequenceDiagram
 | US-1101 | CMP-05, BR-AUTH-09    | 1, 2.2, 3, 4.2 |
 | US-1102 | CMP-07                | 3, 4.1         |
 | US-1301 | CMP-07                | 1, 3, 4.1      |
-| US-1302 | BR-AUTH-01, 06        | 1, 2.1, 4.1    |
+| US-1302 | BR-AUTH-01, 06        | 1, 4.1         |

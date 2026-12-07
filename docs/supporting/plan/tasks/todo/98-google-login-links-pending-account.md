@@ -16,7 +16,7 @@ Work Item: `P2-IDN-BE-98` trong Phase 2.
 
 **Phạm vi.**
 
-- [ ] Body `{ idToken, consent? }`. Email Google chưa có Tài khoản: thiếu `consent=true` thì trả lỗi riêng `consent_required` (client hiện checkbox rồi gọi lại); có thì tạo Khách hàng `ACTIVE`, `email_verified_at = now`, liên kết `google_subject`, lưu một dòng `consents` (`channel=signup`).
+- [ ] Body `{ idToken, consent?, locale? }`. Email Google chưa có Tài khoản: thiếu `consent=true` thì trả lỗi riêng `consent_required` (client hiện checkbox rồi gọi lại); có thì tạo Khách hàng `ACTIVE`, `email_verified_at = now`, liên kết `google_subject`, lưu `emailLocale`/`interfaceLocale` = `locale` (BR-AUTH-10; thiếu thì `vi`), lưu một dòng `consents` (`channel=signup`).
 - [ ] Email thuộc Khách hàng `PENDING`: liên kết Google, chuyển `ACTIVE`, `email_verified_at = now`, Link kích hoạt còn hạn hết hiệu lực (US-502 AC3).
 - [ ] Email thuộc Khách hàng `ACTIVE`: liên kết nếu chưa, đăng nhập.
 - [ ] Email thuộc Khách hàng `DISABLED` hoặc Tài khoản nội bộ: `401` lỗi chung như sai mật khẩu (BR-AUTH-01, 08).
@@ -28,5 +28,5 @@ Work Item: `P2-IDN-BE-98` trong Phase 2.
 
 **Tiêu chí hoàn tất.**
 
-- [ ] OpenAPI khai `consent` và lỗi `consent_required`. Breaking Change (hành vi lần đầu đổi).
+- [ ] OpenAPI khai `consent`, `locale` và lỗi `consent_required`. Breaking Change (hành vi lần đầu đổi).
 - [ ] `npm run lint`, `typecheck`, `test`, `test:e2e` đạt.

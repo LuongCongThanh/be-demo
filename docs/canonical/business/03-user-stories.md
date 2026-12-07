@@ -420,11 +420,11 @@ Luồng và sơ đồ của epic này: [07-identity-access.md](./07-identity-acc
 
 ### US-1101 · Yêu cầu xoá dữ liệu · P1
 
-- AC1: Khách hàng gửi yêu cầu xoá trong tài khoản; Khách vãng lai và Khách hàng bị Vô hiệu hoá (không đăng nhập được) gửi qua kênh hỗ trợ, Staff xác minh người yêu cầu.
+- AC1: Khách hàng gửi yêu cầu xoá trong tài khoản; Khách vãng lai và Khách hàng Chờ kích hoạt hoặc bị Vô hiệu hoá (không đăng nhập được) gửi qua kênh hỗ trợ, Quản lý shop xác minh người yêu cầu.
 - AC2: Staff xử lý yêu cầu thì thông tin cá nhân được ẩn danh, dữ liệu đơn vẫn giữ cho kế toán (CMP-05).
 - AC3: Tài khoản đã ẩn danh không đăng nhập được nữa, và email của nó không đăng ký lại được (BR-AUTH-09).
 - AC4: Yêu cầu chỉ được hoàn thành khi mọi Đơn hàng của người đó đã ở trạng thái cuối (Hoàn tất, Đã huỷ, Hoàn hàng) và không còn Hoàn tiền nào chờ xử lý; trước đó yêu cầu ở trạng thái chờ.
-- AC5: Yêu cầu của Khách hàng chỉ ẩn danh các đơn đã gắn vào Tài khoản. Đơn vãng lai chưa gắn cần một Yêu cầu xoá dữ liệu riêng, Staff xác minh người yêu cầu (CMP-05).
+- AC5: Yêu cầu của Khách hàng chỉ ẩn danh các đơn đã gắn vào Tài khoản. Đơn vãng lai chưa gắn cần một Yêu cầu xoá dữ liệu riêng, Quản lý shop xác minh người yêu cầu (CMP-05).
 
 ### US-1102 · Lịch sử truy cập dữ liệu Người mua · P2
 
@@ -492,5 +492,5 @@ Quản lý shop và Admin xem và khoá Tài khoản Khách hàng. Luồng và s
 - AC3: Tài khoản Vô hiệu hoá đăng nhập bằng mật khẩu hay Google đều nhận lỗi chung (BR-AUTH-01); quên mật khẩu không gửi thư nào.
 - AC4: Khoá chỉ chặn đăng nhập. Người đó vẫn đặt hàng như Khách vãng lai được; đơn vãng lai cùng email vẫn gắn vào Tài khoản theo BR-ORD-08.
 - AC5: Mở khoá Tài khoản đã có mật khẩu hoặc đã liên kết Google thì về Hoạt động; chưa có cả hai thì về Chờ kích hoạt. Mở khoá được ghi lịch sử, không cần lý do.
-- AC6: Tài khoản Đã ẩn danh không khoá và không mở khoá được. Tài khoản Vô hiệu hoá vẫn được ẩn danh khi Yêu cầu xoá dữ liệu hoàn thành (US-1101).
+- AC6: Tài khoản Đã ẩn danh không khoá và không mở khoá được. Tài khoản Chờ kích hoạt hoặc Vô hiệu hoá vẫn được ẩn danh khi Yêu cầu xoá dữ liệu hoàn thành (US-1101).
 - AC7: Chỉ khoá được Tài khoản Khách hàng ở chức năng này; Tài khoản Quản lý shop do Admin quản lý theo US-1001.

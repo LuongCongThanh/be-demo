@@ -73,11 +73,11 @@ Storefront và CMS gắn header này vào **mọi** request trong API client dù
 
 ### 4.3. Chỉ storefront (3)
 
-| Method | Path                      | Auth                         | Use-case | Ghi chú                                                                                                          |
-| ------ | ------------------------- | ---------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------- |
-| `POST` | `/auth/register`          | —                            | US-501   | Body `{ email, fullName, consent }`. Luôn cùng một phản hồi (BR-AUTH-01)                                         |
-| `POST` | `/auth/resend-activation` | —                            | US-501   | Body `{ email }`. Luôn cùng một phản hồi                                                                         |
-| `POST` | `/auth/google`            | —, header `X-Client-Surface` | US-502   | Body `{ idToken, consent? }`; `consent` bắt buộc khi email chưa có Tài khoản. Header `backoffice` thì bị từ chối |
+| Method | Path                      | Auth                         | Use-case | Ghi chú                                                                                                                                                                 |
+| ------ | ------------------------- | ---------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST` | `/auth/register`          | —                            | US-501   | Body `{ email, fullName, consent, locale }`; `locale` (`vi`/`en`) là ngôn ngữ storefront, thành ngôn ngữ email (BR-AUTH-10). Luôn cùng một phản hồi (BR-AUTH-01)        |
+| `POST` | `/auth/resend-activation` | —                            | US-501   | Body `{ email }`. Luôn cùng một phản hồi                                                                                                                                |
+| `POST` | `/auth/google`            | —, header `X-Client-Surface` | US-502   | Body `{ idToken, consent?, locale? }`; `consent` bắt buộc khi email chưa có Tài khoản, `locale` dùng khi tạo Tài khoản (BR-AUTH-10). Header `backoffice` thì bị từ chối |
 
 `/me/addresses` (4 route) chỉ cho Khách hàng, nằm ngoài phạm vi tài liệu này.
 
@@ -111,12 +111,12 @@ Hồ sơ (`/me`) thuộc `identity` vì dùng cho mọi loại Tài khoản. `/m
 
 Use-case ở [business/08](../../business/08-customer-account.md), US-1301 và US-1302. Thêm route, không phải Breaking Change. Nằm trong `identity` vì cùng ghi `users` và cùng luật thu hồi phiên; chuyển sang module `customer` khi module đó được tạo.
 
-| Method | Path                           | Use-case    | Ghi chú                                                                                                                                   |
-| ------ | ------------------------------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`  | `/admin/customers`             | US-1301 AC1 | Phân trang; `q` tìm theo email hoặc số điện thoại; lọc `status`. Không ghi lịch sử truy cập                                               |
-| `GET`  | `/admin/customers/:id`         | US-1301 AC2 | Hồ sơ, Trạng thái, cách đăng nhập, đơn đã gắn, lý do khoá gần nhất. Không trả sổ địa chỉ. Ghi lịch sử truy cập khi có (CMP-07, Ticket 36) |
-| `POST` | `/admin/customers/:id/disable` | US-1302 AC1 | Body `{ reason }` bắt buộc. Một transaction: Vô hiệu hoá, `session_version += 1`, thu hồi refresh token và token email còn hạn, ghi audit |
-| `POST` | `/admin/customers/:id/enable`  | US-1302 AC5 | Có mật khẩu hoặc `google_subject` thì về Hoạt động, không thì về Chờ kích hoạt. Ghi audit                                                 |
+| Method | Path                           | Use-case    | Ghi chú                                                                                                                                                    |
+| ------ | ------------------------------ | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`  | `/admin/customers`             | US-1301 AC1 | Phân trang; `q` tìm theo email hoặc số điện thoại; lọc `status`. Tìm theo số điện thoại thì ghi lịch sử truy cập (CMP-07, Ticket 36); theo email thì không |
+| `GET`  | `/admin/customers/:id`         | US-1301 AC2 | Hồ sơ, Trạng thái, cách đăng nhập, đơn đã gắn, lý do khoá gần nhất. Không trả sổ địa chỉ. Ghi lịch sử truy cập khi có (CMP-07, Ticket 36)                  |
+| `POST` | `/admin/customers/:id/disable` | US-1302 AC1 | Body `{ reason }` bắt buộc. Một transaction: Vô hiệu hoá, `session_version += 1`, thu hồi refresh token và token email còn hạn, ghi audit                  |
+| `POST` | `/admin/customers/:id/enable`  | US-1302 AC5 | Có mật khẩu hoặc `google_subject` thì về Hoạt động, không thì về Chờ kích hoạt. Ghi audit                                                                  |
 
 Tài khoản Đã ẩn danh: `disable` và `enable` trả `409`. `:id` không phải Khách hàng: `404`.
 

@@ -29,7 +29,7 @@ Work Item: `P2-IDN-BE-96` trong Phase 2.
 - [ ] Gỡ `POST /auth/verify-email`, `POST /auth/resend-verification`, `POST /auth/reset-password`, mã 6 chữ số và `MAX_VERIFY_ATTEMPTS`.
 - [ ] Email: Link kích hoạt, thư "có người thử đăng ký", link đặt lại, theo [business/07 §5](../../../../canonical/business/07-identity-access.md#5-email-của-luồng-định-danh), song ngữ vi/en cho Khách hàng.
 - [ ] Test e2e: mỗi nhánh của đăng ký nhận cùng phản hồi và đúng thư (kiểm bằng mail sink); kích hoạt rồi được đăng nhập; link dùng lại, quá hạn, bị thay đều `400`; Tài khoản `PENDING` đăng nhập bằng mật khẩu thì `401` lỗi chung; đặt lại mật khẩu thu hồi mọi phiên.
-- [ ] Viết lại `architecture/modules/identity.md` §5.1, §10 và `05-auth-security.md` §9.2 cho khớp.
+- [ ] Viết lại `architecture/modules/identity.md` §5.1, §10, `05-auth-security.md` §9.2 và `11-database.md` (`password_hash` null, `PENDING`, bảng token) cho khớp.
 
 **Ngoài phạm vi.**
 

@@ -14,8 +14,9 @@ docs/supporting/plan/
 └── tasks/
     ├── todo/                     ← nhiệm vụ chưa hoàn tất (status todo hoặc in-progress)
     ├── done/                     ← nhiệm vụ đã hợp nhất (status done)
-    └── wontfix/                  ← nhiệm vụ đã quyết định không làm, kèm lý do trong spec.md
-        └── <NN>-<kebab-name>/
+    └── wontfix/                  ← nhiệm vụ đã quyết định không làm, kèm lý do trong file Ticket
+        ├── <NN>-<kebab-name>.md  ← Ticket một file (từ 94): frontmatter status/pr/blocked-by, ## Yêu cầu, ## Kết quả
+        └── <NN>-<kebab-name>/    ← Ticket kiểu thư mục cũ
             ├── spec.md    ← trước khi viết mã: mục tiêu, phạm vi, tiêu chí nghiệm thu; metadata status/pr/blocked-by
             ├── plan.md    ← trước khi viết mã: các bước, nhánh, rủi ro
             ├── guide.md   ← trước khi viết mã: hướng dẫn triển khai (vị trí sửa, gợi ý, kiểm thử, lưu ý) — không phải mã hoàn chỉnh
@@ -32,15 +33,15 @@ docs/supporting/plan/
 Quy ước:
 
 - `NN` là thứ tự thực hiện. Tên thư mục dùng tiếng Anh theo kiểu kebab-case.
-- Ticket mới (từ 94) là **một file** `tasks/<trạng thái>/NN-<slug>.md` theo khuôn ở `docs/agents/docs-structure.md` (ADR 0008 của workspace); `blocked-by` ghi tên file không có `.md`. Ticket kiểu thư mục cũ giữ nguyên tới PR chuyển Ticket của repo.
-- Trường `status` trong metadata đầu `spec.md` nhận một trong các giá trị `todo` | `ready-for-agent` | `in-progress` | `done`. `ready-for-agent` theo [nhãn triage](../../agents/triage-labels.md): task đã đủ đặc tả để agent bắt đầu; chỉ người dùng chuyển `todo` sang `ready-for-agent`. Cập nhật bảng cùng lúc.
-- Chỉ viết đầy đủ nội dung nhiệm vụ khi bắt đầu (sau khi nhiệm vụ trước đã được hợp nhất); trước đó chỉ cần khung `spec.md`. Ngoại lệ: các nhiệm vụ được tạo từ cùng một buổi phân tích/đánh giá kiến trúc (ví dụ 07–08) có thể được viết đầy đủ cùng lúc để lưu lại các quyết định; khi bắt đầu từng nhiệm vụ phải đối chiếu lại với mã hiện tại.
-- Khi phát sinh việc mới: tạo thư mục nhiệm vụ trong `tasks/todo/` với `spec.md` khung và thêm một dòng vào bảng **Chưa hoàn tất**.
-- Thư mục nhóm theo tình trạng chỉ để điều hướng; `status` trong `spec.md` vẫn là nguồn chuẩn. Task `todo` và `in-progress` đều nằm trong `tasks/todo/`.
-- Khi task hợp nhất: đặt `status: done`, ghi `pr`, viết `report.md`, rồi `git mv` cả thư mục sang `tasks/done/`, chuyển dòng sang bảng **Đã hoàn tất** và sửa các link trỏ tới task đó. Task cha (như 25) chỉ chuyển khi mọi task con đã `done` và tiêu chí của nó đạt.
-- Khi quyết định không làm: ghi quyết định và lý do trong `spec.md`, rồi chuyển cả thư mục sang `tasks/wontfix/`. Chưa rõ hoặc đang bị chặn thì vẫn ở `tasks/todo/`.
+- Ticket mới (từ 94) là **một file** `tasks/<trạng thái>/NN-<slug>.md` theo khuôn ở ADR 0008 của workspace (`docs/canonical/adr/0008-document-types-and-one-file-tickets.md`); bản chép `docs/agents/docs-structure.md` có khuôn này từ Sync PR kế tiếp; `blocked-by` ghi tên file không có `.md`. Ticket kiểu thư mục cũ giữ nguyên tới PR chuyển Ticket của repo.
+- Trường `status` trong frontmatter của file Ticket (Ticket kiểu thư mục: đầu `spec.md`) nhận một trong các giá trị `todo` | `ready-for-agent` | `in-progress` | `done`. `ready-for-agent` theo [nhãn triage](../../agents/triage-labels.md): task đã đủ đặc tả để agent bắt đầu; chỉ người dùng chuyển `todo` sang `ready-for-agent`. Cập nhật bảng cùng lúc.
+- Chỉ viết đầy đủ nội dung nhiệm vụ khi bắt đầu (sau khi nhiệm vụ trước đã được hợp nhất); trước đó chỉ cần khung Ticket. Ngoại lệ: các nhiệm vụ được tạo từ cùng một buổi phân tích/đánh giá kiến trúc (ví dụ 07–08) có thể được viết đầy đủ cùng lúc để lưu lại các quyết định; khi bắt đầu từng nhiệm vụ phải đối chiếu lại với mã hiện tại.
+- Khi phát sinh việc mới: tạo file Ticket `tasks/todo/NN-<slug>.md` và thêm một dòng vào bảng **Chưa hoàn tất**.
+- Thư mục nhóm theo tình trạng chỉ để điều hướng; `status` trong frontmatter vẫn là nguồn chuẩn. Task `todo` và `in-progress` đều nằm trong `tasks/todo/`.
+- Khi task hợp nhất: đặt `status: done`, ghi `pr`, viết `## Kết quả` (Ticket kiểu thư mục: `report.md`), rồi `git mv` file hoặc cả thư mục sang `tasks/done/`, chuyển dòng sang bảng **Đã hoàn tất** và sửa các link trỏ tới task đó. Task cha (như 25) chỉ chuyển khi mọi task con đã `done` và tiêu chí của nó đạt.
+- Khi quyết định không làm: ghi quyết định và lý do trong file Ticket, rồi `git mv` file hoặc cả thư mục sang `tasks/wontfix/`. Chưa rõ hoặc đang bị chặn thì vẫn ở `tasks/todo/`.
 - `blocked-by` ghi tên thư mục task (ví dụ `46-migrate-checkout`), không kèm `todo/`, `done/` hay `wontfix/`; khi tra phụ thuộc, tìm trong cả ba nhóm.
-- Không lặp lại trạng thái trong phần thân `spec.md` (ví dụ dòng `**Status:**`); chỉ dùng frontmatter.
+- Không lặp lại trạng thái trong phần thân Ticket (ví dụ dòng `**Status:**`); chỉ dùng frontmatter.
 - `metric.md` ghi số token **đo thực tế** (không ước lượng), chia theo mã nguồn / kiểm thử / tài liệu / khảo sát: `npm run tokens -- <sessionId|latest> [--since <ISO>] [--until <ISO>] --md` (`scripts/token-usage.ts` đọc bản ghi phiên Claude Code tại `~/.claude/projects/`; chỉ phân loại được tệp sửa bằng Write/Edit — sửa bằng Bash được tính vào `explore/chat`).
 
 ## Danh sách nhiệm vụ
@@ -55,13 +56,13 @@ Kế hoạch phát hành liên repo (Phase, việc của từng repo): `docs/bus
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 25  | [MVP thương mại end-to-end](./tasks/todo/25-mvp-commerce-end-to-end/spec.md) (nhiệm vụ cha)                                              | todo        | 17-access-admin-api, 24-category-content                                                                                                                |
 | 29  | [Thanh toán online và đối soát](./tasks/todo/29-online-payment/spec.md)                                                                  | in-progress | 28-cod-checkout, 46-migrate-checkout                                                                                                                    |
-| 30  | [Tra cứu và xem đơn Buyer](./tasks/todo/30-buyer-order-access/spec.md)                                                                   | todo        | 28-cod-checkout                                                                                                                                         |
+| 30  | [Tra cứu và xem đơn Buyer](./tasks/todo/30-buyer-order-access/spec.md)                                                                   | todo        | 28-cod-checkout, 37-customer-identity-profile, 96-link-activation-and-set-password, 98-google-login-links-pending-account                               |
 | 31  | [Huỷ đơn Buyer và hoàn nghĩa vụ](./tasks/todo/31-buyer-cancellation/spec.md)                                                             | todo        | 28-cod-checkout, 29-online-payment                                                                                                                      |
 | 32  | [Vận đơn GHN và đối soát giao hàng](./tasks/todo/32-ghn-fulfillment/spec.md)                                                             | todo        | 28-cod-checkout, 29-online-payment                                                                                                                      |
 | 33  | [Nghiệp vụ Staff xử lý đơn](./tasks/todo/33-staff-order-operations/spec.md)                                                              | todo        | 27-inventory-availability, 41-migrate-inventory, 32-ghn-fulfillment, 17-access-admin-api, 52-after-delivery-rules-design, 53-staff-cod-order-operations |
 | 34  | [Hoàn hàng, Đổi trả và Hoàn tiền](./tasks/todo/34-returns-refunds/spec.md)                                                               | todo        | 29-online-payment, 33-staff-order-operations, 52-after-delivery-rules-design                                                                            |
 | 35  | [Thông báo Email theo vòng đời đơn](./tasks/todo/35-order-notifications/spec.md)                                                         | todo        | 28-cod-checkout, 29-online-payment, 32-ghn-fulfillment, 34-returns-refunds                                                                              |
-| 36  | [Đồng ý dữ liệu, vận hành và báo cáo](./tasks/todo/36-compliance-operations-reporting/spec.md)                                           | todo        | 17-access-admin-api, 28-cod-checkout, 33-staff-order-operations, 34-returns-refunds                                                                     |
+| 36  | [Đồng ý dữ liệu, vận hành và báo cáo](./tasks/todo/36-compliance-operations-reporting/spec.md)                                           | todo        | 17-access-admin-api, 28-cod-checkout, 33-staff-order-operations, 34-returns-refunds, 96-link-activation-and-set-password, 101-back-office-customers     |
 | 51  | [Ghi movement khi trừ kho cho đơn hàng](./tasks/todo/51-order-stock-movements/spec.md)                                                   | todo        | 46-migrate-checkout                                                                                                                                     |
 | 53  | [Staff xử lý đơn COD cơ bản](./tasks/todo/53-staff-cod-order-operations/spec.md)                                                         | todo        | 17-access-admin-api, 27-inventory-availability, 28-cod-checkout, 41-migrate-inventory, 51-order-stock-movements                                         |
 | 55  | [Khoá Biến thể theo thứ tự cố định khi sửa Giá khuyến mãi](./tasks/todo/55-ordered-variant-locks/spec.md)                                | todo        | —                                                                                                                                                       |
@@ -93,7 +94,7 @@ Kế hoạch phát hành liên repo (Phase, việc của từng repo): `docs/bus
 | 97  | [Mời Quản lý shop bằng Lời mời](./tasks/todo/97-staff-invitations.md)                                                                    | todo        | 94-two-fixed-roles, 96-link-activation-and-set-password                                                                                                 |
 | 98  | [Google login kích hoạt Khách hàng Chờ kích hoạt và hỏi đồng ý lần đầu](./tasks/todo/98-google-login-links-pending-account.md)           | todo        | 96-link-activation-and-set-password                                                                                                                     |
 | 99  | [Từ chối sai loại Tài khoản lúc đăng nhập bằng `X-Client-Surface`](./tasks/todo/99-client-surface-header.md)                             | todo        | —                                                                                                                                                       |
-| 100 | [`/me` cho mọi loại Tài khoản và `PUT /me/password`](./tasks/todo/100-me-for-every-account.md)                                           | todo        | 94-two-fixed-roles                                                                                                                                      |
+| 100 | [`/me` cho mọi loại Tài khoản và `PUT /me/password`](./tasks/todo/100-me-for-every-account.md)                                           | todo        | 94-two-fixed-roles, 96-link-activation-and-set-password                                                                                                 |
 | 101 | [Xem và khoá Khách hàng ở back-office](./tasks/todo/101-back-office-customers.md)                                                        | todo        | 94-two-fixed-roles, 96-link-activation-and-set-password                                                                                                 |
 
 ### Đã hoàn tất (`tasks/done/`)

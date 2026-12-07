@@ -19,11 +19,12 @@ Work Item: `P2-IDN-BE-94` trong Phase 2 (workspace `docs/supporting/business-imp
 - [ ] Quyền của mỗi Vai trò là hằng số trong code, tính từ `AccountType`: `ADMIN` có toàn bộ enum `Permission`, `STAFF` có đúng các Quyền theo ma trận business/02 §3.2, `CUSTOMER` không có Quyền nào. `@Authorize(Permission…)` ở từng route giữ nguyên cách dùng.
 - [ ] Access token và `GET /auth/me` (sẽ thành `GET /me` ở Ticket 100) vẫn trả `permissions`, giờ tính từ hằng số. Bỏ `roles` dạng mảng Vai trò tuỳ biến; Tài khoản nội bộ trả Vai trò là `ADMIN` hoặc `STAFF`.
 - [ ] Gỡ 9 route: `GET /admin/permissions`, CRUD `/admin/roles`, `GET`/`PUT`/`DELETE /admin/internal-accounts/:accountId/roles*`. Gỡ `identity/access/admin/**`, `AccessService` phần CRUD và gán Vai trò, `AccountRoleService`, `RoleRepository` và DTO tương ứng.
+- [ ] Gỡ `ADMINISTRATION_ROLE_VIEW` và `ADMINISTRATION_ROLE_MANAGE` khỏi enum `Permission`.
 - [ ] Migration xoá `user_roles`, `role_permissions`, `roles`. Không còn seed Vai trò. Sửa comment của `User.role` trong `prisma/schema/identity.prisma`.
 - [ ] `StaffResponseDto` bỏ danh sách Vai trò tuỳ biến; trả `role: 'STAFF'`.
 - [ ] Bất biến Admin duy nhất (không vô hiệu hoá, CLI không tạo Admin thứ hai) giữ nguyên, nay dựa trên `AccountType` thay vì Vai trò `Admin`.
 - [ ] Test: unit cho bảng Quyền của `STAFF` khớp business/02 §3.2 (mỗi dòng "—" của Quản lý shop là một Quyền `STAFF` không có); e2e Staff gọi route chỉ Admin thì `403`; gỡ `test/admin/identity/roles.e2e-spec.ts` phần CRUD Vai trò, giữ phần phân tách bốn actor.
-- [ ] Viết lại `architecture/modules/identity.md` §5.3b và §10 cho khớp; `architecture/05-auth-security.md` §9.2 gạch dòng Vai trò tuỳ biến; ADR 0022 cập nhật "Trạng thái triển khai".
+- [ ] Viết lại `architecture/modules/identity.md` §5.3b và §10 cho khớp; `architecture/11-database.md` bỏ `Role`, `RolePermission`, `UserRole`; `architecture/05-auth-security.md` §9.2 gạch dòng Vai trò tuỳ biến; ADR 0022 cập nhật "Trạng thái triển khai".
 
 **Ngoài phạm vi.** Màn hình CMS (CMS Ticket 12). Lời mời và luồng mật khẩu (Ticket 96, 97).
 

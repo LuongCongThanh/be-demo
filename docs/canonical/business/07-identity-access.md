@@ -2,7 +2,7 @@
 
 > Trạng thái: **Đã chốt cho MVP** ([quy ước](../../README.md#trạng-thái-tài-liệu)). Thuật ngữ dùng theo [GLOSSARY.md](../../../GLOSSARY.md).
 > Tài liệu này vẽ lại bằng sơ đồ những gì đã ghi ở [02-actors-permissions.md](./02-actors-permissions.md), E5 và E12 của [03-user-stories.md](./03-user-stories.md), và mục 12 (`BR-AUTH-*`) của [04-business-rules.md](./04-business-rules.md). Khi sơ đồ và chữ lệch nhau, chữ ở các tài liệu đó thắng; sửa sơ đồ cho khớp.
-> Sơ đồ kiến trúc và luồng token: [architecture/05-auth-security.md](../architecture/05-auth-security.md). Danh mục API hiện thực các use-case này (19 API, cái nào dùng chung): [architecture/modules/identity.md §4](../architecture/modules/identity.md#4-api-thiết-kế-mục-tiêu).
+> Sơ đồ kiến trúc và luồng token: [architecture/05-auth-security.md](../architecture/05-auth-security.md). Danh mục API hiện thực các use-case này (23 API, cái nào dùng chung): [architecture/modules/identity.md §4](../architecture/modules/identity.md#4-api-thiết-kế-mục-tiêu).
 
 ## 1. Sơ đồ use-case
 
@@ -83,6 +83,7 @@ stateDiagram-v2
     HoatDong --> VoHieuHoa: Quản lý shop hoặc Admin khoá (US-1302)
     VoHieuHoa --> HoatDong: Mở khoá (đã có mật khẩu hoặc Google)
     VoHieuHoa --> ChoKichHoat: Mở khoá (chưa có mật khẩu, chưa có Google)
+    ChoKichHoat --> DaAnDanh: Yêu cầu xoá dữ liệu hoàn thành (US-1101)
     HoatDong --> DaAnDanh: Yêu cầu xoá dữ liệu hoàn thành (US-1101)
     VoHieuHoa --> DaAnDanh: Yêu cầu xoá dữ liệu hoàn thành (US-1101)
     DaAnDanh --> [*]
@@ -315,7 +316,7 @@ Không có thư nào khi: khoá hoặc mở khoá Tài khoản, đổi mật kh�
 | Story   | Quy tắc                                           | Sơ đồ         |
 | ------- | ------------------------------------------------- | ------------- |
 | US-501  | BR-AUTH-01, 02, 03, 09, 10; BR-ORD-08; CMP-01, 02 | 2.1, 3.1, 5   |
-| US-502  | BR-AUTH-01, 05, 07, 08; BR-ORD-08; CMP-01         | 2.1, 3.2, 3.4 |
+| US-502  | BR-AUTH-01, 05, 07, 08, 09; BR-ORD-08; CMP-01     | 2.1, 3.2, 3.4 |
 | US-503  | BR-AUTH-01, 04, 06                                | 3.5           |
 | US-507  | BR-AUTH-03, 06                                    | 3.6           |
 | US-508  | BR-AUTH-06                                        | 3.6           |
@@ -325,5 +326,5 @@ Không có thư nào khi: khoá hoặc mở khoá Tài khoản, đổi mật kh�
 | US-1203 | BR-AUTH-01, 04, 06                                | 3.5           |
 | US-1204 | BR-AUTH-03, 06                                    | 3.6           |
 | US-1205 | BR-AUTH-06                                        | 3.6           |
-| US-1302 | BR-AUTH-01, 06                                    | 2.1           |
 | US-1101 | BR-AUTH-09                                        | 2.1           |
+| US-1302 | BR-AUTH-01, 06                                    | 2.1           |

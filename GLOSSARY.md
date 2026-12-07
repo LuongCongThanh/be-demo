@@ -54,6 +54,10 @@ _Tránh_: role (khi nói về loại Tài khoản), nhóm quyền, user group, v
 Chờ kích hoạt (đã tạo, chưa đặt mật khẩu), Hoạt động, Vô hiệu hoá (bị khoá: Tài khoản Quản lý shop do Admin khoá, Tài khoản Khách hàng do Quản lý shop hoặc Admin khoá) hoặc Đã ẩn danh (sau Yêu cầu xoá dữ liệu, không quay lại được). Chỉ Tài khoản Hoạt động mới đăng nhập được. Tài khoản Admin luôn Hoạt động.
 _Tránh_: pending user, inactive, banned, bị chặn (khi muốn nói Vô hiệu hoá)
 
+**Lần khoá**:
+Một lần Tài khoản bị chuyển sang Vô hiệu hoá: ai khoá, lúc nào, lý do (bắt buộc với Tài khoản Khách hàng). Không phải khoá tạm sau nhiều lần đăng nhập sai; cơ chế đó đã bỏ (BR-AUTH-07).
+_Tránh_: khoá đăng nhập, lockout, ban
+
 **Link kích hoạt** (`ActivationLink`):
 Link dùng một lần gửi tới email Khách hàng vừa đăng ký; mở link và đặt mật khẩu thì Tài khoản chuyển sang Hoạt động và email được coi là đã xác thực.
 _Tránh_: mã xác thực, OTP, verify token
