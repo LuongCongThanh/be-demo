@@ -1,0 +1,32 @@
+# Quyết định kiến trúc (ADR)
+
+> **Tài liệu chính thống**: phải tuân theo khi code.
+
+Mỗi ADR theo khuôn ở [docs-structure.md](../../agents/docs-structure.md) mục ADR: frontmatter `status`, `date`, `implementation`, `supersedes`, `superseded-by`, rồi các mục `Bối cảnh`, `Quyết định`, `Các phương án đã cân nhắc`, `Hệ quả`.
+
+- Đọc `implementation` trước khi dựa vào một ADR. ADR `partial` hoặc `not-started` có mục `Trạng thái triển khai`: phần ghi "chưa có" không phải hành vi hiện tại của code.
+- Không viết lại ADR đã `accepted`. Muốn đổi quyết định thì viết ADR mới thay nó và ghi `supersedes`/`superseded-by` hai chiều.
+
+| ADR                                                                | Quyết định                                                                                                 | `implementation` |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- | ---------------- |
+| [0001](./0001-category-delete-restrict.md)                         | Xoá Danh mục yêu cầu gán lại Sản phẩm và Danh mục con trước                                                | `done`           |
+| [0002](./0002-uri-versioned-api-contract.md)                       | Dùng hợp đồng API versioned theo URI                                                                       | `done`           |
+| [0003](./0003-inventory-reservations-and-transactional-outbox.md)  | Dùng Giữ hàng tường minh và transactional outbox                                                           | `partial`        |
+| [0004](./0004-payment-gateways-vnpay-momo-cod.md)                  | Thanh toán qua VNPay, MoMo và COD sau một ranh giới Cổng thanh toán trung lập                              | `partial`        |
+| [0005](./0005-four-actor-authorization-model.md)                   | Phân quyền theo bốn vai trò: guest, customer, staff, admin                                                 | `partial`        |
+| [0006](./0006-manual-refund-mvp-scope.md)                          | Hoàn tiền MVP: ghi nhận thủ công, yêu cầu Hoàn tiền tự tạo cho khoản thu sai                               | `not-started`    |
+| [0007](./0007-outbox-done-means-downstream-ack.md)                 | Một outbox event chỉ "xong" khi có downstream acknowledgement, không phải khi enqueue                      | `not-started`    |
+| [0008](./0008-redis-outage-degrades-not-unready.md)                | Redis mất kết nối chỉ làm suy giảm tính năng, không bao giờ đánh dấu API replica là unready                | `done`           |
+| [0009](./0009-cart-row-lock-over-optimistic-version.md)            | Dùng row lock cho Giỏ hàng khi checkout, không dùng cột version                                            | `partial`        |
+| [0010](./0010-stock-decremented-at-order-awaiting-dispatch.md)     | Trừ Tồn kho khi đơn được xác lập, theo dõi phần đã bán là Hàng chờ xuất                                    | `partial`        |
+| [0011](./0011-guest-identity-by-order-code-and-phone.md)           | Khách vãng lai được nhận diện bằng Mã đơn + số điện thoại; đơn chỉ gắn vào Tài khoản qua email đã xác thực | `partial`        |
+| [0012](./0012-order-line-snapshot-and-voucher-allocation.md)       | Dòng đơn hàng lưu bản chụp giá và phần Voucher được phân bổ tại thời điểm đặt                              | `done`           |
+| [0013](./0013-checkout-must-match-confirmed-quote.md)              | Đơn chỉ được tạo khi khớp Tính thử Người mua đã xác nhận                                                   | `partial`        |
+| [0014](./0014-shared-agent-flow-native-adapters.md)                | Một quy trình chung cho mọi AI agent, mỗi agent cấu hình theo kiểu riêng                                   | `done`           |
+| [0015](./0015-one-layered-architecture-for-every-module.md)        | Một kiến trúc nhiều tầng cho mọi module                                                                    | `partial`        |
+| [0016](./0016-clock-port-for-time-based-rules.md)                  | Thời gian nghiệp vụ đi qua `Clock` port                                                                    | `not-started`    |
+| [0017](./0017-store-fault-returns-without-replacement-orders.md)   | Đổi trả do lỗi cửa hàng: có ngoại lệ, nhưng không có đơn thay thế ở MVP                                    | `not-started`    |
+| [0018](./0018-cod-refund-without-stored-bank-account.md)           | Hoàn tiền COD bằng chuyển khoản không lưu số tài khoản ngân hàng                                           | `not-started`    |
+| [0019](./0019-product-lifecycle-with-toggled-offerings.md)         | Sản phẩm một vòng đời, Phương thức bán chỉ bật hoặc tắt                                                    | `partial`        |
+| [0020](./0020-suit-links-products-and-cart-holds-only-variants.md) | Bộ vest là Sản phẩm liên kết các món; Giỏ hàng và Đơn hàng chỉ có Biến thể                                 | `partial`        |
+| [0021](./0021-rbac-permissions-per-route.md)                       | Back-office phân quyền theo Quyền của Vai trò do Admin cấu hình                                            | `done`           |

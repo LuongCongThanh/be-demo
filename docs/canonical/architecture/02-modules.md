@@ -1,12 +1,12 @@
 # 02. Module và ranh giới
 
-> Trạng thái: **Đã chốt cho tái cấu trúc (2026-11-13)** ([quy ước](../../README.md#trạng-thái-tài-liệu)). §4 phân biệt cây source đang triển khai với cây kiến trúc mục tiêu; không tạo thư mục placeholder cho phần chưa triển khai. Quy ước đặt tên và cấu trúc file: [`../convention/`](../conventions/).
+> Trạng thái: **Đã chốt cho MVP** ([quy ước](../../README.md#trạng-thái-tài-liệu)). §4 phân biệt cây source đang triển khai với cây kiến trúc mục tiêu; không tạo thư mục placeholder cho phần chưa triển khai. Quy ước đặt tên và cấu trúc file: [`../convention/`](../conventions/).
 
 ## 1. Danh sách module mục tiêu
 
 Module phẳng, mỗi module một seam nghiệp vụ, tên theo [GLOSSARY](../../../GLOSSARY.md). Nhóm **Catalog / Operations / Administration** chỉ là nhóm logic (tên nhóm trong `Permission` enum, tag Swagger, menu CMS), không phải thư mục.
 
-Danh sách dưới đây mô tả module nghiệp vụ của kiến trúc mục tiêu. Hiện source mới triển khai `identity`, `catalog` (gồm `category`, `product`, `product-option`, `pricing`) và `voucher`; các module còn lại là định hướng, chưa phải thư mục cần tạo. Cây thực tế và cây mục tiêu được tách riêng tại §4.
+Danh sách dưới đây mô tả module nghiệp vụ của kiến trúc mục tiêu. Hiện source đã triển khai `identity`, `catalog` (gồm `category`, `product`, `product-option`, `pricing`), `voucher`, `cart`, `inventory`, `checkout` (phần đặt đơn COD của `ordering`) và `payment` (chưa có route HTTP); các module còn lại là định hướng, chưa phải thư mục cần tạo. Cây thực tế và cây mục tiêu được tách riêng tại §4.
 
 | Nhóm           | Module            | Trách nhiệm                                                                                                                                                          | Nghiệp vụ                                                                                                                                                                             |
 | -------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -28,23 +28,23 @@ Hạ tầng dùng chung (không phải module nghiệp vụ): `config`, `common`
 
 ## 2. Quyền sở hữu dữ liệu
 
-Chỉ module sở hữu được **ghi** vào bảng của nó; module khác gọi service public của module đó. Đọc chéo cho mục đích hiển thị được phép qua service, không truy vấn thẳng bảng của module khác. Mỗi module sở hữu bảng có một file `prisma/schema/<module>.prisma`; enum nằm trong file của module sở hữu.
+Chỉ module sở hữu được **ghi** vào bảng của nó; module khác gọi service public của module đó. Đọc chéo cho mục đích hiển thị được phép qua service, không truy vấn thẳng bảng của module khác. Cách chia file Prisma theo [prisma-conventions.md §1](../conventions/prisma-conventions.md#1-vị-trí-file); bảng dưới đây là quyền sở hữu, không phải tên file.
 
-| Module / file `.prisma` | Sở hữu                                                                                                                                                  |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `identity`              | users, user_auth_providers, refresh_tokens, password_reset_tokens, email_verification_tokens, roles, role_permissions, user_roles, guest_order_sessions |
-| `customer`              | customer_addresses (sổ địa chỉ thuộc module Khách hàng; module này là target-only)                                                                      |
-| `catalog`               | categories, products, sizes, colors, product_variants, product_images, product_sales_stats, sale_prices                                                 |
-| `voucher`               | vouchers, voucher_usages                                                                                                                                |
-| `cart`                  | carts, cart_items                                                                                                                                       |
-| `inventory`             | warehouses, inventory_levels, inventory_reservations, awaiting_dispatch_items, inventory_movements, stock_counts                                        |
-| `ordering`              | checkout_quotes, orders, order_lines, order_status_history, order_flags                                                                                 |
-| `payment`               | payments, payment_notifications, cod_collections                                                                                                        |
-| `fulfillment`           | provinces, wards, ghn_ward_mappings, shipments, shipment_events                                                                                         |
-| `returns-refunds`       | refunds, returns, return_items                                                                                                                          |
-| `notification`          | email_logs                                                                                                                                              |
-| `administration`        | settings, audit_logs (ghi qua `infrastructure/audit`), consents, data_erasure_requests, data_access_logs                                                |
-| `outbox` (hạ tầng)      | outbox_events, idempotency_keys                                                                                                                         |
+| Module            | Sở hữu                                                                                                                                                  |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `identity`        | users, user_auth_providers, refresh_tokens, password_reset_tokens, email_verification_tokens, roles, role_permissions, user_roles, guest_order_sessions |
+| `customer`        | customer_addresses (sổ địa chỉ thuộc module Khách hàng; module này là target-only)                                                                      |
+| `catalog`         | categories, products, sizes, colors, product_variants, product_images, product_sales_stats, sale_prices                                                 |
+| `voucher`         | vouchers, voucher_usages                                                                                                                                |
+| `cart`            | carts, cart_items                                                                                                                                       |
+| `inventory`       | warehouses, inventory_levels, inventory_reservations, awaiting_dispatch_items, inventory_movements, stock_counts                                        |
+| `ordering`        | checkout_quotes, orders, order_lines, order_status_history, order_flags                                                                                 |
+| `payment`         | payments, payment_notifications, cod_collections                                                                                                        |
+| `fulfillment`     | provinces, wards, ghn_ward_mappings, shipments, shipment_events                                                                                         |
+| `returns-refunds` | refunds, returns, return_items                                                                                                                          |
+| `notification`    | email_logs                                                                                                                                              |
+| `administration`  | settings, audit_logs (ghi qua `infrastructure/audit`), consents, data_erasure_requests, data_access_logs                                                |
+| hạ tầng           | outbox_events (`infrastructure/outbox`, chưa có), idempotency_keys (`infrastructure/idempotency`)                                                       |
 
 Chi tiết bảng: [./11-database.md](./11-database.md).
 
@@ -106,6 +106,7 @@ src/
 ├── infrastructure/
 │   ├── audit/
 │   ├── database/
+│   ├── idempotency/
 │   ├── mail/
 │   ├── observability/
 │   │   ├── health/
@@ -188,8 +189,8 @@ src/
     ├── media/                # planned
     ├── cart/                 # đã triển khai: xem §4.1
     ├── inventory/            # đã triển khai: xem §4.1
-    ├── ordering/             # planned
-    ├── payment/              # planned
+    ├── ordering/             # planned; phần đặt đơn COD đang ở checkout/ (§4.1)
+    ├── payment/              # đã triển khai một phần: xem §4.1
     ├── fulfillment/          # planned
     ├── notification/         # planned
     ├── returns-refunds/      # planned

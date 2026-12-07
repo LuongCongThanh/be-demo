@@ -1,6 +1,6 @@
 # 01. Tổng quan kiến trúc
 
-> Trạng thái: **Bản nháp cho tái cấu trúc** ([quy ước](../../README.md#trạng-thái-tài-liệu)). Phạm vi sản phẩm theo [01-vision-scope.md](../business/01-vision-scope.md).
+> Trạng thái: **Nháp** ([quy ước](../../README.md#trạng-thái-tài-liệu)). Phạm vi sản phẩm theo [01-vision-scope.md](../business/01-vision-scope.md).
 
 ## 1. Bối cảnh
 

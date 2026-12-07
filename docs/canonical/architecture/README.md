@@ -1,8 +1,8 @@
 # Kiến trúc hệ thống
 
-> **Tài liệu chính thống**: phải tuân theo khi viết code và xây tính năng.
+> **Tài liệu chính thống**: phải tuân theo khi code.
 
-> Trạng thái: **Đang viết lại cho tái cấu trúc source** ([quy ước](../../README.md#trạng-thái-tài-liệu)). Nguồn ưu tiên khi mâu thuẫn: [`../business/`](../business/) → [`../adr/`](../adr/) → thư mục này. Thuật ngữ theo [GLOSSARY.md](../../../GLOSSARY.md).
+> Trạng thái: **Nháp** ([quy ước](../../README.md#trạng-thái-tài-liệu)). Nguồn ưu tiên khi mâu thuẫn: [`../business/`](../business/) → [`../adr/`](../adr/) → thư mục này. Thuật ngữ theo [GLOSSARY.md](../../../GLOSSARY.md).
 
 ## 1. Thứ tự đọc
 
@@ -19,7 +19,7 @@
 | 09  | [09-deployment.md](./09-deployment.md)               | Docker, CI/CD, topology, rollout                                                                                                                                                              |
 | 10  | [10-nfr.md](./10-nfr.md)                             | Yêu cầu phi chức năng                                                                                                                                                                         |
 | 11  | [11-database.md](./11-database.md)                   | Schema mục tiêu: bảng, cột, ràng buộc, index                                                                                                                                                  |
-| —   | [modules/](./modules/)                               | Thiết kế chi tiết từng module: `identity`, `catalog`, `pricing`, `cart`, `inventory`, `ordering`, `payments`, `refunds-returns`, `fulfillment`, `notifications`, `compliance`, `admin-config` |
+| —   | [modules/](./modules/README.md)                      | Thiết kế chi tiết từng module: `identity`, `catalog`, `pricing`, `cart`, `inventory`, `ordering`, `payments`, `refunds-returns`, `fulfillment`, `notifications`, `compliance`, `admin-config` |
 
 ## 2. Quy ước viết
 

@@ -1,6 +1,6 @@
 # Module `cart`
 
-> Trạng thái: **Bản nháp cho tái cấu trúc** ([quy ước](../../../README.md#trạng-thái-tài-liệu)). Bảng: [`../11-database.md`](../11-database.md). Ranh giới: [`../02-modules.md`](../02-modules.md). Nguồn nghiệp vụ: [business/04](../../business/04-business-rules.md) §4 (BR-CRT-*), [business/03](../../business/03-user-stories.md) E2.
+> Trạng thái: **Nháp** ([quy ước](../../../README.md#trạng-thái-tài-liệu)). Bảng: [`../11-database.md`](../11-database.md). Ranh giới: [`../02-modules.md`](../02-modules.md). Nguồn nghiệp vụ: [business/04](../../business/04-business-rules.md) §4 (BR-CRT-*), [business/03](../../business/03-user-stories.md) E2.
 
 ## 1. Trách nhiệm
 
@@ -18,23 +18,31 @@ Chi tiết cột, ràng buộc, enum: [`../11-database.md` §4.4](../11-database
 
 Hàm không nhận `tx`: caller bọc lời gọi trong `TransactionRunner.run()` và adapter của module này tự nhập vào giao dịch đang mở ([module-architecture-conventions.md §6](../../conventions/module-architecture-conventions.md#6-transaction)).
 
-| Hàm                                  | Dùng bởi                                                                                  |
-| ------------------------------------ | ----------------------------------------------------------------------------------------- |
-| `lockActiveCart(owner)` → giỏ + dòng | `ordering` (đặt đơn, [ADR 0009](../../adr/0009-cart-row-lock-over-optimistic-version.md)) |
-| `markCheckedOut(cartId)`             | `ordering`                                                                                |
-| `mergeGuestCart(guestToken, userId)` | `identity` sau đăng nhập                                                                  |
+Hiện `CartModule` không export gì; chưa module nào gọi vào `cart`. Thiết kế đích:
+
+| Hàm                                  | Dùng bởi                                                                                  | Hiện tại                                                                                                                                                                      |
+| ------------------------------------ | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lockActiveCart(owner)` → giỏ + dòng | `ordering` (đặt đơn, [ADR 0009](../../adr/0009-cart-row-lock-over-optimistic-version.md)) | Chưa có: `lockActiveCart` là hàm private của `CartService`, chỉ dùng khi sửa giỏ ([Ticket 87](../../../supporting/plan/tasks/todo/87-checkout-locks-and-closes-cart/spec.md)) |
+| `markCheckedOut(cartId)`             | `ordering`                                                                                | Chưa có ([Ticket 87](../../../supporting/plan/tasks/todo/87-checkout-locks-and-closes-cart/spec.md))                                                                          |
+| `mergeGuestCart(guestToken, userId)` | `identity` sau đăng nhập                                                                  | Client gọi `POST /cart/merge` sau khi đăng nhập; `identity` không gọi                                                                                                         |
 
 Code (task 45): `src/modules/cart/` theo kiến trúc chung, không export gì. `CartService` (đọc/sửa dòng giỏ), `CartMergeService` (gộp giỏ), `CartViewService` (dựng giỏ hiển thị), port `CartRepository`, adapter `PrismaCartRepository`. Tên, SKU, giá đọc qua `CatalogService.getVariantSummaries`, tồn kho qua `InventoryService.getAvailability`. Mọi thao tác sửa giỏ và gộp giỏ chạy trong `TransactionRunner.run()` và khoá `carts` bằng `lockCarts` (ADR 0009; gộp giỏ khoá hai giỏ theo `id` tăng dần).
 
 ## 4. API
 
-| Method         | Path                     | Actor           | Ghi chú                                                         |
-| -------------- | ------------------------ | --------------- | --------------------------------------------------------------- |
-| `GET`          | `/cart`                  | guest, customer | Giá hiện tại, cờ đổi giá, Biến thể hết hàng/`archived` (US-202) |
-| `POST`         | `/cart/items`            | guest, customer | Kẹp theo Số lượng bán được và 10 (US-201)                       |
-| `PATCH/DELETE` | `/cart/items/:variantId` | guest, customer |                                                                 |
+| Method   | Path                     | Actor    | Ghi chú                                                                         |
+| -------- | ------------------------ | -------- | ------------------------------------------------------------------------------- |
+| `GET`    | `/cart`                  | guest    | Đọc hoặc tạo giỏ vãng lai; giá hiện tại, Biến thể hết hàng/`archived` (US-202)  |
+| `POST`   | `/cart/items`            | guest    | Kẹp theo Số lượng bán được và 10 (US-201)                                       |
+| `PATCH`  | `/cart/items/:itemId`    | guest    | `itemId` là id dòng giỏ, không phải `variantId`                                 |
+| `DELETE` | `/cart/items/:itemId`    | guest    |                                                                                 |
+| `POST`   | `/cart/merge`            | customer | Gộp giỏ vãng lai trong header vào giỏ Khách hàng (US-204); thiếu header → `400` |
+| `GET`    | `/cart/me`               | customer |                                                                                 |
+| `POST`   | `/cart/me/items`         | customer |                                                                                 |
+| `PATCH`  | `/cart/me/items/:itemId` | customer |                                                                                 |
+| `DELETE` | `/cart/me/items/:itemId` | customer |                                                                                 |
 
-Khách vãng lai nhận cookie `HttpOnly` chứa token giỏ ở lần ghi đầu tiên; server chỉ lưu hash.
+Route `customer` dùng `@AuthorizeAccountType('CUSTOMER')`. Khách vãng lai gửi `sessionId` của giỏ trong header `X-Cart-Session` (Ticket 66, `storefront/controllers/cart-session.decorator.ts`); thiếu header thì Backend tạo giỏ mới và trả `sessionId` mới trong response. Server lưu `sessionId` nguyên văn ở `carts.session_id` (UUID, unique), không lưu hash.
 
 ## 5. Luồng
 
@@ -48,9 +56,7 @@ Không phát, không nghe.
 
 ## 7. Job
 
-| Job                  | Tần suất | Hành vi                                                                                                           |
-| -------------------- | -------- | ----------------------------------------------------------------------------------------------------------------- |
-| Hết hạn giỏ vãng lai | Mỗi ngày | Giỏ vãng lai (`guest_token_hash` khác null) có `last_activity_at` quá 30 ngày → `expired`, xoá sau đó (BR-CRT-02) |
+Chưa có job nào. Giỏ vãng lai có `expires_at` = 30 ngày kể từ lần đọc/tạo gần nhất (`CART_TTL_MS`); giỏ quá hạn không được đọc lại nhưng dòng vẫn nằm trong DB (BR-CRT-02; hành vi khi hết hạn: [Ticket 69](../../../supporting/plan/tasks/todo/69-guest-cart-read-extends-ttl/spec.md), [Ticket 71](../../../supporting/plan/tasks/todo/71-expired-guest-cart-session/spec.md)). `CartStatus` chỉ có `ACTIVE`, `CHECKED_OUT`, `MERGED`, không có `expired`.
 
 ## 8. Bao phủ
 
