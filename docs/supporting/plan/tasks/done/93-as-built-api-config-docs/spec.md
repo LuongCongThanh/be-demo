@@ -1,6 +1,6 @@
 ---
-status: in-progress
-pr:
+status: done
+pr: #229
 blocked-by: []
 ---
 
@@ -41,7 +41,7 @@ blocked-by: []
 
 ## Tiêu chí hoàn tất
 
-- [ ] Mỗi biến trong `env.validation.ts` có một dòng trong `12-configuration.md`, khớp code.
-- [ ] `03-api.md` §1, §4, §5, §6 và bảng lỗi khớp `configure-app.ts`, `app.module.ts`, `all-exceptions.filter.ts`, `business-errors.ts`, `paginate.ts`.
-- [ ] Các dòng trong bảng "Vấn đề" khớp code hoặc ghi rõ là khoảng trống.
-- [ ] `npx prettier --check` qua cho file đổi; link tương đối không hỏng.
+- [x] Mỗi biến trong `env.validation.ts` có một dòng trong `12-configuration.md`, khớp code.
+- [x] `03-api.md` §1, §4, §5, §6 và bảng lỗi khớp `configure-app.ts`, `app.module.ts`, `all-exceptions.filter.ts`, `business-errors.ts`, `paginate.ts`.
+- [x] Các dòng trong bảng "Vấn đề" khớp code hoặc ghi rõ là khoảng trống.
+- [x] `npx prettier --check` qua cho file đổi; link tương đối không hỏng.
