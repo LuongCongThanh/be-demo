@@ -8,8 +8,6 @@ blocked-by: []
 
 Cross-repo blocked by: —
 
-Work Item: `P2-IDN-BE-95` trong Phase 2.
-
 ## Yêu cầu
 
 **Vấn đề.** `SessionService` khoá Tài khoản 15 phút sau 5 lần đăng nhập sai, dùng các cột `failed_login_count`, `failed_login_started_at`, `locked_until`, `lock_cycles_24h`, `lock_cycles_started_at`. BR-AUTH-07 và [ADR 0022](../../../../canonical/adr/0022-two-fixed-roles-and-link-based-activation.md) bỏ khoá này; chống dò mật khẩu chỉ bằng rate limit theo mạng ([architecture/05-auth-security.md §7](../../../../canonical/architecture/05-auth-security.md)).

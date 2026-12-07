@@ -8,8 +8,6 @@ blocked-by: [96-link-activation-and-set-password]
 
 Cross-repo blocked by: —
 
-Work Item: `P2-IDN-BE-98` trong Phase 2.
-
 ## Yêu cầu
 
 **Vấn đề.** `POST /auth/google` hiện tạo Khách hàng mà không hỏi đồng ý dữ liệu, và trả `401 Email is not verified` khi email thuộc Khách hàng chưa xác thực. US-502 AC2–AC4 và [business/07 §3.2](../../../../canonical/business/07-identity-access.md#32-đăng-nhập-google-trên-storefront-us-502) đổi hành vi.

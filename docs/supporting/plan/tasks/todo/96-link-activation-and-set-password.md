@@ -8,8 +8,6 @@ blocked-by: []
 
 Cross-repo blocked by: —
 
-Work Item: `P2-IDN-BE-96` trong Phase 2.
-
 ## Yêu cầu
 
 **Vấn đề.** Hiện đăng ký nhận mật khẩu và số điện thoại ngay (`RegisterDto`), không nhận đồng ý dữ liệu, rồi xác thực email bằng mã 6 chữ số hạn 10 phút. Email đã có Tài khoản thì trả `409`, lộ việc email tồn tại. [ADR 0022](../../../../canonical/adr/0022-two-fixed-roles-and-link-based-activation.md) và US-501, US-503 đổi sang: xác thực email trước bằng **Link kích hoạt**, đặt mật khẩu sau, và mọi phản hồi không lộ email (BR-AUTH-01). Luồng: [business/07 §3.1, §3.5](../../../../canonical/business/07-identity-access.md), [architecture/05-auth-security.md §10.3](../../../../canonical/architecture/05-auth-security.md). API: [architecture/modules/identity.md §4.2–4.3](../../../../canonical/architecture/modules/identity.md#4-api-thiết-kế-mục-tiêu).

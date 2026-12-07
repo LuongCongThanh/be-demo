@@ -8,8 +8,6 @@ blocked-by: [94-two-fixed-roles, 96-link-activation-and-set-password]
 
 Cross-repo blocked by: —
 
-Work Item: `P2-IDN-BE-100` trong Phase 2.
-
 ## Yêu cầu
 
 **Vấn đề.** Có hai chỗ đọc Tài khoản đang đăng nhập: `GET /auth/me` (mọi loại, kèm Quyền) và `GET`/`PATCH /me` (chỉ `CUSTOMER`). Chưa có đổi mật khẩu khi đang đăng nhập. US-506, US-507, US-1204 và [architecture/modules/identity.md §4.2](../../../../canonical/architecture/modules/identity.md#42-dùng-chung-mọi-loại-tài-khoản-9) gộp lại.

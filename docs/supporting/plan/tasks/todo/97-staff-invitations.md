@@ -8,8 +8,6 @@ blocked-by: [94-two-fixed-roles, 96-link-activation-and-set-password]
 
 Cross-repo blocked by: —
 
-Work Item: `P2-IDN-BE-97` trong Phase 2.
-
 ## Yêu cầu
 
 **Vấn đề.** Admin tạo Quản lý shop kèm mật khẩu ban đầu (`CreateStaffDto.password`), nên Admin biết mật khẩu của người khác; chưa sửa được email Quản lý shop. US-1001 và US-1201 đổi sang **Lời mời**: Admin chỉ nhập email, người được mời tự đặt mật khẩu. Luồng và trạng thái: [business/07 §2.2, §2.3, §3.3](../../../../canonical/business/07-identity-access.md). API: [architecture/modules/identity.md §4.4](../../../../canonical/architecture/modules/identity.md#44-chỉ-back-office-chỉ-admin-7).

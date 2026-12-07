@@ -8,8 +8,6 @@ blocked-by: []
 
 Cross-repo blocked by: —
 
-Work Item: `P2-IDN-BE-94` trong Phase 2 (workspace `docs/supporting/business-implementation/phases/phase-2.md`).
-
 ## Yêu cầu
 
 **Vấn đề.** Code đang chạy theo [ADR 0021](../../../../canonical/adr/0021-rbac-permissions-per-route.md): Admin tạo Vai trò tuỳ biến, sửa Quyền của Vai trò, gán nhiều Vai trò cho một Tài khoản nội bộ. [ADR 0022](../../../../canonical/adr/0022-two-fixed-roles-and-link-based-activation.md) chốt chỉ còn hai Vai trò cố định, Admin và Quản lý shop, và bỏ hẳn ba bảng `roles`, `role_permissions`, `user_roles` (người dùng chốt 2026-12-07). Nguồn nghiệp vụ: [business/02 §1, §3.2](../../../../canonical/business/02-actors-permissions.md).
