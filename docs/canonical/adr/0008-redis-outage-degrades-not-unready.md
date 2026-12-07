@@ -1,7 +1,7 @@
 ---
 status: accepted
 date: 2026-09-18
-implementation: done
+implementation: partial
 supersedes: []
 superseded-by: []
 ---
@@ -23,3 +23,8 @@ Việc gắn readiness với Redis đã bị loại bỏ vì nó sẽ khiến to
 ## Hệ quả
 
 ADR gốc không ghi riêng mục này.
+
+## Trạng thái triển khai
+
+- Đã có: readiness `GET /api/v1/health/ready` chỉ kiểm PostgreSQL (`src/infrastructure/observability/health/prisma-health.indicator.ts`, `SELECT 1`); Redis không nằm trong readiness.
+- Chưa có: app chưa có Redis client; không file nào trong `src/` đọc `REDIS_URL` ([12-configuration.md §4](../architecture/12-configuration.md#4-biến-có-trong-envexample-nhưng-không-được-đọc)). Vì vậy chưa có tính năng nào phụ thuộc Redis để suy giảm: rate limit (`ThrottlerModule`, `EmailThrottlerGuard`) đếm trong bộ nhớ process nên không có hành vi fail closed `503`, và chưa có cache ([03-api.md §1](../architecture/03-api.md#1-request-pipeline)).

@@ -1,27 +1,66 @@
 # 03. API
 
-> Trạng thái: **Nháp** ([quy ước](../../README.md#trạng-thái-tài-liệu)). Quy trình viết một API theo [`../convention/api-rules.md`](../conventions/api-rules.md) (code mẫu CRUD: [`api-crud-walkthrough.md`](../conventions/api-crud-walkthrough.md)).
+> Trạng thái: **Nháp** ([quy ước](../../README.md#trạng-thái-tài-liệu)). Quy trình viết một API theo [`../convention/api-rules.md`](../conventions/api-rules.md) (code mẫu CRUD: [`api-crud-walkthrough.md`](../conventions/api-crud-walkthrough.md)). §1, §4, §5 mô tả code hiện tại; chỗ thiết kế mục tiêu còn khác được ghi riêng trong từng mục.
 
 ## 1. Request pipeline
 
+Nguồn: `src/bootstrap/configure-app.ts`, `src/main.ts`, `src/app.module.ts`.
+
 ```mermaid
 flowchart TD
-    Req(["Request"]) --> RID["RequestIdMiddleware<br/>X-Request-Id + AsyncLocalStorage"]
-    RID --> TH["Rate limit (Redis)<br/>global + theo route"]
-    TH --> AUTH["AuthGuard<br/>access token / phiên Khách vãng lai"]
-    AUTH --> ROLE["PermissionsGuard<br/>Quyền khai báo tường minh"]
-    ROLE --> OWN["Ownership check<br/>đơn/giỏ thuộc người gọi"]
-    OWN --> VP["ValidationPipe<br/>whitelist + forbidNonWhitelisted + transform"]
+    Req(["Request"]) --> MW["Middleware<br/>cookie-parser · CLS (nestjs-cls) · RequestIdMiddleware"]
+    MW --> TH["ThrottlerGuard toàn cục<br/>bộ nhớ process, 20 request/phút"]
+    TH --> G["Guard của controller, rồi của route<br/>OptionalCustomerAuthGuard · @Authorize · @AuthorizeAccountType · EmailThrottlerGuard"]
+    G --> MI["MetricsInterceptor"]
+    MI --> VP["ValidationPipe<br/>whitelist + forbidNonWhitelisted + transform"]
     VP --> C["Controller"] --> S["Service"] --> DB[("PostgreSQL")]
-    S -. lỗi .-> F["AllExceptionsFilter"]
-    AUTH -. 401 .-> F
-    ROLE -. 403 .-> F
+    TH -. 429 .-> F["AllExceptionsFilter"]
+    G -. 401 / 403 / 429 .-> F
     VP -. 400 .-> F
+    S -. lỗi .-> F
     F --> Res(["Response"])
     C --> Res
 ```
 
-- Route public (duyệt Sản phẩm, Tính thử, IPN, webhook GHN) bỏ qua AuthGuard nhưng vẫn qua rate limit và validation. IPN/webhook xác thực bằng chữ ký riêng ([06-integrations.md](./06-integrations.md)).
+**Khởi tạo app** (`configureApp`, dùng chung cho `main.ts` và e2e):
+
+- `app.useLogger(new AppLogger())`: logger gắn `[requestId]` vào mỗi dòng ([08-observability.md §1](./08-observability.md#1-log)).
+- `enableVersioning({ type: VersioningType.URI, defaultVersion: '1' })` và `setGlobalPrefix('api', { exclude: ['metrics'] })`: route nghiệp vụ nằm ở `/api/v1/...`; `/metrics` không có prefix và không version (`VERSION_NEUTRAL`).
+- `ValidationPipe` toàn cục với `whitelist: true`, `forbidNonWhitelisted: true`, `transform: true`: field không khai trong DTO → 400; body và query được chuyển sang class DTO và ép kiểu.
+- `cookie-parser`: để `/auth/refresh` và `/auth/logout` đọc cookie refresh token.
+- `main.ts` bật CORS (`credentials: true`) chỉ khi có `FRONTEND_URL`, và nghe ở `PORT` (mặc định 8080). Biến môi trường: [12-configuration.md](./12-configuration.md).
+
+**Middleware** (`app.module.ts`): `ClsModule` mở ngữ cảnh CLS cho mỗi request (cần cho `TransactionHost`). `RequestIdMiddleware` áp cho mọi route: giữ `X-Request-Id` của upstream nếu khớp `^[A-Za-z0-9_.-]{1,128}$`, không thì sinh `randomUUID()`; luôn trả header `X-Request-Id` và lưu id vào `AsyncLocalStorage` (`RequestContext`).
+
+**Rate limit:**
+
+- `ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 20 }])`, `ThrottlerGuard` là `APP_GUARD`: mọi route, 20 request/phút. Bộ đếm dùng storage mặc định của `@nestjs/throttler`, nằm trong bộ nhớ của process; không dùng Redis, nhiều instance đếm riêng. Khoá đếm gồm tên class, tên handler và IP, nên mỗi route có bộ đếm riêng cho mỗi IP. App không bật `trust proxy`: sau reverse proxy, IP là địa chỉ của proxy.
+- Ghi đè trong `auth.controller.ts`:
+
+| Route                                                                  | Giới hạn                                                                                                                               |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /auth/login`, `POST /auth/google`                                | `@Throttle` 5 request/phút                                                                                                             |
+| `POST /auth/register`, `POST /auth/verify-email`, `POST /auth/refresh` | `@Throttle` 20 request/phút (bằng mức chung)                                                                                           |
+| `POST /auth/resend-verification`, `POST /auth/forgot-password`         | Mức chung, cộng `EmailThrottlerGuard`: 1 request/phút cho mỗi cặp route + email (thiếu email thì theo IP), đếm bằng `Map` trong bộ nhớ |
+
+- Vượt giới hạn → 429. `ThrottlerGuard` trả message `ThrottlerException: Too Many Requests`; `EmailThrottlerGuard` trả `Too many requests`. Swagger khai 429 cho mọi operation (`addTooManyRequestsResponse` trong `src/bootstrap/openapi.ts`).
+
+**Guard.** Nest chạy guard toàn cục, rồi guard gắn ở controller, rồi guard gắn ở method. Không có guard xác thực toàn cục: route không gắn guard là route công khai.
+
+| Decorator / guard                                                        | Guard chạy                                                 | Lỗi                                                                                                                       |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `@Authorize(...Permission)` (back-office, `GET /auth/me`, logout)        | `JwtAuthGuard` → `PermissionsGuard`                        | Token thiếu/sai/hết hạn → 401; thiếu một Quyền đã khai → 403 `Forbidden resource`. Không truyền Quyền = chỉ cần đăng nhập |
+| `@AuthorizeAccountType('CUSTOMER')` (`/me*`, `/cart/me*`, `/cart/merge`) | `JwtAuthGuard` → `AccountTypeGuard`                        | 401; sai loại tài khoản → 403 `Forbidden resource`                                                                        |
+| `OptionalCustomerAuthGuard` (cả `CheckoutController`)                    | Không có header `Authorization` → cho qua; có thì kiểm JWT | Token sai → 401; tài khoản không phải `CUSTOMER` → 403                                                                    |
+| `EmailThrottlerGuard`                                                    | Xem bảng rate limit                                        | 429                                                                                                                       |
+
+Quyền lấy từ claim `permissions` của access token, không đọc DB mỗi request. `OwnershipGuard` và `@OwnedResource` có code (`src/security/authorization/ownership/`) nhưng chưa route nào gắn.
+
+**Khác thiết kế mục tiêu:**
+
+- Rate limit chưa dùng Redis, nên chưa có hành vi fail closed `503` của [ADR 0008](../adr/0008-redis-outage-degrades-not-unready.md) và chưa có khoá giới hạn IP + email cho đăng nhập ([05-auth-security.md](./05-auth-security.md)).
+- Chưa có phiên Khách vãng lai; giỏ vãng lai nhận diện bằng header `X-Cart-Session` ([modules/cart.md §4](./modules/cart.md#4-api)).
+- Chưa có route IPN VNPay/MoMo và webhook GHN. Khi có, chúng xác thực bằng chữ ký riêng ([06-integrations.md](./06-integrations.md)).
 - Chi tiết xác thực và phiên: [05-auth-security.md](./05-auth-security.md).
 
 ## 2. Versioning
@@ -30,48 +69,80 @@ Mọi route dưới `/api/v1`, Swagger ở `/docs` (ADR 0002).
 
 ## 3. Nhóm route
 
-| Nhóm                 | Prefix              | Người gọi                                      | Ví dụ                                                                                                        |
-| -------------------- | ------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Storefront public    | `/api/v1/`          | Mọi người                                      | `GET /products`, `GET /products/slug/:slug`, `GET /categories`, `POST /checkout/quotes`                      |
-| Storefront Người mua | `/api/v1/`          | `guest` (cookie/phiên tra cứu) hoặc `customer` | `/cart`, `POST /orders`, `POST /orders/{code}/payments`, `POST /orders/{code}/cancel`, `POST /order-lookups` |
-| Tài khoản            | `/api/v1/me`        | `customer`                                     | hồ sơ, sổ địa chỉ, lịch sử đơn, ngôn ngữ                                                                     |
-| Back-office          | `/api/v1/admin/`    | `staff`, `admin`                               | đơn, tồn kho, Kiểm kê, Sản phẩm, Voucher, Đổi trả, Hoàn tiền                                                 |
-| Chỉ Admin            | `/api/v1/admin/`    | `admin`                                        | Tài khoản Staff, cấu hình, báo cáo                                                                           |
-| Callback             | `/api/v1/webhooks/` | VNPay, MoMo, GHN                               | `/webhooks/vnpay`, `/webhooks/momo`, `/webhooks/ghn`                                                         |
+Bảng dưới là phân nhóm mục tiêu. Route đang có: [`../../openapi/openapi.json`](../../openapi/openapi.json).
+
+| Nhóm                 | Prefix              | Người gọi                                      | Ví dụ                                                                                                                     |
+| -------------------- | ------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Storefront public    | `/api/v1/`          | Mọi người                                      | `GET /products`, `GET /products/slug/:slug`, `GET /categories`, `POST /checkout/quote`                                    |
+| Storefront Người mua | `/api/v1/`          | `guest` (header/phiên tra cứu) hoặc `customer` | `/cart`, `POST /checkout/orders/COD`, `POST /orders/{code}/payments`, `POST /orders/{code}/cancel`, `POST /order-lookups` |
+| Tài khoản            | `/api/v1/me`        | `customer`                                     | hồ sơ, sổ địa chỉ, lịch sử đơn, ngôn ngữ                                                                                  |
+| Back-office          | `/api/v1/admin/`    | `staff`, `admin`                               | đơn, tồn kho, Kiểm kê, Sản phẩm, Voucher, Đổi trả, Hoàn tiền                                                              |
+| Chỉ Admin            | `/api/v1/admin/`    | `admin`                                        | Tài khoản Staff, cấu hình, báo cáo                                                                                        |
+| Callback             | `/api/v1/webhooks/` | VNPay, MoMo, GHN                               | `/webhooks/vnpay`, `/webhooks/momo`, `/webhooks/ghn`                                                                      |
 
 Ma trận quyền đầy đủ: [02-actors-permissions.md](../business/02-actors-permissions.md) §3. Đơn được tham chiếu bằng Mã đơn (BR-ORD-03) ở storefront, không lộ `id` nội bộ.
 
 ## 4. Định dạng lỗi
 
-Mọi lỗi đi qua một `AllExceptionsFilter` duy nhất (`../convention/error-logging-conventions.md`):
+Mọi lỗi đi qua một `AllExceptionsFilter` (`src/http/filters/all-exceptions.filter.ts`, `APP_FILTER`). Response luôn có đúng ba field (`ErrorResponseDto`, `src/common/swagger/error-response.dto.ts`):
 
 ```json
 {
   "statusCode": 409,
-  "code": "QUOTE_CHANGED",
-  "message": "Giá hoặc điều kiện bán đã thay đổi, vui lòng xác nhận lại",
-  "details": { "changedLines": ["..."] },
-  "requestId": "..."
+  "message": "Price, stock, voucher, or shipping changed; request a new quote",
+  "requestId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
 }
 ```
 
-- `code` là mã máy đọc được, ổn định, để frontend hiển thị theo ngôn ngữ (vi/en). Ví dụ: `OUT_OF_STOCK` (BR-INV-06, kèm Biến thể thiếu và số còn), `QUOTE_CHANGED`/`QUOTE_EXPIRED` (ADR 0013), `COD_LIMIT_EXCEEDED` (BR-PAY-06), `INVALID_TRANSITION` (state machine), `ORDER_NOT_FOUND` (cũng dùng khi tra cứu sai — US-401 AC2).
-- Chỉ log lỗi 5xx; 4xx không log.
+| Field        | Kiểu                   | Ý nghĩa                                                                                                                                                                                        |
+| ------------ | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `statusCode` | number                 | Trùng HTTP status.                                                                                                                                                                             |
+| `message`    | `string` \| `string[]` | Mảng khi `ValidationPipe` từ chối DTO (mỗi phần tử một lỗi field); chuỗi trong mọi trường hợp khác. Message lỗi nghiệp vụ viết bằng tiếng Anh; message ánh xạ lỗi Prisma viết bằng tiếng Việt. |
+| `requestId`  | string                 | Trùng header `X-Request-Id`. Vắng mặt nếu lỗi xảy ra ngoài ngữ cảnh request (JSON bỏ field `undefined`).                                                                                       |
+
+**Filter chọn status theo thứ tự:**
+
+1. Lỗi nghiệp vụ (`BusinessError`, `src/common/errors/business-errors.ts`) → status theo class, `message` của lỗi. Lớp con `BusinessError` chưa có trong bảng ánh xạ → 500 `Internal server error`. Bảng class: [error-logging-conventions.md §2.1](../conventions/error-logging-conventions.md#21-bảng-lỗi).
+2. `HttpException` của Nest (guard, pipe, `ServiceUnavailableException` của Cloudinary, route không tồn tại…) → status của exception; `message` lấy từ body của exception.
+3. `Prisma.PrismaClientKnownRequestError`:
+
+| Mã Prisma | HTTP | `message`                                                                           |
+| --------- | ---- | ----------------------------------------------------------------------------------- |
+| `P2002`   | 409  | `Giá trị đã tồn tại cho field: <cột>` (không đọc được cột thì `Giá trị đã tồn tại`) |
+| `P2003`   | 409  | `Bản ghi đang được tham chiếu bởi dữ liệu khác, không thể thực hiện thao tác`       |
+| `P2011`   | 400  | `Thiếu giá trị bắt buộc cho một trường dữ liệu`                                     |
+| `P2014`   | 409  | `Thao tác vi phạm quan hệ bắt buộc giữa các bản ghi`                                |
+| `P2025`   | 404  | `Record không tồn tại`                                                              |
+| mã khác   | 500  | `Internal server error`                                                             |
+
+4. Mọi lỗi khác → 500 `Internal server error`.
+
+Chỉ lỗi ≥ 500 được log (`error`, kèm stack); 4xx không log.
+
+**Khoảng trống so với thiết kế mục tiêu:** response không có `code` (mã máy đọc ổn định) hay `details`. Frontend chỉ phân biệt lỗi bằng `statusCode` và chuỗi `message`. Các mã mục tiêu như `OUT_OF_STOCK` (BR-INV-06, kèm Biến thể thiếu và số còn), `QUOTE_CHANGED`/`QUOTE_EXPIRED` (ADR 0013), `COD_LIMIT_EXCEEDED` (BR-PAY-06), `INVALID_TRANSITION`, `ORDER_NOT_FOUND` (US-401 AC2) chưa tồn tại; hiện các tình huống này là `ConflictError`/`NotFoundError` với message tiếng Anh. Thêm `code` là thay đổi API Contract, cần Ticket riêng.
 
 ## 5. Phân trang, lọc, sắp xếp
 
-- Danh sách storefront dùng `page` + `pageSize` (mặc định 20, tối đa 100); response có `items`, `page`, `pageSize`, `total`.
-- Danh sách back-office lớn (đơn, biến động tồn kho, audit) dùng cursor (`cursor`, `limit`) theo `(created_at, id)` để ổn định khi có dữ liệu mới.
+- Danh sách dùng offset: query `page` (mặc định 1, tối thiểu 1) và `limit` (mặc định 20, 1–100), khai trong `PaginationDto` (`src/common/pagination/pagination.dto.ts`); sai → 400.
+- Response từ `paginate()` (`src/common/pagination/paginate.ts`):
+
+```json
+{ "data": [], "meta": { "page": 1, "limit": 20, "total": 42, "totalPages": 3 } }
+```
+
+- `paginate()` chạy `findMany({ skip: (page - 1) * limit, take: limit })` song song với `count()`; `totalPages = ceil(total / limit)`, bằng 0 khi không có dòng nào. Thứ tự mặc định `NEWEST_FIRST`: `createdAt desc`, rồi `id desc`.
+- Route đang dùng: `GET /products` (storefront), danh sách Sản phẩm, Danh mục, Voucher, vai trò và Staff ở back-office.
 - Lọc và sắp xếp Sản phẩm theo US-102, BR-CAT-12, BR-CAT-13; tham số lọc dùng mã size và mã màu (BR-CAT-11).
+- **Mục tiêu chưa có:** phân trang cursor (`cursor`, `limit` theo `(created_at, id)`) cho danh sách back-office lớn (đơn, biến động tồn kho, audit).
 
 ## 6. Idempotency
 
-| Thao tác               | Cơ chế                                                                                                                                                                   |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Đặt đơn `POST /orders` | Header `Idempotency-Key` bắt buộc; lưu theo `scope + actor + key` cùng fingerprint payload và response. Gửi lại cùng key → trả kết quả cũ; cùng key khác payload → `409` |
-| Tạo link thanh toán    | `Idempotency-Key` như trên; mã giao dịch gửi Cổng sinh một lần và dùng lại khi retry (ADR 0004)                                                                          |
-| IPN VNPay/MoMo         | Khử trùng theo mã giao dịch Cổng (BR-PAY-03)                                                                                                                             |
-| Webhook GHN            | Khử trùng theo mã Vận đơn + trạng thái + thời điểm ([07-async-events-jobs.md](./07-async-events-jobs.md) §1.3)                                                           |
-| Yêu cầu Hoàn tiền      | Một yêu cầu mỗi thao tác nghiệp vụ mỗi Thanh toán (BR-REF-06)                                                                                                            |
+| Thao tác                                | Cơ chế                                                                                                                                                                                                                                                                                                                             |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Đặt đơn COD `POST /checkout/orders/COD` | Đã có. Header `Idempotency-Key` bắt buộc (thiếu hoặc dài quá 255 ký tự → `400`); lưu bảng `idempotency_keys` theo scope `checkout.place-order` + key, cùng hash của body và người gọi, và response (`PlaceCodOrderService`). Gửi lại cùng key, cùng body → trả response đã lưu; cùng key khác body → `409`; key đang xử lý → `409` |
+| Tạo link thanh toán                     | Mục tiêu: `Idempotency-Key` như trên; mã giao dịch gửi Cổng sinh một lần và dùng lại khi retry (ADR 0004)                                                                                                                                                                                                                          |
+| IPN VNPay/MoMo                          | Mục tiêu: khử trùng theo mã giao dịch Cổng (BR-PAY-03)                                                                                                                                                                                                                                                                             |
+| Webhook GHN                             | Mục tiêu: khử trùng theo mã Vận đơn + trạng thái + thời điểm ([07-async-events-jobs.md](./07-async-events-jobs.md) §1.3)                                                                                                                                                                                                           |
+| Yêu cầu Hoàn tiền                       | Mục tiêu: một yêu cầu mỗi thao tác nghiệp vụ mỗi Thanh toán (BR-REF-06)                                                                                                                                                                                                                                                            |
 
 Bản ghi idempotency đang `processing` quá ngưỡng thời gian thì retry phải đối soát với Cổng trước, không tạo lời gọi mới mù quáng.

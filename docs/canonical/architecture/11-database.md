@@ -992,7 +992,7 @@ Source model khác schema mục tiêu ở những điểm xác nhận được t
 
 - `Inventory` một dòng mỗi Biến thể (`quantity`, `reserved_quantity`), không có Kho và không có `inventory_reservations` ([ADR 0003](../adr/0003-inventory-reservations-and-transactional-outbox.md) mục Trạng thái triển khai). Sổ biến động là `inventory_movements`, Kiểm kê là `inventory_stock_counts`.
 - Mọi số tiền (`ProductVariant.price`, `SalePrice.price`, `Voucher.value`, `Order.*`, `OrderItem.*`, `CheckoutQuote.*`, `Payment.amount_*`) là `BigInt` VND.
-- `Cart.userId`, `Order.userId` nullable. Giỏ vãng lai dùng `carts.session_id` (UUID nguyên văn) và `expires_at`, không có `guest_token_hash`.
+- `Cart.userId`, `Order.userId` nullable. Giỏ vãng lai dùng `carts.session_id` (`varchar(64)`, unique, lưu nguyên văn giá trị header `X-Cart-Session`; Backend chỉ sinh UUID khi client không gửi header, không kiểm định dạng giá trị client gửi — [modules/cart.md §4](./modules/cart.md#4-api)) và `expires_at`, không có `guest_token_hash`.
 - Mã đơn là `orders.order_number`, không phải `orders.code`; `order_items` thay cho `order_lines`.
 - Chưa có model: shipment, refund/return, order status history, order flags, COD collection, consent, outbox, email log, settings.
 - `User.email` là `varchar(255)` unique, không phải `citext`.

@@ -42,7 +42,12 @@ Code (task 45): `src/modules/cart/` theo kiến trúc chung, không export gì. 
 | `PATCH`  | `/cart/me/items/:itemId` | customer |                                                                                 |
 | `DELETE` | `/cart/me/items/:itemId` | customer |                                                                                 |
 
-Route `customer` dùng `@AuthorizeAccountType('CUSTOMER')`. Khách vãng lai gửi `sessionId` của giỏ trong header `X-Cart-Session` (Ticket 66, `storefront/controllers/cart-session.decorator.ts`); thiếu header thì Backend tạo giỏ mới và trả `sessionId` mới trong response. Server lưu `sessionId` nguyên văn ở `carts.session_id` (UUID, unique), không lưu hash.
+Route `customer` dùng `@AuthorizeAccountType('CUSTOMER')`. Khách vãng lai gửi `sessionId` của giỏ trong header `X-Cart-Session` (Ticket 66, `storefront/controllers/cart-session.decorator.ts`); thiếu header thì Backend tạo giỏ mới với `sessionId` = `randomUUID()` và trả nó trong response. Server lưu `sessionId` nguyên văn ở `carts.session_id` (`VarChar(64)`, unique, `schema.prisma`), không lưu hash ([Ticket 90](../../../supporting/plan/tasks/todo/90-hash-guest-cart-session/spec.md)).
+
+Header không được kiểm: `cart.controller.ts` (`sessionId()`) đọc nguyên giá trị, không kiểm định dạng UUID hay độ dài. Khi giá trị gửi lên không khớp giỏ `ACTIVE` còn hạn nào, `CartService` tạo giỏ mới dùng **chính giá trị đó** làm `session_id`, nên client tự chọn được `sessionId`. Khoảng trống đã biết:
+
+- Chuỗi dài hơn 64 ký tự làm câu `INSERT` thất bại; lỗi Prisma này không thuộc các mã `AllExceptionsFilter` ánh xạ nên trả 500.
+- Giá trị trùng `session_id` của một giỏ đã hết hạn, đã gộp hoặc đã đặt đơn vi phạm unique → `P2002` → 409 ([Ticket 71](../../../supporting/plan/tasks/todo/71-expired-guest-cart-session/spec.md)).
 
 ## 5. Luồng
 
