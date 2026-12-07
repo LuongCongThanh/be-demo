@@ -1,0 +1,31 @@
+---
+status: todo
+pr:
+blocked-by: [94-two-fixed-roles]
+---
+
+# Serve /me to every account type and add PUT /me/password
+
+Cross-repo blocked by: —
+
+Work Item: `P2-IDN-BE-100` trong Phase 2.
+
+## Yêu cầu
+
+**Vấn đề.** Có hai chỗ đọc Tài khoản đang đăng nhập: `GET /auth/me` (mọi loại, kèm Quyền) và `GET`/`PATCH /me` (chỉ `CUSTOMER`). Chưa có đổi mật khẩu khi đang đăng nhập. US-506, US-507, US-1204 và [architecture/modules/identity.md §4.2](../../../../canonical/architecture/modules/identity.md#42-dùng-chung-mọi-loại-tài-khoản-9) gộp lại.
+
+**Phạm vi.**
+
+- [ ] `GET /me` cho mọi loại Tài khoản: `id`, `email`, `fullName`, `accountType`. Khách hàng thêm `phone`, `interfaceLocale`, `emailLocale`, `hasPassword`, `googleLinked`. Tài khoản nội bộ thêm Vai trò (`ADMIN`/`STAFF`) và `permissions`.
+- [ ] `PATCH /me`: mọi loại sửa `fullName`; Khách hàng sửa thêm `phone`, `interfaceLocale`, `emailLocale`. Không sửa email (US-506 AC2, US-1204 AC1). Trường không thuộc loại Tài khoản: `400`.
+- [ ] `PUT /me/password` `{ currentPassword, newPassword }` cho mọi loại (BR-AUTH-03). Sai mật khẩu hiện tại: `400`, không đổi. Tài khoản chưa có mật khẩu (chỉ Google): `400`, hướng dẫn dùng quên mật khẩu (US-507 AC3). Thành công: `session_version += 1`, thu hồi mọi refresh token khác, trả access token mới và đặt refresh cookie mới cho phiên đang dùng (BR-AUTH-06).
+- [ ] `/me/addresses` giữ nguyên, chỉ `CUSTOMER`.
+- [ ] Gỡ `GET /auth/me`.
+- [ ] Test e2e: `GET /me` cho ba loại; `PATCH /me` Staff gửi `phone` thì `400`; đổi mật khẩu giữ phiên hiện tại và làm phiên thứ hai `401`.
+
+**Ngoài phạm vi.** Màn hình (CMS Ticket 15, Storefront Ticket 50 và 82).
+
+**Tiêu chí hoàn tất.**
+
+- [ ] Breaking Change (`GET /auth/me` bị gỡ, `/me` đổi phạm vi).
+- [ ] `npm run lint`, `typecheck`, `test`, `test:e2e` đạt.

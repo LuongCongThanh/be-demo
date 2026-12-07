@@ -17,4 +17,4 @@ blocked-by:
 - [ ] Tra cứu sai giới hạn 10 lần mỗi IP trong 15 phút, sau đó áp dụng throttling.
 - [ ] Khách hàng xem lịch sử đơn và chi tiết Dòng đơn theo bản chụp lúc đặt; thay đổi catalog không đổi bản ghi đã mua.
 - [ ] Việc gắn đơn Guest vào tài khoản chỉ theo email đã xác thực, không gắn theo số điện thoại.
-- [ ] Khi email được xác thực qua email hoặc Google login, gắn các Guest Order đủ điều kiện có cùng email vào tài khoản; không liên kết theo số điện thoại. Không làm sống lại hoặc đổi chủ Order đã gắn với một tài khoản khác (story 39, BR-ORD-08).
+- [ ] Khi email được xác thực qua email hoặc Google login, gắn các Guest Order đủ điều kiện có cùng email vào tài khoản; không liên kết theo số điện thoại. Không làm sống lại hoặc đổi chủ Order đã gắn với một tài khoản khác (story 39, BR-ORD-08). Từ ADR 0022, "email được xác thực" là lúc Tài khoản được kích hoạt: đặt mật khẩu từ Link kích hoạt (Ticket [96](../96-link-activation-and-set-password.md)) hoặc đăng nhập Google tạo mới hay kích hoạt Tài khoản (Ticket [98](../98-google-login-links-pending-account.md)); hai Ticket đó để sẵn điểm gọi.
