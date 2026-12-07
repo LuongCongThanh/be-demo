@@ -122,6 +122,8 @@ E2E system/shared của runtime được liệt kê tại [02-modules.md §5.3](
 
 ### 9.1 Target-only hoặc chưa được chứng minh ở phạm vi này
 
-- Redis fail-closed, cache `session_version`, IP HMAC, mask PII tập trung, webhook signature verification, Google OAuth và phiên vãng lai là yêu cầu/thiết kế mục tiêu; không có bằng chứng triển khai tương ứng trong các file shared/security đã kiểm kê. Không kết luận về code trong `src/modules/` vì phần đó nằm ngoài phạm vi được giao.
+- Redis fail-closed, cache `session_version`, IP HMAC, mask PII tập trung và phiên vãng lai là yêu cầu/thiết kế mục tiêu, chưa có trong code. Rate limit hiện chạy trong bộ nhớ process ([03-api.md §1](./03-api.md#1-request-pipeline)).
+- Đăng nhập Google đã có: `POST /auth/google` kiểm Google ID token bằng `google-auth-library` (`src/modules/identity/auth/infrastructure/google-oauth-identity.verifier.ts`), liên kết qua cột `users.google_subject`. Hành vi và chỗ khác thiết kế mục tiêu: [modules/identity.md §10.1](./modules/identity.md#101-ranh-giới-và-hành-vi-hiện-tại).
+- Kiểm chữ ký VNPay/MoMo có code trong `src/modules/payment/infrastructure/` (`gateway-signature.ts`, `vnpay.gateway.ts`, `momo.gateway.ts`) nhưng chưa có route IPN/webhook nào gọi tới.
 - `OwnedResource`/`OwnershipGuard` là building blocks có code và unit spec; không có căn cứ trong inventory này để khẳng định route nghiệp vụ nào đang áp dụng chúng.
-- Sổ địa chỉ thuộc module `customer` trong target architecture. Source/schema/migrations hiện kiểm tra không có address management; không coi `customer_addresses` trong schema mục tiêu là bảng đang triển khai.
+- Sổ địa chỉ thuộc module `customer` trong target architecture. Hiện `customer_addresses` đã có (migration `20261122190000_customer_profile_addresses`, model trong `prisma/schema/identity.prisma`) và được quản lý bởi `identity` qua `GET`/`POST /me/addresses`, `PATCH`/`DELETE /me/addresses/:addressId`, cùng `PATCH /me` cho hồ sơ (`me.controller.ts`, chỉ `CUSTOMER`).

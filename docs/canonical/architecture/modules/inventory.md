@@ -43,17 +43,24 @@ Hàm không nhận `tx`: module gọi bọc lời gọi trong `TransactionRunner
 | `createEmptyLevel(variantId)`                     | Tạo dòng `inventory` 0/0 cho Biến thể mới; catalog gọi trong cùng `TransactionRunner.run()` với việc tạo Biến thể (task 44).                                                                                                        |
 | `commitStockForOrder(orderId, lines)`             | Trừ tồn có điều kiện đủ hàng (`quantity >= số lượng + giữ hàng`) và tạo `awaiting_dispatch_items`; thiếu hàng ném `ConflictError` `Insufficient stock for variant <id>`                                                             |
 
-Các hàm còn lại trong bảng trên chưa có. Catalog gọi `createEmptyLevel` khi tạo Biến thể (task 44); checkout và cart chưa gọi `getAvailability`/`commitStockForOrder` (task 45, 46).
+Các hàm còn lại trong bảng trên chưa có. Nơi gọi hiện tại:
+
+- `catalog` gọi `createEmptyLevel` khi tạo Biến thể (task 44).
+- `cart` gọi `getAvailability` để kẹp số lượng khi thêm hoặc sửa dòng giỏ (`cart.service.ts`, hàm `availableQuantity`).
+- `checkout` gọi `getAvailability` khi Tính thử, và với `lockForUpdate: true` khi đặt đơn (`checkout-calculator.service.ts`); sau khi tạo đơn COD gọi `commitStockForOrder` trong cùng giao dịch (`place-cod-order.service.ts`).
 
 ## 4. API
 
-| Method | Path                                           | Actor | Ghi chú                                                                                                   |
-| ------ | ---------------------------------------------- | ----- | --------------------------------------------------------------------------------------------------------- |
-| `GET`  | `/admin/inventory`                             | staff | Theo Biến thể: Tồn kho, Giữ hàng, Hàng chờ xuất, Số lượng bán được; lọc dưới ngưỡng (mặc định 5) (US-702) |
-| `POST` | `/admin/inventory/receipts`                    | staff | Nhập kho (US-701)                                                                                         |
-| `POST` | `/admin/inventory/adjustments`                 | staff | Lý do bắt buộc; giảm ≤ Số lượng bán được (BR-INV-11)                                                      |
-| `POST` | `/admin/inventory/stock-counts` (+ `/preview`) | staff | Kiểm kê (US-703)                                                                                          |
-| `GET`  | `/admin/inventory/:variantId/movements`        | staff | Lịch sử                                                                                                   |
+Route hiện có (`admin/controllers/inventory.controller.ts`). Module chưa có Quyền riêng: các route dùng lại Quyền của Sản phẩm `CATALOG_PRODUCT_VIEW` và `CATALOG_PRODUCT_MANAGE`.
+
+| Method | Path                                       | Quyền                    | Ghi chú                                                                                                                              |
+| ------ | ------------------------------------------ | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET`  | `/admin/inventory/:variantId`              | `CATALOG_PRODUCT_VIEW`   | Tồn kho, Giữ hàng, Số lượng bán được của một Biến thể                                                                                |
+| `POST` | `/admin/inventory/:variantId/adjust`       | `CATALOG_PRODUCT_MANAGE` | Body `delta` (số nguyên khác 0), `reason` (chuỗi tự do, ít nhất 3 ký tự); giảm quá Số lượng bán được → 409 (BR-INV-11); ghi movement |
+| `POST` | `/admin/inventory/:variantId/counts`       | `CATALOG_PRODUCT_MANAGE` | Body `physicalCount` (số nguyên ≥ 0); tạo phiếu Kiểm kê                                                                              |
+| `POST` | `/admin/inventory/counts/:countId/confirm` | `CATALOG_PRODUCT_MANAGE` | Xác nhận phiếu Kiểm kê (§5.1)                                                                                                        |
+
+Thiết kế đích còn thiếu: danh sách Tồn kho lọc dưới ngưỡng (US-702) và lịch sử biến động ([Ticket 65](../../../supporting/plan/tasks/todo/65-inventory-list-movement-history/spec.md)); lý do điều chỉnh theo danh sách cố định (§9); Quyền riêng cho Tồn kho.
 
 ### 4.1. Cấu trúc source
 

@@ -24,6 +24,33 @@ Lỗi không lường trước       → AllExceptionsFilter bắt, trả 500 ge
 - `message` có thể là `string` (lỗi đơn) hoặc `string[]` (nhiều lỗi validate cùng lúc từ `class-validator`) — giữ nguyên hành vi mặc định của `ValidationPipe`, không ép về 1 string.
 - `requestId` luôn có mặt (trừ khi middleware chưa chạy tới, cực hiếm) — dùng để đối chiếu với dòng log server khi debug/support (xem [§4](#4-request-id--trace-1-request-qua-nhiều-dòng-log)).
 - Prisma error được map: `P2002` → `409` (unique), `P2003` → `409` (foreign key), `P2011` → `400` (required field), `P2014` → `409` (required relation), `P2025` → `404` (record không tồn tại); mã khác → `500`. Mapping implementation nằm tại `src/http/filters/all-exceptions.filter.ts`.
+- Response **không có** field `code` hay `details`. Thứ tự filter chọn status và message ánh xạ Prisma: [03-api.md §4](../architecture/03-api.md#4-định-dạng-lỗi).
+
+### 2.1. Bảng lỗi
+
+Lỗi nghiệp vụ (`src/common/errors/business-errors.ts`), đổi sang HTTP ở `BUSINESS_ERROR_STATUS` của `AllExceptionsFilter`. Lớp con của một class dưới đây nhận status của class cha. Lớp con trực tiếp của `BusinessError` không có trong bảng → `500 Internal server error`.
+
+| Class                  | HTTP | Dùng khi                                                                                        | Ví dụ trong code                                                                                                                                  |
+| ---------------------- | ---- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `InvalidInputError`    | 400  | Input đúng kiểu DTO nhưng sai luật nghiệp vụ                                                    | Danh mục làm cha của chính nó (`admin-category.service.ts`); thiếu `Idempotency-Key` (`checkout-input.ts`); Tính thử thiếu hàng                   |
+| `UnauthenticatedError` | 401  | Không xác định được người gọi                                                                   | Sai email/mật khẩu (`session.service.ts`); Google ID token sai hoặc chưa cấu hình `GOOGLE_CLIENT_ID` (`google-login.service.ts`)                  |
+| `ForbiddenError`       | 403  | Biết người gọi nhưng tài nguyên không thuộc về họ                                               | Tính thử của người mua khác (`place-cod-order.service.ts`)                                                                                        |
+| `NotFoundError`        | 404  | Tài nguyên không có hoặc không được thấy                                                        | Giỏ, Biến thể, địa chỉ, Tính thử không tồn tại                                                                                                    |
+| `ConflictError`        | 409  | Trạng thái hiện tại không cho phép thao tác: trùng, hết hàng, dữ liệu đã đổi, request song song | Hết hàng khi thêm vào giỏ (`cart.service.ts`); Tính thử hết hạn hoặc lệch fingerprint, vượt hạn mức COD, `Idempotency-Key` dùng lại với body khác |
+| `UnprocessableError`   | 422  | Request đúng dạng nhưng tài nguyên ngoài chưa sẵn sàng                                          | Gắn ảnh khi file chưa upload hoặc sai định dạng/kích thước (`admin-product-image.service.ts`, `admin-category-image.service.ts`)                  |
+| `UnavailableError`     | 503  | Dịch vụ ngoài lỗi hoặc thiếu cấu hình                                                           | Cổng VNPay/MoMo lỗi hoặc thiếu biến `VNPAY_*`/`MOMO_*` (`modules/payment/infrastructure/`)                                                        |
+
+Lỗi HTTP ném ở tầng HTTP (không phải `BusinessError`) giữ status của Nest:
+
+| Nguồn                                                            | HTTP | `message`                                                          |
+| ---------------------------------------------------------------- | ---- | ------------------------------------------------------------------ |
+| `ValidationPipe` (DTO sai, field lạ)                             | 400  | Mảng lỗi field                                                     |
+| `JwtAuthGuard`, `OptionalCustomerAuthGuard`                      | 401  | `Unauthorized`                                                     |
+| `PermissionsGuard`, `AccountTypeGuard` trả `false`               | 403  | `Forbidden resource`                                               |
+| `ThrottlerGuard`                                                 | 429  | `ThrottlerException: Too Many Requests`                            |
+| `EmailThrottlerGuard`                                            | 429  | `Too many requests`                                                |
+| `CloudinaryClient` (`ServiceUnavailableException`)               | 503  | `Image storage is not configured` / `Image storage is unavailable` |
+| `cart.controller.ts` thiếu `X-Cart-Session` ở `POST /cart/merge` | 400  | `X-Cart-Session is required`                                       |
 
 ## 3. Log level — khi nào log gì
 

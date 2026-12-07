@@ -19,6 +19,7 @@
 | 09  | [09-deployment.md](./09-deployment.md)               | Docker, CI/CD, topology, rollout                                                                                                                                                              |
 | 10  | [10-nfr.md](./10-nfr.md)                             | Yêu cầu phi chức năng                                                                                                                                                                         |
 | 11  | [11-database.md](./11-database.md)                   | Schema mục tiêu: bảng, cột, ràng buộc, index                                                                                                                                                  |
+| 12  | [12-configuration.md](./12-configuration.md)         | Biến môi trường theo code hiện tại: bắt buộc, mặc định, cách kiểm, ai đọc, biến chỉ có trong `.env.example`                                                                                   |
 | —   | [modules/](./modules/README.md)                      | Thiết kế chi tiết từng module: `identity`, `catalog`, `pricing`, `cart`, `inventory`, `ordering`, `payments`, `refunds-returns`, `fulfillment`, `notifications`, `compliance`, `admin-config` |
 
 ## 2. Quy ước viết

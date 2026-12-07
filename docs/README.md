@@ -17,7 +17,7 @@ Thứ tự đọc:
 
 1. [`canonical/business/`](canonical/business/README.md): yêu cầu nghiệp vụ, **nguồn ưu tiên** khi có mâu thuẫn: tầm nhìn & phạm vi, vai trò & phân quyền, user stories, quy tắc nghiệp vụ (`BR-*`), vòng đời Đơn hàng, tuân thủ pháp lý.
 2. [`../GLOSSARY.md`](../GLOSSARY.md): thuật ngữ chuẩn.
-3. [`canonical/architecture/`](canonical/architecture/README.md): kiến trúc & thiết kế hệ thống, chia theo chủ đề và theo module; [`11-database.md`](canonical/architecture/11-database.md) là schema mục tiêu.
+3. [`canonical/architecture/`](canonical/architecture/README.md): kiến trúc & thiết kế hệ thống, chia theo chủ đề và theo module; [`11-database.md`](canonical/architecture/11-database.md) là schema mục tiêu; [`12-configuration.md`](canonical/architecture/12-configuration.md) liệt kê mọi biến môi trường.
 4. [`canonical/adr/`](canonical/adr/README.md): các quyết định khó đảo ngược; đọc `implementation` của từng ADR trước khi dựa vào nó.
 5. [`canonical/conventions/`](canonical/conventions/README.md): quy ước code, API, config, lỗi/log, Prisma. Git, commit và PR ở [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 6. [`canonical/testing/`](canonical/testing/README.md): chiến lược kiểm thử Backend và traceability luật → kịch bản → tầng test.
@@ -50,7 +50,7 @@ docs/
 ├── agents/             # execution workflow, flows/, workflows/, issue tracker, code review (một phần sync từ workspace)
 ├── canonical/          # TÀI LIỆU CHÍNH THỐNG
 │   ├── adr/            # quyết định đã chấp nhận
-│   ├── architecture/   # 01-…11- theo chủ đề, modules/<module>.md
+│   ├── architecture/   # 01-…12- theo chủ đề, modules/<module>.md
 │   ├── business/       # tầm nhìn, actor, user story, BR-*, vòng đời Đơn hàng, tuân thủ
 │   ├── conventions/    # README + quy ước viết code theo chủ đề
 │   └── testing/        # strategy, traceability
@@ -65,6 +65,6 @@ docs/
 
 - [`openapi/openapi.json`](openapi/openapi.json) là API Contract, nằm ngoài hai nhóm. Workflow tag Contract Version (`openapi-version.yml`) và `contract-bump` của CMS, Storefront đọc đúng đường dẫn này; không di chuyển.
 - `canonical/business/` là nguồn ưu tiên khi mâu thuẫn với `canonical/architecture/`, `canonical/adr/` hoặc `canonical/conventions/`.
-- `canonical/architecture/` đánh số theo chủ đề (`01-`…`11-`) và có `modules/<module>.md` cho từng module.
+- `canonical/architecture/` đánh số theo chủ đề (`01-`…`12-`) và có `modules/<module>.md` cho từng module.
 - `agents/` có thư mục con `flows/` (flow dùng chung `feature`, `ship`) và `workflows/` (adapter theo nền tảng); xem [ADR 0014](canonical/adr/0014-shared-agent-flow-native-adapters.md).
 - Ticket có thêm `guide.md` (hướng dẫn tự code); Initiative có thể có `research/` và `assets/` riêng.

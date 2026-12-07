@@ -7,7 +7,7 @@
 ## 1. Trách nhiệm (thiết kế mục tiêu)
 
 - Sở hữu: Tài khoản (Khách hàng, Staff, Admin), vai trò và phân quyền, xác thực/đăng nhập, phiên (refresh token, `session_version`), token xác thực email và đặt lại mật khẩu.
-- Không sở hữu: hồ sơ Khách hàng và sổ địa chỉ. Module `customer` trong tương lai sở hữu hồ sơ Khách hàng và quản lý địa chỉ; hiện chưa triển khai module này hay quản lý địa chỉ.
+- Không sở hữu: hồ sơ Khách hàng và sổ địa chỉ. Module `customer` trong tương lai sở hữu hồ sơ Khách hàng và quản lý địa chỉ; module này chưa có, hồ sơ và sổ địa chỉ hiện nằm tạm trong `identity` (§10.1).
 - Quy tắc: mỗi email thuộc **một** Tài khoản (không phân biệt hoa thường); Tài khoản nội bộ có đúng một vai trò `staff` hoặc `admin` và không dùng được storefront: một endpoint `/auth/login` chung trả `role`, FE từ chối sai kênh, server chặn route chỉ dành cho Khách hàng bằng `@AuthorizeAccountType('CUSTOMER')` ([ADR 0005](../../adr/0005-four-actor-authorization-model.md)).
 - Không sở hữu: đơn của Khách vãng lai (`ordering` gắn `user_id` theo luồng email xác thực mục tiêu), audit log (`admin-config`).
 
@@ -104,11 +104,12 @@ US-501–506, US-1001; business/02 §1–2, §4; ADR 0005, ADR 0011.
 ### 10.1. Ranh giới và hành vi hiện tại
 
 - `src/modules/identity/**` hiện thực tài khoản, đăng nhập/xác thực, khôi phục mật khẩu, hồ sơ tài khoản đọc, quản lý Staff và RBAC cho tài khoản nội bộ. Tài khoản Khách hàng vẫn là loại tài khoản trong identity; đây không phải module Customer.
-- Hiện có `POST /auth/register`, `/auth/verify-email`, `/auth/resend-verification`, `/auth/login`, `/auth/refresh`, `/auth/forgot-password`, `/auth/reset-password`, `/auth/logout`, `/auth/logout-all`, `GET /auth/me`; storefront `GET /me` chỉ đọc hồ sơ Customer. Prefix triển khai cấu hình trong ứng dụng là `/api/v1`.
+- Hiện có `POST /auth/register`, `/auth/verify-email`, `/auth/resend-verification`, `/auth/login`, `/auth/google`, `/auth/refresh`, `/auth/forgot-password`, `/auth/reset-password`, `/auth/logout`, `/auth/logout-all`, `GET /auth/me`; storefront `GET /me`, `PATCH /me` và `GET`/`POST /me/addresses`, `PATCH`/`DELETE /me/addresses/:addressId` (`me.controller.ts`). Prefix triển khai cấu hình trong ứng dụng là `/api/v1`.
 - Quản lý Staff hiện có `GET /admin/staff`, `GET /admin/staff/:id`, `POST /admin/staff`, `PATCH /admin/staff/:id`, `POST /admin/staff/:id/disable` và `/enable`. Quản lý quyền/vai trò hiện có `/admin/permissions`, CRUD `/admin/roles` và `PUT`/`DELETE /admin/internal-accounts/:accountId/roles/:roleId` để gán/gỡ vai trò.
 - Đăng ký tạo tài khoản Customer chưa xác minh và mã email 6 chữ số; xác thực email giới hạn 5 lần thử sai cho mỗi mã, hết hạn sau 10 phút. Gửi email là best-effort sau khi ghi dữ liệu. Đăng nhập cần mật khẩu hợp lệ, tài khoản đang hoạt động và email đã xác minh; access JWT mang các claim vai trò/quyền và `sessionVersion`. Refresh token được xoay vòng, lưu hash; phát hiện dùng lại sẽ thu hồi các refresh token còn hoạt động. Đặt lại mật khẩu thu hồi refresh token.
-- Customer hiện có `GET /me` chỉ trả `id`, `email`, `fullName`, `phone`; không có cập nhật hồ sơ. Không có module Customer hay API quản lý địa chỉ trong mã identity đã kiểm tra.
-- Các luồng Google OAuth/liên kết provider, outbox và sự kiện email trong §§5–6, phiên khách vãng lai, job dọn token và API hồ sơ/địa chỉ Customer là thiết kế mục tiêu, không được hiện thực trong các file identity hiện tại. Các endpoint `/auth/google`, `PATCH /me` và `/me/addresses` không có trong controller hiện tại. Việc tạo Admin bằng CLI không phải endpoint HTTP; tích hợp CLI nằm ngoài phạm vi file identity của kiểm kê này.
+- Hồ sơ Customer: `GET /me` trả `id`, `email`, `fullName`, `phone`, `interfaceLocale`, `emailLocale`; `PATCH /me` sửa `fullName`, `phone`, `interfaceLocale`, `emailLocale` (`vi`/`en`). Sổ địa chỉ: CRUD `/me/addresses` trên bảng `customer_addresses`; đặt `isDefault` thì bỏ mặc định của địa chỉ khác trong cùng giao dịch; địa chỉ không thuộc người gọi → 404. Mọi route `/me*` dùng `@AuthorizeAccountType('CUSTOMER')`. Bảng, cột `users.interface_locale`, `email_locale`, `google_subject` đến từ migration `20261122190000_customer_profile_addresses`. Chưa có module `customer`; phần này nằm trong `identity` ([Ticket 57](../../../supporting/plan/tasks/todo/57-users-table-ownership/spec.md)).
+- Đăng nhập Google: `POST /auth/google` nhận Google ID token, kiểm bằng `OAuth2Client.verifyIdToken` với `audience` = `GOOGLE_CLIENT_ID` (`google-oauth-identity.verifier.ts`); thiếu biến → 401. Liên kết lưu ở cột `users.google_subject`, không có bảng `user_auth_providers`. Email chưa có Tài khoản → tạo Customer đã xác thực email; email thuộc Tài khoản không phải `CUSTOMER` hoặc không `ACTIVE` → 401 lỗi chung; Customer chưa xác thực email → 401 `Email is not verified` (khác §5.2, nơi thiết kế mục tiêu liên kết và coi email là đã xác thực).
+- Outbox và sự kiện email trong §§5–6, phiên khách vãng lai và job dọn token là thiết kế mục tiêu, chưa có trong code. Việc tạo Admin bằng CLI không phải endpoint HTTP; tích hợp CLI nằm ngoài phạm vi file identity của kiểm kê này.
 - Thời hạn access token hiện mặc định `15m`, refresh token `7d` (có thể cấu hình); mã xác thực email `10 phút`, password reset `1 giờ`. Vì vậy đề xuất `30 ngày` trong §9 là mục tiêu/chưa đồng nhất với mặc định triển khai.
 
 ### 10.2. Kiểm kê file triển khai
@@ -231,6 +232,6 @@ Liệt kê các unit spec trong identity, E2E quản trị identity, E2E storefr
 
 ### 10.4. Khoảng trống phạm vi
 
-- Không có Customer module hoặc implementation quản lý địa chỉ trong `src/modules/identity/**`; việc tạo module Customer, sở hữu hồ sơ/địa chỉ và triển khai các route tương ứng vẫn là công việc tương lai.
-- Google OAuth, outbox/sự kiện nghiệp vụ, phiên guest và job dọn token chỉ có trong thiết kế mục tiêu ở tài liệu này; các file identity được kiểm kê không triển khai chúng.
+- Chưa có module Customer; hồ sơ và sổ địa chỉ Customer đang nằm trong `src/modules/identity/**` (§10.1). Tách sang module `customer` là việc tương lai ([Ticket 57](../../../supporting/plan/tasks/todo/57-users-table-ownership/spec.md)).
+- Outbox/sự kiện nghiệp vụ, phiên guest và job dọn token chỉ có trong thiết kế mục tiêu ở tài liệu này; các file identity được kiểm kê không triển khai chúng.
 - Kiểm kê test chỉ gồm các file được liệt kê ở §10.3; không đánh giá schema/migration, triển khai CLI hay các module khác. Các test dùng chung về mail/health/metrics và test catalog không được lặp lại ở đây.

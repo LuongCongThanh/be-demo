@@ -4,6 +4,8 @@
 
 Tài liệu này dành cho **dev trong team tự đọc và tự viết code** khi cần đọc/thêm 1 biến môi trường mới trong project. Đọc xong, bạn biết: đặt tên biến thế nào, khai bắt buộc hay optional ở đâu, và vì sao app **không boot được** nếu thiếu biến bắt buộc — thay vì tự hỏi tại sao production crash lúc nửa đêm khi gọi tới 1 endpoint ít dùng.
 
+Danh sách mọi biến hiện có (bắt buộc, mặc định, ai đọc): [12-configuration.md](../architecture/12-configuration.md).
+
 Convention này áp dụng cho **mọi** biến môi trường app đọc lúc runtime (không áp dụng cho biến chỉ dùng bởi script/tool ngoài app, vd. `POSTMAN_API_KEY` — xem [§4](#4-biến-bắt-buộc-vs-biến-optional)).
 
 ## 1. Nguyên tắc cốt lõi: không đọc thẳng `process.env`
@@ -110,5 +112,6 @@ FRONTEND_URL=
 - [ ] Đặt tên `UPPER_SNAKE_CASE`, đúng prefix nhóm chức năng (nếu có nhóm liên quan)
 - [ ] Thêm field vào `../../src/config/env.validation.ts` — bắt buộc (không `@IsOptional()`) hay optional (`@IsOptional()` + default ở nơi `config.get()`)
 - [ ] Thêm dòng tương ứng vào `../../.env.example` (để trống giá trị, kèm comment nếu cần) — cùng PR
+- [ ] Thêm dòng vào [bảng biến môi trường](../architecture/12-configuration.md) (danh sách đầy đủ theo code) — cùng PR. Biến optional để trống mà muốn rơi về default thì cần transform rỗng → `undefined` (xem §1 của bảng đó)
 - [ ] Đọc biến qua `ConfigService.get()`/`getOrThrow()`, không đọc thẳng `process.env` — kể cả khi extend 1 class khác cần giá trị trước `super()`, vẫn dùng `ConfigService` qua tham số constructor (xem [§1](#1-nguyên-tắc-cốt-lõi-không-đọc-thẳng-processenv))
 - [ ] Nếu là secret: xác nhận không hardcode giá trị thật ở đâu trong code/test/comment

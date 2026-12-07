@@ -25,7 +25,7 @@ docs/supporting/plan/
 
 | Thư mục                           | Số nhiệm vụ | Ý nghĩa                                    |
 | --------------------------------- | ----------- | ------------------------------------------ |
-| [tasks/todo/](./tasks/todo)       | 35          | Chưa hoàn tất: 34 `todo`, 1 `in-progress`. |
+| [tasks/todo/](./tasks/todo)       | 36          | Chưa hoàn tất: 34 `todo`, 2 `in-progress`. |
 | [tasks/done/](./tasks/done)       | 55          | Đã hợp nhất.                               |
 | [tasks/wontfix/](./tasks/wontfix) | 2           | Đã quyết định không làm, lý do trong spec. |
 
@@ -87,6 +87,7 @@ Kế hoạch phát hành liên repo (Phase, việc của từng repo): `docs/bus
 | 90  | [Lưu hash của `sessionId` giỏ vãng lai, không lưu nguyên văn](./tasks/todo/90-hash-guest-cart-session/spec.md)                           | todo        | —                                                                                                                                                       |
 | 91  | [Sinh lại Mã đơn khi trùng thay vì làm hỏng request đặt đơn](./tasks/todo/91-retry-order-number-conflict/spec.md)                        | todo        | —                                                                                                                                                       |
 | 92  | [Bỏ `PaymentModule` khỏi `imports` của `CheckoutModule` khi chưa dùng](./tasks/todo/92-checkout-drop-payment-import/spec.md)             | todo        | —                                                                                                                                                       |
+| 93  | [Tài liệu cấu hình, hợp đồng lỗi và request pipeline theo code hiện tại](./tasks/todo/93-as-built-api-config-docs/spec.md)               | in-progress | —                                                                                                                                                       |
 
 ### Đã hoàn tất (`tasks/done/`)
 

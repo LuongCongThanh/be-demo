@@ -12,6 +12,8 @@ Mục tiêu: luôn trả lời được "tiền và tồn kho của đơn này �
 - **Che PII** (email, SĐT, địa chỉ, tên) trước khi ghi; IP chỉ ghi dạng HMAC ([05-auth-security.md](./05-auth-security.md) mục 8). Lưu 30 ngày (business/06 mục 5).
 - Lỗi gửi về Sentry với data scrubbing bắt buộc bật.
 
+**As-built:** log hiện **không** phải JSON. `AppLogger` (`src/infrastructure/observability/logging/app-logger.ts`) là `ConsoleLogger` của Nest với định dạng text mặc định, chỉ thêm tiền tố `[requestId]` vào message khi đang trong một request (`RequestContext`, `AsyncLocalStorage`). Ví dụ: `[Nest] 46792 - … LOG [MailService] [922cba7c-…] …`. Đã có: `X-Request-Id` nhận từ upstream hoặc sinh mới ([03-api.md §1](./03-api.md#1-request-pipeline)), chỉ log lỗi ≥ 500 trong `AllExceptionsFilter`. Chưa có: field có cấu trúc (`module`, `order_id`…), che PII tập trung, IP dạng HMAC, Sentry, thời hạn lưu log. Metric hiện có: `GET /metrics` (prom-client) với `http_requests_total` và `http_request_duration_seconds` theo `method`, `route`, `status_code`.
+
 **Audit log** (khác log ứng dụng, lưu trong DB): mọi thao tác ghi back-office — ai, lúc nào, trước/sau (business/02 mục 4), điều chỉnh Tồn kho (BR-INV-09), chuyển trạng thái Đơn, Hoàn tiền.
 
 ## 2. Metric

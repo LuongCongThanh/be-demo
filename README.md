@@ -32,8 +32,10 @@ Chạy toàn bộ bằng Docker: `docker compose up --build`.
 | `ADMIN_BOOTSTRAP_EMAIL`, `ADMIN_BOOTSTRAP_PASSWORD`                        | ✓        | Tài khoản admin đầu tiên khi seed |
 | `PORT`, `JWT_ACCESS_TTL`, `REFRESH_TOKEN_TTL`, `REFRESH_TOKEN_COOKIE_NAME` |          | Có giá trị mặc định               |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`            |          | Gửi email                         |
-| `FRONTEND_URL`                                                             |          | Link trong email                  |
+| `FRONTEND_URL`                                                             |          | CORS, link trong email            |
 | `POSTMAN_API_KEY`, `POSTMAN_COLLECTION_ID`                                 |          | Chỉ cho `npm run postman:sync`    |
+
+Bảng trên chỉ gồm biến hay dùng. Đủ mọi biến (Swagger, Google, Cloudinary, VNPay, MoMo), mặc định, cách kiểm và biến có trong `.env.example` nhưng app không đọc (`REDIS_URL`, `S3_*`, `GHN_*`): [docs/canonical/architecture/12-configuration.md](docs/canonical/architecture/12-configuration.md).
 
 Ứng dụng validate env lúc khởi động và dừng ngay nếu thiếu biến bắt buộc (`src/config/env.validation.ts`).
 

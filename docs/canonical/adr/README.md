@@ -16,7 +16,7 @@ Mỗi ADR theo khuôn ở [docs-structure.md](../../agents/docs-structure.md) m�
 | [0005](./0005-four-actor-authorization-model.md)                   | Phân quyền theo bốn vai trò: guest, customer, staff, admin                                                 | `partial`        |
 | [0006](./0006-manual-refund-mvp-scope.md)                          | Hoàn tiền MVP: ghi nhận thủ công, yêu cầu Hoàn tiền tự tạo cho khoản thu sai                               | `not-started`    |
 | [0007](./0007-outbox-done-means-downstream-ack.md)                 | Một outbox event chỉ "xong" khi có downstream acknowledgement, không phải khi enqueue                      | `not-started`    |
-| [0008](./0008-redis-outage-degrades-not-unready.md)                | Redis mất kết nối chỉ làm suy giảm tính năng, không bao giờ đánh dấu API replica là unready                | `done`           |
+| [0008](./0008-redis-outage-degrades-not-unready.md)                | Redis mất kết nối chỉ làm suy giảm tính năng, không bao giờ đánh dấu API replica là unready                | `partial`        |
 | [0009](./0009-cart-row-lock-over-optimistic-version.md)            | Dùng row lock cho Giỏ hàng khi checkout, không dùng cột version                                            | `partial`        |
 | [0010](./0010-stock-decremented-at-order-awaiting-dispatch.md)     | Trừ Tồn kho khi đơn được xác lập, theo dõi phần đã bán là Hàng chờ xuất                                    | `partial`        |
 | [0011](./0011-guest-identity-by-order-code-and-phone.md)           | Khách vãng lai được nhận diện bằng Mã đơn + số điện thoại; đơn chỉ gắn vào Tài khoản qua email đã xác thực | `partial`        |
