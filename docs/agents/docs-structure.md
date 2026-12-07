@@ -41,6 +41,40 @@ Repo được thêm thư mục bảng này không có (ví dụ `openapi/` của
 
 Mỗi file mục lục (`README.md`) trong `canonical/` mở đầu bằng dòng "**Tài liệu chính thống**: phải tuân theo khi code"; trong `supporting/` là "**Tài liệu bổ trợ**: chỉ tham khảo, không phải luật".
 
+## ADR
+
+Một file `canonical/adr/NNNN-<slug>.md` (workspace: `docs/adr/`), số tăng dần, không đánh lại. Khuôn chung cho mọi repo:
+
+```markdown
+---
+status: accepted
+date: 2026-11-20
+implementation: partial
+supersedes: []
+superseded-by: []
+---
+
+# <Quyết định, viết như một câu khẳng định>
+
+## Bối cảnh
+## Quyết định
+## Các phương án đã cân nhắc
+## Hệ quả
+## Trạng thái triển khai
+```
+
+| Trường | Giá trị | Nghĩa |
+|---|---|---|
+| `status` | `proposed`, `accepted`, `superseded`, `deprecated` | Quyết định còn hiệu lực hay không. Bị thay một phần vẫn là `accepted`; ghi số ADR thay vào `superseded-by` và ghi chú ngay tại câu bị thay. |
+| `date` | `YYYY-MM-DD` | Ngày chấp nhận. ADR cũ không ghi ngày thì lấy ngày commit đầu tiên của file. |
+| `implementation` | `done`, `partial`, `not-started` | Code đã theo quyết định tới đâu. Xác minh bằng source, không bằng tracker. |
+| `supersedes`, `superseded-by` | Danh sách số ADR, ví dụ `[0004]` | Hai chiều: ADR mới ghi `supersedes`, ADR cũ ghi `superseded-by`. |
+
+- Khi `implementation` khác `done`, phải có mục `## Trạng thái triển khai` ghi phần chưa có, phần code đang làm khác, và Ticket theo dõi. Agent đọc ADR `partial` hoặc `not-started` không được coi phần chưa có là hành vi hiện tại.
+- Repo được thêm heading (ví dụ `## Migration`), nhưng không bỏ bốn heading đầu. Trạng thái và ngày chỉ ghi ở frontmatter.
+- Không viết lại ADR đã `accepted`. Muốn đổi quyết định thì viết ADR mới thay nó. Được sửa frontmatter, mục `## Trạng thái triển khai`, link hỏng, và thêm ghi chú thay thế hoặc ghi chú sự thật đã đổi tại câu liên quan (ví dụ "Ticket 66 đã đổi sang header").
+- ADR viết trước luật ngôn ngữ (ADR 0007 của workspace) giữ nguyên lời văn tiếng Anh. Chỉ đổi heading sang khuôn trên và thêm frontmatter.
+
 ## `supporting/plan/`
 
 ```
