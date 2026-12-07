@@ -3,7 +3,7 @@ status: accepted
 date: 2026-12-07
 implementation: done
 supersedes: [0005]
-superseded-by: []
+superseded-by: [0022]
 ---
 
 # Back-office phân quyền theo Quyền của Vai trò do Admin cấu hình
@@ -15,8 +15,8 @@ superseded-by: []
 ## Quyết định
 
 - **Quyền** (`Permission`) là enum cố định trong code (`src/security/contracts/permission.enum.ts`), nhóm theo tiền tố `CATALOG_*`, `PRICING_*`, `ADMINISTRATION_*`. Thêm Quyền là thêm giá trị enum kèm migration cấp nó cho Vai trò `Admin`.
-- **Vai trò** là tập Quyền có tên, lưu ở `roles`, `role_permissions` (`permission` là chuỗi giá trị enum), `user_roles` (`prisma/schema/identity.prisma`). Một Tài khoản nội bộ có thể có nhiều Vai trò.
-- `Admin` và `Staff` là Vai trò hệ thống (`is_system`): không xoá, không đổi tên. Quyền của `Admin` luôn bằng toàn bộ enum, tính trong code, không sửa được. `Staff` sửa được Quyền. Admin tạo thêm Vai trò tuỳ biến qua `/admin/roles` (Ticket 17).
+- **Vai trò** là tập Quyền có tên, lưu ở `roles`, `role_permissions` (`permission` là chuỗi giá trị enum), `user_roles` (`prisma/schema/identity.prisma`). Một Tài khoản nội bộ có thể có nhiều Vai trò. _(Bị thay bởi [ADR 0022](./0022-two-fixed-roles-and-link-based-activation.md): mỗi Tài khoản nội bộ có đúng một trong hai Vai trò cố định.)_
+- `Admin` và `Staff` là Vai trò hệ thống (`is_system`): không xoá, không đổi tên. Quyền của `Admin` luôn bằng toàn bộ enum, tính trong code, không sửa được. `Staff` sửa được Quyền. Admin tạo thêm Vai trò tuỳ biến qua `/admin/roles` (Ticket 17). _(Bị thay bởi [ADR 0022](./0022-two-fixed-roles-and-link-based-activation.md): không sửa Quyền của `Staff`, không có Vai trò tuỳ biến.)_
 - Đúng một Tài khoản active giữ Vai trò `Admin`: không gán `Admin` cho tài khoản thứ hai, không gỡ `Admin` khỏi tài khoản active duy nhất, không vô hiệu hoá tài khoản đang giữ nó.
 - Mỗi route back-office khai tường minh Quyền cần có bằng `@Authorize(Permission…)`; tài khoản phải có **mọi** Quyền khai báo (`PermissionsGuard`).
 - Loại tài khoản tách khỏi Quyền: `users.role` (`AccountType`: `CUSTOMER`, `STAFF`, `ADMIN`) là danh tính, không phải Vai trò. Route chỉ cho Khách hàng khai `@AuthorizeAccountType('CUSTOMER')` (`AccountTypeGuard`), vì Khách hàng không có Quyền back-office nào.

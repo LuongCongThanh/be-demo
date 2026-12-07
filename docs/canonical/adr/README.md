@@ -30,3 +30,4 @@ Mỗi ADR theo khuôn ở [docs-structure.md](../../agents/docs-structure.md) m�
 | [0019](./0019-product-lifecycle-with-toggled-offerings.md)         | Sản phẩm một vòng đời, Phương thức bán chỉ bật hoặc tắt                                                    | `partial`        |
 | [0020](./0020-suit-links-products-and-cart-holds-only-variants.md) | Bộ vest là Sản phẩm liên kết các món; Giỏ hàng và Đơn hàng chỉ có Biến thể                                 | `partial`        |
 | [0021](./0021-rbac-permissions-per-route.md)                       | Back-office phân quyền theo Quyền của Vai trò do Admin cấu hình                                            | `done`           |
+| [0022](./0022-two-fixed-roles-and-link-based-activation.md)        | Back-office chỉ có hai Vai trò cố định; mọi Tài khoản đặt mật khẩu qua link gửi tới email                  | `not-started`    |

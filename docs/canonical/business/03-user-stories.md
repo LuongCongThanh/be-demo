@@ -19,6 +19,7 @@
 | E9   | Khuyến mãi                   | Admin                  |
 | E10  | Quản trị hệ thống            | Admin                  |
 | E11  | Dữ liệu cá nhân              | Guest, Customer, Staff |
+| E12  | Đăng nhập back-office        | Quản lý shop, Admin    |
 
 ---
 
@@ -169,25 +170,35 @@
 
 ## E5. Tài khoản Khách hàng
 
-### US-501 · Đăng ký bằng email · P1
+Luồng và sơ đồ của epic này: [07-identity-access.md](./07-identity-access.md). Quy tắc chung: BR-AUTH-01 tới BR-AUTH-08.
 
-- AC1: Email chưa tồn tại, mật khẩu đạt yêu cầu tối thiểu, tick đồng ý dữ liệu cá nhân thì tạo tài khoản và gửi email xác thực.
-- AC2: Mọi lần đăng ký hợp lệ về định dạng đều nhận cùng một phản hồi "Kiểm tra email để xác thực tài khoản", dù email đã tồn tại hay chưa, để không lộ email nào đã có Tài khoản. Email đã thuộc một Tài khoản Khách hàng chưa xác thực thì gửi lại email xác thực; đã thuộc Tài khoản đã xác thực, hoặc Tài khoản Staff/Admin, thì gửi cho chủ email thư báo "có người vừa thử đăng ký bằng email của bạn". Không tạo Tài khoản mới và không đổi mật khẩu của Tài khoản đã có.
-- AC3: Sau khi email được xác thực (kể cả qua đăng nhập Google), các đơn đặt như Khách vãng lai bằng cùng email được gắn vào Tài khoản (BR-ORD-08).
-- AC4: Khách hàng đã xác thực email mà đặt đơn như Khách vãng lai bằng cùng email thì đơn được gắn vào Tài khoản ngay lúc đặt (BR-ORD-08).
+### US-501 · Đăng ký và kích hoạt Tài khoản · P1
+
+**Là** Khách vãng lai, **tôi muốn** tạo Tài khoản bằng email **để** lưu sổ địa chỉ và xem lịch sử đơn.
+
+- AC1: Form đăng ký chỉ gồm email, họ tên và một checkbox đồng ý xử lý dữ liệu cá nhân, không tick sẵn, có liên kết tới chính sách bảo mật (CMP-01). Không có ô mật khẩu, không có ô số điện thoại. Chưa tick đồng ý thì không gửi được.
+- AC2: Cho trước email chưa thuộc Tài khoản nào, khi gửi form hợp lệ, thì hệ thống tạo Tài khoản Khách hàng ở trạng thái Chờ kích hoạt, lưu bằng chứng đồng ý (CMP-02) và gửi Link kích hoạt (BR-AUTH-02).
+- AC3: Mọi lần đăng ký hợp lệ về định dạng nhận cùng một phản hồi "Kiểm tra email để kích hoạt tài khoản", dù email đã có Tài khoản hay chưa (BR-AUTH-01). Email thuộc Tài khoản Khách hàng Chờ kích hoạt thì gửi Link kích hoạt mới; email thuộc Tài khoản Hoạt động hoặc Tài khoản nội bộ thì gửi cho chủ email thư báo "có người vừa thử đăng ký bằng email của bạn". Không tạo Tài khoản mới và không đổi gì ở Tài khoản đã có.
+- AC4: Mở Link kích hoạt còn hiệu lực thì vào trang đặt mật khẩu: nhập mật khẩu và nhập lại (BR-AUTH-03). Đặt xong thì Tài khoản chuyển sang Hoạt động, email được coi là đã xác thực, và Khách hàng được đăng nhập luôn, không phải nhập lại.
+- AC5: Link đã dùng, đã bị thay bằng link mới hoặc quá hạn thì báo "Link không còn hiệu lực", kèm nút gửi lại Link kích hoạt.
+- AC6: Tài khoản Chờ kích hoạt đăng nhập bằng email + mật khẩu thì nhận lỗi chung như sai mật khẩu. Hệ thống không tự xoá Tài khoản Chờ kích hoạt.
+- AC7: Ngay khi Tài khoản được kích hoạt (kể cả qua đăng nhập Google), các đơn đặt như Khách vãng lai bằng cùng email được gắn vào Tài khoản (BR-ORD-08).
+- AC8: Khách hàng đã kích hoạt mà đặt đơn như Khách vãng lai bằng cùng email thì đơn được gắn vào Tài khoản ngay lúc đặt (BR-ORD-08).
 
 ### US-502 · Đăng nhập bằng email hoặc Google · P1
 
-- AC1: Đăng nhập Google lần đầu bằng email chưa có Tài khoản thì tạo Tài khoản mới.
-- AC2: Đăng nhập Google bằng email đã có Tài khoản email + mật khẩu thì liên kết vào Tài khoản đó. Nếu Tài khoản đó chưa xác thực email, mật khẩu cũ bị xoá và mọi phiên đăng nhập cũ mất hiệu lực, để người đã đăng ký trước bằng email của người khác không giữ được quyền truy cập.
-- AC3: Đăng nhập sai nhiều lần liên tiếp thì tạm khoá đăng nhập trong một khoảng thời gian.
-- AC4: Email thuộc Tài khoản Staff hoặc Admin thì không đăng nhập storefront được, kể cả bằng Google; báo lỗi chung. Với email/mật khẩu, storefront từ chối theo vai trò trả về khi đăng nhập; mọi thao tác mua hàng vẫn bị hệ thống chặn theo vai trò (xem [02-actors-permissions.md](./02-actors-permissions.md) mục 1).
+- AC1: Tài khoản Khách hàng Hoạt động đăng nhập bằng email và mật khẩu đúng thì vào được. Sai email, sai mật khẩu, Tài khoản Chờ kích hoạt hay Đã ẩn danh đều nhận cùng một lỗi "Email hoặc mật khẩu không đúng".
+- AC2: Đăng nhập Google lần đầu bằng email chưa có Tài khoản thì tạo Tài khoản Khách hàng Hoạt động, email coi như đã xác thực, không cần đặt mật khẩu. Trước khi tạo, Người mua phải tick đồng ý xử lý dữ liệu cá nhân như ở US-501 (CMP-01, CMP-02). **[Giả định · kiểm chứng: chủ shop xác nhận bước đồng ý cho đăng ký qua Google]**
+- AC3: Đăng nhập Google bằng email của một Tài khoản Khách hàng đã có thì liên kết vào Tài khoản đó. Tài khoản đang Chờ kích hoạt thì chuyển sang Hoạt động, email coi như đã xác thực, Link kích hoạt cũ hết hiệu lực.
+- AC4: Email thuộc Tài khoản nội bộ thì không đăng nhập storefront được, kể cả bằng Google; báo lỗi chung như AC1 (xem [02-actors-permissions.md](./02-actors-permissions.md) mục 1).
+- AC5: Không khoá Tài khoản sau nhiều lần đăng nhập sai; hệ thống chỉ giới hạn số lần thử theo mạng (BR-AUTH-07).
 
 ### US-503 · Quên mật khẩu · P1
 
-- AC1: Nhập email thì luôn hiện "Nếu email tồn tại, chúng tôi đã gửi hướng dẫn".
-- AC2: Link đặt lại mật khẩu dùng một lần và hết hạn sau 1 giờ.
-- AC3: Đặt lại mật khẩu thành công thì mọi phiên đăng nhập cũ mất hiệu lực.
+- AC1: Nhập email thì luôn hiện "Nếu email tồn tại, chúng tôi đã gửi hướng dẫn" (BR-AUTH-01).
+- AC2: Tài khoản Hoạt động nhận link đặt lại mật khẩu (BR-AUTH-04). Tài khoản Chờ kích hoạt nhận Link kích hoạt mới thay cho link đặt lại.
+- AC3: Đặt lại mật khẩu thành công thì mọi Phiên đăng nhập cũ mất hiệu lực (BR-AUTH-06).
+- AC4: Tài khoản chỉ đăng nhập bằng Google, chưa có mật khẩu, dùng luồng này để đặt mật khẩu lần đầu.
 
 ### US-504 · Sổ địa chỉ · P2
 
@@ -201,6 +212,20 @@
 
 - AC1: Khách hàng sửa được họ tên và số điện thoại (CMP-04).
 - AC2: MVP không cho tự đổi email; muốn dùng email khác thì đăng ký Tài khoản mới.
+
+### US-507 · Đổi mật khẩu · P2
+
+**Là** Khách hàng, **tôi muốn** đổi mật khẩu khi đang đăng nhập **để** giữ Tài khoản an toàn.
+
+- AC1: Nhập mật khẩu hiện tại và mật khẩu mới (BR-AUTH-03). Sai mật khẩu hiện tại thì không đổi.
+- AC2: Đổi xong thì Phiên đăng nhập đang dùng được giữ, mọi Phiên đăng nhập khác mất hiệu lực (BR-AUTH-06).
+- AC3: Tài khoản chưa có mật khẩu (chỉ đăng nhập Google) thì đặt mật khẩu qua US-503.
+- AC4: Khách hàng, Quản lý shop và Admin dùng chung một chức năng đổi mật khẩu (US-1204).
+
+### US-508 · Đăng xuất · P2
+
+- AC1: Đăng xuất thì Phiên đăng nhập trên thiết bị đang dùng kết thúc. Giỏ hàng của Tài khoản vẫn giữ ở server.
+- AC2: "Đăng xuất khỏi mọi thiết bị" thì mọi Phiên đăng nhập của Tài khoản kết thúc, kể cả thiết bị đang dùng.
 
 ---
 
@@ -358,11 +383,17 @@
 
 ## E10. Quản trị hệ thống (Admin)
 
-### US-1001 · Quản lý Tài khoản Staff · P1
+### US-1001 · Quản lý Tài khoản Quản lý shop · P1
 
-- AC1: Tạo, vô hiệu hoá Tài khoản Staff; vô hiệu hoá thì mọi phiên của Tài khoản đó mất hiệu lực ngay.
-- AC2: Email đã thuộc một Tài khoản khác (kể cả Tài khoản Khách hàng) thì không tạo được.
-- AC3: Tài khoản Admin không tạo được trên back-office, chỉ tạo bằng lệnh CLI `npm run cli -- create-admin`.
+**Là** Admin, **tôi muốn** mời và quản lý Tài khoản Quản lý shop **để** người vận hành shop có Tài khoản mà tôi không phải biết mật khẩu của họ.
+
+- AC1: Admin mời bằng cách nhập **email**, không nhập gì khác. Email đã thuộc một Tài khoản (kể cả Tài khoản Khách hàng) thì báo "Email đã được sử dụng" và không mời được.
+- AC2: Mời thành công thì hệ thống tạo Tài khoản Quản lý shop ở trạng thái Chờ kích hoạt và gửi Lời mời (BR-AUTH-02). Người được mời kích hoạt theo US-1201.
+- AC3: Danh sách Tài khoản nội bộ hiện trạng thái Tài khoản và trạng thái Lời mời (Đang chờ, Đã chấp nhận, Hết hạn). Tài khoản chưa có họ tên thì hiện email.
+- AC4: Admin gửi lại Lời mời cho Tài khoản Chờ kích hoạt; Lời mời cũ hết hiệu lực ngay.
+- AC5: Admin sửa được họ tên và email. Đổi email thì email mới phải chưa thuộc Tài khoản nào; mọi Phiên đăng nhập của Tài khoản mất hiệu lực ngay, Tài khoản về Chờ kích hoạt, mật khẩu cũ bị xoá và Lời mời mới gửi tới email mới.
+- AC6: Admin vô hiệu hoá và bật lại được Tài khoản Quản lý shop. Vô hiệu hoá thì mọi Phiên đăng nhập mất hiệu lực ngay (BR-AUTH-06) và Lời mời đang chờ hết hiệu lực. Bật lại Tài khoản đã có mật khẩu thì về Hoạt động; chưa có mật khẩu thì về Chờ kích hoạt và Admin gửi lại Lời mời.
+- AC7: Không có thao tác nào trên Tài khoản Admin. Không tạo được Admin trên back-office (xem [02-actors-permissions.md](./02-actors-permissions.md) mục 1).
 
 ### US-1002 · Cấu hình vận hành · P1
 
@@ -398,3 +429,40 @@
 
 - AC1: Mỗi lần Staff mở chi tiết Khách hàng, mở chi tiết Đơn hàng, hoặc tìm đơn theo số điện thoại đều được ghi lại: ai, lúc nào, xem dữ liệu của ai (CMP-07).
 - AC2: Mở danh sách đơn không được ghi.
+
+---
+
+## E12. Đăng nhập back-office (Quản lý shop, Admin)
+
+Epic này là phía back-office của E5: cùng quy tắc `BR-AUTH-*`, nhưng Tài khoản đến từ Lời mời thay vì tự đăng ký, và không có đăng nhập Google. Luồng và sơ đồ: [07-identity-access.md](./07-identity-access.md).
+
+### US-1201 · Nhận Lời mời và kích hoạt · P1
+
+**Là** Quản lý shop được mời, **tôi muốn** tự đặt mật khẩu từ Lời mời **để** không ai khác biết mật khẩu của tôi.
+
+- AC1: Mở Lời mời còn hiệu lực thì vào trang đặt mật khẩu của back-office: nhập mật khẩu và nhập lại (BR-AUTH-03). Đặt xong thì Tài khoản chuyển sang Hoạt động, Lời mời chuyển sang Đã chấp nhận, và người dùng được đăng nhập back-office luôn.
+- AC2: Lời mời đã dùng, đã bị thay hoặc quá hạn thì báo "Lời mời không còn hiệu lực, liên hệ Admin để được gửi lại". Người được mời không tự gửi lại được.
+- AC3: Tài khoản chưa có họ tên thì back-office hiện email; người dùng tự cập nhật họ tên sau (US-1204).
+
+### US-1202 · Đăng nhập back-office · P1
+
+- AC1: Tài khoản nội bộ Hoạt động đăng nhập bằng email và mật khẩu đúng thì vào được back-office; menu và thao tác theo Vai trò ([02-actors-permissions.md](./02-actors-permissions.md) mục 3.2).
+- AC2: Sai email, sai mật khẩu, Tài khoản Chờ kích hoạt, Tài khoản Vô hiệu hoá, hoặc Tài khoản Khách hàng đều nhận cùng một lỗi "Email hoặc mật khẩu không đúng".
+- AC3: Back-office không có đăng nhập Google.
+- AC4: Không khoá Tài khoản sau nhiều lần đăng nhập sai; hệ thống chỉ giới hạn số lần thử theo mạng (BR-AUTH-07).
+
+### US-1203 · Quên mật khẩu back-office · P1
+
+- AC1: Giống US-503 AC1 và AC3: luôn hiện cùng một thông báo; đặt lại thành công thì mọi Phiên đăng nhập cũ mất hiệu lực. Link đặt lại mở trang của back-office.
+- AC2: Tài khoản Chờ kích hoạt hoặc Vô hiệu hoá không nhận email nào; người dùng vẫn thấy thông báo chung. Tài khoản Chờ kích hoạt cần Admin gửi lại Lời mời.
+- AC3: Admin quên mật khẩu cũng dùng luồng này; không cần dev can thiệp.
+
+### US-1204 · Hồ sơ và đổi mật khẩu của chính mình · P1
+
+- AC1: Quản lý shop và Admin tự sửa được họ tên của mình. Không tự sửa được email và Vai trò.
+- AC2: Đổi mật khẩu theo đúng quy tắc của US-507 (cùng một chức năng cho mọi loại Tài khoản).
+- AC3: Đổi người phụ trách Admin thì người mới đăng nhập bằng thông tin được bàn giao và đổi mật khẩu ngay theo AC2.
+
+### US-1205 · Đăng xuất back-office · P2
+
+- AC1: Giống US-508: đăng xuất thiết bị đang dùng, hoặc đăng xuất khỏi mọi thiết bị.

@@ -16,39 +16,55 @@ _Tránh_: anonymous user, khách lẻ
 Người mua có Tài khoản đã đăng ký.
 _Tránh_: member, thành viên
 
-**Staff** (`Staff`):
-Nhân viên nội bộ xử lý đơn, tồn kho, Đổi trả và Hoàn tiền hằng ngày trên back-office.
-_Tránh_: ORDER_STAFF, STORE_MANAGER, nhân viên kho, operator
+**Quản lý shop** (`Staff`):
+Người nội bộ vận hành shop hằng ngày trên back-office: xử lý đơn, tồn kho, Đổi trả và Hoàn tiền. Có Tài khoản nhờ Lời mời của Admin.
+_Tránh_: nhân viên (chung chung), ORDER_STAFF, operator
 
 **Admin** (`Admin`):
-Người nội bộ quản lý cấu hình, danh mục hàng hoá, Voucher và Tài khoản Staff; có mọi quyền của Staff.
-_Tránh_: MASTER_ADMIN, superadmin, quản lý
+Người nội bộ duy nhất có mọi Quyền: quản lý cấu hình, danh mục hàng hoá, Voucher và Tài khoản Quản lý shop. Hệ thống luôn có đúng một Admin.
+_Tránh_: admin master, MASTER_ADMIN, superadmin, quản lý tổng
 
-_Ghi chú_: Khách hàng, Staff, Admin là ba loại Tài khoản. Staff và Admin đồng thời là hai Vai trò hệ thống; Khách hàng không phải Vai trò. Các mục "Tránh" ở trên nhắm vào tên vai trò cũ (`ORDER_STAFF`, `STORE_MANAGER`, `MASTER_ADMIN`).
+_Ghi chú_: Khách hàng, Quản lý shop, Admin là ba loại Tài khoản. Quản lý shop và Admin đồng thời là hai Vai trò; Khách hàng không phải Vai trò. Tài liệu viết trước khi chốt tên này vẫn ghi "Staff", nghĩa là Quản lý shop.
 
 **Storefront** (`Storefront`):
 Bề mặt công khai nơi Người mua xem hàng, quản lý Giỏ hàng và đặt đơn.
 _Tránh_: client site, frontend, shop
 
 **Back-office** (`BackOffice`):
-Bề mặt nội bộ nơi Staff và Admin vận hành cửa hàng; ai thao tác được gì do Quyền quyết định, không do bề mặt.
+Bề mặt nội bộ nơi Quản lý shop và Admin vận hành cửa hàng; ai thao tác được gì do Vai trò quyết định, không do bề mặt.
 _Tránh_: admin site, Admin CMS (khi muốn nói bề mặt, không phải Vai trò Admin)
 
 **Tài khoản** (`Account`):
-Danh tính đăng nhập gắn với đúng một email, thuộc một trong ba loại: Khách hàng, Staff hoặc Admin.
+Danh tính đăng nhập gắn với đúng một email, thuộc một trong ba loại: Khách hàng, Quản lý shop hoặc Admin.
 _Tránh_: user (khi nói về nghiệp vụ), profile
 
 **Tài khoản nội bộ** (`InternalAccount`):
-Tài khoản Staff hoặc Admin; không dùng để mua hàng.
+Tài khoản Quản lý shop hoặc Admin; không dùng để mua hàng và không đăng nhập storefront được.
 _Tránh_: tài khoản quản trị, back-office user
 
 **Quyền** (`Permission`):
-Một hành động cụ thể trên back-office mà hệ thống cho phép hoặc từ chối; danh sách Quyền cố định, chỉ thay đổi khi phát hành phiên bản mới.
+Một hành động cụ thể trên back-office mà hệ thống cho phép hoặc từ chối. Mỗi Vai trò có một tập Quyền cố định, chỉ thay đổi khi phát hành phiên bản mới.
 _Tránh_: scope, privilege, quyền hạn (chung chung)
 
 **Vai trò** (`Role`):
-Tập Quyền có tên, do Admin cấu hình và gán cho Tài khoản nội bộ; một Tài khoản nội bộ có thể có nhiều Vai trò. `Admin` và `Staff` là hai Vai trò hệ thống không xoá được.
-_Tránh_: role (khi nói về loại Tài khoản), nhóm quyền, user group
+Một trong hai tập Quyền cố định của Tài khoản nội bộ: Admin hoặc Quản lý shop. Mỗi Tài khoản nội bộ có đúng một Vai trò; không ai tạo, sửa hay xoá Vai trò.
+_Tránh_: role (khi nói về loại Tài khoản), nhóm quyền, user group, vai trò tuỳ biến
+
+**Trạng thái Tài khoản** (`AccountStatus`):
+Chờ kích hoạt (đã tạo, chưa đặt mật khẩu), Hoạt động, Vô hiệu hoá (Tài khoản nội bộ bị Admin khoá) hoặc Đã ẩn danh (sau Yêu cầu xoá dữ liệu). Chỉ Tài khoản Hoạt động mới đăng nhập được.
+_Tránh_: pending user, inactive (khi muốn nói Vô hiệu hoá)
+
+**Link kích hoạt** (`ActivationLink`):
+Link dùng một lần gửi tới email Khách hàng vừa đăng ký; mở link và đặt mật khẩu thì Tài khoản chuyển sang Hoạt động và email được coi là đã xác thực.
+_Tránh_: mã xác thực, OTP, verify token
+
+**Lời mời** (`Invitation`):
+Link dùng một lần do Admin gửi tới email của một Quản lý shop mới; mở link và đặt mật khẩu thì Tài khoản chuyển sang Hoạt động. Lời mời có trạng thái Đang chờ, Đã chấp nhận hoặc Hết hạn.
+_Tránh_: Link kích hoạt (khi nói về Tài khoản nội bộ), invite code
+
+**Phiên đăng nhập** (`Session`):
+Khoảng thời gian một thiết bị được coi là đã đăng nhập vào một Tài khoản, từ lúc đăng nhập tới lúc đăng xuất, hết hạn hoặc bị thu hồi.
+_Tránh_: token (khi nói về nghiệp vụ), login
 
 ## Danh mục hàng hoá
 

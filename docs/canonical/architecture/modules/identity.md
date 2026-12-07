@@ -4,6 +4,8 @@
 
 > **Phân biệt thiết kế mục tiêu và hiện trạng:** §§1–9 dưới đây ghi thiết kế mục tiêu/kế hoạch; chúng không khẳng định các luồng đã được triển khai. Kiểm kê mã hiện tại, các khác biệt và giới hạn phạm vi nằm ở §10.
 
+> **Đã có thiết kế mới hơn:** [ADR 0022](../../adr/0022-two-fixed-roles-and-link-based-activation.md) và [../05-auth-security.md](../05-auth-security.md) §§2–3 (hai Vai trò cố định, Link kích hoạt, Lời mời, không khoá đăng nhập, một endpoint đổi mật khẩu). Chỗ nào §§1–9 dưới đây mâu thuẫn với chúng thì ADR 0022 thắng; viết lại §§1–9 khi hiện thực Ticket của ADR 0022.
+
 ## 1. Trách nhiệm (thiết kế mục tiêu)
 
 - Sở hữu: Tài khoản (Khách hàng, Staff, Admin), vai trò và phân quyền, xác thực/đăng nhập, phiên (refresh token, `session_version`), token xác thực email và đặt lại mật khẩu.
@@ -76,7 +78,7 @@ npm run cli -- create-admin --email admin@example.com
 ```
 
 - Entrypoint riêng `src/cli.ts` dùng **nest-commander**, khởi tạo Nest application context (không mở HTTP server). Lệnh **không** có endpoint HTTP tương ứng (US-1001 AC3).
-- Hỏi mật khẩu qua prompt ẩn (hoặc đọc từ biến môi trường khi chạy trong CI/ops), kiểm tra email chưa thuộc Tài khoản nào (US-1001 AC2), tạo `users` với `role=admin`, `email_verified_at=now`, ghi `audit_logs` với `actor_user_id = null` (hệ thống — schema không có actor `cli`), `action = 'admin.create'`.
+- Hỏi mật khẩu qua prompt ẩn (hoặc đọc từ biến môi trường khi chạy trong CI/ops), kiểm tra email chưa thuộc Tài khoản nào (US-1001 AC1), tạo `users` với `role=admin`, `email_verified_at=now`, ghi `audit_logs` với `actor_user_id = null` (hệ thống — schema không có actor `cli`), `action = 'admin.create'`.
 - Chạy được trong container production bằng `node dist/cli.js create-admin`.
 
 ## 6. Sự kiện mục tiêu
