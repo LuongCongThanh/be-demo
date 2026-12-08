@@ -10,7 +10,7 @@ Cross-repo blocked by: —
 
 ## Yêu cầu
 
-**Vấn đề.** Có hai chỗ đọc Tài khoản đang đăng nhập: `GET /auth/me` (mọi loại, kèm Quyền) và `GET`/`PATCH /me` (chỉ `CUSTOMER`). Chưa có đổi mật khẩu khi đang đăng nhập. US-506, US-507, US-1204 và [architecture/modules/identity.md §4.2](../../../../canonical/architecture/modules/identity.md#42-dùng-chung-mọi-loại-tài-khoản-9) gộp lại.
+**Vấn đề.** Có hai chỗ đọc Tài khoản đang đăng nhập: `GET /auth/me` (mọi loại, kèm Quyền) và `GET`/`PATCH /me` (chỉ `CUSTOMER`). Chưa có đổi mật khẩu khi đang đăng nhập. US-506, US-507, US-1204 và [architecture/modules/user-profile.md §4.2](../../../../canonical/architecture/modules/user-profile.md#42-dùng-chung-mọi-loại-tài-khoản-2), [auth.md §4.2](../../../../canonical/architecture/modules/auth.md#42-dùng-chung-mọi-loại-tài-khoản-7) gộp lại.
 
 **Phạm vi.**
 

@@ -1,7 +1,7 @@
 import type { AccountType } from '#src/generated/prisma/enums.js';
 import type { Permission } from '#src/security/contracts/permission.enum.js';
 
-/** Payload JWT đã được JwtStrategy (modules/identity) xác thực, gắn vào request.user. */
+/** Payload JWT đã được JwtStrategy (modules/auth) xác thực, gắn vào request.user. */
 export interface JwtPayload {
   sub: string; // userId
   email: string;

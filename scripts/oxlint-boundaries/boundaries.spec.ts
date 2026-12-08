@@ -13,9 +13,11 @@ const OXLINT = join(dirname(fileURLToPath(import.meta.url)), '../../node_modules
 const work = mkdtempSync(join(tmpdir(), 'oxlint-boundary-probe-'));
 afterAll(() => rmSync(work, { recursive: true, force: true }));
 
+// `delta` and feature `shop/tag` use the ADR 0024 folder names (models/, services/, data/, api/); the rest the legacy ones.
 const config = buildOxlintConfig({
-  modules: ['alpha', 'beta', 'gamma', 'shop'],
-  features: { shop: ['cat', 'prod'] },
+  modules: ['alpha', 'beta', 'delta', 'gamma', 'shop'],
+  features: { shop: ['cat', 'prod', 'tag'] },
+  plainLayout: ['delta', 'shop/tag'],
 });
 
 let seq = 0;
@@ -41,7 +43,10 @@ function lint(files: Record<string, string>): Record<string, string[]> {
   for (const d of diagnostics) {
     const tag = /^Luật (\d)/.exec(d.help ?? '')?.[1];
     if (tag) tags[d.filename]?.push(`L${tag}`);
+    else if (d.help?.startsWith('R1:')) tags[d.filename]?.push('R1');
+    else if (d.help?.startsWith('R6:')) tags[d.filename]?.push('R6');
     else if (d.code === 'eslint(max-lines)') tags[d.filename]?.push('max-lines');
+    else if (d.code?.includes('no-explicit-any')) tags[d.filename]?.push('R9');
     else if (d.help?.startsWith('Dùng @Authorize')) tags[d.filename]?.push('permissions');
   }
   for (const [file, list] of Object.entries(tags)) tags[file] = [...new Set(list)].sort(); // oxlint prints each restricted import twice
@@ -139,6 +144,20 @@ describe('rule 6: features see each other through three things', () => {
   });
 });
 
+describe('R1/R6/R9: convention lint rules', () => {
+  it('R6 rejects PartialType from mapped-types', () => {
+    expect(one('src/modules/gamma/a.dto.ts', imp('@nestjs/mapped-types', 'PartialType'))).toContain('R6');
+  });
+
+  it('R6 allows PartialType from swagger', () => {
+    expect(one('src/modules/gamma/a.dto.ts', imp('@nestjs/swagger', 'PartialType'))).toEqual([]);
+  });
+
+  it('R9 is an error in the generated config', () => {
+    expect(config.rules['@typescript-eslint/no-explicit-any']).toBe('error');
+  });
+});
+
 describe('rule 7: size and relative imports', () => {
   const lines = (n: number, line: string) => Array.from({ length: n }, () => line).join('\n') + '\n';
   const code = (n: number) => lines(n, 'export const a = 1;').replace(/a = 1/g, () => `a${n++} = 1`);
@@ -182,5 +201,37 @@ describe('overlapping groups keep every rule', () => {
   it('permissions are enforced in every module and only src/security/authorization may import the guard', () => {
     expect(one('src/modules/gamma/s.ts', imp(guard))).toEqual(['permissions']);
     expect(one('src/security/authorization/a.ts', imp(guard))).toEqual([]);
+  });
+});
+
+describe('ADR 0024 folder names get the same rules', () => {
+  it('rule 1 and 3 apply to models/', () => {
+    expect(one('src/modules/delta/models/m.ts', imp('@nestjs/common', 'NotFoundException'))).toEqual(['L1', 'L3']);
+  });
+  it('rule 2 applies to services/, including a group folder', () => {
+    expect(one('src/modules/delta/services/login/s.ts', imp('#src/modules/delta/data/prisma/prisma-delta.repository.js'))).toContain('L2');
+    expect(one('src/modules/delta/services/s.ts', imp('#src/infrastructure/database/prisma.service.js'))).toContain('L2');
+  });
+  it('services/ may import its own contracts and models', () => {
+    const code = imp('#src/modules/delta/services/contracts/delta.repository.js') + imp('#src/modules/delta/models/delta.model.js', 'y');
+    expect(one('src/modules/delta/services/login/s.ts', code)).toEqual([]);
+  });
+  it('rule 4 applies to api/', () => {
+    expect(one('src/modules/delta/api/c.ts', imp('#src/infrastructure/database/prisma.service.js'))).toEqual(['L4']);
+  });
+  it('rule 5: other modules see services/delta.service.js, not application/', () => {
+    expect(one('src/modules/alpha/application/s.ts', imp('#src/modules/delta/services/delta.service.js'))).toEqual([]);
+    expect(one('src/modules/alpha/application/s.ts', imp('#src/modules/delta/services/login/s.js'))).toContain('L5');
+    expect(one('src/modules/alpha/application/s.ts', imp('#src/modules/delta/application/delta.service.js'))).toContain('L5');
+  });
+  it('rule 6: a legacy feature sees models/, api/ and services/<y>.service.js of a migrated feature', () => {
+    const from = 'src/modules/shop/cat/application/c.service.ts';
+    const ok =
+      imp('#src/modules/shop/tag/models/t.js') +
+      imp('#src/modules/shop/tag/api/p.js', 'y') +
+      imp('#src/modules/shop/tag/services/tag.service.js', 'z');
+    expect(one(from, ok)).toEqual([]);
+    expect(one(from, imp('#src/modules/shop/tag/services/contracts/r.js'))).toContain('L6');
+    expect(one(from, imp('#src/modules/shop/tag/data/r.js'))).toContain('L6');
   });
 });

@@ -34,7 +34,7 @@ import { InventoryModule } from '#src/modules/inventory/inventory.module.js';
  * `CatalogService` là provider duy nhất export cho module khác (cart, checkout).
  */
 @Module({
-  // PassportModule cấp AuthModuleOptions cho JwtAuthGuard (@Authorize); strategy 'jwt' do IdentityModule đăng ký.
+  // PassportModule cấp AuthModuleOptions cho JwtAuthGuard (@Authorize); strategy 'jwt' do AuthModule đăng ký.
   imports: [PassportModule.register({}), StorageModule, CategoryModule, InventoryModule],
   controllers: [ProductController, AdminProductController, ProductOptionController, AdminProductOptionController, AdminSalePriceController],
   providers: [

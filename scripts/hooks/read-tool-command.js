@@ -1,10 +1,23 @@
-import fs from 'fs';
+// Print the Bash command a tool call runs, whatever agent sent it:
+// - Claude Code / Copilot (Claude-compatible events): tool_input.command
+// - Copilot native payloads: toolArgs or toolCalls[].args, as an object or a JSON-encoded string
+// Exits 2 when the payload names no command, so the calling hook blocks.
 
 let input = '';
 process.stdin.setEncoding('utf8');
 process.stdin.on('data', (chunk) => {
   input += chunk;
 });
+
+// Copilot sends tool arguments as a JSON-encoded string; other agents send an object.
+function parseArgs(args) {
+  if (typeof args !== 'string') return args;
+  try {
+    return JSON.parse(args);
+  } catch {
+    return undefined;
+  }
+}
 
 process.stdin.on('end', () => {
   let payload;
@@ -22,7 +35,8 @@ process.stdin.on('end', () => {
     return;
   }
 
-  const directCommands = [payload.toolArgs?.command, payload.toolArgs?.cmd, payload.tool_input?.command];
+  const toolArgs = parseArgs(payload.toolArgs);
+  const directCommands = [toolArgs?.command, toolArgs?.cmd, payload.tool_input?.command];
   const directCommand = directCommands.find((command) => typeof command === 'string' && command.trim().length > 0);
   if (typeof directCommand === 'string') {
     process.stdout.write(directCommand);
@@ -33,7 +47,7 @@ process.stdin.on('end', () => {
     ? payload.toolCalls.filter((call) => typeof call?.name === 'string' && call.name.toLowerCase() === 'bash')
     : [];
   if (bashCalls.length > 0) {
-    const commands = bashCalls.map((call) => call.args?.command);
+    const commands = bashCalls.map((call) => parseArgs(call.args)?.command);
     if (commands.some((command) => typeof command !== 'string' || command.trim().length === 0)) {
       process.stderr.write('A Bash tool call is missing its command.\n');
       process.exitCode = 2;

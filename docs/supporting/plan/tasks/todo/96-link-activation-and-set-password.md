@@ -10,7 +10,7 @@ Cross-repo blocked by: —
 
 ## Yêu cầu
 
-**Vấn đề.** Hiện đăng ký nhận mật khẩu và số điện thoại ngay (`RegisterDto`), không nhận đồng ý dữ liệu, rồi xác thực email bằng mã 6 chữ số hạn 10 phút. Email đã có Tài khoản thì trả `409`, lộ việc email tồn tại. [ADR 0022](../../../../canonical/adr/0022-two-fixed-roles-and-link-based-activation.md) và US-501, US-503 đổi sang: xác thực email trước bằng **Link kích hoạt**, đặt mật khẩu sau, và mọi phản hồi không lộ email (BR-AUTH-01). Luồng: [business/07 §3.1, §3.5](../../../../canonical/business/07-identity-access.md), [architecture/05-auth-security.md §10.3](../../../../canonical/architecture/05-auth-security.md). API: [architecture/modules/identity.md §4.2–4.3](../../../../canonical/architecture/modules/identity.md#4-api-thiết-kế-mục-tiêu).
+**Vấn đề.** Hiện đăng ký nhận mật khẩu và số điện thoại ngay (`RegisterDto`), không nhận đồng ý dữ liệu, rồi xác thực email bằng mã 6 chữ số hạn 10 phút. Email đã có Tài khoản thì trả `409`, lộ việc email tồn tại. [ADR 0022](../../../../canonical/adr/0022-two-fixed-roles-and-link-based-activation.md) và US-501, US-503 đổi sang: xác thực email trước bằng **Link kích hoạt**, đặt mật khẩu sau, và mọi phản hồi không lộ email (BR-AUTH-01). Luồng: [business/07 §3.1, §3.5](../../../../canonical/business/07-identity-access.md), [architecture/05-auth-security.md §10.3](../../../../canonical/architecture/05-auth-security.md). API: [architecture/modules/auth.md §4.2–4.3](../../../../canonical/architecture/modules/auth.md#4-api-thiết-kế-mục-tiêu).
 
 **Phạm vi.**
 
@@ -27,7 +27,7 @@ Cross-repo blocked by: —
 - [ ] Gỡ `POST /auth/verify-email`, `POST /auth/resend-verification`, `POST /auth/reset-password`, mã 6 chữ số và `MAX_VERIFY_ATTEMPTS`.
 - [ ] Email: Link kích hoạt, thư "có người thử đăng ký", link đặt lại, theo [business/07 §5](../../../../canonical/business/07-identity-access.md#5-email-của-luồng-định-danh), song ngữ vi/en cho Khách hàng.
 - [ ] Test e2e: mỗi nhánh của đăng ký nhận cùng phản hồi và đúng thư (kiểm bằng mail sink); kích hoạt rồi được đăng nhập; link dùng lại, quá hạn, bị thay đều `400`; Tài khoản `PENDING` đăng nhập bằng mật khẩu thì `401` lỗi chung; đặt lại mật khẩu thu hồi mọi phiên.
-- [ ] Viết lại `architecture/modules/identity.md` §5.1, §10, `05-auth-security.md` §9.2 và `11-database.md` (`password_hash` null, `PENDING`, bảng token) cho khớp.
+- [ ] Viết lại `architecture/modules/auth.md` §5.1, §10, `05-auth-security.md` §9.2 và `11-database.md` (`password_hash` null, `PENDING`, bảng token) cho khớp.
 
 **Ngoài phạm vi.**
 

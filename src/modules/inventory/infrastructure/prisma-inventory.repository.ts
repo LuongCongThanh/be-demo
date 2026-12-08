@@ -26,7 +26,7 @@ export class PrismaInventoryRepository extends InventoryRepository {
         throw new Error('lockForUpdate requires an active transaction: call it inside TransactionRunner.run()');
       }
       await tx.$queryRaw`
-        SELECT variant_id FROM inventory
+        SELECT variant_id FROM inventories
         WHERE variant_id IN (${Prisma.join(variantIds.map((id) => Prisma.sql`${id}::uuid`))})
         ORDER BY variant_id FOR UPDATE
       `;

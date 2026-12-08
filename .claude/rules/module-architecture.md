@@ -6,6 +6,8 @@ paths:
 
 # Module architecture (condensed — canonical standard: docs/canonical/conventions/module-architecture-conventions.md; code quality: docs/canonical/conventions/code-quality-conventions.md; decision: docs/canonical/adr/0015-one-layered-architecture-for-every-module.md)
 
+**Kiểm bằng:** oxlint boundary rules (`npm run lint:boundaries:check`) và `scripts/oxlint-boundaries/boundaries.spec.ts`.
+
 Every module in `src/modules` uses one Hexagonal architecture. No module is exempt. This file is the short form for agents; when it and the convention documents differ, the convention documents win, so fix this file.
 
 ## Folder layout (create a folder only when it has a file)
@@ -13,9 +15,11 @@ Every module in `src/modules` uses one Hexagonal architecture. No module is exem
 - `domain/`: pure business rules, constants, and Domain Models declared as plain `type`/`interface` (no classes with behavior, no NestJS, no Prisma).
 - `application/`: services/use cases and `ports/`. Do not repeat `application/` inside surface folders.
 - `infrastructure/`: Prisma adapters (`prisma-<name>.repository.ts`) and other technology adapters.
-- `presentation/`: HTTP pieces used by both surfaces (strategy, interceptor, a DTO whose meaning is identical for both).
+- `presentation/`: HTTP pieces used by both surfaces (strategy, interceptor, guard, a DTO whose meaning is identical for both), including `controllers/` and `dto/` of routes shared by both surfaces such as `/auth/*` (ADR 0023).
 - `admin/` (the Back-office surface, not the Admin role) and `storefront/`: only `controllers/`, `dto/`, `mappers/`, and surface-specific guards.
 - `<module>.module.ts`. A multi-feature module (`catalog`) repeats the layout inside each feature. Only Category splits Core/Admin/Storefront Nest modules.
+- ADR 0024 renames the layer folders, one module at a time when a feature touches it (done: `auth`): `presentation/` → `api/`, `application/` → `services/`, `application/ports/` → `services/contracts/`, `domain/` → `models/`, `infrastructure/` → `data/`. Every rule in this file applies to the new names. A module with `services/` is migrated; use the new names there and when you migrate a module.
+- In a migrated module: keep `services/` flat up to 8 services, else group by use case (`services/login/`), with shared files, `<module>.service.ts` and `contracts/` at the `services/` root; split `data/` by technology (`data/prisma/`, `data/google/`) once it uses two or more; never nest `models/models/`; DB-backed service tests sit next to the service as `*.integration.spec.ts`.
 
 ## Ports and DI
 
@@ -42,7 +46,7 @@ Every module in `src/modules` uses one Hexagonal architecture. No module is exem
 
 - Only the owning module writes or reads its tables (ownership matrix: `docs/canonical/architecture/02-modules.md` §2).
 - Module A may import from module B only `#src/modules/<b>/<b>.module.js` and B's single public class `#src/modules/<b>/application/<b>.service.js`. Public classes contain only methods other modules need, return plain types, and are the only provider B exports for business use.
-- Allowed call direction: checkout → catalog, inventory, voucher, payment, identity; cart → catalog, inventory, identity; catalog → inventory; inventory, voucher and payment call no business module (checkout orchestrates online payment: IPN, settlement and expiry live in checkout).
+- Allowed call direction: checkout → catalog, inventory, voucher, payment, auth; cart → catalog, inventory, auth; user-profile → auth; catalog → inventory; inventory, voucher and payment call no business module (checkout orchestrates online payment: IPN, settlement and expiry live in checkout).
 - Inside one module, feature X may import only `domain/`, `presentation/` and `application/<y>.service.ts` (Y's public service) of feature Y; never Y's `ports/`, `infrastructure/` or other `application/` files.
 - `common/`, `infrastructure/`, and `security/` never import `modules/`.
 

@@ -57,3 +57,19 @@ export class CartResponseDto {
   @ApiProperty({ description: 'Sum of the line totals; integer VND' })
   subtotal: number;
 }
+
+export class CartMergeWarningResponseDto {
+  @ApiProperty({ format: 'uuid' })
+  variantId: string;
+
+  @ApiProperty({ enum: ['Variant unavailable', 'Quantity capped'] })
+  reason: string;
+
+  @ApiProperty({ minimum: 0 })
+  quantity: number;
+}
+
+export class CartMergeResponseDto extends CartResponseDto {
+  @ApiProperty({ type: [CartMergeWarningResponseDto] })
+  warnings: CartMergeWarningResponseDto[];
+}

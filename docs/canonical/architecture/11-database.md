@@ -6,22 +6,22 @@
 
 PostgreSQL, 49 bảng chia theo module (xem [`architecture/02-modules.md`](./02-modules.md)). Mỗi bảng chỉ do **một** module ghi.
 
-| Module             | Bảng                                                                                                                              |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| identity           | `users`, `user_auth_providers`, `refresh_tokens`, `password_reset_tokens`, `email_verification_tokens`, `guest_order_sessions`    |
-| customer           | `customer_addresses` (module target-only; source hiện chưa có address management)                                                 |
-| catalog            | `categories`, `category_translations`, `products`, `sizes`, `colors`, `product_variants`, `product_images`, `product_sales_stats` |
-| pricing            | `sale_prices`, `vouchers`, `voucher_usages`                                                                                       |
-| cart               | `carts`, `cart_items`                                                                                                             |
-| inventory          | `warehouses`, `inventory_levels`, `inventory_reservations`, `awaiting_dispatch_items`, `inventory_movements`, `stock_counts`      |
-| ordering           | `checkout_quotes`, `orders`, `order_items`, `order_status_history`, `order_flags`                                                 |
-| payments           | `payments`, `payment_notifications`, `cod_collections`                                                                            |
-| refunds-returns    | `refunds`, `returns`, `return_items`                                                                                              |
-| fulfillment        | `provinces`, `wards`, `ghn_ward_mappings`, `shipments`, `shipment_events`                                                         |
-| notifications      | `outbox_events`, `email_logs`                                                                                                     |
-| compliance         | `consents`, `data_erasure_requests`, `data_access_logs`                                                                           |
-| admin-config       | `settings`, `audit_logs`                                                                                                          |
-| hạ tầng dùng chung | `idempotency_keys`                                                                                                                |
+| Module             | Bảng                                                                                                                                              |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| auth               | `users` (cột đăng nhập), `user_auth_providers`, `refresh_tokens`, `password_reset_tokens`, `email_verification_tokens`, `guest_order_sessions`    |
+| user-profile       | `users` (cột hồ sơ: họ tên, số điện thoại, ngôn ngữ), `customer_addresses` ([ADR 0023](../adr/0023-split-identity-into-auth-and-user-profile.md)) |
+| catalog            | `categories`, `category_translations`, `products`, `sizes`, `colors`, `product_variants`, `product_images`, `product_sales_stats`                 |
+| pricing            | `sale_prices`, `vouchers`, `voucher_usages`                                                                                                       |
+| cart               | `carts`, `cart_items`                                                                                                                             |
+| inventory          | `warehouses`, `inventory_levels`, `inventory_reservations`, `awaiting_dispatch_items`, `inventory_movements`, `stock_counts`                      |
+| ordering           | `checkout_quotes`, `orders`, `order_items`, `order_status_history`, `order_flags`                                                                 |
+| payments           | `payments`, `payment_notifications`, `cod_collections`                                                                                            |
+| refunds-returns    | `refunds`, `returns`, `return_items`                                                                                                              |
+| fulfillment        | `provinces`, `wards`, `ghn_ward_mappings`, `shipments`, `shipment_events`                                                                         |
+| notifications      | `outbox_events`, `email_logs`                                                                                                                     |
+| compliance         | `consents`, `data_erasure_requests`, `data_access_logs`                                                                                           |
+| admin-config       | `settings`, `audit_logs`                                                                                                                          |
+| hạ tầng dùng chung | `idempotency_keys`                                                                                                                                |
 
 ---
 
@@ -43,7 +43,7 @@ erDiagram
 
 ### 2.1a. Customer (target-only)
 
-`customer_addresses` thuộc module `customer`, không thuộc `identity`. Quan hệ target là User sở hữu nhiều địa chỉ và Ward có thể được tham chiếu bởi nhiều địa chỉ; module `customer` chưa được triển khai trong source.
+`customer_addresses` thuộc module `user-profile`. Bảng `users` chia sở hữu theo cột: `auth` ghi email, mật khẩu, `google_subject`, Trạng thái, `session_version`, loại Tài khoản; `user-profile` ghi họ tên, số điện thoại, ngôn ngữ ([ADR 0023](../adr/0023-split-identity-into-auth-and-user-profile.md)). Quan hệ target là User sở hữu nhiều địa chỉ và Ward có thể được tham chiếu bởi nhiều địa chỉ.
 
 ```mermaid
 erDiagram
@@ -198,7 +198,7 @@ UK `(provider, provider_subject)`. Tài khoản nội bộ không được liên
 
 #### `customer_addresses`
 
-> Target-only: bảng do module `customer` sở hữu, không phải `identity`. Bảng này chưa có trong các Prisma source schema/migrations hiện tại; source cũng chưa có address management.
+> Bảng do module `user-profile` sở hữu (CRUD `/me/addresses`, migration `20261122190000_customer_profile_addresses`).
 
 | Cột                    | Kiểu        | Ràng buộc                  | Ghi chú                                 |
 | ---------------------- | ----------- | -------------------------- | --------------------------------------- |
@@ -228,7 +228,7 @@ Cùng khuôn: chỉ lưu **hash** token, không lưu token thô. `refresh_tokens
 
 #### `guest_order_sessions`
 
-Quyền thao tác 30 phút của Khách vãng lai với **một** đơn (`business/02` §2, ADR 0011). Thuộc `identity`; `ordering` tạo phiên qua interface của `identity`.
+Quyền thao tác 30 phút của Khách vãng lai với **một** đơn (`business/02` §2, ADR 0011). Thuộc `auth`; `ordering` tạo phiên qua interface của `auth`.
 
 | Cột        | Kiểu                     | Ràng buộc                   | Ghi chú                                             |
 | ---------- | ------------------------ | --------------------------- | --------------------------------------------------- |
@@ -241,7 +241,7 @@ Quyền thao tác 30 phút của Khách vãng lai với **một** đơn (`busine
 
 #### `audit_logs`
 
-Mọi thao tác ghi trên back-office (`business/02` §4). Chỉ thêm, không sửa. Thuộc module `admin-config` ([02-modules](./02-modules.md) §2); module khác (vd. `identity`) ghi qua service.
+Mọi thao tác ghi trên back-office (`business/02` §4). Chỉ thêm, không sửa. Thuộc module `admin-config` ([02-modules](./02-modules.md) §2); module khác (vd. `auth`) ghi qua service.
 
 | Cột                    | Kiểu        | Ràng buộc               | Ghi chú                                            |
 | ---------------------- | ----------- | ----------------------- | -------------------------------------------------- |
@@ -1054,7 +1054,7 @@ Các file dưới đây là migration artifacts, theo timestamp; migration mới
 - `tsconfig.json` bật TypeScript strict/NodeNext, đặt alias `#src/*` và cấu hình type roots dùng chung.
 - `tsconfig.build.json` giới hạn build vào `src/` và loại test/generated files theo cấu hình.
 - `nest-cli.json` đặt `src` làm source root cho Nest CLI.
-- `docker-compose.yml` định nghĩa PostgreSQL 17 với volume/healthcheck, Redis 8, Mailpit và API phụ thuộc healthcheck PostgreSQL.
+- `docker-compose.yml` chỉ định nghĩa Redis 8 và Mailpit; không có PostgreSQL. Local dùng PostgreSQL cài trên máy qua `DATABASE_URL`.
 - `.env.example` yêu cầu `DATABASE_URL`; Redis/S3/payment/shipping được đánh dấu `[PLANNED]`.
 - `.gitignore` loại `src/generated/prisma`, `.env`, `dist`, `node_modules` và coverage khỏi source control.
 - `Dockerfile` multi-stage Node 24 cài dependencies, generate Prisma Client rồi build; runtime copy `dist`, generated client và `prisma/`, không chạy migration ở container entrypoint.

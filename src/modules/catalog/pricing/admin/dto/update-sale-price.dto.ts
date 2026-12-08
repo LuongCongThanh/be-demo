@@ -11,13 +11,21 @@ export class UpdateSalePriceDto {
   @Max(Number.MAX_SAFE_INTEGER)
   price?: number;
 
-  @ApiPropertyOptional({ format: 'date-time', description: 'Upcoming only; may not be in the past' })
+  @ApiPropertyOptional({
+    format: 'date-time',
+    description: 'Upcoming only; may not be in the past',
+    example: '2026-12-08T00:00:00.000Z',
+  })
   @IsOptional()
   @Type(() => Date)
   @IsDate()
   startsAt?: Date;
 
-  @ApiPropertyOptional({ format: 'date-time', description: 'Exclusive end; not in the past' })
+  @ApiPropertyOptional({
+    format: 'date-time',
+    description: 'Exclusive end; not in the past',
+    example: '2026-12-31T23:59:59.000Z',
+  })
   @IsOptional()
   @Type(() => Date)
   @IsDate()

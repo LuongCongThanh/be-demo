@@ -85,7 +85,7 @@ model Product {
   createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  category Category         @relation(fields: [categoryId], references: [id])
+  category Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   images   ProductImage[]
   variants ProductVariant[]
 
@@ -237,7 +237,7 @@ model Inventory {
 
   variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
 
-  @@map("inventory")
+  @@map("inventories")
 }
 
 model InventoryMovement {

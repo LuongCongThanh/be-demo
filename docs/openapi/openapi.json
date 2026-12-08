@@ -165,6 +165,84 @@
         ],
         "type": "object"
       },
+      "CartMergeResponseDto": {
+        "properties": {
+          "expiresAt": {
+            "description": "Guest cart expiry; null for a Customer cart",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CartItemResponseDto"
+            },
+            "type": "array"
+          },
+          "sessionId": {
+            "description": "Guest cart session; send it back in the cart session request header. Null for a Customer cart.",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ACTIVE",
+              "CHECKED_OUT",
+              "MERGED"
+            ],
+            "type": "string"
+          },
+          "subtotal": {
+            "description": "Sum of the line totals; integer VND",
+            "type": "number"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/CartMergeWarningResponseDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "sessionId",
+          "status",
+          "expiresAt",
+          "items",
+          "subtotal",
+          "warnings"
+        ],
+        "type": "object"
+      },
+      "CartMergeWarningResponseDto": {
+        "properties": {
+          "quantity": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "reason": {
+            "enum": [
+              "Variant unavailable",
+              "Quantity capped"
+            ],
+            "type": "string"
+          },
+          "variantId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "variantId",
+          "reason",
+          "quantity"
+        ],
+        "type": "object"
+      },
       "CartResponseDto": {
         "properties": {
           "expiresAt": {
@@ -826,6 +904,7 @@
         "properties": {
           "endsAt": {
             "description": "Exclusive end, after startsAt",
+            "example": "2026-12-31T23:59:59.000Z",
             "format": "date-time",
             "type": "string"
           },
@@ -841,6 +920,7 @@
           },
           "startsAt": {
             "description": "Defaults to now; may not be in the past",
+            "example": "2026-12-08T00:00:00.000Z",
             "format": "date-time",
             "type": "string"
           },
@@ -970,11 +1050,13 @@
           },
           "endsAt": {
             "description": "Exclusive end, after startsAt",
+            "example": "2026-12-31T23:59:59.000Z",
             "format": "date-time",
             "type": "string"
           },
           "isActive": {
             "default": true,
+            "example": true,
             "type": "boolean"
           },
           "maxDiscount": {
@@ -996,6 +1078,7 @@
             "type": "number"
           },
           "startsAt": {
+            "example": "2026-12-08T00:00:00.000Z",
             "format": "date-time",
             "type": "string"
           },
@@ -1010,7 +1093,8 @@
               {
                 "$ref": "#/components/schemas/VoucherType"
               }
-            ]
+            ],
+            "example": "PERCENT"
           },
           "value": {
             "description": "PERCENT: 1–100; FIXED: integer VND > 0",
@@ -1070,6 +1154,60 @@
           "wardCode",
           "wardName",
           "addressLine"
+        ],
+        "type": "object"
+      },
+      "CustomerAddressResponseDto": {
+        "properties": {
+          "addressLine": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "isDefault": {
+            "type": "boolean"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "provinceCode": {
+            "type": "string"
+          },
+          "provinceName": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "wardCode": {
+            "type": "string"
+          },
+          "wardName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "fullName",
+          "phone",
+          "provinceCode",
+          "provinceName",
+          "wardCode",
+          "wardName",
+          "addressLine",
+          "isDefault",
+          "createdAt",
+          "updatedAt"
         ],
         "type": "object"
       },
@@ -2589,6 +2727,7 @@
               "vi",
               "en"
             ],
+            "example": "en",
             "type": "string"
           },
           "fullName": {
@@ -2600,6 +2739,7 @@
               "vi",
               "en"
             ],
+            "example": "vi",
             "type": "string"
           },
           "phone": {
@@ -2709,6 +2849,7 @@
         "properties": {
           "endsAt": {
             "description": "Exclusive end; not in the past",
+            "example": "2026-12-31T23:59:59.000Z",
             "format": "date-time",
             "type": "string"
           },
@@ -2719,6 +2860,7 @@
           },
           "startsAt": {
             "description": "Upcoming only; may not be in the past",
+            "example": "2026-12-08T00:00:00.000Z",
             "format": "date-time",
             "type": "string"
           }
@@ -2780,11 +2922,13 @@
         "properties": {
           "endsAt": {
             "description": "Exclusive end, after startsAt",
+            "example": "2026-12-31T23:59:59.000Z",
             "format": "date-time",
             "type": "string"
           },
           "isActive": {
             "default": true,
+            "example": true,
             "type": "boolean"
           },
           "maxDiscount": {
@@ -2806,6 +2950,7 @@
             "type": "number"
           },
           "startsAt": {
+            "example": "2026-12-08T00:00:00.000Z",
             "format": "date-time",
             "type": "string"
           },
@@ -2820,7 +2965,8 @@
               {
                 "$ref": "#/components/schemas/VoucherType"
               }
-            ]
+            ],
+            "example": "PERCENT"
           },
           "value": {
             "description": "PERCENT: 1–100; FIXED: integer VND > 0",
@@ -4667,6 +4813,13 @@
         ],
         "responses": {
           "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
             "description": ""
           },
           "429": {
@@ -4706,6 +4859,13 @@
         ],
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
             "description": ""
           },
           "429": {
@@ -4755,6 +4915,13 @@
         },
         "responses": {
           "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
             "description": ""
           },
           "429": {
@@ -4804,6 +4971,13 @@
         },
         "responses": {
           "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
             "description": ""
           },
           "429": {
@@ -9401,6 +9575,13 @@
         "parameters": [],
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartResponseDto"
+                }
+              }
+            },
             "description": ""
           },
           "429": {
@@ -9441,6 +9622,13 @@
         },
         "responses": {
           "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartResponseDto"
+                }
+              }
+            },
             "description": ""
           },
           "429": {
@@ -9480,6 +9668,13 @@
         ],
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartResponseDto"
+                }
+              }
+            },
             "description": ""
           },
           "429": {
@@ -9527,6 +9722,13 @@
         },
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartResponseDto"
+                }
+              }
+            },
             "description": ""
           },
           "429": {
@@ -9567,6 +9769,13 @@
         ],
         "responses": {
           "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartMergeResponseDto"
+                }
+              }
+            },
             "description": "The signed-in Customer cart after the merge, with a warning per capped or unavailable line"
           },
           "400": {
@@ -9981,7 +10190,16 @@
                 "schema": {
                   "example": {
                     "status": "ok"
-                  }
+                  },
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ],
+                  "type": "object"
                 }
               }
             },
@@ -10026,7 +10244,37 @@
                       }
                     },
                     "status": "ok"
-                  }
+                  },
+                  "properties": {
+                    "details": {
+                      "additionalProperties": {
+                        "type": "object"
+                      },
+                      "type": "object"
+                    },
+                    "error": {
+                      "additionalProperties": {
+                        "type": "object"
+                      },
+                      "type": "object"
+                    },
+                    "info": {
+                      "additionalProperties": {
+                        "type": "object"
+                      },
+                      "type": "object"
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "info",
+                    "error",
+                    "details"
+                  ],
+                  "type": "object"
                 }
               }
             },
@@ -10202,6 +10450,16 @@
         "parameters": [],
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CustomerAddressResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
             "description": ""
           },
           "429": {
@@ -10240,6 +10498,13 @@
         },
         "responses": {
           "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerAddressResponseDto"
+                }
+              }
+            },
             "description": ""
           },
           "429": {
@@ -10326,6 +10591,13 @@
         },
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerAddressResponseDto"
+                }
+              }
+            },
             "description": ""
           },
           "429": {

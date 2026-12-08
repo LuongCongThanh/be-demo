@@ -2,11 +2,11 @@ import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import { AppModule } from '#src/app.module.js';
-import { EmailThrottlerGuard } from '#src/modules/identity/auth/storefront/guards/email-throttler.guard.js';
+import { EmailThrottlerGuard } from '#src/modules/auth/api/guards/email-throttler.guard.js';
 import { configureApp } from '#src/bootstrap/configure-app.js';
 import { CloudinaryClient } from '#src/infrastructure/storage/cloudinary.client.js';
 import { CategoryTranslationClient } from '#src/modules/catalog/category/infrastructure/category-translation.client.js';
-import { GoogleIdentityVerifier } from '#src/modules/identity/auth/application/ports/google-identity.verifier.js';
+import { GoogleIdentityVerifier } from '#src/modules/auth/services/contracts/google-identity.verifier.js';
 import { recordContractOperations } from './contract-operation-recorder.js';
 import { FakeImageStorage } from './fake-image-storage.js';
 

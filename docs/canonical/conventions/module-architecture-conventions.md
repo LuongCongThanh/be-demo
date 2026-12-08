@@ -19,16 +19,16 @@
 
 Bảng dưới là quy tắc đặt file, không phải cây của một module cụ thể. Ví dụ thật: [`src/modules/catalog/category/`](../../../src/modules/catalog/category/); cây as-built của toàn `src` ở [02-modules.md §4](../architecture/02-modules.md#4-cấu-trúc-thư-mục) và `../architecture/modules/*.md`.
 
-| Thư mục / file       | Vai trò                                                                                                                        |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `domain/`            | Domain Model (`type`/`interface` thuần), luật nghiệp vụ thuần, hằng số, enum, lỗi nghiệp vụ của module                         |
-| `application/`       | Service/use case, Application Result, class công khai `<module>.service.ts`. Không lặp `application/` trong thư mục bề mặt     |
-| `application/ports/` | Port mà `application/` cần: Persistence Port và port I/O riêng của module                                                      |
-| `infrastructure/`    | Adapter Prisma (`prisma-<name>.repository.ts`), client bên ngoài, storage; Persistence Record và mapping Prisma → Domain Model |
-| `presentation/`      | Thành phần HTTP dùng cho cả hai bề mặt: strategy, interceptor, DTO có ý nghĩa giống hệt ở hai bên                              |
-| `admin/`             | Bề mặt **Back-office** (không phải Vai trò Admin): chỉ `controllers/`, `dto/`, `mappers/` và guard riêng của bề mặt            |
-| `storefront/`        | Bề mặt **Storefront**: cùng cấu trúc với `admin/`                                                                              |
-| `<module>.module.ts` | Composition root: provider, controller, binding Port → adapter. Không chứa logic                                               |
+| Thư mục / file       | Vai trò                                                                                                                                                                                              |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `domain/`            | Domain Model (`type`/`interface` thuần), luật nghiệp vụ thuần, hằng số, enum, lỗi nghiệp vụ của module                                                                                               |
+| `application/`       | Service/use case, Application Result, class công khai `<module>.service.ts`. Không lặp `application/` trong thư mục bề mặt                                                                           |
+| `application/ports/` | Port mà `application/` cần: Persistence Port và port I/O riêng của module                                                                                                                            |
+| `infrastructure/`    | Adapter Prisma (`prisma-<name>.repository.ts`), client bên ngoài, storage; Persistence Record và mapping Prisma → Domain Model                                                                       |
+| `presentation/`      | Thành phần HTTP dùng cho cả hai bề mặt: strategy, interceptor, guard, DTO có ý nghĩa giống hệt ở hai bên, và `controllers/` + `dto/` của route dùng chung cho hai bề mặt (ví dụ `/auth/*`, ADR 0023) |
+| `admin/`             | Bề mặt **Back-office** (không phải Vai trò Admin): chỉ `controllers/`, `dto/`, `mappers/` và guard riêng của bề mặt                                                                                  |
+| `storefront/`        | Bề mặt **Storefront**: cùng cấu trúc với `admin/`                                                                                                                                                    |
+| `<module>.module.ts` | Composition root: provider, controller, binding Port → adapter. Không chứa logic                                                                                                                     |
 
 Quy ước thêm:
 
@@ -37,6 +37,26 @@ Quy ước thêm:
 - Tách Core/Admin/Storefront Nest module là quy tắc **có điều kiện**: chỉ khi module có cả hai bề mặt và mỗi bên có provider riêng đáng kể (hiện chỉ Category). Việc tách chỉ thêm file `*.module.ts`, không đổi bố cục thư mục. Mọi module khác dùng một file `*.module.ts`.
 - `*.spec.ts` đặt cạnh file được test. Helper test dùng chung của một feature đặt ở `testing/` của feature đó (không đặt logic production vào đây).
 - Không dùng `index.ts` (barrel); import bằng alias `#src/*` (xem coding-style §3, §4).
+
+### 2.1. Tên thư mục theo ADR 0024 (đang chuyển dần)
+
+[ADR 0024](../adr/0024-plain-names-for-module-layer-folders.md) đổi tên các thư mục lớp sang từ thông dụng. Một module (hoặc feature của `catalog`) chuyển sang tên mới khi tính năng kế tiếp đụng tới nó; module đã chuyển nhận ra nhờ có `services/`. Hiện đã chuyển: `auth`. Mọi quy tắc trong tài liệu này áp dụng y hệt cho tên mới theo bảng:
+
+| Tên cũ (dùng trong tài liệu này) | Tên mới (ADR 0024)    |
+| -------------------------------- | --------------------- |
+| `presentation/`                  | `api/`                |
+| `application/`                   | `services/`           |
+| `application/ports/`             | `services/contracts/` |
+| `domain/`                        | `models/`             |
+| `infrastructure/`                | `data/`               |
+| `admin/`, `storefront/`          | giữ nguyên            |
+
+Ở module đã chuyển, thêm bốn luật đặt chỗ:
+
+- `services/` để phẳng khi có từ 8 service trở xuống; nhiều hơn thì gom theo nhóm việc `services/<nhóm>/` (ví dụ `auth/services/login/`). File dùng cho nhiều nhóm, `<module>.service.ts` và `contracts/` nằm ở gốc `services/`.
+- `data/` để phẳng khi module chỉ dùng Prisma; từ hai công nghệ trở lên thì chia `data/<công nghệ>/` (ví dụ `auth/data/prisma/`, `auth/data/google/`).
+- `models/` không lồng `models/models/`; chỉ tạo thư mục con khi một chủ đề có từ 2 file trở lên.
+- Test của service chạy với database thật đặt cạnh service, đuôi `*.integration.spec.ts`; adapter giả dùng chung cho test nằm trong `data/testing/`.
 
 Trước khi tạo file, trả lời lần lượt: file giải quyết trách nhiệm gì; thuộc tầng nào; được phép import gì; có đặt được vào file hiện có không; có cần abstraction mới không; có thật sự dùng chung không.
 
@@ -103,15 +123,16 @@ Một cách duy nhất cho toàn app: "hộp giao dịch" dựa trên `AsyncLoca
 ## 7. Ranh giới module và feature
 
 - Chỉ module chủ sở hữu ghi/đọc bảng của nó (ma trận ở [02-modules.md §2](../architecture/02-modules.md#2-quyền-sở-hữu-dữ-liệu)).
-- **Class công khai duy nhất:** mỗi module export đúng một class trong `application/<module>.service.ts` (`CatalogService`, `InventoryService`, `VoucherService`), chỉ chứa hàm module khác cần. Service cho bề mặt đặt tên riêng (ví dụ `admin-inventory.service.ts`) và không export. `IdentityModule` giữ exports hiện tại.
+- **Class công khai duy nhất:** mỗi module export đúng một class trong `application/<module>.service.ts` (`CatalogService`, `InventoryService`, `VoucherService`), chỉ chứa hàm module khác cần. Service cho bề mặt đặt tên riêng (ví dụ `admin-inventory.service.ts`) và không export. `AuthModule` export thêm `PassportModule` cho guard JWT của mọi module.
 - Module A chỉ import của module B đúng hai file: `#src/modules/<b>/<b>.module.js` và `#src/modules/<b>/application/<b>.service.js`.
 - Hàm công khai đặt tên theo việc nghiệp vụ, chỉ đụng bảng của module chủ, trả `type` thuần (không Prisma, không DTO), ném lỗi từ bộ lỗi chung. Không thêm hàm khi chưa có module nào cần.
 - **Chiều gọi một chiều, không vòng:**
 
   ```text
-  checkout ──> catalog, inventory, voucher, identity (guard)
-  cart     ──> catalog, inventory, identity (guard)
-  catalog  ──> inventory
+  checkout     ──> catalog, inventory, voucher, auth (guard)
+  cart         ──> catalog, inventory, auth (guard)
+  user-profile ──> auth
+  catalog      ──> inventory
   inventory, voucher ──> không gọi module nghiệp vụ nào
   ```
 

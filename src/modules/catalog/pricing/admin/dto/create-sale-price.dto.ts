@@ -36,13 +36,21 @@ export class CreateSalePriceDto {
   @Max(99)
   percentOff?: number;
 
-  @ApiPropertyOptional({ format: 'date-time', description: 'Defaults to now; may not be in the past' })
+  @ApiPropertyOptional({
+    format: 'date-time',
+    description: 'Defaults to now; may not be in the past',
+    example: '2026-12-08T00:00:00.000Z',
+  })
   @IsOptional()
   @Type(() => Date)
   @IsDate()
   startsAt?: Date;
 
-  @ApiProperty({ format: 'date-time', description: 'Exclusive end, after startsAt' })
+  @ApiProperty({
+    format: 'date-time',
+    description: 'Exclusive end, after startsAt',
+    example: '2026-12-31T23:59:59.000Z',
+  })
   @Type(() => Date)
   @IsDate()
   endsAt: Date;

@@ -42,6 +42,26 @@ jobs:
       - run: npm ci
       - run: npx vitest run scripts/oxlint-boundaries/boundaries.spec.ts scripts/hooks/hook-parity.spec.ts
 
+  pr-policy:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # R13 branch name (same regex as .husky/pre-push) and R12 no merge commits; tests in scripts/check-pr-policy.spec.ts.
+      - name: Check PR branch name and merge commits
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: npm run -s pr-policy:check -- "$HEAD_REF" "$BASE_SHA" "$HEAD_SHA"
+
   commit-message-policy:
     runs-on: ubuntu-latest
     steps:
@@ -68,6 +88,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
@@ -75,6 +97,11 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run lint:boundaries:check
+      - run: npm run conventions:check
+      - run: npm run swagger:check
+      - run: npm run secrets:check
+      # R10: the whole repository must pass Prettier.
+      - run: npm run format:check
 
   typecheck:
     runs-on: ubuntu-latest

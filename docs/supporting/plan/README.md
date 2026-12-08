@@ -26,7 +26,7 @@ docs/supporting/plan/
 
 | Thư mục                           | Số nhiệm vụ | Ý nghĩa                                    |
 | --------------------------------- | ----------- | ------------------------------------------ |
-| [tasks/todo/](./tasks/todo)       | 42          | Chưa hoàn tất: 41 `todo`, 1 `in-progress`. |
+| [tasks/todo/](./tasks/todo)       | 43          | Chưa hoàn tất: 42 `todo`, 1 `in-progress`. |
 | [tasks/done/](./tasks/done)       | 56          | Đã hợp nhất.                               |
 | [tasks/wontfix/](./tasks/wontfix) | 3           | Đã quyết định không làm, lý do trong spec. |
 
@@ -96,6 +96,7 @@ Kế hoạch phát hành liên repo (Phase, việc của từng repo): `docs/bus
 | 99  | [Từ chối sai loại Tài khoản lúc đăng nhập bằng `X-Client-Surface`](./tasks/todo/99-client-surface-header.md)                             | todo        | —                                                                                                                                                       |
 | 100 | [`/me` cho mọi loại Tài khoản và `PUT /me/password`](./tasks/todo/100-me-for-every-account.md)                                           | todo        | 94-two-fixed-roles, 96-link-activation-and-set-password                                                                                                 |
 | 101 | [Xem và khoá Khách hàng ở back-office](./tasks/todo/101-back-office-customers.md)                                                        | todo        | 94-two-fixed-roles, 96-link-activation-and-set-password                                                                                                 |
+| 102 | [Chuyển luật của repo sang kiểm tra bằng máy cho mọi agent](./tasks/todo/102-machine-enforced-agent-rules.md)                            | in-progress | —                                                                                                                                                       |
 
 ### Đã hoàn tất (`tasks/done/`)
 

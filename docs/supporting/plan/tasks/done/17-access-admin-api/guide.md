@@ -6,10 +6,8 @@ status: done
 
 ## Điểm sửa
 
-- [InternalAccountService](../../../../../../src/modules/identity/internal-account/application/internal-account.service.ts): guard `input.role === 'ADMIN'`.
-- [CreateAdminCommand](../../../../../../src/cli/create-admin.command.ts): chuyển `ConflictException` thành exit code 1.
-- [Unit test](../../../../../../src/modules/identity/internal-account/application/internal-account.service.spec.ts): kiểm tra Admin thứ hai.
-- [CLI E2E](../../../../../../test/system/cli-create-admin.e2e-spec.ts): kiểm tra tạo/từ chối/race.
+- [StaffAccountService](../../../../../../src/modules/user-profile/application/staff-account.service.ts): quản lý tài khoản nhân viên.
+- [StaffAccountService test](../../../../../../src/modules/user-profile/application/staff-account.service.spec.ts): kiểm tra tạo và quản lý nhân viên.
 
 ## Luồng bất biến
 
@@ -21,9 +19,8 @@ status: done
 ## Kiểm tra
 
 ```bash
-npm run test -- src/modules/identity/internal-account/application/internal-account.service.spec.ts src/cli/create-admin.command.spec.ts
-npm run test:e2e -- test/system/cli-create-admin.e2e-spec.ts
-npm run test:e2e -- test/admin/identity/roles.e2e-spec.ts test/admin/identity/admin-staff.e2e-spec.ts
+npm run test -- src/modules/user-profile/application/staff-account.service.spec.ts
+npm run test:e2e -- test/admin/user-profile/admin-staff.e2e-spec.ts
 ```
 
 ## Lưu ý

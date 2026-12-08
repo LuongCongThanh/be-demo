@@ -144,6 +144,7 @@ this.prisma.product.findMany({
 
 - `prisma/seed.ts`, chạy bằng `npm run db:seed` (không tự chạy sau `migrate dev` ở v7).
 - Seed phải **idempotent**: dùng `upsert` theo khoá tự nhiên (email, `settings.key`, `sku`) để chạy lại nhiều lần không lỗi/trùng.
+- Seed phải giữ mọi thao tác ghi trong cùng transaction có PostgreSQL advisory lock để các tiến trình chạy đồng thời được tuần tự hóa; không đưa thao tác ghi ra ngoài vùng khóa.
 - Chỉ seed dữ liệu khởi tạo cần thiết (Master Admin, settings, danh mục tra cứu); dữ liệu demo tách hàm riêng.
 - CI chạy `db:seed` trước e2e test.
 

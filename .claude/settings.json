@@ -3,6 +3,9 @@
     "allow": ["Bash(npm run typecheck)", "Bash(npm run lint)", "Bash(npm run test)", "mcp__claude_ai_Figma__get_screenshot"],
     "ask": ["Bash(gh pr merge:*)"]
   },
+  "skillOverrides": {
+    "ship-local": "off"
+  },
   "hooks": {
     "PreToolUse": [
       {
@@ -10,7 +13,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/protect-files.sh\""
+            "command": "node -e \"let r;try{r=require('child_process').execSync('git rev-parse --show-toplevel',{stdio:['ignore','pipe','ignore']})+''}catch(e){console.error('Blocked: open the repository root as the workspace so repository hooks can load.');process.exit(2)}require(r.trim()+'/scripts/hooks/run-hook.cjs')('.claude/hooks/protect-files.sh')\""
           }
         ]
       },
@@ -19,11 +22,11 @@
         "hooks": [
           {
             "type": "command",
-            "command": "ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || { echo 'Blocked: open the repository root as the workspace so repository hooks can load.' >&2; exit 2; }; bash \"$ROOT/.claude/hooks/enforce-git-workflow.sh\""
+            "command": "node -e \"let r;try{r=require('child_process').execSync('git rev-parse --show-toplevel',{stdio:['ignore','pipe','ignore']})+''}catch(e){console.error('Blocked: open the repository root as the workspace so repository hooks can load.');process.exit(2)}require(r.trim()+'/scripts/hooks/run-hook.cjs')('.claude/hooks/enforce-git-workflow.sh')\""
           },
           {
             "type": "command",
-            "command": "ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || { echo 'Blocked: open the repository root as the workspace so repository hooks can load.' >&2; exit 2; }; bash \"$ROOT/.claude/hooks/enforce-pr-template.sh\""
+            "command": "node -e \"let r;try{r=require('child_process').execSync('git rev-parse --show-toplevel',{stdio:['ignore','pipe','ignore']})+''}catch(e){console.error('Blocked: open the repository root as the workspace so repository hooks can load.');process.exit(2)}require(r.trim()+'/scripts/hooks/run-hook.cjs')('.claude/hooks/enforce-pr-template.sh')\""
           }
         ]
       }
@@ -34,7 +37,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/check-swagger-completeness.sh\""
+            "command": "node -e \"let r;try{r=require('child_process').execSync('git rev-parse --show-toplevel',{stdio:['ignore','pipe','ignore']})+''}catch(e){console.error('Blocked: open the repository root as the workspace so repository hooks can load.');process.exit(2)}require(r.trim()+'/scripts/hooks/run-hook.cjs')('.claude/hooks/check-swagger-completeness.sh')\""
           }
         ]
       },
@@ -43,7 +46,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || { echo 'Blocked: open the repository root as the workspace so repository hooks can load.' >&2; exit 2; }; bash \"$ROOT/.claude/hooks/after-pr-create.sh\""
+            "command": "node -e \"let r;try{r=require('child_process').execSync('git rev-parse --show-toplevel',{stdio:['ignore','pipe','ignore']})+''}catch(e){console.error('Blocked: open the repository root as the workspace so repository hooks can load.');process.exit(2)}require(r.trim()+'/scripts/hooks/run-hook.cjs')('.claude/hooks/after-pr-create.sh')\""
           }
         ]
       }
