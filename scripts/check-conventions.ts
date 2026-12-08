@@ -111,7 +111,7 @@ export function checkPrisma(root: string): string[] {
       const start = match.index ?? 0;
       const end = m + 1 < modelMatches.length ? (modelMatches[m + 1]!.index ?? text.length) : text.length;
       const block = text.slice(start, end);
-      if (model !== 'Inventory' && !/@@map\("[a-z0-9]+(?:_[a-z0-9]+)*s"\)/.test(block)) {
+      if (!/@@map\("[a-z0-9]+(?:_[a-z0-9]+)*s"\)/.test(block)) {
         errors.push(`R11: model ${model} needs a plural snake_case @@map`);
       }
     }
