@@ -43,7 +43,10 @@ function lint(files: Record<string, string>): Record<string, string[]> {
   for (const d of diagnostics) {
     const tag = /^Luật (\d)/.exec(d.help ?? '')?.[1];
     if (tag) tags[d.filename]?.push(`L${tag}`);
+    else if (d.help?.startsWith('R1:')) tags[d.filename]?.push('R1');
+    else if (d.help?.startsWith('R6:')) tags[d.filename]?.push('R6');
     else if (d.code === 'eslint(max-lines)') tags[d.filename]?.push('max-lines');
+    else if (d.code?.includes('no-explicit-any')) tags[d.filename]?.push('R9');
     else if (d.help?.startsWith('Dùng @Authorize')) tags[d.filename]?.push('permissions');
   }
   for (const [file, list] of Object.entries(tags)) tags[file] = [...new Set(list)].sort(); // oxlint prints each restricted import twice
@@ -138,6 +141,20 @@ describe('rule 6: features see each other through three things', () => {
   ])('rejects %s', (spec) => expect(one(from, imp(spec))).toContain('L6'));
   it('allows a feature to import itself', () => {
     expect(one(from, imp('#src/modules/shop/cat/domain/d.js'))).toEqual([]);
+  });
+});
+
+describe('R1/R6/R9: convention lint rules', () => {
+  it('R6 rejects PartialType from mapped-types', () => {
+    expect(one('src/modules/gamma/a.dto.ts', imp('@nestjs/mapped-types', 'PartialType'))).toContain('R6');
+  });
+
+  it('R6 allows PartialType from swagger', () => {
+    expect(one('src/modules/gamma/a.dto.ts', imp('@nestjs/swagger', 'PartialType'))).toEqual([]);
+  });
+
+  it('R9 is an error in the generated config', () => {
+    expect(config.rules['@typescript-eslint/no-explicit-any']).toBe('error');
   });
 });
 

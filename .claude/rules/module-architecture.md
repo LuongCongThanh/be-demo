@@ -6,6 +6,8 @@ paths:
 
 # Module architecture (condensed — canonical standard: docs/canonical/conventions/module-architecture-conventions.md; code quality: docs/canonical/conventions/code-quality-conventions.md; decision: docs/canonical/adr/0015-one-layered-architecture-for-every-module.md)
 
+**Kiểm bằng:** oxlint boundary rules (`npm run lint:boundaries:check`) và `scripts/oxlint-boundaries/boundaries.spec.ts`.
+
 Every module in `src/modules` uses one Hexagonal architecture. No module is exempt. This file is the short form for agents; when it and the convention documents differ, the convention documents win, so fix this file.
 
 ## Folder layout (create a folder only when it has a file)

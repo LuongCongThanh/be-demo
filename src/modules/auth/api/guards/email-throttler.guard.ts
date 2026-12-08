@@ -35,7 +35,7 @@ export class EmailThrottlerGuard implements CanActivate {
   }
 
   canActivate(context: ExecutionContext): boolean {
-    const req = context.switchToHttp().getRequest<Record<string, any>>();
+    const req = context.switchToHttp().getRequest<{ body?: { email?: unknown }; route?: { path?: string }; url?: string; ip?: string }>();
     const email = (req.body?.email ?? '').toString().trim().toLowerCase();
     const route = req.route?.path ?? req.url;
     const key = `${route}:${email || req.ip}`; // fallback IP nếu body chưa có email

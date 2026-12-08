@@ -14,6 +14,10 @@ const emptyStringToUndefined = () =>
 // Biến optional: nơi gọi `ConfigService.get(key, default)` đã tự lo default,
 // class này chỉ đảm bảo NẾU được set thì đúng kiểu/format.
 export class EnvironmentVariables {
+  @IsOptional()
+  @IsString()
+  NODE_ENV?: string;
+
   @IsString()
   @MinLength(1)
   DATABASE_URL: string;

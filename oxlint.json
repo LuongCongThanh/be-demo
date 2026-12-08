@@ -1,8 +1,8 @@
 {
   "$schema": "https://raw.githubusercontent.com/oxc-project/oxc/main/crates/oxc_linter/src/rules.rs",
   "rules": {
-    "@typescript-eslint/no-explicit-any": "warn",
-    "@typescript-eslint/no-floating-promises": "warn",
+    "@typescript-eslint/no-explicit-any": "error",
+    "@typescript-eslint/no-floating-promises": "error",
     "no-restricted-imports": [
       "error",
       {
@@ -38,6 +38,10 @@
               {
                 "name": "#src/security/authorization/permissions/permissions.decorator.js",
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
               }
             ],
             "patterns": [
@@ -54,6 +58,36 @@
             "max": 200,
             "skipBlankLines": true,
             "skipComments": true
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/config/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "#src/security/authorization/permissions/permissions.guard.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "#src/security/authorization/permissions/permissions.decorator.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^\\.{1,2}(/|$)",
+                "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              }
+            ]
           }
         ]
       }
@@ -88,6 +122,10 @@
               {
                 "name": "#src/security/authorization/permissions/permissions.decorator.js",
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
               }
             ],
             "patterns": [
@@ -166,6 +204,10 @@
               {
                 "name": "#src/security/authorization/permissions/permissions.decorator.js",
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
               },
               {
                 "name": "@nestjs/common",
@@ -276,6 +318,10 @@
               {
                 "name": "#src/security/authorization/permissions/permissions.decorator.js",
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
               },
               {
                 "name": "#src/infrastructure/database/prisma.service.js",
@@ -401,6 +447,10 @@
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
               },
               {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
+              },
+              {
                 "name": "#src/infrastructure/database/prisma.service.js",
                 "message": "Luật 4: admin/, storefront/, presentation/ (api/) không import PrismaService."
               }
@@ -485,6 +535,10 @@
               {
                 "name": "#src/security/authorization/permissions/permissions.decorator.js",
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
               }
             ],
             "patterns": [
@@ -563,6 +617,10 @@
               {
                 "name": "#src/security/authorization/permissions/permissions.decorator.js",
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
               },
               {
                 "name": "@nestjs/common",
@@ -673,6 +731,10 @@
               {
                 "name": "#src/security/authorization/permissions/permissions.decorator.js",
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
               },
               {
                 "name": "#src/infrastructure/database/prisma.service.js",
@@ -798,6 +860,10 @@
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
               },
               {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
+              },
+              {
                 "name": "#src/infrastructure/database/prisma.service.js",
                 "message": "Luật 4: admin/, storefront/, presentation/ (api/) không import PrismaService."
               }
@@ -882,6 +948,10 @@
               {
                 "name": "#src/security/authorization/permissions/permissions.decorator.js",
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
               }
             ],
             "patterns": [
@@ -956,6 +1026,10 @@
               {
                 "name": "#src/security/authorization/permissions/permissions.decorator.js",
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
               }
             ],
             "patterns": [
@@ -1057,6 +1131,10 @@
               {
                 "name": "#src/security/authorization/permissions/permissions.decorator.js",
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
               },
               {
                 "name": "@nestjs/common",
@@ -1190,6 +1268,10 @@
               {
                 "name": "#src/security/authorization/permissions/permissions.decorator.js",
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
               },
               {
                 "name": "#src/infrastructure/database/prisma.service.js",
@@ -1342,6 +1424,10 @@
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
               },
               {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
+              },
+              {
                 "name": "#src/infrastructure/database/prisma.service.js",
                 "message": "Luật 4: admin/, storefront/, presentation/ (api/) không import PrismaService."
               }
@@ -1449,6 +1535,10 @@
               {
                 "name": "#src/security/authorization/permissions/permissions.decorator.js",
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
               }
             ],
             "patterns": [
@@ -1550,6 +1640,10 @@
               {
                 "name": "#src/security/authorization/permissions/permissions.decorator.js",
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
               },
               {
                 "name": "@nestjs/common",
@@ -1683,6 +1777,10 @@
               {
                 "name": "#src/security/authorization/permissions/permissions.decorator.js",
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
               },
               {
                 "name": "#src/infrastructure/database/prisma.service.js",
@@ -1831,6 +1929,10 @@
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
               },
               {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
+              },
+              {
                 "name": "#src/infrastructure/database/prisma.service.js",
                 "message": "Luật 4: admin/, storefront/, presentation/ (api/) không import PrismaService."
               }
@@ -1938,6 +2040,10 @@
               {
                 "name": "#src/security/authorization/permissions/permissions.decorator.js",
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
               }
             ],
             "patterns": [
@@ -2039,6 +2145,10 @@
               {
                 "name": "#src/security/authorization/permissions/permissions.decorator.js",
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
               },
               {
                 "name": "@nestjs/common",
@@ -2172,6 +2282,10 @@
               {
                 "name": "#src/security/authorization/permissions/permissions.decorator.js",
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
               },
               {
                 "name": "#src/infrastructure/database/prisma.service.js",
@@ -2324,6 +2438,10 @@
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
               },
               {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
+              },
+              {
                 "name": "#src/infrastructure/database/prisma.service.js",
                 "message": "Luật 4: admin/, storefront/, presentation/ (api/) không import PrismaService."
               }
@@ -2431,6 +2549,10 @@
               {
                 "name": "#src/security/authorization/permissions/permissions.decorator.js",
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
               }
             ],
             "patterns": [
@@ -2532,6 +2654,10 @@
               {
                 "name": "#src/security/authorization/permissions/permissions.decorator.js",
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
               },
               {
                 "name": "@nestjs/common",
@@ -2665,6 +2791,10 @@
               {
                 "name": "#src/security/authorization/permissions/permissions.decorator.js",
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
               },
               {
                 "name": "#src/infrastructure/database/prisma.service.js",
@@ -2813,6 +2943,10 @@
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
               },
               {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
+              },
+              {
                 "name": "#src/infrastructure/database/prisma.service.js",
                 "message": "Luật 4: admin/, storefront/, presentation/ (api/) không import PrismaService."
               }
@@ -2920,6 +3054,10 @@
               {
                 "name": "#src/security/authorization/permissions/permissions.decorator.js",
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
               }
             ],
             "patterns": [
@@ -2994,6 +3132,10 @@
               {
                 "name": "#src/security/authorization/permissions/permissions.decorator.js",
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
               },
               {
                 "name": "@nestjs/common",
@@ -3100,6 +3242,10 @@
               {
                 "name": "#src/security/authorization/permissions/permissions.decorator.js",
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
               },
               {
                 "name": "#src/infrastructure/database/prisma.service.js",
@@ -3221,6 +3367,10 @@
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
               },
               {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
+              },
+              {
                 "name": "#src/infrastructure/database/prisma.service.js",
                 "message": "Luật 4: admin/, storefront/, presentation/ (api/) không import PrismaService."
               }
@@ -3301,6 +3451,10 @@
               {
                 "name": "#src/security/authorization/permissions/permissions.decorator.js",
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
               }
             ],
             "patterns": [
@@ -3375,6 +3529,10 @@
               {
                 "name": "#src/security/authorization/permissions/permissions.decorator.js",
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
               },
               {
                 "name": "@nestjs/common",
@@ -3481,6 +3639,10 @@
               {
                 "name": "#src/security/authorization/permissions/permissions.decorator.js",
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
               },
               {
                 "name": "#src/infrastructure/database/prisma.service.js",
@@ -3602,6 +3764,10 @@
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
               },
               {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
+              },
+              {
                 "name": "#src/infrastructure/database/prisma.service.js",
                 "message": "Luật 4: admin/, storefront/, presentation/ (api/) không import PrismaService."
               }
@@ -3682,6 +3848,10 @@
               {
                 "name": "#src/security/authorization/permissions/permissions.decorator.js",
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
               }
             ],
             "patterns": [
@@ -3756,6 +3926,10 @@
               {
                 "name": "#src/security/authorization/permissions/permissions.decorator.js",
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
               },
               {
                 "name": "@nestjs/common",
@@ -3862,6 +4036,10 @@
               {
                 "name": "#src/security/authorization/permissions/permissions.decorator.js",
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
               },
               {
                 "name": "#src/infrastructure/database/prisma.service.js",
@@ -3983,6 +4161,10 @@
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
               },
               {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
+              },
+              {
                 "name": "#src/infrastructure/database/prisma.service.js",
                 "message": "Luật 4: admin/, storefront/, presentation/ (api/) không import PrismaService."
               }
@@ -4063,6 +4245,10 @@
               {
                 "name": "#src/security/authorization/permissions/permissions.decorator.js",
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
               }
             ],
             "patterns": [
@@ -4137,6 +4323,10 @@
               {
                 "name": "#src/security/authorization/permissions/permissions.decorator.js",
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
               },
               {
                 "name": "@nestjs/common",
@@ -4243,6 +4433,10 @@
               {
                 "name": "#src/security/authorization/permissions/permissions.decorator.js",
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
               },
               {
                 "name": "#src/infrastructure/database/prisma.service.js",
@@ -4364,6 +4558,10 @@
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
               },
               {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
+              },
+              {
                 "name": "#src/infrastructure/database/prisma.service.js",
                 "message": "Luật 4: admin/, storefront/, presentation/ (api/) không import PrismaService."
               }
@@ -4444,6 +4642,10 @@
               {
                 "name": "#src/security/authorization/permissions/permissions.decorator.js",
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
               }
             ],
             "patterns": [
@@ -4518,6 +4720,10 @@
               {
                 "name": "#src/security/authorization/permissions/permissions.decorator.js",
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
               },
               {
                 "name": "@nestjs/common",
@@ -4624,6 +4830,10 @@
               {
                 "name": "#src/security/authorization/permissions/permissions.decorator.js",
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
               },
               {
                 "name": "#src/infrastructure/database/prisma.service.js",
@@ -4743,6 +4953,10 @@
               {
                 "name": "#src/security/authorization/permissions/permissions.decorator.js",
                 "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
               },
               {
                 "name": "#src/infrastructure/database/prisma.service.js",

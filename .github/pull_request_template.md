@@ -76,6 +76,14 @@
 - [ ] Manual testing:
 - [ ] Code review:
 
+### Machine-enforced rules review
+
+- [ ] Không log secret/token/Authorization; không log lại lỗi 5xx trong service; không try/catch chỉ để log rồi ném lại.
+- [ ] Transaction chỉ cho atomic operation; idempotency/concurrency đã xét cho checkout/payment.
+- [ ] Pagination `orderBy` có tie-breaker; không pre-fetch chỉ để kiểm tra tồn tại; Response DTO dùng allow-list.
+- [ ] ID dùng đúng pipe (`ParseUUIDPipe`/`ParseIntPipe`); không N+1; index khớp `where`/`orderBy`.
+- [ ] Đã chạy `/code-review` trên diff trước khi mở PR.
+
 **CI Status:** Pass / Fail / Pending
 
 ## 6. Reviewer Notes

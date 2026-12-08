@@ -164,3 +164,26 @@ Cả ba repo, cho `main` và `dev`:
 Repo workspace `fashion-store` theo mục 2, 4, 5 và tiêu đề PR ở mục 6, nhưng chỉ có `main`: không có `dev`, không release, không có hook npm. Workflow `Workspace` của nó chạy mỗi ngày trên `dev` của cả ba repo: `scripts/sync.sh --check` (bản chép phải giống hệt `shared/`), `audit.mjs --strict` (mọi Ticket mở thuộc một Phase), test policy và kiểm link. Check `sync.sh --check` không chạy trên PR, nên PR workspace sửa `shared/` và các **Sync PR** merge theo thứ tự nào cũng được.
 
 Đồng bộ `shared/` sang các repo: sau khi PR workspace sửa `shared/` đã merge, người dùng chạy `bash scripts/sync.sh --pr`. Script mở hoặc cập nhật một Sync PR vào `dev` ở mỗi repo, dùng tài khoản `gh` trên máy. Agent không tự chạy script này; agent ghi lệnh đó vào mục Deployment của PR workspace và chỉ chạy khi người dùng bảo. Sync PR đỏ thì sửa bằng cách push thêm commit vào branch `chore/shared-sync`.
+
+### Cấu hình ruleset bắt buộc cho ticket 102
+
+Chủ repo bật ruleset cho `dev` và `main` bằng GitHub Settings → Rules → Rulesets. Chọn branches `dev` và `main`, bắt Pull Request, bắt CI pass, cấm force push và cấm xoá branch.
+
+Required status checks trên cả hai branch:
+
+- `agent-config`
+- `agent-config-windows`
+- `pr-policy`
+- `commit-message-policy`
+- `lint`
+- `typecheck`
+- `unit-test`
+- `e2e-test`
+- `openapi-contract`
+- `contract-guard` (Pull Request)
+- `docs-links`
+- `build`
+- `pr-title / conventional-title`
+- `pr-body / template-sections`
+
+Để `dev` chỉ nhận squash merge: bật Allow squash merging, tắt merge commits và rebase merging cho feature PR. Để `main` nhận merge commit cho release. Không cần bật linear history vì release dùng merge commit.

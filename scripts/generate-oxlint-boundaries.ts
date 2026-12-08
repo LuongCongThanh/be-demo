@@ -83,6 +83,11 @@ const RELATIVE_IMPORT: PatternRestriction = {
   message: 'Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách).',
 };
 
+const MAPPED_TYPES: PathRestriction = {
+  name: '@nestjs/mapped-types',
+  message: 'R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger.',
+};
+
 const noRestrictedImports = ({ paths, patterns }: Restrictions) => [
   'error',
   {
@@ -96,7 +101,7 @@ const merge = (...parts: Partial<Restrictions>[]): Restrictions => ({
   patterns: parts.flatMap((p) => p.patterns ?? []),
 });
 
-const BASE: Restrictions = { paths: PERMISSIONS_PATHS, patterns: [RELATIVE_IMPORT] };
+const BASE: Restrictions = { paths: [...PERMISSIONS_PATHS, MAPPED_TYPES], patterns: [RELATIVE_IMPORT] };
 
 const DOMAIN_RULES: Restrictions = merge({
   patterns: [
@@ -212,6 +217,14 @@ export function buildOxlintConfig(input: GeneratorInput) {
       'max-lines': ['error', MAX_LINES],
     },
   });
+  // R1 exempts the config boundary itself: env validation/configuration may read process.env
+  // only if it is implemented there, while the rest of src/ must use ConfigService.
+  overrides.push(
+    importOverride(['src/config/**'], {
+      paths: [...PERMISSIONS_PATHS, MAPPED_TYPES],
+      patterns: [RELATIVE_IMPORT],
+    }),
+  );
   // The authorization module defines the guard, so it may import it; the relative-import ban still applies.
   overrides.push(importOverride(['src/security/authorization/**'], { paths: [], patterns: [RELATIVE_IMPORT] }));
 
@@ -245,8 +258,8 @@ export function buildOxlintConfig(input: GeneratorInput) {
   return {
     $schema: 'https://raw.githubusercontent.com/oxc-project/oxc/main/crates/oxc_linter/src/rules.rs',
     rules: {
-      '@typescript-eslint/no-explicit-any': 'warn',
-      '@typescript-eslint/no-floating-promises': 'warn',
+      '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/no-floating-promises': 'error',
       'no-restricted-imports': noRestrictedImports({ paths: PERMISSIONS_PATHS, patterns: [] }),
     },
     env: { node: true },

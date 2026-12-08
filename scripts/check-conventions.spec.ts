@@ -1,0 +1,105 @@
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { checkBarrelsAndEntities, checkEnv, checkFileNames, checkPrisma } from './check-conventions.js';
+
+const roots: string[] = [];
+function fixture(files: Record<string, string>): string {
+  const root = mkdtempSync(join(tmpdir(), 'conventions-'));
+  roots.push(root);
+  for (const [path, content] of Object.entries(files)) {
+    const file = join(root, path);
+    mkdirSync(join(file, '..'), { recursive: true });
+    writeFileSync(file, content);
+  }
+  return root;
+}
+afterEach(() => roots.splice(0).forEach((root) => rmSync(root, { recursive: true, force: true })));
+
+describe('R2 environment consistency', () => {
+  it('R1 rejects direct process.env outside src/config', () => {
+    const root = fixture({
+      'src/config/env.validation.ts': 'export class EnvironmentVariables {}',
+      '.env.example': '',
+      'src/a.ts': 'const secret = process.env.JWT_ACCESS_SECRET;',
+    });
+    expect(checkEnv(root)).toContain('R1: direct process.env access is forbidden: src/a.ts');
+  });
+
+  it('rejects a ConfigService key missing declarations and .env.example', () => {
+    const root = fixture({
+      'src/config/env.validation.ts': 'export class EnvironmentVariables {\n  KNOWN?: string;\n}\n',
+      '.env.example': 'KNOWN=\n',
+      'src/a.ts': "const value = this.config.get<string>('MISSING');\n",
+    });
+    expect(checkEnv(root)).toEqual([
+      'R2: ConfigService uses MISSING, missing from EnvironmentVariables',
+      'R2: ConfigService uses MISSING, missing from .env.example',
+    ]);
+  });
+
+  it('allows matching used, declared, and example variables', () => {
+    const root = fixture({
+      'src/config/env.validation.ts': 'export class EnvironmentVariables {\n  JWT_SECRET?: string;\n}\n',
+      '.env.example': 'JWT_SECRET=\n',
+      'src/a.ts': "const value = this.config.get<string>('JWT_SECRET');\n",
+    });
+    expect(checkEnv(root)).toEqual([]);
+  });
+});
+
+describe('R4/R5/R7 structure', () => {
+  it('rejects barrels and entities', () => {
+    const root = fixture({
+      'src/index.ts': 'export {};',
+      'src/modules/x/entities/x.ts': 'export {};',
+    });
+    expect(checkBarrelsAndEntities(root)).toEqual([
+      'R4: barrel file is forbidden: src/index.ts',
+      'R5: entities/ directory is forbidden: src/modules/x/entities/x.ts',
+    ]);
+  });
+
+  it('rejects non-kebab-case source names', () => {
+    const root = fixture({ 'src/BadName.ts': 'export {};', 'src/good-name.ts': 'export {};' });
+    const errors = checkFileNames(root);
+    expect(errors).toContain('R7: source file name is not kebab-case: src/BadName.ts');
+  });
+});
+
+describe('R11 Prisma conventions', () => {
+  it('rejects Float money, missing timezone, missing onDelete, and bad map', () => {
+    const root = fixture({
+      'prisma/schema/test.prisma': [
+        'model TestModel {',
+        '  id String @id',
+        '  price Float',
+        '  createdAt DateTime',
+        '  user User @relation(fields: [userId], references: [id])',
+        '}',
+      ].join('\n'),
+    });
+    const errors = checkPrisma(root);
+    expect(errors).toContain('R11: money must use BigInt: prisma/schema/test.prisma:3');
+    expect(errors).toContain('R11: DateTime needs @db.Timestamptz(6): prisma/schema/test.prisma:4');
+    expect(errors).toContain('R11: relation must declare onDelete: prisma/schema/test.prisma:5');
+    expect(errors).toContain('R11: model TestModel needs a plural snake_case @@map');
+  });
+
+  it('allows BigInt, timestamptz, explicit onDelete, and @@map', () => {
+    const root = fixture({
+      'prisma/schema/test.prisma': [
+        'model TestModel {',
+        '  id String @id',
+        '  price BigInt',
+        '  createdAt DateTime @db.Timestamptz(6)',
+        '  userId String',
+        '  user User @relation(fields: [userId], references: [id], onDelete: Restrict)',
+        '  @@map("test_models")',
+        '}',
+      ].join('\n'),
+    });
+    expect(checkPrisma(root)).toEqual([]);
+  });
+});

@@ -22,6 +22,9 @@
     "lint": "oxlint -c oxlint.json src/ test/",
     "lint:boundaries": "tsx scripts/generate-oxlint-boundaries.ts",
     "lint:boundaries:check": "tsx scripts/generate-oxlint-boundaries.ts --check",
+    "conventions:check": "tsx scripts/check-conventions.ts",
+    "swagger:check": "tsx scripts/check-swagger-completeness.ts",
+    "secrets:check": "tsx scripts/check-secrets.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -40,7 +43,8 @@
     "git-policy:test": "node --test scripts/git-policy.test.mjs",
     "prepare": "husky || exit 0",
     "prisma:generate": "prisma generate --config prisma7.config.ts",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "format:changed": "node scripts/check-format.mjs origin/dev HEAD"
   },
   "dependencies": {
     "@nestjs-cls/transactional": "^4.0.2",

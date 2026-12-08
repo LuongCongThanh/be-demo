@@ -42,6 +42,31 @@ jobs:
       - run: npm ci
       - run: npx vitest run scripts/oxlint-boundaries/boundaries.spec.ts scripts/hooks/hook-parity.spec.ts
 
+  pr-policy:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Check PR branch name
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          if [[ ! "$HEAD_REF" =~ ^(feature|fix|chore|docs)/[a-z0-9]+(-[a-z0-9]+)*$ ]]; then
+            echo "Invalid branch name: $HEAD_REF"
+            exit 1
+          fi
+      - name: Reject merge commits
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [[ -n "$(git log --merges --format='%H' "$BASE_SHA..$HEAD_SHA")" ]]; then
+            echo "Merge commits are not allowed in PR branches."
+            exit 1
+          fi
+
   commit-message-policy:
     runs-on: ubuntu-latest
     steps:
@@ -75,6 +100,12 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run lint:boundaries:check
+      - run: npm run conventions:check
+      - run: npm run swagger:check
+      - run: npm run secrets:check
+      - name: Check formatting of changed files
+        if: github.event_name == 'pull_request'
+        run: node scripts/check-format.mjs origin/${{ github.base_ref }} HEAD
 
   typecheck:
     runs-on: ubuntu-latest

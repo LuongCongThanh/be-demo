@@ -13,6 +13,8 @@ paths:
 
 # API conventions — agent-condensed (full rules: docs/canonical/conventions/api-rules.md; step-by-step examples: docs/canonical/conventions/api-crud-walkthrough.md)
 
+**Kiểm bằng:** R5/R6/R8 (`npm run conventions:check`, `lint:boundaries:check`, `npm run swagger:check`).
+
 This condensed guide lists actionable rules and common pitfalls for code-writing agents. Read the source documents for complete examples or resource-specific business rules in `docs/canonical/architecture/modules/<module>.md`.
 
 ## Overall flow (20 steps; see section A in the source document for details)

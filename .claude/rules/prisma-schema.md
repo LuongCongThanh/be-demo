@@ -7,6 +7,8 @@ paths:
 
 # Prisma schema and client — agent-condensed (full conventions: docs/canonical/conventions/prisma-conventions.md; target schema: docs/canonical/architecture/11-database.md)
 
+**Kiểm bằng:** R11 (`npm run conventions:check`); migration drift trong CI e2e job.
+
 This condensed guide lists rules for agents creating or editing schemas and Prisma Client calls. Check `11-database.md` for specific tables, columns, and indexes.
 
 ## Schema conventions
