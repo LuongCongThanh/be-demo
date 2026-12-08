@@ -38,6 +38,26 @@ Quy ước thêm:
 - `*.spec.ts` đặt cạnh file được test. Helper test dùng chung của một feature đặt ở `testing/` của feature đó (không đặt logic production vào đây).
 - Không dùng `index.ts` (barrel); import bằng alias `#src/*` (xem coding-style §3, §4).
 
+### 2.1. Tên thư mục theo ADR 0024 (đang chuyển dần)
+
+[ADR 0024](../adr/0024-plain-names-for-module-layer-folders.md) đổi tên các thư mục lớp sang từ thông dụng. Một module (hoặc feature của `catalog`) chuyển sang tên mới khi tính năng kế tiếp đụng tới nó; module đã chuyển nhận ra nhờ có `services/`. Hiện đã chuyển: `auth`. Mọi quy tắc trong tài liệu này áp dụng y hệt cho tên mới theo bảng:
+
+| Tên cũ (dùng trong tài liệu này) | Tên mới (ADR 0024)    |
+| -------------------------------- | --------------------- |
+| `presentation/`                  | `api/`                |
+| `application/`                   | `services/`           |
+| `application/ports/`             | `services/contracts/` |
+| `domain/`                        | `models/`             |
+| `infrastructure/`                | `data/`               |
+| `admin/`, `storefront/`          | giữ nguyên            |
+
+Ở module đã chuyển, thêm bốn luật đặt chỗ:
+
+- `services/` để phẳng khi có từ 8 service trở xuống; nhiều hơn thì gom theo nhóm việc `services/<nhóm>/` (ví dụ `auth/services/login/`). File dùng cho nhiều nhóm, `<module>.service.ts` và `contracts/` nằm ở gốc `services/`.
+- `data/` để phẳng khi module chỉ dùng Prisma; từ hai công nghệ trở lên thì chia `data/<công nghệ>/` (ví dụ `auth/data/prisma/`, `auth/data/google/`).
+- `models/` không lồng `models/models/`; chỉ tạo thư mục con khi một chủ đề có từ 2 file trở lên.
+- Test của service chạy với database thật đặt cạnh service, đuôi `*.integration.spec.ts`; adapter giả dùng chung cho test nằm trong `data/testing/`.
+
 Trước khi tạo file, trả lời lần lượt: file giải quyết trách nhiệm gì; thuộc tầng nào; được phép import gì; có đặt được vào file hiện có không; có cần abstraction mới không; có thật sự dùng chung không.
 
 ## 3. Trách nhiệm từng tầng

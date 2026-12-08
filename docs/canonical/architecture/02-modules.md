@@ -129,11 +129,13 @@ src/
     │   ├── application/     # checkout-calculator.service.ts, checkout-quote.service.ts, place-cod-order.service.ts, ports/
     │   ├── infrastructure/  # prisma-checkout-quote.repository.ts, prisma-order.repository.ts, checkout-prisma.ts
     │   └── storefront/      # controllers/, dto/, mappers/checkout-response.mapper.ts, guards/optional-customer-auth.guard.ts
-    ├── auth/                # tách từ identity (ADR 0023); export AuthService, PassportModule
+    ├── auth/                # tách từ identity (ADR 0023), tên thư mục theo ADR 0024; export AuthService, PassportModule
     │   ├── auth.module.ts
-    │   ├── domain/  application/  infrastructure/   # application/ có ports/
-    │   ├── presentation/    # controllers/auth.controller.ts (route dùng chung), dto/, guards/, jwt.strategy.ts, refresh-token-cookie.ts
-    │   └── admin/           # controllers/admin-role.controller.ts, dto/, mappers/ (gỡ ở Ticket 94)
+    │   ├── api/             # route /auth/* dùng chung: controllers/ (auth, password), dto/, guards/ (email-throttler, jwt.strategy)
+    │   ├── admin/           # controllers/admin-role.controller.ts, dto/, mappers/ (gỡ ở Ticket 94)
+    │   ├── services/        # auth.service.ts (công khai), token.service.ts, contracts/, login/, signup/, password/, roles/
+    │   ├── models/          # account, auth-token, role model; auth-rules, role-rules
+    │   └── data/            # prisma/, google/
     ├── user-profile/        # tách từ identity (ADR 0023); không export
     │   ├── user-profile.module.ts
     │   ├── domain/  application/  infrastructure/   # application/ có ports/
@@ -229,11 +231,13 @@ modules/catalog/                           # đã chuyển sang kiến trúc chu
     ├── domain/  application/  infrastructure/   # PricingService công khai trong catalog
     └── admin/{controllers,dto}/
 
-modules/auth/             # tách từ identity (ADR 0023)
+modules/auth/             # tách từ identity (ADR 0023), tên thư mục theo ADR 0024
 ├── auth.module.ts
-├── domain/  application/  infrastructure/   # application/ có ports/
-├── presentation/{controllers,dto,guards}/   # route /auth/* dùng chung cho hai bề mặt
-└── admin/{controllers,dto,mappers}/
+├── api/{controllers,dto,guards}/   # route /auth/* dùng chung cho hai bề mặt
+├── admin/{controllers,dto,mappers}/
+├── services/{contracts,login,signup,password,roles}/
+├── models/
+└── data/{prisma,google}/
 
 modules/user-profile/     # tách từ identity (ADR 0023)
 ├── user-profile.module.ts

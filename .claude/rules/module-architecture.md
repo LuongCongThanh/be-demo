@@ -16,6 +16,8 @@ Every module in `src/modules` uses one Hexagonal architecture. No module is exem
 - `presentation/`: HTTP pieces used by both surfaces (strategy, interceptor, guard, a DTO whose meaning is identical for both), including `controllers/` and `dto/` of routes shared by both surfaces such as `/auth/*` (ADR 0023).
 - `admin/` (the Back-office surface, not the Admin role) and `storefront/`: only `controllers/`, `dto/`, `mappers/`, and surface-specific guards.
 - `<module>.module.ts`. A multi-feature module (`catalog`) repeats the layout inside each feature. Only Category splits Core/Admin/Storefront Nest modules.
+- ADR 0024 renames the layer folders, one module at a time when a feature touches it (done: `auth`): `presentation/` → `api/`, `application/` → `services/`, `application/ports/` → `services/contracts/`, `domain/` → `models/`, `infrastructure/` → `data/`. Every rule in this file applies to the new names. A module with `services/` is migrated; use the new names there and when you migrate a module.
+- In a migrated module: keep `services/` flat up to 8 services, else group by use case (`services/login/`), with shared files, `<module>.service.ts` and `contracts/` at the `services/` root; split `data/` by technology (`data/prisma/`, `data/google/`) once it uses two or more; never nest `models/models/`; DB-backed service tests sit next to the service as `*.integration.spec.ts`.
 
 ## Ports and DI
 
