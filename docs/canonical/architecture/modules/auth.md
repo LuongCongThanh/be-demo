@@ -20,7 +20,7 @@ Chi tiết cột, ràng buộc, enum: [`../11-database.md` §4.1](../11-database
 
 - `users` — chỉ các cột đăng nhập nêu ở §1; cột hồ sơ thuộc `user-profile`
 - `refresh_tokens` — Phiên đăng nhập, xoay vòng
-- `password_reset_tokens`, `email_verification_tokens` — token một lần gửi qua email
+- `auth_email_tokens` — token một lần gửi qua email, loại activation/password_reset/invitation (96/97); 103 gỡ `password_reset_tokens` và `email_verification_tokens` cũ
 - `roles`, `role_permissions`, `user_roles` — bị bỏ khi hiện thực [ADR 0022](../../adr/0022-two-fixed-roles-and-link-based-activation.md) (Ticket 94)
 - `guest_order_sessions` — phiên 30 phút của Khách vãng lai với một đơn
 
@@ -38,6 +38,8 @@ Hàm không nhận `tx`: caller bọc lời gọi trong `TransactionRunner.run()
 | `issueGuestOrderSession(orderId)` / `verifyGuestOrderSession(token, orderId)` | `ordering`                              |
 
 Các hàm ngoài `AuthService` là hợp đồng mục tiêu, chưa có trong code.
+
+Bằng chứng đồng ý thuộc `compliance`, không thuộc Auth. Auth dùng Port đọc/ghi bằng chứng; adapter do compliance sở hữu được ghép tại composition root, nhập vào transaction đang mở. Đây là ngoại lệ phụ thuộc có giới hạn ở [ADR 0026](../../adr/0026-auth-legacy-consent-and-coordinated-release.md), không import ngược Nest module. 103 triển khai trước khi 36 tích hợp checkout.
 
 ## 4. API (thiết kế mục tiêu)
 
@@ -58,23 +60,23 @@ Storefront và CMS gắn header này vào **mọi** request trong API client dù
 
 ### 4.2. Dùng chung mọi loại Tài khoản (7)
 
-| Method | Path                    | Auth                         | Use-case                | Ghi chú                                                                                                                                                                                                                         |
-| ------ | ----------------------- | ---------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST` | `/auth/login`           | —, header `X-Client-Surface` | US-502, US-1202         | Body `{ email, password }`. Không khoá Tài khoản; chỉ rate limit (BR-AUTH-07)                                                                                                                                                   |
-| `POST` | `/auth/forgot-password` | —                            | US-503, US-1203         | Luôn cùng một phản hồi. Server chọn link storefront (`FRONTEND_URL`) hay CMS (`CMS_URL`) theo loại Tài khoản                                                                                                                    |
-| `POST` | `/auth/set-password`    | —                            | US-501, US-1201, US-503 | Body `{ token, password }`. Một endpoint cho Link kích hoạt, Lời mời và link đặt lại; server tra loại token để chạy đúng hiệu ứng. Token chỉ được kiểm ở đây, không có API kiểm token riêng. Thành công thì cấp phiên như login |
-| `POST` | `/auth/refresh`         | cookie refresh               | —                       | Xoay vòng refresh token (BR-AUTH-05)                                                                                                                                                                                            |
-| `POST` | `/auth/logout`          | Đăng nhập                    | US-508, US-1205         | Thu hồi phiên của thiết bị này                                                                                                                                                                                                  |
-| `POST` | `/auth/logout-all`      | Đăng nhập                    | US-508, US-1205         | Thu hồi mọi phiên (BR-AUTH-06)                                                                                                                                                                                                  |
-| `PUT`  | `/me/password`          | Đăng nhập                    | US-507, US-1204         | Body `{ currentPassword, newPassword }`. Thu hồi mọi phiên khác, trả cặp token mới cho phiên đang dùng (BR-AUTH-06)                                                                                                             |
+| Method | Path                    | Auth                         | Use-case                | Ghi chú                                                                                                                                                                                                                                                                                                                                                                          |
+| ------ | ----------------------- | ---------------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST` | `/auth/login`           | —, header `X-Client-Surface` | US-502, US-1202         | Body `{ email, password }`. Không khoá Tài khoản; chỉ rate limit (BR-AUTH-07)                                                                                                                                                                                                                                                                                                    |
+| `POST` | `/auth/forgot-password` | —                            | US-503, US-1203         | Luôn cùng một phản hồi. Server chọn link storefront (`FRONTEND_URL`) hay CMS (`CMS_URL`) theo loại Tài khoản                                                                                                                                                                                                                                                                     |
+| `POST` | `/auth/set-password`    | —                            | US-501, US-1201, US-503 | Body `{ token, password, consent?, policyVersion? }`. Kích hoạt Khách hàng thiếu bằng chứng cần đồng ý đúng phiên bản sau khi kiểm link (103); chưa đồng ý không dùng token. Một endpoint cho Link kích hoạt, Lời mời và link đặt lại; server tra loại token để chạy đúng hiệu ứng. Token chỉ được kiểm ở đây, không có API kiểm token riêng. Thành công thì cấp phiên như login |
+| `POST` | `/auth/refresh`         | cookie refresh               | —                       | Xoay vòng refresh token (BR-AUTH-05)                                                                                                                                                                                                                                                                                                                                             |
+| `POST` | `/auth/logout`          | Đăng nhập                    | US-508, US-1205         | Thu hồi phiên của thiết bị này                                                                                                                                                                                                                                                                                                                                                   |
+| `POST` | `/auth/logout-all`      | Đăng nhập                    | US-508, US-1205         | Thu hồi mọi phiên (BR-AUTH-06)                                                                                                                                                                                                                                                                                                                                                   |
+| `PUT`  | `/me/password`          | Đăng nhập                    | US-507, US-1204         | Body `{ currentPassword, newPassword }`. Thu hồi mọi phiên khác, trả cặp token mới cho phiên đang dùng (BR-AUTH-06)                                                                                                                                                                                                                                                              |
 
 ### 4.3. Chỉ storefront (3)
 
-| Method | Path                      | Auth                         | Use-case | Ghi chú                                                                                                                                                                 |
-| ------ | ------------------------- | ---------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST` | `/auth/register`          | —                            | US-501   | Body `{ email, fullName, consent, locale }`; `locale` (`vi`/`en`) là ngôn ngữ storefront, thành ngôn ngữ email (BR-AUTH-10). Luôn cùng một phản hồi (BR-AUTH-01)        |
-| `POST` | `/auth/resend-activation` | —                            | US-501   | Body `{ email }`. Luôn cùng một phản hồi                                                                                                                                |
-| `POST` | `/auth/google`            | —, header `X-Client-Surface` | US-502   | Body `{ idToken, consent?, locale? }`; `consent` bắt buộc khi email chưa có Tài khoản, `locale` dùng khi tạo Tài khoản (BR-AUTH-10). Header `backoffice` thì bị từ chối |
+| Method | Path                      | Auth                         | Use-case | Ghi chú                                                                                                                                                                                                                                                |
+| ------ | ------------------------- | ---------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `POST` | `/auth/register`          | —                            | US-501   | Body `{ email, fullName, consent, policyVersion, locale }`; `locale` (`vi`/`en`) là ngôn ngữ storefront, thành ngôn ngữ email (BR-AUTH-10). Luôn cùng một phản hồi (BR-AUTH-01)                                                                        |
+| `POST` | `/auth/resend-activation` | —                            | US-501   | Body `{ email }`. Luôn cùng một phản hồi                                                                                                                                                                                                               |
+| `POST` | `/auth/google`            | —, header `X-Client-Surface` | US-502   | Body `{ idToken, consent?, policyVersion?, locale? }`; đồng ý đúng phiên bản bắt buộc khi tạo mới hoặc kích hoạt `PENDING` thiếu bằng chứng, sau khi xác minh Google; `locale` dùng khi tạo Tài khoản (BR-AUTH-10). Header `backoffice` thì bị từ chối |
 
 ### 4.4. Chỉ back-office
 
@@ -90,17 +92,17 @@ Không có route back-office nào trong thiết kế mục tiêu. Admin quản l
 | `GET /auth/me`                                                                                       | `GET /me` (`user-profile`)     |
 | 9 route Vai trò: `/admin/permissions`, `/admin/roles*`, `/admin/internal-accounts/:accountId/roles*` | Không thay (ADR 0022)          |
 
-Theo [workspace.md](../../../agents/workspace.md), Breaking Change tăng số minor của Contract Version; CMS và Storefront sửa trên PR bump `chore/contract-openapi-v*`. Không giữ route cũ song song, không tạo `/v2`.
+Theo [workspace.md](../../../agents/workspace.md), Breaking Change tăng số minor của Contract Version; CMS và Storefront sửa trên PR bump `chore/contract-openapi-v*`. Bản triển khai cuối không giữ route cũ song song, không tạo `/v2`. [ADR 0026](../../adr/0026-auth-legacy-consent-and-coordinated-release.md) cho PR trung gian chưa triển khai giữ handler/bảng cũ tới khi 103 chuyển producer/consumer và gỡ hết; chỉ triển khai khi Backend, CMS, Storefront cùng sẵn sàng.
 
 ## 5. Luồng mục tiêu (chưa đồng nghĩa đã triển khai)
 
 ### 5.1. Đăng ký và xác thực email (mục tiêu)
 
-Tạo `users` (`customer`, chưa xác thực) → token xác thực → outbox `identity.email-verification-requested`. Xác thực xong → `email_verified_at`, outbox `identity.email-verified` (consumer: `ordering` gắn đơn vãng lai cùng email, BR-ORD-08). Tên sự kiện giữ tiền tố `identity.` của thiết kế cũ.
+Ticket 103: đăng ký tạo Khách hàng `PENDING` không mật khẩu, lưu đồng ý đúng phiên bản, tạo Link kích hoạt. Đăng ký lại cho Tài khoản đã có không bổ sung bằng chứng thay chủ Tài khoản. Dùng link: kiểm token/trạng thái rồi thu đồng ý còn thiếu; trong cùng giao dịch ghi bằng chứng, đặt mật khẩu, xác thực email, kích hoạt, dùng token và cấp phiên. Thiếu đồng ý/phiên bản không khớp: `400 consent_required`, giữ link chưa dùng. Điểm "Tài khoản vừa kích hoạt" dành cho 30 gắn đơn; outbox `identity.email-verified` là cơ chế tích hợp mục tiêu, chưa khẳng định đã có code. Chuyển dữ liệu cũ ở 104 giữ mật khẩu Google không rõ nguồn gốc, không suy đoán bằng timestamp (ADR 0026).
 
 ### 5.2. Đăng nhập Google (mục tiêu)
 
-Email Google đã xác thực: có Tài khoản Khách hàng cùng email → liên kết và coi email là đã xác thực (phát `identity.email-verified` nếu trước đó chưa); email thuộc Tài khoản nội bộ → từ chối bằng lỗi chung; chưa có → tạo Tài khoản.
+Sau khi xác minh Google: chưa có Tài khoản hoặc `PENDING` thiếu bằng chứng thì thu đồng ý đúng phiên bản; chưa đủ trả `400 consent_required`, không liên kết/kích hoạt/cấp phiên. Đủ thì một giao dịch ghi bằng chứng, tạo mới hoặc kích hoạt, xác thực email, thu hồi Link kích hoạt và cấp phiên. Google mới có `password_hash=null`; không xoá mật khẩu khi liên kết Tài khoản đã có. Subject khác bị từ chối cả ở `ACTIVE` và `PENDING`; nội bộ/`DISABLED` nhận lỗi chung. 98 dùng điểm kích hoạt của 103 để 30 tích hợp gắn đơn.
 
 ### 5.3. Đổi Trạng thái Tài khoản (mục tiêu)
 
@@ -108,11 +110,11 @@ Email Google đã xác thực: có Tài khoản Khách hàng cùng email → li�
 
 ### 5.4. Vai trò và Quyền (mục tiêu)
 
-Theo [ADR 0022](../../adr/0022-two-fixed-roles-and-link-based-activation.md): hai Vai trò cố định, bảng Vai trò → Quyền nằm trong code, `auth` dựng claim `roles`/`permissions` khi cấp access token. Không có route tạo, sửa, xoá hay gán Vai trò.
+Theo [ADR 0022](../../adr/0022-two-fixed-roles-and-link-based-activation.md): hai Vai trò cố định, bảng Vai trò → Quyền nằm trong code, guard và `/me` tính Quyền từ `AccountType` qua hằng số; JWT không mang claim `permissions`, client đọc Quyền từ `/me` (94/100). Không có route tạo, sửa, xoá hay gán Vai trò.
 
 ### 5.5. Tạo Admin (mục tiêu)
 
-Không có endpoint HTTP hay CLI. Admin được tạo một lần bằng seed: `npm run db:seed` đọc `ADMIN_BOOTSTRAP_EMAIL` và `ADMIN_BOOTSTRAP_PASSWORD`, băm mật khẩu bằng argon2, tạo Tài khoản `ADMIN` đã xác thực email và gán Vai trò `Admin`. Chạy lại an toàn: email đã có thì chỉ đảm bảo loại `ADMIN`, không ghi đè mật khẩu; đã có Admin khác email thì bỏ qua (hệ thống luôn có đúng một Admin).
+Không có endpoint HTTP hay CLI. Admin được tạo một lần bằng seed: `npm run db:seed` đọc `ADMIN_BOOTSTRAP_EMAIL` và `ADMIN_BOOTSTRAP_PASSWORD`, băm mật khẩu bằng argon2, tạo Tài khoản `ADMIN` đã xác thực email; sau 94 Vai trò/Quyền suy ra từ `AccountType`, không seed các bảng Vai trò. Chạy lại an toàn: email đã có thì chỉ đảm bảo loại `ADMIN`, không ghi đè mật khẩu; đã có Admin khác email thì bỏ qua (hệ thống luôn có đúng một Admin).
 
 ## 6. Sự kiện mục tiêu
 
@@ -122,9 +124,9 @@ Không có endpoint HTTP hay CLI. Admin được tạo một lần bằng seed: 
 
 ## 7. Job mục tiêu
 
-| Job               | Tần suất | Hành vi                                                                |
-| ----------------- | -------- | ---------------------------------------------------------------------- |
-| Dọn token hết hạn | Mỗi ngày | Xoá refresh/reset/verification token và `guest_order_sessions` quá hạn |
+| Job               | Tần suất | Hành vi                                                                                                                                   |
+| ----------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Dọn token hết hạn | Mỗi ngày | Dọn refresh token và `guest_order_sessions` quá hạn; không xoá lịch sử `auth_email_tokens` theo job cũ vì cần trạng thái Lời mời (103/97) |
 
 ## 8. Bao phủ mục tiêu
 
@@ -132,7 +134,8 @@ US-501–503, US-507, US-508, US-1201–1205; business/02 §1–2, §4; ADR 0005
 
 ## 9. Câu hỏi mở của thiết kế mục tiêu
 
-- Thời hạn access token và refresh token cụ thể (đề xuất 15 phút / 30 ngày) — chưa có trong business.
+- Refresh có hạn 7 ngày không dùng theo BR-AUTH-05; access TTL là cấu hình kỹ thuật. Không coi đề xuất refresh 30 ngày cũ là yêu cầu còn mở.
+- Quy trình thu lại đồng ý khi đổi chính sách nằm ngoài 103; đợt này chỉ bù bằng chứng thiếu (ADR 0026).
 
 ## 10. Hiện trạng triển khai (as-built)
 

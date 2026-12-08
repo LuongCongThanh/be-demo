@@ -28,6 +28,8 @@ Control bắt buộc: HTTPS, hash mật khẩu (argon2/bcrypt), access token ng�
 
 **Token:** access token JWT ngắn hạn (khoảng 15 phút); refresh token ngẫu nhiên, chỉ lưu hash, xoay vòng mỗi lần dùng, mỗi lần xoay cấp hạn mới 7 ngày (`REFRESH_TOKEN_TTL`, BR-AUTH-05); dùng lại một refresh token đã xoay thì thu hồi cả chuỗi (phát hiện token bị lộ). Mỗi thiết bị một phiên.
 
+Theo [ADR 0026](../adr/0026-auth-legacy-consent-and-coordinated-release.md), Khách hàng Chờ kích hoạt thiếu bằng chứng phải bổ sung đồng ý sau khi kiểm link/Google. Form gửi phiên bản đã hiển thị; Backend kiểm trước khi ghi qua interface compliance. Thiếu đồng ý/phiên bản không khớp sau kiểm danh tính: `400 consent_required`, chưa dùng link/cấp phiên; link sai: `invalid_link`. Đăng ký lại Tài khoản đã có không tạo bằng chứng thay chủ email. Đây là mục tiêu của 103/98, chưa có code.
+
 ## 3. Vai trò và phân quyền
 
 Theo [ADR 0022](../adr/0022-two-fixed-roles-and-link-based-activation.md): back-office có **hai Vai trò cố định**, Admin và Quản lý shop (`STAFF`); mỗi Tài khoản nội bộ có đúng một Vai trò, không có API tạo, sửa, xoá hay gán Vai trò. Hệ thống có đúng một Admin, tạo bằng seed `npm run db:seed` từ `ADMIN_BOOTSTRAP_EMAIL`/`ADMIN_BOOTSTRAP_PASSWORD`, không mở qua HTTP và không có CLI ([modules/auth.md](./modules/auth.md) §5.5, [ADR 0023](../adr/0023-split-identity-into-auth-and-user-profile.md)); seed bỏ qua khi đã có Admin.
@@ -140,6 +142,8 @@ E2E system/shared của runtime được liệt kê tại [02-modules.md §5.3](
 - Còn API và màn hình Vai trò tuỳ biến: `/admin/roles`, `/admin/internal-accounts/:accountId/roles` (`admin-role.controller.ts`), CMS `src/modules/roles/` và `InternalAccountRoles.vue`.
 - Chưa có endpoint đổi mật khẩu (`PUT /me/password`); vẫn còn `verify-email`, `resend-verification`, `reset-password`, `GET /auth/me` và 9 route Vai trò ([modules/auth.md §4.5](./modules/auth.md#45-gỡ-bỏ-so-với-code-hiện-tại-breaking-change)).
 
+- Rà soát 2026-12-09: chưa có bù đồng ý cho dữ liệu cũ/kiểm `policyVersion` (103/98), chưa chuyển dữ liệu theo 104. `logout-all` hiện chỉ thu hồi refresh token, chưa tăng `session_version` để thu hồi access ngay (100). Nội dung mục tiêu không phải hành vi đã triển khai.
+
 ## 10. Sơ đồ
 
 ### 10.1. C4 mức Container: xác thực
@@ -215,12 +219,17 @@ sequenceDiagram
     API->>M: Gửi link chứa token gốc
 
     C->>API: POST đặt mật khẩu (token, mật khẩu)
-    API->>DB: Tìm token theo hash, kiểm chưa dùng, chưa hết hạn
+    API->>DB: Tìm token theo hash, kiểm chưa dùng, chưa thu hồi, chưa hết hạn và đúng trạng thái
     alt Token không còn hiệu lực
         API-->>C: 400 link không còn hiệu lực
     else Hợp lệ
-        API->>DB: Một transaction: hash mật khẩu, email_verified_at, Hoạt động, đánh dấu token đã dùng, gắn đơn vãng lai (Khách hàng)
-        API-->>C: Cấp phiên như đăng nhập
+        opt Khách hàng thiếu Bằng chứng đồng ý
+            API-->>C: 400 consent_required, chưa dùng link
+            C->>API: Gửi lại token, mật khẩu, consent=true, policyVersion
+        end
+        Note over API,DB: Chỉ tiếp tục khi đủ đồng ý; băm mật khẩu trước giao dịch
+        API->>DB: Khoá Tài khoản, kiểm lại token/trạng thái, một transaction ghi đồng ý nếu thiếu, mật khẩu, xác thực email, Hoạt động, dùng token, cấp phiên
+        API-->>C: Phiên mới sau commit; điểm kích hoạt cho Ticket 30 gắn đơn
     end
 ```
 

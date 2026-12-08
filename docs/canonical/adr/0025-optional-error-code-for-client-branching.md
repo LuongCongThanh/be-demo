@@ -35,4 +35,4 @@ Ngược lại, BR-AUTH-01 đòi các lỗi đăng nhập (sai mật khẩu, sai
 
 ## Trạng thái triển khai
 
-Chưa có phần nào. Ticket theo dõi: Backend 96, 98.
+Chưa có phần nào. 96 sở hữu hạ tầng `code`/`invalid_link`; 103/98 tích hợp `consent_required`, gồm kích hoạt lại Tài khoản cũ thiếu đồng ý hoặc phiên bản không khớp theo [ADR 0026](./0026-auth-legacy-consent-and-coordinated-release.md). Các quyết định lỗi chống dò ở trên giữ nguyên.
