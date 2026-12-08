@@ -65,14 +65,11 @@ export class SessionService {
   private async recordFailedLogin(user: Account) {
     const now = new Date();
     const windowStarted =
-      !user.failedLoginStartedAt || user.failedLoginStartedAt.getTime() + 15 * 60_000 < now.getTime()
-        ? now
-        : user.failedLoginStartedAt;
+      !user.failedLoginStartedAt || user.failedLoginStartedAt.getTime() + 15 * 60_000 < now.getTime() ? now : user.failedLoginStartedAt;
     const count = windowStarted === now ? 1 : user.failedLoginCount + 1;
 
     if (count >= 5) {
-      const cyclesWindowActive =
-        user.lockCyclesStartedAt && user.lockCyclesStartedAt.getTime() + 24 * 60 * 60_000 > now.getTime();
+      const cyclesWindowActive = user.lockCyclesStartedAt && user.lockCyclesStartedAt.getTime() + 24 * 60 * 60_000 > now.getTime();
       const cycleCount = cyclesWindowActive ? (user.lockCycles24h ?? 0) + 1 : 1;
       await this.accounts.updateLoginState(user.id, {
         failedLoginCount: 0,
@@ -142,9 +139,7 @@ export class SessionService {
   // != null thật sự, và thua race khi claim quyền rotation (quyết định #3).
   private async revokeAllSessionsAsReuseDetected(userId: string): Promise<never> {
     await this.tokens.revokeRefreshTokensOf([userId]);
-    throw new UnauthenticatedError(
-      'Refresh token has been revoked — all login sessions have been logged out for security reasons',
-    );
+    throw new UnauthenticatedError('Refresh token has been revoked — all login sessions have been logged out for security reasons');
   }
 
   async logout(rawRefreshToken: string): Promise<void> {

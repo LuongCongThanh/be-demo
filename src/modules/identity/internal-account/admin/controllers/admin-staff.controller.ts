@@ -8,10 +8,7 @@ import { CurrentUser } from '#src/security/authentication/current-user.decorator
 import type { JwtPayload } from '#src/security/contracts/jwt-payload.js';
 import { PaginationDto } from '#src/common/pagination/pagination.dto.js';
 import { InternalAccountService } from '#src/modules/identity/internal-account/application/internal-account.service.js';
-import {
-  toPaginatedStaffResponse,
-  toStaffResponse,
-} from '#src/modules/identity/internal-account/admin/mappers/staff-response.mapper.js';
+import { toPaginatedStaffResponse, toStaffResponse } from '#src/modules/identity/internal-account/admin/mappers/staff-response.mapper.js';
 import { CreateStaffDto } from '#src/modules/identity/internal-account/admin/dto/create-staff.dto.js';
 import { UpdateStaffDto } from '#src/modules/identity/internal-account/admin/dto/update-staff.dto.js';
 import { StaffResponseDto } from '#src/modules/identity/internal-account/admin/dto/staff-response.dto.js';
@@ -63,8 +60,7 @@ export class AdminStaffController {
   @Authorize(Permission.ADMINISTRATION_INTERNAL_ACCOUNT_MANAGE)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary:
-      'Disable a staff account and end all its sessions immediately; idempotent (requires ADMINISTRATION_INTERNAL_ACCOUNT_MANAGE)',
+    summary: 'Disable a staff account and end all its sessions immediately; idempotent (requires ADMINISTRATION_INTERNAL_ACCOUNT_MANAGE)',
   })
   @ApiOkResponse({ type: StaffResponseDto })
   @ApiErrorResponses(400, 401, 403, [404, 'Staff account not found'])

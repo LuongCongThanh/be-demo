@@ -32,10 +32,7 @@ describe('Auth — POST /auth/login (e2e)', () => {
     });
   });
 
-  async function createUser(
-    emailSuffix: string,
-    overrides: { status?: 'ACTIVE' | 'DISABLED'; emailVerifiedAt?: Date | null } = {},
-  ) {
+  async function createUser(emailSuffix: string, overrides: { status?: 'ACTIVE' | 'DISABLED'; emailVerifiedAt?: Date | null } = {}) {
     const passwordHash = await passwordService.hash(VALID_PASSWORD);
 
     return createTestUser(prisma, {
@@ -53,10 +50,7 @@ describe('Auth — POST /auth/login (e2e)', () => {
   it('logs in with correct credentials: access token + user in body, refresh token only in cookie', async () => {
     const user = await createUser('valid');
 
-    const res = await request(app.getHttpServer())
-      .post('/api/v1/auth/login')
-      .send({ email: user.email, password: VALID_PASSWORD })
-      .expect(200);
+    const res = await request(app.getHttpServer()).post('/api/v1/auth/login').send({ email: user.email, password: VALID_PASSWORD }).expect(200);
 
     expect(res.body.accessToken).toEqual(expect.any(String));
     expect(res.body.user).toEqual({
@@ -96,25 +90,16 @@ describe('Auth — POST /auth/login (e2e)', () => {
   it('rejects a DISABLED account, even with the correct password', async () => {
     const user = await createUser('disabled', { status: 'DISABLED' });
 
-    await request(app.getHttpServer())
-      .post('/api/v1/auth/login')
-      .send({ email: user.email, password: VALID_PASSWORD })
-      .expect(401);
+    await request(app.getHttpServer()).post('/api/v1/auth/login').send({ email: user.email, password: VALID_PASSWORD }).expect(401);
   });
 
   it('rejects an account whose email is not yet verified, even with the correct password', async () => {
     const user = await createUser('unverified', { emailVerifiedAt: null });
 
-    await request(app.getHttpServer())
-      .post('/api/v1/auth/login')
-      .send({ email: user.email, password: VALID_PASSWORD })
-      .expect(401);
+    await request(app.getHttpServer()).post('/api/v1/auth/login').send({ email: user.email, password: VALID_PASSWORD }).expect(401);
   });
 
   it('returns 400 when the request body fails validation', async () => {
-    await request(app.getHttpServer())
-      .post('/api/v1/auth/login')
-      .send({ email: 'not-an-email', password: VALID_PASSWORD })
-      .expect(400);
+    await request(app.getHttpServer()).post('/api/v1/auth/login').send({ email: 'not-an-email', password: VALID_PASSWORD }).expect(400);
   });
 });

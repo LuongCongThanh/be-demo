@@ -29,11 +29,7 @@ export class InventoryController {
   @Post(':variantId/counts')
   @Authorize(Permission.CATALOG_PRODUCT_MANAGE)
   @ApiOperation({ summary: 'Create a physical stock count snapshot' })
-  createCount(
-    @Param('variantId') variantId: string,
-    @CurrentUser() user: JwtPayload,
-    @Body() dto: CreateStockCountDto,
-  ) {
+  createCount(@Param('variantId') variantId: string, @CurrentUser() user: JwtPayload, @Body() dto: CreateStockCountDto) {
     return this.service.createCount(variantId, user.sub, dto);
   }
 

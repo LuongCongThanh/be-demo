@@ -63,23 +63,21 @@ describe('AdminProductImageService', () => {
   it('rejects a missing product (404) or unknown color (400)', async () => {
     prisma.product.findUnique.mockResolvedValueOnce(null);
     prisma.color.findUnique.mockResolvedValueOnce({ id: 'c1' });
-    await expect(
-      service.create('p1', { colorId: 'c1', storageKey: 'products/p1/00000000-0000-4000-8000-000000000001' }),
-    ).rejects.toThrow(NotFoundError);
+    await expect(service.create('p1', { colorId: 'c1', storageKey: 'products/p1/00000000-0000-4000-8000-000000000001' })).rejects.toThrow(
+      NotFoundError,
+    );
 
     prisma.product.findUnique.mockResolvedValueOnce({ id: 'p1' });
     prisma.color.findUnique.mockResolvedValueOnce(null);
-    await expect(
-      service.create('p1', { colorId: 'c1', storageKey: 'products/p1/00000000-0000-4000-8000-000000000001' }),
-    ).rejects.toThrow(InvalidInputError);
+    await expect(service.create('p1', { colorId: 'c1', storageKey: 'products/p1/00000000-0000-4000-8000-000000000001' })).rejects.toThrow(
+      InvalidInputError,
+    );
   });
 
   it('maps a concurrent primary collision (P2002) to 409', async () => {
     prisma.product.findUnique.mockResolvedValue({ id: 'p1' });
     prisma.color.findUnique.mockResolvedValue({ id: 'c1' });
-    tx.productImage.create.mockRejectedValueOnce(
-      new Prisma.PrismaClientKnownRequestError('dup', { code: 'P2002', clientVersion: 'x' }),
-    );
+    tx.productImage.create.mockRejectedValueOnce(new Prisma.PrismaClientKnownRequestError('dup', { code: 'P2002', clientVersion: 'x' }));
 
     await expect(
       service.create('p1', {

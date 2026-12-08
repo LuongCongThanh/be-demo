@@ -15,10 +15,7 @@ describe('CreateAdminCommand', () => {
     accounts = { create: vi.fn() };
     errors = [];
     const prompt = { ask: vi.fn(async () => answers.shift() ?? '') };
-    command = new CreateAdminCommand(
-      accounts as unknown as InternalAccountService,
-      prompt as unknown as PasswordPrompt,
-    );
+    command = new CreateAdminCommand(accounts as unknown as InternalAccountService, prompt as unknown as PasswordPrompt);
   });
 
   it('creates an ADMIN with no actor and returns 0', async () => {

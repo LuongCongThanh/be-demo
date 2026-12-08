@@ -33,14 +33,9 @@ export class CartMergeService {
       if (!lockedCustomer || lockedCustomer.status !== 'ACTIVE') throw new NotFoundError('Cart not found');
 
       const guestItems = await this.carts.listItems(guest.id);
-      const variants = new Map(
-        (await this.catalog.getVariantSummaries(guestItems.map((item) => item.variantId))).map((v) => [v.id, v]),
-      );
+      const variants = new Map((await this.catalog.getVariantSummaries(guestItems.map((item) => item.variantId))).map((v) => [v.id, v]));
       const availability = new Map(
-        (await this.inventory.getAvailability(guestItems.map((item) => item.variantId))).map((a) => [
-          a.variantId,
-          a.availableQuantity,
-        ]),
+        (await this.inventory.getAvailability(guestItems.map((item) => item.variantId))).map((a) => [a.variantId, a.availableQuantity]),
       );
 
       const warnings: MergeWarning[] = [];

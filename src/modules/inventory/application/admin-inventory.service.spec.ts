@@ -30,9 +30,7 @@ function setup() {
 describe('AdminInventoryService', () => {
   it('rejects a decrease above AvailableQuantity and reports the maximum', async () => {
     const { service, tx } = setup();
-    tx.findLevels.mockResolvedValue([
-      { variantId: '11111111-1111-4111-8111-111111111111', quantity: 10, reservedQuantity: 7 },
-    ]);
+    tx.findLevels.mockResolvedValue([{ variantId: '11111111-1111-4111-8111-111111111111', quantity: 10, reservedQuantity: 7 }]);
 
     await expect(
       service.adjust('11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222', {
@@ -45,22 +43,14 @@ describe('AdminInventoryService', () => {
 
   it('creates an audit movement for an allowed increase', async () => {
     const { service, tx } = setup();
-    tx.findLevels.mockResolvedValue([
-      { variantId: '11111111-1111-4111-8111-111111111111', quantity: 10, reservedQuantity: 2 },
-    ]);
+    tx.findLevels.mockResolvedValue([{ variantId: '11111111-1111-4111-8111-111111111111', quantity: 10, reservedQuantity: 2 }]);
 
-    const result = await service.adjust(
-      '11111111-1111-4111-8111-111111111111',
-      '22222222-2222-4222-8222-222222222222',
-      {
-        delta: 5,
-        reason: 'Received stock',
-      },
-    );
+    const result = await service.adjust('11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222', {
+      delta: 5,
+      reason: 'Received stock',
+    });
 
-    expect(tx.addMovement).toHaveBeenCalledWith(
-      expect.objectContaining({ quantityDelta: 5, beforeQuantity: 10, afterQuantity: 15 }),
-    );
+    expect(tx.addMovement).toHaveBeenCalledWith(expect.objectContaining({ quantityDelta: 5, beforeQuantity: 10, afterQuantity: 15 }));
     expect(result.availableQuantity).toBe(13);
   });
 
@@ -72,18 +62,14 @@ describe('AdminInventoryService', () => {
       physicalCount: 20,
       confirmedAt: null,
     });
-    tx.findLevels.mockResolvedValue([
-      { variantId: '11111111-1111-4111-8111-111111111111', quantity: 15, reservedQuantity: 4 },
-    ]);
+    tx.findLevels.mockResolvedValue([{ variantId: '11111111-1111-4111-8111-111111111111', quantity: 15, reservedQuantity: 4 }]);
     tx.sumAwaitingQuantity.mockResolvedValue(3);
     tx.confirmStockCount.mockResolvedValue({ confirmedAt: new Date() });
 
     await service.confirmCount('33333333-3333-4333-8333-333333333333', '22222222-2222-4222-8222-222222222222');
 
     expect(tx.setQuantity).toHaveBeenCalledWith('11111111-1111-4111-8111-111111111111', 17);
-    expect(tx.addMovement).toHaveBeenCalledWith(
-      expect.objectContaining({ quantityDelta: 2, beforeQuantity: 15, afterQuantity: 17 }),
-    );
+    expect(tx.addMovement).toHaveBeenCalledWith(expect.objectContaining({ quantityDelta: 2, beforeQuantity: 15, afterQuantity: 17 }));
     expect(tx.confirmStockCount).toHaveBeenCalledWith(
       '33333333-3333-4333-8333-333333333333',
       expect.objectContaining({ onShelfAtCount: 15, awaitingAtCount: 3, discrepancy: 2 }),
@@ -92,9 +78,7 @@ describe('AdminInventoryService', () => {
 
   it('creates a stock count using on-shelf plus awaiting-dispatch quantities', async () => {
     const { service, tx } = setup();
-    tx.findLevels.mockResolvedValue([
-      { variantId: '11111111-1111-4111-8111-111111111111', quantity: 15, reservedQuantity: 4 },
-    ]);
+    tx.findLevels.mockResolvedValue([{ variantId: '11111111-1111-4111-8111-111111111111', quantity: 15, reservedQuantity: 4 }]);
     tx.sumAwaitingQuantity.mockResolvedValue(3);
     tx.createStockCount.mockResolvedValue({});
 
@@ -102,9 +86,7 @@ describe('AdminInventoryService', () => {
       physicalCount: 20,
     });
 
-    expect(tx.createStockCount).toHaveBeenCalledWith(
-      expect.objectContaining({ onShelfAtCount: 15, awaitingAtCount: 3, discrepancy: 2 }),
-    );
+    expect(tx.createStockCount).toHaveBeenCalledWith(expect.objectContaining({ onShelfAtCount: 15, awaitingAtCount: 3, discrepancy: 2 }));
   });
 
   it('rejects a count decrease above AvailableQuantity', async () => {
@@ -115,14 +97,12 @@ describe('AdminInventoryService', () => {
       physicalCount: 16,
       confirmedAt: null,
     });
-    tx.findLevels.mockResolvedValue([
-      { variantId: '11111111-1111-4111-8111-111111111111', quantity: 15, reservedQuantity: 14 },
-    ]);
+    tx.findLevels.mockResolvedValue([{ variantId: '11111111-1111-4111-8111-111111111111', quantity: 15, reservedQuantity: 14 }]);
     tx.sumAwaitingQuantity.mockResolvedValue(3);
 
-    await expect(
-      service.confirmCount('33333333-3333-4333-8333-333333333333', '22222222-2222-4222-8222-222222222222'),
-    ).rejects.toThrow(new ConflictError('Maximum decrease is 1'));
+    await expect(service.confirmCount('33333333-3333-4333-8333-333333333333', '22222222-2222-4222-8222-222222222222')).rejects.toThrow(
+      new ConflictError('Maximum decrease is 1'),
+    );
     expect(tx.setQuantity).not.toHaveBeenCalled();
   });
 

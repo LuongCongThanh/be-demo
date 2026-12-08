@@ -42,10 +42,7 @@ describe('Auth — POST /auth/register (e2e)', () => {
   it('registers a new user and returns 201 with only id + email', async () => {
     const email = `new-user${Date.now()}${TEST_EMAIL_DOMAIN}`;
 
-    const res = await request(app.getHttpServer())
-      .post('/api/v1/auth/register')
-      .send(validRegisterPayload({ email }))
-      .expect(201);
+    const res = await request(app.getHttpServer()).post('/api/v1/auth/register').send(validRegisterPayload({ email })).expect(201);
 
     // Verify API versioning is enforced: unversioned path must return 404
     await request(app.getHttpServer()).post('/auth/register').send(validRegisterPayload({ email })).expect(404);

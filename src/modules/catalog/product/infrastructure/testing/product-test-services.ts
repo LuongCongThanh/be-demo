@@ -1,8 +1,5 @@
 import { ImageStorage } from '#src/infrastructure/storage/storage.port.js';
-import {
-  fakeTransactionContext,
-  type TransactionalPrismaMock,
-} from '#src/infrastructure/database/testing/fake-transaction-context.js';
+import { fakeTransactionContext, type TransactionalPrismaMock } from '#src/infrastructure/database/testing/fake-transaction-context.js';
 import type { PricingService } from '#src/modules/catalog/pricing/application/pricing.service.js';
 import type { ProductOptionService } from '#src/modules/catalog/product-option/application/product-option.service.js';
 import { AdminProductImageService } from '#src/modules/catalog/product/application/admin-product-image.service.js';
@@ -30,8 +27,7 @@ export function productTestServices(prisma: PrismaMock, storage: Partial<ImageSt
     findColor: (id: string) => db().color.findUnique({ where: { id } }),
   } as unknown as ProductOptionService;
   const inventory = {
-    createEmptyLevel: (variantId: string) =>
-      db().inventory.create({ data: { variantId, quantity: 0, reservedQuantity: 0 } }),
+    createEmptyLevel: (variantId: string) => db().inventory.create({ data: { variantId, quantity: 0, reservedQuantity: 0 } }),
   } as unknown as InventoryService;
   const pricing = {
     findActiveSalePrices: async () => new Map(),
@@ -43,11 +39,6 @@ export function productTestServices(prisma: PrismaMock, storage: Partial<ImageSt
     product: new ProductService(new PrismaProductStorefrontRepository(txHost), pricing, imageStorage),
     admin: new AdminProductService(products, imageStorage),
     variants: new AdminProductVariantService(products, options, pricing, inventory, transactionRunner),
-    images: new AdminProductImageService(
-      new PrismaProductImageRepository(txHost),
-      options,
-      imageStorage,
-      transactionRunner,
-    ),
+    images: new AdminProductImageService(new PrismaProductImageRepository(txHost), options, imageStorage, transactionRunner),
   };
 }

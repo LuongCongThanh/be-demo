@@ -8,17 +8,8 @@ import {
   type CategoryVisibility,
 } from '#src/modules/catalog/product/application/ports/product-storefront.repository.js';
 import type { PricedProduct, ProductSearch } from '#src/modules/catalog/product/domain/product-search.js';
-import type {
-  Product,
-  ProductImage,
-  ProductWithDetails,
-  VariantWithOptions,
-} from '#src/modules/catalog/product/domain/product.model.js';
-import {
-  IMAGE_ORDER,
-  VARIANT_INCLUDE,
-  VARIANT_ORDER,
-} from '#src/modules/catalog/product/infrastructure/product-prisma.js';
+import type { Product, ProductImage, ProductWithDetails, VariantWithOptions } from '#src/modules/catalog/product/domain/product.model.js';
+import { IMAGE_ORDER, VARIANT_INCLUDE, VARIANT_ORDER } from '#src/modules/catalog/product/infrastructure/product-prisma.js';
 import { productSearchSql } from '#src/modules/catalog/product/infrastructure/product-search.query.js';
 
 const VISIBLE_PRODUCT = { status: 'ACTIVE' } as const satisfies Prisma.ProductWhereInput;

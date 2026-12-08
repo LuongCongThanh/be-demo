@@ -75,10 +75,7 @@ describe('Products — Storefront (e2e)', () => {
       role,
       emailVerifiedAt: new Date(),
     });
-    const res = await request(server())
-      .post('/api/v1/auth/login')
-      .send({ email: user.email, password: VALID_PASSWORD })
-      .expect(200);
+    const res = await request(server()).post('/api/v1/auth/login').send({ email: user.email, password: VALID_PASSWORD }).expect(200);
     return res.body.accessToken;
   }
 
@@ -114,8 +111,7 @@ describe('Products — Storefront (e2e)', () => {
 
   const imageKey = (productId: string) => `products/${productId}/${randomUUID()}`;
 
-  const setStatus = (id: string, status: string) =>
-    request(server()).patch(`/api/v1/admin/products/${id}`).set(auth(adminToken)).send({ status });
+  const setStatus = (id: string, status: string) => request(server()).patch(`/api/v1/admin/products/${id}`).set(auth(adminToken)).send({ status });
 
   const archive = (id: string) => request(server()).post(`/api/v1/admin/products/${id}/archive`).set(auth(adminToken));
 
@@ -179,10 +175,7 @@ describe('Products — Storefront (e2e)', () => {
       const product = await publishedProduct();
       const kept = await createVariant(product.id);
       const hidden = await createVariant(product.id);
-      await request(server())
-        .post(`/api/v1/admin/products/${product.id}/variants/${hidden.id}/archive`)
-        .set(auth(adminToken))
-        .expect(200);
+      await request(server()).post(`/api/v1/admin/products/${product.id}/variants/${hidden.id}/archive`).set(auth(adminToken)).expect(200);
 
       const detail = await request(server()).get(`/api/v1/products/${product.id}`).expect(200);
       const variantIds = detail.body.variants.map((v: { id: string }) => v.id);
@@ -230,15 +223,10 @@ describe('Products — Storefront (e2e)', () => {
       // Biến thể đã archive không được tính.
       const archivedVariant = await publishedProduct();
       const v = await createVariant(archivedVariant.id, { sizeId: sizeA.id, colorId: blue.id });
-      await request(server())
-        .post(`/api/v1/admin/products/${archivedVariant.id}/variants/${v.id}/archive`)
-        .set(auth(adminToken))
-        .expect(200);
+      await request(server()).post(`/api/v1/admin/products/${archivedVariant.id}/variants/${v.id}/archive`).set(auth(adminToken)).expect(200);
 
       const ids = async (query: string) => {
-        const res = await request(server())
-          .get(`/api/v1/products?categoryId=${categoryId}&limit=100&${query}`)
-          .expect(200);
+        const res = await request(server()).get(`/api/v1/products?categoryId=${categoryId}&limit=100&${query}`).expect(200);
         return res.body.data.map((p: { id: string }) => p.id).sort();
       };
 

@@ -1,6 +1,5 @@
 /** Cùng dạng với `Prisma.JsonValue` nên cột JSON đọc/ghi không cần ép kiểu. */
-export type IdempotencyJson =
-  string | number | boolean | null | IdempotencyJson[] | { [key: string]: IdempotencyJson | undefined };
+export type IdempotencyJson = string | number | boolean | null | IdempotencyJson[] | { [key: string]: IdempotencyJson | undefined };
 
 export interface IdempotencyRecord {
   requestHash: string;

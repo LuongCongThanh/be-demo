@@ -2,8 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ConfigService } from '@nestjs/config';
 import { CategoryTranslationClient } from '#src/modules/catalog/category/infrastructure/category-translation.client.js';
 
-const client = (key = 'test-key') =>
-  new CategoryTranslationClient(new ConfigService({ GOOGLE_TRANSLATE_API_KEY: key }));
+const client = (key = 'test-key') => new CategoryTranslationClient(new ConfigService({ GOOGLE_TRANSLATE_API_KEY: key }));
 afterEach(() => vi.unstubAllGlobals());
 
 describe('CategoryTranslationClient', () => {
@@ -15,11 +14,7 @@ describe('CategoryTranslationClient', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
   it('requests Vietnamese to English plain text and decodes provider entities', async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValue(
-        Response.json({ data: { translations: [{ translatedText: 'Men&#39;s T-shirts &amp; tops' }] } }),
-      );
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({ data: { translations: [{ translatedText: 'Men&#39;s T-shirts &amp; tops' }] } }));
     vi.stubGlobal('fetch', fetchMock);
     await expect(client().translate('Áo thun')).resolves.toBe("Men's T-shirts & tops");
     expect(fetchMock).toHaveBeenCalledWith(
@@ -31,14 +26,13 @@ describe('CategoryTranslationClient', () => {
       }),
     );
   });
-  it.each([
-    {},
-    { data: { translations: [{ translatedText: '' }] } },
-    { data: { translations: [{ translatedText: 'x'.repeat(151) }] } },
-  ])('rejects invalid provider payloads', async (body) => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(body)));
-    await expect(client().translate('Áo thun')).rejects.toThrow('invalid category name');
-  });
+  it.each([{}, { data: { translations: [{ translatedText: '' }] } }, { data: { translations: [{ translatedText: 'x'.repeat(151) }] } }])(
+    'rejects invalid provider payloads',
+    async (body) => {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(body)));
+      await expect(client().translate('Áo thun')).rejects.toThrow('invalid category name');
+    },
+  );
   it('does not expose a provider error response or credentials', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('private provider payload', { status: 403 })));
     await expect(client().translate('Áo thun')).rejects.toThrow('Translation provider returned HTTP 403');

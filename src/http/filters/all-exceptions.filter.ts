@@ -64,9 +64,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
     if (exception instanceof HttpException) {
       const body = exception.getResponse();
       const message =
-        typeof body === 'string'
-          ? body
-          : (((body as Record<string, unknown>).message as string | string[] | undefined) ?? exception.message);
+        typeof body === 'string' ? body : (((body as Record<string, unknown>).message as string | string[] | undefined) ?? exception.message);
       return { status: exception.getStatus(), message };
     }
 

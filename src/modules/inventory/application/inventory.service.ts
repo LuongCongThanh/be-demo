@@ -65,11 +65,7 @@ export class InventoryService {
       );
       const reserved = new Map(levels.map((level) => [level.variantId, level.reservedQuantity]));
       for (const line of lines) {
-        const done = await this.inventory.decrementIfSufficient(
-          line.variantId,
-          line.quantity,
-          reserved.get(line.variantId) ?? 0,
-        );
+        const done = await this.inventory.decrementIfSufficient(line.variantId, line.quantity, reserved.get(line.variantId) ?? 0);
         if (!done) throw new ConflictError(`Insufficient stock for variant ${line.variantId}`);
       }
       await this.inventory.addAwaitingDispatch(orderId, lines);

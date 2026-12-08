@@ -57,9 +57,7 @@ describe('Sale Prices — Back-office (e2e)', () => {
     request(server()).post(`/api/v1/admin/products/${productId}/sale-prices`).set(as(account)).send(body);
 
   async function sale(productId: string, variantId: string, body: Record<string, unknown> = {}): Promise<Sale> {
-    const res = await create(productId, { variantIds: [variantId], price: 100_000, endsAt: iso(DAY), ...body }).expect(
-      201,
-    );
+    const res = await create(productId, { variantIds: [variantId], price: 100_000, endsAt: iso(DAY), ...body }).expect(201);
     return (res.body as Sale[])[0] as Sale;
   }
 
@@ -168,9 +166,7 @@ describe('Sale Prices — Back-office (e2e)', () => {
       const { productId, variantIds } = await product(200_000);
       const body = { variantIds, price: 120_000, startsAt: iso(DAY), endsAt: iso(2 * DAY) };
 
-      const statuses = (await Promise.all([create(productId, body), create(productId, body)]))
-        .map((res) => res.status)
-        .sort();
+      const statuses = (await Promise.all([create(productId, body), create(productId, body)])).map((res) => res.status).sort();
 
       expect(statuses).toEqual([201, 409]);
       expect(await prisma.salePrice.count({ where: { variantId: variantIds[0] } })).toBe(1);
@@ -186,10 +182,7 @@ describe('Sale Prices — Back-office (e2e)', () => {
       const active = await sale(productId, b);
       const upcoming = await sale(productId, c, { startsAt: iso(DAY), endsAt: iso(2 * DAY) });
 
-      const res = await request(server())
-        .get(`/api/v1/admin/products/${productId}/sale-prices`)
-        .set(as(admin))
-        .expect(200);
+      const res = await request(server()).get(`/api/v1/admin/products/${productId}/sale-prices`).set(as(admin)).expect(200);
 
       expect((res.body as Sale[]).map((row) => [row.id, row.status])).toEqual([
         [upcoming.id, 'UPCOMING'],
@@ -205,9 +198,7 @@ describe('Sale Prices — Back-office (e2e)', () => {
         request(server()).patch(`/api/v1/admin/sale-prices/${id}`).set(as(admin)).send(body);
 
       const upcoming = await sale(productId, a, { startsAt: iso(DAY), endsAt: iso(2 * DAY) });
-      const changed = await patch(upcoming.id, { price: 110_000, startsAt: iso(2 * DAY), endsAt: iso(3 * DAY) }).expect(
-        200,
-      );
+      const changed = await patch(upcoming.id, { price: 110_000, startsAt: iso(2 * DAY), endsAt: iso(3 * DAY) }).expect(200);
       expect(changed.body).toMatchObject({ price: 110_000, status: 'UPCOMING' });
 
       const active = await sale(productId, b);
@@ -229,10 +220,7 @@ describe('Sale Prices — Back-office (e2e)', () => {
       const active = await sale(productId, variantIds[0] as string);
       const upcoming = await sale(productId, variantIds[1] as string, { startsAt: iso(DAY), endsAt: iso(2 * DAY) });
 
-      const ended = await request(server())
-        .post(`/api/v1/admin/sale-prices/${active.id}/end`)
-        .set(as(admin))
-        .expect(200);
+      const ended = await request(server()).post(`/api/v1/admin/sale-prices/${active.id}/end`).set(as(admin)).expect(200);
       expect(ended.body.status).toBe('ENDED');
       await request(server()).post(`/api/v1/admin/sale-prices/${upcoming.id}/end`).set(as(admin)).expect(409);
       await request(server()).post(`/api/v1/admin/sale-prices/${randomUUID()}/end`).set(as(admin)).expect(404);
@@ -275,10 +263,7 @@ describe('Sale Prices — Back-office (e2e)', () => {
       await sale(productId, active, { price: 150_000 });
       await sale(productId, upcoming, { price: 120_000, startsAt: iso(DAY), endsAt: iso(2 * DAY) });
       const setPrice = (variantId: string, price: number) =>
-        request(server())
-          .patch(`/api/v1/admin/products/${productId}/variants/${variantId}`)
-          .set(as(admin))
-          .send({ price });
+        request(server()).patch(`/api/v1/admin/products/${productId}/variants/${variantId}`).set(as(admin)).send({ price });
 
       await setPrice(active, 150_000).expect(409);
       await setPrice(upcoming, 100_000).expect(409);

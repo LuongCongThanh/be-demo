@@ -1,10 +1,5 @@
 import type { PricedProduct, ProductSearch } from '#src/modules/catalog/product/domain/product-search.js';
-import type {
-  Product,
-  ProductImage,
-  ProductWithDetails,
-  VariantWithOptions,
-} from '#src/modules/catalog/product/domain/product.model.js';
+import type { Product, ProductImage, ProductWithDetails, VariantWithOptions } from '#src/modules/catalog/product/domain/product.model.js';
 
 export interface CategoryVisibility {
   id: string;

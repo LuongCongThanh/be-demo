@@ -10,9 +10,9 @@ export interface CategoryTreeNode<T> {
  * danh mục hiển thị; danh mục ẩn kéo theo cả nhánh con (con chỉ được gắn khi
  * cha đã nằm trong cây). Anh em sắp theo sortOrder rồi tên.
  */
-export function buildVisibleTree<
-  T extends Pick<Category, 'id' | 'parentId' | 'name' | 'slug' | 'sortOrder' | 'isVisible'>,
->(categories: T[]): CategoryTreeNode<T>[] {
+export function buildVisibleTree<T extends Pick<Category, 'id' | 'parentId' | 'name' | 'slug' | 'sortOrder' | 'isVisible'>>(
+  categories: T[],
+): CategoryTreeNode<T>[] {
   const childrenOf = new Map<string | null, T[]>();
   for (const category of categories) {
     const siblings = childrenOf.get(category.parentId) ?? [];
@@ -30,10 +30,7 @@ export function buildVisibleTree<
 }
 
 /** Danh mục hiển thị trên storefront khi nó và mọi tổ tiên đều `isVisible`. */
-export function isEffectivelyVisible<T extends Pick<Category, 'id' | 'parentId' | 'isVisible'>>(
-  id: string,
-  byId: Map<string, T>,
-): boolean {
+export function isEffectivelyVisible<T extends Pick<Category, 'id' | 'parentId' | 'isVisible'>>(id: string, byId: Map<string, T>): boolean {
   const seen = new Set<string>();
   let current = byId.get(id);
   while (current) {

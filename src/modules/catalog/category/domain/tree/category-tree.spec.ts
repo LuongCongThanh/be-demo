@@ -36,11 +36,7 @@ describe('buildVisibleTree', () => {
   });
 
   it('drops a hidden category together with its whole subtree', () => {
-    const tree = buildVisibleTree([
-      cat('root', null),
-      cat('hidden', 'root', { isVisible: false }),
-      cat('kid', 'hidden'),
-    ]);
+    const tree = buildVisibleTree([cat('root', null), cat('hidden', 'root', { isVisible: false }), cat('kid', 'hidden')]);
     expect(tree[0].children).toEqual([]);
   });
 });

@@ -65,9 +65,7 @@ export class CategoryTranslationService implements OnModuleInit, OnModuleDestroy
         name = await this.translator.translate(category.name, category.locale);
       } catch {
         await this.worker.markTranslationFailed(category, lease);
-        this.logger.warn(
-          `Category ${category.categoryId} (${category.locale}) translation failed; an administrator can retry`,
-        );
+        this.logger.warn(`Category ${category.categoryId} (${category.locale}) translation failed; an administrator can retry`);
         continue;
       }
       await this.worker.completeTranslation(category, lease, name);

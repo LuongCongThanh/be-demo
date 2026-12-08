@@ -40,11 +40,7 @@ export class AdminProductService {
     return this.products.create({ ...dto, slug });
   }
 
-  findAll({
-    page,
-    limit,
-    ...filter
-  }: AdminProductFilter & { page: number; limit: number }): Promise<Paginated<Product>> {
+  findAll({ page, limit, ...filter }: AdminProductFilter & { page: number; limit: number }): Promise<Paginated<Product>> {
     return paginate(
       page,
       limit,

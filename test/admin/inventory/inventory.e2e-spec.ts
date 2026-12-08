@@ -46,9 +46,9 @@ describe('Inventory — Back-office over HTTP (e2e)', () => {
   });
 
   afterAll(async () => {
-    const orderIds = (
-      await prisma.order.findMany({ where: { contactPhone: { startsWith: PHONE_PREFIX } }, select: { id: true } })
-    ).map(({ id }) => id);
+    const orderIds = (await prisma.order.findMany({ where: { contactPhone: { startsWith: PHONE_PREFIX } }, select: { id: true } })).map(
+      ({ id }) => id,
+    );
     await prisma.awaitingDispatchItem.deleteMany({ where: { orderId: { in: orderIds } } });
     await prisma.orderItem.deleteMany({ where: { orderId: { in: orderIds } } });
     await prisma.order.deleteMany({ where: { id: { in: orderIds } } });
@@ -61,14 +61,12 @@ describe('Inventory — Back-office over HTTP (e2e)', () => {
 
   const server = () => app.getHttpServer();
   const as = (account: TestAccount) => ({ Authorization: `Bearer ${account.token}` });
-  const read = (variantId: string, account = admin) =>
-    request(server()).get(`/api/v1/admin/inventory/${variantId}`).set(as(account));
+  const read = (variantId: string, account = admin) => request(server()).get(`/api/v1/admin/inventory/${variantId}`).set(as(account));
   const adjust = (variantId: string, body: Record<string, unknown>, account = admin) =>
     request(server()).post(`/api/v1/admin/inventory/${variantId}/adjust`).set(as(account)).send(body);
   const count = (variantId: string, physicalCount: unknown, account = admin) =>
     request(server()).post(`/api/v1/admin/inventory/${variantId}/counts`).set(as(account)).send({ physicalCount });
-  const confirm = (countId: string, account = admin) =>
-    request(server()).post(`/api/v1/admin/inventory/counts/${countId}/confirm`).set(as(account));
+  const confirm = (countId: string, account = admin) => request(server()).post(`/api/v1/admin/inventory/counts/${countId}/confirm`).set(as(account));
 
   async function variant(stock: number, reserved = 0) {
     const productId = await catalog.activeProduct();
@@ -77,10 +75,8 @@ describe('Inventory — Back-office over HTTP (e2e)', () => {
     return variantId;
   }
 
-  const quantity = async (variantId: string) =>
-    (await prisma.inventory.findUniqueOrThrow({ where: { variantId } })).quantity;
-  const movements = (variantId: string) =>
-    prisma.inventoryMovement.findMany({ where: { variantId }, orderBy: { createdAt: 'asc' } });
+  const quantity = async (variantId: string) => (await prisma.inventory.findUniqueOrThrow({ where: { variantId } })).quantity;
+  const movements = (variantId: string) => prisma.inventoryMovement.findMany({ where: { variantId }, orderBy: { createdAt: 'asc' } });
 
   /** A real COD order for `units` of the Variant: stock moves to Awaiting Dispatch (no hand-made rows). */
   async function codOrder(variantId: string, units: number) {
@@ -216,9 +212,7 @@ describe('Inventory — Back-office over HTTP (e2e)', () => {
 
       await confirm(created.id).expect(409);
 
-      expect(
-        (await prisma.inventoryStockCount.findUniqueOrThrow({ where: { id: created.id } })).confirmedAt,
-      ).toBeNull();
+      expect((await prisma.inventoryStockCount.findUniqueOrThrow({ where: { id: created.id } })).confirmedAt).toBeNull();
       expect(await movements(variantId)).toEqual([]);
     });
 
@@ -234,9 +228,7 @@ describe('Inventory — Back-office over HTTP (e2e)', () => {
 
       expect(statuses).toEqual([201, 201]);
       expect(await quantity(variantId)).toBe(5);
-      expect(
-        (await movements(variantId)).filter((m) => m.reason === `Stock count confirmation ${second.id}`),
-      ).toHaveLength(1);
+      expect((await movements(variantId)).filter((m) => m.reason === `Stock count confirmation ${second.id}`)).toHaveLength(1);
     });
 
     it('an unknown countId is 404', async () => {

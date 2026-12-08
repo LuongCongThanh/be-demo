@@ -1,10 +1,5 @@
 import { InvalidInputError } from '#src/common/errors/business-errors.js';
-import type {
-  Voucher,
-  VoucherChanges,
-  VoucherSnapshot,
-  VoucherTerms,
-} from '#src/modules/voucher/domain/voucher.model.js';
+import type { Voucher, VoucherChanges, VoucherSnapshot, VoucherTerms } from '#src/modules/voucher/domain/voucher.model.js';
 
 /** Trường còn sửa được khi Voucher đã có lượt dùng. */
 export const EDITABLE_AFTER_USE = new Set<keyof VoucherChanges>(['endsAt', 'totalLimit', 'perBuyerLimit', 'isActive']);
@@ -14,8 +9,7 @@ export const NOT_NULL = ['type', 'value', 'minSubtotal', 'startsAt', 'endsAt', '
 /** BR-VCH-03: % trong 1–100, mức tối đa chỉ cho %; thời gian kết thúc sau bắt đầu. */
 export function assertTerms({ type, value, maxDiscount, startsAt, endsAt }: VoucherTerms): void {
   if (type === 'PERCENT' && value > 100) throw new InvalidInputError('A percent voucher value must be 1–100');
-  if (type === 'FIXED' && maxDiscount !== null)
-    throw new InvalidInputError('maxDiscount applies to percent vouchers only');
+  if (type === 'FIXED' && maxDiscount !== null) throw new InvalidInputError('maxDiscount applies to percent vouchers only');
   if (endsAt <= startsAt) throw new InvalidInputError('endsAt must be after startsAt');
 }
 

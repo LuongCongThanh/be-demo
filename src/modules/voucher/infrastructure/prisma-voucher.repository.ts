@@ -5,13 +5,7 @@ import { NEWEST_FIRST, paginate, type Paginated } from '#src/common/pagination/p
 import type { PrismaTransactionHost } from '#src/infrastructure/database/cls-transaction-runner.js';
 import { VoucherRepository } from '#src/modules/voucher/application/ports/voucher.repository.js';
 import { voucherStatusWhere } from '#src/modules/voucher/infrastructure/voucher-status-where.js';
-import type {
-  NewVoucher,
-  Voucher,
-  VoucherBuyer,
-  VoucherChanges,
-  VoucherListQuery,
-} from '#src/modules/voucher/domain/voucher.model.js';
+import type { NewVoucher, Voucher, VoucherBuyer, VoucherChanges, VoucherListQuery } from '#src/modules/voucher/domain/voucher.model.js';
 
 @Injectable()
 export class PrismaVoucherRepository extends VoucherRepository {

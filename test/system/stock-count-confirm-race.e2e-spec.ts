@@ -25,9 +25,7 @@ describe('Stock count confirmation on PostgreSQL (e2e)', () => {
     await prisma.$executeRaw`
       INSERT INTO users (id, email, password_hash, full_name, phone, role, updated_at)
       VALUES (${userId}::uuid, ${`race-${suffix.toLowerCase()}@example.test`}, 'x', 'Race Test', '0912345678', 'STAFF', now())`;
-    categoryId = (
-      await prisma.category.create({ data: { name: `Race ${suffix}`, slug: `race-${suffix.toLowerCase()}` } })
-    ).id;
+    categoryId = (await prisma.category.create({ data: { name: `Race ${suffix}`, slug: `race-${suffix.toLowerCase()}` } })).id;
     sizeId = (await prisma.size.create({ data: { code: `R${suffix}`, name: 'Race' } })).id;
     colorId = (await prisma.color.create({ data: { code: `R${suffix}`, name: 'Race', hex: '#112233' } })).id;
     productId = (
@@ -69,10 +67,7 @@ describe('Stock count confirmation on PostgreSQL (e2e)', () => {
     await resetStock(10);
     const count = await service.createCount(variantId, userId, { physicalCount: 13 });
 
-    const [first, second] = await Promise.all([
-      service.confirmCount(count.id, userId),
-      service.confirmCount(count.id, userId),
-    ]);
+    const [first, second] = await Promise.all([service.confirmCount(count.id, userId), service.confirmCount(count.id, userId)]);
 
     expect(first.confirmedAt).not.toBeNull();
     expect(second.confirmedAt).not.toBeNull();

@@ -152,13 +152,9 @@ describe('Cart — guest and Customer (e2e)', () => {
         .set(bearer(admin.token))
         .expect(200);
 
-      const outOfStock = await guest('post', '/cart/items', session)
-        .send({ variantId: soldOut.variantId, quantity: 1 })
-        .expect(409);
+      const outOfStock = await guest('post', '/cart/items', session).send({ variantId: soldOut.variantId, quantity: 1 }).expect(409);
       expect(outOfStock.body.message).toBe('Variant is out of stock');
-      const capped = await guest('post', '/cart/items', session)
-        .send({ variantId: lowStock.variantId, quantity: 3 })
-        .expect(409);
+      const capped = await guest('post', '/cart/items', session).send({ variantId: lowStock.variantId, quantity: 3 }).expect(409);
       expect(capped.body.message).toBe('Cart quantity is capped at 2');
       await guest('post', '/cart/items', session).send({ variantId: archived.variantId, quantity: 1 }).expect(404);
       await guest('post', '/cart/items', session).send({ variantId: randomUUID(), quantity: 1 }).expect(404);
@@ -282,11 +278,7 @@ describe('Cart — guest and Customer (e2e)', () => {
       for (const [method, path] of routes(randomUUID())) {
         await request(server())[method](`/api/v1${path}`).send({ variantId: randomUUID(), quantity: 1 }).expect(401);
         for (const account of [staff, admin]) {
-          await request(server())
-            [method](`/api/v1${path}`)
-            .set(bearer(account.token))
-            .send({ variantId: randomUUID(), quantity: 1 })
-            .expect(403);
+          await request(server())[method](`/api/v1${path}`).set(bearer(account.token)).send({ variantId: randomUUID(), quantity: 1 }).expect(403);
         }
       }
     });
@@ -307,37 +299,18 @@ describe('Cart — guest and Customer (e2e)', () => {
       const guestLine = await guest('post', '/cart/items', guestCart.sessionId as string)
         .send({ variantId, quantity: 1 })
         .expect(201);
-      const otherLine = await request(server())
-        .post('/api/v1/cart/me/items')
-        .set(bearer(other.token))
-        .send({ variantId, quantity: 1 })
-        .expect(201);
+      const otherLine = await request(server()).post('/api/v1/cart/me/items').set(bearer(other.token)).send({ variantId, quantity: 1 }).expect(201);
 
-      const added = await request(server())
-        .post('/api/v1/cart/me/items')
-        .set(bearer(customer.token))
-        .send({ variantId, quantity: 2 })
-        .expect(201);
+      const added = await request(server()).post('/api/v1/cart/me/items').set(bearer(customer.token)).send({ variantId, quantity: 2 }).expect(201);
       const itemId = (added.body.items as CartBody['items']).find((item) => item.variantId === variantId)?.id as string;
-      const updated = await request(server())
-        .patch(`/api/v1/cart/me/items/${itemId}`)
-        .set(bearer(customer.token))
-        .send({ quantity: 4 })
-        .expect(200);
+      const updated = await request(server()).patch(`/api/v1/cart/me/items/${itemId}`).set(bearer(customer.token)).send({ quantity: 4 }).expect(200);
       expect((updated.body.items as CartBody['items']).find((item) => item.id === itemId)?.quantity).toBe(4);
 
       for (const foreign of [guestLine.body.items[0].id as string, otherLine.body.items[0].id as string]) {
-        await request(server())
-          .patch(`/api/v1/cart/me/items/${foreign}`)
-          .set(bearer(customer.token))
-          .send({ quantity: 2 })
-          .expect(404);
+        await request(server()).patch(`/api/v1/cart/me/items/${foreign}`).set(bearer(customer.token)).send({ quantity: 2 }).expect(404);
         await request(server()).delete(`/api/v1/cart/me/items/${foreign}`).set(bearer(customer.token)).expect(404);
       }
-      const removed = await request(server())
-        .delete(`/api/v1/cart/me/items/${itemId}`)
-        .set(bearer(customer.token))
-        .expect(200);
+      const removed = await request(server()).delete(`/api/v1/cart/me/items/${itemId}`).set(bearer(customer.token)).expect(200);
       expect((removed.body.items as CartBody['items']).some((item) => item.id === itemId)).toBe(false);
     });
   });

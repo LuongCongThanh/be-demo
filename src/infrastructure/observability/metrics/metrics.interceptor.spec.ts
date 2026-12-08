@@ -35,10 +35,7 @@ describe('MetricsInterceptor', () => {
     interceptor.intercept(context, next).subscribe();
     fireFinish();
 
-    expect(metrics.recordRequest).toHaveBeenCalledWith(
-      { method: 'GET', route: '/api/v1/health/live', status_code: '200' },
-      expect.any(Number),
-    );
+    expect(metrics.recordRequest).toHaveBeenCalledWith({ method: 'GET', route: '/api/v1/health/live', status_code: '200' }, expect.any(Number));
   });
 
   it('falls back to request.url for unmatched routes (e.g. 404s), where request.route is undefined', () => {
@@ -53,9 +50,6 @@ describe('MetricsInterceptor', () => {
     interceptor.intercept(context, next).subscribe();
     fireFinish();
 
-    expect(metrics.recordRequest).toHaveBeenCalledWith(
-      { method: 'GET', route: '/no-such-route', status_code: '404' },
-      expect.any(Number),
-    );
+    expect(metrics.recordRequest).toHaveBeenCalledWith({ method: 'GET', route: '/no-such-route', status_code: '404' }, expect.any(Number));
   });
 });

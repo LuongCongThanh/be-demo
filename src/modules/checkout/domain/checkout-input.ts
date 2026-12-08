@@ -1,13 +1,7 @@
 import { randomInt } from 'node:crypto';
 import { InvalidInputError } from '#src/common/errors/business-errors.js';
 import { distributeDiscount } from '#src/modules/checkout/domain/checkout-pricing.js';
-import type {
-  CheckoutInput,
-  CheckoutLine,
-  NewOrderItem,
-  OrderConfirmation,
-  PlacedOrder,
-} from '#src/modules/checkout/domain/checkout.model.js';
+import type { CheckoutInput, CheckoutLine, NewOrderItem, OrderConfirmation, PlacedOrder } from '#src/modules/checkout/domain/checkout.model.js';
 
 const ORDER_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 

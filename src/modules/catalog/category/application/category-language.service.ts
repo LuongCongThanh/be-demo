@@ -42,12 +42,7 @@ export class CategoryLanguageService {
           categories.map(async (category) => {
             const existing = await this.translations.findCategoryTranslation(category.id, locale);
             if (existing?.status === 'MANUAL' || existing?.status === 'REVIEW') {
-              await this.translations.updateEditorialCategoryTranslation(
-                category.id,
-                locale,
-                category.sourceVersion,
-                generation,
-              );
+              await this.translations.updateEditorialCategoryTranslation(category.id, locale, category.sourceVersion, generation);
               return;
             }
             return this.translations.upsertPendingCategoryTranslation({

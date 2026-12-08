@@ -37,9 +37,7 @@ describe('OwnershipGuard', () => {
     const fetch = vi.fn();
     const { guard } = createGuard({ paramIdKey: 'id', fetch });
 
-    await expect(
-      guard.canActivate(createContext({ sub: 'admin-1', role: 'ADMIN' }, { id: 'resource-1' })),
-    ).resolves.toBe(true);
+    await expect(guard.canActivate(createContext({ sub: 'admin-1', role: 'ADMIN' }, { id: 'resource-1' }))).resolves.toBe(true);
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -47,9 +45,9 @@ describe('OwnershipGuard', () => {
     const fetch = vi.fn().mockResolvedValue(null);
     const { guard } = createGuard({ paramIdKey: 'id', fetch });
 
-    await expect(
-      guard.canActivate(createContext({ sub: 'user-1', role: 'CUSTOMER' }, { id: 'missing-resource' })),
-    ).rejects.toThrow(NotFoundException);
+    await expect(guard.canActivate(createContext({ sub: 'user-1', role: 'CUSTOMER' }, { id: 'missing-resource' }))).rejects.toThrow(
+      NotFoundException,
+    );
     expect(fetch).toHaveBeenCalledWith('missing-resource', expect.anything());
   });
 
@@ -57,17 +55,13 @@ describe('OwnershipGuard', () => {
     const fetch = vi.fn().mockResolvedValue({ userId: 'someone-else' });
     const { guard } = createGuard({ paramIdKey: 'id', fetch });
 
-    await expect(
-      guard.canActivate(createContext({ sub: 'user-1', role: 'CUSTOMER' }, { id: 'resource-1' })),
-    ).rejects.toThrow(ForbiddenException);
+    await expect(guard.canActivate(createContext({ sub: 'user-1', role: 'CUSTOMER' }, { id: 'resource-1' }))).rejects.toThrow(ForbiddenException);
   });
 
   it('allows when the resource belongs to the requesting user', async () => {
     const fetch = vi.fn().mockResolvedValue({ userId: 'user-1' });
     const { guard } = createGuard({ paramIdKey: 'id', fetch });
 
-    await expect(
-      guard.canActivate(createContext({ sub: 'user-1', role: 'CUSTOMER' }, { id: 'resource-1' })),
-    ).resolves.toBe(true);
+    await expect(guard.canActivate(createContext({ sub: 'user-1', role: 'CUSTOMER' }, { id: 'resource-1' }))).resolves.toBe(true);
   });
 });

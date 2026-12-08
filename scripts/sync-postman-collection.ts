@@ -38,9 +38,7 @@ const postmanCollectionId: string = POSTMAN_COLLECTION_ID;
 async function fetchOpenApiSpec(): Promise<unknown> {
   const res = await fetch(OPENAPI_URL);
   if (!res.ok) {
-    throw new Error(
-      `Failed to fetch OpenAPI spec from ${OPENAPI_URL} (${res.status}). Is the app running (npm run start:dev)?`,
-    );
+    throw new Error(`Failed to fetch OpenAPI spec from ${OPENAPI_URL} (${res.status}). Is the app running (npm run start:dev)?`);
   }
   return res.json();
 }
@@ -60,19 +58,14 @@ async function postman<T>(apiKey: string, method: string, path: string, body?: u
 /** Postman convert spec thành một collection mới; trả về uid của collection tạm đó. */
 async function importAsTemporaryCollection(apiKey: string, openApiSpec: unknown): Promise<string> {
   const query = POSTMAN_WORKSPACE_ID ? `?workspace=${encodeURIComponent(POSTMAN_WORKSPACE_ID)}` : '';
-  const result = await postman<{ collections?: { uid?: string; id?: string }[] }>(
-    apiKey,
-    'POST',
-    `/import/openapi${query}`,
-    {
-      type: 'json',
-      input: openApiSpec,
-      // Mặc định là 'Schema' — sinh giá trị mẫu kiểu "<string>" thay vì dùng
-      // `example` khai trong @ApiProperty, làm body trên Postman khác hẳn
-      // Swagger UI. 'Example' giữ đúng giá trị mẫu của code.
-      options: { requestParametersResolution: 'Example' },
-    },
-  );
+  const result = await postman<{ collections?: { uid?: string; id?: string }[] }>(apiKey, 'POST', `/import/openapi${query}`, {
+    type: 'json',
+    input: openApiSpec,
+    // Mặc định là 'Schema' — sinh giá trị mẫu kiểu "<string>" thay vì dùng
+    // `example` khai trong @ApiProperty, làm body trên Postman khác hẳn
+    // Swagger UI. 'Example' giữ đúng giá trị mẫu của code.
+    options: { requestParametersResolution: 'Example' },
+  });
   const temp = result.collections?.[0];
   const uid = temp?.uid ?? temp?.id;
   if (!uid) {
@@ -89,11 +82,7 @@ async function main() {
   const tempUid = await importAsTemporaryCollection(postmanApiKey, openApiSpec);
 
   try {
-    const { collection } = await postman<{ collection: { info: Record<string, unknown> } }>(
-      postmanApiKey,
-      'GET',
-      `/collections/${tempUid}`,
-    );
+    const { collection } = await postman<{ collection: { info: Record<string, unknown> } }>(postmanApiKey, 'GET', `/collections/${tempUid}`);
     // Bỏ định danh của bản tạm để PUT không đổi ID/tên collection đích.
     const { _postman_id: _id, uid: _uid, ...info } = collection.info;
 

@@ -51,10 +51,7 @@ describe('Copilot-compatible command hooks', () => {
   it.each(['.claude/hooks/enforce-pr-template.sh', '.codex/hooks/enforce-pr-template.sh'])(
     '%s blocks PR creation with an unvalidated stdin body',
     (hookPath) => {
-      const result = runHook(
-        hookPath,
-        copilotPayload('cd be-demo && gh pr create --base dev --title "docs: test" --body-file -'),
-      );
+      const result = runHook(hookPath, copilotPayload('cd be-demo && gh pr create --base dev --title "docs: test" --body-file -'));
 
       expect(result.status).toBe(2);
       expect(result.stderr).toContain('--body-file -');

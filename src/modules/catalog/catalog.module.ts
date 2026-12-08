@@ -36,13 +36,7 @@ import { InventoryModule } from '#src/modules/inventory/inventory.module.js';
 @Module({
   // PassportModule cấp AuthModuleOptions cho JwtAuthGuard (@Authorize); strategy 'jwt' do IdentityModule đăng ký.
   imports: [PassportModule.register({}), StorageModule, CategoryModule, InventoryModule],
-  controllers: [
-    ProductController,
-    AdminProductController,
-    ProductOptionController,
-    AdminProductOptionController,
-    AdminSalePriceController,
-  ],
+  controllers: [ProductController, AdminProductController, ProductOptionController, AdminProductOptionController, AdminSalePriceController],
   providers: [
     CatalogService,
     ProductService,

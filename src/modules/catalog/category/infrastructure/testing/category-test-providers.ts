@@ -1,9 +1,6 @@
 import type { Provider } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
-import {
-  fakeTransactionContext,
-  type TransactionalPrismaMock,
-} from '#src/infrastructure/database/testing/fake-transaction-context.js';
+import { fakeTransactionContext, type TransactionalPrismaMock } from '#src/infrastructure/database/testing/fake-transaction-context.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import { CategoryLanguageRepository } from '#src/modules/catalog/category/application/ports/category-language.repository.js';
 import { CategoryTranslationRepository } from '#src/modules/catalog/category/application/ports/category-translation.repository.js';

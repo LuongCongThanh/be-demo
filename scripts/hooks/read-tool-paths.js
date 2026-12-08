@@ -22,21 +22,12 @@ function parseArgs(args) {
 
 function pathsFromPatch(text) {
   if (typeof text !== 'string' || !text.includes('*** ')) return [];
-  return [...text.matchAll(/^\*\*\* (?:Add File|Update File|Delete File|Move to): (.+)$/gm)].map((match) =>
-    match[1].trim(),
-  );
+  return [...text.matchAll(/^\*\*\* (?:Add File|Update File|Delete File|Move to): (.+)$/gm)].map((match) => match[1].trim());
 }
 
 function pathsFromArgs(args) {
   if (!args || typeof args !== 'object') return [];
-  return [
-    args.file_path,
-    args.filePath,
-    args.path,
-    ...pathsFromPatch(args.command),
-    ...pathsFromPatch(args.patch),
-    ...pathsFromPatch(args.input),
-  ];
+  return [args.file_path, args.filePath, args.path, ...pathsFromPatch(args.command), ...pathsFromPatch(args.patch), ...pathsFromPatch(args.input)];
 }
 
 process.stdin.on('end', () => {
@@ -52,9 +43,7 @@ process.stdin.on('end', () => {
     ...pathsFromArgs(payload.tool_input),
     payload.tool_response?.filePath,
     ...pathsFromArgs(parseArgs(payload.toolArgs)),
-    ...(Array.isArray(payload.toolCalls)
-      ? payload.toolCalls.flatMap((call) => pathsFromArgs(parseArgs(call?.args)))
-      : []),
+    ...(Array.isArray(payload.toolCalls) ? payload.toolCalls.flatMap((call) => pathsFromArgs(parseArgs(call?.args))) : []),
   ];
   const paths = [...new Set(candidates.filter((path) => typeof path === 'string' && path.trim().length > 0))];
   if (paths.length) process.stdout.write(`${paths.join('\n')}\n`);

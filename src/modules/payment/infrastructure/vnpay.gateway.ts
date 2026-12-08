@@ -1,10 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { InvalidInputError, UnavailableError } from '#src/common/errors/business-errors.js';
-import type {
-  PaymentLinkRequest,
-  PaymentLookup,
-} from '#src/modules/payment/application/ports/payment-gateway.client.js';
+import type { PaymentLinkRequest, PaymentLookup } from '#src/modules/payment/application/ports/payment-gateway.client.js';
 import type { GatewayPaymentResult } from '#src/modules/payment/domain/payment.model.js';
 import { isRecord, postJson, scalar } from '#src/modules/payment/infrastructure/gateway-http.js';
 import { dedupKey } from '#src/modules/payment/infrastructure/gateway-signature.js';
@@ -53,10 +50,7 @@ export class VnpayGateway {
   /** IPN VNPay gửi dạng query string (GET); `payload` là object các tham số đó. */
   verifyNotification(payload: unknown): GatewayPaymentResult {
     const params = toParams(payload);
-    if (
-      params.vnp_TmnCode !== this.config.required('VNPAY_TMN_CODE') ||
-      !verifyVnpayParams(params, this.config.required('VNPAY_HASH_SECRET'))
-    ) {
+    if (params.vnp_TmnCode !== this.config.required('VNPAY_TMN_CODE') || !verifyVnpayParams(params, this.config.required('VNPAY_HASH_SECRET'))) {
       throw new InvalidInputError('VNPay notification signature is invalid');
     }
     const gatewayTxnRef = params.vnp_TxnRef;
@@ -83,9 +77,7 @@ export class VnpayGateway {
       vnp_IpAddr: '127.0.0.1',
     };
     request.vnp_SecureHash = signQuerydrRequest(request, secret);
-    const response = toParams(
-      await postJson(this.config.absoluteUrl('VNPAY_API_URL', API_URL).toString(), request, 'VNPay'),
-    );
+    const response = toParams(await postJson(this.config.absoluteUrl('VNPAY_API_URL', API_URL).toString(), request, 'VNPay'));
     if (!verifyQuerydrResponse(response, secret)) {
       throw new UnavailableError('VNPay query response signature is invalid');
     }

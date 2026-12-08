@@ -16,10 +16,7 @@ export class CatalogService {
    * `lockForUpdate` khoá dòng `product_variants` theo id tăng dần; chỉ dùng trong `TransactionRunner.run()`,
    * ngoài giao dịch sẽ ném lỗi (lỗi lập trình).
    */
-  getPurchasableVariants(
-    variantIds: string[],
-    options?: { lockForUpdate?: boolean; at?: Date },
-  ): Promise<PurchasableVariant[]> {
+  getPurchasableVariants(variantIds: string[], options?: { lockForUpdate?: boolean; at?: Date }): Promise<PurchasableVariant[]> {
     if (variantIds.length === 0) return Promise.resolve([]);
     return this.variants.findPurchasable(variantIds, options?.at ?? new Date(), {
       lockForUpdate: options?.lockForUpdate ?? false,

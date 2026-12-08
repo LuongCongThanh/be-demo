@@ -13,17 +13,8 @@ import {
   type ProductChanges,
   type VariantChanges,
 } from '#src/modules/catalog/product/application/ports/product.repository.js';
-import type {
-  Product,
-  ProductVariant,
-  ProductWithDetails,
-  VariantWithOptions,
-} from '#src/modules/catalog/product/domain/product.model.js';
-import {
-  IMAGE_ORDER,
-  VARIANT_INCLUDE,
-  VARIANT_ORDER,
-} from '#src/modules/catalog/product/infrastructure/product-prisma.js';
+import type { Product, ProductVariant, ProductWithDetails, VariantWithOptions } from '#src/modules/catalog/product/domain/product.model.js';
+import { IMAGE_ORDER, VARIANT_INCLUDE, VARIANT_ORDER } from '#src/modules/catalog/product/infrastructure/product-prisma.js';
 
 @Injectable()
 export class PrismaProductRepository extends ProductRepository {
@@ -91,9 +82,7 @@ export class PrismaProductRepository extends ProductRepository {
       if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
         const target = getUniqueConstraintTarget(err) ?? [];
         throw new ConflictError(
-          target.includes('sku')
-            ? `SKU "${input.sku}" already exists`
-            : 'This product already has a variant with this size and color',
+          target.includes('sku') ? `SKU "${input.sku}" already exists` : 'This product already has a variant with this size and color',
         );
       }
       throw err;
@@ -125,10 +114,7 @@ function adminWhere({ categoryId, status, q }: AdminProductFilter): Prisma.Produ
     ...(categoryId && { categoryId }),
     ...(status && { status }),
     ...(q && {
-      OR: [
-        { name: { contains: q, mode: 'insensitive' } },
-        { variants: { some: { sku: { contains: q, mode: 'insensitive' } } } },
-      ],
+      OR: [{ name: { contains: q, mode: 'insensitive' } }, { variants: { some: { sku: { contains: q, mode: 'insensitive' } } } }],
     }),
   };
 }

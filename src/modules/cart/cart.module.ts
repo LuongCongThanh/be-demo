@@ -13,12 +13,6 @@ import { InventoryModule } from '#src/modules/inventory/inventory.module.js';
 @Module({
   imports: [CatalogModule, InventoryModule, IdentityModule],
   controllers: [CartController],
-  providers: [
-    CartService,
-    CartMergeService,
-    CartViewService,
-    PrismaCartRepository,
-    { provide: CartRepository, useExisting: PrismaCartRepository },
-  ],
+  providers: [CartService, CartMergeService, CartViewService, PrismaCartRepository, { provide: CartRepository, useExisting: PrismaCartRepository }],
 })
 export class CartModule {}

@@ -35,16 +35,13 @@ function readTranslation(body: unknown): string | null {
   const data = body.data;
   if (!data || typeof data !== 'object' || !('translations' in data) || !Array.isArray(data.translations)) return null;
   const first: unknown = data.translations[0];
-  if (!first || typeof first !== 'object' || !('translatedText' in first) || typeof first.translatedText !== 'string')
-    return null;
+  if (!first || typeof first !== 'object' || !('translatedText' in first) || typeof first.translatedText !== 'string') return null;
   const entities: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
   return first.translatedText
     .replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (original, entity: string) => {
       if (!entity.startsWith('#')) return entities[entity.toLowerCase()] ?? original;
       const point = entity[1].toLowerCase() === 'x' ? parseInt(entity.slice(2), 16) : Number(entity.slice(1));
-      return point > 0 && point <= 0x10ffff && !(point >= 0xd800 && point <= 0xdfff)
-        ? String.fromCodePoint(point)
-        : original;
+      return point > 0 && point <= 0x10ffff && !(point >= 0xd800 && point <= 0xdfff) ? String.fromCodePoint(point) : original;
     })
     .trim();
 }

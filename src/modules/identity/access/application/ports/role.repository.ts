@@ -1,12 +1,5 @@
 import type { Paginated } from '#src/common/pagination/paginate.js';
-import type {
-  GrantedRole,
-  InternalAccountRef,
-  NewRole,
-  Role,
-  RoleChanges,
-  RoleSummary,
-} from '#src/modules/identity/access/domain/role.model.js';
+import type { GrantedRole, InternalAccountRef, NewRole, Role, RoleChanges, RoleSummary } from '#src/modules/identity/access/domain/role.model.js';
 
 /** Mọi đọc/ghi `roles`, `role_permissions`, `user_roles` và việc kết thúc phiên của Tài khoản bị đổi Quyền. */
 export abstract class RoleRepository {

@@ -1,11 +1,4 @@
-import type {
-  Color,
-  ColorChanges,
-  NewColor,
-  NewSize,
-  Size,
-  SizeChanges,
-} from '#src/modules/catalog/product-option/domain/product-option.model.js';
+import type { Color, ColorChanges, NewColor, NewSize, Size, SizeChanges } from '#src/modules/catalog/product-option/domain/product-option.model.js';
 
 /**
  * Bảng `sizes` và `colors`. Mã trùng ném `ConflictError`; sửa id không tồn tại để lỗi Prisma `P2025`

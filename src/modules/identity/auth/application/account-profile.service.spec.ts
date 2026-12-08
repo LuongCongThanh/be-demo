@@ -58,9 +58,7 @@ describe('AccountProfileService.getMe', () => {
       expect(transactionRunner.run).toHaveBeenCalledTimes(1);
       expect(accounts.clearDefaultAddress).toHaveBeenCalledWith('user-1');
       expect(accounts.createAddress).toHaveBeenCalled();
-      expect(accounts.clearDefaultAddress.mock.invocationCallOrder[0]).toBeLessThan(
-        accounts.createAddress.mock.invocationCallOrder[0],
-      );
+      expect(accounts.clearDefaultAddress.mock.invocationCallOrder[0]).toBeLessThan(accounts.createAddress.mock.invocationCallOrder[0]);
       expect(result).toMatchObject({ id: 'address-1', isDefault: true });
     });
   });

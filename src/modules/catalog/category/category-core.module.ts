@@ -30,12 +30,6 @@ import { PrismaCategoryRepository } from '#src/modules/catalog/category/infrastr
     { provide: CategoryTranslationJobRepository, useExisting: PrismaCategoryTranslationJobRepository },
     { provide: CategoryTranslator, useExisting: CategoryTranslationClient },
   ],
-  exports: [
-    StorageModule,
-    CategoryRepository,
-    CategoryLanguageRepository,
-    CategoryTranslationRepository,
-    CategoryLanguageService,
-  ],
+  exports: [StorageModule, CategoryRepository, CategoryLanguageRepository, CategoryTranslationRepository, CategoryLanguageService],
 })
 export class CategoryCoreModule {}

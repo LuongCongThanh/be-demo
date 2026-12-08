@@ -4,12 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { InvalidInputError, UnavailableError } from '#src/common/errors/business-errors.js';
 import { PaymentGatewayConfig } from '#src/modules/payment/infrastructure/payment-gateway-config.js';
 import { VnpayGateway } from '#src/modules/payment/infrastructure/vnpay.gateway.js';
-import {
-  signVnpayParams,
-  vnpayDate,
-  vnpayStatus,
-  type VnpayParams,
-} from '#src/modules/payment/infrastructure/vnpay-protocol.js';
+import { signVnpayParams, vnpayDate, vnpayStatus, type VnpayParams } from '#src/modules/payment/infrastructure/vnpay-protocol.js';
 
 const SECRET = 'vnpay-test-secret';
 const env: Record<string, string> = {
@@ -18,9 +13,7 @@ const env: Record<string, string> = {
   PUBLIC_API_URL: 'https://api.example.test',
   FRONTEND_URL: 'https://shop.example.test',
 };
-const gateway = new VnpayGateway(
-  new PaymentGatewayConfig({ get: (key: string) => env[key] } as unknown as ConfigService),
-);
+const gateway = new VnpayGateway(new PaymentGatewayConfig({ get: (key: string) => env[key] } as unknown as ConfigService));
 const sha512 = (data: string) => createHmac('sha512', SECRET).update(data, 'utf8').digest('hex');
 
 function signedIpn(overrides: VnpayParams = {}): VnpayParams {

@@ -89,14 +89,8 @@ describe('Auth — POST /auth/reset-password (e2e)', () => {
     expect(res.body).toEqual({ message: 'Password has been reset. Please log in again.' });
 
     // Old password no longer works, new one does.
-    await request(app.getHttpServer())
-      .post('/api/v1/auth/login')
-      .send({ email: user.email, password: VALID_PASSWORD })
-      .expect(401);
-    await request(app.getHttpServer())
-      .post('/api/v1/auth/login')
-      .send({ email: user.email, password: NEW_PASSWORD })
-      .expect(200);
+    await request(app.getHttpServer()).post('/api/v1/auth/login').send({ email: user.email, password: VALID_PASSWORD }).expect(401);
+    await request(app.getHttpServer()).post('/api/v1/auth/login').send({ email: user.email, password: NEW_PASSWORD }).expect(200);
 
     // Every prior refresh token session must be revoked.
     for (const token of [oldRefreshToken1, oldRefreshToken2]) {
@@ -123,10 +117,7 @@ describe('Auth — POST /auth/reset-password (e2e)', () => {
       .send({ token: rawResetToken, password: NEW_PASSWORD, confirmPassword: NEW_PASSWORD })
       .expect(400);
 
-    await request(app.getHttpServer())
-      .post('/api/v1/auth/login')
-      .send({ email: user.email, password: VALID_PASSWORD })
-      .expect(200);
+    await request(app.getHttpServer()).post('/api/v1/auth/login').send({ email: user.email, password: VALID_PASSWORD }).expect(200);
   });
 
   it('returns 400 for an expired token', async () => {

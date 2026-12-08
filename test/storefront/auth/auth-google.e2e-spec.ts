@@ -44,11 +44,7 @@ describe('Auth — Google login (e2e)', () => {
       ...extra,
     });
 
-  async function localUser(options: {
-    role?: 'CUSTOMER' | 'STAFF' | 'ADMIN';
-    status?: 'ACTIVE' | 'DISABLED';
-    verified?: boolean;
-  }) {
+  async function localUser(options: { role?: 'CUSTOMER' | 'STAFF' | 'ADMIN'; status?: 'ACTIVE' | 'DISABLED'; verified?: boolean }) {
     return createTestUser(prisma, {
       emailDomain: EMAIL_DOMAIN,
       emailSuffix: 'local-',
@@ -91,13 +87,9 @@ describe('Auth — Google login (e2e)', () => {
 
   it('an account linked to another subject is 401', async () => {
     const local = await localUser({});
-    await login(google.register({ subject: `sub-${randomUUID()}`, email: local.email, emailVerified: true })).expect(
-      200,
-    );
+    await login(google.register({ subject: `sub-${randomUUID()}`, email: local.email, emailVerified: true })).expect(200);
 
-    await login(google.register({ subject: `sub-${randomUUID()}`, email: local.email, emailVerified: true })).expect(
-      401,
-    );
+    await login(google.register({ subject: `sub-${randomUUID()}`, email: local.email, emailVerified: true })).expect(401);
   });
 
   it('an unverified Google email or an invalid token is 401; a missing or empty idToken is 400', async () => {
@@ -114,9 +106,7 @@ describe('Auth — Google login (e2e)', () => {
       await localUser({ status: 'DISABLED' }),
       await localUser({ verified: false }),
     ]) {
-      await login(google.register({ subject: `sub-${randomUUID()}`, email: user.email, emailVerified: true })).expect(
-        401,
-      );
+      await login(google.register({ subject: `sub-${randomUUID()}`, email: user.email, emailVerified: true })).expect(401);
       expect((await prisma.user.findUniqueOrThrow({ where: { id: user.id } })).googleSubject).toBeNull();
     }
   });

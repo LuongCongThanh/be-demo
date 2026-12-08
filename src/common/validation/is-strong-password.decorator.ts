@@ -11,8 +11,7 @@ export function IsStrongPassword() {
   return applyDecorators(
     MinLength(15),
     Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/, {
-      message:
-        'Password must be at least 15 characters and include an uppercase letter, a lowercase letter, a number, and a special character',
+      message: 'Password must be at least 15 characters and include an uppercase letter, a lowercase letter, a number, and a special character',
     }),
   );
 }

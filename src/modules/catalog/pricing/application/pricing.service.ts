@@ -19,9 +19,7 @@ export class PricingService {
   async assertPriceAboveSalePrices(variantId: string, newPrice: number, at: Date): Promise<void> {
     const blocking = await this.salePrices.findBlockingPrice(variantId, BigInt(newPrice), at);
     if (blocking !== null) {
-      throw new ConflictError(
-        `Price must stay above the current or upcoming sale price (${Number(blocking)}); change the sale price first`,
-      );
+      throw new ConflictError(`Price must stay above the current or upcoming sale price (${Number(blocking)}); change the sale price first`);
     }
   }
 }

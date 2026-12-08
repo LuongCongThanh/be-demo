@@ -35,10 +35,7 @@ export class TestAccounts {
   }
 
   async login(email: string, password = TEST_PASSWORD): Promise<string> {
-    const res = await request(this.app.getHttpServer())
-      .post('/api/v1/auth/login')
-      .send({ email, password })
-      .expect(200);
+    const res = await request(this.app.getHttpServer()).post('/api/v1/auth/login').send({ email, password }).expect(200);
     return res.body.accessToken as string;
   }
 

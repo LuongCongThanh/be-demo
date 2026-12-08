@@ -119,9 +119,7 @@ describe('Product images — presign, attach, primary per color, remove (e2e)', 
       const res = await attach(productId, { colorId, storageKey, isPrimary: true }).expect(201);
 
       const product = await request(server()).get(`/api/v1/admin/products/${productId}`).set(as(admin)).expect(200);
-      expect(product.body.images).toEqual([
-        expect.objectContaining({ id: res.body.id, colorId, storageKey, isPrimary: true }),
-      ]);
+      expect(product.body.images).toEqual([expect.objectContaining({ id: res.body.id, colorId, storageKey, isPrimary: true })]);
     });
 
     it('a key presigned for another product is 400 and creates no image', async () => {
@@ -135,11 +133,7 @@ describe('Product images — presign, attach, primary per color, remove (e2e)', 
     it('422 when the file is missing, above 5 MB or not JPEG/PNG/WebP; the last two delete the file; no image row', async () => {
       const productId = await catalog.activeProduct();
       const colorId = await catalog.color();
-      const [missing, large, gif] = [
-        await signedKey(productId),
-        await signedKey(productId),
-        await signedKey(productId),
-      ];
+      const [missing, large, gif] = [await signedKey(productId), await signedKey(productId), await signedKey(productId)];
       storage.setImage(missing, null);
       storage.setImage(large, { bytes: MAX_BYTES + 1, format: 'jpg' });
       storage.setImage(gif, { bytes: 1024, format: 'gif' });
@@ -174,9 +168,7 @@ describe('Product images — presign, attach, primary per color, remove (e2e)', 
       const colorId = await catalog.color();
       const [a, b] = [await signedKey(productId), await signedKey(productId)];
 
-      const results = await Promise.all(
-        [a, b].map((storageKey) => attach(productId, { colorId, storageKey, isPrimary: true })),
-      );
+      const results = await Promise.all([a, b].map((storageKey) => attach(productId, { colorId, storageKey, isPrimary: true })));
 
       for (const res of results) expect([201, 409]).toContain(res.status);
       expect(await primaries(productId, colorId)).toHaveLength(1);

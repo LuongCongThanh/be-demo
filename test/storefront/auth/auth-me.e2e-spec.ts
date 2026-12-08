@@ -60,10 +60,7 @@ describe('Auth — GET /auth/me (e2e)', () => {
     const user = await createUser('valid');
     const accessToken = await loginAndGetAccessToken(user.email);
 
-    const res = await request(app.getHttpServer())
-      .get('/api/v1/auth/me')
-      .set('Authorization', `Bearer ${accessToken}`)
-      .expect(200);
+    const res = await request(app.getHttpServer()).get('/api/v1/auth/me').set('Authorization', `Bearer ${accessToken}`).expect(200);
 
     expect(res.body).toEqual({
       id: user.id,

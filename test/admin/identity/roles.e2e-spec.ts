@@ -51,23 +51,17 @@ describe('Four-actor roles (e2e)', () => {
     return res.body.accessToken;
   }
 
-  it.each(['CUSTOMER', 'STAFF', 'ADMIN'] as const)(
-    'login and /auth/me return role "%s" as a single string',
-    async (role) => {
-      const user = await createUser(role);
-      const loginRes = await login(user.email);
+  it.each(['CUSTOMER', 'STAFF', 'ADMIN'] as const)('login and /auth/me return role "%s" as a single string', async (role) => {
+    const user = await createUser(role);
+    const loginRes = await login(user.email);
 
-      expect(loginRes.status).toBe(200);
-      expect(loginRes.body.user.role).toBe(role);
-      expect(loginRes.body.user).not.toHaveProperty('roles');
+    expect(loginRes.status).toBe(200);
+    expect(loginRes.body.user.role).toBe(role);
+    expect(loginRes.body.user).not.toHaveProperty('roles');
 
-      const meRes = await request(app.getHttpServer())
-        .get('/api/v1/auth/me')
-        .set('Authorization', `Bearer ${loginRes.body.accessToken}`)
-        .expect(200);
-      expect(meRes.body.role).toBe(role);
-    },
-  );
+    const meRes = await request(app.getHttpServer()).get('/api/v1/auth/me').set('Authorization', `Bearer ${loginRes.body.accessToken}`).expect(200);
+    expect(meRes.body.role).toBe(role);
+  });
 
   it('refuses login for a DISABLED account', async () => {
     const user = await createUser('CUSTOMER', 'DISABLED');
@@ -101,9 +95,7 @@ describe('Four-actor roles (e2e)', () => {
     });
 
     it('ADMIN passes the role check (404/400 from the handler, not 403)', async () => {
-      const res = await request(app.getHttpServer())
-        .delete(`/api/v1/admin/categories/${MISSING_ID}`)
-        .set('Authorization', `Bearer ${adminToken}`);
+      const res = await request(app.getHttpServer()).delete(`/api/v1/admin/categories/${MISSING_ID}`).set('Authorization', `Bearer ${adminToken}`);
       expect(res.status).toBe(404);
     });
   });

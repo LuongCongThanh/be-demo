@@ -86,9 +86,7 @@ describe('TransactionRunner on PostgreSQL (e2e)', () => {
 
   it('applies opts.isolationLevel to the outermost transaction only', async () => {
     const level = () =>
-      host.tx.$queryRaw<{ level: string }[]>`SELECT current_setting('transaction_isolation') AS level`.then(
-        (rows) => rows[0].level,
-      );
+      host.tx.$queryRaw<{ level: string }[]>`SELECT current_setting('transaction_isolation') AS level`.then((rows) => rows[0].level);
     const serializable = { isolationLevel: Prisma.TransactionIsolationLevel.Serializable };
 
     await expect(runner.run(level, serializable)).resolves.toBe('serializable');
@@ -101,9 +99,7 @@ describe('TransactionRunner on PostgreSQL (e2e)', () => {
     await app.listen(0);
     const url = await app.getUrl();
     const ids = Array.from({ length: 8 }, (_, i) => `rid-${i}`);
-    const responses = await Promise.all(
-      ids.map((id) => request(url).post('/api/v1/auth/login').send({}).set('x-request-id', id)),
-    );
+    const responses = await Promise.all(ids.map((id) => request(url).post('/api/v1/auth/login').send({}).set('x-request-id', id)));
     responses.forEach((res, i) => {
       expect(res.status).toBe(400);
       expect(res.body.requestId).toBe(ids[i]);

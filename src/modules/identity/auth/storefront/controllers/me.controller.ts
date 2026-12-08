@@ -32,10 +32,7 @@ export class MeController {
   @AuthorizeAccountType('CUSTOMER')
   @ApiOperation({ summary: 'Update the signed-in customer profile' })
   @ApiOkResponse({ type: CustomerProfileResponseDto })
-  async updateProfile(
-    @CurrentUser() user: JwtPayload,
-    @Body() dto: UpdateCustomerProfileDto,
-  ): Promise<CustomerProfileResponseDto> {
+  async updateProfile(@CurrentUser() user: JwtPayload, @Body() dto: UpdateCustomerProfileDto): Promise<CustomerProfileResponseDto> {
     return this.accountProfileService.updateCustomerProfile(user.sub, dto);
   }
 
@@ -57,11 +54,7 @@ export class MeController {
   @Patch('addresses/:addressId')
   @AuthorizeAccountType('CUSTOMER')
   @ApiOperation({ summary: 'Update a customer delivery address' })
-  updateAddress(
-    @CurrentUser() user: JwtPayload,
-    @Param('addressId') addressId: string,
-    @Body() dto: CustomerAddressDto,
-  ) {
+  updateAddress(@CurrentUser() user: JwtPayload, @Param('addressId') addressId: string, @Body() dto: CustomerAddressDto) {
     return this.accountProfileService.updateAddress(user.sub, addressId, dto);
   }
 

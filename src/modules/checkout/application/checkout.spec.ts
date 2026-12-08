@@ -65,9 +65,7 @@ describe('Checkout quote and COD placement', () => {
     vi.setSystemTime(new Date('2026-11-22T12:00:00.000Z'));
 
     catalog.getPurchasableVariants.mockResolvedValue([variant]);
-    inventory.getAvailability.mockResolvedValue([
-      { variantId: 'variant-1', quantity: 5, reservedQuantity: 1, availableQuantity: 4 },
-    ]);
+    inventory.getAvailability.mockResolvedValue([{ variantId: 'variant-1', quantity: 5, reservedQuantity: 1, availableQuantity: 4 }]);
     quotes.create.mockResolvedValue({ id: 'quote-1' });
     idempotency.find.mockResolvedValue(null);
     idempotency.start.mockResolvedValue(true);
@@ -150,9 +148,7 @@ describe('Checkout quote and COD placement', () => {
 
   it('BR-INV-06: keeps the quote valid when stock changes but still covers the order', async () => {
     await storedQuote();
-    inventory.getAvailability.mockResolvedValue([
-      { variantId: 'variant-1', quantity: 3, reservedQuantity: 0, availableQuantity: 3 },
-    ]);
+    inventory.getAvailability.mockResolvedValue([{ variantId: 'variant-1', quantity: 3, reservedQuantity: 0, availableQuantity: 3 }]);
 
     const result = await placeService.placeCod({ quoteId: 'quote-1' }, 'key-stock-moved');
 
@@ -162,9 +158,7 @@ describe('Checkout quote and COD placement', () => {
 
   it('BR-INV-06: rejects placement with 409 when stock fell below the quoted quantity', async () => {
     await storedQuote();
-    inventory.getAvailability.mockResolvedValue([
-      { variantId: 'variant-1', quantity: 1, reservedQuantity: 0, availableQuantity: 1 },
-    ]);
+    inventory.getAvailability.mockResolvedValue([{ variantId: 'variant-1', quantity: 1, reservedQuantity: 0, availableQuantity: 1 }]);
 
     await expect(placeService.placeCod({ quoteId: 'quote-1' }, 'key-stock-short')).rejects.toThrow(ConflictError);
     expect(inventory.commitStockForOrder).not.toHaveBeenCalled();
@@ -173,9 +167,7 @@ describe('Checkout quote and COD placement', () => {
 
   it('gives the same fingerprint for the same quote whatever the stock level', async () => {
     const first = await calculator.calculate(request, undefined, new Date(), 'quote');
-    inventory.getAvailability.mockResolvedValue([
-      { variantId: 'variant-1', quantity: 9, reservedQuantity: 2, availableQuantity: 7 },
-    ]);
+    inventory.getAvailability.mockResolvedValue([{ variantId: 'variant-1', quantity: 9, reservedQuantity: 2, availableQuantity: 7 }]);
 
     const second = await calculator.calculate(request, undefined, new Date(), 'quote');
 

@@ -126,11 +126,7 @@ function addUsage(bucket: Bucket, usage: Usage, share: number): void {
  * cùng message.id → gộp theo id. Giữ `usage` của dòng **sau cùng** (số cuối khi stream xong)
  * và gom file từ mọi dòng.
  */
-function collectMessages(
-  files: string[],
-  since?: string,
-  until?: string,
-): Map<string, { usage: Usage; files: string[] }> {
+function collectMessages(files: string[], since?: string, until?: string): Map<string, { usage: Usage; files: string[] }> {
   const messages = new Map<string, { usage: Usage; files: string[] }>();
   for (const file of files) {
     for (const raw of readFileSync(file, 'utf8').split('\n')) {
@@ -197,11 +193,7 @@ function main(): void {
     console.log(`| ${header.map(() => '---').join(' | ')} |`);
     for (const r of tableRows) console.log(`| ${r.join(' | ')} |`);
   } else {
-    console.table(
-      Object.fromEntries(
-        tableRows.map((r) => [r[0], Object.fromEntries(header.slice(1).map((h, i) => [h, r[i + 1]]))]),
-      ),
-    );
+    console.table(Object.fromEntries(tableRows.map((r) => [r[0], Object.fromEntries(header.slice(1).map((h, i) => [h, r[i + 1]]))])));
   }
 }
 

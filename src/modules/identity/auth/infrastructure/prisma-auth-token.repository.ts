@@ -2,11 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import type { PrismaTransactionHost } from '#src/infrastructure/database/cls-transaction-runner.js';
 import { AuthTokenRepository } from '#src/modules/identity/auth/application/ports/auth-token.repository.js';
-import type {
-  EmailVerificationRecord,
-  PasswordResetRecord,
-  RefreshSession,
-} from '#src/modules/identity/auth/domain/auth-token.model.js';
+import type { EmailVerificationRecord, PasswordResetRecord, RefreshSession } from '#src/modules/identity/auth/domain/auth-token.model.js';
 
 @Injectable()
 export class PrismaAuthTokenRepository extends AuthTokenRepository {

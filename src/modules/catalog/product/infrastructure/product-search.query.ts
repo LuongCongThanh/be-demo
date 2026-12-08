@@ -16,10 +16,7 @@ import type { Gender } from '#src/modules/catalog/product/domain/product.model.j
  * - Giới tính: MEN/WOMEN gộp cả UNISEX; KIDS thì không (BR-CAT-14).
  * - Tìm kiếm: chuỗi con của tên, không phân biệt hoa thường và dấu (BR-CAT-13).
  */
-export function productSearchSql(
-  { categoryId, gender, q, size, color, minPrice, maxPrice, onSale, sort = 'newest' }: ProductSearch,
-  at: Date,
-) {
+export function productSearchSql({ categoryId, gender, q, size, color, minPrice, maxPrice, onSale, sort = 'newest' }: ProductSearch, at: Date) {
   const conditions: Prisma.Sql[] = [Prisma.sql`p.status = 'ACTIVE'`];
   if (categoryId) {
     conditions.push(Prisma.sql`p.category_id IN (
@@ -32,9 +29,7 @@ export function productSearchSql(
     )`);
   }
   if (gender?.length) {
-    conditions.push(
-      Prisma.sql`p.gender IN (${Prisma.join(withUnisex(gender).map((g) => Prisma.sql`${g}::"Gender"`))})`,
-    );
+    conditions.push(Prisma.sql`p.gender IN (${Prisma.join(withUnisex(gender).map((g) => Prisma.sql`${g}::"Gender"`))})`);
   }
   if (q) {
     conditions.push(Prisma.sql`unaccent(lower(p.name)) LIKE '%' || unaccent(lower(${escapeLike(q)})) || '%'`);

@@ -3,12 +3,7 @@ import { ConflictError, InvalidInputError, NotFoundError } from '#src/common/err
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import { SalePriceRepository } from '#src/modules/catalog/pricing/application/ports/sale-price.repository.js';
 import { priceAfterPercentOff, salePriceStatus } from '#src/modules/catalog/pricing/domain/sale-price-status.js';
-import {
-  OVERLAP_MESSAGE,
-  toSalePriceView,
-  type SalePrice,
-  type SalePriceView,
-} from '#src/modules/catalog/pricing/domain/sale-price.model.js';
+import { OVERLAP_MESSAGE, toSalePriceView, type SalePrice, type SalePriceView } from '#src/modules/catalog/pricing/domain/sale-price.model.js';
 
 export interface CreateSalePriceInput {
   variantIds: string[];
@@ -65,16 +60,12 @@ export class AdminSalePriceService {
         throw new NotFoundError('One or more variants do not belong to this product');
       }
       const archived = variants.filter((v) => v.status !== 'ACTIVE').map((v) => v.sku);
-      if (archived.length > 0)
-        throw new InvalidInputError(`Archived variants cannot go on sale: ${archived.join(', ')}`);
+      if (archived.length > 0) throw new InvalidInputError(`Archived variants cannot go on sale: ${archived.join(', ')}`);
 
       const planned = variants.map((variant) => {
-        const price =
-          dto.price === undefined ? priceAfterPercentOff(variant.price, dto.percentOff ?? 0) : BigInt(dto.price);
+        const price = dto.price === undefined ? priceAfterPercentOff(variant.price, dto.percentOff ?? 0) : BigInt(dto.price);
         if (price <= 0n || price >= variant.price) {
-          throw new InvalidInputError(
-            `Sale price for ${variant.sku} must be above 0 and below its price ${Number(variant.price)}`,
-          );
+          throw new InvalidInputError(`Sale price for ${variant.sku} must be above 0 and below its price ${Number(variant.price)}`);
         }
         return { variantId: variant.id, price };
       });
@@ -85,9 +76,7 @@ export class AdminSalePriceService {
       }
 
       return Promise.all(
-        planned.map(({ variantId, price }) =>
-          this.salePrices.create({ variantId, price, startsAt, endsAt: dto.endsAt, createdById }),
-        ),
+        planned.map(({ variantId, price }) => this.salePrices.create({ variantId, price, startsAt, endsAt: dto.endsAt, createdById })),
       );
     });
     return created.map((row) => toSalePriceView(row, now));
@@ -155,8 +144,7 @@ export class AdminSalePriceService {
   }
 
   private validStart(startsAt: Date, now: Date): Date {
-    if (startsAt.getTime() < now.getTime() - START_GRACE_MS)
-      throw new InvalidInputError('startsAt cannot be in the past');
+    if (startsAt.getTime() < now.getTime() - START_GRACE_MS) throw new InvalidInputError('startsAt cannot be in the past');
     return startsAt < now ? now : startsAt;
   }
 

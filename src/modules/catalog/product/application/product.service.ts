@@ -93,10 +93,7 @@ export class ProductService {
     });
   }
 
-  async findAllVariants(
-    productId: string,
-    { page, limit }: { page: number; limit: number },
-  ): Promise<Paginated<VariantResponseDto>> {
+  async findAllVariants(productId: string, { page, limit }: { page: number; limit: number }): Promise<Paginated<VariantResponseDto>> {
     await this.assertVisible(productId);
     const result = await paginate(
       page,

@@ -11,12 +11,7 @@ import { PrismaVoucherRepository } from '#src/modules/voucher/infrastructure/pri
   // PassportModule cấp AuthModuleOptions cho JwtAuthGuard (@Authorize); strategy 'jwt' do IdentityModule đăng ký.
   imports: [PassportModule.register({})],
   controllers: [AdminVoucherController],
-  providers: [
-    AdminVoucherService,
-    VoucherService,
-    PrismaVoucherRepository,
-    { provide: VoucherRepository, useExisting: PrismaVoucherRepository },
-  ],
+  providers: [AdminVoucherService, VoucherService, PrismaVoucherRepository, { provide: VoucherRepository, useExisting: PrismaVoucherRepository }],
   exports: [VoucherService],
 })
 export class VoucherModule {}

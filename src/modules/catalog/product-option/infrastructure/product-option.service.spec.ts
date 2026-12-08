@@ -54,8 +54,6 @@ describe('ProductOptionService', () => {
 
   it('updateSize passes the patch through', async () => {
     await service.updateSize('s1', { isHidden: true });
-    expect(prisma.size.update).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { id: 's1' }, data: { isHidden: true } }),
-    );
+    expect(prisma.size.update).toHaveBeenCalledWith(expect.objectContaining({ where: { id: 's1' }, data: { isHidden: true } }));
   });
 });

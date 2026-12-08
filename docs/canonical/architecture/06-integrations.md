@@ -24,14 +24,7 @@
 
 ```ts
 interface PaymentGateway {
-  createPaymentLink(input: {
-    paymentId;
-    amount;
-    orderCode;
-    expiresAt;
-    returnUrl;
-    locale;
-  }): Promise<{ url; providerRef }>;
+  createPaymentLink(input: { paymentId; amount; orderCode; expiresAt; returnUrl; locale }): Promise<{ url; providerRef }>;
   verifyCallback(raw: RawCallback): VerifiedCallback; // ném lỗi nếu sai chữ ký
   query(providerRef: string): Promise<GatewayStatus>; // cho Đối soát
 }

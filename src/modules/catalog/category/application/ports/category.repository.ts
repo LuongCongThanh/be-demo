@@ -1,8 +1,5 @@
 import type { CategoryImageSlot } from '#src/modules/catalog/category/domain/image/category-image-slot.enum.js';
-import type {
-  CategoryTranslationStatus,
-  CategoryWithTranslations,
-} from '#src/modules/catalog/category/domain/models/category.model.js';
+import type { CategoryTranslationStatus, CategoryWithTranslations } from '#src/modules/catalog/category/domain/models/category.model.js';
 
 export interface CategoryCreateInput {
   name: string;
@@ -61,11 +58,7 @@ export abstract class CategoryRepository {
   abstract createCategory(input: CategoryCreateInput): Promise<CategoryWithTranslations>;
   /** `null` khi `sourceVersion` hoặc revision bản Anh đã đổi (sửa đồng thời). */
   abstract updateCategoryContent(input: CategoryContentUpdate): Promise<CategoryWithTranslations | null>;
-  abstract updateCategoryImage(
-    id: string,
-    slot: CategoryImageSlot,
-    storageKey: string | null,
-  ): Promise<CategoryWithTranslations>;
+  abstract updateCategoryImage(id: string, slot: CategoryImageSlot, storageKey: string | null): Promise<CategoryWithTranslations>;
   abstract countChildCategories(id: string): Promise<number>;
   abstract countProductsInCategory(id: string): Promise<number>;
   /** `restricted` khi FK RESTRICT chặn xoá (còn con hoặc còn sản phẩm). */

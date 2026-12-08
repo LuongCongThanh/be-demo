@@ -1,9 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import {
-  PaymentGatewayClient,
-  type PaymentLinkRequest,
-  type PaymentLookup,
-} from '#src/modules/payment/application/ports/payment-gateway.client.js';
+import { PaymentGatewayClient, type PaymentLinkRequest, type PaymentLookup } from '#src/modules/payment/application/ports/payment-gateway.client.js';
 import type { GatewayPaymentResult, PaymentGatewayName } from '#src/modules/payment/domain/payment.model.js';
 import { MomoGateway } from '#src/modules/payment/infrastructure/momo.gateway.js';
 import { VnpayGateway } from '#src/modules/payment/infrastructure/vnpay.gateway.js';

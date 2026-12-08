@@ -52,15 +52,11 @@ describe('Admin — sizes & colors (e2e)', () => {
       role,
       emailVerifiedAt: new Date(),
     });
-    const res = await request(server())
-      .post('/api/v1/auth/login')
-      .send({ email: user.email, password: VALID_PASSWORD })
-      .expect(200);
+    const res = await request(server()).post('/api/v1/auth/login').send({ email: user.email, password: VALID_PASSWORD }).expect(200);
     return res.body.accessToken;
   }
 
-  const createSize = (body: Record<string, unknown>, token = adminToken) =>
-    request(server()).post('/api/v1/admin/sizes').set(auth(token)).send(body);
+  const createSize = (body: Record<string, unknown>, token = adminToken) => request(server()).post('/api/v1/admin/sizes').set(auth(token)).send(body);
   const createColor = (body: Record<string, unknown>, token = adminToken) =>
     request(server()).post('/api/v1/admin/colors').set(auth(token)).send(body);
 
@@ -171,16 +167,9 @@ describe('Admin — sizes & colors (e2e)', () => {
         .send({ sku: `${code()}-SKU`, price: 100000, sizeId: size.body.id, colorId: color.body.id })
         .expect(201);
 
-      await request(server())
-        .patch(`/api/v1/admin/sizes/${size.body.id}`)
-        .set(auth(adminToken))
-        .send({ isHidden: true })
-        .expect(200);
+      await request(server()).patch(`/api/v1/admin/sizes/${size.body.id}`).set(auth(adminToken)).send({ isHidden: true }).expect(200);
 
-      const detail = await request(server())
-        .get(`/api/v1/admin/products/${product.body.id}`)
-        .set(auth(adminToken))
-        .expect(200);
+      const detail = await request(server()).get(`/api/v1/admin/products/${product.body.id}`).set(auth(adminToken)).expect(200);
       expect(detail.body.variants).toEqual([
         expect.objectContaining({ id: variant.body.id, size: expect.objectContaining({ code: size.body.code }) }),
       ]);

@@ -2,11 +2,7 @@ import type { Prisma } from '#src/generated/prisma/client.js';
 import type { VoucherStatus } from '#src/modules/voucher/domain/voucher-status.js';
 
 /** Điều kiện `where` cho từng trạng thái, khớp với `voucherStatus`. */
-export function voucherStatusWhere(
-  status: VoucherStatus,
-  at: Date,
-  totalLimitField: Prisma.FieldRef<'Voucher', 'Int'>,
-): Prisma.VoucherWhereInput {
+export function voucherStatusWhere(status: VoucherStatus, at: Date, totalLimitField: Prisma.FieldRef<'Voucher', 'Int'>): Prisma.VoucherWhereInput {
   const live: Prisma.VoucherWhereInput = { isActive: true, startsAt: { lte: at }, endsAt: { gt: at } };
   switch (status) {
     case 'DISABLED':

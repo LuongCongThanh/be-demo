@@ -167,9 +167,7 @@ describe('Cart — merge a guest cart on login (e2e)', () => {
     const sessionId = await guestCart([{ variantId: a.variantId, quantity: 2 }]);
     const customer = await customerWith([{ variantId: a.variantId, quantity: 1 }]);
 
-    const statuses = (await Promise.all([merge(customer.token, sessionId), merge(customer.token, sessionId)]))
-      .map((res) => res.status)
-      .sort();
+    const statuses = (await Promise.all([merge(customer.token, sessionId), merge(customer.token, sessionId)])).map((res) => res.status).sort();
 
     expect(statuses).toEqual([201, 404]);
     const cart = await request(server()).get('/api/v1/cart/me').set(bearer(customer.token)).expect(200);

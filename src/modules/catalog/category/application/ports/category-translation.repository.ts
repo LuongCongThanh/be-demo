@@ -56,21 +56,13 @@ export abstract class CategoryTranslationRepository {
   abstract lockCategoryForTranslationEdit(id: string): Promise<number | null>;
   abstract listCategoryTranslations(id: string): Promise<CategoryTranslationListItem[]>;
   abstract findCategoryTranslation(categoryId: string, locale: string): Promise<CategoryTranslation | null>;
-  abstract findCategoryTranslationRevision(
-    categoryId: string,
-    locale: string,
-  ): Promise<CategoryTranslationRevision | null>;
+  abstract findCategoryTranslationRevision(categoryId: string, locale: string): Promise<CategoryTranslationRevision | null>;
   /** `false` khi revision/sourceVersion/generation đã đổi. */
   abstract updateCategoryTranslationIfCurrent(input: CategoryTranslationUpdate): Promise<boolean>;
   abstract createCategoryTranslation(input: CategoryTranslationWrite): Promise<void>;
   abstract findCategoryTranslationResponse(categoryId: string, locale: string): Promise<CategoryTranslationListItem>;
   abstract updateCategoryTranslationGeneration(locale: string, generation: number): Promise<void>;
   abstract findCategorySourceVersions(): Promise<CategorySourceVersion[]>;
-  abstract updateEditorialCategoryTranslation(
-    categoryId: string,
-    locale: string,
-    sourceVersion: number,
-    enableGeneration: number,
-  ): Promise<void>;
+  abstract updateEditorialCategoryTranslation(categoryId: string, locale: string, sourceVersion: number, enableGeneration: number): Promise<void>;
   abstract upsertPendingCategoryTranslation(input: PendingCategoryTranslation): Promise<void>;
 }

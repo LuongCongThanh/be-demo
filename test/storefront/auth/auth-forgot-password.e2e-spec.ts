@@ -48,10 +48,7 @@ describe('Auth — POST /auth/forgot-password (e2e)', () => {
   it('returns the generic message and creates a reset token when the email exists', async () => {
     const user = await createUser('exists');
 
-    const res = await request(app.getHttpServer())
-      .post('/api/v1/auth/forgot-password')
-      .send({ email: user.email })
-      .expect(200);
+    const res = await request(app.getHttpServer()).post('/api/v1/auth/forgot-password').send({ email: user.email }).expect(200);
 
     expect(res.body).toEqual({ message: GENERIC_MESSAGE });
 

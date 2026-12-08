@@ -11,11 +11,7 @@ export class PrismaPurchasableVariantRepository extends PurchasableVariantReposi
     super();
   }
 
-  async findPurchasable(
-    variantIds: string[],
-    at: Date,
-    { lockForUpdate }: { lockForUpdate: boolean },
-  ): Promise<PurchasableVariant[]> {
+  async findPurchasable(variantIds: string[], at: Date, { lockForUpdate }: { lockForUpdate: boolean }): Promise<PurchasableVariant[]> {
     const { tx } = this.txHost;
     if (lockForUpdate) {
       if (!this.txHost.isTransactionActive()) {

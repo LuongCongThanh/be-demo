@@ -81,10 +81,7 @@ describe('Products — Admin CMS (e2e)', () => {
       role,
       emailVerifiedAt: new Date(),
     });
-    const res = await request(server())
-      .post('/api/v1/auth/login')
-      .send({ email: user.email, password: VALID_PASSWORD })
-      .expect(200);
+    const res = await request(server()).post('/api/v1/auth/login').send({ email: user.email, password: VALID_PASSWORD }).expect(200);
     return res.body.accessToken;
   }
 
@@ -120,13 +117,11 @@ describe('Products — Admin CMS (e2e)', () => {
 
   const imageKey = (productId: string) => `products/${productId}/${randomUUID()}`;
 
-  const setStatus = (id: string, status: string) =>
-    request(server()).patch(`/api/v1/admin/products/${id}`).set(auth(adminToken)).send({ status });
+  const setStatus = (id: string, status: string) => request(server()).patch(`/api/v1/admin/products/${id}`).set(auth(adminToken)).send({ status });
 
   const archive = (id: string) => request(server()).post(`/api/v1/admin/products/${id}/archive`).set(auth(adminToken));
 
-  const unarchive = (id: string) =>
-    request(server()).post(`/api/v1/admin/products/${id}/unarchive`).set(auth(adminToken));
+  const unarchive = (id: string) => request(server()).post(`/api/v1/admin/products/${id}/unarchive`).set(auth(adminToken));
 
   async function publishedProduct() {
     const product = await createProduct();
@@ -216,10 +211,7 @@ describe('Products — Admin CMS (e2e)', () => {
     it('admin detail returns DRAFT/ARCHIVED products with every variant', async () => {
       const product = await createProduct();
       const variant = await createVariant(product.id);
-      await request(server())
-        .post(`/api/v1/admin/products/${product.id}/variants/${variant.id}/archive`)
-        .set(auth(adminToken))
-        .expect(200);
+      await request(server()).post(`/api/v1/admin/products/${product.id}/variants/${variant.id}/archive`).set(auth(adminToken)).expect(200);
 
       const res = await request(server()).get(`/api/v1/admin/products/${product.id}`).set(auth(staffToken)).expect(200);
       expect(res.body.status).toBe('DRAFT');
@@ -276,11 +268,7 @@ describe('Products — Admin CMS (e2e)', () => {
 
     it('PATCH with an explicit null name returns 400, not 500', async () => {
       const product = await createProduct();
-      await request(server())
-        .patch(`/api/v1/admin/products/${product.id}`)
-        .set(auth(adminToken))
-        .send({ name: null })
-        .expect(400);
+      await request(server()).patch(`/api/v1/admin/products/${product.id}`).set(auth(adminToken)).send({ name: null }).expect(400);
     });
 
     it('creating a variant atomically creates an inventory row (quantity=0)', async () => {
@@ -307,15 +295,8 @@ describe('Products — Admin CMS (e2e)', () => {
       const other = await createProduct();
       const variant = await createVariant(owner.id);
 
-      await request(server())
-        .patch(`/api/v1/admin/products/${other.id}/variants/${variant.id}`)
-        .set(auth(adminToken))
-        .send({ price: 1 })
-        .expect(404);
-      await request(server())
-        .post(`/api/v1/admin/products/${other.id}/variants/${variant.id}/archive`)
-        .set(auth(adminToken))
-        .expect(404);
+      await request(server()).patch(`/api/v1/admin/products/${other.id}/variants/${variant.id}`).set(auth(adminToken)).send({ price: 1 }).expect(404);
+      await request(server()).post(`/api/v1/admin/products/${other.id}/variants/${variant.id}/archive`).set(auth(adminToken)).expect(404);
     });
   });
 
@@ -364,12 +345,7 @@ describe('Products — Admin CMS (e2e)', () => {
       const hiddenSize = await createOption('size', { isHidden: true });
       const hiddenColor = await createOption('color', { isHidden: true });
 
-      for (const extra of [
-        { sizeId: MISSING_ID },
-        { colorId: MISSING_ID },
-        { sizeId: hiddenSize.id },
-        { colorId: hiddenColor.id },
-      ]) {
+      for (const extra of [{ sizeId: MISSING_ID }, { colorId: MISSING_ID }, { sizeId: hiddenSize.id }, { colorId: hiddenColor.id }]) {
         await request(server())
           .post(`/api/v1/admin/products/${product.id}/variants`)
           .set(auth(adminToken))
@@ -418,12 +394,8 @@ describe('Products — Admin CMS (e2e)', () => {
 
     it('keeps at most one primary image per product color', async () => {
       const product = await createProduct();
-      const first = await addImage(product.id, { colorId, storageKey: imageKey(product.id), isPrimary: true }).expect(
-        201,
-      );
-      const second = await addImage(product.id, { colorId, storageKey: imageKey(product.id), isPrimary: true }).expect(
-        201,
-      );
+      const first = await addImage(product.id, { colorId, storageKey: imageKey(product.id), isPrimary: true }).expect(201);
+      const second = await addImage(product.id, { colorId, storageKey: imageKey(product.id), isPrimary: true }).expect(201);
 
       const res = await request(server()).get(`/api/v1/admin/products/${product.id}`).set(auth(adminToken)).expect(200);
       const primary = res.body.images.filter((i: { isPrimary: boolean }) => i.isPrimary);

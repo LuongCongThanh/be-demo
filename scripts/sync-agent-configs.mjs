@@ -183,9 +183,7 @@ export async function checkMirrors(root = REPO_ROOT, groups = MIRROR_GROUPS) {
     const states = await Promise.all(entry.paths.map(fileState));
     if (!states.every((state) => equalStates(state, states[0]))) {
       const missing = entry.paths.filter((path, index) => states[index] === null);
-      const details = missing.length
-        ? `missing from ${missing.map((path) => displayPath(root, path)).join(', ')}`
-        : 'content or file mode differs';
+      const details = missing.length ? `missing from ${missing.map((path) => displayPath(root, path)).join(', ')}` : 'content or file mode differs';
       errors.push(`${entry.group.name}/${entry.relativePath}: ${details}`);
     }
   }
@@ -238,9 +236,7 @@ export async function syncMirrors(root = REPO_ROOT, { groups = MIRROR_GROUPS, fr
 
       const targetFiles = await listFiles(targetRoot, targetRoot, stubs);
       const targetByRelativeName = new Map(
-        targetFiles
-          .map((file) => [relative(targetRoot, file).split(sep).join('/'), file])
-          .filter(([path]) => isIncluded(group, path)),
+        targetFiles.map((file) => [relative(targetRoot, file).split(sep).join('/'), file]).filter(([path]) => isIncluded(group, path)),
       );
 
       for (const [relativePath, sourcePath] of sourceFiles) {
@@ -296,9 +292,7 @@ export async function propagateDetectedChange(root, entry, previousStates) {
   const currentStates = new Map();
   for (const path of entry.paths) currentStates.set(path, await fileState(path));
 
-  const changedPaths = entry.paths.filter(
-    (path) => !equalStates(currentStates.get(path), previousStates.get(path) ?? null),
-  );
+  const changedPaths = entry.paths.filter((path) => !equalStates(currentStates.get(path), previousStates.get(path) ?? null));
   if (!changedPaths.length) return false;
 
   const changedStates = changedPaths.map((path) => currentStates.get(path));
@@ -439,10 +433,7 @@ export async function checkCopilotHookSource(root = REPO_ROOT) {
   }
   return entries
     .filter((name) => name.endsWith('.json'))
-    .map(
-      (name) =>
-        `.github/hooks/${name} duplicates hooks Copilot already runs from .claude/settings.json; register hooks there instead`,
-    );
+    .map((name) => `.github/hooks/${name} duplicates hooks Copilot already runs from .claude/settings.json; register hooks there instead`);
 }
 
 // Codex config is TOML; the repository has no TOML parser, so read only the
@@ -495,9 +486,7 @@ async function readMarkdownFiles(directory) {
     if (error.code === 'ENOENT') return [];
     throw error;
   }
-  return Promise.all(
-    names.map(async (name) => ({ name, text: (await readFile(join(directory, name), 'utf8')).replace(/\r\n/g, '\n') })),
-  );
+  return Promise.all(names.map(async (name) => ({ name, text: (await readFile(join(directory, name), 'utf8')).replace(/\r\n/g, '\n') })));
 }
 
 // Top-level directories a rule's frontmatter `paths:` globs cover, e.g. `src/**/*.ts` -> `src`.
@@ -604,9 +593,7 @@ async function runCheck(root) {
     process.exitCode = 1;
     return;
   }
-  console.log(
-    'Agent configuration mirrors, hook registrations, shared flows, MCP servers, and file-scoped rules are consistent.',
-  );
+  console.log('Agent configuration mirrors, hook registrations, shared flows, MCP servers, and file-scoped rules are consistent.');
 }
 
 function usage() {
@@ -631,9 +618,7 @@ async function main(args) {
 
   if (command === 'sync') {
     const copied = await syncMirrors(REPO_ROOT, { fromPath, force });
-    console.log(
-      copied.length ? `Synchronized ${copied.length} file(s).` : 'All mirrored files were already synchronized.',
-    );
+    console.log(copied.length ? `Synchronized ${copied.length} file(s).` : 'All mirrored files were already synchronized.');
     await runCheck(REPO_ROOT);
     return;
   }
