@@ -30,7 +30,7 @@ Cross-repo blocked by: —
 - Danh sách đơn đã gắn với Khách hàng: CMS gọi `GET /admin/orders?customerId=…` của Ticket [53](./53-staff-cod-order-operations/spec.md). `user-profile` không gọi `ordering`/`checkout`, vì sơ đồ đích đã có chiều `ordering → user-profile` ([02-modules.md §3](../../../../canonical/architecture/02-modules.md#3-quy-tắc-phụ-thuộc)); gọi ngược sẽ tạo vòng.
 - Màn hình CMS (CMS Ticket 16).
 
-**Thứ tự merge.** Cuối cùng trong loạt ADR 0022: 95 → 94 → 99 → 96 → 98 → 97 → 100 → 101 ([README](../../README.md#thứ-tự-thực-hiện)). Không breaking nên không cần chờ client.
+**Thứ tự merge.** Không breaking; merge cuối loạt. Xem [README, Thứ tự thực hiện](../../README.md#thứ-tự-thực-hiện).
 
 **Tiêu chí hoàn tất.**
 

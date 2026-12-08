@@ -17,9 +17,10 @@ Ngược lại, BR-AUTH-01 đòi các lỗi đăng nhập (sai mật khẩu, sai
 ## Quyết định
 
 - Response lỗi có thêm trường `code` **tuỳ chọn**: chuỗi `snake_case` ổn định, là một phần của contract. Đổi hoặc bỏ một `code` là Breaking Change.
-- Chỉ gắn `code` cho lỗi mà client cần rẽ nhánh giao diện. Hai giá trị đầu tiên: `invalid_link` (Ticket 96) và `consent_required` (Ticket 98, HTTP `422`).
+- Chỉ gắn `code` cho lỗi mà client cần rẽ nhánh giao diện. Hai giá trị đầu tiên: `invalid_link` (Ticket 96) và `consent_required` (Ticket 98); cả hai là `InvalidInputError` (`400`). `code` không đổi lớp lỗi hay HTTP status: chọn lớp lỗi theo bảng ở error-logging-conventions.md như mọi lỗi khác.
 - Lỗi chống dò tài khoản (BR-AUTH-01, BR-AUTH-08) **không bao giờ** có `code`; body của chúng giống hệt nhau.
 - Lỗi cũ không bổ sung `code` hàng loạt; chỉ thêm khi có client cần.
+- ADR này thay câu "Thêm `code` là thay đổi API Contract, cần Ticket riêng" ở [03-api.md §4](../architecture/03-api.md#4-định-dạng-lỗi): `code` được thêm trong Ticket 96 vì Ticket 98 cần ngay, không cần Ticket riêng. Các mã mục tiêu khác ở §4 (`OUT_OF_STOCK`…) thêm theo Ticket của nghiệp vụ tương ứng.
 
 ## Các phương án đã cân nhắc
 
@@ -29,7 +30,7 @@ Ngược lại, BR-AUTH-01 đòi các lỗi đăng nhập (sai mật khẩu, sai
 
 ## Hệ quả
 
-- Ticket 96 thêm `code` vào lỗi nghiệp vụ dùng chung, `AllExceptionsFilter` và schema lỗi trong OpenAPI, rồi cập nhật error-logging-conventions.md. Trường mới tuỳ chọn nên không phải Breaking Change.
+- Ticket 96 thêm `code` vào lỗi nghiệp vụ dùng chung, `AllExceptionsFilter` và schema lỗi trong OpenAPI, rồi cập nhật error-logging-conventions.md §2 và 03-api.md §4. Trường mới tuỳ chọn nên không phải Breaking Change.
 - Danh sách `code` nằm trong OpenAPI; CMS và Storefront rẽ nhánh theo `code`, không theo `message`.
 
 ## Trạng thái triển khai

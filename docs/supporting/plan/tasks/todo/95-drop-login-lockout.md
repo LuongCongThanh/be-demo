@@ -22,7 +22,7 @@ Cross-repo blocked by: —
 
 **Ngoài phạm vi.** Ticket [54](../wontfix/54-google-login-lock-check/spec.md) đã chuyển `wontfix` vì việc này.
 
-**Thứ tự merge.** Đầu tiên trong loạt ADR 0022: 95 → 94 → 99 → 96 → 98 → 97 → 100 → 101. Rebase và tạo lại migration sau khi Ticket đứng trước đã merge ([README](../../README.md#thứ-tự-thực-hiện)).
+**Thứ tự merge.** Xem [README, Thứ tự thực hiện](../../README.md#thứ-tự-thực-hiện).
 
 **Tiêu chí hoàn tất.**
 

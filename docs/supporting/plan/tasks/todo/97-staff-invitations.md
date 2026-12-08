@@ -29,7 +29,7 @@ Cross-repo blocked by: —
 
 **Ngoài phạm vi.** Màn hình CMS (CMS Ticket 13, 14). Họ tên Quản lý shop: người được mời tự sửa qua `PATCH /me` (Ticket 100) hoặc Admin sửa qua `PATCH /admin/staff/:id`; `set-password` không nhận họ tên, back-office hiện email khi họ tên trống (business/07 §3.3).
 
-**Thứ tự merge.** Thứ sáu trong loạt ADR 0022: 95 → 94 → 99 → 96 → 98 → 97 → 100 → 101. Rebase và tạo lại migration sau khi Ticket đứng trước đã merge ([README](../../README.md#thứ-tự-thực-hiện)).
+**Thứ tự merge.** Xem [README, Thứ tự thực hiện](../../README.md#thứ-tự-thực-hiện).
 
 **Tiêu chí hoàn tất.**
 
