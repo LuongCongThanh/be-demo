@@ -49,23 +49,18 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - name: Check PR branch name
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # R13 branch name (same regex as .husky/pre-push) and R12 no merge commits; tests in scripts/check-pr-policy.spec.ts.
+      - name: Check PR branch name and merge commits
         env:
           HEAD_REF: ${{ github.head_ref }}
-        run: |
-          if [[ ! "$HEAD_REF" =~ ^(feature|fix|chore|docs|hotfix)/[a-z0-9]+(-[a-z0-9]+)*$ ]]; then
-            echo "Invalid branch name: $HEAD_REF"
-            exit 1
-          fi
-      - name: Reject merge commits
-        env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          if [[ -n "$(git log --merges --format='%H' "$BASE_SHA..$HEAD_SHA")" ]]; then
-            echo "Merge commits are not allowed in PR branches."
-            exit 1
-          fi
+        run: npm run -s pr-policy:check -- "$HEAD_REF" "$BASE_SHA" "$HEAD_SHA"
 
   commit-message-policy:
     runs-on: ubuntu-latest

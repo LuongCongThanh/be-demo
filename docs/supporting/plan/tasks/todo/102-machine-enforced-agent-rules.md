@@ -135,7 +135,7 @@ _Đang triển khai._
 - R6 và R9: luật trong oxlint được sinh từ `scripts/generate-oxlint-boundaries.ts`; probe trong `scripts/oxlint-boundaries/boundaries.spec.ts`.
 - R8: script dùng chung `scripts/check-swagger-completeness.ts`; hook và CI cùng gọi logic này.
 - R10: `format:check` trong CI.
-- R12, R13: job `pr-policy` trong CI.
+- R12, R13: script `scripts/check-pr-policy.ts` + test (regex tên nhánh phải khớp `.husky/pre-push`); `npm run pr-policy:check`, chạy trong job `pr-policy` của CI.
 - R14: hướng dẫn ruleset trong `docs/agents/git-flow.md`.
 - Checklist review luật không kiểm bằng máy trong `.github/pull_request_template.md`.
 - Dòng `Kiểm bằng:` trong các file `.claude/rules/*.md`.
