@@ -1,0 +1,37 @@
+---
+status: accepted
+date: 2026-12-09
+implementation: not-started
+supersedes: []
+superseded-by: []
+---
+
+# Response lỗi có trường `code` tuỳ chọn, chỉ khi client phải rẽ nhánh
+
+## Bối cảnh
+
+Response lỗi hiện chỉ có `{ statusCode, message, requestId }` ([error-logging-conventions.md](../conventions/error-logging-conventions.md)). Ticket 96 và 98 cần client phân biệt vài lỗi để đổi giao diện: link đặt mật khẩu không còn hiệu lực (hiện nút gửi lại), Google login lần đầu thiếu đồng ý dữ liệu (hiện checkbox rồi gọi lại). Chỉ có `statusCode` và `message` thì client phải so chuỗi `message`, nên sửa câu chữ là hỏng client.
+
+Ngược lại, BR-AUTH-01 đòi các lỗi đăng nhập (sai mật khẩu, sai bề mặt, Tài khoản Vô hiệu hoá hoặc Chờ kích hoạt) giống hệt nhau để không lộ email tồn tại hay loại Tài khoản.
+
+## Quyết định
+
+- Response lỗi có thêm trường `code` **tuỳ chọn**: chuỗi `snake_case` ổn định, là một phần của contract. Đổi hoặc bỏ một `code` là Breaking Change.
+- Chỉ gắn `code` cho lỗi mà client cần rẽ nhánh giao diện. Hai giá trị đầu tiên: `invalid_link` (Ticket 96) và `consent_required` (Ticket 98, HTTP `422`).
+- Lỗi chống dò tài khoản (BR-AUTH-01, BR-AUTH-08) **không bao giờ** có `code`; body của chúng giống hệt nhau.
+- Lỗi cũ không bổ sung `code` hàng loạt; chỉ thêm khi có client cần.
+
+## Các phương án đã cân nhắc
+
+- **Client so chuỗi `message`**: bị loại vì `message` là câu cho người đọc, sửa câu chữ sẽ làm hỏng client.
+- **Mỗi trường hợp một HTTP status riêng** (ví dụ `428` cho thiếu đồng ý): bị loại vì số status ít, nhiều lỗi khác nhau vẫn trùng status, và status lạ khó hiểu với proxy và client.
+- **`code` bắt buộc ở mọi lỗi**: bị loại vì phải đặt tên cho hàng trăm lỗi chưa client nào cần, và mâu thuẫn với yêu cầu lỗi đăng nhập không được phân biệt được.
+
+## Hệ quả
+
+- Ticket 96 thêm `code` vào lỗi nghiệp vụ dùng chung, `AllExceptionsFilter` và schema lỗi trong OpenAPI, rồi cập nhật error-logging-conventions.md. Trường mới tuỳ chọn nên không phải Breaking Change.
+- Danh sách `code` nằm trong OpenAPI; CMS và Storefront rẽ nhánh theo `code`, không theo `message`.
+
+## Trạng thái triển khai
+
+Chưa có phần nào. Ticket theo dõi: Backend 96, 98.

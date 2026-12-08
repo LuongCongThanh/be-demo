@@ -15,18 +15,21 @@ Cross-repo blocked by: —
 **Phạm vi.**
 
 - [ ] `POST /admin/staff` body chỉ `{ email }`. Email đã thuộc bất kỳ Tài khoản nào: `409` "Email đã được sử dụng" (ngoại lệ duy nhất của BR-AUTH-01). Tạo Tài khoản `STAFF` `PENDING`, không có mật khẩu, họ tên để trống, rồi gửi Lời mời (token loại `invitation`, 24 giờ, của Ticket 96). Thư tiếng Việt, link `{CMS_URL}/set-password?token=…`.
-- [ ] Lời mời có trạng thái Đang chờ, Đã chấp nhận, Hết hạn và được giữ lại để hiện trạng thái. Hết hạn khi quá 24 giờ, khi gửi lại, khi đổi email, khi vô hiệu hoá.
+- [ ] Lời mời có trạng thái Đang chờ, Đã chấp nhận, Hết hạn. Không có bảng `invitations` riêng: trạng thái suy ra từ dòng token loại `invitation` mới nhất trong bảng token của Ticket 96 (`used_at` có: Đã chấp nhận; `revoked_at` có hoặc quá `expires_at`: Hết hạn; còn lại: Đang chờ). Hết hạn khi quá 24 giờ, khi gửi lại, khi đổi email, khi vô hiệu hoá (đặt `revoked_at`).
 - [ ] `POST /auth/set-password` với token `invitation`: `PENDING → ACTIVE`, Lời mời Đã chấp nhận, cấp phiên back-office.
 - [ ] `POST /admin/staff/:id/invitations`: chỉ Tài khoản `PENDING`; Lời mời cũ hết hạn, gửi Lời mời mới.
 - [ ] `PATCH /admin/staff/:id` `{ fullName?, email? }`. Đổi email: email mới chưa thuộc Tài khoản nào (`409` nếu có); một transaction gồm đổi email, xoá mật khẩu, `PENDING`, `session_version += 1`, thu hồi refresh token, Lời mời cũ hết hạn, ghi audit; rồi gửi Lời mời mới tới email mới (US-1001 AC5).
-- [ ] `POST /admin/staff/:id/disable`: thu hồi mọi phiên ngay, Lời mời đang chờ hết hạn. `POST /admin/staff/:id/enable`: có mật khẩu thì `ACTIVE`, chưa có thì `PENDING` (Admin gửi lại Lời mời).
+- [ ] Bảng **Lần khoá** do `auth` sở hữu (vì `auth` sở hữu Trạng thái Tài khoản): `user_id`, `disabled_by`, `disabled_at`, `reason` (null được), chỉ thêm, không sửa. `AuthService.disableAccount({ accountId, actorId, reason? })` trong một transaction đặt `DISABLED`, `session_version += 1`, thu hồi refresh token và mọi token email còn hạn, ghi một Lần khoá. Ticket 101 dùng lại hàm này và bắt buộc `reason` cho Khách hàng.
+- [ ] `POST /admin/staff/:id/disable` `{ reason? }`: gọi `disableAccount`; thu hồi mọi phiên ngay, Lời mời đang chờ hết hạn. `POST /admin/staff/:id/enable`: có mật khẩu thì `ACTIVE`, chưa có thì `PENDING` (Admin gửi lại Lời mời).
 - [ ] `GET /admin/staff` và `GET /admin/staff/:id` trả thêm trạng thái Lời mời gần nhất và thời điểm hết hạn; `fullName` có thể null.
 - [ ] Không thao tác nào áp lên Tài khoản Admin (`404` hoặc `403`, ghi lựa chọn vào Kết quả).
 - [ ] Mọi thao tác ghi có audit như hiện tại.
 - [ ] Test e2e: mời → đặt mật khẩu → đăng nhập back-office; mời email đã dùng (kể cả Khách hàng) `409`; gửi lại làm link cũ `400`; đổi email làm phiên cũ `401` và gửi Lời mời mới; vô hiệu hoá làm Lời mời đang chờ không dùng được; bật lại hai nhánh.
-- [ ] Sửa `architecture/modules/user-profile.md` §6, `auth.md` §10, `05-auth-security.md` §9.2.
+- [ ] Sửa `architecture/modules/user-profile.md` §6, `auth.md` §10, `05-auth-security.md` §9.2; `11-database.md` thêm bảng Lần khoá.
 
-**Ngoài phạm vi.** Màn hình CMS (CMS Ticket 13, 14).
+**Ngoài phạm vi.** Màn hình CMS (CMS Ticket 13, 14). Họ tên Quản lý shop: người được mời tự sửa qua `PATCH /me` (Ticket 100) hoặc Admin sửa qua `PATCH /admin/staff/:id`; `set-password` không nhận họ tên, back-office hiện email khi họ tên trống (business/07 §3.3).
+
+**Thứ tự merge.** Thứ sáu trong loạt ADR 0022: 95 → 94 → 99 → 96 → 98 → 97 → 100 → 101. Rebase và tạo lại migration sau khi Ticket đứng trước đã merge ([README](../../README.md#thứ-tự-thực-hiện)).
 
 **Tiêu chí hoàn tất.**
 

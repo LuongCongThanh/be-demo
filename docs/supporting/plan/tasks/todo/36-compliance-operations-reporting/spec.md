@@ -2,7 +2,7 @@
 status: todo
 pr:
 blocked-by:
-  - 17-access-admin-api
+  - 94-two-fixed-roles
   - 28-cod-checkout
   - 33-staff-order-operations
   - 34-returns-refunds
@@ -14,7 +14,7 @@ blocked-by:
 
 **What to build:** Admin có thể cấu hình vận hành và xuất dữ liệu kế toán, trong khi hệ thống ghi Consent, xử lý ErasureRequest và truy cập dữ liệu cá nhân theo quy tắc hợp lệ.
 
-**Blocked by:** 17-access-admin-api, 28-cod-checkout, 33-staff-order-operations, 34-returns-refunds, 96-link-activation-and-set-password, 101-back-office-customers
+**Blocked by:** 94-two-fixed-roles, 28-cod-checkout, 33-staff-order-operations, 34-returns-refunds, 96-link-activation-and-set-password, 101-back-office-customers
 
 - [ ] Checkout thu Consent không tick sẵn; lưu riêng consent xử lý dữ liệu và email marketing kèm phiên bản chính sách, thời điểm và kênh. Consent lúc đăng ký và đăng nhập Google lần đầu, cùng bảng `consents`, do Ticket [96](../96-link-activation-and-set-password.md) và [98](../98-google-login-links-pending-account.md) làm (2026-12-07).
 - [ ] Cấu hình FallbackShippingFee, FreeShippingThreshold, CodLimit và ánh xạ phường/xã GHN chỉ bởi Admin, qua Quyền `ADMINISTRATION_SETTINGS_VIEW` và `ADMINISTRATION_SETTINGS_MANAGE` (tên chốt 2026-12-02, workspace `phase-0-decisions` ticket 03); Quản lý shop không có hai Quyền này (Quyền tính từ `AccountType`, Ticket [94](../94-two-fixed-roles.md)). API cho CMS (cms#05/07, quyết định 2026-12-02: Settings ở lại Phase 4 trong ticket này): đọc và cập nhật ba giá trị qua endpoint Back-office; mỗi lần thay đổi ghi lịch sử (giá trị trước/sau, người thực hiện, thời điểm) và có endpoint đọc lịch sử đó.

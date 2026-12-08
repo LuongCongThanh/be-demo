@@ -58,7 +58,7 @@ Nhóm theo module đích ở [02-modules.md §2](../../canonical/architecture/02
 
 | #   | Nhiệm vụ                                                                                                                       | Trạng thái | Phụ thuộc                                               |
 | --- | ------------------------------------------------------------------------------------------------------------------------------ | ---------- | ------------------------------------------------------- |
-| 57  | [Chốt module sở hữu bảng `users`](./tasks/todo/57-users-table-ownership/spec.md)                                               | todo       | —                                                       |
+| 57  | [Chặn bằng lint truy cập `users` ngoài `auth` và `user-profile`](./tasks/todo/57-users-table-ownership/spec.md)                | todo       | —                                                       |
 | 94  | [Thay RBAC tuỳ biến bằng hai Vai trò cố định](./tasks/todo/94-two-fixed-roles.md)                                              | todo       | —                                                       |
 | 95  | [Bỏ khoá Tài khoản sau nhiều lần đăng nhập sai](./tasks/todo/95-drop-login-lockout.md)                                         | todo       | —                                                       |
 | 96  | [Kích hoạt bằng Link kích hoạt và một endpoint đặt mật khẩu](./tasks/todo/96-link-activation-and-set-password.md)              | todo       | —                                                       |
@@ -69,10 +69,10 @@ Nhóm theo module đích ở [02-modules.md §2](../../canonical/architecture/02
 
 #### `user-profile`
 
-| #   | Nhiệm vụ                                                                                                   | Trạng thái | Phụ thuộc                                               |
-| --- | ---------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------- |
-| 74  | [`addressId` không phải UUID trả 404 hoặc 400, không phải 500](./tasks/todo/74-me-address-id-uuid/spec.md) | todo       | —                                                       |
-| 101 | [Xem và khoá Khách hàng ở back-office](./tasks/todo/101-back-office-customers.md)                          | todo       | 94-two-fixed-roles, 96-link-activation-and-set-password |
+| #   | Nhiệm vụ                                                                                                   | Trạng thái | Phụ thuộc                                                                     |
+| --- | ---------------------------------------------------------------------------------------------------------- | ---------- | ----------------------------------------------------------------------------- |
+| 74  | [`addressId` không phải UUID trả 404 hoặc 400, không phải 500](./tasks/todo/74-me-address-id-uuid/spec.md) | todo       | —                                                                             |
+| 101 | [Xem và khoá Khách hàng ở back-office](./tasks/todo/101-back-office-customers.md)                          | todo       | 94-two-fixed-roles, 96-link-activation-and-set-password, 97-staff-invitations |
 
 #### `catalog`
 
@@ -108,15 +108,15 @@ Nhóm theo module đích ở [02-modules.md §2](../../canonical/architecture/02
 
 #### `ordering`
 
-| #   | Nhiệm vụ                                                                                                                     | Trạng thái | Phụ thuộc                                                                                                                                               |
-| --- | ---------------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 30  | [Tra cứu và xem đơn Buyer](./tasks/todo/30-buyer-order-access/spec.md)                                                       | todo       | 28-cod-checkout, 37-customer-identity-profile, 96-link-activation-and-set-password, 98-google-login-links-pending-account                               |
-| 31  | [Huỷ đơn Buyer và hoàn nghĩa vụ](./tasks/todo/31-buyer-cancellation/spec.md)                                                 | todo       | 28-cod-checkout, 29-online-payment                                                                                                                      |
-| 33  | [Nghiệp vụ Staff xử lý đơn](./tasks/todo/33-staff-order-operations/spec.md)                                                  | todo       | 27-inventory-availability, 41-migrate-inventory, 32-ghn-fulfillment, 17-access-admin-api, 52-after-delivery-rules-design, 53-staff-cod-order-operations |
-| 53  | [Staff xử lý đơn COD cơ bản](./tasks/todo/53-staff-cod-order-operations/spec.md)                                             | todo       | 17-access-admin-api, 27-inventory-availability, 28-cod-checkout, 41-migrate-inventory, 51-order-stock-movements                                         |
-| 87  | [Checkout khoá giỏ và đóng giỏ sau khi đặt đơn](./tasks/todo/87-checkout-locks-and-closes-cart/spec.md)                      | todo       | —                                                                                                                                                       |
-| 91  | [Sinh lại Mã đơn khi trùng thay vì làm hỏng request đặt đơn](./tasks/todo/91-retry-order-number-conflict/spec.md)            | todo       | —                                                                                                                                                       |
-| 92  | [Bỏ `PaymentModule` khỏi `imports` của `CheckoutModule` khi chưa dùng](./tasks/todo/92-checkout-drop-payment-import/spec.md) | todo       | —                                                                                                                                                       |
+| #   | Nhiệm vụ                                                                                                                     | Trạng thái | Phụ thuộc                                                                                                                                              |
+| --- | ---------------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 30  | [Tra cứu và xem đơn Buyer](./tasks/todo/30-buyer-order-access/spec.md)                                                       | todo       | 28-cod-checkout, 37-customer-identity-profile, 96-link-activation-and-set-password, 98-google-login-links-pending-account                              |
+| 31  | [Huỷ đơn Buyer và hoàn nghĩa vụ](./tasks/todo/31-buyer-cancellation/spec.md)                                                 | todo       | 28-cod-checkout, 29-online-payment                                                                                                                     |
+| 33  | [Nghiệp vụ Staff xử lý đơn](./tasks/todo/33-staff-order-operations/spec.md)                                                  | todo       | 27-inventory-availability, 41-migrate-inventory, 32-ghn-fulfillment, 94-two-fixed-roles, 52-after-delivery-rules-design, 53-staff-cod-order-operations |
+| 53  | [Staff xử lý đơn COD cơ bản](./tasks/todo/53-staff-cod-order-operations/spec.md)                                             | todo       | 94-two-fixed-roles, 27-inventory-availability, 28-cod-checkout, 41-migrate-inventory, 51-order-stock-movements                                         |
+| 87  | [Checkout khoá giỏ và đóng giỏ sau khi đặt đơn](./tasks/todo/87-checkout-locks-and-closes-cart/spec.md)                      | todo       | —                                                                                                                                                      |
+| 91  | [Sinh lại Mã đơn khi trùng thay vì làm hỏng request đặt đơn](./tasks/todo/91-retry-order-number-conflict/spec.md)            | todo       | —                                                                                                                                                      |
+| 92  | [Bỏ `PaymentModule` khỏi `imports` của `CheckoutModule` khi chưa dùng](./tasks/todo/92-checkout-drop-payment-import/spec.md) | todo       | —                                                                                                                                                      |
 
 #### `payment`
 
@@ -144,10 +144,10 @@ Nhóm theo module đích ở [02-modules.md §2](../../canonical/architecture/02
 
 #### `administration`
 
-| #   | Nhiệm vụ                                                                                       | Trạng thái | Phụ thuộc                                                                                                                                           |
-| --- | ---------------------------------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 36  | [Đồng ý dữ liệu, vận hành và báo cáo](./tasks/todo/36-compliance-operations-reporting/spec.md) | todo       | 17-access-admin-api, 28-cod-checkout, 33-staff-order-operations, 34-returns-refunds, 96-link-activation-and-set-password, 101-back-office-customers |
-| 89  | [Ghi audit cho mọi thao tác ghi ở back-office](./tasks/todo/89-back-office-audit-logs/spec.md) | todo       | —                                                                                                                                                   |
+| #   | Nhiệm vụ                                                                                       | Trạng thái | Phụ thuộc                                                                                                                                          |
+| --- | ---------------------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 36  | [Đồng ý dữ liệu, vận hành và báo cáo](./tasks/todo/36-compliance-operations-reporting/spec.md) | todo       | 94-two-fixed-roles, 28-cod-checkout, 33-staff-order-operations, 34-returns-refunds, 96-link-activation-and-set-password, 101-back-office-customers |
+| 89  | [Ghi audit cho mọi thao tác ghi ở back-office](./tasks/todo/89-back-office-audit-logs/spec.md) | todo       | —                                                                                                                                                  |
 
 #### Xuyên module
 
@@ -238,7 +238,7 @@ Cập nhật ngày 2026-12-02. Thứ tự giữa bốn repo, các đợt (wave) 
    - [67 `agents:check` trên Windows](./tasks/done/67-agents-check-windows/spec.md) và [68 chặn contract đổi do nâng dependency](./tasks/done/68-contract-change-from-dependency/spec.md).
 2. **Đợt 2:**
    - Sau 58: [59 Giỏ hàng](./tasks/done/59-cart-e2e/spec.md), [60 Giá khuyến mãi và Voucher](./tasks/done/60-sale-price-voucher-e2e/spec.md), [61 Tồn kho](./tasks/done/61-inventory-http-e2e/spec.md), [62 Định danh](./tasks/done/62-identity-e2e-gaps/spec.md), [63 checkout đồng thời](./tasks/done/63-checkout-concurrency-e2e/spec.md), [64 ảnh Product](./tasks/done/64-product-image-presign-e2e/spec.md); thứ tự bất kỳ, song song được.
-   - [57 module sở hữu bảng `users`](./tasks/todo/57-users-table-ownership/spec.md): chờ người dùng chọn phương án ở map `phase-0-decisions` (ticket 05) của workspace, rồi chuyển code theo ADR.
+   - [57 lint chặn truy cập `users`](./tasks/todo/57-users-table-ownership/spec.md): quyền sở hữu đã chốt ở ADR 0023; chỉ còn luật lint.
 3. **Ngoại lệ:** 29 (thanh toán online) đang làm thì làm tiếp.
 
 **Phase 1:** [51 movement khi trừ kho](./tasks/todo/51-order-stock-movements/spec.md), [55 khóa Variant theo thứ tự id](./tasks/todo/55-ordered-variant-locks/spec.md).
@@ -250,8 +250,9 @@ Cập nhật ngày 2026-12-02. Thứ tự giữa bốn repo, các đợt (wave) 
 **Phase 2, Định danh theo ADR 0022** ([ADR 0022](../../canonical/adr/0022-two-fixed-roles-and-link-based-activation.md), quyết định 2026-12-07):
 
 1. Song song: [94](./tasks/todo/94-two-fixed-roles.md), [95](./tasks/todo/95-drop-login-lockout.md), [96](./tasks/todo/96-link-activation-and-set-password.md), [99](./tasks/todo/99-client-surface-header.md).
-2. Sau 94 và 96: [97](./tasks/todo/97-staff-invitations.md), [98](./tasks/todo/98-google-login-links-pending-account.md) (chỉ cần 96), [100](./tasks/todo/100-me-for-every-account.md) (chỉ cần 94), [101](./tasks/todo/101-back-office-customers.md).
+2. Sau 94 và 96: [97](./tasks/todo/97-staff-invitations.md), [98](./tasks/todo/98-google-login-links-pending-account.md) (chỉ cần 96), [100](./tasks/todo/100-me-for-every-account.md); [101](./tasks/todo/101-back-office-customers.md) sau thêm 97 (dùng bảng Lần khoá của 97).
 3. 94, 96–100 là Breaking Change. Merge liên tiếp; CMS và Storefront để mở PR bump minor tới khi Ticket breaking cuối cùng merge rồi sửa một lần trên đó. 101 chỉ thêm route. Màn hình ở CMS 12–16 và Storefront 50, 81, 82.
+4. Làm song song được, nhưng merge theo thứ tự cố định **95 → 94 → 99 → 96 → 98 → 97 → 100 → 101**: 94, 95, 96 cùng tạo migration trên `users`; 95, 96, 99 cùng sửa `session.service.ts`. Mỗi Ticket rebase và tạo lại migration sau khi Ticket đứng trước đã merge.
 
 **Phase 3–5:** 29, 31–36 theo `blocked-by` và Phase của workspace. 25 đóng sau cùng, khi 26–37 đã `done` và kiểm thử end-to-end tổng thể đạt.
 
