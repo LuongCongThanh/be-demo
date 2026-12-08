@@ -165,6 +165,84 @@
         ],
         "type": "object"
       },
+      "CartMergeResponseDto": {
+        "properties": {
+          "expiresAt": {
+            "description": "Guest cart expiry; null for a Customer cart",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CartItemResponseDto"
+            },
+            "type": "array"
+          },
+          "sessionId": {
+            "description": "Guest cart session; send it back in the cart session request header. Null for a Customer cart.",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ACTIVE",
+              "CHECKED_OUT",
+              "MERGED"
+            ],
+            "type": "string"
+          },
+          "subtotal": {
+            "description": "Sum of the line totals; integer VND",
+            "type": "number"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/CartMergeWarningResponseDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "sessionId",
+          "status",
+          "expiresAt",
+          "items",
+          "subtotal",
+          "warnings"
+        ],
+        "type": "object"
+      },
+      "CartMergeWarningResponseDto": {
+        "properties": {
+          "quantity": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "reason": {
+            "enum": [
+              "Variant unavailable",
+              "Quantity capped"
+            ],
+            "type": "string"
+          },
+          "variantId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "variantId",
+          "reason",
+          "quantity"
+        ],
+        "type": "object"
+      },
       "CartResponseDto": {
         "properties": {
           "expiresAt": {
@@ -1076,6 +1154,60 @@
           "wardCode",
           "wardName",
           "addressLine"
+        ],
+        "type": "object"
+      },
+      "CustomerAddressResponseDto": {
+        "properties": {
+          "addressLine": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "isDefault": {
+            "type": "boolean"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "provinceCode": {
+            "type": "string"
+          },
+          "provinceName": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "wardCode": {
+            "type": "string"
+          },
+          "wardName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "fullName",
+          "phone",
+          "provinceCode",
+          "provinceName",
+          "wardCode",
+          "wardName",
+          "addressLine",
+          "isDefault",
+          "createdAt",
+          "updatedAt"
         ],
         "type": "object"
       },
@@ -9443,6 +9575,13 @@
         "parameters": [],
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartResponseDto"
+                }
+              }
+            },
             "description": ""
           },
           "429": {
@@ -9483,6 +9622,13 @@
         },
         "responses": {
           "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartResponseDto"
+                }
+              }
+            },
             "description": ""
           },
           "429": {
@@ -9522,6 +9668,13 @@
         ],
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartResponseDto"
+                }
+              }
+            },
             "description": ""
           },
           "429": {
@@ -9569,6 +9722,13 @@
         },
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartResponseDto"
+                }
+              }
+            },
             "description": ""
           },
           "429": {
@@ -9609,6 +9769,13 @@
         ],
         "responses": {
           "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartMergeResponseDto"
+                }
+              }
+            },
             "description": "The signed-in Customer cart after the merge, with a warning per capped or unavailable line"
           },
           "400": {
@@ -10023,7 +10190,16 @@
                 "schema": {
                   "example": {
                     "status": "ok"
-                  }
+                  },
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ],
+                  "type": "object"
                 }
               }
             },
@@ -10068,7 +10244,37 @@
                       }
                     },
                     "status": "ok"
-                  }
+                  },
+                  "properties": {
+                    "details": {
+                      "additionalProperties": {
+                        "type": "object"
+                      },
+                      "type": "object"
+                    },
+                    "error": {
+                      "additionalProperties": {
+                        "type": "object"
+                      },
+                      "type": "object"
+                    },
+                    "info": {
+                      "additionalProperties": {
+                        "type": "object"
+                      },
+                      "type": "object"
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "info",
+                    "error",
+                    "details"
+                  ],
+                  "type": "object"
                 }
               }
             },
@@ -10244,6 +10450,16 @@
         "parameters": [],
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CustomerAddressResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
             "description": ""
           },
           "429": {
@@ -10282,6 +10498,13 @@
         },
         "responses": {
           "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerAddressResponseDto"
+                }
+              }
+            },
             "description": ""
           },
           "429": {
@@ -10368,6 +10591,13 @@
         },
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerAddressResponseDto"
+                }
+              }
+            },
             "description": ""
           },
           "429": {

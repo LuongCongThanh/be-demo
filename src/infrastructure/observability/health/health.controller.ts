@@ -16,7 +16,14 @@ export class HealthController {
   // Luôn 200 nếu process còn nhận request — không check dependency nào.
   @Get('live')
   @ApiOperation({ summary: 'Report that the process is alive (no dependency checks)' })
-  @ApiOkResponse({ schema: { example: { status: 'ok' } } })
+  @ApiOkResponse({
+    schema: {
+      type: 'object',
+      properties: { status: { type: 'string' } },
+      required: ['status'],
+      example: { status: 'ok' },
+    },
+  })
   live() {
     return { status: 'ok' };
   }
@@ -30,6 +37,14 @@ export class HealthController {
   @ApiOperation({ summary: 'Report whether the app can serve traffic (checks Postgres)' })
   @ApiOkResponse({
     schema: {
+      type: 'object',
+      properties: {
+        status: { type: 'string' },
+        info: { type: 'object', additionalProperties: { type: 'object' } },
+        error: { type: 'object', additionalProperties: { type: 'object' } },
+        details: { type: 'object', additionalProperties: { type: 'object' } },
+      },
+      required: ['status', 'info', 'error', 'details'],
       example: {
         status: 'ok',
         info: { postgres: { status: 'up' } },

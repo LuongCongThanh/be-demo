@@ -48,8 +48,11 @@ describe('Me — Customer addresses (e2e)', () => {
     const other = await accounts.create('CUSTOMER');
 
     const created = (await create(owner).expect(201)).body as Address;
+    const ownerAddresses = await list(owner);
 
-    expect((await list(owner)).map((a) => a.id)).toEqual([created.id]);
+    expect(created).not.toHaveProperty('userId');
+    expect(ownerAddresses.map((a) => a.id)).toEqual([created.id]);
+    expect(ownerAddresses[0]).not.toHaveProperty('userId');
     expect(await list(other)).toEqual([]);
   });
 
@@ -78,6 +81,7 @@ describe('Me — Customer addresses (e2e)', () => {
       .set(as(owner))
       .send(address({ addressLine: '99 Hai Ba Trung' }))
       .expect(200);
+    expect(updated.body).not.toHaveProperty('userId');
     expect(updated.body.addressLine).toBe('99 Hai Ba Trung');
 
     await request(server()).patch(`/api/v1/me/addresses/${mine.id}`).set(as(other)).send(address()).expect(404);

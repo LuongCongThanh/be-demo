@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest';
+import { ensureSingleAdmin, type AdminSeedDatabase } from './seed-admin.js';
+
+describe('admin seed concurrency', () => {
+  it('creates only one Admin when different bootstrap emails race', async () => {
+    const admins: Array<{ id: string; email: string }> = [];
+    let nextId = 0;
+    let lockHeld = false;
+    const lockQueue: Array<() => void> = [];
+    let unprotectedReads = 0;
+    let releaseUnprotectedReads: () => void = () => undefined;
+    const allUnprotectedReads = new Promise<void>((resolve) => {
+      releaseUnprotectedReads = resolve;
+    });
+
+    async function acquireLock(): Promise<void> {
+      if (!lockHeld) {
+        lockHeld = true;
+        return;
+      }
+      await new Promise<void>((resolve) => lockQueue.push(resolve));
+    }
+
+    function releaseLock(): void {
+      const next = lockQueue.shift();
+      if (next) next();
+      else lockHeld = false;
+    }
+
+    const database: AdminSeedDatabase = {
+      async $transaction(work) {
+        let acquiredLock = false;
+        try {
+          return await work({
+            $queryRaw: async () => {
+              await acquireLock();
+              acquiredLock = true;
+              return [];
+            },
+            user: {
+              findFirst: async ({ where }) => {
+                if (!acquiredLock) {
+                  unprotectedReads += 1;
+                  if (unprotectedReads === 2) releaseUnprotectedReads();
+                  await allUnprotectedReads;
+                }
+                return admins.find((admin) => admin.email !== where.email.not) ?? null;
+              },
+              upsert: async ({ where, create }) => {
+                const existing = admins.find((admin) => admin.email === where.email);
+                if (existing) return existing;
+                const admin = { id: String(++nextId), email: create.email };
+                admins.push(admin);
+                return admin;
+              },
+            },
+            userRole: { upsert: async () => undefined },
+          });
+        } finally {
+          if (acquiredLock) releaseLock();
+        }
+      },
+    };
+
+    await Promise.all([
+      ensureSingleAdmin(database, 'first@example.test', 'hash', 'admin-role'),
+      ensureSingleAdmin(database, 'second@example.test', 'hash', 'admin-role'),
+    ]);
+
+    expect(admins).toHaveLength(1);
+  });
+});

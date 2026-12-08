@@ -1,22 +1,17 @@
 import 'dotenv/config';
-import { PrismaClient } from '../src/generated/prisma/client.js';
+import { PrismaClient, type Prisma } from '../src/generated/prisma/client.js';
 import { PrismaPg } from '@prisma/adapter-pg';
 import * as argon2 from 'argon2';
 import slugify from 'slugify';
 import { ADMIN_ROLE_PERMISSIONS, STAFF_ROLE_PERMISSIONS, type Permission } from '../src/security/contracts/permission.enum.js';
+import { ensureSingleAdminInTransaction } from './seed-admin.js';
+import { withSeedLock } from './seed-lock.js';
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
 });
 
 async function main() {
-  await prisma.categoryLanguage.createMany({
-    data: [
-      { locale: 'vi', name: 'Tieng Viet', enabled: true },
-      { locale: 'en', name: 'English', enabled: true },
-    ],
-    skipDuplicates: true,
-  });
   // Deliberate exception: this script runs standalone, outside the Nest DI
   // container (no ConfigService to inject), so it's allowed to read
   // process.env directly — the one exception to "config only via
@@ -27,54 +22,39 @@ async function main() {
     throw new Error('Missing ADMIN_BOOTSTRAP_EMAIL / ADMIN_BOOTSTRAP_PASSWORD in .env');
   }
 
-  // Upsert theo email: user đã tồn tại chỉ được đảm bảo role = ADMIN, KHÔNG
-  // ghi đè mật khẩu (người dùng có thể đã đổi mật khẩu sau lần seed đầu).
-  // Đây là cách duy nhất tạo Admin (không có endpoint HTTP hay CLI).
-  const roleIds = await seedSystemRoles();
-
-  // Hệ thống luôn có đúng một Admin: đã có Admin khác email thì không tạo thêm.
-  const otherAdmin = await prisma.user.findFirst({
-    where: { role: 'ADMIN', email: { not: email } },
-    select: { email: true },
-  });
-  if (otherAdmin) {
-    console.log(`Admin ${otherAdmin.email} already exists; skipped creating ${email}.`);
-    await seedCatalog();
-    return;
-  }
-
   const passwordHash = await argon2.hash(password);
-  const admin = await prisma.user.upsert({
-    where: { email },
-    update: { role: 'ADMIN' },
-    create: {
-      email,
-      passwordHash,
-      // fullName/phone không có ý nghĩa thật với tài khoản bootstrap này
-      // (không phải khách hàng đăng ký qua form) — điền placeholder cố định
-      // để thoả field bắt buộc của model User.
-      fullName: 'Admin',
-      phone: '0000000000',
-      role: 'ADMIN',
-      status: 'ACTIVE',
-      emailVerifiedAt: new Date(), // admin bootstrap doesn't need email verification
-    },
-  });
-  await prisma.userRole.upsert({
-    where: { userId_roleId: { userId: admin.id, roleId: roleIds.Admin } },
-    update: {},
-    create: { userId: admin.id, roleId: roleIds.Admin },
-  });
-  console.log(`Ensured admin ${email}.`);
+  const result = await withSeedLock(prisma, async (transaction) => {
+    await transaction.categoryLanguage.createMany({
+      data: [
+        { locale: 'vi', name: 'Tieng Viet', enabled: true },
+        { locale: 'en', name: 'English', enabled: true },
+      ],
+      skipDuplicates: true,
+    });
 
-  // Luôn chạy dù admin đã tồn tại hay chưa — catalog tự idempotent qua
-  // upsert riêng, không phụ thuộc vào nhánh admin ở trên.
-  await seedCatalog();
+    // Upsert theo email: user đã tồn tại chỉ được đảm bảo role = ADMIN, KHÔNG
+    // ghi đè mật khẩu (người dùng có thể đã đổi mật khẩu sau lần seed đầu).
+    // Đây là cách duy nhất tạo Admin (không có endpoint HTTP hay CLI).
+    const roleIds = await seedSystemRoles(transaction);
+    const adminResult = await ensureSingleAdminInTransaction(transaction, email, passwordHash, roleIds.Admin);
+    // Luôn chạy dù admin đã tồn tại hay chưa — catalog tự idempotent qua
+    // upsert riêng, không phụ thuộc vào nhánh admin ở trên.
+    const catalogCounts = await seedCatalog(transaction);
+    return { adminResult, catalogCounts };
+  });
+  if (result.adminResult.status === 'skipped') {
+    console.log(`Admin ${result.adminResult.existingEmail} already exists; skipped creating ${email}.`);
+  } else {
+    console.log(`Ensured admin ${email}.`);
+  }
+  console.log(
+    `Seeded catalog: ${result.catalogCounts.categories} categories, ${result.catalogCounts.products} products, ${result.catalogCounts.variants} variants.`,
+  );
 }
 
 // Hai Vai trò hệ thống (không xoá được). Admin luôn bằng toàn bộ enum Permission nên được
 // đồng bộ lại mỗi lần seed; Staff chỉ tạo mới Quyền mặc định, không ghi đè phần Admin đã chỉnh.
-async function seedSystemRoles(): Promise<Record<'Admin' | 'Staff', string>> {
+async function seedSystemRoles(transaction: Prisma.TransactionClient): Promise<Record<'Admin' | 'Staff', string>> {
   const defs: Array<{
     name: 'Admin' | 'Staff';
     description: string;
@@ -86,15 +66,15 @@ async function seedSystemRoles(): Promise<Record<'Admin' | 'Staff', string>> {
   ];
   const ids = {} as Record<'Admin' | 'Staff', string>;
   for (const def of defs) {
-    const existing = await prisma.role.findUnique({ where: { name: def.name } });
+    const existing = await transaction.role.findUnique({ where: { name: def.name } });
     const role =
       existing ??
-      (await prisma.role.create({
+      (await transaction.role.create({
         data: { name: def.name, description: def.description, isSystem: true },
       }));
     ids[def.name] = role.id;
     if (!existing || def.sync) {
-      await prisma.rolePermission.createMany({
+      await transaction.rolePermission.createMany({
         data: def.permissions.map((permission) => ({ roleId: role.id, permission })),
         skipDuplicates: true,
       });
@@ -107,7 +87,7 @@ async function seedSystemRoles(): Promise<Record<'Admin' | 'Staff', string>> {
 // dữ liệu thật nào ngoài dữ liệu tạm do e2e test tạo rồi xoá). Idempotent
 // bằng upsert theo slug/sku, giống cách seed admin ở trên — chạy lại
 // script không tạo trùng.
-async function seedCatalog(): Promise<void> {
+async function seedCatalog(transaction: Prisma.TransactionClient): Promise<{ categories: number; products: number; variants: number }> {
   // Danh sách size/màu dùng chung (BR-CAT-11). FREESIZE cho sản phẩm không có size.
   const sizes = [
     { code: 'FREESIZE', name: 'Free size', sortOrder: 0 },
@@ -128,11 +108,11 @@ async function seedCatalog(): Promise<void> {
   const sizeIds = new Map<string, string>();
   const colorIds = new Map<string, string>();
   for (const size of sizes) {
-    const row = await prisma.size.upsert({ where: { code: size.code }, update: {}, create: size });
+    const row = await transaction.size.upsert({ where: { code: size.code }, update: {}, create: size });
     sizeIds.set(size.code, row.id);
   }
   for (const color of colors) {
-    const row = await prisma.color.upsert({ where: { code: color.code }, update: {}, create: color });
+    const row = await transaction.color.upsert({ where: { code: color.code }, update: {}, create: color });
     colorIds.set(color.code, row.id);
   }
 
@@ -215,13 +195,13 @@ async function seedCatalog(): Promise<void> {
 
   for (const categorySeed of catalog) {
     const categorySlug = slugify(categorySeed.name, { lower: true, strict: true });
-    const category = await prisma.category.upsert({
+    const category = await transaction.category.upsert({
       where: { slug: categorySlug },
       update: {},
       create: { name: categorySeed.name, slug: categorySlug, translations: { create: { locale: 'en' } } },
     });
 
-    await prisma.categoryTranslation.upsert({
+    await transaction.categoryTranslation.upsert({
       where: { categoryId_locale: { categoryId: category.id, locale: 'en' } },
       update: {},
       create: { categoryId: category.id, locale: 'en', sourceVersion: category.sourceVersion },
@@ -229,7 +209,7 @@ async function seedCatalog(): Promise<void> {
 
     for (const productSeed of categorySeed.products) {
       const productSlug = slugify(productSeed.name, { lower: true, strict: true });
-      const product = await prisma.product.upsert({
+      const product = await transaction.product.upsert({
         where: { slug: productSlug },
         update: {},
         create: {
@@ -244,7 +224,7 @@ async function seedCatalog(): Promise<void> {
       });
 
       for (const variantSeed of productSeed.variants) {
-        const variant = await prisma.productVariant.upsert({
+        const variant = await transaction.productVariant.upsert({
           where: { sku: variantSeed.sku },
           update: {},
           create: {
@@ -257,7 +237,7 @@ async function seedCatalog(): Promise<void> {
         });
         // quantity > 0 (khác 0 khi tạo qua API thật) để test tay đọc
         // inventory có sẵn số lượng ngay, không cần gọi thêm adjust.
-        await prisma.inventory.upsert({
+        await transaction.inventory.upsert({
           where: { variantId: variant.id },
           update: {},
           create: { variantId: variant.id, quantity: variantSeed.quantity, reservedQuantity: 0 },
@@ -268,7 +248,7 @@ async function seedCatalog(): Promise<void> {
 
   const productCount = catalog.reduce((n, c) => n + c.products.length, 0);
   const variantCount = catalog.reduce((n, c) => n + c.products.reduce((m, p) => m + p.variants.length, 0), 0);
-  console.log(`Seeded catalog: ${catalog.length} categories, ${productCount} products, ${variantCount} variants.`);
+  return { categories: catalog.length, products: productCount, variants: variantCount };
 }
 
 main()

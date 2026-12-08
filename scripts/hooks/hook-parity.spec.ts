@@ -206,6 +206,33 @@ const POST_TOOL_SCENARIOS: Scenario[] = [
   },
 ];
 
+// Copilot's native hook payload names the tool in lowercase and sends its
+// arguments as a JSON-encoded string: `toolArgs: "{\"command\":\"...\"}"`.
+// The batched form carries the same string in `toolCalls[].args`.
+// Every scenario is replayed in both shapes, shell commands and file edits alike.
+type CopilotNativeShape = 'toolArgs' | 'toolCalls';
+function copilotNative(shape: CopilotNativeShape, { toolName, payload }: ToolCall): ToolCall {
+  const args = JSON.stringify((payload as { tool_input: object }).tool_input);
+  const name = toolName.toLowerCase();
+  return {
+    toolName,
+    payload: shape === 'toolArgs' ? { toolName: name, toolArgs: args } : { toolCalls: [{ name, args }] },
+  };
+}
+
+const COPILOT_NATIVE_SCENARIOS = (['toolArgs', 'toolCalls'] as const).flatMap((shape) =>
+  [
+    ...PRE_TOOL_SCENARIOS.map((scenario) => ({ ...scenario, event: 'PreToolUse' as const })),
+    ...POST_TOOL_SCENARIOS.map((scenario) => ({ ...scenario, event: 'PostToolUse' as const })),
+  ].map(({ name, expected, build, event }) => ({
+    name,
+    expected,
+    event,
+    shape,
+    call: copilotNative(shape, build('copilot')),
+  })),
+);
+
 function outcomesFor(event: Event, build: Scenario['build']) {
   return Object.fromEntries(AGENTS.map((agent) => [agent, outcome(agent, event, build(agent))]));
 }
@@ -219,6 +246,12 @@ describe('hook outcomes are identical across agents', { timeout: 20_000 }, () =>
 
   it.each(POST_TOOL_SCENARIOS)('after: $name → $expected for every agent', ({ build, expected }) => {
     expect(outcomesFor('PostToolUse', build)).toEqual({ claude: expected, codex: expected, copilot: expected });
+  });
+
+  // A string `toolArgs` once read as "no command", so every Copilot shell call was
+  // blocked with exit 2, read-only ones included. Edits must keep protecting files.
+  it.each(COPILOT_NATIVE_SCENARIOS)('copilot native $shape payload, $event: $name → $expected', ({ event, call, expected }) => {
+    expect(outcome('copilot', event, call)).toBe(expected);
   });
 
   // Copilot in VS Code on Windows may run a registered command through PowerShell or

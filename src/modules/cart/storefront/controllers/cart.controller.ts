@@ -8,7 +8,7 @@ import {
   ApiRequiredCartSession,
   CART_SESSION_HEADER,
 } from '#src/modules/cart/storefront/controllers/cart-session.decorator.js';
-import { CartResponseDto } from '#src/modules/cart/storefront/dto/cart-response.dto.js';
+import { CartMergeResponseDto, CartResponseDto } from '#src/modules/cart/storefront/dto/cart-response.dto.js';
 import { AddCartItemDto, UpdateCartItemDto } from '#src/modules/cart/storefront/dto/cart.dto.js';
 import { AuthorizeAccountType } from '#src/security/authorization/account-type/authorize-account-type.decorator.js';
 import { CurrentUser } from '#src/security/authentication/current-user.decorator.js';
@@ -59,6 +59,7 @@ export class CartController {
   @ApiOperation({ summary: 'Merge a guest cart into the signed-in Customer cart' })
   @ApiRequiredCartSession()
   @ApiCreatedResponse({
+    type: CartMergeResponseDto,
     description: 'The signed-in Customer cart after the merge, with a warning per capped or unavailable line',
   })
   merge(@CurrentUser() user: JwtPayload, @Req() request: Request) {
@@ -70,6 +71,7 @@ export class CartController {
   @Get('me')
   @AuthorizeAccountType('CUSTOMER')
   @ApiOperation({ summary: 'Get the signed-in Customer cart' })
+  @ApiOkResponse({ type: CartResponseDto })
   getCustomer(@CurrentUser() user: JwtPayload) {
     return this.service.getCustomerCart(user.sub);
   }
@@ -77,6 +79,7 @@ export class CartController {
   @Post('me/items')
   @AuthorizeAccountType('CUSTOMER')
   @ApiOperation({ summary: 'Add a variant to the signed-in Customer cart' })
+  @ApiCreatedResponse({ type: CartResponseDto })
   addCustomer(@CurrentUser() user: JwtPayload, @Body() dto: AddCartItemDto) {
     return this.service.addCustomerItem(user.sub, dto.variantId, dto.quantity);
   }
@@ -84,6 +87,7 @@ export class CartController {
   @Patch('me/items/:itemId')
   @AuthorizeAccountType('CUSTOMER')
   @ApiOperation({ summary: 'Update a signed-in Customer cart item quantity' })
+  @ApiOkResponse({ type: CartResponseDto })
   updateCustomer(@CurrentUser() user: JwtPayload, @Param('itemId') itemId: string, @Body() dto: UpdateCartItemDto) {
     return this.service.updateCustomerItem(user.sub, itemId, dto.quantity);
   }
@@ -91,6 +95,7 @@ export class CartController {
   @Delete('me/items/:itemId')
   @AuthorizeAccountType('CUSTOMER')
   @ApiOperation({ summary: 'Remove a signed-in Customer cart item' })
+  @ApiOkResponse({ type: CartResponseDto })
   deleteCustomer(@CurrentUser() user: JwtPayload, @Param('itemId') itemId: string) {
     return this.service.deleteCustomerItem(user.sub, itemId);
   }
