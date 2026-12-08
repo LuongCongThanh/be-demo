@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Param, Post } from '@nestjs/common';
-import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Authorize } from '#src/security/authorization/permissions/authorize.decorator.js';
 import { Permission } from '#src/security/contracts/permission.enum.js';
 import { CurrentUser } from '#src/security/authentication/current-user.decorator.js';
@@ -23,7 +23,7 @@ export class InventoryController {
   @Post(':variantId/adjust')
   @Authorize(Permission.CATALOG_PRODUCT_MANAGE)
   @ApiOperation({ summary: 'Adjust variant inventory with an auditable movement' })
-  @ApiOkResponse({ type: Object })
+  @ApiCreatedResponse({ type: Object })
   adjust(@Param('variantId') variantId: string, @CurrentUser() user: JwtPayload, @Body() dto: AdjustInventoryDto) {
     return this.service.adjust(variantId, user.sub, dto);
   }
@@ -31,7 +31,7 @@ export class InventoryController {
   @Post(':variantId/counts')
   @Authorize(Permission.CATALOG_PRODUCT_MANAGE)
   @ApiOperation({ summary: 'Create a physical stock count snapshot' })
-  @ApiOkResponse({ type: Object })
+  @ApiCreatedResponse({ type: Object })
   createCount(@Param('variantId') variantId: string, @CurrentUser() user: JwtPayload, @Body() dto: CreateStockCountDto) {
     return this.service.createCount(variantId, user.sub, dto);
   }
@@ -39,7 +39,7 @@ export class InventoryController {
   @Post('counts/:countId/confirm')
   @Authorize(Permission.CATALOG_PRODUCT_MANAGE)
   @ApiOperation({ summary: 'Confirm a stock count against current inventory' })
-  @ApiOkResponse({ type: Object })
+  @ApiCreatedResponse({ type: Object })
   confirmCount(@Param('countId') countId: string, @CurrentUser() user: JwtPayload) {
     return this.service.confirmCount(countId, user.sub);
   }

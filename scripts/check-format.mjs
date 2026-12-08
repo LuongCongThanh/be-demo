@@ -17,7 +17,7 @@ if (diff.status !== 0) {
 const files = diff.stdout
   .split(/\r?\n/)
   .map((file) => file.trim())
-  .filter((file) => /\.(?:[cm]?js|[cm]?ts|json|md|ya?ml|prisma)$/.test(file));
+  .filter((file) => /\.(?:[cm]?js|[cm]?ts|json|md|ya?ml)$/.test(file));
 
 if (files.length === 0) {
   console.log('No supported changed files require formatting.');

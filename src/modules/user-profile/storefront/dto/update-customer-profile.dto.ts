@@ -14,12 +14,12 @@ export class UpdateCustomerProfileDto {
   @Matches(/^[0-9+\-\s]{8,15}$/)
   phone?: string;
 
-  @ApiPropertyOptional({ enum: ['vi', 'en'] })
+  @ApiPropertyOptional({ enum: ['vi', 'en'], example: 'vi' })
   @IsOptional()
   @IsIn(['vi', 'en'])
   interfaceLocale?: 'vi' | 'en';
 
-  @ApiPropertyOptional({ enum: ['vi', 'en'] })
+  @ApiPropertyOptional({ enum: ['vi', 'en'], example: 'en' })
   @IsOptional()
   @IsIn(['vi', 'en'])
   emailLocale?: 'vi' | 'en';

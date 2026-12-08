@@ -10,7 +10,7 @@ export class CreateVoucherDto {
   @Matches(/^[A-Z0-9_-]{3,32}$/, { message: 'code must be 3–32 letters, digits, - or _' })
   code: string;
 
-  @ApiProperty({ enum: VoucherType, enumName: 'VoucherType' })
+  @ApiProperty({ enum: VoucherType, enumName: 'VoucherType', example: VoucherType.PERCENT })
   @IsEnum(VoucherType)
   type: VoucherType;
 
@@ -48,17 +48,17 @@ export class CreateVoucherDto {
   @Max(2_000_000_000)
   perBuyerLimit?: number | null;
 
-  @ApiProperty({ format: 'date-time' })
+  @ApiProperty({ format: 'date-time', example: '2026-12-08T00:00:00.000Z' })
   @Type(() => Date)
   @IsDate()
   startsAt: Date;
 
-  @ApiProperty({ format: 'date-time', description: 'Exclusive end, after startsAt' })
+  @ApiProperty({ format: 'date-time', description: 'Exclusive end, after startsAt', example: '2026-12-31T23:59:59.000Z' })
   @Type(() => Date)
   @IsDate()
   endsAt: Date;
 
-  @ApiPropertyOptional({ default: true })
+  @ApiPropertyOptional({ default: true, example: true })
   @IsOptional()
   @IsBoolean()
   isActive?: boolean;
