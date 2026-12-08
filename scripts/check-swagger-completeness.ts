@@ -13,6 +13,12 @@ export function checkSwaggerFile(file: string, root = resolve('.')): string[] {
     const routes = (text.match(/^\s*@(Get|Post|Put|Patch|Delete)\(/gm) ?? []).length;
     const operations = (text.match(/^\s*@ApiOperation\(/gm) ?? []).length;
     if (routes > operations) return [`R8: ${rel} has ${routes} routes but only ${operations} @ApiOperation summaries`];
+    const typedResponses = (
+      text.match(/@(?:ApiOkResponse|ApiCreatedResponse|ApiAcceptedResponse|ApiNoContentResponse|ApiResponse)\(\{[^}]*\b(?:type|schema)\s*:/gs) ?? []
+    ).length;
+    if (routes > 0 && typedResponses === 0) {
+      return [`R8: ${rel} has ${routes} route(s) but no typed or schema Api response`];
+    }
   }
   if (/(?:^|\/)(?:create|update)-.*\.dto\.ts$/.test(normalized)) {
     const properties = (text.match(/^\s*@ApiProperty(?:Optional)?\(/gm) ?? []).length;

@@ -66,6 +66,15 @@ describe('R4/R5/R7 structure', () => {
     const errors = checkFileNames(root);
     expect(errors).toContain('R7: source file name is not kebab-case: src/BadName.ts');
   });
+
+  it('rejects kebab-case source names without a role suffix', () => {
+    const root = fixture({
+      'src/modules/x/admin/controllers/widget.ts': 'export {};',
+      'src/modules/x/admin/controllers/widget.controller.ts': 'export {};',
+    });
+    const errors = checkFileNames(root);
+    expect(errors).toContain('R7: source file name is missing its role suffix: src/modules/x/admin/controllers/widget.ts');
+  });
 });
 
 describe('R11 Prisma conventions', () => {
@@ -101,5 +110,12 @@ describe('R11 Prisma conventions', () => {
       ].join('\n'),
     });
     expect(checkPrisma(root)).toEqual([]);
+  });
+
+  it('rejects a singular snake_case @@map', () => {
+    const root = fixture({
+      'prisma/schema/test.prisma': ['model TestModel {', '  id String @id', '  @@map("test_model")', '}'].join('\n'),
+    });
+    expect(checkPrisma(root)).toContain('R11: model TestModel needs a plural snake_case @@map');
   });
 });

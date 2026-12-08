@@ -16,7 +16,7 @@ import { API_TAGS } from '#src/common/swagger/api-tags.js';
 import { RegistrationService } from '#src/modules/auth/services/signup/registration.service.js';
 import { EmailVerificationService } from '#src/modules/auth/services/signup/email-verification.service.js';
 import { GoogleLoginService } from '#src/modules/auth/services/login/google-login.service.js';
-import { RefreshTokenCookie } from '#src/modules/auth/api/controllers/refresh-token-cookie.js';
+import { RefreshTokenCookie } from '#src/modules/auth/api/controllers/refresh-token-cookie.util.js';
 import { SessionService } from '#src/modules/auth/services/login/session.service.js';
 import { CurrentAccountService } from '#src/modules/auth/services/login/current-account.service.js';
 import { RegisterDto } from '#src/modules/auth/api/dto/register.dto.js';

@@ -16,8 +16,14 @@ describe('R8 Swagger completeness', () => {
 
   it('allows a controller with one summary per route', () => {
     const file = join(dir, 'good.controller.ts');
-    writeFileSync(file, "@ApiTags('Widgets')\n@Get()\n@ApiOperation({ summary: 'List' })\nlist() {}\n");
+    writeFileSync(file, "@ApiTags('Widgets')\n@Get()\n@ApiOperation({ summary: 'List' })\n@ApiOkResponse({ type: WidgetResponse })\nlist() {}\n");
     expect(checkSwaggerFile(file, dir)).toEqual([]);
+  });
+
+  it('rejects a controller route without a typed response', () => {
+    const file = join(dir, 'widgets.controller.ts');
+    writeFileSync(file, "@ApiTags('Widgets')\n@Get()\n@ApiOperation({ summary: 'List' })\nlist() {}\n");
+    expect(checkSwaggerFile(file, dir)).toEqual([`R8: widgets.controller.ts has 1 route(s) but no typed or schema Api response`]);
   });
 
   it('rejects a DTO property without example', () => {

@@ -2,13 +2,19 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
+// The bash the registered hooks use: Git Bash on Windows, never WSL's bash.exe.
+const { resolveBash } = createRequire(import.meta.url)('./run-hook.cjs') as {
+  resolveBash: () => string | null;
+};
+const bash = resolveBash() ?? 'bash';
 
 function runHook(hookPath: string, payload: unknown) {
-  return spawnSync('bash', [resolve(repoRoot, hookPath)], {
+  return spawnSync(bash, [resolve(repoRoot, hookPath)], {
     cwd: repoRoot,
     encoding: 'utf8',
     env: { ...process.env, SKIP_PR_VERIFY: '1' },
@@ -169,7 +175,8 @@ describe('Copilot-compatible command hooks', () => {
 
     try {
       expect(command).toBeDefined();
-      const result = spawnSync('bash', ['-c', command ?? ''], {
+      const result = spawnSync(command ?? '', {
+        shell: true,
         cwd: tempDir,
         encoding: 'utf8',
         // A git hook (e.g. pre-push from a linked worktree) exports GIT_DIR, which

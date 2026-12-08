@@ -71,7 +71,10 @@ function isDenyOutput(stdout: string) {
 function outcome(agent: Agent, event: Event, { toolName, payload }: ToolCall): Outcome {
   let reminded = false;
   for (const command of hookCommands(agent, event, toolName)) {
-    const result = spawnSync('bash', ['-c', command], {
+    // The platform shell (cmd on Windows, sh elsewhere), not `bash -c`: harnesses run
+    // registered commands through their own shell, so the command must not need bash.
+    const result = spawnSync(command, {
+      shell: true,
       cwd: repoRoot,
       encoding: 'utf8',
       env: { ...process.env, SKIP_PR_VERIFY: '1', ...FEATURE_BRANCH_GIT_ENV },
@@ -207,7 +210,7 @@ function outcomesFor(event: Event, build: Scenario['build']) {
   return Object.fromEntries(AGENTS.map((agent) => [agent, outcome(agent, event, build(agent))]));
 }
 
-// Each case spawns every agent's hook through bash, about 1-2.5 s on Windows alone; a full
+// Each case spawns every agent's hook through a shell and bash, about 1-2.5 s on Windows alone; a full
 // parallel run pushes that past the 5 s default, so this file gets a wider budget.
 describe('hook outcomes are identical across agents', { timeout: 20_000 }, () => {
   it.each(PRE_TOOL_SCENARIOS)('before: $name → $expected for every agent', ({ build, expected }) => {
@@ -217,6 +220,52 @@ describe('hook outcomes are identical across agents', { timeout: 20_000 }, () =>
   it.each(POST_TOOL_SCENARIOS)('after: $name → $expected for every agent', ({ build, expected }) => {
     expect(outcomesFor('PostToolUse', build)).toEqual({ claude: expected, codex: expected, copilot: expected });
   });
+
+  // Copilot in VS Code on Windows may run a registered command through PowerShell or
+  // cmd, and a bare `bash` there can resolve to WSL, which cannot see the repository.
+  // A command that only parses in bash exits 1 there, which Copilot reports as
+  // "hook errored" and uses to deny even read-only commands.
+  // PowerShell `-Command` reports any failing native command as exit 1, so a block
+  // (exit 2) arrives as 1: still denied, with the reason on stderr. cmd keeps exit 2.
+  type ShellCase = [string, (command: string) => [string, string[], object?], number];
+  const windowsShells: ShellCase[] =
+    process.platform === 'win32'
+      ? [
+          ['cmd', (command) => [command, [], { shell: true }], 2],
+          ['Windows PowerShell', (command) => ['powershell', ['-NoProfile', '-NonInteractive', '-Command', command]], 1],
+        ]
+      : [];
+  const wslFirstPath =
+    process.platform === 'win32'
+      ? `${process.env.SystemRoot ?? 'C:\\Windows'}\\System32;${process.env.PATH ?? process.env.Path ?? ''}`
+      : (process.env.PATH ?? '');
+
+  it.skipIf(windowsShells.length === 0).each(windowsShells)(
+    'registered shell hooks run from %s with WSL bash first on PATH',
+    (_name, invoke, blockStatus) => {
+      const run = (command: string, payloadCommand: string) => {
+        const [file, args, options] = invoke(command);
+        return spawnSync(file, args, {
+          ...options,
+          cwd: repoRoot,
+          encoding: 'utf8',
+          env: { ...process.env, ...FEATURE_BRANCH_GIT_ENV, PATH: wslFirstPath, Path: wslFirstPath },
+          input: JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: payloadCommand } }),
+        });
+      };
+      const commands = hookCommands('claude', 'PreToolUse', 'Bash');
+
+      for (const command of commands) {
+        const result = run(command, 'git status --short');
+        expect({ command, status: result.status, stderr: result.stderr }).toMatchObject({ status: 0 });
+      }
+
+      const gitWorkflow = commands.find((command) => command.includes('enforce-git-workflow.sh'))!;
+      const blocked = run(gitWorkflow, 'git push --force origin chore/test');
+      expect(blocked.status).toBe(blockStatus);
+      expect(blocked.stderr).toContain('--force-with-lease');
+    },
+  );
 
   it('every agent registers pre- and post-tool hooks for shell commands and file edits', () => {
     for (const agent of AGENTS) {

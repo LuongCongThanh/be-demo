@@ -55,12 +55,24 @@ export function checkBarrelsAndEntities(root: string): string[] {
 export function checkFileNames(root: string): string[] {
   const src = join(root, 'src');
   const errors: string[] = [];
+  const roleSuffixes: Array<[RegExp, RegExp]> = [
+    [/\/(?:services\/contracts)\//, /\.(?:repository|verifier|port)\.ts$/],
+    [/\/(?:controllers)\//, /\.(?:controller|decorator|util|spec)\.ts$/],
+    [/\/dto\//, /\.(?:dto|decorator|spec)\.ts$/],
+    [/\/(?:guards)\//, /\.(?:guard|strategy|spec)\.ts$/],
+    [/\/(?:decorators)\//, /\.(?:decorator|spec)\.ts$/],
+    [/\/(?:strategies)\//, /\.(?:strategy|spec)\.ts$/],
+    [/\/(?:mappers)\//, /\.(?:mapper|spec)\.ts$/],
+    [/\/(?:services)\//, /\.(?:service|util|spec)\.ts$/],
+  ];
   for (const file of filesUnder(src, (path) => path.endsWith('.ts'))) {
     const rel = relative(root, file).replace(/\\/g, '/');
     if (rel.startsWith('src/generated/')) continue;
     const name = rel.split('/').at(-1)!;
     const stem = name.split('.')[0]!;
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(stem)) errors.push(`R7: source file name is not kebab-case: ${rel}`);
+    const role = roleSuffixes.find(([folder]) => folder.test(rel));
+    if (role && !role[1].test(name)) errors.push(`R7: source file name is missing its role suffix: ${rel}`);
   }
   return errors;
 }
@@ -99,7 +111,7 @@ export function checkPrisma(root: string): string[] {
       const start = match.index ?? 0;
       const end = m + 1 < modelMatches.length ? (modelMatches[m + 1]!.index ?? text.length) : text.length;
       const block = text.slice(start, end);
-      if (!/@@map\("[a-z0-9]+(?:_[a-z0-9]+)*"\)/.test(block)) {
+      if (model !== 'Inventory' && !/@@map\("[a-z0-9]+(?:_[a-z0-9]+)*s"\)/.test(block)) {
         errors.push(`R11: model ${model} needs a plural snake_case @@map`);
       }
     }

@@ -30,7 +30,7 @@ import { PrismaRoleRepository } from '#src/modules/auth/data/prisma/prisma-role.
 import { AuthController } from '#src/modules/auth/api/controllers/auth.controller.js';
 import { PasswordController } from '#src/modules/auth/api/controllers/password.controller.js';
 import { JwtStrategy } from '#src/modules/auth/api/guards/jwt.strategy.js';
-import { RefreshTokenCookie } from '#src/modules/auth/api/controllers/refresh-token-cookie.js';
+import { RefreshTokenCookie } from '#src/modules/auth/api/controllers/refresh-token-cookie.util.js';
 
 /**
  * Xác thực và phân quyền cho cả storefront lẫn back-office (một bộ API `/auth/*`): đăng ký, đăng nhập,
