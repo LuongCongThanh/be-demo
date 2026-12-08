@@ -19,7 +19,7 @@ Work Item: `P0-IDN-BE-57` trong Phase 0 (workspace `docs/business-implementation
 ## Phạm vi
 
 - [ ] ADR mới trong `docs/canonical/adr/`: module `identity` sở hữu `users`; chủ sở hữu bảng tính theo module, feature trong cùng module được có Port riêng; module khác đi qua service public của `identity`. Nêu phương án bị loại (gom về một `identity/account`, tách bảng) và lý do.
-- [ ] Luật lint hoặc test: code ngoài `src/modules/identity` gọi Prisma `user` (`tx.user`, `prisma.user`) hoặc SQL thô trên `users` thì fail. Ngoại lệ duy nhất: `prisma/seed.ts`. Có test chứng minh luật bắt được một vi phạm.
+- [ ] Luật lint hoặc test: code ngoài `src/modules/auth` và `src/modules/user-profile` (mỗi module chỉ ghi cột của mình, ADR 0023) gọi Prisma `user` (`tx.user`, `prisma.user`) hoặc SQL thô trên `users` thì fail. Ngoại lệ duy nhất: `prisma/seed.ts`. Có test chứng minh luật bắt được một vi phạm.
 - [ ] Không chuyển code giữa các feature; hành vi và Swagger không đổi.
 
 ## Ngoài phạm vi

@@ -9,8 +9,8 @@ Backend cho cửa hàng thời trang bán online tại Việt Nam: Danh mục & 
 ```bash
 nvm use                      # Node theo .nvmrc
 npm install                  # cài dependency + git hooks (husky)
-cp .env.example .env         # điền giá trị (xem bảng bên dưới)
-docker compose up -d postgres redis
+cp .env.example .env         # điền giá trị (xem bảng bên dưới); DATABASE_URL trỏ PostgreSQL cài trên máy
+docker compose up -d redis mailpit
 npm run prisma:generate
 npx prisma migrate dev --config prisma7.config.ts
 npm run db:seed
@@ -21,7 +21,7 @@ npm run start:dev
 - Swagger: <http://localhost:8080/docs>
 - Metrics: <http://localhost:8080/metrics>
 
-Chạy toàn bộ bằng Docker: `docker compose up --build`.
+PostgreSQL không chạy trong Docker: dùng PostgreSQL cài trên máy (`DATABASE_URL` trong `.env`). Docker Compose chỉ chạy Redis và Mailpit.
 
 ### Biến môi trường
 

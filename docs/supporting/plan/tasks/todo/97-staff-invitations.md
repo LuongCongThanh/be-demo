@@ -10,7 +10,7 @@ Cross-repo blocked by: —
 
 ## Yêu cầu
 
-**Vấn đề.** Admin tạo Quản lý shop kèm mật khẩu ban đầu (`CreateStaffDto.password`), nên Admin biết mật khẩu của người khác; chưa sửa được email Quản lý shop. US-1001 và US-1201 đổi sang **Lời mời**: Admin chỉ nhập email, người được mời tự đặt mật khẩu. Luồng và trạng thái: [business/07 §2.2, §2.3, §3.3](../../../../canonical/business/07-identity-access.md). API: [architecture/modules/identity.md §4.4](../../../../canonical/architecture/modules/identity.md#44-chỉ-back-office-chỉ-admin-7).
+**Vấn đề.** Admin tạo Quản lý shop kèm mật khẩu ban đầu (`CreateStaffDto.password`), nên Admin biết mật khẩu của người khác; chưa sửa được email Quản lý shop. US-1001 và US-1201 đổi sang **Lời mời**: Admin chỉ nhập email, người được mời tự đặt mật khẩu. Luồng và trạng thái: [business/07 §2.2, §2.3, §3.3](../../../../canonical/business/07-identity-access.md). API: [architecture/modules/user-profile.md §4.4](../../../../canonical/architecture/modules/user-profile.md#44-chỉ-back-office-chỉ-admin-7).
 
 **Phạm vi.**
 
@@ -24,7 +24,7 @@ Cross-repo blocked by: —
 - [ ] Không thao tác nào áp lên Tài khoản Admin (`404` hoặc `403`, ghi lựa chọn vào Kết quả).
 - [ ] Mọi thao tác ghi có audit như hiện tại.
 - [ ] Test e2e: mời → đặt mật khẩu → đăng nhập back-office; mời email đã dùng (kể cả Khách hàng) `409`; gửi lại làm link cũ `400`; đổi email làm phiên cũ `401` và gửi Lời mời mới; vô hiệu hoá làm Lời mời đang chờ không dùng được; bật lại hai nhánh.
-- [ ] Sửa `architecture/modules/identity.md` §10, `05-auth-security.md` §9.2.
+- [ ] Sửa `architecture/modules/user-profile.md` §6, `auth.md` §10, `05-auth-security.md` §9.2.
 
 **Ngoài phạm vi.** Màn hình CMS (CMS Ticket 13, 14).
 

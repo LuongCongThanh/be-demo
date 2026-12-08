@@ -8,7 +8,7 @@ import { PrismaVoucherRepository } from '#src/modules/voucher/infrastructure/pri
 
 /** Voucher và lượt dùng (BR-VCH-*). Back-office CRUD; `VoucherService` (public) cho checkout áp mã. */
 @Module({
-  // PassportModule cấp AuthModuleOptions cho JwtAuthGuard (@Authorize); strategy 'jwt' do IdentityModule đăng ký.
+  // PassportModule cấp AuthModuleOptions cho JwtAuthGuard (@Authorize); strategy 'jwt' do AuthModule đăng ký.
   imports: [PassportModule.register({})],
   controllers: [AdminVoucherController],
   providers: [AdminVoucherService, VoucherService, PrismaVoucherRepository, { provide: VoucherRepository, useExisting: PrismaVoucherRepository }],

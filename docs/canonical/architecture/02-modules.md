@@ -6,12 +6,12 @@
 
 Module phẳng, mỗi module một seam nghiệp vụ, tên theo [GLOSSARY](../../../GLOSSARY.md). Nhóm **Catalog / Operations / Administration** chỉ là nhóm logic (tên nhóm trong `Permission` enum, tag Swagger, menu CMS), không phải thư mục.
 
-Danh sách dưới đây mô tả module nghiệp vụ của kiến trúc mục tiêu. Hiện source đã triển khai `identity`, `catalog` (gồm `category`, `product`, `product-option`, `pricing`), `voucher`, `cart`, `inventory`, `checkout` (phần đặt đơn COD của `ordering`) và `payment` (chưa có route HTTP); các module còn lại là định hướng, chưa phải thư mục cần tạo. Cây thực tế và cây mục tiêu được tách riêng tại §4.
+Danh sách dưới đây mô tả module nghiệp vụ của kiến trúc mục tiêu. Hiện source đã triển khai `auth`, `user-profile`, `catalog` (gồm `category`, `product`, `product-option`, `pricing`), `voucher`, `cart`, `inventory`, `checkout` (phần đặt đơn COD của `ordering`) và `payment` (chưa có route HTTP); các module còn lại là định hướng, chưa phải thư mục cần tạo. Cây thực tế và cây mục tiêu được tách riêng tại §4.
 
 | Nhóm           | Module            | Trách nhiệm                                                                                                                                                          | Nghiệp vụ                                                                                                                                                                             |
 | -------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Administration | `identity`        | Tài khoản đăng nhập mọi loại: đăng ký, đăng nhập, xác thực email, quên mật khẩu, phiên; Tài khoản nội bộ (Staff qua API, Admin qua CLI); Role, Permission, gán role  | E5, US-1001, ADR 0005 — [modules/identity.md](./modules/identity.md)                                                                                                                  |
-| Operations     | `customer`        | Dữ liệu Người mua: sổ địa chỉ, danh sách khách và lịch sử đơn cho CMS                                                                                                | E5                                                                                                                                                                                    |
+| Administration | `auth`            | Xác thực và phân quyền cho cả storefront lẫn back-office (một bộ `/auth/*`): đăng ký, đăng nhập, Google, Phiên đăng nhập, token email, đổi mật khẩu; Vai trò, Quyền  | E5, US-1001, ADR 0005, ADR 0023 — [modules/auth.md](./modules/auth.md)                                                                                                                |
+| Administration | `user-profile`    | Thông tin cá nhân của Tài khoản: Hồ sơ (`/me`), sổ địa chỉ, Admin quản lý Quản lý shop, Quản lý shop/Admin xem và khoá Khách hàng                                    | E5, US-1001, US-1301, ADR 0023 — [modules/user-profile.md](./modules/user-profile.md)                                                                                                 |
 | Catalog        | `catalog`         | Danh mục nhiều cấp, Sản phẩm, Biến thể size×màu, Size, Màu, ảnh theo màu, tìm kiếm/lọc, Giá khuyến mãi (`pricing/`)                                                  | BR-CAT-_, BR-PRC-_, E1, E8, ADR 0001 — [modules/catalog.md](./modules/catalog.md), [modules/pricing.md](./modules/pricing.md)                                                         |
 | Catalog        | `voucher`         | Voucher, điều kiện áp dụng, Lượt dùng Voucher                                                                                                                        | BR-VCH-*, E9 — [modules/pricing.md](./modules/pricing.md)                                                                                                                             |
 | Catalog        | `media`           | Upload/xoá ảnh qua `infrastructure/storage`                                                                                                                          | BR-CAT-05                                                                                                                                                                             |
@@ -30,21 +30,21 @@ Hạ tầng dùng chung (không phải module nghiệp vụ): `config`, `common`
 
 Chỉ module sở hữu được **ghi** vào bảng của nó; module khác gọi service public của module đó. Đọc chéo cho mục đích hiển thị được phép qua service, không truy vấn thẳng bảng của module khác. Cách chia file Prisma theo [prisma-conventions.md §1](../conventions/prisma-conventions.md#1-vị-trí-file); bảng dưới đây là quyền sở hữu, không phải tên file.
 
-| Module            | Sở hữu                                                                                                                                                  |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `identity`        | users, user_auth_providers, refresh_tokens, password_reset_tokens, email_verification_tokens, roles, role_permissions, user_roles, guest_order_sessions |
-| `customer`        | customer_addresses (sổ địa chỉ thuộc module Khách hàng; module này là target-only)                                                                      |
-| `catalog`         | categories, products, sizes, colors, product_variants, product_images, product_sales_stats, sale_prices                                                 |
-| `voucher`         | vouchers, voucher_usages                                                                                                                                |
-| `cart`            | carts, cart_items                                                                                                                                       |
-| `inventory`       | warehouses, inventory_levels, inventory_reservations, awaiting_dispatch_items, inventory_movements, stock_counts                                        |
-| `ordering`        | checkout_quotes, orders, order_lines, order_status_history, order_flags                                                                                 |
-| `payment`         | payments, payment_notifications, cod_collections                                                                                                        |
-| `fulfillment`     | provinces, wards, ghn_ward_mappings, shipments, shipment_events                                                                                         |
-| `returns-refunds` | refunds, returns, return_items                                                                                                                          |
-| `notification`    | email_logs                                                                                                                                              |
-| `administration`  | settings, audit_logs (ghi qua `infrastructure/audit`), consents, data_erasure_requests, data_access_logs                                                |
-| hạ tầng           | outbox_events (`infrastructure/outbox`, chưa có), idempotency_keys (`infrastructure/idempotency`)                                                       |
+| Module            | Sở hữu                                                                                                                                                                                                                               |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `auth`            | users (cột đăng nhập: email, mật khẩu, `google_subject`, Trạng thái, `session_version`, loại Tài khoản), refresh_tokens, password_reset_tokens, email_verification_tokens, roles, role_permissions, user_roles, guest_order_sessions |
+| `user-profile`    | users (cột hồ sơ: họ tên, số điện thoại, ngôn ngữ), customer_addresses ([ADR 0023](../adr/0023-split-identity-into-auth-and-user-profile.md))                                                                                        |
+| `catalog`         | categories, products, sizes, colors, product_variants, product_images, product_sales_stats, sale_prices                                                                                                                              |
+| `voucher`         | vouchers, voucher_usages                                                                                                                                                                                                             |
+| `cart`            | carts, cart_items                                                                                                                                                                                                                    |
+| `inventory`       | warehouses, inventory_levels, inventory_reservations, awaiting_dispatch_items, inventory_movements, stock_counts                                                                                                                     |
+| `ordering`        | checkout_quotes, orders, order_lines, order_status_history, order_flags                                                                                                                                                              |
+| `payment`         | payments, payment_notifications, cod_collections                                                                                                                                                                                     |
+| `fulfillment`     | provinces, wards, ghn_ward_mappings, shipments, shipment_events                                                                                                                                                                      |
+| `returns-refunds` | refunds, returns, return_items                                                                                                                                                                                                       |
+| `notification`    | email_logs                                                                                                                                                                                                                           |
+| `administration`  | settings, audit_logs (ghi qua `infrastructure/audit`), consents, data_erasure_requests, data_access_logs                                                                                                                             |
+| hạ tầng           | outbox_events (`infrastructure/outbox`, chưa có), idempotency_keys (`infrastructure/idempotency`)                                                                                                                                    |
 
 Chi tiết bảng: [./11-database.md](./11-database.md).
 
@@ -59,7 +59,7 @@ flowchart TB
     ordering --> inventory
     ordering --> payment
     ordering --> fulfillment
-    ordering --> customer
+    ordering --> user-profile
     cart --> catalog
     cart --> inventory
     cart --> voucher
@@ -68,20 +68,20 @@ flowchart TB
     returns-refunds --> payment
     returns-refunds --> ordering
     returns-refunds --> inventory
-    customer --> identity
+    user-profile --> auth
     administration --> ordering
 ```
 
 - Phụ thuộc một chiều, không vòng. Khi module dưới cần báo ngược lên (ví dụ `fulfillment` báo đã giao), dùng **domain event** qua outbox — không import ngược ([07-async-events-jobs.md](./07-async-events-jobs.md)). Thanh toán online không cần chiều ngược: `ordering` (module code `checkout`) nhận IPN và tự xác nhận qua `PaymentService` ([modules/payments.md](./modules/payments.md) §1).
 - `notification`, `administration` chỉ được gọi tới hoặc lắng nghe event; không module nghiệp vụ nào phụ thuộc vào chúng để hoàn thành transaction.
-- **Cửa ngõ module là `exports` trong `<module>.module.ts`.** Mỗi module export đúng một service public (`InventoryService`, `VoucherService`, `PaymentService`, `FulfillmentService`, `OrderingService`, `CatalogService`, `CustomerService`; `identity` export `InternalAccountService` và `AccessService`). Service ruột không export. Module khác `imports: [XModule]` và inject service đó, không import file ruột theo đường dẫn. `CategoryModule` là feature module nội bộ của Catalog: `CatalogModule` import module này để sở hữu Category endpoints và composition, không export provider nghiệp vụ ra ngoài Catalog. Category dùng `CategoryCoreModule` cho persistence/Port binding và `AdminCategoryModule` / `StorefrontCategoryModule` cho controllers/providers; chỉ surface mới import Core trực tiếp. Không có file facade riêng.
+- **Cửa ngõ module là `exports` trong `<module>.module.ts`.** Mỗi module export đúng một service public (`InventoryService`, `VoucherService`, `PaymentService`, `FulfillmentService`, `OrderingService`, `CatalogService`, `AuthService`; `AuthModule` export thêm `PassportModule` cho guard JWT, `UserProfileModule` không export). Service ruột không export. Module khác `imports: [XModule]` và inject service đó, không import file ruột theo đường dẫn. `CategoryModule` là feature module nội bộ của Catalog: `CatalogModule` import module này để sở hữu Category endpoints và composition, không export provider nghiệp vụ ra ngoài Catalog. Category dùng `CategoryCoreModule` cho persistence/Port binding và `AdminCategoryModule` / `StorefrontCategoryModule` cho controllers/providers; chỉ surface mới import Core trực tiếp. Không có file facade riêng.
 - Mọi truy cập DB đi qua Persistence Port (`abstract class` làm token); I/O ngoài DB dùng port dùng chung (`src/infrastructure/**/*.port.ts`) hoặc port riêng của module. Thư viện thuần không I/O không cần port. Xem [module-architecture-conventions.md §4](../conventions/module-architecture-conventions.md#4-port-và-di).
 - `common/` là tầng dùng chung ít phụ thuộc: không import `http/`, `security/`, `infrastructure/` hoặc `modules/`. `http/` và `security/` được phép dùng `common/` và adapter cần thiết từ `infrastructure/`, nhưng không import `modules/`. `infrastructure/` có thể dùng thành phần dùng chung từ `common/`, không import `modules/`. Hợp đồng `Permission` và `JwtPayload` dùng chung giữa authentication/authorization nằm ở `security/contracts/` để tránh phụ thuộc vòng giữa hai nhánh.
 - Mọi module (kể cả các feature Catalog) theo một flow: Controller → Application → Port ← Infrastructure Adapter, wiring DI tại file module ([ADR 0015](../adr/0015-one-layered-architecture-for-every-module.md), [module-architecture-conventions.md](../conventions/module-architecture-conventions.md)).
 
 ### 3.1 Composition root và Nest feature modules
 
-`CatalogModule` vẫn là composition root bên ngoài cho Catalog và import `CategoryModule` (module duy nhất tách Core/Admin/Storefront Nest module); `IdentityModule` vẫn là composition root cho Identity; `VoucherModule` tiếp tục là module độc lập. Không tạo `product.module.ts` hoặc Nest feature module con khác chỉ để mỗi folder có một module file.
+`CatalogModule` vẫn là composition root bên ngoài cho Catalog và import `CategoryModule` (module duy nhất tách Core/Admin/Storefront Nest module); `AuthModule` và `UserProfileModule` mỗi module một file module; `VoucherModule` tiếp tục là module độc lập. Không tạo `product.module.ts` hoặc Nest feature module con khác chỉ để mỗi folder có một module file.
 
 Chỉ xem xét tách Nest feature module khi có nhu cầu độc lập thực tế về ownership, lifecycle, kiểm thử hoặc export service. Trước khi tách, lập dependency graph giữa các feature, giữ hướng phụ thuộc một chiều, tránh vòng import và chỉ export API mà feature khác cần. Không dùng số file hay số dòng làm ngưỡng tự động.
 
@@ -94,10 +94,8 @@ Chỉ xem xét tách Nest feature module khi có nhu cầu độc lập thực t
 ```text
 src/
 ├── main.ts
-├── cli.ts
 ├── app.module.ts
 ├── bootstrap/               # configure-app.ts, openapi.ts
-├── cli/                     # CliModule, create-admin command, password prompt
 ├── config/                  # env.validation.ts
 ├── common/                  # pagination/, swagger/, utils/, validation/
 ├── http/                    # filters/, middleware/
@@ -131,10 +129,16 @@ src/
     │   ├── application/     # checkout-calculator.service.ts, checkout-quote.service.ts, place-cod-order.service.ts, ports/
     │   ├── infrastructure/  # prisma-checkout-quote.repository.ts, prisma-order.repository.ts, checkout-prisma.ts
     │   └── storefront/      # controllers/, dto/, mappers/checkout-response.mapper.ts, guards/optional-customer-auth.guard.ts
-    ├── identity/
-    │   ├── access/
-    │   ├── auth/
-    │   └── internal-account/
+    ├── auth/                # tách từ identity (ADR 0023); export AuthService, PassportModule
+    │   ├── auth.module.ts
+    │   ├── domain/  application/  infrastructure/   # application/ có ports/
+    │   ├── presentation/    # controllers/auth.controller.ts (route dùng chung), dto/, guards/, jwt.strategy.ts, refresh-token-cookie.ts
+    │   └── admin/           # controllers/admin-role.controller.ts, dto/, mappers/ (gỡ ở Ticket 94)
+    ├── user-profile/        # tách từ identity (ADR 0023); không export
+    │   ├── user-profile.module.ts
+    │   ├── domain/  application/  infrastructure/   # application/ có ports/
+    │   ├── storefront/      # controllers/me.controller.ts, dto/
+    │   └── admin/           # controllers/admin-staff.controller.ts, dto/, mappers/
     ├── inventory/           # đã chuyển sang kiến trúc chung (task 41)
     │   ├── inventory.module.ts
     │   ├── domain/inventory.model.ts
@@ -161,12 +165,10 @@ Cây sau bao gồm cả source hiện có và các nhánh dự kiến. Phần ch
 ```text
 src/
 ├── main.ts
-├── cli.ts
 ├── worker.ts                # planned: outbox dispatcher + BullMQ consumer
 ├── app.module.ts
 ├── worker.module.ts         # planned
 ├── bootstrap/               # configure-app.ts, openapi.ts
-├── cli/                     # command-line application
 ├── config/                  # env.validation.ts
 ├── common/                  # pagination/ swagger/ utils/ validation/
 ├── http/                    # filters/ middleware/ cho HTTP pipeline
@@ -182,10 +184,10 @@ src/
 │   ├── outbox/              # planned: outbox persistence and dispatcher
 │   └── queue/               # planned: BullMQ/Redis
 └── modules/
-    ├── identity/            # auth/ internal-account/ access/
+    ├── auth/
+    ├── user-profile/
     ├── catalog/             # product/ category/ product-option/ pricing/
     ├── voucher/
-    ├── customer/             # planned
     ├── media/                # planned
     ├── cart/                 # đã triển khai: xem §4.1
     ├── inventory/            # đã triển khai: xem §4.1
@@ -227,17 +229,17 @@ modules/catalog/                           # đã chuyển sang kiến trúc chu
     ├── domain/  application/  infrastructure/   # PricingService công khai trong catalog
     └── admin/{controllers,dto}/
 
-modules/identity/         # đã chuyển đổi (task 47, 48)
-├── identity.module.ts
-├── auth/
-│   ├── domain/  application/  infrastructure/  presentation/   # application/ có ports/
-│   └── storefront/{controllers,dto,guards}/
-├── access/
-│   ├── domain/  application/  infrastructure/  presentation/
-│   └── admin/{controllers,dto,mappers}/
-└── internal-account/
-    ├── domain/  application/  infrastructure/
-    └── admin/{controllers,dto,mappers}/
+modules/auth/             # tách từ identity (ADR 0023)
+├── auth.module.ts
+├── domain/  application/  infrastructure/   # application/ có ports/
+├── presentation/{controllers,dto,guards}/   # route /auth/* dùng chung cho hai bề mặt
+└── admin/{controllers,dto,mappers}/
+
+modules/user-profile/     # tách từ identity (ADR 0023)
+├── user-profile.module.ts
+├── domain/  application/  infrastructure/
+├── storefront/{controllers,dto}/
+└── admin/{controllers,dto,mappers}/
 
 modules/voucher/          # đã chuyển đổi (task 42), xem §4.1
 ├── voucher.module.ts
@@ -247,7 +249,7 @@ modules/voucher/          # đã chuyển đổi (task 42), xem §4.1
 └── admin/                # controllers/ + dto/
 ```
 
-Trong module có API cho cả Storefront và Admin CMS, nhóm controller và DTO theo `storefront/` hoặc `admin/`; service/mapper riêng cho một phía cũng theo nhóm tương ứng. Logic hoặc DTO dùng chung nằm trong `shared/`; domain thuần nằm trong `domain/`. Chỉ tạo nhóm thực sự có file, không để thư mục rỗng. Swagger dùng tag riêng có tiền tố `Storefront —` hoặc `Admin CMS —`. Test `*.spec.ts` đặt cạnh file được test trong nhóm tương ứng.
+Trong module có API cho cả Storefront và Admin CMS, nhóm controller và DTO theo `storefront/` hoặc `admin/`; service/mapper riêng cho một phía cũng theo nhóm tương ứng. Controller, DTO và thành phần HTTP dùng chung cho hai bề mặt nằm trong `presentation/` (ví dụ `/auth/*`, ADR 0023); domain thuần nằm trong `domain/`. Chỉ tạo nhóm thực sự có file, không để thư mục rỗng. Swagger dùng tag riêng có tiền tố `Storefront —` hoặc `Admin CMS —`. Test `*.spec.ts` đặt cạnh file được test trong nhóm tương ứng.
 
 Mọi module tuân thủ [module-architecture-conventions.md](../conventions/module-architecture-conventions.md) (bộ khung `domain/`, `application/`, `infrastructure/`, `presentation/`, `admin/`, `storefront/`); `category/` là ví dụ cấu trúc đầy đủ và được `CatalogModule` import qua `CategoryModule`. Các port outbound thuộc Application, adapter công nghệ thuộc Infrastructure. Tách file theo trách nhiệm: mục tiêu khoảng 150 dòng, giới hạn cứng 200 dòng mỗi file (miễn code sinh tự động và file test). Cây ở §4.1 là as-built nên có thể chưa theo bộ khung ở module chưa chuyển đổi; mỗi PR đổi cấu trúc phải cập nhật cây này trong cùng PR.
 
@@ -307,7 +309,6 @@ Security contracts, decorators và guards được kiểm kê riêng tại [05-a
   | File                                                                   | Phạm vi kiểm tra                                                                                                                               |
   | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
   | `src/bootstrap/openapi.spec.ts`                                        | `addTooManyRequestsResponse()` giữ 429 tùy chỉnh và thêm response mặc định; `isSwaggerEnabled()` với giá trị rõ ràng, default theo môi trường. |
-  | `src/cli/create-admin.command.spec.ts`                                 | Tạo tài khoản quản trị qua CLI, validate tham số và password confirmation, xử lý email trùng và lỗi tạo user.                                  |
   | `src/common/pagination/paginate.spec.ts`                               | Offset `skip/take`, envelope metadata và trang rỗng.                                                                                           |
   | `src/common/pagination/pagination.dto.spec.ts`                         | Default/coercion page-limit và giới hạn hợp lệ.                                                                                                |
   | `src/common/utils/slug.util.spec.ts`                                   | Slug tiếng Việt và trường hợp tên không sinh slug.                                                                                             |
@@ -315,7 +316,7 @@ Security contracts, decorators và guards được kiểm kê riêng tại [05-a
   | `src/config/env.validation.spec.ts`                                    | Parse `SWAGGER_ENABLED` dạng chuỗi, xử lý unset và từ chối giá trị không hợp lệ.                                                               |
   | `src/infrastructure/observability/metrics/metrics.interceptor.spec.ts` | Gắn nhãn route khớp; fallback URL/status cho request không khớp route.                                                                         |
 
-- Unit specs về security được liệt kê riêng tại [05-auth-security.md §9](./05-auth-security.md#9-as-built-inventory--security). E2E CLI tạo Admin được liệt kê ở identity inventory; unit spec của command nằm tại đây vì thuộc `src/cli/`.
+- Unit specs về security được liệt kê riêng tại [05-auth-security.md §9](./05-auth-security.md#9-as-built-inventory--security). Không còn CLI: Admin tạo bằng `npm run db:seed` ([modules/auth.md §5.5](./modules/auth.md#55-tạo-admin-mục-tiêu)).
 - E2E system/shared cross-cutting:
 
   | File                                 | Phạm vi kiểm tra                                                           |
@@ -325,14 +326,10 @@ Security contracts, decorators và guards được kiểm kê riêng tại [05-a
   | `test/system/metrics.e2e-spec.ts`    | Prometheus endpoint và metric request/status cho response thành công, lỗi. |
   | `test/system/versioning.e2e-spec.ts` | API versioning: route auth dưới `/api/v1`, không phải path không version.  |
 
-  Migration e2e được ghi ở [11-database.md §7.3](./11-database.md#73-runtime-db-wiring-seed-và-test). Các e2e catalog/identity-domain không lặp trong inventory cross-cutting này.
+  Migration e2e được ghi ở [11-database.md §7.3](./11-database.md#73-runtime-db-wiring-seed-và-test). Các e2e catalog/auth/user-profile không lặp trong inventory cross-cutting này.
 
 - `test/support/create-test-app.ts` dựng `AppModule` qua `configureApp`, thay throttler guard và Cloudinary bằng stub cho phần lớn e2e; các test rate limiting dùng guard thật.
 - `test/support/create-test-user.ts` tạo User có email ngẫu nhiên và gán role hệ thống khi cần.
-- `src/cli.ts` là CLI entrypoint, hiện chỉ hỗ trợ command `create-admin` và không mở HTTP server.
-- `src/cli/cli.module.ts` tạo Nest application context và wiring cho command; phụ thuộc `IdentityModule`.
-- `src/cli/create-admin.command.ts` kiểm tra input/mật khẩu rồi gọi `InternalAccountService` để tạo Admin.
-- `src/cli/password-prompt.ts` đọc và xác nhận password không echo ra terminal bằng một readline instance.
 - `package.json` khai báo dependencies và lệnh build, typecheck, lint, test, e2e, seed, OpenAPI/Postman.
 - `tsconfig.json` bật strict + NodeNext và alias `#src/*`.
 - `tsconfig.build.json` giới hạn build vào `src/`.
@@ -341,6 +338,6 @@ Security contracts, decorators và guards được kiểm kê riêng tại [05-a
 - `vitest.config.e2e.ts` lọc `*.e2e-spec.ts`.
 - `oxlint.json` và `.prettierrc` lần lượt cấu hình lint và format.
 - `Dockerfile` build multi-stage Node 24, generate Prisma Client và chạy `dist/main.js`.
-- `docker-compose.yml` cung cấp PostgreSQL, Redis, Mailpit và API local.
+- `docker-compose.yml` chỉ cung cấp Redis và Mailpit; PostgreSQL dùng bản cài trên máy, không chạy trong Compose.
 - `docker-compose.override.yml` trong working tree là override cá nhân bị `.gitignore` loại trừ, không phải config chia sẻ.
 - `scripts/write-openapi.ts` build/import app từ `dist/` để ghi spec OpenAPI ổn định; `scripts/sync-postman-collection.ts` đồng bộ spec đang chạy vào collection Postman; `scripts/token-usage.ts` là tiện ích phân loại usage từ transcript Claude Code, không tham gia runtime ứng dụng.

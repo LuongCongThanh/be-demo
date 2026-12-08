@@ -10,7 +10,7 @@ Cross-repo blocked by: —
 
 ## Yêu cầu
 
-**Vấn đề.** Ma trận Quyền cho Quản lý shop và Admin xem và khoá Tài khoản Khách hàng, nhưng chưa có API. Nghiệp vụ: US-1301, US-1302, [business/08](../../../../canonical/business/08-customer-account.md). API: [architecture/modules/identity.md §4.6](../../../../canonical/architecture/modules/identity.md#46-back-office-quản-lý-shop-và-admin-khách-hàng-4). Luồng khoá: [architecture/05-auth-security.md §10.4](../../../../canonical/architecture/05-auth-security.md#104-khoá-tài-khoản-khách-hàng-us-1302).
+**Vấn đề.** Ma trận Quyền cho Quản lý shop và Admin xem và khoá Tài khoản Khách hàng, nhưng chưa có API. Nghiệp vụ: US-1301, US-1302, [business/08](../../../../canonical/business/08-customer-account.md). API: [architecture/modules/user-profile.md §4.6](../../../../canonical/architecture/modules/user-profile.md#46-back-office-quản-lý-shop-và-admin-khách-hàng-4). Luồng khoá: [architecture/05-auth-security.md §10.4](../../../../canonical/architecture/05-auth-security.md#104-khoá-tài-khoản-khách-hàng-us-1302).
 
 **Phạm vi.**
 

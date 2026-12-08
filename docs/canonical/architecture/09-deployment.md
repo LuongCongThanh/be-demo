@@ -15,14 +15,15 @@ Phụ thuộc: PostgreSQL (nguồn dữ liệu duy nhất), Redis (queue, rate l
 
 `docker-compose.yml` cho local và test tích hợp trong CI — không phải topology production:
 
-| Service    | Vai trò                                               |
-| ---------- | ----------------------------------------------------- |
-| `api`      | NestJS chế độ watch                                   |
-| `worker`   | Cùng code, chạy entrypoint worker                     |
-| `postgres` | PostgreSQL (port có thể override qua biến môi trường) |
-| `redis`    | Redis                                                 |
-| `minio`    | Object storage tương thích S3                         |
-| `mailpit`  | Bắt email gửi ra để xem local                         |
+| Service   | Vai trò                           |
+| --------- | --------------------------------- |
+| `api`     | NestJS chế độ watch               |
+| `worker`  | Cùng code, chạy entrypoint worker |
+| `redis`   | Redis                             |
+| `minio`   | Object storage tương thích S3     |
+| `mailpit` | Bắt email gửi ra để xem local     |
+
+PostgreSQL không nằm trong Compose: local dùng PostgreSQL cài trên máy (`DATABASE_URL`, mặc định `localhost:5432`), app chạy trên máy bằng `npm run start:dev`. CI vẫn dùng service container PostgreSQL riêng trong `.github/workflows/ci.yml`.
 
 Cổng thanh toán và GHN dùng **sandbox** ở local/staging; test tự động dùng adapter giả lập theo hợp đồng ([06-integrations.md](./06-integrations.md)).
 

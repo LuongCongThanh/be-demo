@@ -14,7 +14,6 @@ import { format, resolveConfig } from 'prettier';
 /** Features of the multi-feature modules (each repeats the layout inside `src/modules/<module>/<feature>/`). */
 export const MODULE_FEATURES: Record<string, string[]> = {
   catalog: ['category', 'product', 'product-option', 'pricing'],
-  identity: ['auth', 'access', 'internal-account'],
 };
 
 // ---- Generator --------------------------------------------------------------------------------

@@ -29,7 +29,19 @@ async function main() {
 
   // Upsert theo email: user đã tồn tại chỉ được đảm bảo role = ADMIN, KHÔNG
   // ghi đè mật khẩu (người dùng có thể đã đổi mật khẩu sau lần seed đầu).
+  // Đây là cách duy nhất tạo Admin (không có endpoint HTTP hay CLI).
   const roleIds = await seedSystemRoles();
+
+  // Hệ thống luôn có đúng một Admin: đã có Admin khác email thì không tạo thêm.
+  const otherAdmin = await prisma.user.findFirst({
+    where: { role: 'ADMIN', email: { not: email } },
+    select: { email: true },
+  });
+  if (otherAdmin) {
+    console.log(`Admin ${otherAdmin.email} already exists; skipped creating ${email}.`);
+    await seedCatalog();
+    return;
+  }
 
   const passwordHash = await argon2.hash(password);
   const admin = await prisma.user.upsert({

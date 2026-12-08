@@ -22,7 +22,7 @@ Cross-repo blocked by: —
 - [ ] `StaffResponseDto` bỏ danh sách Vai trò tuỳ biến; trả `role: 'STAFF'`.
 - [ ] Bất biến Admin duy nhất (không vô hiệu hoá, CLI không tạo Admin thứ hai) giữ nguyên, nay dựa trên `AccountType` thay vì Vai trò `Admin`.
 - [ ] Test: unit cho bảng Quyền của `STAFF` khớp business/02 §3.2 (mỗi dòng "—" của Quản lý shop là một Quyền `STAFF` không có); e2e Staff gọi route chỉ Admin thì `403`; gỡ `test/admin/identity/roles.e2e-spec.ts` phần CRUD Vai trò, giữ phần phân tách bốn actor.
-- [ ] Viết lại `architecture/modules/identity.md` §5.3b và §10 cho khớp; `architecture/11-database.md` bỏ `Role`, `RolePermission`, `UserRole`; `architecture/05-auth-security.md` §9.2 gạch dòng Vai trò tuỳ biến; ADR 0022 cập nhật "Trạng thái triển khai".
+- [ ] Viết lại `architecture/modules/auth.md` §5.4 và §10, `user-profile.md` §6 cho khớp; `architecture/11-database.md` bỏ `Role`, `RolePermission`, `UserRole`; `architecture/05-auth-security.md` §9.2 gạch dòng Vai trò tuỳ biến; ADR 0022 cập nhật "Trạng thái triển khai".
 
 **Ngoài phạm vi.** Màn hình CMS (CMS Ticket 12). Lời mời và luồng mật khẩu (Ticket 96, 97).
 

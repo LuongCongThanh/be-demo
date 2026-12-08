@@ -10,7 +10,7 @@ Cross-repo blocked by: —
 
 ## Yêu cầu
 
-**Vấn đề.** `POST /auth/login` nhận mọi loại Tài khoản; Storefront tự lọc theo `role`, CMS tự chặn `CUSTOMER` bằng `403` riêng. BR-AUTH-08 đòi server từ chối sai bề mặt bằng cùng lỗi như sai mật khẩu. Thiết kế: [architecture/modules/identity.md §4.1](../../../../canonical/architecture/modules/identity.md#41-header-x-client-surface).
+**Vấn đề.** `POST /auth/login` nhận mọi loại Tài khoản; Storefront tự lọc theo `role`, CMS tự chặn `CUSTOMER` bằng `403` riêng. BR-AUTH-08 đòi server từ chối sai bề mặt bằng cùng lỗi như sai mật khẩu. Thiết kế: [architecture/modules/auth.md §4.1](../../../../canonical/architecture/modules/auth.md#41-header-x-client-surface).
 
 **Phạm vi.**
 

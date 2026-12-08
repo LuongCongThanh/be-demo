@@ -3,6 +3,9 @@
     "allow": ["Bash(npm run typecheck)", "Bash(npm run lint)", "Bash(npm run test)", "mcp__claude_ai_Figma__get_screenshot"],
     "ask": ["Bash(gh pr merge:*)"]
   },
+  "skillOverrides": {
+    "ship-local": "off"
+  },
   "hooks": {
     "PreToolUse": [
       {

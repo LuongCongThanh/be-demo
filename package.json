@@ -19,7 +19,6 @@
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
-    "cli": "node dist/cli",
     "lint": "oxlint -c oxlint.json src/ test/",
     "lint:boundaries": "tsx scripts/generate-oxlint-boundaries.ts",
     "lint:boundaries:check": "tsx scripts/generate-oxlint-boundaries.ts --check",

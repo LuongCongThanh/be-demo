@@ -64,7 +64,7 @@ Thứ tự ưu tiên khi phân vân hậu tố: có decorator Nest (`@Injectable
 - Port/DI: `abstract class` làm token, một Persistence Port mỗi feature; không dùng `Symbol` + `@Inject`. Xem module-architecture §4.
 - Transaction xuyên module chạy qua `TransactionRunner` và service công khai của từng module ([module-architecture-conventions.md §6](module-architecture-conventions.md#6-transaction)); không để controller quản lý transaction.
 - `common/` không import `http/`, `security/`, `infrastructure/` hoặc `modules/`; quy tắc chi tiết về các thư mục dùng chung cấp ứng dụng ở §2.5.
-- Giữ `CatalogModule` làm composition root bên ngoài cho Catalog (import `CategoryModule`, module duy nhất đang tách Core/Admin/Storefront) và `IdentityModule` làm composition root hiện tại. Các feature folder còn lại không cần Nest module riêng chỉ để cây thư mục đồng đều. Chỉ cân nhắc tách thêm khi có nhu cầu độc lập về ownership, lifecycle, kiểm thử hoặc export service; trước khi tách phải xác nhận dependency một chiều, không có vòng import và chỉ export API cần thiết.
+- Giữ `CatalogModule` làm composition root bên ngoài cho Catalog (import `CategoryModule`, module duy nhất đang tách Core/Admin/Storefront) ; `AuthModule` và `UserProfileModule` mỗi module một file module. Các feature folder còn lại không cần Nest module riêng chỉ để cây thư mục đồng đều. Chỉ cân nhắc tách thêm khi có nhu cầu độc lập về ownership, lifecycle, kiểm thử hoặc export service; trước khi tách phải xác nhận dependency một chiều, không có vòng import và chỉ export API cần thiết.
 
 ### 2.4 Test
 

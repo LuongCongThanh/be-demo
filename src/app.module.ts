@@ -5,7 +5,8 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { createClsModule } from '#src/infrastructure/database/cls.config.js';
 import { IdempotencyModule } from '#src/infrastructure/idempotency/idempotency.module.js';
 import { PrismaModule } from '#src/infrastructure/database/prisma.module.js';
-import { IdentityModule } from '#src/modules/identity/identity.module.js';
+import { AuthModule } from '#src/modules/auth/auth.module.js';
+import { UserProfileModule } from '#src/modules/user-profile/user-profile.module.js';
 import { HealthModule } from '#src/infrastructure/observability/health/health.module.js';
 import { MetricsModule } from '#src/infrastructure/observability/metrics/metrics.module.js';
 import { CatalogModule } from '#src/modules/catalog/catalog.module.js';
@@ -29,7 +30,8 @@ import { InventoryModule } from '#src/modules/inventory/inventory.module.js';
     createClsModule({ mountMiddleware: true }),
     PrismaModule,
     IdempotencyModule,
-    IdentityModule,
+    AuthModule,
+    UserProfileModule,
     HealthModule,
     MetricsModule,
     CatalogModule,

@@ -1,0 +1,35 @@
+/** Phần Hồ sơ của Tài khoản Khách hàng mà `user-profile` đọc/ghi (bảng `users`). */
+export interface CustomerProfileRecord {
+  id: string;
+  email: string;
+  fullName: string;
+  phone: string;
+  interfaceLocale: string;
+  emailLocale: string;
+}
+
+export interface ProfileChanges {
+  fullName?: string;
+  phone?: string;
+  interfaceLocale?: 'vi' | 'en';
+  emailLocale?: 'vi' | 'en';
+}
+
+export interface AddressFields {
+  fullName: string;
+  phone: string;
+  provinceCode: string;
+  provinceName: string;
+  wardCode: string;
+  wardName: string;
+  addressLine: string;
+  isDefault?: boolean;
+}
+
+export interface CustomerAddress extends AddressFields {
+  id: string;
+  userId: string;
+  isDefault: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
