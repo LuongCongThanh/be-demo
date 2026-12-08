@@ -45,9 +45,7 @@ describe('EmailThrottlerGuard', () => {
     const guard = new EmailThrottlerGuard();
     guard.canActivate(createContext({ route: '/auth/forgot-password', body: { email: 'user@example.com' } }));
 
-    expect(
-      guard.canActivate(createContext({ route: '/auth/resend-verification', body: { email: 'user@example.com' } })),
-    ).toBe(true);
+    expect(guard.canActivate(createContext({ route: '/auth/resend-verification', body: { email: 'user@example.com' } }))).toBe(true);
   });
 
   it('falls back to IP as the key when the request body has no email', () => {

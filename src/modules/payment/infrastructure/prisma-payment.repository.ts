@@ -1,10 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import type { PrismaTransactionHost } from '#src/infrastructure/database/cls-transaction-runner.js';
-import {
-  PaymentRepository,
-  type NewPaymentNotification,
-} from '#src/modules/payment/application/ports/payment.repository.js';
+import { PaymentRepository, type NewPaymentNotification } from '#src/modules/payment/application/ports/payment.repository.js';
 import type { NewPayment, Payment } from '#src/modules/payment/domain/payment.model.js';
 import { asJson, PAYMENT_SELECT, toPayment } from '#src/modules/payment/infrastructure/payment-prisma.js';
 

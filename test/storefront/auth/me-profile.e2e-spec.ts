@@ -28,8 +28,7 @@ describe('Me — Customer profile (e2e)', () => {
   const server = () => app.getHttpServer();
   const patch = (account: TestAccount, body: Record<string, unknown>) =>
     request(server()).patch('/api/v1/me').set('Authorization', `Bearer ${account.token}`).send(body);
-  const me = (account: TestAccount) =>
-    request(server()).get('/api/v1/me').set('Authorization', `Bearer ${account.token}`);
+  const me = (account: TestAccount) => request(server()).get('/api/v1/me').set('Authorization', `Bearer ${account.token}`);
 
   it('PATCH /me changes fullName, phone and both locales; GET /me reflects it', async () => {
     const customer = await accounts.create('CUSTOMER');

@@ -18,13 +18,7 @@ import {
   permissionGroups,
   sortedUnique,
 } from '#src/modules/identity/access/domain/role-rules.js';
-import type {
-  AccountClaims,
-  NewRole,
-  PermissionGroup,
-  Role,
-  RoleChanges,
-} from '#src/modules/identity/access/domain/role.model.js';
+import type { AccountClaims, NewRole, PermissionGroup, Role, RoleChanges } from '#src/modules/identity/access/domain/role.model.js';
 
 export interface RoleEdit {
   name?: string;

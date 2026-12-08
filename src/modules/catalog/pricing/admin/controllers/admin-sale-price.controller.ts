@@ -36,11 +36,7 @@ export class AdminSalePriceController {
   })
   @ApiCreatedResponse({ type: [SalePriceResponseDto] })
   @ApiErrorResponses(400, 401, 403, [404, 'Product or variant not found'], [409, 'Overlaps another sale price'])
-  create(
-    @Param('productId', ParseUUIDPipe) productId: string,
-    @Body() dto: CreateSalePriceDto,
-    @CurrentUser() user: JwtPayload,
-  ) {
+  create(@Param('productId', ParseUUIDPipe) productId: string, @Body() dto: CreateSalePriceDto, @CurrentUser() user: JwtPayload) {
     return this.service.create(productId, dto, user.sub);
   }
 

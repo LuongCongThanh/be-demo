@@ -180,9 +180,7 @@ describe('AdminProductService — variant rules (BR-CAT-02..04)', () => {
 
     h.prisma.productVariant.update.mockResolvedValue(variantRow);
     await h.variants.setVariantStatus('p1', 'v1', 'ACTIVE');
-    expect(h.prisma.productVariant.update).toHaveBeenCalledWith(
-      expect.objectContaining({ data: { status: 'ACTIVE' } }),
-    );
+    expect(h.prisma.productVariant.update).toHaveBeenCalledWith(expect.objectContaining({ data: { status: 'ACTIVE' } }));
   });
 
   it('updateVariant 404s for a variant of another product', async () => {

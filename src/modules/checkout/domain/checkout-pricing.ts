@@ -36,9 +36,7 @@ export function distributeDiscount(lines: { lineTotal: number }[], discount: num
   let remainder = totalDiscount - shares.reduce((sum, share) => sum + BigInt(share), 0n);
 
   for (let index = shares.length - 1; index >= 0 && remainder > 0; index -= 1) {
-    const additional = [remainder, BigInt(lines[index].lineTotal - shares[index])].reduce((smaller, value) =>
-      smaller < value ? smaller : value,
-    );
+    const additional = [remainder, BigInt(lines[index].lineTotal - shares[index])].reduce((smaller, value) => (smaller < value ? smaller : value));
     shares[index] += Number(additional);
     remainder -= additional;
   }

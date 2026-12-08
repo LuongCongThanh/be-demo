@@ -24,9 +24,7 @@ describe('Metrics (e2e)', () => {
   });
 
   it('GET /metrics counts failed (non-2xx) requests with the correct status_code label', async () => {
-    const failing = await request(app.getHttpServer())
-      .post('/api/v1/auth/register')
-      .send({ email: 'not-an-email', password: 'irrelevant' });
+    const failing = await request(app.getHttpServer()).post('/api/v1/auth/register').send({ email: 'not-an-email', password: 'irrelevant' });
     expect(failing.status).toBe(400);
 
     const res = await request(app.getHttpServer()).get('/metrics');

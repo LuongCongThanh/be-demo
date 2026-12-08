@@ -4,10 +4,7 @@ import { TransactionRunner } from '#src/infrastructure/database/transaction-runn
 import { InventoryService } from '#src/modules/inventory/application/inventory.service.js';
 import { PricingService } from '#src/modules/catalog/pricing/application/pricing.service.js';
 import { ProductOptionService } from '#src/modules/catalog/product-option/application/product-option.service.js';
-import {
-  ProductRepository,
-  type NewVariant,
-} from '#src/modules/catalog/product/application/ports/product.repository.js';
+import { ProductRepository, type NewVariant } from '#src/modules/catalog/product/application/ports/product.repository.js';
 import type { ProductVariant, VariantStatus } from '#src/modules/catalog/product/domain/product.model.js';
 import type { VariantResponseDto } from '#src/modules/catalog/product/presentation/variant-response.dto.js';
 import { toVariantResponse } from '#src/modules/catalog/product/presentation/variant-response.mapper.js';
@@ -69,9 +66,7 @@ export class AdminProductVariantService {
   async setVariantStatus(productId: string, variantId: string, status: VariantStatus): Promise<VariantResponseDto> {
     const variant = await this.findVariantOrThrow(productId, variantId);
     const updated =
-      variant.status === status
-        ? await this.products.findVariantWithOptions(variantId)
-        : await this.products.updateVariant(variantId, { status });
+      variant.status === status ? await this.products.findVariantWithOptions(variantId) : await this.products.updateVariant(variantId, { status });
     return toVariantResponse(updated);
   }
 

@@ -177,29 +177,14 @@ Ranh giới controller, authorization và response DTO: [api-rules.md §R5, §R7
 
 ```ts
 // resource.controller.ts
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  HttpCode,
-  HttpStatus,
-  Param,
-  ParseUUIDPipe,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { ApiCreatedResponse, ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Authorize } from '#src/security/authorization/permissions/authorize.decorator.js';
 import { Permission } from '#src/security/contracts/permission.enum.js';
 import { API_TAGS } from '#src/common/swagger/api-tags.js';
 import { ResourceService } from '#src/modules/resource/application/resource.service.js';
 import { CreateResourceDto } from '#src/modules/resource/admin/dto/create-resource.dto.js';
-import {
-  ResourceResponseDto,
-  PaginatedResourceResponseDto,
-} from '#src/modules/resource/admin/dto/resource-response.dto.js';
+import { ResourceResponseDto, PaginatedResourceResponseDto } from '#src/modules/resource/admin/dto/resource-response.dto.js';
 import { UpdateResourceDto } from '#src/modules/resource/admin/dto/update-resource.dto.js';
 import { toResourceResponse } from '#src/modules/resource/admin/mappers/resource.mapper.js';
 import { PaginationDto } from '#src/common/pagination/pagination.dto.js';
@@ -385,11 +370,7 @@ describe('Resources (e2e)', () => {
   });
 
   it('POST /resources với body thiếu field bắt buộc trả 400', async () => {
-    await request(app.getHttpServer())
-      .post('/resources')
-      .set('Authorization', `Bearer ${adminAccessToken}`)
-      .send({})
-      .expect(400);
+    await request(app.getHttpServer()).post('/resources').set('Authorization', `Bearer ${adminAccessToken}`).send({}).expect(400);
   });
 
   it('GET /resources/:id trả 404 khi không tồn tại', async () => {

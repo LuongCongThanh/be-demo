@@ -36,9 +36,7 @@ export class MailService extends MailSender {
         : null;
 
     if (!this.transporter) {
-      this.logger.warn(
-        'SMTP_HOST/SMTP_PORT/SMTP_USER/SMTP_PASS not fully set — emails will only be logged, not actually sent. See .env.example.',
-      );
+      this.logger.warn('SMTP_HOST/SMTP_PORT/SMTP_USER/SMTP_PASS not fully set — emails will only be logged, not actually sent. See .env.example.');
     }
   }
 
@@ -65,11 +63,7 @@ export class MailService extends MailSender {
   // chỉ log `devLogMessage` chứ không thử gửi thật. `devLogMessage` do caller
   // truyền vào — KHÔNG bao giờ chứa raw code/token (quy tắc bảo mật,
   // docs/auth-playbook/00-overview.md §5), vì đây vẫn là secret còn dùng được.
-  private async send(
-    to: string,
-    devLogMessage: string,
-    content: { subject: string; html: string; text: string },
-  ): Promise<void> {
+  private async send(to: string, devLogMessage: string, content: { subject: string; html: string; text: string }): Promise<void> {
     if (!this.transporter) {
       this.logger.log(devLogMessage);
       return;

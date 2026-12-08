@@ -10,9 +10,7 @@ describe('isDependencyUpdate', () => {
         headRef: 'dependabot/npm_and_yarn/x',
       }),
     ).toBe(true);
-    expect(isDependencyUpdate({ title: 'anything', actor: 'someone', headRef: 'dependabot/npm_and_yarn/x' })).toBe(
-      true,
-    );
+    expect(isDependencyUpdate({ title: 'anything', actor: 'someone', headRef: 'dependabot/npm_and_yarn/x' })).toBe(true);
   });
 
   it('recognises a human dependency bump by its Conventional Commit scope', () => {
@@ -26,12 +24,7 @@ describe('isDependencyUpdate', () => {
   });
 
   it('leaves every other PR alone', () => {
-    for (const title of [
-      'feat(cart): declare a header',
-      'chore: update deps notes',
-      'docs(deps): explain pinning',
-      'fix(depsolver): x',
-    ])
+    for (const title of ['feat(cart): declare a header', 'chore: update deps notes', 'docs(deps): explain pinning', 'fix(depsolver): x'])
       expect(isDependencyUpdate({ title, actor: 'someone', headRef: 'feature/x' })).toBe(false);
   });
 });

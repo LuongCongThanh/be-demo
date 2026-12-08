@@ -61,10 +61,7 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Verify email address using the 6-digit code sent by email' })
   @ApiOkResponse({ type: MessageResponseDto, description: 'Email verified successfully' })
-  @ApiErrorResponses(
-    [404, 'Invalid email or code'],
-    [400, 'Invalid input, code already used or expired, or too many attempts'],
-  )
+  @ApiErrorResponses([404, 'Invalid email or code'], [400, 'Invalid input, code already used or expired, or too many attempts'])
   async verifyEmail(@Body() dto: VerifyEmailDto): Promise<MessageResponseDto> {
     return this.emailVerificationService.verifyEmail(dto);
   }
@@ -99,10 +96,7 @@ export class AuthController {
   @ApiOperation({ summary: 'Sign in or create a Customer using a Google ID token' })
   @ApiOkResponse({ type: LoginResponseDto })
   @ApiErrorResponses([401, 'Invalid or unverified Google credentials'])
-  async googleLogin(
-    @Body() dto: GoogleLoginDto,
-    @Res({ passthrough: true }) response: Response,
-  ): Promise<LoginResponseDto> {
+  async googleLogin(@Body() dto: GoogleLoginDto, @Res({ passthrough: true }) response: Response): Promise<LoginResponseDto> {
     const { accessToken, rawRefreshToken, user } = await this.googleLoginService.googleLogin(dto.idToken);
     this.refreshCookie.set(response, rawRefreshToken);
     return { accessToken, user };
@@ -179,10 +173,7 @@ export class AuthController {
   @ApiOperation({ summary: 'Log out of all sessions (revokes every refresh token of the current user)' })
   @ApiOkResponse({ type: MessageResponseDto })
   @ApiErrorResponses(401)
-  async logoutAll(
-    @CurrentUser() user: JwtPayload,
-    @Res({ passthrough: true }) response: Response,
-  ): Promise<MessageResponseDto> {
+  async logoutAll(@CurrentUser() user: JwtPayload, @Res({ passthrough: true }) response: Response): Promise<MessageResponseDto> {
     await this.sessionService.logoutAll(user.sub);
 
     this.refreshCookie.clear(response);

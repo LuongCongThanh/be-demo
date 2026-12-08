@@ -4,18 +4,8 @@ import { CatalogService } from '#src/modules/catalog/application/catalog.service
 import { InventoryService } from '#src/modules/inventory/application/inventory.service.js';
 import { VoucherService } from '#src/modules/voucher/application/voucher.service.js';
 import { safeAmount } from '#src/modules/checkout/domain/checkout-input.js';
-import {
-  calculateShippingFee,
-  calculateVoucherDiscount,
-  DEFAULT_SHIPPING_FEE,
-  fingerprint,
-} from '#src/modules/checkout/domain/checkout-pricing.js';
-import type {
-  CheckoutCalculation,
-  CheckoutInput,
-  CheckoutLine,
-  CheckoutVoucher,
-} from '#src/modules/checkout/domain/checkout.model.js';
+import { calculateShippingFee, calculateVoucherDiscount, DEFAULT_SHIPPING_FEE, fingerprint } from '#src/modules/checkout/domain/checkout-pricing.js';
+import type { CheckoutCalculation, CheckoutInput, CheckoutLine, CheckoutVoucher } from '#src/modules/checkout/domain/checkout.model.js';
 
 /**
  * Bước gọi tính toán. Cùng một tình huống, Tính thử trả 400/404 còn đặt đơn trả 409 (ADR-0013); đặt đơn
@@ -32,12 +22,7 @@ export class CheckoutCalculatorService {
     private readonly vouchers: VoucherService,
   ) {}
 
-  async calculate(
-    input: CheckoutInput,
-    userId: string | undefined,
-    now: Date,
-    step: CheckoutStep,
-  ): Promise<CheckoutCalculation> {
+  async calculate(input: CheckoutInput, userId: string | undefined, now: Date, step: CheckoutStep): Promise<CheckoutCalculation> {
     const placement = step === 'placement';
     const ids = input.items.map(({ variantId }) => variantId);
     const variants = await this.catalog.getPurchasableVariants(ids, { lockForUpdate: placement, at: now });
@@ -105,12 +90,10 @@ export class CheckoutCalculatorService {
   ): Promise<CheckoutVoucher | null> {
     if (!input.voucherCode) return null;
     try {
-      return await this.vouchers.evaluate(
-        input.voucherCode,
-        { phone: input.contactPhone, ...(userId ? { userId } : {}) },
-        subtotal,
-        { lockForUpdate: placement, now },
-      );
+      return await this.vouchers.evaluate(input.voucherCode, { phone: input.contactPhone, ...(userId ? { userId } : {}) }, subtotal, {
+        lockForUpdate: placement,
+        now,
+      });
     } catch (error) {
       // Chỉ hai lỗi điều kiện Voucher; lỗi số tiền vượt phạm vi giữ 400 như trước.
       if (placement && error instanceof InvalidInputError && error.message.startsWith('Voucher "')) {

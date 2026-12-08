@@ -33,9 +33,9 @@ describe('Checkout — concurrent COD placement (e2e)', () => {
   });
 
   afterAll(async () => {
-    const orderIds = (
-      await prisma.order.findMany({ where: { contactPhone: { startsWith: PHONE_PREFIX } }, select: { id: true } })
-    ).map(({ id }) => id);
+    const orderIds = (await prisma.order.findMany({ where: { contactPhone: { startsWith: PHONE_PREFIX } }, select: { id: true } })).map(
+      ({ id }) => id,
+    );
     await prisma.awaitingDispatchItem.deleteMany({ where: { orderId: { in: orderIds } } });
     await prisma.voucherUsage.deleteMany({ where: { orderId: { in: orderIds } } });
     await vouchers.cleanup();
@@ -57,10 +57,7 @@ describe('Checkout — concurrent COD placement (e2e)', () => {
     return catalog.variant(productId, { stock, price: 150_000 });
   }
 
-  async function quote(
-    variantId: string,
-    options: { phone?: string; voucherCode?: string; quantity?: number } = {},
-  ): Promise<string> {
+  async function quote(variantId: string, options: { phone?: string; voucherCode?: string; quantity?: number } = {}): Promise<string> {
     const res = await request(server())
       .post('/api/v1/checkout/quote')
       .send({
@@ -80,8 +77,7 @@ describe('Checkout — concurrent COD placement (e2e)', () => {
   const place = (quoteId: string, idempotencyKey = key()) =>
     request(server()).post('/api/v1/checkout/orders/COD').set('Idempotency-Key', idempotencyKey).send({ quoteId });
 
-  const stock = async (variantId: string) =>
-    (await prisma.inventory.findUniqueOrThrow({ where: { variantId } })).quantity;
+  const stock = async (variantId: string) => (await prisma.inventory.findUniqueOrThrow({ where: { variantId } })).quantity;
   const ordersOf = (variantId: string) => prisma.orderItem.count({ where: { variantId } });
   const awaiting = (variantId: string) => prisma.awaitingDispatchItem.count({ where: { variantId } });
   const statuses = (responses: { status: number }[]) => responses.map((res) => res.status).sort();
@@ -144,10 +140,7 @@ describe('Checkout — concurrent COD placement (e2e)', () => {
     // Mỗi người mua một Biến thể: đơn của người này không làm lệch quote của người kia, nên 409 chỉ có thể do giới hạn Voucher.
     const [first, second] = [await variant(10), await variant(10)];
     const voucher = await vouchers.create(admin.id, { totalLimit: 1 });
-    const [a, b] = [
-      await quote(first, { voucherCode: voucher.code }),
-      await quote(second, { voucherCode: voucher.code }),
-    ];
+    const [a, b] = [await quote(first, { voucherCode: voucher.code }), await quote(second, { voucherCode: voucher.code })];
 
     const results = await Promise.all([place(a), place(b)]);
 

@@ -1,9 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { VariantStatus } from '#src/modules/catalog/product/domain/product.model.js';
-import {
-  ColorSummaryDto,
-  SizeSummaryDto,
-} from '#src/modules/catalog/product-option/presentation/option-summary.dto.js';
+import { ColorSummaryDto, SizeSummaryDto } from '#src/modules/catalog/product-option/presentation/option-summary.dto.js';
 
 export class VariantResponseDto {
   @ApiProperty()

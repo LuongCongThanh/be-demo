@@ -41,12 +41,7 @@ export class SessionIssuer {
    * permissions[], sessionVersion) — Quyền tính ở đây (login/refresh), request sau chỉ đọc từ token, không
    * truy vấn DB. KHÔNG nhét passwordHash/refresh token/dữ liệu cá nhân (JWT payload không được mã hoá).
    */
-  async signAccessToken(user: {
-    id: string;
-    email: string;
-    role: AccountType;
-    sessionVersion: number;
-  }): Promise<string> {
+  async signAccessToken(user: { id: string; email: string; role: AccountType; sessionVersion: number }): Promise<string> {
     const { roles, permissions } = await this.accessClaims.resolve(user);
     return this.jwtService.sign({
       sub: user.id,

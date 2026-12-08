@@ -123,10 +123,7 @@ describe('Auth — POST /auth/logout, POST /auth/logout-all (e2e)', () => {
       const otherUser = await createUser('other-user');
       const otherUserToken = await createRefreshTokenFor(otherUser.id);
 
-      const res = await request(app.getHttpServer())
-        .post('/api/v1/auth/logout-all')
-        .set('Authorization', `Bearer ${accessToken}`)
-        .expect(200);
+      const res = await request(app.getHttpServer()).post('/api/v1/auth/logout-all').set('Authorization', `Bearer ${accessToken}`).expect(200);
 
       expect(res.body).toEqual({ message: 'Logged out of all devices' });
 

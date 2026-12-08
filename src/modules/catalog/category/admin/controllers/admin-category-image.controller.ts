@@ -8,10 +8,7 @@ import { AdminCategoryImageService } from '#src/modules/catalog/category/applica
 import { ImageStorage } from '#src/infrastructure/storage/storage.port.js';
 import { adminCategory } from '#src/modules/catalog/category/admin/mappers/category-response.mapper.js';
 import { CategoryImageSlot } from '#src/modules/catalog/category/domain/image/category-image-slot.enum.js';
-import {
-  PresignCategoryImageDto,
-  SetCategoryImageDto,
-} from '#src/modules/catalog/category/admin/dto/image/category-image.dto.js';
+import { PresignCategoryImageDto, SetCategoryImageDto } from '#src/modules/catalog/category/admin/dto/image/category-image.dto.js';
 import { CategoryResponseDto } from '#src/modules/catalog/category/admin/dto/category/category-response.dto.js';
 import { PresignedImageUploadResponseDto } from '#src/modules/catalog/product/presentation/presigned-image-upload-response.dto.js';
 

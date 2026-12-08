@@ -477,11 +477,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: catalog chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -551,11 +547,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: catalog chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -680,11 +672,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: catalog chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -817,11 +805,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: catalog chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -939,11 +923,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: catalog chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -1044,11 +1024,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: catalog chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -1173,11 +1149,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: catalog chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -1310,11 +1282,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: catalog chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -1403,11 +1371,7 @@
       }
     },
     {
-      "files": [
-        "src/modules/catalog/product/admin/**",
-        "src/modules/catalog/product/storefront/**",
-        "src/modules/catalog/product/presentation/**"
-      ],
+      "files": ["src/modules/catalog/product/admin/**", "src/modules/catalog/product/storefront/**", "src/modules/catalog/product/presentation/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -1432,11 +1396,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: catalog chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -1537,11 +1497,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: catalog chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -1666,11 +1622,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: catalog chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -1803,11 +1755,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: catalog chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -1925,11 +1873,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: catalog chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -2030,11 +1974,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: catalog chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -2159,11 +2099,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: catalog chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -2296,11 +2232,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: catalog chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -2389,11 +2321,7 @@
       }
     },
     {
-      "files": [
-        "src/modules/catalog/pricing/admin/**",
-        "src/modules/catalog/pricing/storefront/**",
-        "src/modules/catalog/pricing/presentation/**"
-      ],
+      "files": ["src/modules/catalog/pricing/admin/**", "src/modules/catalog/pricing/storefront/**", "src/modules/catalog/pricing/presentation/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -2418,11 +2346,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: catalog chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -2523,11 +2447,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: checkout chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -2625,11 +2545,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: checkout chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -2735,11 +2651,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: checkout chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -2801,11 +2713,7 @@
       }
     },
     {
-      "files": [
-        "src/modules/checkout/admin/**",
-        "src/modules/checkout/storefront/**",
-        "src/modules/checkout/presentation/**"
-      ],
+      "files": ["src/modules/checkout/admin/**", "src/modules/checkout/storefront/**", "src/modules/checkout/presentation/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -2830,11 +2738,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: checkout chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -2908,11 +2812,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: identity chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -2982,11 +2882,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: identity chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -3102,11 +2998,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: identity chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -3230,11 +3122,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: identity chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -3314,11 +3202,7 @@
       }
     },
     {
-      "files": [
-        "src/modules/identity/auth/admin/**",
-        "src/modules/identity/auth/storefront/**",
-        "src/modules/identity/auth/presentation/**"
-      ],
+      "files": ["src/modules/identity/auth/admin/**", "src/modules/identity/auth/storefront/**", "src/modules/identity/auth/presentation/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -3343,11 +3227,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: identity chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -3439,11 +3319,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: identity chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -3559,11 +3435,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: identity chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -3687,11 +3559,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: identity chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -3771,11 +3639,7 @@
       }
     },
     {
-      "files": [
-        "src/modules/identity/access/admin/**",
-        "src/modules/identity/access/storefront/**",
-        "src/modules/identity/access/presentation/**"
-      ],
+      "files": ["src/modules/identity/access/admin/**", "src/modules/identity/access/storefront/**", "src/modules/identity/access/presentation/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -3800,11 +3664,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: identity chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -3896,11 +3756,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: identity chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -4016,11 +3872,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: identity chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -4144,11 +3996,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: identity chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -4257,11 +4105,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: identity chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -4353,11 +4197,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: inventory chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -4455,11 +4295,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: inventory chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -4565,11 +4401,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: inventory chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -4631,11 +4463,7 @@
       }
     },
     {
-      "files": [
-        "src/modules/inventory/admin/**",
-        "src/modules/inventory/storefront/**",
-        "src/modules/inventory/presentation/**"
-      ],
+      "files": ["src/modules/inventory/admin/**", "src/modules/inventory/storefront/**", "src/modules/inventory/presentation/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -4660,11 +4488,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: inventory chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -4738,11 +4562,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: payment chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -4840,11 +4660,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: payment chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -4950,11 +4766,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: payment chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -5016,11 +4828,7 @@
       }
     },
     {
-      "files": [
-        "src/modules/payment/admin/**",
-        "src/modules/payment/storefront/**",
-        "src/modules/payment/presentation/**"
-      ],
+      "files": ["src/modules/payment/admin/**", "src/modules/payment/storefront/**", "src/modules/payment/presentation/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -5045,11 +4853,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: payment chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -5123,11 +4927,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: voucher chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -5225,11 +5025,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: voucher chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -5335,11 +5131,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: voucher chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {
@@ -5401,11 +5193,7 @@
       }
     },
     {
-      "files": [
-        "src/modules/voucher/admin/**",
-        "src/modules/voucher/storefront/**",
-        "src/modules/voucher/presentation/**"
-      ],
+      "files": ["src/modules/voucher/admin/**", "src/modules/voucher/storefront/**", "src/modules/voucher/presentation/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -5430,11 +5218,7 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": [
-                  "#src/modules/cart/**",
-                  "!#src/modules/cart/cart.module.js",
-                  "!#src/modules/cart/application/cart.service.js"
-                ],
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: voucher chỉ import cart.module.js và application/cart.service.js của module cart."
               },
               {

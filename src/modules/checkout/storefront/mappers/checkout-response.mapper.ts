@@ -3,12 +3,7 @@ import type { CheckoutQuoteResult, OrderConfirmation } from '#src/modules/checko
 import type { CheckoutQuoteResponseDto } from '#src/modules/checkout/storefront/dto/checkout-quote-response.dto.js';
 import type { PlacedOrderResponseDto } from '#src/modules/checkout/storefront/dto/placed-order-response.dto.js';
 
-export function toQuoteResponse({
-  quoteId,
-  calculation,
-  expiresAt,
-  voucherCode,
-}: CheckoutQuoteResult): CheckoutQuoteResponseDto {
+export function toQuoteResponse({ quoteId, calculation, expiresAt, voucherCode }: CheckoutQuoteResult): CheckoutQuoteResponseDto {
   return {
     quoteId,
     items: calculation.lines.map(({ reservedQuantity: _reserved, weightGrams: _weight, ...line }) => line),

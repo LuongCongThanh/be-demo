@@ -6,11 +6,7 @@ export abstract class PurchasableVariantRepository {
    * `lockForUpdate` khoá các dòng `product_variants` theo id tăng dần trước khi đọc; chỉ dùng trong
    * `TransactionRunner.run()`.
    */
-  abstract findPurchasable(
-    variantIds: string[],
-    at: Date,
-    options: { lockForUpdate: boolean },
-  ): Promise<PurchasableVariant[]>;
+  abstract findPurchasable(variantIds: string[], at: Date, options: { lockForUpdate: boolean }): Promise<PurchasableVariant[]>;
 
   /** Tóm tắt Biến thể trong `variantIds` bất kể trạng thái Biến thể/Sản phẩm, kèm Giá khuyến mãi hiệu lực tại `at`. */
   abstract findSummaries(variantIds: string[], at: Date): Promise<VariantSummary[]>;

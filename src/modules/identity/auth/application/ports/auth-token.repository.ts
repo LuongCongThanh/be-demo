@@ -1,8 +1,4 @@
-import type {
-  EmailVerificationRecord,
-  PasswordResetRecord,
-  RefreshSession,
-} from '#src/modules/identity/auth/domain/auth-token.model.js';
+import type { EmailVerificationRecord, PasswordResetRecord, RefreshSession } from '#src/modules/identity/auth/domain/auth-token.model.js';
 
 /** Mọi đọc/ghi `refresh_tokens`, `email_verification_tokens` và `password_reset_tokens` (chỉ lưu hash). */
 export abstract class AuthTokenRepository {

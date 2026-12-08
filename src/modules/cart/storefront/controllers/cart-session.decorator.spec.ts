@@ -5,9 +5,7 @@ import { CART_SESSION_HEADER } from '#src/modules/cart/storefront/controllers/ca
 // The published contract (CI checks it matches the code) must declare the guest cart header, so consumers
 // generate it instead of guessing it (BR-CRT-01, BR-CRT-02).
 type Operation = { parameters?: { in: string; name: string; required?: boolean }[] };
-const contract = JSON.parse(
-  readFileSync(new URL('../../../../../docs/openapi/openapi.json', import.meta.url), 'utf8'),
-) as {
+const contract = JSON.parse(readFileSync(new URL('../../../../../docs/openapi/openapi.json', import.meta.url), 'utf8')) as {
   paths: Record<string, Record<string, Operation>>;
 };
 const header = (path: string, method: string) =>
@@ -34,9 +32,8 @@ describe('X-Cart-Session in the API Contract', () => {
   });
 
   it('the guest cart response documents sessionId', () => {
-    const schema = (
-      contract as unknown as { components: { schemas: Record<string, { properties: Record<string, unknown> }> } }
-    ).components.schemas.CartResponseDto;
+    const schema = (contract as unknown as { components: { schemas: Record<string, { properties: Record<string, unknown> }> } }).components.schemas
+      .CartResponseDto;
     expect(schema.properties).toHaveProperty('sessionId');
   });
 });

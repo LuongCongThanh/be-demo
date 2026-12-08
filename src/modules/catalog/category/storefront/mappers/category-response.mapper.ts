@@ -4,11 +4,7 @@ import type { CategoryWithTranslations } from '#src/modules/catalog/category/dom
 import type { CategoryTreeNode } from '#src/modules/catalog/category/domain/tree/category-tree.js';
 import type { CategoryTreeNodeDto } from '#src/modules/catalog/category/storefront/dto/category/category-tree-node.dto.js';
 
-export function categoryContent(
-  category: CategoryWithTranslations,
-  storage: ImageStorage,
-  locale: CategoryLocale = 'vi',
-) {
+export function categoryContent(category: CategoryWithTranslations, storage: ImageStorage, locale: CategoryLocale = 'vi') {
   const english = category.translations.find((translation) => translation.locale === 'en');
   const resolved = category.translations.find((translation) => translation.locale === locale);
   const resolvedName = resolved?.name ?? null;
@@ -21,11 +17,7 @@ export function categoryContent(
   };
 }
 
-export function publicCategory(
-  category: CategoryWithTranslations,
-  storage: ImageStorage,
-  locale: CategoryLocale = 'vi',
-) {
+export function publicCategory(category: CategoryWithTranslations, storage: ImageStorage, locale: CategoryLocale = 'vi') {
   return {
     id: category.id,
     slug: category.slug,

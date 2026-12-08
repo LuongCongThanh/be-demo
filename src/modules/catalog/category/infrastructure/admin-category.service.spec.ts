@@ -49,9 +49,7 @@ describe('AdminCategoryService', () => {
 
       const result = await service.create({ name: 'Shoes' });
 
-      expect(prismaMock.category.findUnique).toHaveBeenCalledWith(
-        expect.objectContaining({ where: { slug: 'shoes' } }),
-      );
+      expect(prismaMock.category.findUnique).toHaveBeenCalledWith(expect.objectContaining({ where: { slug: 'shoes' } }));
       expect(prismaMock.category.create).toHaveBeenCalledWith({
         data: {
           name: 'Shoes',

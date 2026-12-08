@@ -15,9 +15,7 @@ const contract = {
 
 describe('e2e contract coverage', () => {
   it('turns `{param}` into the Express `:param` form', () => {
-    expect(toExpressRoute('/api/v1/products/{id}/variants/{variantId}')).toBe(
-      '/api/v1/products/:id/variants/:variantId',
-    );
+    expect(toExpressRoute('/api/v1/products/{id}/variants/{variantId}')).toBe('/api/v1/products/:id/variants/:variantId');
   });
 
   it('lists every operation of the contract, ignoring non-method keys', () => {

@@ -61,8 +61,7 @@ describe('Roles and role assignment — Back-office (e2e)', () => {
   const roleName = (tag = '') => `${ROLE_PREFIX} ${tag}${randomUUID().slice(0, 8)}`;
   const createRole = (body: Record<string, unknown>, account: TestAccount = admin) =>
     request(server()).post('/api/v1/admin/roles').set(as(account)).send(body);
-  const patchRole = (id: string, body: Record<string, unknown>) =>
-    request(server()).patch(`/api/v1/admin/roles/${id}`).set(as(admin)).send(body);
+  const patchRole = (id: string, body: Record<string, unknown>) => request(server()).patch(`/api/v1/admin/roles/${id}`).set(as(admin)).send(body);
   const assign = (accountId: string, roleId: string, account: TestAccount = admin) =>
     request(server()).put(`/api/v1/admin/internal-accounts/${accountId}/roles/${roleId}`).set(as(account));
   const unassign = (accountId: string, roleId: string) =>
@@ -98,10 +97,7 @@ describe('Roles and role assignment — Back-office (e2e)', () => {
 
       await request(server()).get('/api/v1/admin/roles').set(as(roleViewer)).expect(200);
       await createRole({ name: roleName(), permissions: [] }, roleViewer).expect(403);
-      await request(server())
-        .get(`/api/v1/admin/internal-accounts/${staff.id}/roles`)
-        .set(as(accountViewer))
-        .expect(200);
+      await request(server()).get(`/api/v1/admin/internal-accounts/${staff.id}/roles`).set(as(accountViewer)).expect(200);
       await assign(staff.id, role.id, accountViewer).expect(403);
     });
   });
@@ -116,9 +112,7 @@ describe('Roles and role assignment — Back-office (e2e)', () => {
 
     it('POST creates (201); a duplicate name is 409; an unknown permission is 400; the list and detail show it; unknown 404; bad id 400', async () => {
       const name = roleName('create');
-      const role = (
-        await createRole({ name, description: 'Warehouse', permissions: [Permission.CATALOG_PRODUCT_VIEW] }).expect(201)
-      ).body as Role;
+      const role = (await createRole({ name, description: 'Warehouse', permissions: [Permission.CATALOG_PRODUCT_VIEW] }).expect(201)).body as Role;
       expect(role).toMatchObject({
         name,
         description: 'Warehouse',
@@ -132,11 +126,7 @@ describe('Roles and role assignment — Back-office (e2e)', () => {
 
       const found: string[] = [];
       for (let page = 1; !found.includes(role.id); page++) {
-        const res = await request(server())
-          .get('/api/v1/admin/roles')
-          .query({ page, limit: 100 })
-          .set(as(admin))
-          .expect(200);
+        const res = await request(server()).get('/api/v1/admin/roles').query({ page, limit: 100 }).set(as(admin)).expect(200);
         found.push(...(res.body.data as Role[]).map((r) => r.id));
         if (page >= (res.body.meta.totalPages as number)) break;
       }
@@ -196,10 +186,7 @@ describe('Roles and role assignment — Back-office (e2e)', () => {
     it('GET account roles is 200; a Customer id is 404', async () => {
       const customer = await accounts.create('CUSTOMER');
 
-      const res = await request(server())
-        .get(`/api/v1/admin/internal-accounts/${staff.id}/roles`)
-        .set(as(admin))
-        .expect(200);
+      const res = await request(server()).get(`/api/v1/admin/internal-accounts/${staff.id}/roles`).set(as(admin)).expect(200);
       expect(res.body).toMatchObject({
         accountId: staff.id,
         roles: expect.arrayContaining([expect.objectContaining({ id: systemRoles.staff })]),

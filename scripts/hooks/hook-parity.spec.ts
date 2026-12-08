@@ -58,11 +58,7 @@ function isDenyOutput(stdout: string) {
   for (const line of stdout.split('\n')) {
     try {
       const output = JSON.parse(line);
-      if (
-        output?.permissionDecision === 'deny' ||
-        output?.hookSpecificOutput?.permissionDecision === 'deny' ||
-        output?.decision === 'block'
-      ) {
+      if (output?.permissionDecision === 'deny' || output?.hookSpecificOutput?.permissionDecision === 'deny' || output?.decision === 'block') {
         return true;
       }
     } catch {
@@ -98,11 +94,7 @@ function shell(command: string): ToolCall {
 // Codex may touch several files in one patch; other agents edit one file per call.
 function edit(agent: Agent, ...filePaths: string[]): ToolCall {
   if (agent === 'codex') {
-    const patch = [
-      '*** Begin Patch',
-      ...filePaths.flatMap((path) => [`*** Update File: ${path}`, '@@', '-old', '+new']),
-      '*** End Patch',
-    ].join('\n');
+    const patch = ['*** Begin Patch', ...filePaths.flatMap((path) => [`*** Update File: ${path}`, '@@', '-old', '+new']), '*** End Patch'].join('\n');
     return { toolName: 'apply_patch', payload: { tool_name: 'apply_patch', tool_input: { command: patch } } };
   }
   const filePath = filePaths[filePaths.length - 1];
@@ -147,10 +139,7 @@ for (const args of [
 const FEATURE_BRANCH_GIT_ENV = { GIT_DIR: join(featureBranchRepo, '.git'), GIT_WORK_TREE: repoRoot };
 
 const controllerWithoutSummary = join(fixtureDir, 'widgets.controller.ts');
-writeFileSync(
-  controllerWithoutSummary,
-  "@Controller('widgets')\nexport class WidgetsController {\n  @Get()\n  list() {}\n}\n",
-);
+writeFileSync(controllerWithoutSummary, "@Controller('widgets')\nexport class WidgetsController {\n  @Get()\n  list() {}\n}\n");
 
 const bodyWithTemplate = join(fixtureDir, 'body.md');
 writeFileSync(

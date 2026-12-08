@@ -27,8 +27,7 @@ export class AdminCategoryImageService {
   async set(id: string, slot: CategoryImageSlot, storageKey: string | null) {
     await this.find(id);
     if (storageKey !== null) {
-      if (!isCategoryImageKey(id, slot, storageKey))
-        throw new InvalidInputError('storageKey was not issued for this category image slot');
+      if (!isCategoryImageKey(id, slot, storageKey)) throw new InvalidInputError('storageKey was not issued for this category image slot');
       const image = await this.storage.findImage(storageKey);
       if (
         !image ||

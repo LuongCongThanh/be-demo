@@ -111,19 +111,15 @@ describe('Vouchers — Back-office (e2e)', () => {
     it('lists with { data, meta }, filters q by part of the code in any case and by status; limit 101 is 400', async () => {
       const tag = randomUUID().slice(0, 6).toUpperCase();
       const active = (await post(body({ code: `${CODE_PREFIX}Q${tag}A` }))).body as { id: string };
-      const upcoming = (await post(body({ code: `${CODE_PREFIX}Q${tag}B`, startsAt: iso(DAY), endsAt: iso(2 * DAY) })))
-        .body as { id: string };
-      const list = (query: Record<string, string | number>) =>
-        request(server()).get('/api/v1/admin/vouchers').query(query).set(as(admin));
+      const upcoming = (await post(body({ code: `${CODE_PREFIX}Q${tag}B`, startsAt: iso(DAY), endsAt: iso(2 * DAY) }))).body as { id: string };
+      const list = (query: Record<string, string | number>) => request(server()).get('/api/v1/admin/vouchers').query(query).set(as(admin));
 
       const byCode = await list({ q: `q${tag}`.toLowerCase(), limit: 100 }).expect(200);
       expect(byCode.body).toMatchObject({ data: expect.any(Array), meta: expect.objectContaining({ total: 2 }) });
       expect((byCode.body.data as { id: string }[]).map((v) => v.id).sort()).toEqual([active.id, upcoming.id].sort());
 
       const onlyUpcoming = await list({ q: `Q${tag}`, status: 'UPCOMING' }).expect(200);
-      expect((onlyUpcoming.body.data as { id: string; status: string }[]).map((v) => [v.id, v.status])).toEqual([
-        [upcoming.id, 'UPCOMING'],
-      ]);
+      expect((onlyUpcoming.body.data as { id: string; status: string }[]).map((v) => [v.id, v.status])).toEqual([[upcoming.id, 'UPCOMING']]);
       await list({ limit: 101 }).expect(400);
     });
 
@@ -171,12 +167,7 @@ describe('Vouchers — Back-office (e2e)', () => {
       // Lượt dùng tính theo `used_count` (service khoá theo cột này); `voucher_usages` cần một đơn thật nên không chèn ở đây.
       const voucher = await fixtures.create(admin.id, { usedCount: 3, totalLimit: 10 });
 
-      for (const locked of [
-        { value: 30_000 },
-        { type: 'PERCENT', value: 10 },
-        { minSubtotal: 1 },
-        { startsAt: iso(-2 * DAY) },
-      ]) {
+      for (const locked of [{ value: 30_000 }, { type: 'PERCENT', value: 10 }, { minSubtotal: 1 }, { startsAt: iso(-2 * DAY) }]) {
         await patch(voucher.id, locked).expect(409);
       }
       const res = await patch(voucher.id, {

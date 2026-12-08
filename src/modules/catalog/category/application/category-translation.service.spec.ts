@@ -35,9 +35,7 @@ function setup(locale = 'en') {
   const worker: CategoryTranslationJobRepository = {
     findEnabledLocales: vi.fn(async () => [{ locale, generation: enabledGeneration }]),
     findPendingTranslations: vi.fn(async (locales, at) =>
-      locales.includes(locale) && row.status === 'PENDING' && (!row.leaseUntil || row.leaseUntil <= at)
-        ? [{ ...row.job }]
-        : [],
+      locales.includes(locale) && row.status === 'PENDING' && (!row.leaseUntil || row.leaseUntil <= at) ? [{ ...row.job }] : [],
     ),
     claimTranslation: vi.fn(async (job, now, leaseUntil) => {
       if (!isCurrent(job) || (row.leaseUntil && row.leaseUntil > now)) return false;
@@ -72,15 +70,12 @@ function setup(locale = 'en') {
 }
 
 describe('durable category translation worker', () => {
-  it.each(['en', 'fr', 'de'])(
-    'translates pending %s rows using the target locale and clears the lease',
-    async (locale) => {
-      const { row, service, translator } = setup(locale);
-      await service.tick();
-      expect(row).toMatchObject({ name: 'T-shirts', status: 'TRANSLATED', leaseUntil: null });
-      expect(translator.translate).toHaveBeenCalledWith('Áo thun', locale);
-    },
-  );
+  it.each(['en', 'fr', 'de'])('translates pending %s rows using the target locale and clears the lease', async (locale) => {
+    const { row, service, translator } = setup(locale);
+    await service.tick();
+    expect(row).toMatchObject({ name: 'T-shirts', status: 'TRANSLATED', leaseUntil: null });
+    expect(translator.translate).toHaveBeenCalledWith('Áo thun', locale);
+  });
   it.each(['MANUAL', 'REVIEW', 'FAILED', 'TRANSLATED'] as const)('does not backfill %s names', async (status) => {
     const { row, service, translator } = setup();
     row.status = status;

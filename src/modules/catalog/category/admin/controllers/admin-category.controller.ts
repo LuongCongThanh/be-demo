@@ -1,16 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  HttpCode,
-  HttpStatus,
-  Param,
-  ParseUUIDPipe,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { ApiCreatedResponse, ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ImageStorage } from '#src/infrastructure/storage/storage.port.js';
 import { adminCategory } from '#src/modules/catalog/category/admin/mappers/category-response.mapper.js';
@@ -105,11 +93,7 @@ export class AdminCategoryController {
   @ApiOperation({ summary: 'Set a manual category translation or request retranslation (ADMIN only)' })
   @ApiOkResponse({ type: CategoryTranslationResponseDto })
   @ApiErrorResponses(400, 401, 403, 404)
-  updateTranslation(
-    @Param('id', ParseUUIDPipe) id: string,
-    @Param('locale') locale: string,
-    @Body() dto: UpdateCategoryTranslationDto,
-  ) {
+  updateTranslation(@Param('id', ParseUUIDPipe) id: string, @Param('locale') locale: string, @Body() dto: UpdateCategoryTranslationDto) {
     return this.translationService.updateTranslation(id, locale, dto.name);
   }
 

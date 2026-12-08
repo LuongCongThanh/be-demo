@@ -3,11 +3,7 @@ import { UnavailableError } from '#src/common/errors/business-errors.js';
 const TIMEOUT_MS = 10_000;
 
 /** POST JSON tới Cổng và đọc object JSON trả về. Mạng lỗi, HTTP khác 2xx hay body lạ → `UnavailableError`. */
-export async function postJson(
-  url: string,
-  body: Record<string, unknown>,
-  provider: string,
-): Promise<Record<string, unknown>> {
+export async function postJson(url: string, body: Record<string, unknown>, provider: string): Promise<Record<string, unknown>> {
   let response: Response;
   try {
     response = await fetch(url, {

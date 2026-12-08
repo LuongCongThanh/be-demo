@@ -84,8 +84,7 @@ export class AdminVoucherService {
 
       const type: VoucherType = changes.type ?? current.type;
       // Đổi sang FIXED mà không gửi maxDiscount: bỏ mức tối đa (chỉ áp cho %).
-      const maxDiscount =
-        changes.maxDiscount !== undefined ? changes.maxDiscount : type === 'FIXED' ? null : current.maxDiscount;
+      const maxDiscount = changes.maxDiscount !== undefined ? changes.maxDiscount : type === 'FIXED' ? null : current.maxDiscount;
       assertTerms({
         type,
         value: changes.value ?? current.value,

@@ -19,12 +19,7 @@ export class VoucherService {
    * `lockForUpdate` khoá dòng Voucher theo `code`; chỉ dùng trong `TransactionRunner.run()`,
    * ngoài giao dịch sẽ ném lỗi (lỗi lập trình).
    */
-  async evaluate(
-    code: string,
-    buyer: VoucherBuyer,
-    subtotal: number,
-    options?: { lockForUpdate?: boolean; now?: Date },
-  ): Promise<VoucherSnapshot> {
+  async evaluate(code: string, buyer: VoucherBuyer, subtotal: number, options?: { lockForUpdate?: boolean; now?: Date }): Promise<VoucherSnapshot> {
     const voucher = await this.vouchers.findByCode(code, { lockForUpdate: options?.lockForUpdate });
     if (!voucher || !isApplicable(voucher, subtotal, options?.now ?? new Date())) {
       throw new InvalidInputError(`Voucher "${code}" is unavailable or does not meet its conditions`);

@@ -36,9 +36,9 @@ describe('AdminProductService', () => {
     it('throws NotFoundError when categoryId does not exist', async () => {
       prismaMock.category.findUnique.mockResolvedValue(null);
 
-      await expect(
-        service.create({ name: 'Áo thun', categoryId: 'missing-category-id', weightGrams: 100, gender: 'UNISEX' }),
-      ).rejects.toThrow(NotFoundError);
+      await expect(service.create({ name: 'Áo thun', categoryId: 'missing-category-id', weightGrams: 100, gender: 'UNISEX' })).rejects.toThrow(
+        NotFoundError,
+      );
       expect(prismaMock.product.create).not.toHaveBeenCalled();
     });
 
@@ -46,9 +46,7 @@ describe('AdminProductService', () => {
       prismaMock.category.findUnique.mockResolvedValue({ id: 'cat-1' });
       prismaMock.product.findUnique.mockResolvedValue({ id: 'existing-product', slug: 'ao-thun' });
 
-      await expect(
-        service.create({ name: 'Áo Thun', categoryId: 'cat-1', weightGrams: 100, gender: 'UNISEX' }),
-      ).rejects.toThrow(ConflictError);
+      await expect(service.create({ name: 'Áo Thun', categoryId: 'cat-1', weightGrams: 100, gender: 'UNISEX' })).rejects.toThrow(ConflictError);
       expect(prismaMock.product.create).not.toHaveBeenCalled();
     });
 
@@ -72,9 +70,7 @@ describe('AdminProductService', () => {
     it('throws InvalidInputError when name produces an empty slug', async () => {
       prismaMock.category.findUnique.mockResolvedValue({ id: 'cat-1' });
 
-      await expect(
-        service.create({ name: '!!!', categoryId: 'cat-1', weightGrams: 100, gender: 'UNISEX' }),
-      ).rejects.toThrow(InvalidInputError);
+      await expect(service.create({ name: '!!!', categoryId: 'cat-1', weightGrams: 100, gender: 'UNISEX' })).rejects.toThrow(InvalidInputError);
       expect(prismaMock.product.findUnique).not.toHaveBeenCalled();
       expect(prismaMock.product.create).not.toHaveBeenCalled();
     });

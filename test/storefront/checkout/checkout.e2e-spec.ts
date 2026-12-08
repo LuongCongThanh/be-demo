@@ -102,24 +102,12 @@ describe('Checkout — COD (e2e)', () => {
 
     const idempotencyKey = `${IDEMPOTENCY_PREFIX}${randomUUID()}`;
     const [first, retry] = await Promise.all([
-      request(server())
-        .post('/api/v1/checkout/orders/COD')
-        .set('Idempotency-Key', idempotencyKey)
-        .send({ quoteId: quote.quoteId })
-        .expect(201),
-      request(server())
-        .post('/api/v1/checkout/orders/COD')
-        .set('Idempotency-Key', idempotencyKey)
-        .send({ quoteId: quote.quoteId })
-        .expect(201),
+      request(server()).post('/api/v1/checkout/orders/COD').set('Idempotency-Key', idempotencyKey).send({ quoteId: quote.quoteId }).expect(201),
+      request(server()).post('/api/v1/checkout/orders/COD').set('Idempotency-Key', idempotencyKey).send({ quoteId: quote.quoteId }).expect(201),
     ]);
 
     expect(retry.body).toEqual(first.body);
-    await request(server())
-      .post('/api/v1/checkout/orders/COD')
-      .set('Idempotency-Key', idempotencyKey)
-      .send({ quoteId: randomUUID() })
-      .expect(409);
+    await request(server()).post('/api/v1/checkout/orders/COD').set('Idempotency-Key', idempotencyKey).send({ quoteId: randomUUID() }).expect(409);
 
     const order = await prisma.order.findUniqueOrThrow({ where: { quoteId: quote.quoteId } });
     expect(order).toMatchObject({ userId: null, paymentMethod: 'COD', status: 'PLACED', total: BigInt(330_000) });
@@ -254,10 +242,7 @@ describe('Checkout — COD (e2e)', () => {
       const variantId = await createVariant();
       const productId = (await prisma.productVariant.findUniqueOrThrow({ where: { id: variantId } })).productId;
       const quote = await createQuote(variantId);
-      await request(server())
-        .post(`/api/v1/admin/products/${productId}/variants/${variantId}/archive`)
-        .set(auth(adminToken))
-        .expect(200);
+      await request(server()).post(`/api/v1/admin/products/${productId}/variants/${variantId}/archive`).set(auth(adminToken)).expect(200);
 
       await expectRefused(quote.quoteId, variantId, 409);
     });

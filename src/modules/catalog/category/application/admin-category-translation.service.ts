@@ -93,10 +93,7 @@ export class AdminCategoryTranslationService {
     }
   }
 
-  private async lockTranslationTarget(
-    id: string,
-    locale: string,
-  ): Promise<{ sourceVersion: number; generation: number }> {
+  private async lockTranslationTarget(id: string, locale: string): Promise<{ sourceVersion: number; generation: number }> {
     await this.languages.acquireCategoryLanguageWriteLock();
     const sourceVersion = await this.lockCategoryForTranslationEdit(id);
     const language = await this.languages.findCategoryLanguage(locale);

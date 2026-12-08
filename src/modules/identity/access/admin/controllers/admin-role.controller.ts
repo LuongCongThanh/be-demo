@@ -1,17 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  HttpCode,
-  HttpStatus,
-  Param,
-  ParseUUIDPipe,
-  Patch,
-  Post,
-  Put,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Put, Query } from '@nestjs/common';
 import { ApiCreatedResponse, ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Authorize } from '#src/security/authorization/permissions/authorize.decorator.js';
 import { CurrentUser } from '#src/security/authentication/current-user.decorator.js';
@@ -22,10 +9,7 @@ import { ApiErrorResponses } from '#src/common/swagger/api-error-responses.decor
 import { API_TAGS } from '#src/common/swagger/api-tags.js';
 import { AccessService } from '#src/modules/identity/access/application/access.service.js';
 import { AccountRoleService } from '#src/modules/identity/access/application/account-role.service.js';
-import {
-  toPaginatedRoleResponse,
-  toRoleResponse,
-} from '#src/modules/identity/access/admin/mappers/role-response.mapper.js';
+import { toPaginatedRoleResponse, toRoleResponse } from '#src/modules/identity/access/admin/mappers/role-response.mapper.js';
 import { CreateRoleDto } from '#src/modules/identity/access/admin/dto/create-role.dto.js';
 import { UpdateRoleDto } from '#src/modules/identity/access/admin/dto/update-role.dto.js';
 import { PaginatedRoleResponseDto, RoleResponseDto } from '#src/modules/identity/access/admin/dto/role-response.dto.js';
@@ -83,18 +67,8 @@ export class AdminRoleController {
     summary: `Edit a role's description, name or permissions (requires ADMINISTRATION_ROLE_MANAGE). ${ROLE_CHANGE_ENDS_SESSIONS} The Admin role is read-only; system roles cannot be renamed.`,
   })
   @ApiOkResponse({ type: RoleResponseDto })
-  @ApiErrorResponses(
-    400,
-    401,
-    403,
-    [404, 'Role not found'],
-    [409, 'Name in use, Admin role is read-only, or system role rename'],
-  )
-  async updateRole(
-    @Param('id', ParseUUIDPipe) id: string,
-    @Body() dto: UpdateRoleDto,
-    @CurrentUser() user: JwtPayload,
-  ) {
+  @ApiErrorResponses(400, 401, 403, [404, 'Role not found'], [409, 'Name in use, Admin role is read-only, or system role rename'])
+  async updateRole(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateRoleDto, @CurrentUser() user: JwtPayload) {
     return toRoleResponse(await this.access.updateRole(id, dto, user.sub));
   }
 
@@ -102,8 +76,7 @@ export class AdminRoleController {
   @Authorize(Permission.ADMINISTRATION_ROLE_MANAGE)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
-    summary:
-      'Delete a role (requires ADMINISTRATION_ROLE_MANAGE). Rejected for system roles and for roles still assigned to accounts',
+    summary: 'Delete a role (requires ADMINISTRATION_ROLE_MANAGE). Rejected for system roles and for roles still assigned to accounts',
   })
   @ApiNoContentResponse({ description: 'Role deleted' })
   @ApiErrorResponses(400, 401, 403, [404, 'Role not found'], [409, 'System role, or role still assigned to accounts'])
@@ -128,18 +101,8 @@ export class AdminRoleController {
     summary: `Assign a role to an internal account; idempotent (requires ADMINISTRATION_INTERNAL_ACCOUNT_MANAGE). ${ROLE_CHANGE_ENDS_SESSIONS} The Admin role cannot be assigned to a second account.`,
   })
   @ApiOkResponse({ type: AccountRolesResponseDto })
-  @ApiErrorResponses(
-    400,
-    401,
-    403,
-    [404, 'Internal account or role not found'],
-    [409, 'Admin role is already assigned to another account'],
-  )
-  assignRole(
-    @Param('accountId', ParseUUIDPipe) accountId: string,
-    @Param('roleId', ParseUUIDPipe) roleId: string,
-    @CurrentUser() user: JwtPayload,
-  ) {
+  @ApiErrorResponses(400, 401, 403, [404, 'Internal account or role not found'], [409, 'Admin role is already assigned to another account'])
+  assignRole(@Param('accountId', ParseUUIDPipe) accountId: string, @Param('roleId', ParseUUIDPipe) roleId: string, @CurrentUser() user: JwtPayload) {
     return this.accountRoles.assignRole(accountId, roleId, user.sub);
   }
 
@@ -149,13 +112,7 @@ export class AdminRoleController {
     summary: `Remove a role from an internal account (requires ADMINISTRATION_INTERNAL_ACCOUNT_MANAGE). ${ROLE_CHANGE_ENDS_SESSIONS} The sole active Admin cannot lose the Admin role.`,
   })
   @ApiOkResponse({ type: AccountRolesResponseDto })
-  @ApiErrorResponses(
-    400,
-    401,
-    403,
-    [404, 'Internal account, role, or assignment not found'],
-    [409, 'Sole active Admin cannot lose the Admin role'],
-  )
+  @ApiErrorResponses(400, 401, 403, [404, 'Internal account, role, or assignment not found'], [409, 'Sole active Admin cannot lose the Admin role'])
   removeRoleFromAccount(
     @Param('accountId', ParseUUIDPipe) accountId: string,
     @Param('roleId', ParseUUIDPipe) roleId: string,

@@ -105,10 +105,7 @@ export class TxHost {
   get tx(): Prisma.TransactionClient | PrismaService {
     return als.getStore() ?? this.prisma;
   }
-  run<T>(
-    fn: () => Promise<T>,
-    opts?: { isolationLevel?: Prisma.TransactionIsolationLevel; timeout?: number; maxWait?: number },
-  ): Promise<T> {
+  run<T>(fn: () => Promise<T>, opts?: { isolationLevel?: Prisma.TransactionIsolationLevel; timeout?: number; maxWait?: number }): Promise<T> {
     if (als.getStore()) return fn(); // Required: nhập vào tx đang có
     return this.prisma.$transaction((tx) => als.run(tx, fn), opts);
   }

@@ -80,9 +80,7 @@ describe('SessionService.login', () => {
     const { service, accounts, passwordService } = createHarness();
     accounts.findByEmail.mockResolvedValue(null);
 
-    await expect(service.login({ email: 'nobody@example.com', password: 'Abcde@123456789' })).rejects.toThrow(
-      UnauthenticatedError,
-    );
+    await expect(service.login({ email: 'nobody@example.com', password: 'Abcde@123456789' })).rejects.toThrow(UnauthenticatedError);
     expect(passwordService.verify).not.toHaveBeenCalled();
   });
 
@@ -195,9 +193,7 @@ describe('SessionService.refreshToken', () => {
     tokens.findRefreshSession.mockResolvedValue(null);
     tokenService.hashRawToken.mockReturnValue('hash-of-unknown-token');
 
-    await expect(service.refreshToken('unknown-token')).rejects.toThrow(
-      new UnauthenticatedError('Invalid refresh token'),
-    );
+    await expect(service.refreshToken('unknown-token')).rejects.toThrow(new UnauthenticatedError('Invalid refresh token'));
     expect(tokens.findRefreshSession).toHaveBeenCalledWith('hash-of-unknown-token');
   });
 
@@ -208,9 +204,7 @@ describe('SessionService.refreshToken', () => {
     tokens.findRefreshSession.mockResolvedValue(validRefreshTokenRecord({ revokedAt: new Date() }));
 
     await expect(service.refreshToken('reused-token')).rejects.toThrow(
-      new UnauthenticatedError(
-        'Refresh token has been revoked — all login sessions have been logged out for security reasons',
-      ),
+      new UnauthenticatedError('Refresh token has been revoked — all login sessions have been logged out for security reasons'),
     );
     expect(tokens.revokeRefreshTokensOf).toHaveBeenCalledWith(['user-1']);
   });
@@ -219,9 +213,7 @@ describe('SessionService.refreshToken', () => {
     const { service, tokens } = createHarness();
     tokens.findRefreshSession.mockResolvedValue(validRefreshTokenRecord({ expiresAt: new Date(Date.now() - 1000) }));
 
-    await expect(service.refreshToken('expired-token')).rejects.toThrow(
-      new UnauthenticatedError('Refresh token has expired'),
-    );
+    await expect(service.refreshToken('expired-token')).rejects.toThrow(new UnauthenticatedError('Refresh token has expired'));
   });
 
   it('treats losing the rotation-claim race as reuse: rejects and revokes every other session too', async () => {
@@ -235,9 +227,7 @@ describe('SessionService.refreshToken', () => {
     tokens.claimRefreshToken.mockResolvedValue(false);
 
     await expect(service.refreshToken('valid-token')).rejects.toThrow(
-      new UnauthenticatedError(
-        'Refresh token has been revoked — all login sessions have been logged out for security reasons',
-      ),
+      new UnauthenticatedError('Refresh token has been revoked — all login sessions have been logged out for security reasons'),
     );
     expect(tokens.claimRefreshToken).toHaveBeenCalledWith('token-1');
     // Losing the claim must still cascade to revoking every other session —

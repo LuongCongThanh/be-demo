@@ -31,10 +31,7 @@ describe('PermissionsGuard', () => {
 
     guard.canActivate(context);
 
-    expect(reflector.getAllAndOverride).toHaveBeenCalledWith(PERMISSIONS_KEY, [
-      context.getHandler(),
-      context.getClass(),
-    ]);
+    expect(reflector.getAllAndOverride).toHaveBeenCalledWith(PERMISSIONS_KEY, [context.getHandler(), context.getClass()]);
   });
 
   it('denies when the route requires permissions but request.user is missing (guard ran before JwtAuthGuard)', () => {
@@ -52,10 +49,6 @@ describe('PermissionsGuard', () => {
   it('allows when the user has all the required permissions', () => {
     const { guard } = createGuard(['CATALOG_PRODUCT_VIEW', 'CATALOG_PRODUCT_MANAGE']);
 
-    expect(
-      guard.canActivate(
-        createContext({ sub: 'user-1', permissions: ['CATALOG_PRODUCT_VIEW', 'CATALOG_PRODUCT_MANAGE'] }),
-      ),
-    ).toBe(true);
+    expect(guard.canActivate(createContext({ sub: 'user-1', permissions: ['CATALOG_PRODUCT_VIEW', 'CATALOG_PRODUCT_MANAGE'] }))).toBe(true);
   });
 });

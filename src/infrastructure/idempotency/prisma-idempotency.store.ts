@@ -2,11 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import { Prisma } from '#src/generated/prisma/client.js';
 import type { PrismaTransactionHost } from '#src/infrastructure/database/cls-transaction-runner.js';
-import {
-  IdempotencyStore,
-  type IdempotencyJson,
-  type IdempotencyRecord,
-} from '#src/infrastructure/idempotency/idempotency.port.js';
+import { IdempotencyStore, type IdempotencyJson, type IdempotencyRecord } from '#src/infrastructure/idempotency/idempotency.port.js';
 
 @Injectable()
 export class PrismaIdempotencyStore extends IdempotencyStore {

@@ -74,10 +74,7 @@ describe('Auth — full register flow (e2e)', () => {
   it('registers, verifies the emailed code, and marks the user as verified', async () => {
     const email = uniqueEmail('valid');
 
-    const registerRes = await request(app.getHttpServer())
-      .post('/api/v1/auth/register')
-      .send(validRegisterPayload(email))
-      .expect(201);
+    const registerRes = await request(app.getHttpServer()).post('/api/v1/auth/register').send(validRegisterPayload(email)).expect(201);
 
     expect(registerRes.body).toEqual({ id: expect.any(String), email });
     expect(mailService.sendVerificationEmail).toHaveBeenCalledTimes(1);
@@ -88,10 +85,7 @@ describe('Auth — full register flow (e2e)', () => {
     const userBeforeVerify = await prisma.user.findUniqueOrThrow({ where: { email } });
     expect(userBeforeVerify.emailVerifiedAt).toBeNull();
 
-    const verifyRes = await request(app.getHttpServer())
-      .post('/api/v1/auth/verify-email')
-      .send({ email, code })
-      .expect(200);
+    const verifyRes = await request(app.getHttpServer()).post('/api/v1/auth/verify-email').send({ email, code }).expect(200);
 
     expect(verifyRes.body).toEqual({ message: 'Email verified successfully' });
 

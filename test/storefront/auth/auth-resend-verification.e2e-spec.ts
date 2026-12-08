@@ -39,10 +39,7 @@ describe('Auth — POST /auth/resend-verification (e2e)', () => {
   it('creates a new verification token when the user exists and is not yet verified', async () => {
     const user = await createUser('valid');
 
-    const res = await request(app.getHttpServer())
-      .post('/api/v1/auth/resend-verification')
-      .send({ email: user.email })
-      .expect(200);
+    const res = await request(app.getHttpServer()).post('/api/v1/auth/resend-verification').send({ email: user.email }).expect(200);
 
     expect(res.body).toEqual({
       message: 'If the email exists and is not yet verified, a new verification email has been sent.',
@@ -56,10 +53,7 @@ describe('Auth — POST /auth/resend-verification (e2e)', () => {
   });
 
   it('returns 400 when the email is not a valid email address', async () => {
-    await request(app.getHttpServer())
-      .post('/api/v1/auth/resend-verification')
-      .send({ email: 'not-an-email' })
-      .expect(400);
+    await request(app.getHttpServer()).post('/api/v1/auth/resend-verification').send({ email: 'not-an-email' }).expect(400);
   });
 
   it('returns the same generic message and creates no token when the email does not exist', async () => {
@@ -78,10 +72,7 @@ describe('Auth — POST /auth/resend-verification (e2e)', () => {
   it('returns the same generic message and creates no token when the email is already verified', async () => {
     const user = await createUser('verified', { emailVerifiedAt: new Date() });
 
-    const res = await request(app.getHttpServer())
-      .post('/api/v1/auth/resend-verification')
-      .send({ email: user.email })
-      .expect(200);
+    const res = await request(app.getHttpServer()).post('/api/v1/auth/resend-verification').send({ email: user.email }).expect(200);
 
     expect(res.body).toEqual({
       message: 'If the email exists and is not yet verified, a new verification email has been sent.',

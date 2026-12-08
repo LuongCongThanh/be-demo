@@ -32,9 +32,7 @@ type TestAppOptions = {
  * `auth-rate-limiting.e2e-spec.ts`. The image storage adapter is replaced by
  * `FakeImageStorage` too, so specs never call Cloudinary.
  */
-export async function createTestApp(
-  options: TestAppOptions = {},
-): Promise<{ app: INestApplication; moduleFixture: TestingModule }> {
+export async function createTestApp(options: TestAppOptions = {}): Promise<{ app: INestApplication; moduleFixture: TestingModule }> {
   const moduleBuilder = Test.createTestingModule({
     imports: [AppModule],
   })

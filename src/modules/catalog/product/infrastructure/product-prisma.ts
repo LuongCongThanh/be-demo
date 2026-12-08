@@ -13,15 +13,8 @@ export const VARIANT_INCLUDE = {
 } as const satisfies Prisma.ProductVariantInclude;
 
 /** Thứ tự cố định của biến thể và ảnh trong trang chi tiết (admin và storefront). */
-export const VARIANT_ORDER = [
-  { createdAt: 'asc' },
-  { id: 'asc' },
-] as const satisfies Prisma.ProductVariantOrderByWithRelationInput[];
-export const IMAGE_ORDER = [
-  { colorId: 'asc' },
-  { sortOrder: 'asc' },
-  { id: 'asc' },
-] as const satisfies Prisma.ProductImageOrderByWithRelationInput[];
+export const VARIANT_ORDER = [{ createdAt: 'asc' }, { id: 'asc' }] as const satisfies Prisma.ProductVariantOrderByWithRelationInput[];
+export const IMAGE_ORDER = [{ colorId: 'asc' }, { sortOrder: 'asc' }, { id: 'asc' }] as const satisfies Prisma.ProductImageOrderByWithRelationInput[];
 
 type SameValues<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
 /** Lỗi biên dịch khi enum Prisma và const trong domain (dùng cho DTO/Swagger) lệch nhau. */

@@ -17,14 +17,7 @@ import { VoucherModule } from '#src/modules/voucher/voucher.module.js';
 
 /** Tính thử và đặt đơn COD (ADR-0013). Đọc Catalog/Inventory/Voucher qua class công khai của từng module. */
 @Module({
-  imports: [
-    PassportModule.register({}),
-    IdempotencyModule,
-    CatalogModule,
-    InventoryModule,
-    PaymentModule,
-    VoucherModule,
-  ],
+  imports: [PassportModule.register({}), IdempotencyModule, CatalogModule, InventoryModule, PaymentModule, VoucherModule],
   controllers: [CheckoutController],
   providers: [
     CheckoutCalculatorService,

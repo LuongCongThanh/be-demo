@@ -12,11 +12,7 @@ import {
   EMAIL_IN_USE_MESSAGE,
   STAFF_NOT_FOUND,
 } from '#src/modules/identity/internal-account/domain/staff-account-rules.js';
-import type {
-  AccountStatus,
-  InternalAccount,
-  StaffAccount,
-} from '#src/modules/identity/internal-account/domain/staff-account.model.js';
+import type { AccountStatus, InternalAccount, StaffAccount } from '#src/modules/identity/internal-account/domain/staff-account.model.js';
 
 export interface CreateInternalAccountInput {
   email: string;
@@ -77,10 +73,7 @@ export class InternalAccountService {
     });
   }
 
-  async createStaff(
-    dto: { email: string; name: string; password: string },
-    actorUserId: string,
-  ): Promise<StaffAccount> {
+  async createStaff(dto: { email: string; name: string; password: string }, actorUserId: string): Promise<StaffAccount> {
     const user = await this.create({ ...dto, role: 'STAFF', actorUserId });
     return this.requireStaff(await this.accounts.findStaff(user.id));
   }

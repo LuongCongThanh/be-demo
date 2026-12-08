@@ -1,16 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  HttpCode,
-  HttpStatus,
-  Param,
-  ParseUUIDPipe,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { ApiCreatedResponse, ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Authorize } from '#src/security/authorization/permissions/authorize.decorator.js';
 import { Permission } from '#src/security/contracts/permission.enum.js';
@@ -126,15 +114,8 @@ export class AdminProductController {
   @Authorize(Permission.CATALOG_PRODUCT_MANAGE)
   @ApiOperation({ summary: 'Update a variant (ADMIN only)' })
   @ApiOkResponse({ type: VariantResponseDto })
-  @ApiErrorResponses(400, 401, 403, VARIANT_NOT_FOUND, [
-    409,
-    'Price at or below a current or upcoming sale price (BR-PRC-05)',
-  ])
-  updateVariant(
-    @Param('id', ParseUUIDPipe) productId: string,
-    @Param('variantId', ParseUUIDPipe) variantId: string,
-    @Body() dto: UpdateVariantDto,
-  ) {
+  @ApiErrorResponses(400, 401, 403, VARIANT_NOT_FOUND, [409, 'Price at or below a current or upcoming sale price (BR-PRC-05)'])
+  updateVariant(@Param('id', ParseUUIDPipe) productId: string, @Param('variantId', ParseUUIDPipe) variantId: string, @Body() dto: UpdateVariantDto) {
     return this.variants.updateVariant(productId, variantId, dto);
   }
 
@@ -154,10 +135,7 @@ export class AdminProductController {
   @ApiOperation({ summary: 'Bring an archived variant back to ACTIVE; idempotent (ADMIN only)' })
   @ApiOkResponse({ type: VariantResponseDto })
   @ApiErrorResponses(400, 401, 403, VARIANT_NOT_FOUND)
-  unarchiveVariant(
-    @Param('id', ParseUUIDPipe) productId: string,
-    @Param('variantId', ParseUUIDPipe) variantId: string,
-  ) {
+  unarchiveVariant(@Param('id', ParseUUIDPipe) productId: string, @Param('variantId', ParseUUIDPipe) variantId: string) {
     return this.variants.setVariantStatus(productId, variantId, 'ACTIVE');
   }
 
@@ -198,11 +176,7 @@ export class AdminProductController {
   @ApiOperation({ summary: 'Update image metadata or make it the primary image of its color' })
   @ApiOkResponse({ type: ImageResponseDto })
   @ApiErrorResponses(400, 401, 403, [404, 'Image not found on this product'])
-  updateImage(
-    @Param('id', ParseUUIDPipe) productId: string,
-    @Param('imageId', ParseUUIDPipe) imageId: string,
-    @Body() dto: UpdateImageDto,
-  ) {
+  updateImage(@Param('id', ParseUUIDPipe) productId: string, @Param('imageId', ParseUUIDPipe) imageId: string, @Body() dto: UpdateImageDto) {
     return this.images.update(productId, imageId, dto);
   }
 

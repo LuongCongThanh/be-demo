@@ -7,14 +7,7 @@ import type { PrismaTransactionHost } from '#src/infrastructure/database/cls-tra
 import { isUniqueViolation, violatedUniqueIndex } from '#src/infrastructure/database/prisma-error.util.js';
 import { RoleRepository } from '#src/modules/identity/access/application/ports/role.repository.js';
 import { ADMIN_ROLE_NAME, ROLE_NAME_IN_USE } from '#src/modules/identity/access/domain/role-rules.js';
-import type {
-  GrantedRole,
-  InternalAccountRef,
-  NewRole,
-  Role,
-  RoleChanges,
-  RoleSummary,
-} from '#src/modules/identity/access/domain/role.model.js';
+import type { GrantedRole, InternalAccountRef, NewRole, Role, RoleChanges, RoleSummary } from '#src/modules/identity/access/domain/role.model.js';
 
 const ROLE_WITH_PERMISSIONS = {
   permissions: { select: { permission: true } },
@@ -80,8 +73,7 @@ export class PrismaRoleRepository extends RoleRepository {
       });
       return toModel(row);
     } catch (error) {
-      if (violatedUniqueIndex(error) === 'roles_name_key' || isUniqueViolation(error, 'name'))
-        throw new ConflictError(ROLE_NAME_IN_USE);
+      if (violatedUniqueIndex(error) === 'roles_name_key' || isUniqueViolation(error, 'name')) throw new ConflictError(ROLE_NAME_IN_USE);
       throw error;
     }
   }
@@ -90,8 +82,7 @@ export class PrismaRoleRepository extends RoleRepository {
     try {
       await this.txHost.tx.role.update({ where: { id }, data: changes });
     } catch (error) {
-      if (violatedUniqueIndex(error) === 'roles_name_key' || isUniqueViolation(error, 'name'))
-        throw new ConflictError(ROLE_NAME_IN_USE);
+      if (violatedUniqueIndex(error) === 'roles_name_key' || isUniqueViolation(error, 'name')) throw new ConflictError(ROLE_NAME_IN_USE);
       throw error;
     }
   }

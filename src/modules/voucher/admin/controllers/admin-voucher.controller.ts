@@ -51,8 +51,7 @@ export class AdminVoucherController {
   @Authorize(Permission.PRICING_VOUCHER_MANAGE)
   @ApiOperation({
     summary: 'Change a voucher',
-    description:
-      'Unused: any field but the code. Used: only endsAt, totalLimit (not below usedCount), perBuyerLimit, isActive.',
+    description: 'Unused: any field but the code. Used: only endsAt, totalLimit (not below usedCount), perBuyerLimit, isActive.',
   })
   @ApiOkResponse({ type: VoucherResponseDto })
   @ApiErrorResponses(400, 401, 403, NOT_FOUND, [409, 'Field locked after first use'])

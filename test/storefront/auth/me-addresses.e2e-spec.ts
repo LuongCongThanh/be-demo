@@ -41,8 +41,7 @@ describe('Me — Customer addresses (e2e)', () => {
   });
   const create = (account: TestAccount, body: Record<string, unknown> = address()) =>
     request(server()).post('/api/v1/me/addresses').set(as(account)).send(body);
-  const list = async (account: TestAccount) =>
-    (await request(server()).get('/api/v1/me/addresses').set(as(account)).expect(200)).body as Address[];
+  const list = async (account: TestAccount) => (await request(server()).get('/api/v1/me/addresses').set(as(account)).expect(200)).body as Address[];
 
   it('POST is 201 and GET lists only the caller’s addresses', async () => {
     const owner = await accounts.create('CUSTOMER');
@@ -120,9 +119,7 @@ describe('Me — Customer addresses (e2e)', () => {
   it.skip('an addressId that is not a UUID is a plain not-found, never a server error', async () => {
     const owner = await accounts.create('CUSTOMER');
 
-    expect(
-      (await request(server()).patch('/api/v1/me/addresses/not-a-uuid').set(as(owner)).send(address())).status,
-    ).toBe(404);
+    expect((await request(server()).patch('/api/v1/me/addresses/not-a-uuid').set(as(owner)).send(address())).status).toBe(404);
     expect((await request(server()).delete('/api/v1/me/addresses/not-a-uuid').set(as(owner))).status).toBe(404);
   });
 });

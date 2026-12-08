@@ -1,9 +1,6 @@
 import { CanActivate, ExecutionContext, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import {
-  OWNED_RESOURCE_KEY,
-  OwnedResourceOptions,
-} from '#src/security/authorization/ownership/owned-resource.decorator.js';
+import { OWNED_RESOURCE_KEY, OwnedResourceOptions } from '#src/security/authorization/ownership/owned-resource.decorator.js';
 import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
 import type { JwtPayload } from '#src/security/contracts/jwt-payload.js';
 

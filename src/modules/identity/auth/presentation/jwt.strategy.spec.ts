@@ -6,9 +6,7 @@ import type { AccountRepository } from '#src/modules/identity/auth/application/p
 function createStrategy(userSessionVersion: number | null) {
   const config = { getOrThrow: () => 'test-secret' } as unknown as ConfigService;
   const accounts = {
-    findSessionState: vi
-      .fn()
-      .mockResolvedValue(userSessionVersion === null ? null : { sessionVersion: userSessionVersion, role: 'CUSTOMER' }),
+    findSessionState: vi.fn().mockResolvedValue(userSessionVersion === null ? null : { sessionVersion: userSessionVersion, role: 'CUSTOMER' }),
   } as unknown as AccountRepository;
   return new JwtStrategy(config, accounts);
 }

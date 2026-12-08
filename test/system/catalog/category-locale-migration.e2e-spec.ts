@@ -22,13 +22,7 @@ it('preserves all legacy English editorial states and category identity during t
         (id, name, slug, name_en, translation_status, translation_version, translation_lease_until,
          sort_order, is_visible, thumbnail_storage_key, banner_storage_key, updated_at)
         VALUES ($1, $2, $3, $4, $5, 7, now() + interval '1 minute', 4, false, 'thumb', 'banner', now())`,
-        [
-          `00000000-0000-0000-0000-00000000000${index}`,
-          `Tên ${index}`,
-          `stable-${index}`,
-          state === 'PENDING' ? null : `English ${state}`,
-          state,
-        ],
+        [`00000000-0000-0000-0000-00000000000${index}`, `Tên ${index}`, `stable-${index}`, state === 'PENDING' ? null : `English ${state}`, state],
       );
     }
     await db.query(`UPDATE categories SET parent_id = '00000000-0000-0000-0000-000000000000' WHERE slug = 'stable-1'`);

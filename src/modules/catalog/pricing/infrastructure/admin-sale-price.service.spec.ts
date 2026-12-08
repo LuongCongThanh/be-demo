@@ -34,9 +34,7 @@ describe('AdminSalePriceService.end', () => {
       ...activeSale,
       variant: { price: 100_000n },
     });
-    prismaMock.$transaction.mockImplementation(async (callback: (transaction: typeof tx) => Promise<unknown>) =>
-      callback(tx),
-    );
+    prismaMock.$transaction.mockImplementation(async (callback: (transaction: typeof tx) => Promise<unknown>) => callback(tx));
     tx.salePrice.findUnique.mockResolvedValue(activeSale);
     tx.salePrice.update.mockImplementation(async ({ data }) => ({ ...activeSale, ...data }));
   });
@@ -47,9 +45,7 @@ describe('AdminSalePriceService.end', () => {
     await expect(service.end('sale-1')).resolves.toMatchObject({ status: 'ENDED', price: 80_000 });
 
     expect(tx.$queryRaw).toHaveBeenCalledOnce();
-    expect(tx.salePrice.update).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { id: 'sale-1' }, data: { endsAt: expect.any(Date) } }),
-    );
+    expect(tx.salePrice.update).toHaveBeenCalledWith(expect.objectContaining({ where: { id: 'sale-1' }, data: { endsAt: expect.any(Date) } }));
     expect(tx.$queryRaw.mock.invocationCallOrder[0]).toBeLessThan(tx.salePrice.findUnique.mock.invocationCallOrder[0]);
   });
 

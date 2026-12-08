@@ -1,9 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { OAuth2Client } from 'google-auth-library';
-import {
-  GoogleIdentityVerifier,
-  type GoogleIdentity,
-} from '#src/modules/identity/auth/application/ports/google-identity.verifier.js';
+import { GoogleIdentityVerifier, type GoogleIdentity } from '#src/modules/identity/auth/application/ports/google-identity.verifier.js';
 
 @Injectable()
 export class GoogleOAuthIdentityVerifier extends GoogleIdentityVerifier {

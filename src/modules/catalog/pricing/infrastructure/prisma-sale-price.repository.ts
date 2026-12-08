@@ -3,16 +3,8 @@ import { TransactionHost } from '@nestjs-cls/transactional';
 import { ConflictError } from '#src/common/errors/business-errors.js';
 import { Prisma } from '#src/generated/prisma/client.js';
 import type { PrismaTransactionHost } from '#src/infrastructure/database/cls-transaction-runner.js';
-import {
-  SalePriceRepository,
-  type NewSalePrice,
-} from '#src/modules/catalog/pricing/application/ports/sale-price.repository.js';
-import {
-  OVERLAP_MESSAGE,
-  type ActiveSalePrice,
-  type SalePrice,
-  type SaleVariant,
-} from '#src/modules/catalog/pricing/domain/sale-price.model.js';
+import { SalePriceRepository, type NewSalePrice } from '#src/modules/catalog/pricing/application/ports/sale-price.repository.js';
+import { OVERLAP_MESSAGE, type ActiveSalePrice, type SalePrice, type SaleVariant } from '#src/modules/catalog/pricing/domain/sale-price.model.js';
 import { findActiveSalePrices } from '#src/modules/catalog/pricing/infrastructure/active-sale-prices.js';
 
 /** Constraint name from migration `20261113180000_sale_prices` (BR-PRC-02). */

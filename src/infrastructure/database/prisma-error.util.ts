@@ -23,9 +23,7 @@ export function violatedUniqueIndex(error: unknown): string | undefined {
 /** `true` khi `error` là P2002 trên `field` (adapter dịch sang lỗi nghiệp vụ có message riêng). */
 export function isUniqueViolation(error: unknown, field: string): boolean {
   return (
-    error instanceof Prisma.PrismaClientKnownRequestError &&
-    error.code === 'P2002' &&
-    (getUniqueConstraintTarget(error)?.includes(field) ?? false)
+    error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002' && (getUniqueConstraintTarget(error)?.includes(field) ?? false)
   );
 }
 
@@ -37,11 +35,7 @@ export function isUniqueViolation(error: unknown, field: string): boolean {
 // rơi xuống message thô của Prisma qua AllExceptionsFilter. Dùng chung cho
 // mọi module (đóng cùng 1 loại race theo cùng 1 cách, không để mỗi module tự
 // implement lại).
-export async function writeUnique<T>(
-  write: () => Promise<T>,
-  uniqueField: string,
-  conflictMessage: string,
-): Promise<T> {
+export async function writeUnique<T>(write: () => Promise<T>, uniqueField: string, conflictMessage: string): Promise<T> {
   try {
     return await write();
   } catch (err) {

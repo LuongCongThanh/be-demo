@@ -13,9 +13,7 @@ const env: Record<string, string> = {
   PUBLIC_API_URL: 'https://api.example.test',
   FRONTEND_URL: 'https://shop.example.test',
 };
-const gateway = new MomoGateway(
-  new PaymentGatewayConfig({ get: (key: string) => env[key] } as unknown as ConfigService),
-);
+const gateway = new MomoGateway(new PaymentGatewayConfig({ get: (key: string) => env[key] } as unknown as ConfigService));
 const sha256 = (data: string) => createHmac('sha256', 'momo-test-secret').update(data, 'utf8').digest('hex');
 
 /** IPN như MoMo gửi: body không có `accessKey`; chữ ký dùng `accessKey` của merchant. */

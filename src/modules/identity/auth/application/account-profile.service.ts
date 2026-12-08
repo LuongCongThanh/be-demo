@@ -4,12 +4,7 @@ import type { JwtPayload } from '#src/security/contracts/jwt-payload.js';
 import type { Permission } from '#src/security/contracts/permission.enum.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import { AccountRepository } from '#src/modules/identity/auth/application/ports/account.repository.js';
-import type {
-  Account,
-  AddressFields,
-  CustomerAddress,
-  ProfileChanges,
-} from '#src/modules/identity/auth/domain/account.model.js';
+import type { Account, AddressFields, CustomerAddress, ProfileChanges } from '#src/modules/identity/auth/domain/account.model.js';
 
 export interface MeView {
   id: string;

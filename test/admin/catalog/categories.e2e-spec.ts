@@ -89,9 +89,7 @@ describe('Categories — Admin CMS (e2e)', () => {
         data: TEST_LOCALES.map((locale) => ({ locale, name: locale, enabled: false })),
       });
       await Promise.all(
-        TEST_LOCALES.map((locale) =>
-          request(server()).patch(`/api/v1/admin/languages/${locale}`).set(auth(adminToken)).send({ enabled: true }),
-        ),
+        TEST_LOCALES.map((locale) => request(server()).patch(`/api/v1/admin/languages/${locale}`).set(auth(adminToken)).send({ enabled: true })),
       ).then((responses) => {
         for (const response of responses) {
           expect(response.status, JSON.stringify(response.body)).toBe(200);
@@ -121,10 +119,7 @@ describe('Categories — Admin CMS (e2e)', () => {
       role,
       emailVerifiedAt: new Date(),
     });
-    const res = await request(server())
-      .post('/api/v1/auth/login')
-      .send({ email: user.email, password: VALID_PASSWORD })
-      .expect(200);
+    const res = await request(server()).post('/api/v1/auth/login').send({ email: user.email, password: VALID_PASSWORD }).expect(200);
     return res.body.accessToken;
   }
 
@@ -208,9 +203,7 @@ describe('Categories — Admin CMS (e2e)', () => {
 
         const categoryPromise = createCategory();
         const enablementResponses = await Promise.all(
-          TEST_LOCALES.map((locale) =>
-            request(server()).patch(`/api/v1/admin/languages/${locale}`).set(auth(adminToken)).send({ enabled: true }),
-          ),
+          TEST_LOCALES.map((locale) => request(server()).patch(`/api/v1/admin/languages/${locale}`).set(auth(adminToken)).send({ enabled: true })),
         );
         for (const response of enablementResponses) {
           expect(response.status, JSON.stringify(response.body)).toBe(200);
@@ -229,46 +222,23 @@ describe('Categories — Admin CMS (e2e)', () => {
 
         const adminLanguages = await request(server()).get('/api/v1/admin/languages').set(auth(staffToken)).expect(200);
         const testLocales = new Set<string>(TEST_LOCALES);
-        expect(
-          adminLanguages.body.filter((language: { locale: string }) => testLocales.has(language.locale)),
-        ).toHaveLength(TEST_LOCALES.length);
+        expect(adminLanguages.body.filter((language: { locale: string }) => testLocales.has(language.locale))).toHaveLength(TEST_LOCALES.length);
         const publicLanguages = await request(server()).get('/api/v1/languages').expect(200);
-        expect(publicLanguages.body.map((language: { locale: string }) => language.locale)).toEqual(
-          expect.arrayContaining([...TEST_LOCALES]),
-        );
-        await request(server())
-          .patch('/api/v1/admin/languages/fr')
-          .set(auth(staffToken))
-          .send({ enabled: false })
-          .expect(403);
-        await request(server())
-          .patch('/api/v1/admin/languages/invalid')
-          .set(auth(adminToken))
-          .send({ enabled: true })
-          .expect(400);
-        await request(server())
-          .patch('/api/v1/admin/languages/vi')
-          .set(auth(adminToken))
-          .send({ enabled: false })
-          .expect(400);
+        expect(publicLanguages.body.map((language: { locale: string }) => language.locale)).toEqual(expect.arrayContaining([...TEST_LOCALES]));
+        await request(server()).patch('/api/v1/admin/languages/fr').set(auth(staffToken)).send({ enabled: false }).expect(403);
+        await request(server()).patch('/api/v1/admin/languages/invalid').set(auth(adminToken)).send({ enabled: true }).expect(400);
+        await request(server()).patch('/api/v1/admin/languages/vi').set(auth(adminToken)).send({ enabled: false }).expect(400);
 
         fakeTranslator.enabled = true;
         fakeTranslator.translate.mockClear();
-        const worker = new CategoryTranslationService(
-          app.get(PrismaCategoryTranslationJobRepository),
-          app.get(CategoryTranslationClient),
-        );
+        const worker = new CategoryTranslationService(app.get(PrismaCategoryTranslationJobRepository), app.get(CategoryTranslationClient));
         let translatedRows = translations;
         for (let attempt = 0; attempt < 30; attempt++) {
           await worker.tick();
           translatedRows = await prisma.categoryTranslation.findMany({
             where: { categoryId: category.id, locale: { in: [...TEST_LOCALES] } },
           });
-          if (
-            translatedRows.length === TEST_LOCALES.length &&
-            translatedRows.every((translation) => translation.status === 'TRANSLATED')
-          )
-            break;
+          if (translatedRows.length === TEST_LOCALES.length && translatedRows.every((translation) => translation.status === 'TRANSLATED')) break;
         }
         expect(translatedRows).toHaveLength(TEST_LOCALES.length);
         expect(translatedRows.every((translation) => translation.status === 'TRANSLATED')).toBe(true);
@@ -291,11 +261,7 @@ describe('Categories — Admin CMS (e2e)', () => {
         });
         await Promise.all(
           TEST_LOCALES.map((locale) =>
-            request(server())
-              .patch(`/api/v1/admin/languages/${locale}`)
-              .set(auth(adminToken))
-              .send({ enabled: false })
-              .expect(200),
+            request(server()).patch(`/api/v1/admin/languages/${locale}`).set(auth(adminToken)).send({ enabled: false }).expect(200),
           ),
         );
         const disabledPublicLanguages = await request(server()).get('/api/v1/languages').expect(200);
@@ -319,11 +285,7 @@ describe('Categories — Admin CMS (e2e)', () => {
 
         await Promise.all(
           TEST_LOCALES.map((locale) =>
-            request(server())
-              .patch(`/api/v1/admin/languages/${locale}`)
-              .set(auth(adminToken))
-              .send({ enabled: true })
-              .expect(200),
+            request(server()).patch(`/api/v1/admin/languages/${locale}`).set(auth(adminToken)).send({ enabled: true }).expect(200),
           ),
         );
         expect(
@@ -342,11 +304,7 @@ describe('Categories — Admin CMS (e2e)', () => {
           }),
         ).toMatchObject({ name: translatedSpanishName, status: 'PENDING' });
         const generation = (await prisma.categoryLanguage.findUnique({ where: { locale: 'fr' } }))?.generation;
-        await request(server())
-          .patch('/api/v1/admin/languages/fr')
-          .set(auth(adminToken))
-          .send({ enabled: true })
-          .expect(200);
+        await request(server()).patch('/api/v1/admin/languages/fr').set(auth(adminToken)).send({ enabled: true }).expect(200);
         expect((await prisma.categoryLanguage.findUnique({ where: { locale: 'fr' } }))?.generation).toBe(generation);
         expect(
           await prisma.categoryTranslation.count({
@@ -373,10 +331,7 @@ describe('Categories — Admin CMS (e2e)', () => {
           }),
         ).toMatchObject({ name: null, status: 'PENDING' });
 
-        const resumedWorker = new CategoryTranslationService(
-          app.get(PrismaCategoryTranslationJobRepository),
-          app.get(CategoryTranslationClient),
-        );
+        const resumedWorker = new CategoryTranslationService(app.get(PrismaCategoryTranslationJobRepository), app.get(CategoryTranslationClient));
         let resumedTranslation = await prisma.categoryTranslation.findUnique({
           where: { categoryId_locale: { categoryId: category.id, locale: 'es' } },
         });
@@ -411,36 +366,21 @@ describe('Categories — Admin CMS (e2e)', () => {
           data: { createdAt: new Date(0) },
         });
         fakeTranslator.enabled = true;
-        const worker = new CategoryTranslationService(
-          app.get(PrismaCategoryTranslationJobRepository),
-          app.get(CategoryTranslationClient),
-        );
+        const worker = new CategoryTranslationService(app.get(PrismaCategoryTranslationJobRepository), app.get(CategoryTranslationClient));
         for (let attempt = 0; attempt < 3; attempt++) {
           await worker.tick();
         }
 
         const translationsPath = `/api/v1/admin/categories/${category.id}/translations`;
         const listed = await request(server()).get(translationsPath).set(auth(staffToken)).expect(200);
-        expect(listed.body.map((translation: { locale: string }) => translation.locale)).toEqual([
-          'de',
-          'en',
-          'es',
-          'fr',
-        ]);
+        expect(listed.body.map((translation: { locale: string }) => translation.locale)).toEqual(['de', 'en', 'es', 'fr']);
         expect(listed.body[0]).toMatchObject({ locale: 'de', status: 'TRANSLATED' });
         expect(listed.body[0]).not.toHaveProperty('revision');
         expect(listed.body[0]).not.toHaveProperty('leaseUntil');
 
         await request(server()).get(translationsPath).set(auth(customerToken)).expect(403);
-        await request(server())
-          .patch(`${translationsPath}/fr`)
-          .set(auth(staffToken))
-          .send({ name: 'no permission' })
-          .expect(403);
-        await request(server())
-          .get(`/api/v1/admin/categories/${MISSING_ID}/translations`)
-          .set(auth(staffToken))
-          .expect(404);
+        await request(server()).patch(`${translationsPath}/fr`).set(auth(staffToken)).send({ name: 'no permission' }).expect(403);
+        await request(server()).get(`/api/v1/admin/categories/${MISSING_ID}/translations`).set(auth(staffToken)).expect(404);
 
         const germanBefore = await prisma.categoryTranslation.findUniqueOrThrow({
           where: { categoryId_locale: { categoryId: category.id, locale: 'de' } },
@@ -462,27 +402,12 @@ describe('Categories — Admin CMS (e2e)', () => {
 
         await request(server()).patch(`${translationsPath}/fr`).set(auth(adminToken)).send({}).expect(400);
         await request(server()).patch(`${translationsPath}/fr`).set(auth(adminToken)).send({ name: '   ' }).expect(400);
-        await request(server())
-          .patch(`${translationsPath}/invalid`)
-          .set(auth(adminToken))
-          .send({ name: 'Invalid locale' })
-          .expect(400);
-        await request(server())
-          .patch(`${translationsPath}/vi`)
-          .set(auth(adminToken))
-          .send({ name: 'Cannot override source' })
-          .expect(400);
+        await request(server()).patch(`${translationsPath}/invalid`).set(auth(adminToken)).send({ name: 'Invalid locale' }).expect(400);
+        await request(server()).patch(`${translationsPath}/vi`).set(auth(adminToken)).send({ name: 'Cannot override source' }).expect(400);
 
-        const german = await request(server())
-          .patch(`${translationsPath}/de`)
-          .set(auth(adminToken))
-          .send({ name: null })
-          .expect(200);
+        const german = await request(server()).patch(`${translationsPath}/de`).set(auth(adminToken)).send({ name: null }).expect(200);
         expect(german.body).toMatchObject({ locale: 'de', name: null, status: 'PENDING' });
-        const frenchRetry = await request(server())
-          .post(`${translationsPath}/fr/retry`)
-          .set(auth(adminToken))
-          .expect(200);
+        const frenchRetry = await request(server()).post(`${translationsPath}/fr/retry`).set(auth(adminToken)).expect(200);
         expect(frenchRetry.body).toMatchObject({
           locale: 'fr',
           name: 'Collection française',
@@ -500,27 +425,16 @@ describe('Categories — Admin CMS (e2e)', () => {
             where: { categoryId_locale: { categoryId: category.id, locale: 'en' } },
           }),
         ).toMatchObject({ name: 'Legacy English', status: 'MANUAL' });
-        await request(server())
-          .post(`/api/v1/admin/categories/${category.id}/translation/retry`)
-          .set(auth(adminToken))
-          .expect(200);
+        await request(server()).post(`/api/v1/admin/categories/${category.id}/translation/retry`).set(auth(adminToken)).expect(200);
         expect(
           await prisma.categoryTranslation.findUniqueOrThrow({
             where: { categoryId_locale: { categoryId: category.id, locale: 'en' } },
           }),
         ).toMatchObject({ name: 'Legacy English', status: 'PENDING' });
 
-        await request(server())
-          .patch(`${translationsPath}/fr`)
-          .set(auth(adminToken))
-          .send({ name: 'Boutique française' })
-          .expect(200);
+        await request(server()).patch(`${translationsPath}/fr`).set(auth(adminToken)).send({ name: 'Boutique française' }).expect(200);
         const renamedName = unique('Editorial Rename');
-        await request(server())
-          .patch(`/api/v1/admin/categories/${category.id}`)
-          .set(auth(adminToken))
-          .send({ name: renamedName })
-          .expect(200);
+        await request(server()).patch(`/api/v1/admin/categories/${category.id}`).set(auth(adminToken)).send({ name: renamedName }).expect(200);
         expect(
           await prisma.categoryTranslation.findUniqueOrThrow({
             where: { categoryId_locale: { categoryId: category.id, locale: 'fr' } },
@@ -551,16 +465,8 @@ describe('Categories — Admin CMS (e2e)', () => {
           }),
         ).toMatchObject({ name: `fr: ${renamedName}`, status: 'TRANSLATED' });
 
-        await request(server())
-          .patch('/api/v1/admin/languages/fr')
-          .set(auth(adminToken))
-          .send({ enabled: false })
-          .expect(200);
-        await request(server())
-          .patch(`${translationsPath}/fr`)
-          .set(auth(adminToken))
-          .send({ name: 'Disabled locale' })
-          .expect(400);
+        await request(server()).patch('/api/v1/admin/languages/fr').set(auth(adminToken)).send({ enabled: false }).expect(200);
+        await request(server()).patch(`${translationsPath}/fr`).set(auth(adminToken)).send({ name: 'Disabled locale' }).expect(400);
         await request(server()).post(`${translationsPath}/missing-locale/retry`).set(auth(adminToken)).expect(400);
       });
     });
@@ -592,22 +498,14 @@ describe('Categories — Admin CMS (e2e)', () => {
             return `${targetLocale}: ${name}`;
           });
 
-          const worker = new CategoryTranslationService(
-            app.get(PrismaCategoryTranslationJobRepository),
-            app.get(CategoryTranslationClient),
-          );
+          const worker = new CategoryTranslationService(app.get(PrismaCategoryTranslationJobRepository), app.get(CategoryTranslationClient));
           const tick = worker.tick();
           await started.promise;
           try {
             if (testTwoWorkers) {
-              await new CategoryTranslationService(
-                app.get(PrismaCategoryTranslationJobRepository),
-                app.get(CategoryTranslationClient),
-              ).tick();
+              await new CategoryTranslationService(app.get(PrismaCategoryTranslationJobRepository), app.get(CategoryTranslationClient)).tick();
               expect(
-                fakeTranslator.translate.mock.calls.filter(
-                  ([name, targetLocale]) => name === categoryName && targetLocale === locale,
-                ),
+                fakeTranslator.translate.mock.calls.filter(([name, targetLocale]) => name === categoryName && targetLocale === locale),
               ).toHaveLength(1);
             }
             await change();
@@ -664,10 +562,7 @@ describe('Categories — Admin CMS (e2e)', () => {
           retryCategory.name,
           'es',
           async () => {
-            await request(server())
-              .post(`/api/v1/admin/categories/${retryCategory.id}/translations/es/retry`)
-              .set(auth(adminToken))
-              .expect(200);
+            await request(server()).post(`/api/v1/admin/categories/${retryCategory.id}/translations/es/retry`).set(auth(adminToken)).expect(200);
           },
           async () => {
             expect(
@@ -684,11 +579,7 @@ describe('Categories — Admin CMS (e2e)', () => {
           disableCategory.name,
           'fr',
           async () => {
-            await request(server())
-              .patch('/api/v1/admin/languages/fr')
-              .set(auth(adminToken))
-              .send({ enabled: false })
-              .expect(200);
+            await request(server()).patch('/api/v1/admin/languages/fr').set(auth(adminToken)).send({ enabled: false }).expect(200);
           },
           async () => {
             expect(
@@ -696,11 +587,7 @@ describe('Categories — Admin CMS (e2e)', () => {
                 where: { categoryId_locale: { categoryId: disableCategory.id, locale: 'fr' } },
               }),
             ).toMatchObject({ name: null, status: 'PENDING' });
-            await request(server())
-              .patch('/api/v1/admin/languages/fr')
-              .set(auth(adminToken))
-              .send({ enabled: true })
-              .expect(200);
+            await request(server()).patch('/api/v1/admin/languages/fr').set(auth(adminToken)).send({ enabled: true }).expect(200);
           },
         );
 
@@ -733,10 +620,7 @@ describe('Categories — Admin CMS (e2e)', () => {
         const res = await request(server()).get('/api/v1/admin/categories?limit=100').set(auth(token)).expect(200);
         expect(res.body).toHaveProperty('meta.total');
         // Có thể đã nằm ở trang sau nếu DB dev có nhiều category; tra trực tiếp theo id.
-        const detail = await request(server())
-          .get(`/api/v1/admin/categories/${hidden.id}`)
-          .set(auth(token))
-          .expect(200);
+        const detail = await request(server()).get(`/api/v1/admin/categories/${hidden.id}`).set(auth(token)).expect(200);
         expect(detail.body).toMatchObject({ parentId: root.id, isVisible: false, sortOrder: 5 });
       }
     });

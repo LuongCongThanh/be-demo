@@ -12,10 +12,7 @@ import {
 import { CategorySlugConflictError } from '#src/modules/catalog/category/domain/errors/category-errors.js';
 import type { CategoryImageSlot } from '#src/modules/catalog/category/domain/image/category-image-slot.enum.js';
 import type { CategoryWithTranslations } from '#src/modules/catalog/category/domain/models/category.model.js';
-import {
-  assertTransactionActive,
-  categoryTranslations,
-} from '#src/modules/catalog/category/infrastructure/category-prisma-selects.js';
+import { assertTransactionActive, categoryTranslations } from '#src/modules/catalog/category/infrastructure/category-prisma-selects.js';
 
 @Injectable()
 export class PrismaCategoryRepository extends CategoryRepository {
@@ -77,11 +74,7 @@ export class PrismaCategoryRepository extends CategoryRepository {
         include: categoryTranslations,
       });
     } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2002' &&
-        getUniqueConstraintTarget(error)?.includes('slug')
-      ) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002' && getUniqueConstraintTarget(error)?.includes('slug')) {
         throw new CategorySlugConflictError();
       }
       throw error;
@@ -125,11 +118,7 @@ export class PrismaCategoryRepository extends CategoryRepository {
     }
   }
 
-  updateCategoryImage(
-    id: string,
-    slot: CategoryImageSlot,
-    storageKey: string | null,
-  ): Promise<CategoryWithTranslations> {
+  updateCategoryImage(id: string, slot: CategoryImageSlot, storageKey: string | null): Promise<CategoryWithTranslations> {
     const data = slot === 'thumbnail' ? { thumbnailStorageKey: storageKey } : { bannerStorageKey: storageKey };
     return this.txHost.tx.category.update({ where: { id }, data, include: categoryTranslations });
   }

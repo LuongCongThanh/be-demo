@@ -48,14 +48,12 @@ function lint(files: Record<string, string>): Record<string, string[]> {
   return tags;
 }
 
-const imp = (spec: string, names = 'x') =>
-  `import { ${names} } from '${spec}';\nvoid ${names.split(',')[0]!.trim()};\n`;
+const imp = (spec: string, names = 'x') => `import { ${names} } from '${spec}';\nvoid ${names.split(',')[0]!.trim()};\n`;
 const one = (path: string, content: string) => lint({ [path]: content })[path];
 
 describe('rule 1: domain/ is pure', () => {
-  it.each(['@nestjs/common', '#src/infrastructure/database/prisma.service.js', '#src/generated/prisma/client.js'])(
-    'rejects %s',
-    (spec) => expect(one('src/modules/alpha/domain/a.ts', imp(spec))).toContain('L1'),
+  it.each(['@nestjs/common', '#src/infrastructure/database/prisma.service.js', '#src/generated/prisma/client.js'])('rejects %s', (spec) =>
+    expect(one('src/modules/alpha/domain/a.ts', imp(spec))).toContain('L1'),
   );
   it('allows a sibling domain import and node builtins', () => {
     expect(one('src/modules/alpha/domain/a.ts', imp('#src/modules/alpha/domain/b.js') + imp('node:fs'))).toEqual([]);
@@ -72,16 +70,11 @@ describe('rule 2: application/ goes through ports', () => {
     '#src/modules/alpha/infrastructure/prisma-alpha.repository.js',
   ])('rejects %s', (spec) => expect(one('src/modules/alpha/application/s.ts', imp(spec))).toContain('L2'));
   it('does not let a port allowance re-include another module or feature (rules 5 and 6 stay on)', () => {
-    expect(one('src/modules/alpha/application/s.ts', imp('#src/modules/beta/infrastructure/beta.port.js'))).toContain(
-      'L5',
-    );
-    expect(
-      one('src/modules/shop/cat/application/s.ts', imp('#src/modules/shop/prod/infrastructure/x.port.js')),
-    ).toContain('L6');
+    expect(one('src/modules/alpha/application/s.ts', imp('#src/modules/beta/infrastructure/beta.port.js'))).toContain('L5');
+    expect(one('src/modules/shop/cat/application/s.ts', imp('#src/modules/shop/prod/infrastructure/x.port.js'))).toContain('L6');
   });
   it('allows shared *.port.js and its own ports', () => {
-    const code =
-      imp('#src/infrastructure/database/transaction-runner.port.js') + imp('#src/modules/alpha/application/ports/p.js');
+    const code = imp('#src/infrastructure/database/transaction-runner.port.js') + imp('#src/modules/alpha/application/ports/p.js');
     expect(one('src/modules/alpha/application/s.ts', code)).toEqual([]);
   });
 });
@@ -113,9 +106,7 @@ describe('rule 4: surfaces do not touch Prisma', () => {
 describe('rule 5: modules only see each other through two files', () => {
   const from = 'src/modules/alpha/application/s.ts';
   it('allows beta.module.js and application/beta.service.js', () => {
-    expect(
-      one(from, imp('#src/modules/beta/beta.module.js') + imp('#src/modules/beta/application/beta.service.js', 'y')),
-    ).toEqual([]);
+    expect(one(from, imp('#src/modules/beta/beta.module.js') + imp('#src/modules/beta/application/beta.service.js', 'y'))).toEqual([]);
   });
   it.each([
     '#src/modules/beta/domain/rules.js',
@@ -180,18 +171,12 @@ describe('overlapping groups keep every rule', () => {
   const guard = '#src/security/authorization/permissions/permissions.guard.js';
   it('a domain file in a migrated module gets rules 1, 3, 5, 7 and permissions at once', () => {
     const code =
-      imp('@nestjs/common', 'BadRequestException') +
-      imp('#src/modules/beta/domain/rules.js', 'y') +
-      imp(guard, 'z') +
-      imp('./sibling.js', 'w');
+      imp('@nestjs/common', 'BadRequestException') + imp('#src/modules/beta/domain/rules.js', 'y') + imp(guard, 'z') + imp('./sibling.js', 'w');
     expect(one('src/modules/alpha/domain/a.ts', code)).toEqual(['L1', 'L3', 'L5', 'L7', 'permissions']);
   });
   it('a feature application file gets rules 2, 5, 6 and permissions at once', () => {
     const code =
-      imp('nestjs-cls') +
-      imp('#src/modules/beta/domain/rules.js', 'y') +
-      imp('#src/modules/shop/prod/infrastructure/repo.js', 'z') +
-      imp(guard, 'w');
+      imp('nestjs-cls') + imp('#src/modules/beta/domain/rules.js', 'y') + imp('#src/modules/shop/prod/infrastructure/repo.js', 'z') + imp(guard, 'w');
     expect(one('src/modules/shop/cat/application/c.service.ts', code)).toEqual(['L2', 'L5', 'L6', 'permissions']);
   });
   it('permissions are enforced in every module and only src/security/authorization may import the guard', () => {

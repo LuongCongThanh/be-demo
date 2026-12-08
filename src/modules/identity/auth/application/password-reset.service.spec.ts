@@ -136,15 +136,11 @@ describe('PasswordResetService.resetPassword', () => {
 
     // Claim xảy ra TRƯỚC khi hash: xem comment trong resetPassword() về lý do claim trước, hash sau.
     expect(tokens.claimPasswordReset).toHaveBeenCalledWith('reset-token-1');
-    expect(tokens.claimPasswordReset.mock.invocationCallOrder[0]).toBeLessThan(
-      passwordService.hash.mock.invocationCallOrder[0],
-    );
+    expect(tokens.claimPasswordReset.mock.invocationCallOrder[0]).toBeLessThan(passwordService.hash.mock.invocationCallOrder[0]);
     expect(passwordService.hash).toHaveBeenCalledWith('NewAbcde@123456789');
     expect(accounts.setPasswordHash).toHaveBeenCalledWith('user-1', 'new-hashed-password');
     expect(tokens.revokeRefreshTokensOf).toHaveBeenCalledWith(['user-1']);
-    expect(accounts.setPasswordHash.mock.invocationCallOrder[0]).toBeLessThan(
-      tokens.revokeRefreshTokensOf.mock.invocationCallOrder[0],
-    );
+    expect(accounts.setPasswordHash.mock.invocationCallOrder[0]).toBeLessThan(tokens.revokeRefreshTokensOf.mock.invocationCallOrder[0]);
     expect(result).toEqual({ message: 'Password has been reset. Please log in again.' });
   });
 

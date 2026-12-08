@@ -1,16 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import {
-  IsBoolean,
-  IsInt,
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-  IsUUID,
-  MaxLength,
-  Min,
-  ValidateIf,
-} from 'class-validator';
+import { IsBoolean, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength, Min, ValidateIf } from 'class-validator';
 
 export class CreateCategoryDto {
   @ApiProperty({ maxLength: 150, example: "Men's Clothing" })
@@ -26,8 +16,7 @@ export class CreateCategoryDto {
     nullable: true,
     maxLength: 150,
     example: 'T-shirts',
-    description:
-      'Compatibility input for the English category translation; a name sets MANUAL, null requests automatic translation',
+    description: 'Compatibility input for the English category translation; a name sets MANUAL, null requests automatic translation',
   })
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsOptional()

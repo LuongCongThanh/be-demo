@@ -26,10 +26,7 @@ export class CheckoutController {
   @ApiOperation({ summary: 'Calculate a 15-minute checkout quote without reserving inventory' })
   @ApiCreatedResponse({ type: CheckoutQuoteResponseDto })
   @ApiErrorResponses(400, 401, 403, [404, 'Variant not found'])
-  async quote(
-    @Body() dto: CreateCheckoutQuoteDto,
-    @CurrentUser() user?: JwtPayload,
-  ): Promise<CheckoutQuoteResponseDto> {
+  async quote(@Body() dto: CreateCheckoutQuoteDto, @CurrentUser() user?: JwtPayload): Promise<CheckoutQuoteResponseDto> {
     return toQuoteResponse(await this.quotes.quote(dto, user?.sub));
   }
 
@@ -42,13 +39,7 @@ export class CheckoutController {
     example: 'checkout-quote-0193e4d4-0b53-7a8b-9f2d-c2a4dcab249f',
   })
   @ApiCreatedResponse({ type: PlacedOrderResponseDto })
-  @ApiErrorResponses(
-    400,
-    401,
-    403,
-    [404, 'Quote not found'],
-    [409, 'Quote changed, expired, used, or COD limit exceeded'],
-  )
+  @ApiErrorResponses(400, 401, 403, [404, 'Quote not found'], [409, 'Quote changed, expired, used, or COD limit exceeded'])
   async placeCod(
     @Body() dto: PlaceCodOrderDto,
     @Headers('idempotency-key') idempotencyKey: string | undefined,

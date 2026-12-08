@@ -33,10 +33,7 @@ describe('PaymentService', () => {
     markNotificationProcessed: vi.fn(),
   };
   const gateways = { createPaymentLink: vi.fn(), verifyNotification: vi.fn(), queryPayment: vi.fn() };
-  const service = new PaymentService(
-    payments as unknown as PaymentRepository,
-    gateways as unknown as PaymentGatewayClient,
-  );
+  const service = new PaymentService(payments as unknown as PaymentRepository, gateways as unknown as PaymentGatewayClient);
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -164,10 +161,7 @@ describe('PaymentService', () => {
     it('marks a notification processed', async () => {
       await service.markNotificationProcessed('notification-1');
 
-      expect(payments.markNotificationProcessed).toHaveBeenCalledWith(
-        'notification-1',
-        new Date('2026-11-29T10:01:00.000Z'),
-      );
+      expect(payments.markNotificationProcessed).toHaveBeenCalledWith('notification-1', new Date('2026-11-29T10:01:00.000Z'));
     });
 
     it('stores nothing when the signature check fails', async () => {

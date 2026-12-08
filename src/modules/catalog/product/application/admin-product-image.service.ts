@@ -9,12 +9,7 @@ import {
   type NewProductImage,
   type ProductImageChanges,
 } from '#src/modules/catalog/product/application/ports/product-image.repository.js';
-import {
-  IMAGE_FORMATS,
-  IMAGE_MAX_BYTES,
-  imageKeyPrefix,
-  isImageKeyOf,
-} from '#src/modules/catalog/product/domain/product-image.constants.js';
+import { IMAGE_FORMATS, IMAGE_MAX_BYTES, imageKeyPrefix, isImageKeyOf } from '#src/modules/catalog/product/domain/product-image.constants.js';
 import type { ProductImage } from '#src/modules/catalog/product/domain/product.model.js';
 import type { ImageResponseDto } from '#src/modules/catalog/product/presentation/image-response.dto.js';
 import type { PresignedImageUploadResponseDto } from '#src/modules/catalog/product/presentation/presigned-image-upload-response.dto.js';
@@ -89,9 +84,7 @@ export class AdminProductImageService {
     const formatOk = (IMAGE_FORMATS as readonly string[]).includes(stored.format);
     if (formatOk && stored.bytes <= IMAGE_MAX_BYTES) return;
     await this.storage.destroy(storageKey).catch(() => undefined);
-    throw new UnprocessableError(
-      formatOk ? `Image is larger than ${IMAGE_MAX_BYTES} bytes` : `Image format ${stored.format} is not allowed`,
-    );
+    throw new UnprocessableError(formatOk ? `Image is larger than ${IMAGE_MAX_BYTES} bytes` : `Image format ${stored.format} is not allowed`);
   }
 
   private async assertProduct(productId: string): Promise<void> {

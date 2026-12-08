@@ -68,10 +68,7 @@ describe('Categories — cross-audience flows (e2e)', () => {
       role,
       emailVerifiedAt: new Date(),
     });
-    const res = await request(server())
-      .post('/api/v1/auth/login')
-      .send({ email: user.email, password: VALID_PASSWORD })
-      .expect(200);
+    const res = await request(server()).post('/api/v1/auth/login').send({ email: user.email, password: VALID_PASSWORD }).expect(200);
     return res.body.accessToken;
   }
 
@@ -122,11 +119,7 @@ describe('Categories — cross-audience flows (e2e)', () => {
         .set(auth(staffToken))
         .send({ name: unique('X') })
         .expect(403);
-      await request(server())
-        .patch(`/api/v1/admin/categories/${category.id}`)
-        .set(auth(staffToken))
-        .send({})
-        .expect(403);
+      await request(server()).patch(`/api/v1/admin/categories/${category.id}`).set(auth(staffToken)).send({}).expect(403);
       await request(server()).delete(`/api/v1/admin/categories/${category.id}`).set(auth(staffToken)).expect(403);
     });
 
@@ -178,10 +171,7 @@ describe('Categories — cross-audience flows (e2e)', () => {
           translationStatus: 'FAILED',
         },
       });
-      const detail = await request(server())
-        .get(`/api/v1/admin/categories/${category.id}`)
-        .set(auth(adminToken))
-        .expect(200);
+      const detail = await request(server()).get(`/api/v1/admin/categories/${category.id}`).set(auth(adminToken)).expect(200);
       expect(detail.body).toMatchObject({ nameEn: 'Editorial English', translationStatus: 'MANUAL' });
       const image = await request(server())
         .patch(`/api/v1/admin/categories/${category.id}/images/thumbnail`)
@@ -227,56 +217,27 @@ describe('Categories — cross-audience flows (e2e)', () => {
 
     it('requires category management permission for retry and retains an override until successful translation', async () => {
       const category = await createCategory({ nameEn: 'Hand edited' });
-      await request(server())
-        .post(`/api/v1/admin/categories/${category.id}/translation/retry`)
-        .set(auth(staffToken))
-        .expect(403);
-      const queued = await request(server())
-        .post(`/api/v1/admin/categories/${category.id}/translation/retry`)
-        .set(auth(adminToken))
-        .expect(200);
+      await request(server()).post(`/api/v1/admin/categories/${category.id}/translation/retry`).set(auth(staffToken)).expect(403);
+      const queued = await request(server()).post(`/api/v1/admin/categories/${category.id}/translation/retry`).set(auth(adminToken)).expect(200);
       expect(queued.body).toMatchObject({ nameEn: 'Hand edited', translationStatus: 'PENDING' });
-      await request(server())
-        .post(`/api/v1/admin/categories/${MISSING_ID}/translation/retry`)
-        .set(auth(adminToken))
-        .expect(404);
+      await request(server()).post(`/api/v1/admin/categories/${MISSING_ID}/translation/retry`).set(auth(adminToken)).expect(404);
     });
 
     it('presigns and attaches independent image slots, rejects foreign keys and allows clearing', async () => {
       const category = await createCategory();
       const presignPath = `/api/v1/admin/categories/${category.id}/images/thumbnail/presign`;
-      await request(server())
-        .post(presignPath)
-        .set(auth(staffToken))
-        .send({ contentType: 'image/webp', size: 100 })
-        .expect(403);
-      await request(server())
-        .post(presignPath)
-        .set(auth(adminToken))
-        .send({ contentType: 'image/svg+xml', size: 100 })
-        .expect(400);
-      const upload = await request(server())
-        .post(presignPath)
-        .set(auth(adminToken))
-        .send({ contentType: 'image/webp', size: 100 })
-        .expect(201);
+      await request(server()).post(presignPath).set(auth(staffToken)).send({ contentType: 'image/webp', size: 100 }).expect(403);
+      await request(server()).post(presignPath).set(auth(adminToken)).send({ contentType: 'image/svg+xml', size: 100 }).expect(400);
+      const upload = await request(server()).post(presignPath).set(auth(adminToken)).send({ contentType: 'image/webp', size: 100 }).expect(201);
       const key = upload.body.storageKey as string;
       const base = `/api/v1/admin/categories/${category.id}/images`;
-      const attached = await request(server())
-        .patch(`${base}/thumbnail`)
-        .set(auth(adminToken))
-        .send({ storageKey: key })
-        .expect(200);
+      const attached = await request(server()).patch(`${base}/thumbnail`).set(auth(adminToken)).send({ storageKey: key }).expect(200);
       expect(attached.body).toMatchObject({ thumbnailStorageKey: key, bannerStorageKey: null });
       await request(server()).patch(`${base}/banner`).set(auth(adminToken)).send({ storageKey: key }).expect(400);
       await request(server()).patch(`${base}/thumbnail`).set(auth(staffToken)).send({ storageKey: null }).expect(403);
       await request(server()).patch(`${base}/thumbnail`).set(auth(adminToken)).send({}).expect(400);
       await request(server()).patch(`${base}/other`).set(auth(adminToken)).send({ storageKey: null }).expect(400);
-      const cleared = await request(server())
-        .patch(`${base}/thumbnail`)
-        .set(auth(adminToken))
-        .send({ storageKey: null })
-        .expect(200);
+      const cleared = await request(server()).patch(`${base}/thumbnail`).set(auth(adminToken)).send({ storageKey: null }).expect(200);
       expect(cleared.body.thumbnailStorageKey).toBeNull();
     });
 
@@ -289,48 +250,36 @@ describe('Categories — cross-audience flows (e2e)', () => {
   });
 
   describe('translation results against real conditional database writes', () => {
-    it.each(['rename', 'manual', 'retry', 'delete'] as const)(
-      'does not commit stale translation after %s',
-      async (change) => {
-        const category = await createCategory();
-        const translator = {
-          enabled: true,
-          translate: async () => {
-            if (change === 'rename') await patch(category.id, { name: unique('Renamed') }).expect(200);
-            if (change === 'manual') await patch(category.id, { nameEn: 'Editorial T-shirt' }).expect(200);
-            if (change === 'retry')
-              await request(server())
-                .post(`/api/v1/admin/categories/${category.id}/translation/retry`)
-                .set(auth(adminToken))
-                .expect(200);
-            if (change === 'delete') await remove(category.id).expect(204);
-            return 'Stale provider result';
-          },
-        } as unknown as CategoryTranslationClient;
-        await new CategoryTranslationService(
-          new PrismaCategoryTranslationJobRepository(scopedTranslationHost(category.id)),
-          translator,
-        ).tick();
-        const response = await request(server()).get(`/api/v1/admin/categories/${category.id}`).set(auth(adminToken));
-        const result = response.status === 404 ? null : response.body;
-        if (change === 'delete') expect(result).toBeNull();
-        else
-          expect(result).toMatchObject({
-            nameEn: change === 'manual' ? 'Editorial T-shirt' : null,
-            translationStatus: change === 'manual' ? 'MANUAL' : 'PENDING',
-          });
-      },
-    );
+    it.each(['rename', 'manual', 'retry', 'delete'] as const)('does not commit stale translation after %s', async (change) => {
+      const category = await createCategory();
+      const translator = {
+        enabled: true,
+        translate: async () => {
+          if (change === 'rename') await patch(category.id, { name: unique('Renamed') }).expect(200);
+          if (change === 'manual') await patch(category.id, { nameEn: 'Editorial T-shirt' }).expect(200);
+          if (change === 'retry')
+            await request(server()).post(`/api/v1/admin/categories/${category.id}/translation/retry`).set(auth(adminToken)).expect(200);
+          if (change === 'delete') await remove(category.id).expect(204);
+          return 'Stale provider result';
+        },
+      } as unknown as CategoryTranslationClient;
+      await new CategoryTranslationService(new PrismaCategoryTranslationJobRepository(scopedTranslationHost(category.id)), translator).tick();
+      const response = await request(server()).get(`/api/v1/admin/categories/${category.id}`).set(auth(adminToken));
+      const result = response.status === 404 ? null : response.body;
+      if (change === 'delete') expect(result).toBeNull();
+      else
+        expect(result).toMatchObject({
+          nameEn: change === 'manual' ? 'Editorial T-shirt' : null,
+          translationStatus: change === 'manual' ? 'MANUAL' : 'PENDING',
+        });
+    });
 
     it('persists a successful automatic translation and then preserves its slug', async () => {
       const category = await createCategory();
-      await new CategoryTranslationService(
-        new PrismaCategoryTranslationJobRepository(scopedTranslationHost(category.id)),
-        {
-          enabled: true,
-          translate: async () => 'T-shirt',
-        } as unknown as CategoryTranslationClient,
-      ).tick();
+      await new CategoryTranslationService(new PrismaCategoryTranslationJobRepository(scopedTranslationHost(category.id)), {
+        enabled: true,
+        translate: async () => 'T-shirt',
+      } as unknown as CategoryTranslationClient).tick();
       const en = await request(server()).get(`/api/v1/categories/${category.id}?locale=en`).expect(200);
       expect(en.body).toMatchObject({ name: 'T-shirt', slug: category.slug });
       const renamed = await patch(category.id, { name: unique('Áo polo') }).expect(200);

@@ -33,9 +33,7 @@ export class CatalogFixtures {
   }
 
   private admin(method: 'post' | 'patch', path: string) {
-    return request(this.app.getHttpServer())
-      [method](`/api/v1/admin${path}`)
-      .set('Authorization', `Bearer ${this.adminToken}`);
+    return request(this.app.getHttpServer())[method](`/api/v1/admin${path}`).set('Authorization', `Bearer ${this.adminToken}`);
   }
 
   async category(): Promise<string> {

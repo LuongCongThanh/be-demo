@@ -8,9 +8,7 @@ import { IsStrongPassword } from '#src/common/validation/is-strong-password.deco
 // Check the raw `obj[key]`: with `enableImplicitConversion`, `value` has
 // already been coerced ('' → 0) before this transform runs.
 const emptyStringToUndefined = () =>
-  Transform(({ value, obj, key }: { value: unknown; obj: Record<string, unknown>; key: string }) =>
-    obj[key] === '' ? undefined : value,
-  );
+  Transform(({ value, obj, key }: { value: unknown; obj: Record<string, unknown>; key: string }) => (obj[key] === '' ? undefined : value));
 
 // Biến bắt buộc: thiếu là app không chạy đúng được, nên không có `@IsOptional()`.
 // Biến optional: nơi gọi `ConfigService.get(key, default)` đã tự lo default,

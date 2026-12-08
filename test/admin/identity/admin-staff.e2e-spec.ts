@@ -42,8 +42,7 @@ describe('Admin — staff management (e2e)', () => {
   });
 
   const server = () => app.getHttpServer();
-  const uniqueEmail = (prefix: string) =>
-    `${prefix}${Date.now()}${Math.random().toString(36).slice(2)}${TEST_EMAIL_DOMAIN}`;
+  const uniqueEmail = (prefix: string) => `${prefix}${Date.now()}${Math.random().toString(36).slice(2)}${TEST_EMAIL_DOMAIN}`;
 
   async function userWithToken(role: AccountType) {
     const user = await createTestUser(prisma, {
@@ -125,10 +124,7 @@ describe('Admin — staff management (e2e)', () => {
 
     it('lists only STAFF accounts in a paginated envelope', async () => {
       const { id } = await createStaff();
-      const res = await request(server())
-        .get('/api/v1/admin/staff?limit=100')
-        .set('Authorization', `Bearer ${adminToken}`)
-        .expect(200);
+      const res = await request(server()).get('/api/v1/admin/staff?limit=100').set('Authorization', `Bearer ${adminToken}`).expect(200);
 
       expect(res.body.meta).toMatchObject({ page: 1, limit: 100 });
       const ids = res.body.data.map((s: { id: string }) => s.id);
@@ -139,17 +135,11 @@ describe('Admin — staff management (e2e)', () => {
     it('GET /admin/staff/:id returns the staff account; an admin or missing id is 404', async () => {
       const { id } = await createStaff('Chi Tiet');
 
-      const res = await request(server())
-        .get(`/api/v1/admin/staff/${id}`)
-        .set('Authorization', `Bearer ${adminToken}`)
-        .expect(200);
+      const res = await request(server()).get(`/api/v1/admin/staff/${id}`).set('Authorization', `Bearer ${adminToken}`).expect(200);
 
       expect(res.body).toMatchObject({ id, name: 'Chi Tiet', status: 'ACTIVE' });
       for (const other of [adminId, MISSING_ID]) {
-        await request(server())
-          .get(`/api/v1/admin/staff/${other}`)
-          .set('Authorization', `Bearer ${adminToken}`)
-          .expect(404);
+        await request(server()).get(`/api/v1/admin/staff/${other}`).set('Authorization', `Bearer ${adminToken}`).expect(404);
       }
     });
 
@@ -177,10 +167,7 @@ describe('Admin — staff management (e2e)', () => {
 
     it('returns 404 when the target is not a staff account (admin, customer, missing)', async () => {
       for (const id of [adminId, MISSING_ID]) {
-        await request(server())
-          .post(`/api/v1/admin/staff/${id}/disable`)
-          .set('Authorization', `Bearer ${adminToken}`)
-          .expect(404);
+        await request(server()).post(`/api/v1/admin/staff/${id}/disable`).set('Authorization', `Bearer ${adminToken}`).expect(404);
       }
       await request(server())
         .patch(`/api/v1/admin/staff/${adminId}`)
@@ -195,14 +182,9 @@ describe('Admin — staff management (e2e)', () => {
       const { id, email } = await createStaff();
       const loginRes = await login(email).expect(200);
       const staffAccess = loginRes.body.accessToken;
-      const refreshCookie = (loginRes.headers['set-cookie'] as unknown as string[]).find((c) =>
-        c.startsWith('refresh_token='),
-      )!;
+      const refreshCookie = (loginRes.headers['set-cookie'] as unknown as string[]).find((c) => c.startsWith('refresh_token='))!;
 
-      await request(server())
-        .post(`/api/v1/admin/staff/${id}/disable`)
-        .set('Authorization', `Bearer ${adminToken}`)
-        .expect(200);
+      await request(server()).post(`/api/v1/admin/staff/${id}/disable`).set('Authorization', `Bearer ${adminToken}`).expect(200);
 
       await request(server()).get('/api/v1/auth/me').set('Authorization', `Bearer ${staffAccess}`).expect(401);
       await request(server()).post('/api/v1/auth/refresh').set('Cookie', refreshCookie).expect(401);
@@ -215,17 +197,11 @@ describe('Admin — staff management (e2e)', () => {
     it('disable and enable are idempotent and enabling restores login', async () => {
       const { id, email } = await createStaff();
       for (let i = 0; i < 2; i++) {
-        const res = await request(server())
-          .post(`/api/v1/admin/staff/${id}/disable`)
-          .set('Authorization', `Bearer ${adminToken}`)
-          .expect(200);
+        const res = await request(server()).post(`/api/v1/admin/staff/${id}/disable`).set('Authorization', `Bearer ${adminToken}`).expect(200);
         expect(res.body.status).toBe('DISABLED');
       }
       for (let i = 0; i < 2; i++) {
-        const res = await request(server())
-          .post(`/api/v1/admin/staff/${id}/enable`)
-          .set('Authorization', `Bearer ${adminToken}`)
-          .expect(200);
+        const res = await request(server()).post(`/api/v1/admin/staff/${id}/enable`).set('Authorization', `Bearer ${adminToken}`).expect(200);
         expect(res.body.status).toBe('ACTIVE');
       }
 

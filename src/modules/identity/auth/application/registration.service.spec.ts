@@ -212,9 +212,7 @@ describe('EmailVerificationService.verifyEmail', () => {
     const { verification, accounts, transactionRunner } = createHarness();
     accounts.findByEmail.mockResolvedValue(null);
 
-    await expect(verification.verifyEmail({ email: 'nobody@example.com', code: '123456' })).rejects.toThrow(
-      NotFoundError,
-    );
+    await expect(verification.verifyEmail({ email: 'nobody@example.com', code: '123456' })).rejects.toThrow(NotFoundError);
     expect(transactionRunner.run).not.toHaveBeenCalled();
   });
 
@@ -223,9 +221,7 @@ describe('EmailVerificationService.verifyEmail', () => {
     accounts.findByEmail.mockResolvedValue(existingUser);
     tokens.findLatestEmailVerification.mockResolvedValue(null);
 
-    await expect(verification.verifyEmail({ email: 'user@example.com', code: '123456' })).rejects.toThrow(
-      NotFoundError,
-    );
+    await expect(verification.verifyEmail({ email: 'user@example.com', code: '123456' })).rejects.toThrow(NotFoundError);
     expect(transactionRunner.run).not.toHaveBeenCalled();
   });
 
@@ -234,9 +230,7 @@ describe('EmailVerificationService.verifyEmail', () => {
     accounts.findByEmail.mockResolvedValue(existingUser);
     tokens.findLatestEmailVerification.mockResolvedValue(validRecord({ verifiedAt: new Date() }));
 
-    await expect(verification.verifyEmail({ email: 'user@example.com', code: 'raw-code' })).rejects.toThrow(
-      InvalidInputError,
-    );
+    await expect(verification.verifyEmail({ email: 'user@example.com', code: 'raw-code' })).rejects.toThrow(InvalidInputError);
     expect(transactionRunner.run).not.toHaveBeenCalled();
   });
 
@@ -245,9 +239,7 @@ describe('EmailVerificationService.verifyEmail', () => {
     accounts.findByEmail.mockResolvedValue(existingUser);
     tokens.findLatestEmailVerification.mockResolvedValue(validRecord({ expiresAt: new Date(Date.now() - 1000) }));
 
-    await expect(verification.verifyEmail({ email: 'user@example.com', code: 'raw-code' })).rejects.toThrow(
-      InvalidInputError,
-    );
+    await expect(verification.verifyEmail({ email: 'user@example.com', code: 'raw-code' })).rejects.toThrow(InvalidInputError);
     expect(transactionRunner.run).not.toHaveBeenCalled();
   });
 
@@ -256,9 +248,7 @@ describe('EmailVerificationService.verifyEmail', () => {
     accounts.findByEmail.mockResolvedValue(existingUser);
     tokens.findLatestEmailVerification.mockResolvedValue(validRecord({ attempts: MAX_VERIFY_ATTEMPTS }));
 
-    await expect(verification.verifyEmail({ email: 'user@example.com', code: 'raw-code' })).rejects.toThrow(
-      InvalidInputError,
-    );
+    await expect(verification.verifyEmail({ email: 'user@example.com', code: 'raw-code' })).rejects.toThrow(InvalidInputError);
     expect(tokenService.hashRawToken).not.toHaveBeenCalled();
     expect(transactionRunner.run).not.toHaveBeenCalled();
   });
@@ -268,9 +258,7 @@ describe('EmailVerificationService.verifyEmail', () => {
     accounts.findByEmail.mockResolvedValue(existingUser);
     tokens.findLatestEmailVerification.mockResolvedValue(validRecord());
 
-    await expect(verification.verifyEmail({ email: 'user@example.com', code: 'wrong-code' })).rejects.toThrow(
-      NotFoundError,
-    );
+    await expect(verification.verifyEmail({ email: 'user@example.com', code: 'wrong-code' })).rejects.toThrow(NotFoundError);
     expect(tokens.incrementEmailVerificationAttempts).toHaveBeenCalledWith('token-1', MAX_VERIFY_ATTEMPTS);
     expect(transactionRunner.run).not.toHaveBeenCalled();
   });
@@ -284,9 +272,7 @@ describe('EmailVerificationService.verifyEmail', () => {
     accounts.findByEmail.mockResolvedValue(existingUser);
     tokens.findLatestEmailVerification.mockResolvedValue(validRecord({ attempts: MAX_VERIFY_ATTEMPTS - 1 }));
 
-    await expect(verification.verifyEmail({ email: 'user@example.com', code: 'wrong-code' })).rejects.toThrow(
-      NotFoundError,
-    );
+    await expect(verification.verifyEmail({ email: 'user@example.com', code: 'wrong-code' })).rejects.toThrow(NotFoundError);
     expect(transactionRunner.run).not.toHaveBeenCalled();
   });
 
@@ -303,9 +289,7 @@ describe('EmailVerificationService.verifyEmail', () => {
     expect(transactionRunner.run).toHaveBeenCalledTimes(1);
     expect(tokens.claimEmailVerification).toHaveBeenCalledWith('token-1');
     expect(accounts.markEmailVerified).toHaveBeenCalledWith('user-1');
-    expect(tokens.claimEmailVerification.mock.invocationCallOrder[0]).toBeLessThan(
-      accounts.markEmailVerified.mock.invocationCallOrder[0],
-    );
+    expect(tokens.claimEmailVerification.mock.invocationCallOrder[0]).toBeLessThan(accounts.markEmailVerified.mock.invocationCallOrder[0]);
     expect(result).toEqual({ message: 'Email verified successfully' });
   });
 
@@ -318,9 +302,7 @@ describe('EmailVerificationService.verifyEmail', () => {
     tokens.findLatestEmailVerification.mockResolvedValue(validRecord());
     tokens.claimEmailVerification.mockResolvedValue(false);
 
-    await expect(verification.verifyEmail({ email: 'user@example.com', code: 'raw-code' })).rejects.toThrow(
-      InvalidInputError,
-    );
+    await expect(verification.verifyEmail({ email: 'user@example.com', code: 'raw-code' })).rejects.toThrow(InvalidInputError);
     expect(accounts.markEmailVerified).not.toHaveBeenCalled();
   });
 });

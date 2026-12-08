@@ -109,8 +109,7 @@ const applicationRules = (dir: string): Restrictions => {
       },
       {
         group: ['#src/infrastructure/**', '!#src/infrastructure/**/*.port.js', `${own}/**`, `!${own}/**/*.port.js`],
-        message:
-          'Luật 2: application/ chỉ import port dùng chung (*.port.js) từ infrastructure/, không import adapter.',
+        message: 'Luật 2: application/ chỉ import port dùng chung (*.port.js) từ infrastructure/, không import adapter.',
       },
     ],
   });
@@ -144,11 +143,7 @@ const crossModuleRules = (self: string, all: string[]): Restrictions =>
     patterns: all
       .filter((other) => other !== self)
       .map((other) => ({
-        group: [
-          `#src/modules/${other}/**`,
-          `!#src/modules/${other}/${other}.module.js`,
-          `!#src/modules/${other}/application/${other}.service.js`,
-        ],
+        group: [`#src/modules/${other}/**`, `!#src/modules/${other}/${other}.module.js`, `!#src/modules/${other}/application/${other}.service.js`],
         message: `Luật 5: ${self} chỉ import ${other}.module.js và application/${other}.service.js của module ${other}.`,
       })),
   });
@@ -203,24 +198,14 @@ export function buildOxlintConfig(input: GeneratorInput) {
     const cross = crossModuleRules(module, modules);
     // Least specific first: the whole module, then each feature, then each layer folder.
     overrides.push(importOverride([`${root}/**`], merge(BASE, cross)));
-    const scopes =
-      moduleFeatures.length > 0
-        ? moduleFeatures.map((f) => ({ dir: `${root}/${f}`, feature: f }))
-        : [{ dir: root, feature: undefined }];
+    const scopes = moduleFeatures.length > 0 ? moduleFeatures.map((f) => ({ dir: `${root}/${f}`, feature: f })) : [{ dir: root, feature: undefined }];
     for (const { dir, feature } of scopes) {
       const crossFeature = feature ? crossFeatureRules(module, feature, moduleFeatures) : merge();
       const scoped = merge(BASE, cross, crossFeature);
       if (feature) overrides.push(importOverride([`${dir}/**`], scoped));
       overrides.push(importOverride([`${dir}/domain/**`], merge(scoped, DOMAIN_RULES, HTTP_EXCEPTION_RULES)));
-      overrides.push(
-        importOverride([`${dir}/application/**`], merge(scoped, applicationRules(dir), HTTP_EXCEPTION_RULES)),
-      );
-      overrides.push(
-        importOverride(
-          [`${dir}/admin/**`, `${dir}/storefront/**`, `${dir}/presentation/**`],
-          merge(scoped, SURFACE_RULES),
-        ),
-      );
+      overrides.push(importOverride([`${dir}/application/**`], merge(scoped, applicationRules(dir), HTTP_EXCEPTION_RULES)));
+      overrides.push(importOverride([`${dir}/admin/**`, `${dir}/storefront/**`, `${dir}/presentation/**`], merge(scoped, SURFACE_RULES)));
     }
   }
 
@@ -269,9 +254,7 @@ async function main(): Promise<void> {
   const expected = await render(input);
   if (mode === '--check') {
     if (readFileSync(target, 'utf8') !== expected) {
-      console.error(
-        'oxlint.json is out of date with scripts/generate-oxlint-boundaries.ts. Run: npm run lint:boundaries',
-      );
+      console.error('oxlint.json is out of date with scripts/generate-oxlint-boundaries.ts. Run: npm run lint:boundaries');
       process.exit(1);
     }
     console.log('oxlint.json matches the generator.');

@@ -5,8 +5,7 @@ export const MAX_VERIFY_ATTEMPTS = 5;
 
 // Message chung cho resendVerification() dù email không tồn tại, đã verify
 // rồi, hay vừa được cấp code mới.
-export const GENERIC_RESEND_MESSAGE =
-  'If the email exists and is not yet verified, a new verification email has been sent.';
+export const GENERIC_RESEND_MESSAGE = 'If the email exists and is not yet verified, a new verification email has been sent.';
 
 // Cùng tinh thần GENERIC_RESEND_MESSAGE: message chung cho forgotPassword() dù
 // email tồn tại hay không, chống enumeration (quyết định #10).

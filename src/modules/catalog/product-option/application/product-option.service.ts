@@ -1,13 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ProductOptionRepository } from '#src/modules/catalog/product-option/application/ports/product-option.repository.js';
-import type {
-  Color,
-  ColorChanges,
-  NewColor,
-  NewSize,
-  Size,
-  SizeChanges,
-} from '#src/modules/catalog/product-option/domain/product-option.model.js';
+import type { Color, ColorChanges, NewColor, NewSize, Size, SizeChanges } from '#src/modules/catalog/product-option/domain/product-option.model.js';
 
 /**
  * Danh sách size và bảng màu dùng chung (BR-CAT-11). Không có xoá: biến thể

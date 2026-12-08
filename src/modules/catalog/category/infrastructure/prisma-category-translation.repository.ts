@@ -11,14 +11,8 @@ import {
   type CategoryTranslationWrite,
   type PendingCategoryTranslation,
 } from '#src/modules/catalog/category/application/ports/category-translation.repository.js';
-import type {
-  CategoryTranslation,
-  CategoryWithTranslations,
-} from '#src/modules/catalog/category/domain/models/category.model.js';
-import {
-  assertTransactionActive,
-  categoryTranslations,
-} from '#src/modules/catalog/category/infrastructure/category-prisma-selects.js';
+import type { CategoryTranslation, CategoryWithTranslations } from '#src/modules/catalog/category/domain/models/category.model.js';
+import { assertTransactionActive, categoryTranslations } from '#src/modules/catalog/category/infrastructure/category-prisma-selects.js';
 
 const categoryTranslationResponseSelect = {
   locale: true,
@@ -121,12 +115,7 @@ export class PrismaCategoryTranslationRepository extends CategoryTranslationRepo
     return this.txHost.tx.category.findMany({ select: { id: true, sourceVersion: true } });
   }
 
-  async updateEditorialCategoryTranslation(
-    categoryId: string,
-    locale: string,
-    sourceVersion: number,
-    enableGeneration: number,
-  ): Promise<void> {
+  async updateEditorialCategoryTranslation(categoryId: string, locale: string, sourceVersion: number, enableGeneration: number): Promise<void> {
     await this.txHost.tx.categoryTranslation.update({
       where: { categoryId_locale: { categoryId, locale } },
       data: { sourceVersion, enableGeneration, leaseUntil: null },

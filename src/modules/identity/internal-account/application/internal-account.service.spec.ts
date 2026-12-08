@@ -112,15 +112,10 @@ describe('InternalAccountService staff management', () => {
     h.accounts.create.mockResolvedValue({ id: 's1', email: 's@x.local', fullName: 'Nhan Vien', role: 'STAFF' });
     h.accounts.findStaff.mockResolvedValue(staff());
 
-    const result = await h.service.createStaff(
-      { email: 's@x.local', name: 'Nhan Vien', password: 'Abcde@123456789' },
-      'admin-1',
-    );
+    const result = await h.service.createStaff({ email: 's@x.local', name: 'Nhan Vien', password: 'Abcde@123456789' }, 'admin-1');
 
     expect(h.accounts.create).toHaveBeenCalledWith(expect.objectContaining({ role: 'STAFF' }));
-    expect(h.audit.record).toHaveBeenCalledWith(
-      expect.objectContaining({ action: 'staff.create', actorUserId: 'admin-1' }),
-    );
+    expect(h.audit.record).toHaveBeenCalledWith(expect.objectContaining({ action: 'staff.create', actorUserId: 'admin-1' }));
     expect(result).toEqual(staff());
   });
 

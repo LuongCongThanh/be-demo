@@ -45,9 +45,7 @@ describe('category creation and language enablement', () => {
     const prisma = {
       categoryLanguage: {
         findMany: vi.fn(async () =>
-          [...languages.values()]
-            .filter((language) => language.enabled)
-            .map(({ locale, generation }) => ({ locale, generation })),
+          [...languages.values()].filter((language) => language.enabled).map(({ locale, generation }) => ({ locale, generation })),
         ),
         findUnique: vi.fn(async ({ where }: { where: { locale: string } }) => languages.get(where.locale) ?? null),
         update: vi.fn(async ({ where, data }: { where: { locale: string }; data: Partial<TestLanguage> }) => {
@@ -69,9 +67,7 @@ describe('category creation and language enablement', () => {
           await allowCategoryCreate.promise;
           const category = { id: 'category-1', sourceVersion: 0, ...data };
           categories.set(category.id, category);
-          const nestedTranslations = (
-            data.translations as { create: Record<string, unknown> | Record<string, unknown>[] }
-          ).create;
+          const nestedTranslations = (data.translations as { create: Record<string, unknown> | Record<string, unknown>[] }).create;
           for (const translation of Array.isArray(nestedTranslations) ? nestedTranslations : [nestedTranslations]) {
             translations.set(`${category.id}:${translation.locale}`, { categoryId: category.id, ...translation });
           }
@@ -84,13 +80,7 @@ describe('category creation and language enablement', () => {
             translations.get(`${where.categoryId_locale.categoryId}:${where.categoryId_locale.locale}`) ?? null,
         ),
         update: vi.fn(
-          async ({
-            where,
-            data,
-          }: {
-            where: { categoryId_locale: { categoryId: string; locale: string } };
-            data: Record<string, unknown>;
-          }) => {
+          async ({ where, data }: { where: { categoryId_locale: { categoryId: string; locale: string } }; data: Record<string, unknown> }) => {
             const key = `${where.categoryId_locale.categoryId}:${where.categoryId_locale.locale}`;
             const translation = translations.get(key);
             if (!translation) throw new Error(`Missing translation ${key}`);
@@ -139,16 +129,8 @@ describe('category creation and language enablement', () => {
 
     const { txHost, transactionRunner } = fakeTransactionContext(prisma);
     const languageRepository = new PrismaCategoryLanguageRepository(txHost);
-    const adminCategories = new AdminCategoryService(
-      new PrismaCategoryRepository(txHost),
-      languageRepository,
-      transactionRunner,
-    );
-    const categoryLanguages = new CategoryLanguageService(
-      languageRepository,
-      new PrismaCategoryTranslationRepository(txHost),
-      transactionRunner,
-    );
+    const adminCategories = new AdminCategoryService(new PrismaCategoryRepository(txHost), languageRepository, transactionRunner);
+    const categoryLanguages = new CategoryLanguageService(languageRepository, new PrismaCategoryTranslationRepository(txHost), transactionRunner);
 
     const createPromise = adminCategories.create({ name: 'Concurrent Category' });
     await categoryCreateReached.promise;

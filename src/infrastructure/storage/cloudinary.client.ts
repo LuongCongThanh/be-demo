@@ -54,10 +54,9 @@ export class CloudinaryClient extends ImageStorage {
   /** null khi chưa có file với key này. */
   override async findImage(storageKey: string): Promise<StoredImage | null> {
     const { cloudName, apiKey, apiSecret } = this.credentials();
-    const res = await this.call(
-      `https://api.cloudinary.com/v1_1/${cloudName}/resources/image/upload/${encodeKey(storageKey)}`,
-      { headers: { authorization: `Basic ${Buffer.from(`${apiKey}:${apiSecret}`).toString('base64')}` } },
-    );
+    const res = await this.call(`https://api.cloudinary.com/v1_1/${cloudName}/resources/image/upload/${encodeKey(storageKey)}`, {
+      headers: { authorization: `Basic ${Buffer.from(`${apiKey}:${apiSecret}`).toString('base64')}` },
+    });
     if (res.status === 404) return null;
     if (!res.ok) throw this.unavailable(`lookup ${storageKey}`, res.status);
     const body = (await res.json()) as StoredImage;

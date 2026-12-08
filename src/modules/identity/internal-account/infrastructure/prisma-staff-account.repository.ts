@@ -78,8 +78,7 @@ export class PrismaStaffAccountRepository extends StaffAccountRepository {
       });
       return { id: user.id, email: user.email, fullName: user.fullName, role: account.role };
     } catch (error) {
-      if (violatedUniqueIndex(error) === 'users_email_key' || isUniqueViolation(error, 'email'))
-        throw new ConflictError(EMAIL_IN_USE_MESSAGE);
+      if (violatedUniqueIndex(error) === 'users_email_key' || isUniqueViolation(error, 'email')) throw new ConflictError(EMAIL_IN_USE_MESSAGE);
       throw error;
     }
   }

@@ -55,8 +55,6 @@ describe('CategoryService (storefront)', () => {
         isVisible: true,
       },
     ]);
-    await expect(service.tree()).resolves.toMatchObject([
-      { category: { id: 'root', name: 'Áo thun', slug: 'ao-thun' }, children: [] },
-    ]);
+    await expect(service.tree()).resolves.toMatchObject([{ category: { id: 'root', name: 'Áo thun', slug: 'ao-thun' }, children: [] }]);
   });
 });

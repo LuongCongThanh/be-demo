@@ -1,17 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import {
-  ArrayMaxSize,
-  IsBoolean,
-  IsEnum,
-  IsIn,
-  IsInt,
-  IsOptional,
-  IsString,
-  IsUUID,
-  MaxLength,
-  Min,
-} from 'class-validator';
+import { ArrayMaxSize, IsBoolean, IsEnum, IsIn, IsInt, IsOptional, IsString, IsUUID, MaxLength, Min } from 'class-validator';
 import { Gender } from '#src/modules/catalog/product/domain/product.model.js';
 import { PRODUCT_SORTS, type ProductSort } from '#src/modules/catalog/product/domain/product-search.js';
 import { PaginationDto } from '#src/common/pagination/pagination.dto.js';
@@ -30,8 +19,7 @@ export class ListProductsQueryDto extends PaginationDto {
   categoryId?: string;
 
   @ApiPropertyOptional({
-    description:
-      'Substring of the product name, case- and Vietnamese-accent-insensitive (BR-CAT-13). Trimmed; empty means no search.',
+    description: 'Substring of the product name, case- and Vietnamese-accent-insensitive (BR-CAT-13). Trimmed; empty means no search.',
     example: 'ao thun',
     maxLength: 100,
   })

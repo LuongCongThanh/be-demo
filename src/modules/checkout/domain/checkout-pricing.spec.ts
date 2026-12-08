@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  calculateShippingFee,
-  calculateVoucherDiscount,
-  distributeDiscount,
-  fingerprint,
-} from '#src/modules/checkout/domain/checkout-pricing.js';
+import { calculateShippingFee, calculateVoucherDiscount, distributeDiscount, fingerprint } from '#src/modules/checkout/domain/checkout-pricing.js';
 
 describe('checkout pricing', () => {
   it('calculates integer voucher discounts with a cap and fixed amount', () => {
@@ -15,9 +10,7 @@ describe('checkout pricing', () => {
   it('keeps percentage discount arithmetic exact near the safe-integer limit', () => {
     const subtotal = Number.MAX_SAFE_INTEGER;
 
-    expect(calculateVoucherDiscount(subtotal, { type: 'PERCENT', value: 99, maxDiscount: null })).toBe(
-      Number((BigInt(subtotal) * 99n) / 100n),
-    );
+    expect(calculateVoucherDiscount(subtotal, { type: 'PERCENT', value: 99, maxDiscount: null })).toBe(Number((BigInt(subtotal) * 99n) / 100n));
   });
 
   it('waives fallback shipping after the voucher discount reaches the threshold', () => {
@@ -32,10 +25,7 @@ describe('checkout pricing', () => {
   it('distributes discounts exactly when the combined lines exceed safe integer precision', () => {
     const lineTotal = Number.MAX_SAFE_INTEGER;
 
-    expect(distributeDiscount([{ lineTotal }, { lineTotal }], lineTotal)).toEqual([
-      Math.floor(lineTotal / 2),
-      Math.ceil(lineTotal / 2),
-    ]);
+    expect(distributeDiscount([{ lineTotal }, { lineTotal }], lineTotal)).toEqual([Math.floor(lineTotal / 2), Math.ceil(lineTotal / 2)]);
   });
 
   it('fingerprints object keys independent of insertion order but preserves array order', () => {

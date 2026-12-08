@@ -22,8 +22,7 @@ export function fakeTransactionContext(prisma: TransactionalPrismaMock) {
     isTransactionActive: () => active.getStore() !== undefined,
   } as unknown as PrismaTransactionHost;
   const transactionRunner: TransactionRunner = {
-    run: <T>(work: () => Promise<T>) =>
-      active.getStore() !== undefined ? work() : (begin((tx) => active.run(tx, work)) as Promise<T>),
+    run: <T>(work: () => Promise<T>) => (active.getStore() !== undefined ? work() : (begin((tx) => active.run(tx, work)) as Promise<T>)),
   };
   return { txHost, transactionRunner };
 }

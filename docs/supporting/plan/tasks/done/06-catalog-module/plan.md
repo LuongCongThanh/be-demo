@@ -36,14 +36,7 @@ Mọi `x.spec.ts` đi cùng `x.ts` (kể cả dto spec → `dto/`).
     ProductOptionsController,
     AdminProductOptionsController,
   ],
-  providers: [
-    CategoriesService,
-    AdminCategoriesService,
-    ProductsService,
-    AdminProductsService,
-    AdminProductImagesService,
-    ProductOptionsService,
-  ],
+  providers: [CategoriesService, AdminCategoriesService, ProductsService, AdminProductsService, AdminProductImagesService, ProductOptionsService],
 })
 export class CatalogModule {}
 ```

@@ -61,10 +61,7 @@ describe('Auth — POST /auth/verify-email (e2e)', () => {
     const user = await createUser('valid');
     const code = await createCodeFor(user.id);
 
-    const res = await request(app.getHttpServer())
-      .post('/api/v1/auth/verify-email')
-      .send({ email: user.email, code })
-      .expect(200);
+    const res = await request(app.getHttpServer()).post('/api/v1/auth/verify-email').send({ email: user.email, code }).expect(200);
 
     expect(res.body).toEqual({ message: 'Email verified successfully' });
 
@@ -88,10 +85,7 @@ describe('Auth — POST /auth/verify-email (e2e)', () => {
     const user = await createUser('wrong-code');
     await createCodeFor(user.id);
 
-    await request(app.getHttpServer())
-      .post('/api/v1/auth/verify-email')
-      .send({ email: user.email, code: randomCode() })
-      .expect(404);
+    await request(app.getHttpServer()).post('/api/v1/auth/verify-email').send({ email: user.email, code: randomCode() }).expect(404);
   });
 
   it('returns 404 when the code belongs to a different user', async () => {
@@ -125,10 +119,7 @@ describe('Auth — POST /auth/verify-email (e2e)', () => {
     const user = await createUser('malformed');
     await createCodeFor(user.id);
 
-    await request(app.getHttpServer())
-      .post('/api/v1/auth/verify-email')
-      .send({ email: user.email, code: '12a456' })
-      .expect(400);
+    await request(app.getHttpServer()).post('/api/v1/auth/verify-email').send({ email: user.email, code: '12a456' }).expect(400);
   });
 
   it('locks out further attempts after MAX_VERIFY_ATTEMPTS wrong guesses, even with the correct code', async () => {
@@ -136,10 +127,7 @@ describe('Auth — POST /auth/verify-email (e2e)', () => {
     const code = await createCodeFor(user.id);
 
     for (let i = 0; i < MAX_VERIFY_ATTEMPTS; i++) {
-      await request(app.getHttpServer())
-        .post('/api/v1/auth/verify-email')
-        .send({ email: user.email, code: randomCode() })
-        .expect(404);
+      await request(app.getHttpServer()).post('/api/v1/auth/verify-email').send({ email: user.email, code: randomCode() }).expect(404);
     }
 
     await request(app.getHttpServer()).post('/api/v1/auth/verify-email').send({ email: user.email, code }).expect(400);

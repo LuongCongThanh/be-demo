@@ -57,8 +57,7 @@ export class PasswordPrompt implements OnModuleDestroy {
     });
     this.rl.on('close', () => {
       this.closed = true;
-      for (const waiter of this.waiting.splice(0))
-        waiter.reject(new Error('stdin closed before a password was entered'));
+      for (const waiter of this.waiting.splice(0)) waiter.reject(new Error('stdin closed before a password was entered'));
     });
     return this.rl;
   }

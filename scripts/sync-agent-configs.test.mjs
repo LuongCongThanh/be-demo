@@ -83,13 +83,7 @@ test('check rejects a hook registration removed from one native config', async (
     { path: '.claude/settings.json', hooks: '.claude/hooks' },
     { path: '.codex/hooks.json', hooks: '.codex/hooks' },
   ];
-  const hookNames = [
-    'after-pr-create.sh',
-    'check-swagger-completeness.sh',
-    'enforce-git-workflow.sh',
-    'enforce-pr-template.sh',
-    'protect-files.sh',
-  ];
+  const hookNames = ['after-pr-create.sh', 'check-swagger-completeness.sh', 'enforce-git-workflow.sh', 'enforce-pr-template.sh', 'protect-files.sh'];
 
   for (const configuration of configurations) {
     const configPath = join(root, configuration.path);
@@ -226,10 +220,7 @@ async function createFlowFixture() {
     await writeFile(join(root, path), content);
   };
   for (const name of ['feature', 'ship']) {
-    await write(
-      `docs/agents/flows/${name}.md`,
-      `---\nskills: [tdd]\n---\n\nFollow docs/agents/execution-workflow.md, then call \`tdd\`.\n`,
-    );
+    await write(`docs/agents/flows/${name}.md`, `---\nskills: [tdd]\n---\n\nFollow docs/agents/execution-workflow.md, then call \`tdd\`.\n`);
     await write(`.agents/skills/${name}/SKILL.md`, `Follow docs/agents/flows/${name}.md.\n`);
   }
   await write('.agents/skills/tdd/SKILL.md', 'tdd\n');
@@ -245,10 +236,7 @@ test('shared flows pass when every entry skill points at its flow and named skil
 test('shared flows reject a flow that names a skill missing from .agents/skills', async (context) => {
   const { root, write } = await createFlowFixture();
   context.after(() => rm(root, { recursive: true, force: true }));
-  await write(
-    'docs/agents/flows/feature.md',
-    '---\nskills: [tdd, grill-with-docs]\n---\n\ndocs/agents/execution-workflow.md\n',
-  );
+  await write('docs/agents/flows/feature.md', '---\nskills: [tdd, grill-with-docs]\n---\n\ndocs/agents/execution-workflow.md\n');
   const errors = await checkSharedFlows(root);
   assert.ok(errors.some((error) => error.includes('docs/agents/flows/feature.md names skill grill-with-docs')));
 });
@@ -258,9 +246,7 @@ test('shared flows reject an entry skill that does not reference its flow', asyn
   context.after(() => rm(root, { recursive: true, force: true }));
   await write('.agents/skills/ship/SKILL.md', 'Do the shipping steps here.\n');
   const errors = await checkSharedFlows(root);
-  assert.ok(
-    errors.some((error) => error.includes('.agents/skills/ship/SKILL.md must reference docs/agents/flows/ship.md')),
-  );
+  assert.ok(errors.some((error) => error.includes('.agents/skills/ship/SKILL.md must reference docs/agents/flows/ship.md')));
 });
 
 test('shared flows reject a missing flow document', async (context) => {
@@ -309,21 +295,13 @@ async function writeFixture(root, path, content) {
 
 async function createMcpFixture(names = ['context7', 'playwright']) {
   const root = await createTestRoot('mcp');
-  await writeFixture(
-    root,
-    '.mcp.json',
-    JSON.stringify({ mcpServers: Object.fromEntries(names.map((name) => [name, { command: 'npx' }])) }),
-  );
+  await writeFixture(root, '.mcp.json', JSON.stringify({ mcpServers: Object.fromEntries(names.map((name) => [name, { command: 'npx' }])) }));
   await writeFixture(
     root,
     '.vscode/mcp.json',
     JSON.stringify({ servers: Object.fromEntries(names.map((name) => [name, { type: 'stdio', command: 'npx' }])) }),
   );
-  await writeFixture(
-    root,
-    '.codex/config.toml',
-    names.map((name) => `[mcp_servers.${name}]\ncommand = "npx"\n`).join('\n'),
-  );
+  await writeFixture(root, '.codex/config.toml', names.map((name) => `[mcp_servers.${name}]\ncommand = "npx"\n`).join('\n'));
   return root;
 }
 
@@ -465,9 +443,7 @@ test('check still reports drift next to a symlink stub', async () => {
   const root = await createSymlinkStubFixture();
   try {
     await writeFile(join(root, '.github/rules/tool/SKILL.md'), 'edited by hand\n');
-    assert.deepEqual(await checkMirrors(root, fixtureGroups), [
-      'fixture rules/tool/SKILL.md: content or file mode differs',
-    ]);
+    assert.deepEqual(await checkMirrors(root, fixtureGroups), ['fixture rules/tool/SKILL.md: content or file mode differs']);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

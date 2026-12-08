@@ -19,8 +19,7 @@ class FakeController {
 class LoginOnlyController {}
 
 const reflector = new Reflector();
-const permissionsFor = (handler: () => void, cls: new () => unknown) =>
-  reflector.getAllAndOverride(PERMISSIONS_KEY, [handler, cls]);
+const permissionsFor = (handler: () => void, cls: new () => unknown) => reflector.getAllAndOverride(PERMISSIONS_KEY, [handler, cls]);
 
 describe('Authorize', () => {
   it('attaches JwtAuthGuard then PermissionsGuard', () => {
@@ -35,9 +34,7 @@ describe('Authorize', () => {
   });
 
   it('lets a method-level @Authorize override the class-level permissions', () => {
-    expect(permissionsFor(FakeController.prototype.remove, FakeController)).toEqual([
-      Permission.CATALOG_PRODUCT_MANAGE,
-    ]);
+    expect(permissionsFor(FakeController.prototype.remove, FakeController)).toEqual([Permission.CATALOG_PRODUCT_MANAGE]);
   });
 
   it('with no permissions only requires login (empty permission list)', () => {
@@ -63,10 +60,7 @@ describe('Authorize', () => {
       me() {}
     }
 
-    expect(Reflect.getMetadata(GUARDS_METADATA, MixedController.prototype.me)).toEqual([
-      JwtAuthGuard,
-      PermissionsGuard,
-    ]);
+    expect(Reflect.getMetadata(GUARDS_METADATA, MixedController.prototype.me)).toEqual([JwtAuthGuard, PermissionsGuard]);
     expect(Reflect.getMetadata(DECORATORS.API_SECURITY, MixedController.prototype.me)).toEqual([{ bearer: [] }]);
     expect(Reflect.getMetadata(GUARDS_METADATA, MixedController.prototype.open)).toBeUndefined();
   });

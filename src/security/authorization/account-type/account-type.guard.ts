@@ -12,10 +12,7 @@ export class AccountTypeGuard implements CanActivate {
   constructor(private readonly reflector: Reflector) {}
 
   canActivate(context: ExecutionContext): boolean {
-    const allowed = this.reflector.getAllAndOverride<AccountType[]>(ACCOUNT_TYPES_KEY, [
-      context.getHandler(),
-      context.getClass(),
-    ]);
+    const allowed = this.reflector.getAllAndOverride<AccountType[]>(ACCOUNT_TYPES_KEY, [context.getHandler(), context.getClass()]);
     if (!allowed || allowed.length === 0) return true;
 
     const user: JwtPayload | undefined = context.switchToHttp().getRequest().user;

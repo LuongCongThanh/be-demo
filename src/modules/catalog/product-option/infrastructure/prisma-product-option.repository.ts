@@ -4,14 +4,7 @@ import { ConflictError } from '#src/common/errors/business-errors.js';
 import type { PrismaTransactionHost } from '#src/infrastructure/database/cls-transaction-runner.js';
 import { isUniqueViolation } from '#src/infrastructure/database/prisma-error.util.js';
 import { ProductOptionRepository } from '#src/modules/catalog/product-option/application/ports/product-option.repository.js';
-import type {
-  Color,
-  ColorChanges,
-  NewColor,
-  NewSize,
-  Size,
-  SizeChanges,
-} from '#src/modules/catalog/product-option/domain/product-option.model.js';
+import type { Color, ColorChanges, NewColor, NewSize, Size, SizeChanges } from '#src/modules/catalog/product-option/domain/product-option.model.js';
 
 const SIZE_FIELDS = { id: true, code: true, name: true, sortOrder: true, isHidden: true } as const;
 const COLOR_FIELDS = { id: true, code: true, name: true, hex: true, isHidden: true } as const;
@@ -35,10 +28,7 @@ export class PrismaProductOptionRepository extends ProductOptionRepository {
   }
 
   createSize(input: NewSize): Promise<Size> {
-    return uniqueCode(
-      () => this.txHost.tx.size.create({ data: input, select: SIZE_FIELDS }),
-      `Size code "${input.code}" already exists`,
-    );
+    return uniqueCode(() => this.txHost.tx.size.create({ data: input, select: SIZE_FIELDS }), `Size code "${input.code}" already exists`);
   }
 
   updateSize(id: string, changes: SizeChanges): Promise<Size> {
@@ -58,10 +48,7 @@ export class PrismaProductOptionRepository extends ProductOptionRepository {
   }
 
   createColor(input: NewColor): Promise<Color> {
-    return uniqueCode(
-      () => this.txHost.tx.color.create({ data: input, select: COLOR_FIELDS }),
-      `Color code "${input.code}" already exists`,
-    );
+    return uniqueCode(() => this.txHost.tx.color.create({ data: input, select: COLOR_FIELDS }), `Color code "${input.code}" already exists`);
   }
 
   updateColor(id: string, changes: ColorChanges): Promise<Color> {

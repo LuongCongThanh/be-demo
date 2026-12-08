@@ -7,12 +7,7 @@ import { VoucherService } from '#src/modules/voucher/application/voucher.service
 import { CheckoutCalculatorService } from '#src/modules/checkout/application/checkout-calculator.service.js';
 import { CheckoutQuoteRepository } from '#src/modules/checkout/application/ports/checkout-quote.repository.js';
 import { OrderRepository } from '#src/modules/checkout/application/ports/order.repository.js';
-import {
-  buildOrderItems,
-  newOrderNumber,
-  normalizeIdempotencyKey,
-  toOrderConfirmation,
-} from '#src/modules/checkout/domain/checkout-input.js';
+import { buildOrderItems, newOrderNumber, normalizeIdempotencyKey, toOrderConfirmation } from '#src/modules/checkout/domain/checkout-input.js';
 import { DEFAULT_COD_LIMIT, fingerprint } from '#src/modules/checkout/domain/checkout-pricing.js';
 import { OrderStatus, PaymentMethod, type OrderConfirmation } from '#src/modules/checkout/domain/checkout.model.js';
 
@@ -35,11 +30,7 @@ export class PlaceCodOrderService {
     private readonly transactionRunner: TransactionRunner,
   ) {}
 
-  async placeCod(
-    dto: { quoteId: string },
-    idempotencyKey: string | undefined,
-    userId?: string,
-  ): Promise<OrderConfirmation> {
+  async placeCod(dto: { quoteId: string }, idempotencyKey: string | undefined, userId?: string): Promise<OrderConfirmation> {
     const key = normalizeIdempotencyKey(idempotencyKey);
     const requestHash = fingerprint({ body: dto, userId: userId ?? null });
     const previous = await this.idempotency.find(IDEMPOTENCY_SCOPE, key);

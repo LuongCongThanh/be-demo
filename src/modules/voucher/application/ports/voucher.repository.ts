@@ -1,11 +1,5 @@
 import type { Paginated } from '#src/common/pagination/paginate.js';
-import type {
-  NewVoucher,
-  Voucher,
-  VoucherBuyer,
-  VoucherChanges,
-  VoucherListQuery,
-} from '#src/modules/voucher/domain/voucher.model.js';
+import type { NewVoucher, Voucher, VoucherBuyer, VoucherChanges, VoucherListQuery } from '#src/modules/voucher/domain/voucher.model.js';
 
 /** Mọi đọc/ghi bảng `vouchers` và `voucher_usages`. */
 export abstract class VoucherRepository {
@@ -31,10 +25,5 @@ export abstract class VoucherRepository {
    * `findByCode(code, { lockForUpdate: true })` trong cùng `TransactionRunner.run()`.
    */
   abstract incrementUsedCount(voucherId: string): Promise<boolean>;
-  abstract addUsage(usage: {
-    voucherId: string;
-    orderId: string;
-    buyer: VoucherBuyer;
-    discount: number;
-  }): Promise<void>;
+  abstract addUsage(usage: { voucherId: string; orderId: string; buyer: VoucherBuyer; discount: number }): Promise<void>;
 }

@@ -1,7 +1,4 @@
-import {
-  GoogleIdentityVerifier,
-  type GoogleIdentity,
-} from '#src/modules/identity/auth/application/ports/google-identity.verifier.js';
+import { GoogleIdentityVerifier, type GoogleIdentity } from '#src/modules/identity/auth/application/ports/google-identity.verifier.js';
 
 /**
  * Google ID tokens for e2e: each `idToken` maps to a `GoogleIdentity`; an unknown token is invalid (`null`).

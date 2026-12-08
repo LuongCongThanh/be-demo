@@ -1,10 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { InvalidInputError, UnavailableError } from '#src/common/errors/business-errors.js';
-import type {
-  PaymentLinkRequest,
-  PaymentLookup,
-} from '#src/modules/payment/application/ports/payment-gateway.client.js';
+import type { PaymentLinkRequest, PaymentLookup } from '#src/modules/payment/application/ports/payment-gateway.client.js';
 import type { GatewayPaymentResult } from '#src/modules/payment/domain/payment.model.js';
 import { isRecord, postJson, scalar } from '#src/modules/payment/infrastructure/gateway-http.js';
 import { dedupKey } from '#src/modules/payment/infrastructure/gateway-signature.js';
