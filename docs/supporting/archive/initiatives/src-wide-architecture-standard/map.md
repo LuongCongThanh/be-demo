@@ -9,13 +9,13 @@ Một bộ chuẩn kiến trúc và chất lượng code thống nhất cho toà
 ## Notes
 
 - Mỗi ticket grilling: gọi Skill `grilling` và `domain-modeling`. Đọc `docs/agents/domain.md`, `docs/agents/issue-tracker.md`, `GLOSSARY.md` trước khi làm.
-- Các quyết định của map [Refactoring boundaries in `src/modules`](../feature-module-boundaries/map.md) (ticket 01–06) là **tiền đề có hiệu lực**. Chỉ mở lại một quyết định khi code hoặc yêu cầu mới mâu thuẫn trực tiếp với nó, và mỗi mâu thuẫn là một ticket riêng.
+- Các quyết định của map Refactoring boundaries in `src/modules` (`feature-module-boundaries`) (ticket 01–06) là **tiền đề có hiệu lực**. Chỉ mở lại một quyết định khi code hoặc yêu cầu mới mâu thuẫn trực tiếp với nó, và mỗi mâu thuẫn là một ticket riêng.
 - Tài liệu liên quan: 01 Category folder structure v1.6 (`01-category-folder-structure-convention-v1.6.md`, đã xoá; thay bằng `docs/canonical/conventions/module-architecture-conventions.md`), 02 Category clean code v1.6 (`02-category-clean-code-quality-convention-v1.6.md`, đã xoá; thay bằng `docs/canonical/conventions/module-architecture-conventions.md`), [02-modules.md](../../../../canonical/architecture/02-modules.md), [`.claude/rules/prisma-schema.md`](../../../../../.claude/rules/prisma-schema.md).
 - Một kiến trúc cho mọi module, không ngoại lệ (ADR 0015); thư mục chỉ tạo khi có file.
 - Mỗi file tối đa 200 dòng (mục tiêu 150), trừ code sinh tự động và file test.
 - Rule cho agent: `.claude/rules/module-architecture.md` (Claude Code), `.github/instructions/module-architecture.instructions.md` (Copilot), `src/AGENTS.md` (Codex).
 - Tiêu chí nghiệm thu cho các task triển khai: build, lint, typecheck, Swagger diff rỗng khi chỉ refactor, giữ nguyên hành vi (theo quyết định 05 của map cũ).
-- Mọi task triển khai: PR nào di chuyển, thêm hoặc xóa file thì phải cập nhật trong cùng PR mọi tài liệu mô tả cây thư mục hoặc đường dẫn đó (ví dụ `docs/canonical/architecture/02-modules.md` §4, `docs/canonical/architecture/modules/*.md`, `src/**/README.md`, cây ví dụ trong tài liệu chuẩn). Người review grep đường dẫn cũ trong `docs/` và `src/**/README.md`, kết quả phải rỗng. Quy tắc này nối tiếp quyết định [How should the per-file responsibility inventory stay accurate?](../as-built-backend-architecture/issues/01-file-inventory-maintenance.md).
+- Mọi task triển khai: PR nào di chuyển, thêm hoặc xóa file thì phải cập nhật trong cùng PR mọi tài liệu mô tả cây thư mục hoặc đường dẫn đó (ví dụ `docs/canonical/architecture/02-modules.md` §4, `docs/canonical/architecture/modules/*.md`, `src/**/README.md`, cây ví dụ trong tài liệu chuẩn). Người review grep đường dẫn cũ trong `docs/` và `src/**/README.md`, kết quả phải rỗng. Quy tắc này nối tiếp quyết định How should the per-file responsibility inventory stay accurate? (`as-built-backend-architecture`).
 - Viết bằng tiếng Việt; thuật ngữ kỹ thuật giữ tiếng Anh.
 
 ## Decisions so far
