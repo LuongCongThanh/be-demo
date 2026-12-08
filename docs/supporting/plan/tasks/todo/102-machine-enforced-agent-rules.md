@@ -134,7 +134,7 @@ _Đang triển khai._
 - R3: script `scripts/check-secrets.ts` + test; `npm run secrets:check`.
 - R6 và R9: luật trong oxlint được sinh từ `scripts/generate-oxlint-boundaries.ts`; probe trong `scripts/oxlint-boundaries/boundaries.spec.ts`.
 - R8: script dùng chung `scripts/check-swagger-completeness.ts`; hook và CI cùng gọi logic này.
-- R10: `format:check` trong CI.
+- R10: `npm run format:check` (toàn repo) trong job `lint` của CI; phần format toàn repo đã tách sang PR #234.
 - R12, R13: script `scripts/check-pr-policy.ts` + test (regex tên nhánh phải khớp `.husky/pre-push`); `npm run pr-policy:check`, chạy trong job `pr-policy` của CI.
 - R14: hướng dẫn ruleset trong `docs/agents/git-flow.md`.
 - Checklist review luật không kiểm bằng máy trong `.github/pull_request_template.md`.
@@ -150,4 +150,4 @@ _Đang triển khai._
 - 63 test probe/convention/Swagger/secret focused: pass.
 - `npm run lint`, `npm run typecheck`: pass.
 - Full unit suite: 443 test pass; 30 hook tests fail trong shell Windows hiện tại với `bash` exit 127, cần chạy bằng môi trường CI/Ubuntu hoặc shell có `bash`.
-- `npm run format:check`: chưa pass vì repository hiện có 734 file chưa formatter pass; đây không phải diff ticket này.
+- `npm run format:check`: pass trên toàn repo sau khi rebase lên #234.

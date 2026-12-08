@@ -44,8 +44,7 @@
     "git-policy:test": "node --test scripts/git-policy.test.mjs",
     "prepare": "husky || exit 0",
     "prisma:generate": "prisma generate --config prisma7.config.ts",
-    "format:check": "prettier --check .",
-    "format:changed": "node scripts/check-format.mjs origin/dev HEAD"
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@nestjs-cls/transactional": "^4.0.2",

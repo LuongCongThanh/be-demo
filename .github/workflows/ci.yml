@@ -100,9 +100,8 @@ jobs:
       - run: npm run conventions:check
       - run: npm run swagger:check
       - run: npm run secrets:check
-      - name: Check formatting of changed files
-        if: github.event_name == 'pull_request'
-        run: node scripts/check-format.mjs origin/${{ github.base_ref }} HEAD
+      # R10: the whole repository must pass Prettier.
+      - run: npm run format:check
 
   typecheck:
     runs-on: ubuntu-latest
