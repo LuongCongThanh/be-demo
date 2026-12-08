@@ -6,30 +6,31 @@ import type ms from 'ms';
 import { MailModule } from '#src/infrastructure/mail/mail.module.js';
 import { AuditModule } from '#src/infrastructure/audit/audit.module.js';
 import { AdminRoleController } from '#src/modules/auth/admin/controllers/admin-role.controller.js';
-import { AccessClaimsService } from '#src/modules/auth/application/access-claims.service.js';
-import { AccessService } from '#src/modules/auth/application/access.service.js';
-import { AccountRoleService } from '#src/modules/auth/application/account-role.service.js';
-import { AuthService } from '#src/modules/auth/application/auth.service.js';
-import { CurrentAccountService } from '#src/modules/auth/application/current-account.service.js';
-import { EmailVerificationService } from '#src/modules/auth/application/email-verification.service.js';
-import { GoogleLoginService } from '#src/modules/auth/application/google-login.service.js';
-import { PasswordResetService } from '#src/modules/auth/application/password-reset.service.js';
-import { PasswordService } from '#src/modules/auth/application/password.service.js';
-import { AccountRepository } from '#src/modules/auth/application/ports/account.repository.js';
-import { AuthTokenRepository } from '#src/modules/auth/application/ports/auth-token.repository.js';
-import { GoogleIdentityVerifier } from '#src/modules/auth/application/ports/google-identity.verifier.js';
-import { RoleRepository } from '#src/modules/auth/application/ports/role.repository.js';
-import { RegistrationService } from '#src/modules/auth/application/registration.service.js';
-import { SessionIssuer } from '#src/modules/auth/application/session-issuer.service.js';
-import { SessionService } from '#src/modules/auth/application/session.service.js';
-import { TokenService } from '#src/modules/auth/application/token.service.js';
-import { GoogleOAuthIdentityVerifier } from '#src/modules/auth/infrastructure/google-oauth-identity.verifier.js';
-import { PrismaAccountRepository } from '#src/modules/auth/infrastructure/prisma-account.repository.js';
-import { PrismaAuthTokenRepository } from '#src/modules/auth/infrastructure/prisma-auth-token.repository.js';
-import { PrismaRoleRepository } from '#src/modules/auth/infrastructure/prisma-role.repository.js';
-import { AuthController } from '#src/modules/auth/presentation/controllers/auth.controller.js';
-import { JwtStrategy } from '#src/modules/auth/presentation/jwt.strategy.js';
-import { RefreshTokenCookie } from '#src/modules/auth/presentation/refresh-token-cookie.js';
+import { RoleClaimsService } from '#src/modules/auth/services/roles/role-claims.service.js';
+import { RoleService } from '#src/modules/auth/services/roles/role.service.js';
+import { RoleAssignmentService } from '#src/modules/auth/services/roles/role-assignment.service.js';
+import { AuthService } from '#src/modules/auth/services/auth.service.js';
+import { CurrentAccountService } from '#src/modules/auth/services/login/current-account.service.js';
+import { EmailVerificationService } from '#src/modules/auth/services/signup/email-verification.service.js';
+import { GoogleLoginService } from '#src/modules/auth/services/login/google-login.service.js';
+import { PasswordResetService } from '#src/modules/auth/services/password/password-reset.service.js';
+import { PasswordService } from '#src/modules/auth/services/password/password.service.js';
+import { AccountRepository } from '#src/modules/auth/services/contracts/account.repository.js';
+import { AuthTokenRepository } from '#src/modules/auth/services/contracts/auth-token.repository.js';
+import { GoogleIdentityVerifier } from '#src/modules/auth/services/contracts/google-identity.verifier.js';
+import { RoleRepository } from '#src/modules/auth/services/contracts/role.repository.js';
+import { RegistrationService } from '#src/modules/auth/services/signup/registration.service.js';
+import { SessionIssuerService } from '#src/modules/auth/services/login/session-issuer.service.js';
+import { SessionService } from '#src/modules/auth/services/login/session.service.js';
+import { TokenService } from '#src/modules/auth/services/token.service.js';
+import { GoogleOAuthIdentityVerifier } from '#src/modules/auth/data/google/google-oauth-identity.verifier.js';
+import { PrismaAccountRepository } from '#src/modules/auth/data/prisma/prisma-account.repository.js';
+import { PrismaAuthTokenRepository } from '#src/modules/auth/data/prisma/prisma-auth-token.repository.js';
+import { PrismaRoleRepository } from '#src/modules/auth/data/prisma/prisma-role.repository.js';
+import { AuthController } from '#src/modules/auth/api/controllers/auth.controller.js';
+import { PasswordController } from '#src/modules/auth/api/controllers/password.controller.js';
+import { JwtStrategy } from '#src/modules/auth/api/guards/jwt.strategy.js';
+import { RefreshTokenCookie } from '#src/modules/auth/api/controllers/refresh-token-cookie.js';
 
 /**
  * Xác thực và phân quyền cho cả storefront lẫn back-office (một bộ API `/auth/*`): đăng ký, đăng nhập,
@@ -57,14 +58,14 @@ import { RefreshTokenCookie } from '#src/modules/auth/presentation/refresh-token
       },
     }),
   ],
-  controllers: [AuthController, AdminRoleController],
+  controllers: [AuthController, PasswordController, AdminRoleController],
   providers: [
     AuthService,
     RegistrationService,
     EmailVerificationService,
-    AccessClaimsService,
+    RoleClaimsService,
     SessionService,
-    SessionIssuer,
+    SessionIssuerService,
     GoogleLoginService,
     PasswordResetService,
     CurrentAccountService,
@@ -72,8 +73,8 @@ import { RefreshTokenCookie } from '#src/modules/auth/presentation/refresh-token
     TokenService,
     RefreshTokenCookie,
     JwtStrategy,
-    AccessService,
-    AccountRoleService,
+    RoleService,
+    RoleAssignmentService,
     PrismaAccountRepository,
     PrismaAuthTokenRepository,
     PrismaRoleRepository,

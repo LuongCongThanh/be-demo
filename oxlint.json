@@ -153,7 +153,7 @@
       }
     },
     {
-      "files": ["src/modules/auth/domain/**"],
+      "files": ["src/modules/auth/models/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -193,7 +193,7 @@
                   "UnprocessableEntityException",
                   "UnsupportedMediaTypeException"
                 ],
-                "message": "Luật 3: domain/ và application/ ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
+                "message": "Luật 3: domain/ (models/) và application/ (services/) ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
               }
             ],
             "patterns": [
@@ -255,7 +255,7 @@
               },
               {
                 "group": ["@nestjs/**", "#src/infrastructure/**", "#src/generated/**"],
-                "message": "Luật 1: domain/ thuần, không import @nestjs, infrastructure hay generated."
+                "message": "Luật 1: domain/ (models/) thuần, không import @nestjs, infrastructure hay generated."
               }
             ]
           }
@@ -263,7 +263,7 @@
       }
     },
     {
-      "files": ["src/modules/auth/application/**"],
+      "files": ["src/modules/auth/services/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -279,7 +279,7 @@
               },
               {
                 "name": "#src/infrastructure/database/prisma.service.js",
-                "message": "Luật 2: application/ không import PrismaService; đi qua Port."
+                "message": "Luật 2: application/ (services/) không import PrismaService; đi qua Port."
               },
               {
                 "name": "@nestjs/common",
@@ -307,7 +307,7 @@
                   "UnprocessableEntityException",
                   "UnsupportedMediaTypeException"
                 ],
-                "message": "Luật 3: domain/ và application/ ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
+                "message": "Luật 3: domain/ (models/) và application/ (services/) ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
               }
             ],
             "patterns": [
@@ -369,16 +369,16 @@
               },
               {
                 "group": ["#src/generated/**", "nestjs-cls", "@nestjs-cls/**"],
-                "message": "Luật 2: application/ không import Prisma generated hay nestjs-cls; đi qua Port."
+                "message": "Luật 2: application/ (services/) không import Prisma generated hay nestjs-cls; đi qua Port."
               },
               {
                 "group": [
                   "#src/infrastructure/**",
                   "!#src/infrastructure/**/*.port.js",
-                  "#src/modules/auth/infrastructure/**",
-                  "!#src/modules/auth/infrastructure/**/*.port.js"
+                  "#src/modules/auth/data/**",
+                  "!#src/modules/auth/data/**/*.port.js"
                 ],
-                "message": "Luật 2: application/ chỉ import port dùng chung (*.port.js) từ infrastructure/, không import adapter."
+                "message": "Luật 2: application/ (services/) chỉ import port dùng chung (*.port.js) từ infrastructure/, không import adapter."
               }
             ]
           }
@@ -386,7 +386,7 @@
       }
     },
     {
-      "files": ["src/modules/auth/admin/**", "src/modules/auth/storefront/**", "src/modules/auth/presentation/**"],
+      "files": ["src/modules/auth/admin/**", "src/modules/auth/storefront/**", "src/modules/auth/api/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -402,7 +402,7 @@
               },
               {
                 "name": "#src/infrastructure/database/prisma.service.js",
-                "message": "Luật 4: admin/, storefront/, presentation/ không import PrismaService."
+                "message": "Luật 4: admin/, storefront/, presentation/ (api/) không import PrismaService."
               }
             ],
             "patterns": [
@@ -464,7 +464,7 @@
               },
               {
                 "group": ["#src/generated/**"],
-                "message": "Luật 4: admin/, storefront/, presentation/ không import Prisma generated."
+                "message": "Luật 4: admin/, storefront/, presentation/ (api/) không import Prisma generated."
               }
             ]
           }
@@ -493,8 +493,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: cart chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: cart chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": [
@@ -590,7 +590,7 @@
                   "UnprocessableEntityException",
                   "UnsupportedMediaTypeException"
                 ],
-                "message": "Luật 3: domain/ và application/ ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
+                "message": "Luật 3: domain/ (models/) và application/ (services/) ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
               }
             ],
             "patterns": [
@@ -599,8 +599,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: cart chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: cart chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": [
@@ -652,7 +652,7 @@
               },
               {
                 "group": ["@nestjs/**", "#src/infrastructure/**", "#src/generated/**"],
-                "message": "Luật 1: domain/ thuần, không import @nestjs, infrastructure hay generated."
+                "message": "Luật 1: domain/ (models/) thuần, không import @nestjs, infrastructure hay generated."
               }
             ]
           }
@@ -676,7 +676,7 @@
               },
               {
                 "name": "#src/infrastructure/database/prisma.service.js",
-                "message": "Luật 2: application/ không import PrismaService; đi qua Port."
+                "message": "Luật 2: application/ (services/) không import PrismaService; đi qua Port."
               },
               {
                 "name": "@nestjs/common",
@@ -704,7 +704,7 @@
                   "UnprocessableEntityException",
                   "UnsupportedMediaTypeException"
                 ],
-                "message": "Luật 3: domain/ và application/ ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
+                "message": "Luật 3: domain/ (models/) và application/ (services/) ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
               }
             ],
             "patterns": [
@@ -713,8 +713,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: cart chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: cart chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": [
@@ -766,7 +766,7 @@
               },
               {
                 "group": ["#src/generated/**", "nestjs-cls", "@nestjs-cls/**"],
-                "message": "Luật 2: application/ không import Prisma generated hay nestjs-cls; đi qua Port."
+                "message": "Luật 2: application/ (services/) không import Prisma generated hay nestjs-cls; đi qua Port."
               },
               {
                 "group": [
@@ -775,7 +775,7 @@
                   "#src/modules/cart/infrastructure/**",
                   "!#src/modules/cart/infrastructure/**/*.port.js"
                 ],
-                "message": "Luật 2: application/ chỉ import port dùng chung (*.port.js) từ infrastructure/, không import adapter."
+                "message": "Luật 2: application/ (services/) chỉ import port dùng chung (*.port.js) từ infrastructure/, không import adapter."
               }
             ]
           }
@@ -799,7 +799,7 @@
               },
               {
                 "name": "#src/infrastructure/database/prisma.service.js",
-                "message": "Luật 4: admin/, storefront/, presentation/ không import PrismaService."
+                "message": "Luật 4: admin/, storefront/, presentation/ (api/) không import PrismaService."
               }
             ],
             "patterns": [
@@ -808,8 +808,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: cart chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: cart chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": [
@@ -861,7 +861,7 @@
               },
               {
                 "group": ["#src/generated/**"],
-                "message": "Luật 4: admin/, storefront/, presentation/ không import Prisma generated."
+                "message": "Luật 4: admin/, storefront/, presentation/ (api/) không import Prisma generated."
               }
             ]
           }
@@ -890,8 +890,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: catalog chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: catalog chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -964,8 +964,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: catalog chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: catalog chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -1084,7 +1084,7 @@
                   "UnprocessableEntityException",
                   "UnsupportedMediaTypeException"
                 ],
-                "message": "Luật 3: domain/ và application/ ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
+                "message": "Luật 3: domain/ (models/) và application/ (services/) ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
               }
             ],
             "patterns": [
@@ -1093,8 +1093,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: catalog chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: catalog chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -1169,7 +1169,7 @@
               },
               {
                 "group": ["@nestjs/**", "#src/infrastructure/**", "#src/generated/**"],
-                "message": "Luật 1: domain/ thuần, không import @nestjs, infrastructure hay generated."
+                "message": "Luật 1: domain/ (models/) thuần, không import @nestjs, infrastructure hay generated."
               }
             ]
           }
@@ -1193,7 +1193,7 @@
               },
               {
                 "name": "#src/infrastructure/database/prisma.service.js",
-                "message": "Luật 2: application/ không import PrismaService; đi qua Port."
+                "message": "Luật 2: application/ (services/) không import PrismaService; đi qua Port."
               },
               {
                 "name": "@nestjs/common",
@@ -1221,7 +1221,7 @@
                   "UnprocessableEntityException",
                   "UnsupportedMediaTypeException"
                 ],
-                "message": "Luật 3: domain/ và application/ ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
+                "message": "Luật 3: domain/ (models/) và application/ (services/) ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
               }
             ],
             "patterns": [
@@ -1230,8 +1230,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: catalog chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: catalog chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -1306,7 +1306,7 @@
               },
               {
                 "group": ["#src/generated/**", "nestjs-cls", "@nestjs-cls/**"],
-                "message": "Luật 2: application/ không import Prisma generated hay nestjs-cls; đi qua Port."
+                "message": "Luật 2: application/ (services/) không import Prisma generated hay nestjs-cls; đi qua Port."
               },
               {
                 "group": [
@@ -1315,7 +1315,7 @@
                   "#src/modules/catalog/category/infrastructure/**",
                   "!#src/modules/catalog/category/infrastructure/**/*.port.js"
                 ],
-                "message": "Luật 2: application/ chỉ import port dùng chung (*.port.js) từ infrastructure/, không import adapter."
+                "message": "Luật 2: application/ (services/) chỉ import port dùng chung (*.port.js) từ infrastructure/, không import adapter."
               }
             ]
           }
@@ -1343,7 +1343,7 @@
               },
               {
                 "name": "#src/infrastructure/database/prisma.service.js",
-                "message": "Luật 4: admin/, storefront/, presentation/ không import PrismaService."
+                "message": "Luật 4: admin/, storefront/, presentation/ (api/) không import PrismaService."
               }
             ],
             "patterns": [
@@ -1352,8 +1352,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: catalog chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: catalog chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -1428,7 +1428,7 @@
               },
               {
                 "group": ["#src/generated/**"],
-                "message": "Luật 4: admin/, storefront/, presentation/ không import Prisma generated."
+                "message": "Luật 4: admin/, storefront/, presentation/ (api/) không import Prisma generated."
               }
             ]
           }
@@ -1457,8 +1457,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: catalog chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: catalog chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -1577,7 +1577,7 @@
                   "UnprocessableEntityException",
                   "UnsupportedMediaTypeException"
                 ],
-                "message": "Luật 3: domain/ và application/ ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
+                "message": "Luật 3: domain/ (models/) và application/ (services/) ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
               }
             ],
             "patterns": [
@@ -1586,8 +1586,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: catalog chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: catalog chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -1662,7 +1662,7 @@
               },
               {
                 "group": ["@nestjs/**", "#src/infrastructure/**", "#src/generated/**"],
-                "message": "Luật 1: domain/ thuần, không import @nestjs, infrastructure hay generated."
+                "message": "Luật 1: domain/ (models/) thuần, không import @nestjs, infrastructure hay generated."
               }
             ]
           }
@@ -1686,7 +1686,7 @@
               },
               {
                 "name": "#src/infrastructure/database/prisma.service.js",
-                "message": "Luật 2: application/ không import PrismaService; đi qua Port."
+                "message": "Luật 2: application/ (services/) không import PrismaService; đi qua Port."
               },
               {
                 "name": "@nestjs/common",
@@ -1714,7 +1714,7 @@
                   "UnprocessableEntityException",
                   "UnsupportedMediaTypeException"
                 ],
-                "message": "Luật 3: domain/ và application/ ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
+                "message": "Luật 3: domain/ (models/) và application/ (services/) ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
               }
             ],
             "patterns": [
@@ -1723,8 +1723,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: catalog chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: catalog chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -1799,7 +1799,7 @@
               },
               {
                 "group": ["#src/generated/**", "nestjs-cls", "@nestjs-cls/**"],
-                "message": "Luật 2: application/ không import Prisma generated hay nestjs-cls; đi qua Port."
+                "message": "Luật 2: application/ (services/) không import Prisma generated hay nestjs-cls; đi qua Port."
               },
               {
                 "group": [
@@ -1808,7 +1808,7 @@
                   "#src/modules/catalog/product/infrastructure/**",
                   "!#src/modules/catalog/product/infrastructure/**/*.port.js"
                 ],
-                "message": "Luật 2: application/ chỉ import port dùng chung (*.port.js) từ infrastructure/, không import adapter."
+                "message": "Luật 2: application/ (services/) chỉ import port dùng chung (*.port.js) từ infrastructure/, không import adapter."
               }
             ]
           }
@@ -1832,7 +1832,7 @@
               },
               {
                 "name": "#src/infrastructure/database/prisma.service.js",
-                "message": "Luật 4: admin/, storefront/, presentation/ không import PrismaService."
+                "message": "Luật 4: admin/, storefront/, presentation/ (api/) không import PrismaService."
               }
             ],
             "patterns": [
@@ -1841,8 +1841,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: catalog chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: catalog chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -1917,7 +1917,7 @@
               },
               {
                 "group": ["#src/generated/**"],
-                "message": "Luật 4: admin/, storefront/, presentation/ không import Prisma generated."
+                "message": "Luật 4: admin/, storefront/, presentation/ (api/) không import Prisma generated."
               }
             ]
           }
@@ -1946,8 +1946,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: catalog chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: catalog chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -2066,7 +2066,7 @@
                   "UnprocessableEntityException",
                   "UnsupportedMediaTypeException"
                 ],
-                "message": "Luật 3: domain/ và application/ ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
+                "message": "Luật 3: domain/ (models/) và application/ (services/) ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
               }
             ],
             "patterns": [
@@ -2075,8 +2075,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: catalog chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: catalog chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -2151,7 +2151,7 @@
               },
               {
                 "group": ["@nestjs/**", "#src/infrastructure/**", "#src/generated/**"],
-                "message": "Luật 1: domain/ thuần, không import @nestjs, infrastructure hay generated."
+                "message": "Luật 1: domain/ (models/) thuần, không import @nestjs, infrastructure hay generated."
               }
             ]
           }
@@ -2175,7 +2175,7 @@
               },
               {
                 "name": "#src/infrastructure/database/prisma.service.js",
-                "message": "Luật 2: application/ không import PrismaService; đi qua Port."
+                "message": "Luật 2: application/ (services/) không import PrismaService; đi qua Port."
               },
               {
                 "name": "@nestjs/common",
@@ -2203,7 +2203,7 @@
                   "UnprocessableEntityException",
                   "UnsupportedMediaTypeException"
                 ],
-                "message": "Luật 3: domain/ và application/ ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
+                "message": "Luật 3: domain/ (models/) và application/ (services/) ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
               }
             ],
             "patterns": [
@@ -2212,8 +2212,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: catalog chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: catalog chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -2288,7 +2288,7 @@
               },
               {
                 "group": ["#src/generated/**", "nestjs-cls", "@nestjs-cls/**"],
-                "message": "Luật 2: application/ không import Prisma generated hay nestjs-cls; đi qua Port."
+                "message": "Luật 2: application/ (services/) không import Prisma generated hay nestjs-cls; đi qua Port."
               },
               {
                 "group": [
@@ -2297,7 +2297,7 @@
                   "#src/modules/catalog/product-option/infrastructure/**",
                   "!#src/modules/catalog/product-option/infrastructure/**/*.port.js"
                 ],
-                "message": "Luật 2: application/ chỉ import port dùng chung (*.port.js) từ infrastructure/, không import adapter."
+                "message": "Luật 2: application/ (services/) chỉ import port dùng chung (*.port.js) từ infrastructure/, không import adapter."
               }
             ]
           }
@@ -2325,7 +2325,7 @@
               },
               {
                 "name": "#src/infrastructure/database/prisma.service.js",
-                "message": "Luật 4: admin/, storefront/, presentation/ không import PrismaService."
+                "message": "Luật 4: admin/, storefront/, presentation/ (api/) không import PrismaService."
               }
             ],
             "patterns": [
@@ -2334,8 +2334,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: catalog chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: catalog chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -2410,7 +2410,7 @@
               },
               {
                 "group": ["#src/generated/**"],
-                "message": "Luật 4: admin/, storefront/, presentation/ không import Prisma generated."
+                "message": "Luật 4: admin/, storefront/, presentation/ (api/) không import Prisma generated."
               }
             ]
           }
@@ -2439,8 +2439,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: catalog chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: catalog chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -2559,7 +2559,7 @@
                   "UnprocessableEntityException",
                   "UnsupportedMediaTypeException"
                 ],
-                "message": "Luật 3: domain/ và application/ ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
+                "message": "Luật 3: domain/ (models/) và application/ (services/) ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
               }
             ],
             "patterns": [
@@ -2568,8 +2568,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: catalog chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: catalog chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -2644,7 +2644,7 @@
               },
               {
                 "group": ["@nestjs/**", "#src/infrastructure/**", "#src/generated/**"],
-                "message": "Luật 1: domain/ thuần, không import @nestjs, infrastructure hay generated."
+                "message": "Luật 1: domain/ (models/) thuần, không import @nestjs, infrastructure hay generated."
               }
             ]
           }
@@ -2668,7 +2668,7 @@
               },
               {
                 "name": "#src/infrastructure/database/prisma.service.js",
-                "message": "Luật 2: application/ không import PrismaService; đi qua Port."
+                "message": "Luật 2: application/ (services/) không import PrismaService; đi qua Port."
               },
               {
                 "name": "@nestjs/common",
@@ -2696,7 +2696,7 @@
                   "UnprocessableEntityException",
                   "UnsupportedMediaTypeException"
                 ],
-                "message": "Luật 3: domain/ và application/ ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
+                "message": "Luật 3: domain/ (models/) và application/ (services/) ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
               }
             ],
             "patterns": [
@@ -2705,8 +2705,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: catalog chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: catalog chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -2781,7 +2781,7 @@
               },
               {
                 "group": ["#src/generated/**", "nestjs-cls", "@nestjs-cls/**"],
-                "message": "Luật 2: application/ không import Prisma generated hay nestjs-cls; đi qua Port."
+                "message": "Luật 2: application/ (services/) không import Prisma generated hay nestjs-cls; đi qua Port."
               },
               {
                 "group": [
@@ -2790,7 +2790,7 @@
                   "#src/modules/catalog/pricing/infrastructure/**",
                   "!#src/modules/catalog/pricing/infrastructure/**/*.port.js"
                 ],
-                "message": "Luật 2: application/ chỉ import port dùng chung (*.port.js) từ infrastructure/, không import adapter."
+                "message": "Luật 2: application/ (services/) chỉ import port dùng chung (*.port.js) từ infrastructure/, không import adapter."
               }
             ]
           }
@@ -2814,7 +2814,7 @@
               },
               {
                 "name": "#src/infrastructure/database/prisma.service.js",
-                "message": "Luật 4: admin/, storefront/, presentation/ không import PrismaService."
+                "message": "Luật 4: admin/, storefront/, presentation/ (api/) không import PrismaService."
               }
             ],
             "patterns": [
@@ -2823,8 +2823,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: catalog chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: catalog chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -2899,7 +2899,7 @@
               },
               {
                 "group": ["#src/generated/**"],
-                "message": "Luật 4: admin/, storefront/, presentation/ không import Prisma generated."
+                "message": "Luật 4: admin/, storefront/, presentation/ (api/) không import Prisma generated."
               }
             ]
           }
@@ -2928,8 +2928,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: checkout chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: checkout chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -3021,7 +3021,7 @@
                   "UnprocessableEntityException",
                   "UnsupportedMediaTypeException"
                 ],
-                "message": "Luật 3: domain/ và application/ ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
+                "message": "Luật 3: domain/ (models/) và application/ (services/) ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
               }
             ],
             "patterns": [
@@ -3030,8 +3030,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: checkout chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: checkout chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -3079,7 +3079,7 @@
               },
               {
                 "group": ["@nestjs/**", "#src/infrastructure/**", "#src/generated/**"],
-                "message": "Luật 1: domain/ thuần, không import @nestjs, infrastructure hay generated."
+                "message": "Luật 1: domain/ (models/) thuần, không import @nestjs, infrastructure hay generated."
               }
             ]
           }
@@ -3103,7 +3103,7 @@
               },
               {
                 "name": "#src/infrastructure/database/prisma.service.js",
-                "message": "Luật 2: application/ không import PrismaService; đi qua Port."
+                "message": "Luật 2: application/ (services/) không import PrismaService; đi qua Port."
               },
               {
                 "name": "@nestjs/common",
@@ -3131,7 +3131,7 @@
                   "UnprocessableEntityException",
                   "UnsupportedMediaTypeException"
                 ],
-                "message": "Luật 3: domain/ và application/ ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
+                "message": "Luật 3: domain/ (models/) và application/ (services/) ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
               }
             ],
             "patterns": [
@@ -3140,8 +3140,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: checkout chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: checkout chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -3189,7 +3189,7 @@
               },
               {
                 "group": ["#src/generated/**", "nestjs-cls", "@nestjs-cls/**"],
-                "message": "Luật 2: application/ không import Prisma generated hay nestjs-cls; đi qua Port."
+                "message": "Luật 2: application/ (services/) không import Prisma generated hay nestjs-cls; đi qua Port."
               },
               {
                 "group": [
@@ -3198,7 +3198,7 @@
                   "#src/modules/checkout/infrastructure/**",
                   "!#src/modules/checkout/infrastructure/**/*.port.js"
                 ],
-                "message": "Luật 2: application/ chỉ import port dùng chung (*.port.js) từ infrastructure/, không import adapter."
+                "message": "Luật 2: application/ (services/) chỉ import port dùng chung (*.port.js) từ infrastructure/, không import adapter."
               }
             ]
           }
@@ -3222,7 +3222,7 @@
               },
               {
                 "name": "#src/infrastructure/database/prisma.service.js",
-                "message": "Luật 4: admin/, storefront/, presentation/ không import PrismaService."
+                "message": "Luật 4: admin/, storefront/, presentation/ (api/) không import PrismaService."
               }
             ],
             "patterns": [
@@ -3231,8 +3231,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: checkout chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: checkout chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -3280,7 +3280,7 @@
               },
               {
                 "group": ["#src/generated/**"],
-                "message": "Luật 4: admin/, storefront/, presentation/ không import Prisma generated."
+                "message": "Luật 4: admin/, storefront/, presentation/ (api/) không import Prisma generated."
               }
             ]
           }
@@ -3309,8 +3309,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: inventory chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: inventory chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -3402,7 +3402,7 @@
                   "UnprocessableEntityException",
                   "UnsupportedMediaTypeException"
                 ],
-                "message": "Luật 3: domain/ và application/ ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
+                "message": "Luật 3: domain/ (models/) và application/ (services/) ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
               }
             ],
             "patterns": [
@@ -3411,8 +3411,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: inventory chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: inventory chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -3460,7 +3460,7 @@
               },
               {
                 "group": ["@nestjs/**", "#src/infrastructure/**", "#src/generated/**"],
-                "message": "Luật 1: domain/ thuần, không import @nestjs, infrastructure hay generated."
+                "message": "Luật 1: domain/ (models/) thuần, không import @nestjs, infrastructure hay generated."
               }
             ]
           }
@@ -3484,7 +3484,7 @@
               },
               {
                 "name": "#src/infrastructure/database/prisma.service.js",
-                "message": "Luật 2: application/ không import PrismaService; đi qua Port."
+                "message": "Luật 2: application/ (services/) không import PrismaService; đi qua Port."
               },
               {
                 "name": "@nestjs/common",
@@ -3512,7 +3512,7 @@
                   "UnprocessableEntityException",
                   "UnsupportedMediaTypeException"
                 ],
-                "message": "Luật 3: domain/ và application/ ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
+                "message": "Luật 3: domain/ (models/) và application/ (services/) ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
               }
             ],
             "patterns": [
@@ -3521,8 +3521,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: inventory chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: inventory chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -3570,7 +3570,7 @@
               },
               {
                 "group": ["#src/generated/**", "nestjs-cls", "@nestjs-cls/**"],
-                "message": "Luật 2: application/ không import Prisma generated hay nestjs-cls; đi qua Port."
+                "message": "Luật 2: application/ (services/) không import Prisma generated hay nestjs-cls; đi qua Port."
               },
               {
                 "group": [
@@ -3579,7 +3579,7 @@
                   "#src/modules/inventory/infrastructure/**",
                   "!#src/modules/inventory/infrastructure/**/*.port.js"
                 ],
-                "message": "Luật 2: application/ chỉ import port dùng chung (*.port.js) từ infrastructure/, không import adapter."
+                "message": "Luật 2: application/ (services/) chỉ import port dùng chung (*.port.js) từ infrastructure/, không import adapter."
               }
             ]
           }
@@ -3603,7 +3603,7 @@
               },
               {
                 "name": "#src/infrastructure/database/prisma.service.js",
-                "message": "Luật 4: admin/, storefront/, presentation/ không import PrismaService."
+                "message": "Luật 4: admin/, storefront/, presentation/ (api/) không import PrismaService."
               }
             ],
             "patterns": [
@@ -3612,8 +3612,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: inventory chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: inventory chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -3661,7 +3661,7 @@
               },
               {
                 "group": ["#src/generated/**"],
-                "message": "Luật 4: admin/, storefront/, presentation/ không import Prisma generated."
+                "message": "Luật 4: admin/, storefront/, presentation/ (api/) không import Prisma generated."
               }
             ]
           }
@@ -3690,8 +3690,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: payment chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: payment chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -3783,7 +3783,7 @@
                   "UnprocessableEntityException",
                   "UnsupportedMediaTypeException"
                 ],
-                "message": "Luật 3: domain/ và application/ ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
+                "message": "Luật 3: domain/ (models/) và application/ (services/) ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
               }
             ],
             "patterns": [
@@ -3792,8 +3792,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: payment chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: payment chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -3841,7 +3841,7 @@
               },
               {
                 "group": ["@nestjs/**", "#src/infrastructure/**", "#src/generated/**"],
-                "message": "Luật 1: domain/ thuần, không import @nestjs, infrastructure hay generated."
+                "message": "Luật 1: domain/ (models/) thuần, không import @nestjs, infrastructure hay generated."
               }
             ]
           }
@@ -3865,7 +3865,7 @@
               },
               {
                 "name": "#src/infrastructure/database/prisma.service.js",
-                "message": "Luật 2: application/ không import PrismaService; đi qua Port."
+                "message": "Luật 2: application/ (services/) không import PrismaService; đi qua Port."
               },
               {
                 "name": "@nestjs/common",
@@ -3893,7 +3893,7 @@
                   "UnprocessableEntityException",
                   "UnsupportedMediaTypeException"
                 ],
-                "message": "Luật 3: domain/ và application/ ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
+                "message": "Luật 3: domain/ (models/) và application/ (services/) ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
               }
             ],
             "patterns": [
@@ -3902,8 +3902,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: payment chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: payment chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -3951,7 +3951,7 @@
               },
               {
                 "group": ["#src/generated/**", "nestjs-cls", "@nestjs-cls/**"],
-                "message": "Luật 2: application/ không import Prisma generated hay nestjs-cls; đi qua Port."
+                "message": "Luật 2: application/ (services/) không import Prisma generated hay nestjs-cls; đi qua Port."
               },
               {
                 "group": [
@@ -3960,7 +3960,7 @@
                   "#src/modules/payment/infrastructure/**",
                   "!#src/modules/payment/infrastructure/**/*.port.js"
                 ],
-                "message": "Luật 2: application/ chỉ import port dùng chung (*.port.js) từ infrastructure/, không import adapter."
+                "message": "Luật 2: application/ (services/) chỉ import port dùng chung (*.port.js) từ infrastructure/, không import adapter."
               }
             ]
           }
@@ -3984,7 +3984,7 @@
               },
               {
                 "name": "#src/infrastructure/database/prisma.service.js",
-                "message": "Luật 4: admin/, storefront/, presentation/ không import PrismaService."
+                "message": "Luật 4: admin/, storefront/, presentation/ (api/) không import PrismaService."
               }
             ],
             "patterns": [
@@ -3993,8 +3993,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: payment chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: payment chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -4042,7 +4042,7 @@
               },
               {
                 "group": ["#src/generated/**"],
-                "message": "Luật 4: admin/, storefront/, presentation/ không import Prisma generated."
+                "message": "Luật 4: admin/, storefront/, presentation/ (api/) không import Prisma generated."
               }
             ]
           }
@@ -4071,8 +4071,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: user-profile chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: user-profile chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -4164,7 +4164,7 @@
                   "UnprocessableEntityException",
                   "UnsupportedMediaTypeException"
                 ],
-                "message": "Luật 3: domain/ và application/ ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
+                "message": "Luật 3: domain/ (models/) và application/ (services/) ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
               }
             ],
             "patterns": [
@@ -4173,8 +4173,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: user-profile chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: user-profile chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -4222,7 +4222,7 @@
               },
               {
                 "group": ["@nestjs/**", "#src/infrastructure/**", "#src/generated/**"],
-                "message": "Luật 1: domain/ thuần, không import @nestjs, infrastructure hay generated."
+                "message": "Luật 1: domain/ (models/) thuần, không import @nestjs, infrastructure hay generated."
               }
             ]
           }
@@ -4246,7 +4246,7 @@
               },
               {
                 "name": "#src/infrastructure/database/prisma.service.js",
-                "message": "Luật 2: application/ không import PrismaService; đi qua Port."
+                "message": "Luật 2: application/ (services/) không import PrismaService; đi qua Port."
               },
               {
                 "name": "@nestjs/common",
@@ -4274,7 +4274,7 @@
                   "UnprocessableEntityException",
                   "UnsupportedMediaTypeException"
                 ],
-                "message": "Luật 3: domain/ và application/ ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
+                "message": "Luật 3: domain/ (models/) và application/ (services/) ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
               }
             ],
             "patterns": [
@@ -4283,8 +4283,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: user-profile chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: user-profile chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -4332,7 +4332,7 @@
               },
               {
                 "group": ["#src/generated/**", "nestjs-cls", "@nestjs-cls/**"],
-                "message": "Luật 2: application/ không import Prisma generated hay nestjs-cls; đi qua Port."
+                "message": "Luật 2: application/ (services/) không import Prisma generated hay nestjs-cls; đi qua Port."
               },
               {
                 "group": [
@@ -4341,7 +4341,7 @@
                   "#src/modules/user-profile/infrastructure/**",
                   "!#src/modules/user-profile/infrastructure/**/*.port.js"
                 ],
-                "message": "Luật 2: application/ chỉ import port dùng chung (*.port.js) từ infrastructure/, không import adapter."
+                "message": "Luật 2: application/ (services/) chỉ import port dùng chung (*.port.js) từ infrastructure/, không import adapter."
               }
             ]
           }
@@ -4365,7 +4365,7 @@
               },
               {
                 "name": "#src/infrastructure/database/prisma.service.js",
-                "message": "Luật 4: admin/, storefront/, presentation/ không import PrismaService."
+                "message": "Luật 4: admin/, storefront/, presentation/ (api/) không import PrismaService."
               }
             ],
             "patterns": [
@@ -4374,8 +4374,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: user-profile chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: user-profile chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -4423,7 +4423,7 @@
               },
               {
                 "group": ["#src/generated/**"],
-                "message": "Luật 4: admin/, storefront/, presentation/ không import Prisma generated."
+                "message": "Luật 4: admin/, storefront/, presentation/ (api/) không import Prisma generated."
               }
             ]
           }
@@ -4452,8 +4452,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: voucher chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: voucher chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -4545,7 +4545,7 @@
                   "UnprocessableEntityException",
                   "UnsupportedMediaTypeException"
                 ],
-                "message": "Luật 3: domain/ và application/ ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
+                "message": "Luật 3: domain/ (models/) và application/ (services/) ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
               }
             ],
             "patterns": [
@@ -4554,8 +4554,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: voucher chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: voucher chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -4603,7 +4603,7 @@
               },
               {
                 "group": ["@nestjs/**", "#src/infrastructure/**", "#src/generated/**"],
-                "message": "Luật 1: domain/ thuần, không import @nestjs, infrastructure hay generated."
+                "message": "Luật 1: domain/ (models/) thuần, không import @nestjs, infrastructure hay generated."
               }
             ]
           }
@@ -4627,7 +4627,7 @@
               },
               {
                 "name": "#src/infrastructure/database/prisma.service.js",
-                "message": "Luật 2: application/ không import PrismaService; đi qua Port."
+                "message": "Luật 2: application/ (services/) không import PrismaService; đi qua Port."
               },
               {
                 "name": "@nestjs/common",
@@ -4655,7 +4655,7 @@
                   "UnprocessableEntityException",
                   "UnsupportedMediaTypeException"
                 ],
-                "message": "Luật 3: domain/ và application/ ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
+                "message": "Luật 3: domain/ (models/) và application/ (services/) ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
               }
             ],
             "patterns": [
@@ -4664,8 +4664,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: voucher chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: voucher chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -4713,7 +4713,7 @@
               },
               {
                 "group": ["#src/generated/**", "nestjs-cls", "@nestjs-cls/**"],
-                "message": "Luật 2: application/ không import Prisma generated hay nestjs-cls; đi qua Port."
+                "message": "Luật 2: application/ (services/) không import Prisma generated hay nestjs-cls; đi qua Port."
               },
               {
                 "group": [
@@ -4722,7 +4722,7 @@
                   "#src/modules/voucher/infrastructure/**",
                   "!#src/modules/voucher/infrastructure/**/*.port.js"
                 ],
-                "message": "Luật 2: application/ chỉ import port dùng chung (*.port.js) từ infrastructure/, không import adapter."
+                "message": "Luật 2: application/ (services/) chỉ import port dùng chung (*.port.js) từ infrastructure/, không import adapter."
               }
             ]
           }
@@ -4746,7 +4746,7 @@
               },
               {
                 "name": "#src/infrastructure/database/prisma.service.js",
-                "message": "Luật 4: admin/, storefront/, presentation/ không import PrismaService."
+                "message": "Luật 4: admin/, storefront/, presentation/ (api/) không import PrismaService."
               }
             ],
             "patterns": [
@@ -4755,8 +4755,8 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
-                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/application/auth.service.js"],
-                "message": "Luật 5: voucher chỉ import auth.module.js và application/auth.service.js của module auth."
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: voucher chỉ import auth.module.js và services/auth.service.js của module auth."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -4804,7 +4804,7 @@
               },
               {
                 "group": ["#src/generated/**"],
-                "message": "Luật 4: admin/, storefront/, presentation/ không import Prisma generated."
+                "message": "Luật 4: admin/, storefront/, presentation/ (api/) không import Prisma generated."
               }
             ]
           }

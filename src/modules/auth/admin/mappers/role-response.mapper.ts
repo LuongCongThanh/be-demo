@@ -1,6 +1,6 @@
 import type { Paginated } from '#src/common/pagination/paginate.js';
-import { grantedPermissions } from '#src/modules/auth/domain/role-rules.js';
-import type { Role } from '#src/modules/auth/domain/role.model.js';
+import { grantedPermissions } from '#src/modules/auth/models/role-rules.js';
+import type { Role } from '#src/modules/auth/models/role.model.js';
 import type { PaginatedRoleResponseDto, RoleResponseDto } from '#src/modules/auth/admin/dto/role-response.dto.js';
 
 export function toRoleResponse(role: Role): RoleResponseDto {

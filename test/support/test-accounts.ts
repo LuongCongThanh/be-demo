@@ -3,7 +3,7 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { TestingModule } from '@nestjs/testing';
 import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
-import { PasswordService } from '#src/modules/auth/application/password.service.js';
+import { PasswordService } from '#src/modules/auth/services/password/password.service.js';
 import type { AccountType } from '#src/generated/prisma/enums.js';
 import type { Permission } from '#src/security/contracts/permission.enum.js';
 import { createTestUser } from './create-test-user.js';

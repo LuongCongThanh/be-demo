@@ -3,7 +3,7 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
-import { PasswordService } from '#src/modules/auth/application/password.service.js';
+import { PasswordService } from '#src/modules/auth/services/password/password.service.js';
 import { createTestApp } from '../../support/create-test-app.js';
 import { createTestUser } from '../../support/create-test-user.js';
 import { FakeGoogleIdentityVerifier } from '../../support/fake-google-identity-verifier.js';

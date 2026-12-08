@@ -7,8 +7,8 @@ import { Permission } from '#src/security/contracts/permission.enum.js';
 import { PaginationDto } from '#src/common/pagination/pagination.dto.js';
 import { ApiErrorResponses } from '#src/common/swagger/api-error-responses.decorator.js';
 import { API_TAGS } from '#src/common/swagger/api-tags.js';
-import { AccessService } from '#src/modules/auth/application/access.service.js';
-import { AccountRoleService } from '#src/modules/auth/application/account-role.service.js';
+import { RoleService } from '#src/modules/auth/services/roles/role.service.js';
+import { RoleAssignmentService } from '#src/modules/auth/services/roles/role-assignment.service.js';
 import { toPaginatedRoleResponse, toRoleResponse } from '#src/modules/auth/admin/mappers/role-response.mapper.js';
 import { CreateRoleDto } from '#src/modules/auth/admin/dto/create-role.dto.js';
 import { UpdateRoleDto } from '#src/modules/auth/admin/dto/update-role.dto.js';
@@ -24,8 +24,8 @@ const ROLE_CHANGE_ENDS_SESSIONS =
 @Controller('admin')
 export class AdminRoleController {
   constructor(
-    private readonly access: AccessService,
-    private readonly accountRoles: AccountRoleService,
+    private readonly access: RoleService,
+    private readonly accountRoles: RoleAssignmentService,
   ) {}
 
   @Get('permissions')

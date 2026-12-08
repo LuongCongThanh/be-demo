@@ -3,7 +3,7 @@ import { NotFoundError } from '#src/common/errors/business-errors.js';
 import type { Paginated } from '#src/common/pagination/paginate.js';
 import { AuditLog } from '#src/infrastructure/audit/audit-log.port.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
-import { AuthService } from '#src/modules/auth/application/auth.service.js';
+import { AuthService } from '#src/modules/auth/services/auth.service.js';
 import { StaffAccountRepository } from '#src/modules/user-profile/application/ports/staff-account.repository.js';
 import { STAFF_NOT_FOUND } from '#src/modules/user-profile/domain/staff-account-rules.js';
 import type { AccountStatus, StaffAccount } from '#src/modules/user-profile/domain/staff-account.model.js';
