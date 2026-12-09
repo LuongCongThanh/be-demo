@@ -241,16 +241,16 @@ model Inventory {
 }
 
 model InventoryMovement {
-  id               String   @id @default(uuid()) @db.Uuid
-  variantId        String   @map("variant_id") @db.Uuid
-  actorUserId      String   @map("actor_user_id") @db.Uuid
-  reason           String   @db.VarChar(500)
-  quantityDelta    Int      @map("quantity_delta")
-  beforeQuantity   Int      @map("before_quantity")
-  afterQuantity    Int      @map("after_quantity")
-  beforeReserved   Int      @map("before_reserved")
-  afterReserved    Int      @map("after_reserved")
-  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  id             String   @id @default(uuid()) @db.Uuid
+  variantId      String   @map("variant_id") @db.Uuid
+  actorUserId    String   @map("actor_user_id") @db.Uuid
+  reason         String   @db.VarChar(500)
+  quantityDelta  Int      @map("quantity_delta")
+  beforeQuantity Int      @map("before_quantity")
+  afterQuantity  Int      @map("after_quantity")
+  beforeReserved Int      @map("before_reserved")
+  afterReserved  Int      @map("after_reserved")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
   actor   User           @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
@@ -260,15 +260,15 @@ model InventoryMovement {
 }
 
 model InventoryStockCount {
-  id                 String   @id @default(uuid()) @db.Uuid
-  variantId          String   @map("variant_id") @db.Uuid
-  actorUserId        String   @map("actor_user_id") @db.Uuid
-  physicalCount      Int      @map("physical_count")
-  onShelfAtCount     Int      @map("on_shelf_at_count")
-  awaitingAtCount    Int      @map("awaiting_at_count")
-  discrepancy        Int
-  confirmedAt        DateTime? @map("confirmed_at") @db.Timestamptz(6)
-  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  id              String    @id @default(uuid()) @db.Uuid
+  variantId       String    @map("variant_id") @db.Uuid
+  actorUserId     String    @map("actor_user_id") @db.Uuid
+  physicalCount   Int       @map("physical_count")
+  onShelfAtCount  Int       @map("on_shelf_at_count")
+  awaitingAtCount Int       @map("awaiting_at_count")
+  discrepancy     Int
+  confirmedAt     DateTime? @map("confirmed_at") @db.Timestamptz(6)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
 
   variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
   actor   User           @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
@@ -294,19 +294,19 @@ model Cart {
 }
 
 model CartItem {
-  id        String   @id @default(uuid()) @db.Uuid
-  cartId    String   @map("cart_id") @db.Uuid
-  variantId String   @map("variant_id") @db.Uuid
-  quantity  Int
-  priceSnapshot BigInt? @map("price_snapshot")
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id            String   @id @default(uuid()) @db.Uuid
+  cartId        String   @map("cart_id") @db.Uuid
+  variantId     String   @map("variant_id") @db.Uuid
+  quantity      Int
+  priceSnapshot BigInt?  @map("price_snapshot")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   cart    Cart           @relation(fields: [cartId], references: [id], onDelete: Cascade)
   variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
 
-  @@index([cartId])
   @@unique([cartId, variantId])
+  @@index([cartId])
   @@map("cart_items")
 }
 
@@ -339,6 +339,7 @@ model Order {
   voucherUses           VoucherUsage[]
   awaitingDispatchItems AwaitingDispatchItem[]
   payments              Payment[]
+  consents              Consent[]
 
   @@index([userId, createdAt(sort: Desc)])
   @@index([status, createdAt(sort: Desc)])

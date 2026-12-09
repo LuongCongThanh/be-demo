@@ -10,7 +10,7 @@ Cross-repo blocked by: —
 
 ## Yêu cầu
 
-**Vấn đề.** Token xác thực và đặt lại đang ở hai bảng; đặt lại chưa tăng `session_version`, bước dùng token nằm ngoài giao dịch đổi mật khẩu. [ADR 0022](../../../../canonical/adr/0022-two-fixed-roles-and-link-based-activation.md) yêu cầu một endpoint đặt mật khẩu; [ADR 0026](../../../../canonical/adr/0026-auth-legacy-consent-and-coordinated-release.md) ghi kết quả rà soát 2026-12-09. Ticket này giữ cơ chế dùng chung; đăng ký/consent sang [103](../todo/103-signup-activation-and-consent.md), dữ liệu cũ sang [104](../todo/104-legacy-auth-data-conversion.md).
+**Vấn đề.** Token xác thực và đặt lại đang ở hai bảng; đặt lại chưa tăng `session_version`, bước dùng token nằm ngoài giao dịch đổi mật khẩu. [ADR 0022](../../../../canonical/adr/0022-two-fixed-roles-and-link-based-activation.md) yêu cầu một endpoint đặt mật khẩu; [ADR 0026](../../../../canonical/adr/0026-auth-legacy-consent-and-coordinated-release.md) ghi kết quả rà soát 2026-12-09. Ticket này giữ cơ chế dùng chung; đăng ký/consent sang [103](../done/103-signup-activation-and-consent.md), dữ liệu cũ sang [104](../todo/104-legacy-auth-data-conversion.md).
 
 **Phạm vi.**
 

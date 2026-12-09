@@ -29,8 +29,13 @@ function account(overrides: Record<string, unknown> = {}) {
   };
 }
 
-function setup(found = token(), acc: Record<string, unknown> | null = account()) {
+function setup(found = token(), acc: Record<string, unknown> | null = account(), hasConsent = true) {
   const steps: string[] = [];
+  const consents = {
+    hasDataProcessingConsent: vi.fn().mockResolvedValue(hasConsent),
+    acceptsPolicyVersion: vi.fn((version: string | undefined) => version === 'v1'),
+    recordDataProcessingConsent: vi.fn().mockImplementation(async () => void steps.push('record-consent')),
+  };
   const emailTokens = {
     findByHash: vi.fn().mockResolvedValue(found),
     consume: vi.fn().mockImplementation(async () => (steps.push('consume'), true)),
@@ -49,6 +54,7 @@ function setup(found = token(), acc: Record<string, unknown> | null = account())
   const transactionRunner = { run: vi.fn(async <T>(work: () => Promise<T>) => (steps.push('tx'), work())) };
   const service = new SetPasswordService(
     accounts as never,
+    consents as never,
     emailTokens as never,
     refreshTokens as never,
     passwords as never,
@@ -56,7 +62,7 @@ function setup(found = token(), acc: Record<string, unknown> | null = account())
     issuer as never,
     transactionRunner as never,
   );
-  return { service, steps, emailTokens, accounts, refreshTokens, issuer };
+  return { service, steps, consents, emailTokens, accounts, refreshTokens, issuer };
 }
 
 const input = { token: 'raw', password: 'NewAbcde@123456789' };
@@ -144,5 +150,67 @@ describe('SetPasswordService.setPassword', () => {
     await expectInvalidLink(h.service.setPassword(input));
 
     expect(h.emailTokens.consume).not.toHaveBeenCalled();
+  });
+});
+
+describe('SetPasswordService.setPassword — consent on activation (Ticket 103)', () => {
+  const activation = () => token({ type: 'ACTIVATION' });
+  const pending = () => account({ status: 'PENDING', emailVerifiedAt: null });
+
+  async function expectConsentRequired(promise: Promise<unknown>) {
+    const error = await promise.catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(InvalidInputError);
+    expect(error).toMatchObject({ code: 'consent_required' });
+  }
+
+  it('activates without asking again when the account already has consent evidence', async () => {
+    const h = setup(activation(), pending(), true);
+
+    await h.service.setPassword(input);
+
+    expect(h.consents.recordDataProcessingConsent).not.toHaveBeenCalled();
+    expect(h.issuer.issueLogin).toHaveBeenCalled();
+  });
+
+  it.each([
+    ['no consent field', {}],
+    ['consent=false', { consent: false, policyVersion: 'v1' }],
+    ['no policyVersion', { consent: true }],
+    ['a policyVersion the backend does not accept', { consent: true, policyVersion: 'old' }],
+  ])('rejects %s with consent_required and leaves the link unused', async (_label, extra) => {
+    const h = setup(activation(), pending(), false);
+
+    await expectConsentRequired(h.service.setPassword({ ...input, ...extra }));
+
+    expect(h.emailTokens.consume).not.toHaveBeenCalled();
+    expect(h.accounts.setPasswordFromLink).not.toHaveBeenCalled();
+    expect(h.consents.recordDataProcessingConsent).not.toHaveBeenCalled();
+    expect(h.issuer.issueLogin).not.toHaveBeenCalled();
+  });
+
+  it('records ACCOUNT consent with the client version in the same transaction, before signing in', async () => {
+    const h = setup(activation(), pending(), false);
+
+    await h.service.setPassword({ ...input, consent: true, policyVersion: 'v1' });
+
+    expect(h.consents.recordDataProcessingConsent).toHaveBeenCalledWith('u1', 'v1', 'ACCOUNT');
+    expect(h.steps).toEqual(['hash', 'tx', 'consume', 'record-consent', 'issue']);
+  });
+
+  it('checks the link before consent: a bad link is invalid_link even without consent', async () => {
+    const h = setup(token({ type: 'ACTIVATION', usedAt: new Date() }), pending(), false);
+
+    await expectInvalidLink(h.service.setPassword(input));
+
+    expect(h.consents.hasDataProcessingConsent).not.toHaveBeenCalled();
+  });
+
+  it('never asks for consent on a password reset link', async () => {
+    const h = setup(token(), account(), false);
+
+    await h.service.setPassword(input);
+
+    expect(h.consents.hasDataProcessingConsent).not.toHaveBeenCalled();
+    expect(h.consents.recordDataProcessingConsent).not.toHaveBeenCalled();
   });
 });

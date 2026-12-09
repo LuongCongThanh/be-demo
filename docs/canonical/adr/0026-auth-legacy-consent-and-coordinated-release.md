@@ -1,7 +1,7 @@
 ---
 status: accepted
 date: 2026-12-09
-implementation: not-started
+implementation: partial
 supersedes: []
 superseded-by: []
 ---
@@ -40,4 +40,4 @@ Người dùng xác nhận hai vòng quyết định ngày 2026-12-09: giữ m�
 
 ## Trạng thái triển khai
 
-Ticket 96 đã chuẩn bị nền: `users.password_hash`/`phone` nullable, `UserStatus.PENDING`, `auth_email_tokens` và `POST /auth/set-password` (chưa có nhánh đồng ý). Chưa có bằng chứng đồng ý, `policyVersion`, `consent_required` hay chuyển dữ liệu cũ. Ticket: [96](../../supporting/plan/tasks/done/96-shared-email-tokens-and-set-password.md), [103](../../supporting/plan/tasks/todo/103-signup-activation-and-consent.md), [104](../../supporting/plan/tasks/todo/104-legacy-auth-data-conversion.md), [98](../../supporting/plan/tasks/todo/98-google-login-links-pending-account.md). Kế hoạch phát hành ở [README](../../supporting/plan/README.md#thứ-tự-thực-hiện); fixture, phiên và kiểm thử đồng thời được theo dõi ở 94, 96–101.
+Ticket 96 đã chuẩn bị nền: `users.password_hash`/`phone` nullable, `UserStatus.PENDING`, `auth_email_tokens` và `POST /auth/set-password`. Ticket 103 đã có bảng `consents` (chỉ thêm), `PRIVACY_POLICY_VERSION`, Port `ConsentEvidence` của `auth` ghép với `AdministrationService` ở `src/composition/consent-evidence.module.ts` (không module nào import module kia), đăng ký có `consent`/`policyVersion`, và nhánh `consent_required` của `set-password` ghi đồng ý `ACCOUNT` trong cùng giao dịch; hai bảng token cũ và ba route cũ đã gỡ. Chưa có: chuyển dữ liệu cũ (104), đồng ý khi đăng nhập Google (98), đợt phát hành phối hợp với CMS/Storefront. Ticket: [96](../../supporting/plan/tasks/done/96-shared-email-tokens-and-set-password.md), [103](../../supporting/plan/tasks/done/103-signup-activation-and-consent.md), [104](../../supporting/plan/tasks/todo/104-legacy-auth-data-conversion.md), [98](../../supporting/plan/tasks/todo/98-google-login-links-pending-account.md). Kế hoạch phát hành ở [README](../../supporting/plan/README.md#thứ-tự-thực-hiện); fixture, phiên và kiểm thử đồng thời được theo dõi ở 94, 96–101.

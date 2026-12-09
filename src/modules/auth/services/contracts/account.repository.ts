@@ -1,4 +1,12 @@
-import type { Account, AccountStatus, NewAccount, NewStaffAccount, PasswordFromLink, SessionState } from '#src/modules/auth/models/account.model.js';
+import type {
+  Account,
+  AccountStatus,
+  NewAccount,
+  NewPendingCustomer,
+  NewStaffAccount,
+  PasswordFromLink,
+  SessionState,
+} from '#src/modules/auth/models/account.model.js';
 
 /** Mọi đọc/ghi phần đăng nhập của `users`: email, mật khẩu, Google, trạng thái, `session_version`, loại Tài khoản. */
 export abstract class AccountRepository {
@@ -14,13 +22,13 @@ export abstract class AccountRepository {
   abstract findSessionState(id: string): Promise<SessionState | null>;
   /** Ném `ConflictError(EMAIL_IN_USE_MESSAGE)` khi đụng unique `email`. Tài khoản luôn là CUSTOMER, ACTIVE. */
   abstract createCustomer(account: NewAccount): Promise<Account>;
+  /** Khách hàng Chờ kích hoạt. Ném `ConflictError(EMAIL_IN_USE_MESSAGE)` khi đụng unique `email` (đăng ký đồng thời). */
+  abstract createPendingCustomer(account: NewPendingCustomer): Promise<Account>;
   /** Trả id. Ném `ConflictError(EMAIL_IN_USE_MESSAGE)` khi đụng unique `email` (race). */
   abstract createStaff(account: NewStaffAccount): Promise<string>;
   /** Khi vô hiệu hoá: tăng `session_version` (access token cũ → 401). Refresh token thu hồi riêng. */
   abstract updateStatus(id: string, status: AccountStatus): Promise<void>;
   abstract linkGoogleSubject(id: string, googleSubject: string): Promise<Account>;
-  abstract markEmailVerified(id: string): Promise<void>;
-  abstract setPasswordHash(id: string, passwordHash: string): Promise<void>;
   /** Trả Tài khoản sau khi ghi (có `session_version` mới) để cấp phiên trong cùng giao dịch. */
   abstract setPasswordFromLink(id: string, change: PasswordFromLink): Promise<Account>;
 }

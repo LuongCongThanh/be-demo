@@ -2073,47 +2073,44 @@
       },
       "RegisterDto": {
         "properties": {
+          "consent": {
+            "description": "Must be true: the buyer ticked the data-processing consent checkbox (CMP-01)",
+            "example": true,
+            "type": "boolean"
+          },
           "email": {
             "example": "user@example.com",
             "type": "string"
           },
           "fullName": {
-            "example": "John Doe",
+            "example": "Nguyen Van A",
             "type": "string"
           },
-          "password": {
-            "example": "Abcde@123456789",
+          "locale": {
+            "description": "Storefront language at sign-up; used for the interface and emails (BR-AUTH-10)",
+            "enum": [
+              "vi",
+              "en"
+            ],
+            "example": "vi",
             "type": "string"
           },
-          "phone": {
-            "example": "0912345678",
+          "policyVersion": {
+            "description": "Version of the privacy policy the form displayed; must match the version the backend accepts",
+            "example": "2026-12-01",
             "type": "string"
           }
         },
         "required": [
           "email",
-          "password",
           "fullName",
-          "phone"
+          "consent",
+          "policyVersion",
+          "locale"
         ],
         "type": "object"
       },
-      "RegisterResponseDto": {
-        "properties": {
-          "email": {
-            "type": "string"
-          },
-          "id": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "email"
-        ],
-        "type": "object"
-      },
-      "ResendVerificationDto": {
+      "ResendActivationDto": {
         "properties": {
           "email": {
             "example": "user@example.com",
@@ -2122,29 +2119,6 @@
         },
         "required": [
           "email"
-        ],
-        "type": "object"
-      },
-      "ResetPasswordDto": {
-        "properties": {
-          "confirmPassword": {
-            "example": "NewAbcde@123456789",
-            "type": "string"
-          },
-          "password": {
-            "example": "NewAbcde@123456789",
-            "type": "string"
-          },
-          "token": {
-            "description": "Raw token taken from the reset link in the password-reset email",
-            "example": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
-            "type": "string"
-          }
-        },
-        "required": [
-          "token",
-          "password",
-          "confirmPassword"
         ],
         "type": "object"
       },
@@ -2225,8 +2199,18 @@
       },
       "SetPasswordDto": {
         "properties": {
+          "consent": {
+            "description": "Data-processing consent, required only after a `consent_required` response to an activation link",
+            "example": true,
+            "type": "boolean"
+          },
           "password": {
             "example": "NewAbcde@123456789",
+            "type": "string"
+          },
+          "policyVersion": {
+            "description": "Version of the privacy policy the client displayed with the consent checkbox",
+            "example": "2026-12-01",
             "type": "string"
           },
           "token": {
@@ -2883,24 +2867,6 @@
           "ARCHIVED"
         ],
         "type": "string"
-      },
-      "VerifyEmailDto": {
-        "properties": {
-          "code": {
-            "description": "6-digit code received by email",
-            "example": "123456",
-            "type": "string"
-          },
-          "email": {
-            "example": "user@example.com",
-            "type": "string"
-          }
-        },
-        "required": [
-          "email",
-          "code"
-        ],
-        "type": "object"
       },
       "VoucherResponseDto": {
         "properties": {
@@ -7851,7 +7817,7 @@
                 }
               }
             },
-            "description": "A password reset email has been sent (if applicable)"
+            "description": "A password reset or activation link has been sent (if applicable)"
           },
           "400": {
             "content": {
@@ -8013,7 +7979,7 @@
                 }
               }
             },
-            "description": "Invalid credentials, account type not accepted on this surface, or email not verified"
+            "description": "Invalid credentials, account not active, account type not accepted on this surface, or email not verified"
           },
           "429": {
             "content": {
@@ -8230,11 +8196,63 @@
           "required": true
         },
         "responses": {
-          "201": {
+          "202": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RegisterResponseDto"
+                  "$ref": "#/components/schemas/MessageResponseDto"
+                }
+              }
+            },
+            "description": "Check your email to activate your account"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input; `code: consent_required` when consent is not given or policyVersion is not the accepted version"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "summary": "Register a Customer: creates a pending account and emails an activation link (same response for every valid email)",
+        "tags": [
+          "Storefront — Authentication"
+        ]
+      }
+    },
+    "/api/v1/auth/resend-activation": {
+      "post": {
+        "operationId": "AuthController_resendActivation_v1",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResendActivationDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponseDto"
                 }
               }
             },
@@ -8250,16 +8268,6 @@
             },
             "description": "Invalid input"
           },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Email already exists"
-          },
           "429": {
             "content": {
               "application/json": {
@@ -8271,111 +8279,7 @@
             "description": "Rate limit exceeded — retry after the window resets"
           }
         },
-        "summary": "Register a new CUSTOMER account",
-        "tags": [
-          "Storefront — Authentication"
-        ]
-      }
-    },
-    "/api/v1/auth/resend-verification": {
-      "post": {
-        "operationId": "AuthController_resendVerification_v1",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ResendVerificationDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageResponseDto"
-                }
-              }
-            },
-            "description": "A new verification email has been sent (if applicable)"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Invalid input"
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Rate limit exceeded — retry after the window resets"
-          }
-        },
-        "summary": "Resend the email verification code",
-        "tags": [
-          "Storefront — Authentication"
-        ]
-      }
-    },
-    "/api/v1/auth/reset-password": {
-      "post": {
-        "operationId": "AuthController_resetPassword_v1",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ResetPasswordDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageResponseDto"
-                }
-              }
-            },
-            "description": "Password has been reset"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Invalid, expired, or already-used token; or invalid input"
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Rate limit exceeded — retry after the window resets"
-          }
-        },
-        "summary": "Reset password using the token received by email",
+        "summary": "Email a new activation link to a Customer awaiting activation (same response for every email)",
         "tags": [
           "Storefront — Authentication"
         ]
@@ -8414,7 +8318,7 @@
                 }
               }
             },
-            "description": "Invalid input; or `code: invalid_link` when the link is wrong, used, expired, replaced, or not valid for the account"
+            "description": "Invalid input; `code: invalid_link` when the link is wrong, used, expired, replaced, or not valid for the account; `code: consent_required` when an activation link needs `consent=true` and the accepted `policyVersion` (link left unused)"
           },
           "429": {
             "content": {
@@ -8428,68 +8332,6 @@
           }
         },
         "summary": "Set the password with a one-time email link (activation or reset) and sign in (refresh token is set as an HttpOnly cookie)",
-        "tags": [
-          "Storefront — Authentication"
-        ]
-      }
-    },
-    "/api/v1/auth/verify-email": {
-      "post": {
-        "operationId": "AuthController_verifyEmail_v1",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/VerifyEmailDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageResponseDto"
-                }
-              }
-            },
-            "description": "Email verified successfully"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Invalid input, code already used or expired, or too many attempts"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Invalid email or code"
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Rate limit exceeded — retry after the window resets"
-          }
-        },
-        "summary": "Verify email address using the 6-digit code sent by email",
         "tags": [
           "Storefront — Authentication"
         ]

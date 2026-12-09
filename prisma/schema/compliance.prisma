@@ -1,0 +1,36 @@
+// Mục đích của Bằng chứng đồng ý (CMP-01..03).
+enum ConsentPurpose {
+  DATA_PROCESSING
+  MARKETING_EMAIL
+}
+
+// Kênh thu đồng ý: đăng ký mới, đặt đơn, hoặc bù/đổi từ Tài khoản (ADR 0026).
+enum ConsentChannel {
+  SIGNUP
+  CHECKOUT
+  ACCOUNT
+}
+
+// Bằng chứng đồng ý, module `compliance` (`administration`) sở hữu. Chỉ thêm, không sửa: đổi ý là một dòng mới
+// (CMP-02, CMP-03). `policy_version` là bản client đã hiển thị, Backend kiểm lúc ghi. CHECK ít nhất một trong
+// `user_id`/`order_id`: ràng buộc trong migration. FK RESTRICT: ẩn danh theo CMP-05, không xoá dòng.
+model Consent {
+  id            String         @id @default(uuid()) @db.Uuid
+  userId        String?        @map("user_id") @db.Uuid
+  orderId       String?        @map("order_id") @db.Uuid
+  purpose       ConsentPurpose
+  granted       Boolean
+  policyVersion String         @map("policy_version")
+  channel       ConsentChannel
+  // HMAC của IP; null tới khi có hạ tầng HMAC (không lưu IP thô).
+  ipHmac        String?        @map("ip_hmac")
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user  User?  @relation(fields: [userId], references: [id], onDelete: Restrict)
+  order Order? @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  // Đọc quyết định đồng ý mới nhất theo mục đích của một Tài khoản.
+  @@index([userId, purpose, createdAt(sort: Desc)])
+  @@index([orderId])
+  @@map("consents")
+}

@@ -1,5 +1,5 @@
 import { Transform, plainToInstance } from 'class-transformer';
-import { IsBoolean, IsEmail, IsInt, IsOptional, IsString, IsUrl, Max, Min, MinLength, validateSync } from 'class-validator';
+import { IsBoolean, IsEmail, IsInt, IsOptional, IsString, IsUrl, Matches, Max, Min, MinLength, validateSync } from 'class-validator';
 import { IsStrongPassword } from '#src/common/validation/is-strong-password.decorator.js';
 
 // class-validator's `@IsOptional()` only skips null/undefined, not an empty
@@ -31,6 +31,12 @@ export class EnvironmentVariables {
 
   @IsStrongPassword()
   ADMIN_BOOTSTRAP_PASSWORD: string;
+
+  // Phiên bản Chính sách quyền riêng tư Backend chấp nhận khi thu đồng ý mới (Ticket 103, ADR 0026). Bắt buộc,
+  // không có mặc định: client gửi bản đã hiển thị, Backend kiểm khớp rồi lưu nguyên bản đó.
+  @IsString()
+  @Matches(/\S/, { message: 'PRIVACY_POLICY_VERSION không được rỗng hoặc chỉ có khoảng trắng' })
+  PRIVACY_POLICY_VERSION: string;
 
   @emptyStringToUndefined()
   @IsOptional()

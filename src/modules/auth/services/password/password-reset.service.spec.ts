@@ -1,158 +1,62 @@
-import { InvalidInputError } from '#src/common/errors/business-errors.js';
+import { describe, expect, it, vi } from 'vitest';
 import { PasswordResetService } from '#src/modules/auth/services/password/password-reset.service.js';
-import { PasswordService } from '#src/modules/auth/services/password/password.service.js';
-import { TokenService } from '#src/modules/auth/services/token.service.js';
-import type { MailSender } from '#src/infrastructure/mail/mail.port.js';
+import { GENERIC_FORGOT_PASSWORD_MESSAGE } from '#src/modules/auth/models/auth-rules.js';
 
-function createHarness() {
-  const accounts = {
-    findByEmail: vi.fn().mockResolvedValue(null),
-    setPasswordHash: vi.fn().mockResolvedValue(undefined),
-  };
+const LINK = 'https://shop.local/set-password?token=raw';
 
-  const tokens = {
-    findPasswordReset: vi.fn().mockResolvedValue(null),
-    // true by default (the claim succeeds); tests override to false to
-    // simulate losing the race to a concurrent resetPassword() call.
-    claimPasswordReset: vi.fn().mockResolvedValue(true),
-    revokeRefreshTokensOf: vi.fn().mockResolvedValue(undefined),
-  };
+function account(overrides: Record<string, unknown> = {}) {
+  return { id: 'u1', email: 'a@x.local', role: 'CUSTOMER', status: 'ACTIVE', emailLocale: 'en', ...overrides };
+}
 
-  const transactionRunner = { run: vi.fn((work: () => Promise<unknown>) => work()) };
-
-  const passwordService = {
-    hash: vi.fn().mockResolvedValue('hashed-password'),
-  };
-
-  const tokenService = {
-    hashRawToken: vi.fn((rawCode: string) => `hash-of-${rawCode}`),
-    createPasswordResetToken: vi.fn().mockResolvedValue('raw-reset-token-abc'),
-  };
-
-  const mailService = {
-    sendPasswordResetEmail: vi.fn().mockResolvedValue(undefined),
-  };
-
-  const service = new PasswordResetService(
-    accounts as never,
-    tokens as never,
-    passwordService as unknown as PasswordService,
-    tokenService as unknown as TokenService,
-    mailService as unknown as MailSender,
-    transactionRunner as never,
-  );
-
-  return { service, accounts, tokens, transactionRunner, passwordService, tokenService, mailService };
+function setup(existing: Record<string, unknown> | null) {
+  const accounts = { findByEmail: vi.fn().mockResolvedValue(existing) };
+  const emailLinks = { issueSetPasswordLink: vi.fn().mockResolvedValue(LINK) };
+  const mailSender = { sendPasswordResetLink: vi.fn().mockResolvedValue(undefined), sendActivationLink: vi.fn().mockResolvedValue(undefined) };
+  const service = new PasswordResetService(accounts as never, emailLinks as never, mailSender as never);
+  return { service, emailLinks, mailSender };
 }
 
 describe('PasswordResetService.forgotPassword', () => {
-  const GENERIC_MESSAGE = 'If the email exists, a password reset link has been sent.';
+  it.each([
+    ['an ACTIVE Customer (including Google without a password)', account(), 'en'],
+    ['an ACTIVE Staff account, always in Vietnamese', account({ role: 'STAFF' }), 'vi'],
+  ])('sends a reset link to %s', async (_label, existing, locale) => {
+    const h = setup(existing);
 
-  it('returns the generic message without creating a token when the email does not exist', async () => {
-    const { service, accounts, tokenService, mailService } = createHarness();
-    accounts.findByEmail.mockResolvedValue(null);
+    await expect(h.service.forgotPassword({ email: 'a@x.local' })).resolves.toEqual({ message: GENERIC_FORGOT_PASSWORD_MESSAGE });
 
-    const result = await service.forgotPassword({ email: 'nobody@example.com' });
-
-    expect(result).toEqual({ message: GENERIC_MESSAGE });
-    expect(tokenService.createPasswordResetToken).not.toHaveBeenCalled();
-    expect(mailService.sendPasswordResetEmail).not.toHaveBeenCalled();
+    expect(h.emailLinks.issueSetPasswordLink).toHaveBeenCalledWith('u1', 'PASSWORD_RESET');
+    expect(h.mailSender.sendPasswordResetLink).toHaveBeenCalledWith('a@x.local', LINK, locale);
+    expect(h.mailSender.sendActivationLink).not.toHaveBeenCalled();
   });
 
-  it('creates a reset token and emails it when the user exists', async () => {
-    const { service, accounts, tokenService, mailService } = createHarness();
-    accounts.findByEmail.mockResolvedValue({ id: 'user-1', email: 'user@example.com' });
-    tokenService.createPasswordResetToken.mockResolvedValue('fresh-reset-token');
+  it('sends an activation link to a PENDING Customer', async () => {
+    const h = setup(account({ status: 'PENDING' }));
 
-    const result = await service.forgotPassword({ email: 'user@example.com' });
+    await expect(h.service.forgotPassword({ email: 'a@x.local' })).resolves.toEqual({ message: GENERIC_FORGOT_PASSWORD_MESSAGE });
 
-    expect(tokenService.createPasswordResetToken).toHaveBeenCalledWith('user-1');
-    expect(mailService.sendPasswordResetEmail).toHaveBeenCalledWith('user@example.com', 'fresh-reset-token');
-    expect(result).toEqual({ message: GENERIC_MESSAGE });
+    expect(h.emailLinks.issueSetPasswordLink).toHaveBeenCalledWith('u1', 'ACTIVATION');
+    expect(h.mailSender.sendActivationLink).toHaveBeenCalledWith('a@x.local', LINK, 'en');
   });
 
-  it('still returns the generic message even if sending the email fails', async () => {
-    const { service, accounts, mailService } = createHarness();
-    accounts.findByEmail.mockResolvedValue({ id: 'user-1', email: 'user@example.com' });
-    mailService.sendPasswordResetEmail.mockRejectedValue(new Error('SMTP down'));
+  it.each([
+    ['an unknown email', null],
+    ['a DISABLED account', account({ status: 'DISABLED' })],
+    ['a PENDING Staff account', account({ role: 'STAFF', status: 'PENDING' })],
+  ])('sends nothing for %s, with the same response', async (_label, existing) => {
+    const h = setup(existing);
 
-    const result = await service.forgotPassword({ email: 'user@example.com' });
+    await expect(h.service.forgotPassword({ email: 'a@x.local' })).resolves.toEqual({ message: GENERIC_FORGOT_PASSWORD_MESSAGE });
 
-    expect(result).toEqual({ message: GENERIC_MESSAGE });
-  });
-});
-
-describe('PasswordResetService.resetPassword', () => {
-  function validResetToken(overrides: Record<string, unknown> = {}) {
-    return {
-      id: 'reset-token-1',
-      userId: 'user-1',
-      tokenHash: 'hash-of-raw-reset-token',
-      usedAt: null,
-      expiresAt: new Date(Date.now() + 60_000),
-      ...overrides,
-    };
-  }
-
-  function validDto(overrides: Record<string, unknown> = {}) {
-    return {
-      token: 'raw-reset-token',
-      password: 'NewAbcde@123456789',
-      confirmPassword: 'NewAbcde@123456789',
-      ...overrides,
-    };
-  }
-
-  it('throws InvalidInputError when the token hash matches no record', async () => {
-    const { service, tokens, transactionRunner } = createHarness();
-    tokens.findPasswordReset.mockResolvedValue(null);
-
-    await expect(service.resetPassword(validDto())).rejects.toThrow(new InvalidInputError('Invalid or expired token'));
-    expect(transactionRunner.run).not.toHaveBeenCalled();
+    expect(h.emailLinks.issueSetPasswordLink).not.toHaveBeenCalled();
+    expect(h.mailSender.sendPasswordResetLink).not.toHaveBeenCalled();
+    expect(h.mailSender.sendActivationLink).not.toHaveBeenCalled();
   });
 
-  it('throws InvalidInputError when the token was already used', async () => {
-    const { service, tokens, transactionRunner } = createHarness();
-    tokens.findPasswordReset.mockResolvedValue(validResetToken({ usedAt: new Date() }));
+  it('a mail failure does not fail the request', async () => {
+    const h = setup(account());
+    h.mailSender.sendPasswordResetLink.mockRejectedValue(new Error('smtp down'));
 
-    await expect(service.resetPassword(validDto())).rejects.toThrow(new InvalidInputError('Invalid or expired token'));
-    expect(transactionRunner.run).not.toHaveBeenCalled();
-  });
-
-  it('throws InvalidInputError when the token has expired', async () => {
-    const { service, tokens, transactionRunner } = createHarness();
-    tokens.findPasswordReset.mockResolvedValue(validResetToken({ expiresAt: new Date(Date.now() - 1000) }));
-
-    await expect(service.resetPassword(validDto())).rejects.toThrow(new InvalidInputError('Invalid or expired token'));
-    expect(transactionRunner.run).not.toHaveBeenCalled();
-  });
-
-  it('claims the token, updates the password hash, and revokes every refresh token of the user', async () => {
-    const { service, tokens, accounts, passwordService } = createHarness();
-    tokens.findPasswordReset.mockResolvedValue(validResetToken());
-    passwordService.hash.mockResolvedValue('new-hashed-password');
-
-    const result = await service.resetPassword(validDto());
-
-    // Claim xảy ra TRƯỚC khi hash: xem comment trong resetPassword() về lý do claim trước, hash sau.
-    expect(tokens.claimPasswordReset).toHaveBeenCalledWith('reset-token-1');
-    expect(tokens.claimPasswordReset.mock.invocationCallOrder[0]).toBeLessThan(passwordService.hash.mock.invocationCallOrder[0]);
-    expect(passwordService.hash).toHaveBeenCalledWith('NewAbcde@123456789');
-    expect(accounts.setPasswordHash).toHaveBeenCalledWith('user-1', 'new-hashed-password');
-    expect(tokens.revokeRefreshTokensOf).toHaveBeenCalledWith(['user-1']);
-    expect(accounts.setPasswordHash.mock.invocationCallOrder[0]).toBeLessThan(tokens.revokeRefreshTokensOf.mock.invocationCallOrder[0]);
-    expect(result).toEqual({ message: 'Password has been reset. Please log in again.' });
-  });
-
-  it('rejects as already-used, without changing the password, when a concurrent request wins the race to claim the token first', async () => {
-    const { service, tokens, passwordService, accounts } = createHarness();
-    tokens.findPasswordReset.mockResolvedValue(validResetToken());
-    tokens.claimPasswordReset.mockResolvedValue(false);
-
-    await expect(service.resetPassword(validDto())).rejects.toThrow(new InvalidInputError('Invalid or expired token'));
-    // Thua race claim thì không hash lẫn không update gì cả — tránh phí CPU
-    // hash một password sẽ bị vứt bỏ (đây chính là fix bug hiệu năng đã tìm ra).
-    expect(passwordService.hash).not.toHaveBeenCalled();
-    expect(accounts.setPasswordHash).not.toHaveBeenCalled();
+    await expect(h.service.forgotPassword({ email: 'a@x.local' })).resolves.toEqual({ message: GENERIC_FORGOT_PASSWORD_MESSAGE });
   });
 });

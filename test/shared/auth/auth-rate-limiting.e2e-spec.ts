@@ -2,12 +2,15 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { AppModule } from '#src/app.module.js';
+import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
+import { MailSender } from '#src/infrastructure/mail/mail.port.js';
 import { PasswordService } from '#src/modules/auth/services/password/password.service.js';
 import { configureApp } from '#src/bootstrap/configure-app.js';
 import { createTestUser } from '../../support/create-test-user.js';
 import { CLIENT_SURFACE_HEADER, surfaceFor } from '../../support/client-surface.js';
 import { recordContractOperations } from '../../support/contract-operation-recorder.js';
+import { MailSink } from '../../support/mail-sink.js';
 
 const TEST_EMAIL_DOMAIN = '@auth-rate-limiting.e2e-test.local';
 const VALID_PASSWORD = 'Abcde@123456789';
@@ -19,11 +22,16 @@ describe('Auth — rate limiting (e2e)', () => {
   let app: INestApplication;
   let prisma: PrismaService;
   let passwordService: PasswordService;
+  let policyVersion: string;
 
   beforeAll(async () => {
+    // Chỉ thay SMTP bằng hộp thư giả; throttler giữ nguyên.
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
-    }).compile();
+    })
+      .overrideProvider(MailSender)
+      .useValue(new MailSink())
+      .compile();
 
     app = moduleFixture.createNestApplication();
     configureApp(app);
@@ -32,6 +40,7 @@ describe('Auth — rate limiting (e2e)', () => {
 
     prisma = moduleFixture.get(PrismaService);
     passwordService = moduleFixture.get(PasswordService);
+    policyVersion = moduleFixture.get(ConfigService).getOrThrow<string>('PRIVACY_POLICY_VERSION');
   });
 
   afterAll(async () => {
@@ -39,6 +48,7 @@ describe('Auth — rate limiting (e2e)', () => {
   });
 
   beforeEach(async () => {
+    await prisma.consent.deleteMany({ where: { user: { email: { endsWith: TEST_EMAIL_DOMAIN } } } });
     await prisma.user.deleteMany({
       where: { email: { endsWith: TEST_EMAIL_DOMAIN } },
     });
@@ -88,7 +98,45 @@ describe('Auth — rate limiting (e2e)', () => {
 
     await request(app.getHttpServer()).post('/api/v1/auth/forgot-password').send({ email: userA.email }).expect(200);
     await request(app.getHttpServer()).post('/api/v1/auth/forgot-password').send({ email: userB.email }).expect(200);
-  }, 15000); // 2 real SMTP sends against the sandbox provider; default 5s can be too tight.
+  });
+
+  it('blocks a 2nd /auth/register within 60s for the same email with 429, but not a different email', async () => {
+    const register = (email: string) =>
+      request(app.getHttpServer())
+        .post('/api/v1/auth/register')
+        .send({ email, fullName: 'Nguyen Van A', consent: true, policyVersion, locale: 'vi' });
+    const email = `register-throttle${Date.now()}${TEST_EMAIL_DOMAIN}`;
+
+    await register(email).expect(202);
+    await register(email).expect(429);
+    await register(`other-${email}`).expect(202);
+  });
+
+  it('blocks a 2nd /auth/resend-activation within 60s for the same email with 429', async () => {
+    const email = `resend-throttle${Date.now()}${TEST_EMAIL_DOMAIN}`;
+
+    await request(app.getHttpServer()).post('/api/v1/auth/resend-activation').send({ email }).expect(200);
+    await request(app.getHttpServer()).post('/api/v1/auth/resend-activation').send({ email }).expect(429);
+  });
+
+  // Giới hạn theo IP (20/phút) chặn cả khi mỗi request dùng một email khác, nên không lách được giới hạn theo email.
+  // Bộ đếm theo route sống suốt file, nên chỉ kiểm: có 429 trong 21 request, và mọi request trước đó đều qua.
+  it.each([
+    { route: 'register', ok: 202, body: (email: string) => ({ email, fullName: 'Nguyen Van A', consent: true, policyVersion, locale: 'vi' }) },
+    { route: 'resend-activation', ok: 200, body: (email: string) => ({ email }) },
+    { route: 'forgot-password', ok: 200, body: (email: string) => ({ email }) },
+  ])('limits /auth/$route per IP (20/min) even when every request uses a different email', async ({ route, ok, body }) => {
+    const statuses: number[] = [];
+    for (let i = 0; i < 21; i++) {
+      const email = `ip-${route}-${i}-${Date.now()}${TEST_EMAIL_DOMAIN}`;
+      const res = await request(app.getHttpServer()).post(`/api/v1/auth/${route}`).send(body(email));
+      statuses.push(res.status);
+      if (res.status === 429) break;
+    }
+
+    expect(statuses.at(-1)).toBe(429);
+    expect(statuses.slice(0, -1).every((status) => status === ok)).toBe(true);
+  });
 
   it('applies the default global limit (20/min/IP) to a route with no route-specific @Throttle(), e.g. GET /auth/me', async () => {
     const statuses: number[] = [];

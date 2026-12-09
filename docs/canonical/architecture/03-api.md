@@ -37,11 +37,12 @@ flowchart TD
 - `ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 20 }])`, `ThrottlerGuard` là `APP_GUARD`: mọi route, 20 request/phút. Bộ đếm dùng storage mặc định của `@nestjs/throttler`, nằm trong bộ nhớ của process; không dùng Redis, nhiều instance đếm riêng. Khoá đếm gồm tên class, tên handler và IP, nên mỗi route có bộ đếm riêng cho mỗi IP. App không bật `trust proxy`: sau reverse proxy, IP là địa chỉ của proxy.
 - Ghi đè trong `auth.controller.ts`:
 
-| Route                                                                  | Giới hạn                                                                                                                               |
-| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /auth/login`, `POST /auth/google`                                | `@Throttle` 5 request/phút                                                                                                             |
-| `POST /auth/register`, `POST /auth/verify-email`, `POST /auth/refresh` | `@Throttle` 20 request/phút (bằng mức chung)                                                                                           |
-| `POST /auth/resend-verification`, `POST /auth/forgot-password`         | Mức chung, cộng `EmailThrottlerGuard`: 1 request/phút cho mỗi cặp route + email (thiếu email thì theo IP), đếm bằng `Map` trong bộ nhớ |
+| Route                                                        | Giới hạn                                                                                                                               |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /auth/login`, `POST /auth/google`                      | `@Throttle` 5 request/phút                                                                                                             |
+| `POST /auth/set-password`                                    | `@Throttle` 5 request/phút (`password.controller.ts`)                                                                                  |
+| `POST /auth/register`, `POST /auth/refresh`                  | `@Throttle` 20 request/phút (bằng mức chung); `register` cộng `EmailThrottlerGuard` như dòng dưới                                      |
+| `POST /auth/resend-activation`, `POST /auth/forgot-password` | Mức chung, cộng `EmailThrottlerGuard`: 1 request/phút cho mỗi cặp route + email (thiếu email thì theo IP), đếm bằng `Map` trong bộ nhớ |
 
 - Vượt giới hạn → 429. `ThrottlerGuard` trả message `ThrottlerException: Too Many Requests`; `EmailThrottlerGuard` trả `Too many requests`. Swagger khai 429 cho mọi operation (`addTooManyRequestsResponse` trong `src/bootstrap/openapi.ts`).
 
@@ -95,12 +96,12 @@ Mọi lỗi đi qua một `AllExceptionsFilter` (`src/http/filters/all-exception
 }
 ```
 
-| Field        | Kiểu                   | Ý nghĩa                                                                                                                                                                                                                           |
-| ------------ | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `statusCode` | number                 | Trùng HTTP status.                                                                                                                                                                                                                |
-| `message`    | `string` \| `string[]` | Mảng khi `ValidationPipe` từ chối DTO (mỗi phần tử một lỗi field); chuỗi trong mọi trường hợp khác. Message lỗi nghiệp vụ viết bằng tiếng Anh; message ánh xạ lỗi Prisma viết bằng tiếng Việt.                                    |
-| `requestId`  | string                 | Trùng header `X-Request-Id`. Vắng mặt nếu lỗi xảy ra ngoài ngữ cảnh request (JSON bỏ field `undefined`).                                                                                                                          |
-| `code`       | string, tuỳ chọn       | Mã ổn định để client rẽ nhánh giao diện ([ADR 0025](../adr/0025-optional-error-code-for-client-branching.md)). Hiện có `invalid_link` (`POST /auth/set-password`); `consent_required` dành cho 103/98. Không có thì bỏ hẳn field. |
+| Field        | Kiểu                   | Ý nghĩa                                                                                                                                                                                                                                                                                  |
+| ------------ | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `statusCode` | number                 | Trùng HTTP status.                                                                                                                                                                                                                                                                       |
+| `message`    | `string` \| `string[]` | Mảng khi `ValidationPipe` từ chối DTO (mỗi phần tử một lỗi field); chuỗi trong mọi trường hợp khác. Message lỗi nghiệp vụ viết bằng tiếng Anh; message ánh xạ lỗi Prisma viết bằng tiếng Việt.                                                                                           |
+| `requestId`  | string                 | Trùng header `X-Request-Id`. Vắng mặt nếu lỗi xảy ra ngoài ngữ cảnh request (JSON bỏ field `undefined`).                                                                                                                                                                                 |
+| `code`       | string, tuỳ chọn       | Mã ổn định để client rẽ nhánh giao diện ([ADR 0025](../adr/0025-optional-error-code-for-client-branching.md)). Hiện có `invalid_link` (`POST /auth/set-password`) và `consent_required` (`POST /auth/register`, `POST /auth/set-password`; Google thêm ở 98). Không có thì bỏ hẳn field. |
 
 **Filter chọn status theo thứ tự:**
 
@@ -111,7 +112,7 @@ Mọi lỗi đi qua một `AllExceptionsFilter` (`src/http/filters/all-exception
 
 Mức log theo lỗi: [error-logging-conventions.md §3](../conventions/error-logging-conventions.md#3-log-level--khi-nào-log-gì).
 
-**Khoảng trống so với thiết kế mục tiêu:** chỉ `invalid_link` có `code` (Ticket 96); response không có `details`. Các mã mục tiêu như `OUT_OF_STOCK` (BR-INV-06, kèm Biến thể thiếu và số còn), `QUOTE_CHANGED`/`QUOTE_EXPIRED` (ADR 0013), `COD_LIMIT_EXCEEDED` (BR-PAY-06), `INVALID_TRANSITION`, `ORDER_NOT_FOUND` (US-401 AC2) chưa tồn tại; hiện các tình huống này là `ConflictError`/`NotFoundError` với message tiếng Anh. Thêm `code` là thay đổi API Contract, cần Ticket riêng. _(Đã thay bởi [ADR 0025](../adr/0025-optional-error-code-for-client-branching.md): `code` là trường tuỳ chọn, được thêm ở Ticket 96 cho `invalid_link`/`consent_required`; các mã mục tiêu khác thêm theo Ticket của nghiệp vụ tương ứng. Lỗi chống dò tài khoản không có `code`.)_
+**Khoảng trống so với thiết kế mục tiêu:** chỉ `invalid_link` (Ticket 96) và `consent_required` (Ticket 103) có `code`; response không có `details`. Các mã mục tiêu như `OUT_OF_STOCK` (BR-INV-06, kèm Biến thể thiếu và số còn), `QUOTE_CHANGED`/`QUOTE_EXPIRED` (ADR 0013), `COD_LIMIT_EXCEEDED` (BR-PAY-06), `INVALID_TRANSITION`, `ORDER_NOT_FOUND` (US-401 AC2) chưa tồn tại; hiện các tình huống này là `ConflictError`/`NotFoundError` với message tiếng Anh. Thêm `code` là thay đổi API Contract, cần Ticket riêng. _(Đã thay bởi [ADR 0025](../adr/0025-optional-error-code-for-client-branching.md): `code` là trường tuỳ chọn, được thêm ở Ticket 96 cho `invalid_link`/`consent_required`; các mã mục tiêu khác thêm theo Ticket của nghiệp vụ tương ứng. Lỗi chống dò tài khoản không có `code`.)_
 
 ## 5. Phân trang, lọc, sắp xếp
 

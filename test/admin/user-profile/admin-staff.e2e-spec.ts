@@ -1,4 +1,5 @@
 import { INestApplication } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import request from 'supertest';
 import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
 import { PasswordService } from '#src/modules/auth/services/password/password.service.js';
@@ -6,6 +7,7 @@ import type { AccountType } from '#src/generated/prisma/enums.js';
 import { createTestUser } from '../../support/create-test-user.js';
 import { CLIENT_SURFACE_HEADER, surfaceFor } from '../../support/client-surface.js';
 import { createTestApp } from '../../support/create-test-app.js';
+import { MailSink } from '../../support/mail-sink.js';
 
 const TEST_EMAIL_DOMAIN = '@admin-staff.e2e-test.local';
 const VALID_PASSWORD = 'Abcde@123456789';
@@ -15,16 +17,18 @@ describe('Admin — staff management (e2e)', () => {
   let app: INestApplication;
   let prisma: PrismaService;
   let passwordService: PasswordService;
+  let policyVersion: string;
   let adminToken: string;
   let adminId: string;
   let customerToken: string;
   let staffToken: string;
 
   beforeAll(async () => {
-    const created = await createTestApp();
+    const created = await createTestApp({ mailSender: new MailSink() });
     app = created.app;
     prisma = created.moduleFixture.get(PrismaService);
     passwordService = created.moduleFixture.get(PasswordService);
+    policyVersion = created.moduleFixture.get(ConfigService).getOrThrow<string>('PRIVACY_POLICY_VERSION');
 
     ({ token: adminToken, id: adminId } = await userWithToken('ADMIN'));
     ({ token: customerToken } = await userWithToken('CUSTOMER'));
@@ -211,15 +215,16 @@ describe('Admin — staff management (e2e)', () => {
     });
   });
 
-  it('register with an internal account email returns the same error as any taken email', async () => {
+  it('register with an internal account email gets the same response as any taken email', async () => {
     const { email: staffEmail } = await createStaff();
-    const payload = (email: string) => ({ email, password: VALID_PASSWORD, fullName: 'Khach', phone: '0912345678' });
+    const payload = (email: string) => ({ email, fullName: 'Khach', consent: true, policyVersion, locale: 'vi' });
     const { email: customerEmail } = await userWithToken('CUSTOMER');
 
     const internal = await request(server()).post('/api/v1/auth/register').send(payload(staffEmail));
     const taken = await request(server()).post('/api/v1/auth/register').send(payload(customerEmail));
 
+    expect(internal.status).toBe(202);
     expect(internal.status).toBe(taken.status);
-    expect(internal.body.message).toBe(taken.body.message);
+    expect(internal.body).toEqual(taken.body);
   });
 });

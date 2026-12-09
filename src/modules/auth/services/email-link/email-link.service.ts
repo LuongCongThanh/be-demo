@@ -37,12 +37,21 @@ export class EmailLinkService {
     return this.setPasswordUrl(role, rawToken);
   }
 
-  /** Khách hàng mở link trên Storefront, Tài khoản nội bộ trên CMS. */
+  /** Trang quên mật khẩu đúng bề mặt của Tài khoản, cho thư "có người thử đăng ký". */
+  forgotPasswordUrl(role: AccountType): string {
+    return `${this.baseUrl(role)}/forgot-password`;
+  }
+
   private setPasswordUrl(role: AccountType, rawToken: string): string {
+    return `${this.baseUrl(role)}/set-password?token=${rawToken}`;
+  }
+
+  /** Khách hàng mở link trên Storefront, Tài khoản nội bộ trên CMS; không chọn bề mặt từ dữ liệu client. */
+  private baseUrl(role: AccountType): string {
     const base =
       role === 'CUSTOMER'
         ? this.config.get<string>('FRONTEND_URL', 'http://localhost:3000')
         : this.config.get<string>('CMS_URL', 'http://localhost:3001');
-    return `${base.replace(/\/+$/, '')}/set-password?token=${rawToken}`;
+    return base.replace(/\/+$/, '');
   }
 }

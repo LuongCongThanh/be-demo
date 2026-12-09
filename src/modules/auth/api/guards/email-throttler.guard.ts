@@ -17,7 +17,7 @@ const TTL_MS = 60_000;
  * - Key đếm gồm CẢ route lẫn email (`${route}:${email}`), KHÔNG chỉ email —
  *   guard này dùng chung 1 instance singleton cho mọi route gắn
  *   `@UseGuards(EmailThrottlerGuard)`, nên chỉ dùng email làm key sẽ đếm
- *   CHUNG 1 counter cho forgot-password và resend-verification.
+ *   CHUNG 1 counter cho register, forgot-password và resend-activation.
  * - `setInterval` dọn định kỳ entry hết hạn để Map không phình to vô hạn.
  */
 @Injectable()

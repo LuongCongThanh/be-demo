@@ -6,6 +6,7 @@ const base = {
   JWT_ACCESS_SECRET: 'a'.repeat(32),
   ADMIN_BOOTSTRAP_EMAIL: 'admin@example.com',
   ADMIN_BOOTSTRAP_PASSWORD: 'Abcde@123456789',
+  PRIVACY_POLICY_VERSION: '2026-12-01',
 };
 
 describe('validate() — SWAGGER_ENABLED', () => {
@@ -36,5 +37,11 @@ describe('validate() — CMS_URL', () => {
 
   it.each(['cms.example.com', 'ftp://cms.example.com'])("rejects '%s'", (raw) => {
     expect(() => validate({ ...base, CMS_URL: raw })).toThrow(/CMS_URL/);
+  });
+});
+
+describe('validate() — PRIVACY_POLICY_VERSION', () => {
+  it.each([undefined, '', '   '])('refuses to start when it is %j (no default version)', (raw) => {
+    expect(() => validate({ ...base, PRIVACY_POLICY_VERSION: raw })).toThrow(/PRIVACY_POLICY_VERSION/);
   });
 });

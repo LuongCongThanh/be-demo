@@ -1,25 +1,22 @@
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
-import { PasswordService } from '#src/modules/auth/services/password/password.service.js';
-import { createTestUser } from '../../support/create-test-user.js';
+import { createTestUser, type CreateTestUserOptions } from '../../support/create-test-user.js';
 import { createTestApp } from '../../support/create-test-app.js';
+import { MailSink } from '../../support/mail-sink.js';
 
 const TEST_EMAIL_DOMAIN = '@auth-forgot-password.e2e-test.local';
-const VALID_PASSWORD = 'Abcde@123456789';
+const GENERIC_BODY = { message: 'If the email exists, a password reset link has been sent.' };
 
 describe('Auth — POST /auth/forgot-password (e2e)', () => {
   let app: INestApplication;
   let prisma: PrismaService;
-  let passwordService: PasswordService;
+  const mail = new MailSink();
 
   beforeAll(async () => {
-    const created = await createTestApp();
+    const created = await createTestApp({ mailSender: mail });
     app = created.app;
-    const moduleFixture = created.moduleFixture;
-
-    prisma = moduleFixture.get(PrismaService);
-    passwordService = moduleFixture.get(PasswordService);
+    prisma = created.moduleFixture.get(PrismaService);
   });
 
   afterAll(async () => {
@@ -27,56 +24,73 @@ describe('Auth — POST /auth/forgot-password (e2e)', () => {
   });
 
   beforeEach(async () => {
-    await prisma.user.deleteMany({
-      where: { email: { endsWith: TEST_EMAIL_DOMAIN } },
-    });
+    mail.clear();
+    await prisma.user.deleteMany({ where: { email: { endsWith: TEST_EMAIL_DOMAIN } } });
   });
 
-  async function createUser(emailSuffix: string) {
-    const passwordHash = await passwordService.hash(VALID_PASSWORD);
-
-    return createTestUser(prisma, {
-      emailDomain: TEST_EMAIL_DOMAIN,
-      emailSuffix,
-      passwordHash,
-      emailVerifiedAt: new Date(),
-    });
+  function user(emailSuffix: string, overrides: Partial<CreateTestUserOptions> = {}) {
+    return createTestUser(prisma, { emailDomain: TEST_EMAIL_DOMAIN, emailSuffix, ...overrides });
   }
 
-  const GENERIC_MESSAGE = 'If the email exists, a password reset link has been sent.';
+  function forgot(email: string) {
+    return request(app.getHttpServer()).post('/api/v1/auth/forgot-password').send({ email });
+  }
 
-  it('returns the generic message and creates a reset token when the email exists', async () => {
-    const user = await createUser('exists');
+  it('mails each account the link its status allows, always with the same response', async () => {
+    const active = await user('active');
+    const google = await user('google', { passwordHash: null });
+    const staff = await user('staff', { role: 'STAFF' });
+    const pending = await user('pending', { status: 'PENDING', passwordHash: null });
+    const disabled = await user('disabled', { status: 'DISABLED' });
+    const staffPending = await user('staff-pending', { role: 'STAFF', status: 'PENDING', passwordHash: null });
+    const unknown = `nobody${Date.now()}${TEST_EMAIL_DOMAIN}`;
 
-    const res = await request(app.getHttpServer()).post('/api/v1/auth/forgot-password').send({ email: user.email }).expect(200);
+    for (const email of [active.email, google.email, staff.email, pending.email, disabled.email, staffPending.email, unknown]) {
+      const res = await forgot(email);
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual(GENERIC_BODY);
+    }
 
-    expect(res.body).toEqual({ message: GENERIC_MESSAGE });
-
-    const tokens = await prisma.passwordResetToken.findMany({ where: { userId: user.id } });
-    expect(tokens).toHaveLength(1);
-    expect(tokens[0].usedAt).toBeNull();
+    expect(mail.to(active.email).map((m) => m.kind)).toEqual(['password-reset']);
+    expect(mail.to(google.email).map((m) => m.kind)).toEqual(['password-reset']);
+    expect(mail.to(pending.email).map((m) => m.kind)).toEqual(['activation']);
+    expect(mail.to(staff.email)).toEqual([{ kind: 'password-reset', to: staff.email, link: expect.any(String), locale: 'vi' }]);
+    for (const silent of [disabled.email, staffPending.email, unknown]) expect(mail.to(silent)).toEqual([]);
   });
 
-  it('returns the exact same generic message, without creating a token, when the email does not exist', async () => {
-    const res = await request(app.getHttpServer())
-      .post('/api/v1/auth/forgot-password')
-      .send({ email: `nobody${Date.now()}${TEST_EMAIL_DOMAIN}` })
+  it('points Customers at the Storefront and internal accounts at the CMS', async () => {
+    const customer = await user('customer-link');
+    const staff = await user('staff-link', { role: 'STAFF' });
+
+    await forgot(customer.email).expect(200);
+    await forgot(staff.email).expect(200);
+
+    const [customerLink, staffLink] = [customer.email, staff.email].map((email) => new URL(mail.to(email)[0].link));
+    expect(customerLink.pathname).toBe('/set-password');
+    expect(staffLink.pathname).toBe('/set-password');
+    expect(customerLink.origin).not.toBe(staffLink.origin);
+  });
+
+  it('the mailed reset link sets the new password', async () => {
+    const active = await user('reset');
+    await forgot(active.email).expect(200);
+
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/set-password')
+      .send({ token: mail.lastTokenFor(active.email), password: 'NewAbcde@123456789' })
       .expect(200);
-
-    expect(res.body).toEqual({ message: GENERIC_MESSAGE });
   });
 
-  it('calling it twice for the same email leaves exactly one valid reset token', async () => {
-    const user = await createUser('twice');
+  it('asking twice leaves only the latest link usable', async () => {
+    const active = await user('twice');
 
-    await request(app.getHttpServer()).post('/api/v1/auth/forgot-password').send({ email: user.email }).expect(200);
-    await request(app.getHttpServer()).post('/api/v1/auth/forgot-password').send({ email: user.email }).expect(200);
+    await forgot(active.email).expect(200);
+    await forgot(active.email).expect(200);
 
-    const tokens = await prisma.passwordResetToken.findMany({ where: { userId: user.id } });
-    expect(tokens).toHaveLength(1);
-  }, 15000); // 2 real SMTP sends against the sandbox provider; default 5s can be too tight.
+    expect(await prisma.authEmailToken.count({ where: { userId: active.id, usedAt: null, revokedAt: null } })).toBe(1);
+  });
 
   it('returns 400 for an invalid email format', async () => {
-    await request(app.getHttpServer()).post('/api/v1/auth/forgot-password').send({ email: 'not-an-email' }).expect(400);
+    await forgot('not-an-email').expect(400);
   });
 });

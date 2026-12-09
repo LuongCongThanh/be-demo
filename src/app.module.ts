@@ -17,6 +17,7 @@ import { AllExceptionsFilter } from '#src/http/filters/all-exceptions.filter.js'
 import { RequestIdMiddleware } from '#src/http/middleware/request-id.middleware.js';
 import { CartModule } from '#src/modules/cart/cart.module.js';
 import { InventoryModule } from '#src/modules/inventory/inventory.module.js';
+import { ConsentEvidenceModule } from '#src/composition/consent-evidence.module.js';
 
 @Module({
   imports: [
@@ -39,6 +40,7 @@ import { InventoryModule } from '#src/modules/inventory/inventory.module.js';
     CheckoutModule,
     CartModule,
     InventoryModule,
+    ConsentEvidenceModule,
   ],
   providers: [
     // `useExisting` (not `useClass`) so `ThrottlerGuard` is also reachable as

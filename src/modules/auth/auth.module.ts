@@ -7,7 +7,6 @@ import { MailModule } from '#src/infrastructure/mail/mail.module.js';
 import { AuditModule } from '#src/infrastructure/audit/audit.module.js';
 import { AuthService } from '#src/modules/auth/services/auth.service.js';
 import { CurrentAccountService } from '#src/modules/auth/services/login/current-account.service.js';
-import { EmailVerificationService } from '#src/modules/auth/services/signup/email-verification.service.js';
 import { GoogleLoginService } from '#src/modules/auth/services/login/google-login.service.js';
 import { PasswordResetService } from '#src/modules/auth/services/password/password-reset.service.js';
 import { PasswordService } from '#src/modules/auth/services/password/password.service.js';
@@ -60,7 +59,6 @@ import { RefreshTokenCookie } from '#src/modules/auth/api/controllers/refresh-to
   providers: [
     AuthService,
     RegistrationService,
-    EmailVerificationService,
     SessionService,
     SessionIssuerService,
     GoogleLoginService,

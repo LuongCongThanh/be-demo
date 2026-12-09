@@ -1,8 +1,11 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsString } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsBoolean, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 import { IsStrongPassword } from '#src/common/validation/is-strong-password.decorator.js';
 
-/** Nhập lại mật khẩu là việc của client (Ticket 96). Ticket 103 thêm `consent`/`policyVersion` khi kích hoạt. */
+/**
+ * Nhập lại mật khẩu là việc của client (Ticket 96). `consent`/`policyVersion` chỉ cần khi Backend trả
+ * `consent_required` cho Link kích hoạt của Tài khoản chưa có Bằng chứng đồng ý (Ticket 103).
+ */
 export class SetPasswordDto {
   @ApiProperty({
     description: 'Raw token taken from the set-password link sent by email',
@@ -16,4 +19,18 @@ export class SetPasswordDto {
   @IsString()
   @IsStrongPassword()
   password: string;
+
+  @ApiPropertyOptional({
+    description: 'Data-processing consent, required only after a `consent_required` response to an activation link',
+    example: true,
+  })
+  @IsOptional()
+  @IsBoolean()
+  consent?: boolean;
+
+  @ApiPropertyOptional({ description: 'Version of the privacy policy the client displayed with the consent checkbox', example: '2026-12-01' })
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  policyVersion?: string;
 }

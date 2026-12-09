@@ -33,20 +33,19 @@ model User {
   createdAt       DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt       DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  carts                   Cart[]
-  orders                  Order[]
-  checkoutQuotes          CheckoutQuote[]
-  voucherUsages           VoucherUsage[]
-  refreshTokens           RefreshToken[]
-  passwordResetTokens     PasswordResetToken[]
-  emailVerificationTokens EmailVerificationToken[]
-  authEmailTokens         AuthEmailToken[]
-  auditLogs               AuditLog[]
-  salePrices              SalePrice[]
-  vouchers                Voucher[]
-  addresses               CustomerAddress[]
-  inventoryMovements      InventoryMovement[]
-  inventoryStockCounts    InventoryStockCount[]
+  carts                Cart[]
+  orders               Order[]
+  checkoutQuotes       CheckoutQuote[]
+  voucherUsages        VoucherUsage[]
+  refreshTokens        RefreshToken[]
+  authEmailTokens      AuthEmailToken[]
+  consents             Consent[]
+  auditLogs            AuditLog[]
+  salePrices           SalePrice[]
+  vouchers             Voucher[]
+  addresses            CustomerAddress[]
+  inventoryMovements   InventoryMovement[]
+  inventoryStockCounts InventoryStockCount[]
 
   @@map("users")
 }
@@ -82,33 +81,6 @@ model RefreshToken {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("refresh_tokens")
-}
-
-model PasswordResetToken {
-  id        String    @id @default(uuid()) @db.Uuid
-  userId    String    @map("user_id") @db.Uuid
-  tokenHash String    @unique @map("token_hash")
-  expiresAt DateTime  @map("expires_at") @db.Timestamptz(6)
-  usedAt    DateTime? @map("used_at") @db.Timestamptz(6)
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@map("password_reset_tokens")
-}
-
-model EmailVerificationToken {
-  id         String    @id @default(uuid()) @db.Uuid
-  userId     String    @map("user_id") @db.Uuid
-  tokenHash  String    @unique @map("token_hash")
-  attempts   Int       @default(0)
-  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(6)
-  verifiedAt DateTime? @map("verified_at") @db.Timestamptz(6)
-  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@map("email_verification_tokens")
 }
 
 // Loại link đặt mật khẩu gửi qua email. Ticket 97 thêm INVITATION.

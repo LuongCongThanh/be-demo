@@ -31,6 +31,19 @@ export interface NewAccount {
   googleSubject?: string;
 }
 
+/** Khách hàng mới tự đăng ký: Chờ kích hoạt, chưa có mật khẩu và số điện thoại (ADR 0022). */
+export interface NewPendingCustomer {
+  email: string;
+  fullName: string;
+  /** Ngôn ngữ storefront lúc đăng ký, dùng cho cả giao diện và thư (BR-AUTH-10). */
+  locale: 'vi' | 'en';
+}
+
+/** Ngôn ngữ thư: Khách hàng theo ngôn ngữ đã chọn, Tài khoản nội bộ luôn tiếng Việt (business/07 §5). */
+export function mailLocaleOf(account: Pick<Account, 'role' | 'emailLocale'>): 'vi' | 'en' {
+  return account.role === 'CUSTOMER' && account.emailLocale === 'en' ? 'en' : 'vi';
+}
+
 export interface SessionState {
   sessionVersion: number;
   role: AccountType;

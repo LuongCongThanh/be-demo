@@ -1,32 +1,30 @@
 import { INestApplication } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import request from 'supertest';
 import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
+import { createTestUser } from '../../support/create-test-user.js';
 import { createTestApp } from '../../support/create-test-app.js';
+import { MailSink } from '../../support/mail-sink.js';
 
 const TEST_EMAIL_DOMAIN = '@auth-register.e2e-test.local';
+const REGISTER_BODY = { message: 'Check your email to activate your account.' };
+const RESEND_BODY = { message: 'If the email belongs to an account awaiting activation, a new activation link has been sent.' };
 
-// fullName/phone are required on RegisterDto but not what most of these
-// tests are about — a shared valid payload keeps each request's own
-// overrides (the part that actually matters) visible at a glance.
-function validRegisterPayload(overrides: Record<string, unknown> = {}) {
-  return {
-    password: 'Abcde@123456789',
-    fullName: 'Nguyen Van A',
-    phone: '0912345678',
-    ...overrides,
-  };
+function uniqueEmail(prefix: string): string {
+  return `${prefix}${Date.now()}${Math.random().toString(36).slice(2)}${TEST_EMAIL_DOMAIN}`;
 }
 
-describe('Auth — POST /auth/register (e2e)', () => {
+describe('Auth — POST /auth/register and /auth/resend-activation (e2e)', () => {
   let app: INestApplication;
   let prisma: PrismaService;
+  let policyVersion: string;
+  const mail = new MailSink();
 
   beforeAll(async () => {
-    const created = await createTestApp();
+    const created = await createTestApp({ mailSender: mail });
     app = created.app;
-    const moduleFixture = created.moduleFixture;
-
-    prisma = moduleFixture.get(PrismaService);
+    prisma = created.moduleFixture.get(PrismaService);
+    policyVersion = created.moduleFixture.get(ConfigService).getOrThrow<string>('PRIVACY_POLICY_VERSION');
   });
 
   afterAll(async () => {
@@ -34,91 +32,146 @@ describe('Auth — POST /auth/register (e2e)', () => {
   });
 
   beforeEach(async () => {
-    await prisma.user.deleteMany({
-      where: { email: { endsWith: TEST_EMAIL_DOMAIN } },
-    });
+    mail.clear();
+    // `consents` giữ FK RESTRICT tới `users` (bằng chứng chỉ thêm): xoá bằng chứng của dữ liệu test trước.
+    await prisma.consent.deleteMany({ where: { user: { email: { endsWith: TEST_EMAIL_DOMAIN } } } });
+    await prisma.user.deleteMany({ where: { email: { endsWith: TEST_EMAIL_DOMAIN } } });
   });
 
-  it('registers a new user and returns 201 with only id + email', async () => {
-    const email = `new-user${Date.now()}${TEST_EMAIL_DOMAIN}`;
+  function payload(email: string, overrides: Record<string, unknown> = {}) {
+    return { email, fullName: 'Nguyen Van A', consent: true, policyVersion, locale: 'en', ...overrides };
+  }
 
-    const res = await request(app.getHttpServer()).post('/api/v1/auth/register').send(validRegisterPayload({ email })).expect(201);
+  function register(body: Record<string, unknown>) {
+    return request(app.getHttpServer()).post('/api/v1/auth/register').send(body);
+  }
 
-    // Verify API versioning is enforced: unversioned path must return 404
-    await request(app.getHttpServer()).post('/auth/register').send(validRegisterPayload({ email })).expect(404);
+  function resend(email: string) {
+    return request(app.getHttpServer()).post('/api/v1/auth/resend-activation').send({ email });
+  }
 
-    expect(res.body).toEqual({ id: expect.any(String), email });
-    expect(res.body).not.toHaveProperty('passwordHash');
+  it('new email: 202, a PENDING Customer without password/phone, SIGNUP consent with the client version, and an activation mail', async () => {
+    const email = uniqueEmail('new');
+
+    const res = await register(payload(email)).expect(202);
+
+    expect(res.body).toEqual(REGISTER_BODY);
+    await request(app.getHttpServer()).post('/auth/register').send(payload(email)).expect(404);
+    const user = await prisma.user.findUniqueOrThrow({ where: { email } });
+    expect(user).toMatchObject({ role: 'CUSTOMER', status: 'PENDING', passwordHash: null, phone: null, emailLocale: 'en', interfaceLocale: 'en' });
+    const consents = await prisma.consent.findMany({ where: { userId: user.id } });
+    expect(consents).toEqual([
+      expect.objectContaining({ purpose: 'DATA_PROCESSING', granted: true, policyVersion, channel: 'SIGNUP', orderId: null, ipHmac: null }),
+    ]);
+    expect(mail.to(email)).toEqual([{ kind: 'activation', to: email, link: expect.stringContaining('/set-password?token='), locale: 'en' }]);
+  });
+
+  it('the activation link from the mail sets the password and signs in without asking for consent again', async () => {
+    const email = uniqueEmail('activate');
+    await register(payload(email)).expect(202);
+
+    const res = await request(app.getHttpServer())
+      .post('/api/v1/auth/set-password')
+      .send({ token: mail.lastTokenFor(email), password: 'Abcde@123456789' })
+      .expect(200);
+
+    expect(res.body.user).toMatchObject({ email });
+    expect((await prisma.user.findUniqueOrThrow({ where: { email } })).status).toBe('ACTIVE');
+    expect(await prisma.consent.count({ where: { user: { email } } })).toBe(1);
+  });
+
+  it('gives the same status and body for a new, PENDING, ACTIVE, DISABLED and internal email', async () => {
+    const pending = await createTestUser(prisma, { emailDomain: TEST_EMAIL_DOMAIN, emailSuffix: 'pending', status: 'PENDING', passwordHash: null });
+    const active = await createTestUser(prisma, { emailDomain: TEST_EMAIL_DOMAIN, emailSuffix: 'active' });
+    const disabled = await createTestUser(prisma, { emailDomain: TEST_EMAIL_DOMAIN, emailSuffix: 'disabled', status: 'DISABLED' });
+    const staff = await createTestUser(prisma, { emailDomain: TEST_EMAIL_DOMAIN, emailSuffix: 'staff', role: 'STAFF' });
+    const emails = [uniqueEmail('fresh'), pending.email, active.email, disabled.email, staff.email];
+
+    const responses = await Promise.all(emails.map((email) => register(payload(email))));
+
+    for (const res of responses) {
+      expect(res.status).toBe(202);
+      expect(res.body).toEqual(REGISTER_BODY);
+    }
+    expect(mail.to(pending.email).map((m) => m.kind)).toEqual(['activation']);
+    for (const user of [active, disabled]) {
+      expect(mail.to(user.email)).toEqual([
+        { kind: 'signup-attempt', to: user.email, link: expect.stringMatching(/\/forgot-password$/), locale: 'vi' },
+      ]);
+    }
+    expect(mail.to(staff.email).map((m) => m.kind)).toEqual(['signup-attempt']);
+  });
+
+  it('re-registering a PENDING Customer only replaces the link: no profile, language or consent change', async () => {
+    const email = uniqueEmail('again');
+    await register(payload(email)).expect(202);
+    const firstToken = mail.lastTokenFor(email);
+
+    await register(payload(email, { fullName: 'Someone Else', locale: 'vi' })).expect(202);
 
     const user = await prisma.user.findUniqueOrThrow({ where: { email } });
-    expect(user.passwordHash).not.toBe('Abcde@123456789');
-
-    expect(user.role).toBe('CUSTOMER');
-
-    const verificationTokens = await prisma.emailVerificationToken.findMany({
-      where: { userId: user.id },
-    });
-    expect(verificationTokens).toHaveLength(1);
+    expect(user).toMatchObject({ fullName: 'Nguyen Van A', emailLocale: 'en' });
+    expect(await prisma.consent.count({ where: { userId: user.id } })).toBe(1);
+    expect(mail.lastTokenFor(email)).not.toBe(firstToken);
+    expect(await prisma.authEmailToken.count({ where: { userId: user.id, usedAt: null, revokedAt: null } })).toBe(1);
   });
 
-  it('returns 409 when the email is already registered', async () => {
-    const email = `dup${Date.now()}${TEST_EMAIL_DOMAIN}`;
+  it('two concurrent registrations of one email both get 202 and create one account and one consent', async () => {
+    const email = uniqueEmail('race');
 
-    await request(app.getHttpServer()).post('/api/v1/auth/register').send(validRegisterPayload({ email })).expect(201);
+    const responses = await Promise.all([register(payload(email)), register(payload(email))]);
 
-    await request(app.getHttpServer()).post('/api/v1/auth/register').send(validRegisterPayload({ email })).expect(409);
+    expect(responses.map((r) => r.status)).toEqual([202, 202]);
+    expect(responses.map((r) => r.body)).toEqual([REGISTER_BODY, REGISTER_BODY]);
+    expect(await prisma.user.count({ where: { email } })).toBe(1);
+    expect(await prisma.consent.count({ where: { user: { email } } })).toBe(1);
+    expect(await prisma.authEmailToken.count({ where: { user: { email }, usedAt: null, revokedAt: null } })).toBe(1);
   });
 
-  it('returns 400 when the password does not meet the policy', async () => {
-    await request(app.getHttpServer())
-      .post('/api/v1/auth/register')
-      .send(
-        validRegisterPayload({
-          email: `weak${Date.now()}${TEST_EMAIL_DOMAIN}`,
-          password: 'abc12345',
-        }),
-      )
-      .expect(400);
+  it.each([
+    ['consent=false', { consent: false }],
+    ['a policyVersion that is not the accepted one', { policyVersion: 'not-the-current-version' }],
+  ])('rejects %s with 400 consent_required, the same for new and existing emails, without side effects', async (_label, overrides) => {
+    const existing = await createTestUser(prisma, { emailDomain: TEST_EMAIL_DOMAIN, emailSuffix: 'existing' });
+    const fresh = uniqueEmail('no-consent');
+
+    const responses = [await register(payload(fresh, overrides)), await register(payload(existing.email, overrides))];
+
+    for (const res of responses) {
+      expect(res.status).toBe(400);
+      expect(res.body).toMatchObject({ code: 'consent_required', message: responses[0].body.message });
+    }
+    expect(await prisma.user.count({ where: { email: fresh } })).toBe(0);
+    expect(mail.sent).toEqual([]);
   });
 
-  it('returns 400 for a malformed email', async () => {
-    await request(app.getHttpServer())
-      .post('/api/v1/auth/register')
-      .send(validRegisterPayload({ email: 'not-an-email' }))
-      .expect(400);
+  it.each([
+    ['a password (no longer accepted)', { password: 'Abcde@123456789' }],
+    ['a phone (no longer accepted)', { phone: '0912345678' }],
+    ['no fullName', { fullName: undefined }],
+    ['no consent field', { consent: undefined }],
+    ['no policyVersion', { policyVersion: undefined }],
+    ['an unsupported locale', { locale: 'fr' }],
+    ['a malformed email', { email: 'not-an-email' }],
+  ])('rejects a body with %s with 400 and sends nothing', async (_label, overrides) => {
+    await register(payload(uniqueEmail('invalid'), overrides)).expect(400);
+
+    expect(mail.sent).toEqual([]);
   });
 
-  it('returns 400 when fullName is missing', async () => {
-    await request(app.getHttpServer())
-      .post('/api/v1/auth/register')
-      .send({
-        email: `nofullname${Date.now()}${TEST_EMAIL_DOMAIN}`,
-        password: 'Abcde@123456789',
-        phone: '0912345678',
-      })
-      .expect(400);
-  });
+  it('resend-activation mails a new link only to a PENDING Customer, with the same response for every email', async () => {
+    const email = uniqueEmail('resend');
+    await register(payload(email)).expect(202);
+    const active = await createTestUser(prisma, { emailDomain: TEST_EMAIL_DOMAIN, emailSuffix: 'resend-active' });
+    mail.clear();
 
-  it('returns 400 when phone is missing', async () => {
-    await request(app.getHttpServer())
-      .post('/api/v1/auth/register')
-      .send({
-        email: `nophone${Date.now()}${TEST_EMAIL_DOMAIN}`,
-        password: 'Abcde@123456789',
-        fullName: 'Nguyen Van A',
-      })
-      .expect(400);
-  });
+    const responses = [await resend(email), await resend(active.email), await resend(uniqueEmail('nobody'))];
 
-  it('returns 400 when the body has an unexpected extra field', async () => {
-    await request(app.getHttpServer())
-      .post('/api/v1/auth/register')
-      .send(
-        validRegisterPayload({
-          email: `extra${Date.now()}${TEST_EMAIL_DOMAIN}`,
-          isAdmin: true,
-        }),
-      )
-      .expect(400);
+    for (const res of responses) {
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual(RESEND_BODY);
+    }
+    expect(mail.sent.map((m) => [m.kind, m.to, m.locale])).toEqual([['activation', email, 'en']]);
+    expect(await prisma.consent.count({ where: { user: { email } } })).toBe(1);
   });
 });
