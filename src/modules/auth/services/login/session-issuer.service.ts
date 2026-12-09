@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { RoleClaimsService } from '#src/modules/auth/services/roles/role-claims.service.js';
 import { TokenService } from '#src/modules/auth/services/token.service.js';
 import type { Account, AccountType } from '#src/modules/auth/models/account.model.js';
 
@@ -16,11 +15,10 @@ export class SessionIssuerService {
   constructor(
     private readonly tokenService: TokenService,
     private readonly jwtService: JwtService,
-    private readonly accessClaims: RoleClaimsService,
   ) {}
 
   async issueLogin(account: Account): Promise<LoginResult> {
-    const accessToken = await this.signAccessToken(account);
+    const accessToken = this.signAccessToken(account);
     const rawRefreshToken = await this.tokenService.createRefreshToken(account.id);
     return {
       accessToken,
@@ -37,18 +35,15 @@ export class SessionIssuerService {
   }
 
   /**
-   * Sinh JWT access token. Payload chỉ chứa thông tin nhận diện + phân quyền (sub, email, role, roles[],
-   * permissions[], sessionVersion) — Quyền tính ở đây (login/refresh), request sau chỉ đọc từ token, không
-   * truy vấn DB. KHÔNG nhét passwordHash/refresh token/dữ liệu cá nhân (JWT payload không được mã hoá).
+   * Sinh JWT access token. Payload chỉ chứa thông tin nhận diện (sub, email, role, sessionVersion); không mang
+   * Quyền: guard tính Quyền từ `role` mỗi request, nên đổi ma trận Quyền không phải chờ token cũ hết hạn.
+   * KHÔNG nhét passwordHash/refresh token/dữ liệu cá nhân (JWT payload không được mã hoá).
    */
-  async signAccessToken(user: { id: string; email: string; role: AccountType; sessionVersion: number }): Promise<string> {
-    const { roles, permissions } = await this.accessClaims.resolve(user);
+  signAccessToken(user: { id: string; email: string; role: AccountType; sessionVersion: number }): string {
     return this.jwtService.sign({
       sub: user.id,
       email: user.email,
       role: user.role,
-      roles,
-      permissions,
       sessionVersion: user.sessionVersion,
     });
   }

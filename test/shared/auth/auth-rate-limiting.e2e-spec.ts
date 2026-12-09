@@ -6,6 +6,7 @@ import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
 import { PasswordService } from '#src/modules/auth/services/password/password.service.js';
 import { configureApp } from '#src/bootstrap/configure-app.js';
 import { createTestUser } from '../../support/create-test-user.js';
+import { CLIENT_SURFACE_HEADER, surfaceFor } from '../../support/client-surface.js';
 import { recordContractOperations } from '../../support/contract-operation-recorder.js';
 
 const TEST_EMAIL_DOMAIN = '@auth-rate-limiting.e2e-test.local';
@@ -64,6 +65,7 @@ describe('Auth — rate limiting (e2e)', () => {
       // limit is per-IP, not conditioned on whether the attempt succeeded.
       const res = await request(app.getHttpServer())
         .post('/api/v1/auth/login')
+        .set(CLIENT_SURFACE_HEADER, surfaceFor('CUSTOMER'))
         .send({ email: user.email, password: i === 0 ? 'wrong-password' : VALID_PASSWORD });
       statuses.push(res.status);
     }

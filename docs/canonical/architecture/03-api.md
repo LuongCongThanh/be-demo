@@ -28,7 +28,7 @@ flowchart TD
 - `enableVersioning({ type: VersioningType.URI, defaultVersion: '1' })` và `setGlobalPrefix('api', { exclude: ['metrics'] })`: route nghiệp vụ nằm ở `/api/v1/...`; `/metrics` không có prefix và không version (`VERSION_NEUTRAL`).
 - `ValidationPipe` toàn cục với `whitelist: true`, `forbidNonWhitelisted: true`, `transform: true`: field không khai trong DTO → 400; body và query được chuyển sang class DTO và ép kiểu.
 - `cookie-parser`: để `/auth/refresh` và `/auth/logout` đọc cookie refresh token.
-- `main.ts` bật CORS (`credentials: true`) chỉ khi có `FRONTEND_URL`, và nghe ở `PORT` (mặc định 8080). Biến môi trường: [12-configuration.md](./12-configuration.md).
+- `main.ts` bật CORS (`credentials: true`, origin `FRONTEND_URL`; không giới hạn header, nên header client gửi như `X-Client-Surface` đi qua preflight) chỉ khi có `FRONTEND_URL`, và nghe ở `PORT` (mặc định 8080). Biến môi trường: [12-configuration.md](./12-configuration.md).
 
 **Middleware** (`app.module.ts`): `ClsModule` mở ngữ cảnh CLS cho mỗi request (cần cho `TransactionHost`). `RequestIdMiddleware` áp cho mọi route: giữ `X-Request-Id` của upstream nếu khớp `^[A-Za-z0-9_.-]{1,128}$`, không thì sinh `randomUUID()`; luôn trả header `X-Request-Id` và lưu id vào `AsyncLocalStorage` (`RequestContext`).
 
@@ -54,7 +54,7 @@ flowchart TD
 | `OptionalCustomerAuthGuard` (cả `CheckoutController`)                    | Không có header `Authorization` → cho qua; có thì kiểm JWT | Token sai → 401; tài khoản không phải `CUSTOMER` → 403                                                                    |
 | `EmailThrottlerGuard`                                                    | Xem bảng rate limit                                        | 429                                                                                                                       |
 
-Quyền lấy từ claim `permissions` của access token, không đọc DB mỗi request. `OwnershipGuard` và `@OwnedResource` có code (`src/security/authorization/ownership/`) nhưng chưa route nào gắn.
+Quyền tính từ loại Tài khoản (`accountType`, claim `role` của access token) qua hằng số `permissionsOf` (`src/security/contracts/role-permissions.ts`), không đọc DB mỗi request và không đọc Quyền trong token. `OwnershipGuard` và `@OwnedResource` có code (`src/security/authorization/ownership/`) nhưng chưa route nào gắn.
 
 **Khác thiết kế mục tiêu:**
 

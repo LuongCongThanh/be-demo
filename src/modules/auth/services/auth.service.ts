@@ -2,12 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { ConflictError } from '#src/common/errors/business-errors.js';
 import { AuditLog } from '#src/infrastructure/audit/audit-log.port.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
-import { RoleService } from '#src/modules/auth/services/roles/role.service.js';
 import { PasswordService } from '#src/modules/auth/services/password/password.service.js';
 import { AccountRepository } from '#src/modules/auth/services/contracts/account.repository.js';
 import { AuthTokenRepository } from '#src/modules/auth/services/contracts/auth-token.repository.js';
 import type { AccountStatus } from '#src/modules/auth/models/account.model.js';
-import { EMAIL_IN_USE_MESSAGE } from '#src/modules/auth/models/auth-rules.js';
+import { ADMIN_NOT_DISABLED, EMAIL_IN_USE_MESSAGE } from '#src/modules/auth/models/auth-rules.js';
 
 export type { AccountStatus } from '#src/modules/auth/models/account.model.js';
 
@@ -20,7 +19,7 @@ export interface NewStaffAccountInput {
 
 /**
  * Phần công khai của `auth` cho module khác (hiện chỉ `user-profile`). `auth` sở hữu các cột đăng nhập
- * của `users` (email, mật khẩu, trạng thái, `session_version`, loại Tài khoản), Vai trò và Phiên đăng nhập;
+ * của `users` (email, mật khẩu, trạng thái, `session_version`, loại Tài khoản) và Phiên đăng nhập;
  * module khác đổi những thứ đó qua đây, không ghi thẳng.
  */
 @Injectable()
@@ -29,7 +28,6 @@ export class AuthService {
     private readonly accounts: AccountRepository,
     private readonly tokens: AuthTokenRepository,
     private readonly passwords: PasswordService,
-    private readonly access: RoleService,
     private readonly auditLog: AuditLog,
     private readonly transactionRunner: TransactionRunner,
   ) {}
@@ -56,11 +54,14 @@ export class AuthService {
 
   /**
    * Đổi Trạng thái Tài khoản. Gọi trong giao dịch đang mở của caller, sau khi caller đã khoá dòng `users`.
-   * Vô hiệu hoá: chặn với Tài khoản giữ Vai trò `Admin`, tăng `session_version` và thu hồi mọi refresh token.
+   * Vô hiệu hoá: chặn với Tài khoản `ADMIN` (Admin duy nhất, ADR 0023), tăng `session_version` và thu hồi mọi
+   * refresh token.
    */
   async changeStatus(accountId: string, status: AccountStatus): Promise<void> {
     const disabling = status === 'DISABLED';
-    if (disabling) await this.access.assertNotAdminHolder(accountId);
+    if (disabling && (await this.accounts.findSessionState(accountId))?.role === 'ADMIN') {
+      throw new ConflictError(ADMIN_NOT_DISABLED);
+    }
     await this.accounts.updateStatus(accountId, status);
     if (disabling) await this.tokens.revokeRefreshTokensOf([accountId]);
   }

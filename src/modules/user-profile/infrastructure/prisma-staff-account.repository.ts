@@ -6,22 +6,13 @@ import type { PrismaTransactionHost } from '#src/infrastructure/database/cls-tra
 import { StaffAccountRepository } from '#src/modules/user-profile/application/ports/staff-account.repository.js';
 import type { StaffAccount } from '#src/modules/user-profile/domain/staff-account.model.js';
 
-/** Mọi response Staff kèm Vai trò được gán (sắp theo tên) để CMS không phải gọi thêm request mỗi dòng. */
-const WITH_ROLES = {
-  userRoles: {
-    select: { role: { select: { id: true, name: true, isSystem: true } } },
-    orderBy: { role: { name: 'asc' } },
-  },
-} satisfies Prisma.UserInclude;
-type StaffRow = Prisma.UserGetPayload<{ include: typeof WITH_ROLES }>;
-
-function toModel(user: StaffRow): StaffAccount {
+// Chép đúng các cột của StaffAccount: dòng `users` còn mật khẩu và cột khác không được lọt ra.
+function toModel(user: StaffAccount): StaffAccount {
   return {
     id: user.id,
     email: user.email,
     fullName: user.fullName,
     status: user.status,
-    roles: user.userRoles.map(({ role }) => role),
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
   };
@@ -39,7 +30,7 @@ export class PrismaStaffAccountRepository extends StaffAccountRepository {
     const result = await paginate(
       page,
       limit,
-      (args) => user.findMany({ where, orderBy: [...NEWEST_FIRST], include: WITH_ROLES, ...args }),
+      (args) => user.findMany({ where, orderBy: [...NEWEST_FIRST], ...args }),
       () => user.count({ where }),
     );
     return { ...result, data: result.data.map(toModel) };
@@ -48,12 +39,12 @@ export class PrismaStaffAccountRepository extends StaffAccountRepository {
   async findStaff(id: string, options?: { lockForUpdate?: boolean }): Promise<StaffAccount | null> {
     const { tx } = this.txHost;
     if (options?.lockForUpdate) await tx.$queryRaw`SELECT id FROM users WHERE id = ${id}::uuid FOR UPDATE`;
-    const user = await tx.user.findFirst({ where: { id, role: 'STAFF' }, include: WITH_ROLES });
+    const user = await tx.user.findFirst({ where: { id, role: 'STAFF' } });
     return user ? toModel(user) : null;
   }
 
   async updateName(id: string, fullName: string): Promise<StaffAccount> {
-    const user = await this.txHost.tx.user.update({ where: { id }, data: { fullName }, include: WITH_ROLES });
+    const user = await this.txHost.tx.user.update({ where: { id }, data: { fullName } });
     return toModel(user);
   }
 }

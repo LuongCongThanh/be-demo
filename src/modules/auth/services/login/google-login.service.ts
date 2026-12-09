@@ -6,6 +6,7 @@ import { PasswordService } from '#src/modules/auth/services/password/password.se
 import { AccountRepository } from '#src/modules/auth/services/contracts/account.repository.js';
 import { GoogleIdentityVerifier } from '#src/modules/auth/services/contracts/google-identity.verifier.js';
 import { SessionIssuerService, type LoginResult } from '#src/modules/auth/services/login/session-issuer.service.js';
+import { ClientSurface } from '#src/modules/auth/models/client-surface.js';
 
 @Injectable()
 export class GoogleLoginService {
@@ -17,7 +18,11 @@ export class GoogleLoginService {
     private readonly config: ConfigService,
   ) {}
 
-  async googleLogin(idToken: string): Promise<LoginResult> {
+  async googleLogin(idToken: string, surface: ClientSurface): Promise<LoginResult> {
+    // Back-office không có đăng nhập Google (US-1202 AC3): từ chối trước khi
+    // xác minh idToken; không có bí mật nào để lộ nên không cần cân thời gian.
+    if (surface === ClientSurface.BACKOFFICE) throw new UnauthenticatedError('Invalid Google credentials');
+
     const clientId = this.config.get<string>('GOOGLE_CLIENT_ID');
     if (!clientId) throw new UnauthenticatedError('Google login is not configured');
 

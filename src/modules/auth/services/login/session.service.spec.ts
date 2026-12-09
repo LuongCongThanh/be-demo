@@ -1,7 +1,6 @@
 import { UnauthenticatedError } from '#src/common/errors/business-errors.js';
 import { JwtService } from '@nestjs/jwt';
 import { SessionService } from '#src/modules/auth/services/login/session.service.js';
-import { RoleClaimsService } from '#src/modules/auth/services/roles/role-claims.service.js';
 import { SessionIssuerService } from '#src/modules/auth/services/login/session-issuer.service.js';
 import { PasswordService } from '#src/modules/auth/services/password/password.service.js';
 import { TokenService } from '#src/modules/auth/services/token.service.js';
@@ -33,15 +32,7 @@ function createHarness() {
     sign: vi.fn().mockReturnValue('signed-access-token'),
   };
 
-  const accessClaims = {
-    resolve: vi.fn().mockResolvedValue({ roles: [], permissions: [] }),
-  };
-
-  const issuer = new SessionIssuerService(
-    tokenService as unknown as TokenService,
-    jwtService as unknown as JwtService,
-    accessClaims as unknown as RoleClaimsService,
-  );
+  const issuer = new SessionIssuerService(tokenService as unknown as TokenService, jwtService as unknown as JwtService);
   const service = new SessionService(
     accounts as never,
     tokens as never,
@@ -75,7 +66,7 @@ describe('SessionService.login', () => {
     const { service, accounts, passwordService } = createHarness();
     accounts.findByEmail.mockResolvedValue(null);
 
-    await expect(service.login({ email: 'nobody@example.com', password: 'Abcde@123456789' })).rejects.toThrow(UnauthenticatedError);
+    await expect(service.login({ email: 'nobody@example.com', password: 'Abcde@123456789' }, 'storefront')).rejects.toThrow(UnauthenticatedError);
     expect(passwordService.verify).not.toHaveBeenCalled();
   });
 
@@ -86,7 +77,7 @@ describe('SessionService.login', () => {
     accounts.findByEmail.mockResolvedValue(validLoginUser());
     passwordService.verify.mockResolvedValue(false);
 
-    await expect(service.login({ email: 'user@example.com', password: 'wrong' })).rejects.toThrow(
+    await expect(service.login({ email: 'user@example.com', password: 'wrong' }, 'storefront')).rejects.toThrow(
       new UnauthenticatedError('Invalid email or password'),
     );
   });
@@ -99,13 +90,13 @@ describe('SessionService.login', () => {
     passwordService.verify.mockResolvedValue(false);
 
     for (let attempt = 0; attempt < 6; attempt++) {
-      await expect(service.login({ email: 'user@example.com', password: 'wrong' })).rejects.toThrow(
+      await expect(service.login({ email: 'user@example.com', password: 'wrong' }, 'storefront')).rejects.toThrow(
         new UnauthenticatedError('Invalid email or password'),
       );
     }
 
     passwordService.verify.mockResolvedValue(true);
-    const result = await service.login({ email: 'user@example.com', password: 'Abcde@123456789' });
+    const result = await service.login({ email: 'user@example.com', password: 'Abcde@123456789' }, 'storefront');
 
     expect(result.accessToken).toBe('signed-access-token');
   });
@@ -114,7 +105,7 @@ describe('SessionService.login', () => {
     const { service, accounts, passwordService } = createHarness();
     accounts.findByEmail.mockResolvedValue(validLoginUser({ role }));
 
-    const result = await service.login({ email: `${role.toLowerCase()}@example.com`, password: 'Abcde@123456789' });
+    const result = await service.login({ email: `${role.toLowerCase()}@example.com`, password: 'Abcde@123456789' }, 'backoffice');
 
     expect(passwordService.verify).toHaveBeenCalled();
     expect(result.user.role).toBe(role);
@@ -124,17 +115,45 @@ describe('SessionService.login', () => {
     const { service, accounts, passwordService } = createHarness();
     accounts.findByEmail.mockResolvedValue(validLoginUser({ status: 'DISABLED' }));
 
-    await expect(service.login({ email: 'user@example.com', password: 'Abcde@123456789' })).rejects.toThrow(
+    await expect(service.login({ email: 'user@example.com', password: 'Abcde@123456789' }, 'storefront')).rejects.toThrow(
       new UnauthenticatedError('Invalid email or password'),
     );
     expect(passwordService.verify).toHaveBeenCalled();
+  });
+
+  it.each([
+    ['CUSTOMER', 'backoffice'],
+    ['STAFF', 'storefront'],
+    ['ADMIN', 'storefront'],
+  ] as const)(
+    'rejects %s on the %s surface with the wrong-password error, after the password check, without a session (BR-AUTH-08)',
+    async (role, surface) => {
+      const { service, accounts, passwordService, tokenService, jwtService } = createHarness();
+      accounts.findByEmail.mockResolvedValue(validLoginUser({ role }));
+
+      await expect(service.login({ email: 'user@example.com', password: 'Abcde@123456789' }, surface)).rejects.toThrow(
+        new UnauthenticatedError('Invalid email or password'),
+      );
+      expect(passwordService.verify).toHaveBeenCalled();
+      expect(tokenService.createRefreshToken).not.toHaveBeenCalled();
+      expect(jwtService.sign).not.toHaveBeenCalled();
+    },
+  );
+
+  it('rejects a wrong-surface account with the generic error even when its email is not verified', async () => {
+    const { service, accounts } = createHarness();
+    accounts.findByEmail.mockResolvedValue(validLoginUser({ role: 'STAFF', emailVerifiedAt: null }));
+
+    await expect(service.login({ email: 'user@example.com', password: 'Abcde@123456789' }, 'storefront')).rejects.toThrow(
+      new UnauthenticatedError('Invalid email or password'),
+    );
   });
 
   it('throws when the account is ACTIVE but the email is not yet verified', async () => {
     const { service, accounts } = createHarness();
     accounts.findByEmail.mockResolvedValue(validLoginUser({ emailVerifiedAt: null }));
 
-    await expect(service.login({ email: 'user@example.com', password: 'Abcde@123456789' })).rejects.toThrow(
+    await expect(service.login({ email: 'user@example.com', password: 'Abcde@123456789' }, 'storefront')).rejects.toThrow(
       new UnauthenticatedError('Email is not verified'),
     );
   });
@@ -145,14 +164,12 @@ describe('SessionService.login', () => {
     tokenService.createRefreshToken.mockResolvedValue('raw-refresh-token-xyz');
     jwtService.sign.mockReturnValue('signed-access-token-xyz');
 
-    const result = await service.login({ email: 'user@example.com', password: 'Abcde@123456789' });
+    const result = await service.login({ email: 'user@example.com', password: 'Abcde@123456789' }, 'storefront');
 
     expect(jwtService.sign).toHaveBeenCalledWith({
       sub: 'user-1',
       email: 'user@example.com',
       role: 'CUSTOMER',
-      roles: [],
-      permissions: [],
       sessionVersion: 0,
     });
     expect(tokenService.createRefreshToken).toHaveBeenCalledWith('user-1');
@@ -262,8 +279,6 @@ describe('SessionService.refreshToken', () => {
       sub: 'user-1',
       email: 'user@example.com',
       role: 'CUSTOMER',
-      roles: [],
-      permissions: [],
       sessionVersion: 0,
     });
     expect(result).toEqual({

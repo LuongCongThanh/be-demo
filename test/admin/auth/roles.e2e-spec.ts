@@ -5,14 +5,16 @@ import request from 'supertest';
 import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
 import { PasswordService } from '#src/modules/auth/services/password/password.service.js';
 import type { AccountType, UserStatus } from '#src/generated/prisma/enums.js';
+import { ADMIN_PERMISSIONS, STAFF_PERMISSIONS } from '#src/security/contracts/role-permissions.js';
 import { createTestUser } from '../../support/create-test-user.js';
+import { CLIENT_SURFACE_HEADER, surfaceFor } from '../../support/client-surface.js';
 import { createTestApp } from '../../support/create-test-app.js';
 
 const TEST_EMAIL_DOMAIN = '@roles.e2e-test.local';
 const VALID_PASSWORD = 'Abcde@123456789';
 const MISSING_ID = '00000000-0000-0000-0000-000000000000';
 
-describe('Four-actor roles (e2e)', () => {
+describe('Four actors and the two fixed back-office roles (e2e)', () => {
   let app: INestApplication;
   let prisma: PrismaService;
   let passwordService: PasswordService;
@@ -40,20 +42,23 @@ describe('Four-actor roles (e2e)', () => {
     });
   }
 
-  async function login(email: string) {
-    return request(app.getHttpServer()).post('/api/v1/auth/login').send({ email, password: VALID_PASSWORD });
+  async function login(email: string, role: AccountType) {
+    return request(app.getHttpServer())
+      .post('/api/v1/auth/login')
+      .set(CLIENT_SURFACE_HEADER, surfaceFor(role))
+      .send({ email, password: VALID_PASSWORD });
   }
 
   async function tokenFor(role: AccountType): Promise<string> {
     const user = await createUser(role);
-    const res = await login(user.email);
+    const res = await login(user.email, role);
     expect(res.status).toBe(200);
     return res.body.accessToken;
   }
 
   it.each(['CUSTOMER', 'STAFF', 'ADMIN'] as const)('login and /auth/me return role "%s" as a single string', async (role) => {
     const user = await createUser(role);
-    const loginRes = await login(user.email);
+    const loginRes = await login(user.email, role);
 
     expect(loginRes.status).toBe(200);
     expect(loginRes.body.user.role).toBe(role);
@@ -61,11 +66,26 @@ describe('Four-actor roles (e2e)', () => {
 
     const meRes = await request(app.getHttpServer()).get('/api/v1/auth/me').set('Authorization', `Bearer ${loginRes.body.accessToken}`).expect(200);
     expect(meRes.body.role).toBe(role);
+    expect(meRes.body).not.toHaveProperty('roles');
+  });
+
+  it.each([
+    ['CUSTOMER', []],
+    ['STAFF', STAFF_PERMISSIONS],
+    ['ADMIN', ADMIN_PERMISSIONS],
+  ] as const)('/auth/me returns the permissions of %s from the code constants; the token carries none', async (role, expected) => {
+    const token = await tokenFor(role);
+    const claims = new JwtService().decode<Record<string, unknown>>(token);
+    expect(claims).not.toHaveProperty('permissions');
+    expect(claims).not.toHaveProperty('roles');
+
+    const meRes = await request(app.getHttpServer()).get('/api/v1/auth/me').set('Authorization', `Bearer ${token}`).expect(200);
+    expect(meRes.body.permissions).toEqual([...expected].sort());
   });
 
   it('refuses login for a DISABLED account', async () => {
     const user = await createUser('CUSTOMER', 'DISABLED');
-    expect((await login(user.email)).status).toBe(401);
+    expect((await login(user.email, 'CUSTOMER')).status).toBe(401);
   });
 
   describe('catalog writes are ADMIN-only', () => {
@@ -97,6 +117,38 @@ describe('Four-actor roles (e2e)', () => {
     it('ADMIN passes the role check (404/400 from the handler, not 403)', async () => {
       const res = await request(app.getHttpServer()).delete(`/api/v1/admin/categories/${MISSING_ID}`).set('Authorization', `Bearer ${adminToken}`);
       expect(res.status).toBe(404);
+    });
+  });
+
+  describe('Admin-only routes', () => {
+    let staffToken: string;
+
+    beforeAll(async () => {
+      staffToken = await tokenFor('STAFF');
+    });
+
+    const adminOnly: [string, string][] = [
+      ['get', '/api/v1/admin/staff'],
+      ['get', '/api/v1/admin/vouchers'],
+      ['get', `/api/v1/admin/products/${MISSING_ID}/sale-prices`],
+      ['post', '/api/v1/admin/sizes'],
+    ];
+
+    it.each(adminOnly)('STAFF gets 403 on %s %s', async (method, path) => {
+      const agent = request(app.getHttpServer()) as unknown as Record<string, (p: string) => request.Test>;
+      await agent[method](path).set('Authorization', `Bearer ${staffToken}`).send({}).expect(403);
+    });
+
+    it('STAFF reads the catalog it operates on (200)', async () => {
+      await request(app.getHttpServer()).get('/api/v1/admin/products').set('Authorization', `Bearer ${staffToken}`).expect(200);
+    });
+
+    it('a STAFF token that claims extra permissions is still 403: permissions come from the account type only', async () => {
+      const user = await createUser('STAFF');
+      const jwt = new JwtService({ secret: app.get(ConfigService).getOrThrow<string>('JWT_ACCESS_SECRET') });
+      const forged = jwt.sign({ sub: user.id, email: user.email, role: 'STAFF', permissions: ADMIN_PERMISSIONS, sessionVersion: 0 });
+
+      await request(app.getHttpServer()).get('/api/v1/admin/staff').set('Authorization', `Bearer ${forged}`).expect(403);
     });
   });
 

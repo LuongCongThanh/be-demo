@@ -22,12 +22,12 @@ describe('PermissionsGuard', () => {
   it('allows the request through when the route has no @Authorize() metadata', () => {
     const { guard } = createGuard(undefined);
 
-    expect(guard.canActivate(createContext({ sub: 'user-1', permissions: [] }))).toBe(true);
+    expect(guard.canActivate(createContext({ sub: 'user-1', role: 'CUSTOMER' }))).toBe(true);
   });
 
   it('reads required permissions via the PERMISSIONS_KEY metadata key', () => {
     const { guard, reflector } = createGuard(['CATALOG_PRODUCT_MANAGE']);
-    const context = createContext({ sub: 'user-1', permissions: ['CATALOG_PRODUCT_MANAGE'] });
+    const context = createContext({ sub: 'user-1', role: 'ADMIN' });
 
     guard.canActivate(context);
 
@@ -40,15 +40,39 @@ describe('PermissionsGuard', () => {
     expect(guard.canActivate(createContext(undefined))).toBe(false);
   });
 
-  it('denies when the user lacks a required permission', () => {
-    const { guard } = createGuard(['CATALOG_PRODUCT_MANAGE']);
+  it('allows ADMIN on any permission, computed from the account type', () => {
+    const { guard } = createGuard(['ADMINISTRATION_INTERNAL_ACCOUNT_MANAGE', 'CATALOG_PRODUCT_MANAGE']);
 
-    expect(guard.canActivate(createContext({ sub: 'user-1', permissions: ['CATALOG_PRODUCT_VIEW'] }))).toBe(false);
+    expect(guard.canActivate(createContext({ sub: 'admin-1', role: 'ADMIN' }))).toBe(true);
   });
 
-  it('allows when the user has all the required permissions', () => {
+  it('allows STAFF on a permission of the STAFF matrix', () => {
+    const { guard } = createGuard(['CATALOG_PRODUCT_VIEW']);
+
+    expect(guard.canActivate(createContext({ sub: 'staff-1', role: 'STAFF' }))).toBe(true);
+  });
+
+  it('denies STAFF on an Admin-only permission', () => {
+    const { guard } = createGuard(['CATALOG_PRODUCT_MANAGE']);
+
+    expect(guard.canActivate(createContext({ sub: 'staff-1', role: 'STAFF' }))).toBe(false);
+  });
+
+  it('requires every declared permission: STAFF with one of two is denied', () => {
     const { guard } = createGuard(['CATALOG_PRODUCT_VIEW', 'CATALOG_PRODUCT_MANAGE']);
 
-    expect(guard.canActivate(createContext({ sub: 'user-1', permissions: ['CATALOG_PRODUCT_VIEW', 'CATALOG_PRODUCT_MANAGE'] }))).toBe(true);
+    expect(guard.canActivate(createContext({ sub: 'staff-1', role: 'STAFF' }))).toBe(false);
+  });
+
+  it('denies CUSTOMER on any permission', () => {
+    const { guard } = createGuard(['CATALOG_PRODUCT_VIEW']);
+
+    expect(guard.canActivate(createContext({ sub: 'customer-1', role: 'CUSTOMER' }))).toBe(false);
+  });
+
+  it('ignores a permissions claim in the token: a STAFF token claiming a permission is still denied', () => {
+    const { guard } = createGuard(['CATALOG_PRODUCT_MANAGE']);
+
+    expect(guard.canActivate(createContext({ sub: 'staff-1', role: 'STAFF', permissions: ['CATALOG_PRODUCT_MANAGE'] }))).toBe(false);
   });
 });

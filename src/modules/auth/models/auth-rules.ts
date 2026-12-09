@@ -13,4 +13,5 @@ export const GENERIC_FORGOT_PASSWORD_MESSAGE = 'If the email exists, a password 
 
 export const EMAIL_IN_USE_MESSAGE = 'Email is already in use';
 
-export const ACCOUNT_NOT_FOUND = 'Internal account not found';
+// Bất biến Admin duy nhất (ADR 0023): Tài khoản `ADMIN` không bao giờ bị vô hiệu hoá.
+export const ADMIN_NOT_DISABLED = 'The Admin account cannot be disabled';

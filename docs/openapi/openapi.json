@@ -1,24 +1,6 @@
 {
   "components": {
     "schemas": {
-      "AccountRolesResponseDto": {
-        "properties": {
-          "accountId": {
-            "type": "string"
-          },
-          "roles": {
-            "items": {
-              "$ref": "#/components/schemas/RoleSummaryResponseDto"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "accountId",
-          "roles"
-        ],
-        "type": "object"
-      },
       "AccountType": {
         "enum": [
           "CUSTOMER",
@@ -872,34 +854,6 @@
         ],
         "type": "object"
       },
-      "CreateRoleDto": {
-        "properties": {
-          "description": {
-            "example": "Can view the catalog",
-            "type": "string"
-          },
-          "name": {
-            "description": "Unique, case-insensitive",
-            "example": "Warehouse",
-            "type": "string"
-          },
-          "permissions": {
-            "description": "Permissions ticked for this role (may be empty)",
-            "example": [
-              "CATALOG_PRODUCT_VIEW"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/Permission"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "name",
-          "permissions"
-        ],
-        "type": "object"
-      },
       "CreateSalePriceDto": {
         "properties": {
           "endsAt": {
@@ -1411,7 +1365,7 @@
             "type": "string"
           },
           "permissions": {
-            "description": "Union of the permissions granted by the account roles (empty for customers)",
+            "description": "Permissions of the fixed role given by the account type: every permission for ADMIN, the staff set for STAFF, none for CUSTOMER",
             "example": [
               "CATALOG_PRODUCT_VIEW"
             ],
@@ -1427,16 +1381,6 @@
               }
             ],
             "example": "CUSTOMER"
-          },
-          "roles": {
-            "description": "Names of the RBAC roles assigned to the account",
-            "example": [
-              "Staff"
-            ],
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
           }
         },
         "required": [
@@ -1445,7 +1389,6 @@
           "fullName",
           "role",
           "emailVerified",
-          "roles",
           "permissions"
         ],
         "type": "object"
@@ -1516,24 +1459,6 @@
           "data": {
             "items": {
               "$ref": "#/components/schemas/ProductResponseDto"
-            },
-            "type": "array"
-          },
-          "meta": {
-            "$ref": "#/components/schemas/PaginationMetaDto"
-          }
-        },
-        "required": [
-          "data",
-          "meta"
-        ],
-        "type": "object"
-      },
-      "PaginatedRoleResponseDto": {
-        "properties": {
-          "data": {
-            "items": {
-              "$ref": "#/components/schemas/RoleResponseDto"
             },
             "type": "array"
           },
@@ -1636,7 +1561,7 @@
         "type": "string"
       },
       "Permission": {
-        "description": "Union of the permissions granted by the account roles (empty for customers)",
+        "description": "Permissions of the fixed role given by the account type: every permission for ADMIN, the staff set for STAFF, none for CUSTOMER",
         "enum": [
           "CATALOG_PRODUCT_VIEW",
           "CATALOG_PRODUCT_MANAGE",
@@ -1648,32 +1573,10 @@
           "PRICING_SALE_PRICE_MANAGE",
           "PRICING_VOUCHER_VIEW",
           "PRICING_VOUCHER_MANAGE",
-          "ADMINISTRATION_ROLE_VIEW",
-          "ADMINISTRATION_ROLE_MANAGE",
           "ADMINISTRATION_INTERNAL_ACCOUNT_VIEW",
           "ADMINISTRATION_INTERNAL_ACCOUNT_MANAGE"
         ],
         "type": "string"
-      },
-      "PermissionGroupResponseDto": {
-        "properties": {
-          "group": {
-            "description": "Prefix of the permission names",
-            "example": "CATALOG",
-            "type": "string"
-          },
-          "permissions": {
-            "items": {
-              "$ref": "#/components/schemas/Permission"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "group",
-          "permissions"
-        ],
-        "type": "object"
       },
       "PlaceCodOrderDto": {
         "properties": {
@@ -2235,72 +2138,6 @@
         ],
         "type": "object"
       },
-      "RoleResponseDto": {
-        "properties": {
-          "accountCount": {
-            "description": "Number of accounts currently holding this role",
-            "type": "number"
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "description": {
-            "nullable": true,
-            "type": "string"
-          },
-          "id": {
-            "type": "string"
-          },
-          "isSystem": {
-            "description": "System roles (Admin, Staff) cannot be deleted or renamed",
-            "type": "boolean"
-          },
-          "name": {
-            "type": "string"
-          },
-          "permissions": {
-            "items": {
-              "$ref": "#/components/schemas/Permission"
-            },
-            "type": "array"
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "description",
-          "isSystem",
-          "permissions",
-          "accountCount",
-          "createdAt",
-          "updatedAt"
-        ],
-        "type": "object"
-      },
-      "RoleSummaryResponseDto": {
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "isSystem": {
-            "type": "boolean"
-          },
-          "name": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "isSystem"
-        ],
-        "type": "object"
-      },
       "SalePriceResponseDto": {
         "properties": {
           "createdAt": {
@@ -2442,12 +2279,13 @@
           "name": {
             "type": "string"
           },
-          "roles": {
-            "description": "RBAC roles assigned to the account, sorted by name",
-            "items": {
-              "$ref": "#/components/schemas/RoleSummaryResponseDto"
-            },
-            "type": "array"
+          "role": {
+            "description": "Fixed role of the account; always STAFF here",
+            "enum": [
+              "STAFF"
+            ],
+            "example": "STAFF",
+            "type": "string"
           },
           "status": {
             "allOf": [
@@ -2466,7 +2304,7 @@
           "email",
           "name",
           "status",
-          "roles",
+          "role",
           "createdAt",
           "updatedAt"
         ],
@@ -2817,30 +2655,6 @@
             "example": 250,
             "minimum": 1,
             "type": "number"
-          }
-        },
-        "type": "object"
-      },
-      "UpdateRoleDto": {
-        "properties": {
-          "description": {
-            "example": "Can view the catalog",
-            "type": "string"
-          },
-          "name": {
-            "description": "Unique, case-insensitive",
-            "example": "Warehouse",
-            "type": "string"
-          },
-          "permissions": {
-            "description": "Permissions ticked for this role (may be empty)",
-            "example": [
-              "CATALOG_PRODUCT_VIEW"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/Permission"
-            },
-            "type": "array"
           }
         },
         "type": "object"
@@ -4506,298 +4320,6 @@
         ]
       }
     },
-    "/api/v1/admin/internal-accounts/{accountId}/roles": {
-      "get": {
-        "operationId": "AdminRoleController_findAccountRoles_v1",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "accountId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AccountRolesResponseDto"
-                }
-              }
-            },
-            "description": ""
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Invalid input (validation failed or malformed id)"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Missing, invalid, or expired access token"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Authenticated user lacks the required permission or account type"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Internal account not found"
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Rate limit exceeded — retry after the window resets"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "List the roles held by an internal account (requires ADMINISTRATION_INTERNAL_ACCOUNT_VIEW)",
-        "tags": [
-          "Admin CMS — Roles & Permissions"
-        ]
-      }
-    },
-    "/api/v1/admin/internal-accounts/{accountId}/roles/{roleId}": {
-      "delete": {
-        "operationId": "AdminRoleController_removeRoleFromAccount_v1",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "accountId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "roleId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AccountRolesResponseDto"
-                }
-              }
-            },
-            "description": ""
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Invalid input (validation failed or malformed id)"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Missing, invalid, or expired access token"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Authenticated user lacks the required permission or account type"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Internal account, role, or assignment not found"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Sole active Admin cannot lose the Admin role"
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Rate limit exceeded — retry after the window resets"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Remove a role from an internal account (requires ADMINISTRATION_INTERNAL_ACCOUNT_MANAGE). Accounts holding the role must log in again: their access tokens stop working and their refresh tokens are revoked. The sole active Admin cannot lose the Admin role.",
-        "tags": [
-          "Admin CMS — Roles & Permissions"
-        ]
-      },
-      "put": {
-        "operationId": "AdminRoleController_assignRole_v1",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "accountId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "roleId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AccountRolesResponseDto"
-                }
-              }
-            },
-            "description": ""
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Invalid input (validation failed or malformed id)"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Missing, invalid, or expired access token"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Authenticated user lacks the required permission or account type"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Internal account or role not found"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Admin role is already assigned to another account"
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Rate limit exceeded — retry after the window resets"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Assign a role to an internal account; idempotent (requires ADMINISTRATION_INTERNAL_ACCOUNT_MANAGE). Accounts holding the role must log in again: their access tokens stop working and their refresh tokens are revoked. The Admin role cannot be assigned to a second account.",
-        "tags": [
-          "Admin CMS — Roles & Permissions"
-        ]
-      }
-    },
     "/api/v1/admin/inventory/counts/{countId}/confirm": {
       "post": {
         "operationId": "InventoryController_confirmCount_v1",
@@ -5145,66 +4667,6 @@
         "summary": "Enable or disable a category content language (ADMIN only)",
         "tags": [
           "Admin CMS — Categories"
-        ]
-      }
-    },
-    "/api/v1/admin/permissions": {
-      "get": {
-        "operationId": "AdminRoleController_listPermissions_v1",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/PermissionGroupResponseDto"
-                  },
-                  "type": "array"
-                }
-              }
-            },
-            "description": ""
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Missing, invalid, or expired access token"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Authenticated user lacks the required permission or account type"
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Rate limit exceeded — retry after the window resets"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "List every Permission, grouped by prefix (requires ADMINISTRATION_ROLE_VIEW)",
-        "tags": [
-          "Admin CMS — Roles & Permissions"
         ]
       }
     },
@@ -6807,459 +6269,6 @@
         ]
       }
     },
-    "/api/v1/admin/roles": {
-      "get": {
-        "operationId": "AdminRoleController_findAllRoles_v1",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "page",
-            "required": false,
-            "schema": {
-              "default": 1,
-              "example": 1,
-              "minimum": 1,
-              "type": "number"
-            }
-          },
-          {
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "default": 20,
-              "example": 20,
-              "maximum": 100,
-              "minimum": 1,
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedRoleResponseDto"
-                }
-              }
-            },
-            "description": ""
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Invalid input (validation failed or malformed id)"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Missing, invalid, or expired access token"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Authenticated user lacks the required permission or account type"
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Rate limit exceeded — retry after the window resets"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "List roles with their permissions, by name (requires ADMINISTRATION_ROLE_VIEW)",
-        "tags": [
-          "Admin CMS — Roles & Permissions"
-        ]
-      },
-      "post": {
-        "operationId": "AdminRoleController_createRole_v1",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateRoleDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RoleResponseDto"
-                }
-              }
-            },
-            "description": ""
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Invalid input (validation failed or malformed id)"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Missing, invalid, or expired access token"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Authenticated user lacks the required permission or account type"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Role name is already in use"
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Rate limit exceeded — retry after the window resets"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Create a role with a set of permissions (requires ADMINISTRATION_ROLE_MANAGE)",
-        "tags": [
-          "Admin CMS — Roles & Permissions"
-        ]
-      }
-    },
-    "/api/v1/admin/roles/{id}": {
-      "delete": {
-        "operationId": "AdminRoleController_removeRole_v1",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Role deleted"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Invalid input (validation failed or malformed id)"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Missing, invalid, or expired access token"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Authenticated user lacks the required permission or account type"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Role not found"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "System role, or role still assigned to accounts"
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Rate limit exceeded — retry after the window resets"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Delete a role (requires ADMINISTRATION_ROLE_MANAGE). Rejected for system roles and for roles still assigned to accounts",
-        "tags": [
-          "Admin CMS — Roles & Permissions"
-        ]
-      },
-      "get": {
-        "operationId": "AdminRoleController_findOneRole_v1",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RoleResponseDto"
-                }
-              }
-            },
-            "description": ""
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Invalid input (validation failed or malformed id)"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Missing, invalid, or expired access token"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Authenticated user lacks the required permission or account type"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Role not found"
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Rate limit exceeded — retry after the window resets"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Get one role (requires ADMINISTRATION_ROLE_VIEW)",
-        "tags": [
-          "Admin CMS — Roles & Permissions"
-        ]
-      },
-      "patch": {
-        "operationId": "AdminRoleController_updateRole_v1",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateRoleDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RoleResponseDto"
-                }
-              }
-            },
-            "description": ""
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Invalid input (validation failed or malformed id)"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Missing, invalid, or expired access token"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Authenticated user lacks the required permission or account type"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Role not found"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Name in use, Admin role is read-only, or system role rename"
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Rate limit exceeded — retry after the window resets"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Edit a role's description, name or permissions (requires ADMINISTRATION_ROLE_MANAGE). Accounts holding the role must log in again: their access tokens stop working and their refresh tokens are revoked. The Admin role is read-only; system roles cannot be renamed.",
-        "tags": [
-          "Admin CMS — Roles & Permissions"
-        ]
-      }
-    },
     "/api/v1/admin/sale-prices/{id}": {
       "delete": {
         "operationId": "AdminSalePriceController_remove_v1",
@@ -8845,7 +7854,21 @@
     "/api/v1/auth/google": {
       "post": {
         "operationId": "AuthController_googleLogin_v1",
-        "parameters": [],
+        "parameters": [
+          {
+            "description": "The client surface signing in. `storefront` accepts only Customer accounts; `backoffice` accepts only Staff and Admin accounts. An account of the wrong type gets the same 401 as a wrong password. Missing or unknown value: 400.",
+            "in": "header",
+            "name": "X-Client-Surface",
+            "required": true,
+            "schema": {
+              "enum": [
+                "storefront",
+                "backoffice"
+              ],
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -8867,6 +7890,16 @@
             },
             "description": ""
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input, or X-Client-Surface header missing or unknown"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -8875,7 +7908,7 @@
                 }
               }
             },
-            "description": "Invalid or unverified Google credentials"
+            "description": "Invalid or unverified Google credentials, or the backoffice surface (no Google sign-in there)"
           },
           "429": {
             "content": {
@@ -8897,7 +7930,21 @@
     "/api/v1/auth/login": {
       "post": {
         "operationId": "AuthController_login_v1",
-        "parameters": [],
+        "parameters": [
+          {
+            "description": "The client surface signing in. `storefront` accepts only Customer accounts; `backoffice` accepts only Staff and Admin accounts. An account of the wrong type gets the same 401 as a wrong password. Missing or unknown value: 400.",
+            "in": "header",
+            "name": "X-Client-Surface",
+            "required": true,
+            "schema": {
+              "enum": [
+                "storefront",
+                "backoffice"
+              ],
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -8927,7 +7974,7 @@
                 }
               }
             },
-            "description": "Invalid input"
+            "description": "Invalid input, or X-Client-Surface header missing or unknown"
           },
           "401": {
             "content": {
@@ -8937,7 +7984,7 @@
                 }
               }
             },
-            "description": "Invalid credentials, account locked, or email not verified"
+            "description": "Invalid credentials, account type not accepted on this surface, or email not verified"
           },
           "429": {
             "content": {
@@ -11157,10 +10204,6 @@
     {
       "description": "Back-office staff accounts — create, rename, disable/enable (needs ADMINISTRATION_INTERNAL_ACCOUNT_* permissions, every change audited)",
       "name": "Admin CMS — Staff Management"
-    },
-    {
-      "description": "Permission list, role CRUD and role assignment for internal accounts — the Admin role is read-only, role changes end the affected sessions, every change audited",
-      "name": "Admin CMS — Roles & Permissions"
     },
     {
       "description": "Liveness/readiness probes — public, readiness depends on Postgres only",

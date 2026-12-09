@@ -55,11 +55,9 @@ Nhóm theo module đích ở [02-modules.md §2](../../canonical/architecture/02
 | #   | Nhiệm vụ                                                                                                         | Trạng thái | Phụ thuộc                                                                                    |
 | --- | ---------------------------------------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------- |
 | 57  | [Chặn bằng lint truy cập `users` ngoài `auth` và `user-profile`](./tasks/todo/57-users-table-ownership.md)       | todo       | —                                                                                            |
-| 94  | [Thay RBAC tuỳ biến bằng hai Vai trò cố định](./tasks/todo/94-two-fixed-roles.md)                                | todo       | —                                                                                            |
 | 96  | [Token email và cơ chế đặt mật khẩu dùng chung](./tasks/todo/96-shared-email-tokens-and-set-password.md)         | todo       | —                                                                                            |
 | 97  | [Mời Quản lý shop bằng Lời mời](./tasks/todo/97-staff-invitations.md)                                            | todo       | 94-two-fixed-roles, 96-shared-email-tokens-and-set-password                                  |
 | 98  | [Google kích hoạt Khách hàng và bổ sung đồng ý còn thiếu](./tasks/todo/98-google-login-links-pending-account.md) | todo       | 96-shared-email-tokens-and-set-password, 103-signup-activation-and-consent                   |
-| 99  | [Từ chối sai loại Tài khoản lúc đăng nhập bằng `X-Client-Surface`](./tasks/todo/99-client-surface-header.md)     | todo       | —                                                                                            |
 | 100 | [`/me` dùng chung, đổi mật khẩu và thu hồi phiên](./tasks/todo/100-me-for-every-account.md)                      | todo       | 94-two-fixed-roles, 96-shared-email-tokens-and-set-password, 104-legacy-auth-data-conversion |
 | 103 | [Đăng ký, kích hoạt và bằng chứng đồng ý](./tasks/todo/103-signup-activation-and-consent.md)                     | todo       | 96-shared-email-tokens-and-set-password                                                      |
 | 104 | [Chuyển dữ liệu Auth cũ, bảo toàn mật khẩu chưa rõ nguồn gốc](./tasks/todo/104-legacy-auth-data-conversion.md)   | todo       | 96-shared-email-tokens-and-set-password, 103-signup-activation-and-consent                   |
@@ -214,6 +212,8 @@ Nhóm theo module đích ở [02-modules.md §2](../../canonical/architecture/02
 | 85  | [Chuẩn hoá ADR và sửa tài liệu chính thống lệch với code](./tasks/done/85-docs-normalization.md)                                   | #227      |
 | 93  | [Tài liệu cấu hình, hợp đồng lỗi và request pipeline theo code hiện tại](./tasks/done/93-as-built-api-config-docs.md)              | #229      |
 | 95  | [Bỏ khoá Tài khoản sau nhiều lần đăng nhập sai](./tasks/done/95-drop-login-lockout.md)                                             | #248      |
+| 94  | [Thay RBAC tuỳ biến bằng hai Vai trò cố định](./tasks/done/94-two-fixed-roles.md)                                                  | #249      |
+| 99  | [Từ chối sai loại Tài khoản lúc đăng nhập bằng `X-Client-Surface`](./tasks/done/99-client-surface-header.md)                       | #247      |
 
 Ghi chú:
 
@@ -246,7 +246,7 @@ Cập nhật ngày 2026-12-02. Thứ tự giữa bốn repo, các đợt (wave) 
 
 **Phase 2, Định danh theo ADR 0022 và ADR 0026** ([ADR 0022](../../canonical/adr/0022-two-fixed-roles-and-link-based-activation.md), [rà soát 2026-12-09](../../canonical/adr/0026-auth-legacy-consent-and-coordinated-release.md)):
 
-1. Nền tảng có thể chuẩn bị song song: [94](./tasks/todo/94-two-fixed-roles.md), [95](./tasks/done/95-drop-login-lockout.md), [96](./tasks/todo/96-shared-email-tokens-and-set-password.md), [99](./tasks/todo/99-client-surface-header.md). Dùng checkout hiện tại; tạo worktree chỉ khi người dùng yêu cầu/xác nhận theo AGENTS.md.
+1. Nền tảng có thể chuẩn bị song song: [94](./tasks/done/94-two-fixed-roles.md), [95](./tasks/done/95-drop-login-lockout.md), [96](./tasks/todo/96-shared-email-tokens-and-set-password.md), [99](./tasks/done/99-client-surface-header.md). Dùng checkout hiện tại; tạo worktree chỉ khi người dùng yêu cầu/xác nhận theo AGENTS.md.
 2. Ticket 96 cũ tách thành **96 → 103 → 104**: 96 làm token/đặt mật khẩu, [103](./tasks/todo/103-signup-activation-and-consent.md) làm đăng ký/kích hoạt/consent và gỡ đường cũ, [104](./tasks/todo/104-legacy-auth-data-conversion.md) chuyển dữ liệu. 103 sở hữu phần bằng chứng đồng ý của compliance để 98 và 36 dùng lại; không đổi quyền sở hữu bảng sang Auth.
 3. Phụ thuộc chức năng: 97 sau 94/96; 98 sau 96/103; 100 sau 94/96/104; 101 sau 94/96/97/104. Ticket 30 không còn chờ 103/98 vì ADR 0027 bỏ gắn đơn vãng lai; 36 dùng lại bằng chứng đồng ý và phần tích hợp Google đã có. `blocked-by` trong từng ticket là nguồn chuẩn; số ticket mới không có nghĩa phải làm sau mọi số nhỏ hơn.
 4. **Thứ tự merge cố định:** **95 → 94 → 99 → 96 → 103 → 104 → 98 → 97 → 100 → 101**. PR sau cập nhật theo PR trước; migration chưa phát hành được tạo lại khi cần. Không sửa migration đã áp dụng. Các ticket cùng sửa `users`/`session.service.ts` cần đối chiếu lại source khi bắt đầu.

@@ -3,7 +3,6 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
-import { Permission } from '#src/security/contracts/permission.enum.js';
 import { CatalogFixtures } from '../../support/catalog-fixtures.js';
 import { createTestApp } from '../../support/create-test-app.js';
 import { TestAccounts, type TestAccount } from '../../support/test-accounts.js';
@@ -30,7 +29,6 @@ describe('Inventory — Back-office over HTTP (e2e)', () => {
   let admin: TestAccount;
   let staff: TestAccount;
   let customer: TestAccount;
-  let manager: TestAccount;
   const quoteIds: string[] = [];
 
   beforeAll(async () => {
@@ -41,7 +39,6 @@ describe('Inventory — Back-office over HTTP (e2e)', () => {
     admin = await accounts.create('ADMIN');
     staff = await accounts.create('STAFF');
     customer = await accounts.create('CUSTOMER');
-    manager = await accounts.withPermissions([Permission.CATALOG_PRODUCT_VIEW, Permission.CATALOG_PRODUCT_MANAGE]);
     catalog = new CatalogFixtures(app, prisma, admin.token, CODE_PREFIX);
   });
 
@@ -152,11 +149,11 @@ describe('Inventory — Back-office over HTTP (e2e)', () => {
       expect(await quantity(variantId)).toBe(2);
     });
 
-    it('write permission: Staff is 403; an internal account with a custom role holding CATALOG_PRODUCT_MANAGE succeeds', async () => {
+    it('write permission: Staff is 403 (adjust still needs CATALOG_PRODUCT_MANAGE until ticket 65); Admin succeeds', async () => {
       const variantId = await variant(3);
 
       await adjust(variantId, { delta: 1, reason: 'Found one' }, staff).expect(403);
-      await adjust(variantId, { delta: 1, reason: 'Found one' }, manager).expect(201);
+      await adjust(variantId, { delta: 1, reason: 'Found one' }, admin).expect(201);
       expect(await quantity(variantId)).toBe(4);
     });
   });

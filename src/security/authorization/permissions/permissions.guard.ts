@@ -3,6 +3,7 @@ import { Reflector } from '@nestjs/core';
 import { PERMISSIONS_KEY } from '#src/security/authorization/permissions/permissions.decorator.js';
 import type { Permission } from '#src/security/contracts/permission.enum.js';
 import type { JwtPayload } from '#src/security/contracts/jwt-payload.js';
+import { permissionsOf } from '#src/security/contracts/role-permissions.js';
 
 @Injectable()
 export class PermissionsGuard implements CanActivate {
@@ -18,9 +19,9 @@ export class PermissionsGuard implements CanActivate {
     const user: JwtPayload | undefined = request.user;
     if (!user) return false; // phải chạy sau JwtAuthGuard
 
-    // Phải có MỌI Quyền được khai báo. Quyền đến từ access token (tính lúc login/refresh),
-    // không đọc database mỗi request; token kiểu cũ thiếu `permissions` bị coi là không có Quyền nào.
-    const granted = new Set<string>(user.permissions ?? []);
+    // Phải có MỌI Quyền được khai báo. Quyền tính từ loại Tài khoản mỗi request (hằng số trong code), nên đổi
+    // ma trận có hiệu lực ngay khi phát hành; claim `permissions` của token kiểu cũ bị bỏ qua.
+    const granted = new Set<Permission>(permissionsOf(user.role));
     return requiredPermissions.every((permission) => granted.has(permission));
   }
 }

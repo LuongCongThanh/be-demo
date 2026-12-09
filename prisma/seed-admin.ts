@@ -16,13 +16,6 @@ type AdminSeedTransaction = {
       };
     }): Promise<{ id: string; email: string }>;
   };
-  userRole: {
-    upsert(args: {
-      where: { userId_roleId: { userId: string; roleId: string } };
-      update: Record<string, never>;
-      create: { userId: string; roleId: string };
-    }): Promise<unknown>;
-  };
 };
 
 export type AdminSeedDatabase = {
@@ -31,18 +24,21 @@ export type AdminSeedDatabase = {
 
 export type AdminSeedResult = { status: 'skipped'; existingEmail: string } | { status: 'ensured'; email: string };
 
-export async function ensureSingleAdmin(database: AdminSeedDatabase, email: string, passwordHash: string, roleId: string): Promise<AdminSeedResult> {
+export async function ensureSingleAdmin(database: AdminSeedDatabase, email: string, passwordHash: string): Promise<AdminSeedResult> {
   return database.$transaction(async (transaction) => {
     await transaction.$queryRaw`SELECT pg_advisory_xact_lock(hashtext('be-demo:admin-seed'))::text`;
-    return ensureSingleAdminInTransaction(transaction, email, passwordHash, roleId);
+    return ensureSingleAdminInTransaction(transaction, email, passwordHash);
   });
 }
 
+/**
+ * Admin duy nhất (ADR 0023) dựa trên loại Tài khoản `ADMIN`: đã có Admin khác email thì bỏ qua. Quyền của Admin
+ * là hằng số trong code, nên seed không gán Vai trò nào.
+ */
 export async function ensureSingleAdminInTransaction(
   transaction: AdminSeedTransaction,
   email: string,
   passwordHash: string,
-  roleId: string,
 ): Promise<AdminSeedResult> {
   const otherAdmin = await transaction.user.findFirst({
     where: { role: 'ADMIN', email: { not: email } },
@@ -62,11 +58,6 @@ export async function ensureSingleAdminInTransaction(
       status: 'ACTIVE',
       emailVerifiedAt: new Date(),
     },
-  });
-  await transaction.userRole.upsert({
-    where: { userId_roleId: { userId: admin.id, roleId } },
-    update: {},
-    create: { userId: admin.id, roleId },
   });
   return { status: 'ensured', email: admin.email };
 }

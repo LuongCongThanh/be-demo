@@ -29,7 +29,7 @@ Bù đồng ý cho Khách hàng Chờ kích hoạt thiếu bằng chứng (BR-AU
 
 Theo [ADR 0022](../adr/0022-two-fixed-roles-and-link-based-activation.md): back-office có **hai Vai trò cố định**, Admin và Quản lý shop (`STAFF`); mỗi Tài khoản nội bộ có đúng một Vai trò, không có API tạo, sửa, xoá hay gán Vai trò. Hệ thống có đúng một Admin, tạo bằng seed `npm run db:seed` từ `ADMIN_BOOTSTRAP_EMAIL`/`ADMIN_BOOTSTRAP_PASSWORD`, không mở qua HTTP và không có CLI ([modules/auth.md](./modules/auth.md) §5.5, [ADR 0023](../adr/0023-split-identity-into-auth-and-user-profile.md)); seed bỏ qua khi đã có Admin.
 
-- Mỗi route back-office vẫn khai báo **tường minh** Quyền cần có (`@Authorize(Permission.CATALOG_PRODUCT_VIEW)`, `src/security/authorization/permissions/`); Tài khoản phải có **mọi** Quyền khai báo. Quyền của mỗi Vai trò là hằng số trong code (`ADMIN_ROLE_PERMISSIONS` = toàn bộ enum, `STAFF_ROLE_PERMISSIONS` theo ma trận [business/02 §3.2](../business/02-actors-permissions.md)), đưa vào access token lúc login/refresh. Route chỉ cho một loại tài khoản (Khách hàng) dùng `@AuthorizeAccountType` (`src/security/authorization/account-type/`).
+- Mỗi route back-office vẫn khai báo **tường minh** Quyền cần có (`@Authorize(Permission.CATALOG_PRODUCT_VIEW)`, `src/security/authorization/permissions/`); Tài khoản phải có **mọi** Quyền khai báo. Quyền của mỗi Vai trò là hằng số trong code (`src/security/contracts/role-permissions.ts`: `ADMIN_PERMISSIONS` = toàn bộ enum, `STAFF_PERMISSIONS` theo ma trận [business/02 §3.2](../business/02-actors-permissions.md)); guard tính Quyền từ loại Tài khoản ở mỗi request, access token không mang Quyền, client đọc Quyền từ `GET /auth/me`. Route chỉ cho một loại tài khoản (Khách hàng) dùng `@AuthorizeAccountType` (`src/security/authorization/account-type/`).
 - Guard thứ tự: `AuthGuard` (401) → `PermissionsGuard` (403) → kiểm tra sở hữu tài nguyên trong service (đơn của chính mình).
 - Ma trận quyền chi tiết: [business/02 §3](../business/02-actors-permissions.md).
 
@@ -91,7 +91,7 @@ Các mục 1–8 là thiết kế mục tiêu. Cơ chế dùng chung chưa có h
 - Redis fail-closed, cache `session_version`, IP HMAC, che PII tập trung và phiên truy cập đơn của Khách vãng lai chưa có. Rate limit chạy trong bộ nhớ process, chưa khoá theo IP + email ([03-api.md §1](./03-api.md#1-request-pipeline)).
 - Kiểm chữ ký VNPay/MoMo có code trong `src/modules/payment/infrastructure/` nhưng chưa route IPN/webhook nào gọi tới.
 - `OwnedResource`/`OwnershipGuard` có code và unit spec nhưng chưa route nào gắn.
-- Luồng xác thực và Vai trò còn chạy theo cách trước [ADR 0022](../adr/0022-two-fixed-roles-and-link-based-activation.md) (đăng ký có mật khẩu, mã 6 số, Vai trò tuỳ biến, chưa có `X-Client-Surface`, `logout-all` chưa tăng `session_version`...): danh sách duy nhất ở [modules/auth.md §10](./modules/auth.md#10-hiện-trạng-triển-khai-as-built).
+- Luồng xác thực còn chạy theo cách trước [ADR 0022](../adr/0022-two-fixed-roles-and-link-based-activation.md) (đăng ký có mật khẩu, mã 6 số, `logout-all` chưa tăng `session_version`...): danh sách duy nhất ở [modules/auth.md §10](./modules/auth.md#10-hiện-trạng-triển-khai-as-built).
 
 ## 10. Sơ đồ
 
