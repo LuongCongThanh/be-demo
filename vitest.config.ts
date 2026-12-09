@@ -16,8 +16,16 @@ export default defineConfig({
       provider: 'v8',
       include: ['src/**'],
       exclude: ['src/generated/**', 'src/main.ts'],
-      // Ngưỡng coverage tạm tắt trong lúc rebuild (Phase 1–6 không viết test).
-      // Bật lại ở Phase 7: thresholds: { lines: 50, functions: 50, branches: 50, statements: 50 }.
+      // Sàn chống tụt, không phải mục tiêu (docs/canonical/testing/quality-gates.md). Chỉ tăng khi số thực
+      // tế đã vượt ổn định; không hạ.
+      thresholds: {
+        lines: 50,
+        statements: 50,
+        branches: 45,
+        functions: 45,
+        'src/modules/**/domain/**': { lines: 75, branches: 50 },
+        'src/modules/**/application/**': { lines: 65, branches: 45 },
+      },
     },
   },
 });

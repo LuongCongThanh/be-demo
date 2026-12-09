@@ -135,7 +135,7 @@ jobs:
         env:
           POSTGRES_USER: nestjs_demo
           POSTGRES_PASSWORD: nestjs_demo
-          POSTGRES_DB: nestjs_demo
+          POSTGRES_DB: be_demo_test
         ports:
           - 5432:5432
         options: >-
@@ -153,7 +153,7 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     env:
-      DATABASE_URL: postgresql://nestjs_demo:nestjs_demo@localhost:5432/nestjs_demo
+      DATABASE_URL: postgresql://nestjs_demo:nestjs_demo@localhost:5432/be_demo_test
       JWT_ACCESS_SECRET: ci-test-secret-at-least-32-characters-long
       ADMIN_BOOTSTRAP_EMAIL: admin@example.com
       ADMIN_BOOTSTRAP_PASSWORD: CI-Test-Only-Password-123!
@@ -173,8 +173,8 @@ jobs:
         run: npx prisma migrate diff --config prisma7.config.ts --from-config-datasource --to-schema prisma/schema --exit-code
       - run: npm run db:seed
       - run: npm run test:e2e
-      # Operations of the contract that no e2e calls, or calls only with status >= 400. Report only:
-      # `--strict` closes the Backend gate once tickets 59-64 are done.
+      # Operations of the contract that no e2e calls, or calls only with status >= 400. Report only;
+      # `--strict` is ready (tickets 59-64 are done) and is turned on in a separate change.
       - name: Contract operations without e2e
         if: always()
         run: npm run e2e:contract-report -- --summary "$GITHUB_STEP_SUMMARY"
