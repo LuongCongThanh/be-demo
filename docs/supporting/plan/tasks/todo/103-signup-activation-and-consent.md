@@ -58,6 +58,7 @@ Làm theo Kế hoạch; lát 2–4 gộp một commit vì test e2e của đăng 
 - Lát 1: bảng `consents` (migration `20261209130000_consents`), feature `compliance` trong `administration`, Port `ConsentEvidence` ghép ở `src/composition/consent-evidence.module.ts`, `PRIVACY_POLICY_VERSION` bắt buộc.
 - Lát 2–4: `register` trả `202` chung và có `consent_required`; `resend-activation`; `set-password` nhận `consent`/`policyVersion` và ghi đồng ý `ACCOUNT` trong cùng giao dịch; `forgot-password` phát link theo trạng thái; thư vi/en; gỡ ba route cũ, mã 6 chữ số và hai bảng token (migration `20261209140000_drop_legacy_auth_tokens`).
 - Kiểm: unit cho `RegistrationService`, `PasswordResetService`, nhánh đồng ý của `SetPasswordService`; e2e (`test/support/mail-sink.ts`) cho mọi nhánh thư, cùng status/body, đăng ký và kích hoạt đồng thời, rollback, rút đồng ý, rate limit của `register`/`resend-activation`/`forgot-password`.
+- Sau `/code-review`: cổng đồng ý của `register` và `set-password` gom về `requireConsent` (`services/require-consent.util.ts`); `PRIVACY_POLICY_VERSION` chỉ gồm khoảng trắng cũng chặn lúc startup; thêm e2e giới hạn theo IP (20/phút) cho `register`, `resend-activation`, `forgot-password` khi mỗi request dùng email khác.
 - Lệch so với Yêu cầu: lỗi đồng ý của `register` cũng mang `code: consent_required` (cùng nghĩa với `set-password`). Đăng nhập bằng mật khẩu vẫn cần `email_verified_at`; Khách hàng cũ chưa xác thực vào được qua quên mật khẩu cho tới 104.
 
 **Yêu cầu UI cho frontend** (triển khai ở repo tương ứng, cùng đợt phát hành theo ADR 0026):

@@ -1,13 +1,14 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { ConflictError, InvalidInputError } from '#src/common/errors/business-errors.js';
+import { ConflictError } from '#src/common/errors/business-errors.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import { MailSender } from '#src/infrastructure/mail/mail.port.js';
 import { AccountRepository } from '#src/modules/auth/services/contracts/account.repository.js';
 import { ConsentEvidence } from '#src/modules/auth/services/contracts/consent-evidence.port.js';
 import { EmailLinkService } from '#src/modules/auth/services/email-link/email-link.service.js';
+import { requireConsent } from '#src/modules/auth/services/require-consent.util.js';
 import { sendBestEffort } from '#src/modules/auth/services/send-best-effort.util.js';
 import { mailLocaleOf, type Account } from '#src/modules/auth/models/account.model.js';
-import { CONSENT_REQUIRED_MESSAGE, GENERIC_RESEND_ACTIVATION_MESSAGE, REGISTER_MESSAGE } from '#src/modules/auth/models/auth-rules.js';
+import { GENERIC_RESEND_ACTIVATION_MESSAGE, REGISTER_MESSAGE } from '#src/modules/auth/models/auth-rules.js';
 
 export interface RegisterInput {
   email: string;
@@ -37,9 +38,7 @@ export class RegistrationService {
 
   async register(input: RegisterInput): Promise<{ message: string }> {
     // Kiểm như nhau cho mọi email, trước khi phân nhánh: phản hồi không lộ email đã có Tài khoản.
-    if (input.consent !== true || !this.consents.acceptsPolicyVersion(input.policyVersion)) {
-      throw new InvalidInputError(CONSENT_REQUIRED_MESSAGE, { code: 'consent_required' });
-    }
+    requireConsent(this.consents, input.consent, input.policyVersion);
     const existing = await this.accounts.findByEmail(input.email);
     const mail = existing ? await this.mailForExisting(existing) : await this.createPending(input);
     await this.send(mail, input.email);

@@ -119,6 +119,25 @@ describe('Auth — rate limiting (e2e)', () => {
     await request(app.getHttpServer()).post('/api/v1/auth/resend-activation').send({ email }).expect(429);
   });
 
+  // Giới hạn theo IP (20/phút) chặn cả khi mỗi request dùng một email khác, nên không lách được giới hạn theo email.
+  // Bộ đếm theo route sống suốt file, nên chỉ kiểm: có 429 trong 21 request, và mọi request trước đó đều qua.
+  it.each([
+    { route: 'register', ok: 202, body: (email: string) => ({ email, fullName: 'Nguyen Van A', consent: true, policyVersion, locale: 'vi' }) },
+    { route: 'resend-activation', ok: 200, body: (email: string) => ({ email }) },
+    { route: 'forgot-password', ok: 200, body: (email: string) => ({ email }) },
+  ])('limits /auth/$route per IP (20/min) even when every request uses a different email', async ({ route, ok, body }) => {
+    const statuses: number[] = [];
+    for (let i = 0; i < 21; i++) {
+      const email = `ip-${route}-${i}-${Date.now()}${TEST_EMAIL_DOMAIN}`;
+      const res = await request(app.getHttpServer()).post(`/api/v1/auth/${route}`).send(body(email));
+      statuses.push(res.status);
+      if (res.status === 429) break;
+    }
+
+    expect(statuses.at(-1)).toBe(429);
+    expect(statuses.slice(0, -1).every((status) => status === ok)).toBe(true);
+  });
+
   it('applies the default global limit (20/min/IP) to a route with no route-specific @Throttle(), e.g. GET /auth/me', async () => {
     const statuses: number[] = [];
     for (let i = 0; i < 21; i++) {

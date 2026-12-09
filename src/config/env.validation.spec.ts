@@ -41,7 +41,7 @@ describe('validate() — CMS_URL', () => {
 });
 
 describe('validate() — PRIVACY_POLICY_VERSION', () => {
-  it.each([undefined, ''])('refuses to start when it is %j (no default version)', (raw) => {
+  it.each([undefined, '', '   '])('refuses to start when it is %j (no default version)', (raw) => {
     expect(() => validate({ ...base, PRIVACY_POLICY_VERSION: raw })).toThrow(/PRIVACY_POLICY_VERSION/);
   });
 });

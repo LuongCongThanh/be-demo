@@ -8,7 +8,7 @@ export type ConsentEvidenceChannel = 'SIGNUP' | 'ACCOUNT';
  */
 export abstract class ConsentEvidence {
   /** Phiên bản chính sách client đã hiển thị có đúng bản Backend chấp nhận khi thu đồng ý mới không. */
-  abstract acceptsPolicyVersion(policyVersion: string | undefined): boolean;
+  abstract acceptsPolicyVersion(policyVersion: string): boolean;
   /** Tài khoản có quyết định đồng ý `data_processing` còn hiệu lực không. */
   abstract hasDataProcessingConsent(accountId: string): Promise<boolean>;
   abstract recordDataProcessingConsent(accountId: string, policyVersion: string, channel: ConsentEvidenceChannel): Promise<void>;

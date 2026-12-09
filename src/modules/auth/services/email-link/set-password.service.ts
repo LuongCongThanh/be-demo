@@ -7,8 +7,8 @@ import { AuthTokenRepository } from '#src/modules/auth/services/contracts/auth-t
 import { ConsentEvidence } from '#src/modules/auth/services/contracts/consent-evidence.port.js';
 import { EmailTokenRepository } from '#src/modules/auth/services/contracts/email-token.repository.js';
 import { SessionIssuerService, type LoginResult } from '#src/modules/auth/services/login/session-issuer.service.js';
+import { requireConsent } from '#src/modules/auth/services/require-consent.util.js';
 import { TokenService } from '#src/modules/auth/services/token.service.js';
-import { CONSENT_REQUIRED_MESSAGE } from '#src/modules/auth/models/auth-rules.js';
 import { accountAcceptsToken, EmailTokenType, INVALID_LINK_MESSAGE, isUsable } from '#src/modules/auth/models/email-token.model.js';
 
 function invalidLink(): InvalidInputError {
@@ -78,9 +78,6 @@ export class SetPasswordService {
    */
   private async consentNeededFor(accountId: string, input: SetPasswordInput): Promise<string | null> {
     if (await this.consents.hasDataProcessingConsent(accountId)) return null;
-    if (input.consent !== true || !input.policyVersion || !this.consents.acceptsPolicyVersion(input.policyVersion)) {
-      throw new InvalidInputError(CONSENT_REQUIRED_MESSAGE, { code: 'consent_required' });
-    }
-    return input.policyVersion;
+    return requireConsent(this.consents, input.consent, input.policyVersion);
   }
 }
