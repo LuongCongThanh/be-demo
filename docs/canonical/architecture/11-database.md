@@ -4,24 +4,23 @@
 
 ## 1. Tổng quan
 
-PostgreSQL, 50 bảng chia theo module (xem [`architecture/02-modules.md`](./02-modules.md)). Mỗi bảng chỉ do **một** module ghi. Bảng dưới là nguồn duy nhất cho quyền sở hữu bảng; module khác chỉ đọc/ghi qua service công khai của module sở hữu ([02-modules.md §2](./02-modules.md#2-quyền-sở-hữu-dữ-liệu)).
+PostgreSQL, 50 bảng chia theo module (xem [`architecture/02-modules.md`](./02-modules.md)). Mỗi bảng chỉ do **một** module ghi. Bảng dưới là nguồn duy nhất cho quyền sở hữu bảng; module khác chỉ đọc/ghi qua service công khai của module sở hữu ([02-modules.md §2](./02-modules.md#2-quyền-sở-hữu-dữ-liệu)). Tên module theo [02-modules.md §1](./02-modules.md#1-danh-sách-module-mục-tiêu); tiêu đề nhóm ở §4 chỉ để chia mục. Ngoại lệ duy nhất: `audit_logs` (chỉ thêm), module khác ghi qua hạ tầng `infrastructure/audit`.
 
-| Module             | Bảng                                                                                                                                                    |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| auth               | `users` (cột đăng nhập), `user_auth_providers`, `refresh_tokens`, `auth_email_tokens`, `guest_order_sessions`                                           |
-| user-profile       | `users` (cột hồ sơ: họ tên, số điện thoại, ngôn ngữ), `customer_addresses` ([ADR 0023](../adr/0023-split-identity-into-auth-and-user-profile.md))       |
-| catalog            | `categories`, `category_translations`, `category_languages`, `products`, `sizes`, `colors`, `product_variants`, `product_images`, `product_sales_stats` |
-| pricing            | `sale_prices`, `vouchers`, `voucher_usages`                                                                                                             |
-| cart               | `carts`, `cart_items`                                                                                                                                   |
-| inventory          | `warehouses`, `inventory_levels`, `inventory_reservations`, `awaiting_dispatch_items`, `inventory_movements`, `stock_counts`                            |
-| ordering           | `checkout_quotes`, `orders`, `order_items`, `order_status_history`, `order_flags`                                                                       |
-| payments           | `payments`, `payment_notifications`, `cod_collections`                                                                                                  |
-| refunds-returns    | `refunds`, `returns`, `return_items`                                                                                                                    |
-| fulfillment        | `provinces`, `wards`, `ghn_ward_mappings`, `shipments`, `shipment_events`                                                                               |
-| notifications      | `outbox_events`, `email_logs`                                                                                                                           |
-| compliance         | `consents`, `data_erasure_requests`, `data_access_logs`                                                                                                 |
-| admin-config       | `settings`, `audit_logs`                                                                                                                                |
-| hạ tầng dùng chung | `idempotency_keys`                                                                                                                                      |
+| Module             | Bảng                                                                                                                                                                                        |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| auth               | `users` (cột đăng nhập), `user_auth_providers`, `refresh_tokens`, `auth_email_tokens`, `guest_order_sessions`                                                                               |
+| user-profile       | `users` (cột hồ sơ: họ tên, số điện thoại, ngôn ngữ), `customer_addresses` ([ADR 0023](../adr/0023-split-identity-into-auth-and-user-profile.md))                                           |
+| catalog            | `categories`, `category_translations`, `category_languages`, `products`, `sizes`, `colors`, `product_variants`, `product_images`, `product_sales_stats`; `sale_prices` (feature `pricing/`) |
+| voucher            | `vouchers`, `voucher_usages`                                                                                                                                                                |
+| cart               | `carts`, `cart_items`                                                                                                                                                                       |
+| inventory          | `warehouses`, `inventory_levels`, `inventory_reservations`, `awaiting_dispatch_items`, `inventory_movements`, `stock_counts`                                                                |
+| ordering           | `checkout_quotes`, `orders`, `order_items`, `order_status_history`, `order_flags`                                                                                                           |
+| payment            | `payments`, `payment_notifications`, `cod_collections`                                                                                                                                      |
+| returns-refunds    | `refunds`, `returns`, `return_items`                                                                                                                                                        |
+| fulfillment        | `provinces`, `wards`, `ghn_ward_mappings`, `shipments`, `shipment_events`                                                                                                                   |
+| notification       | `email_logs`                                                                                                                                                                                |
+| administration     | `settings`, `audit_logs`, `consents`, `data_erasure_requests`, `data_access_logs`                                                                                                           |
+| hạ tầng dùng chung | `outbox_events` (`infrastructure/outbox`), `idempotency_keys` (`infrastructure/idempotency`)                                                                                                |
 
 ---
 
@@ -257,7 +256,7 @@ Quyền thao tác 30 phút của Khách vãng lai với **một** đơn (`busine
 
 #### `audit_logs`
 
-Mọi thao tác ghi trên back-office (`business/02` §4). Chỉ thêm, không sửa. Thuộc module `admin-config` (§1); module khác (vd. `auth`) ghi qua `infrastructure/audit`.
+Mọi thao tác ghi trên back-office (`business/02` §4). Chỉ thêm, không sửa. Thuộc module `administration`; cách ghi theo ngoại lệ ở §1.
 
 | Cột                    | Kiểu        | Ràng buộc               | Ghi chú                                            |
 | ---------------------- | ----------- | ----------------------- | -------------------------------------------------- |
@@ -997,5 +996,5 @@ Các mục §1–§6 là schema mục tiêu. Nguồn schema hiện tại: `prism
 - Mọi số tiền (`ProductVariant.price`, `SalePrice.price`, `Voucher.value`, `Order.*`, `OrderItem.*`, `CheckoutQuote.*`, `Payment.amount_*`) là `BigInt` VND.
 - `Cart.userId`, `Order.userId` nullable. Giỏ vãng lai dùng `carts.session_id` (`varchar(64)`, unique, lưu nguyên văn header `X-Cart-Session`; Backend chỉ sinh UUID khi client không gửi header, không kiểm định dạng — [modules/cart.md §4](./modules/cart.md#4-api)) và `expires_at`, chưa có `guest_token_hash` ([Ticket 90](../../supporting/plan/tasks/todo/90-hash-guest-cart-session.md)).
 - Mã đơn là `orders.order_number`, không phải `orders.code`.
-- Auth: còn `password_reset_tokens`, `email_verification_tokens` (chưa có `auth_email_tokens`, Ticket 96/103) và `roles`, `role_permissions`, `user_roles` (Ticket 94); Google liên kết qua cột `users.google_subject`, chưa có `user_auth_providers`; chưa có `guest_order_sessions`. `User.email` là `varchar(255)` unique, không phải `citext`.
+- Auth: bảng token, Vai trò tuỳ biến và liên kết Google còn theo cách cũ, chưa có `auth_email_tokens`, `user_auth_providers`, `guest_order_sessions` (chi tiết: [modules/auth.md §10](modules/auth.md#10-hiện-trạng-triển-khai-as-built)). `User.email` là `varchar(255)` unique, không phải `citext`.
 - Chưa có bảng: `warehouses`, `product_sales_stats`, `order_status_history`, `order_flags`, `cod_collections`, bảng của `fulfillment` (`provinces`, `wards`, `ghn_ward_mappings`, `shipments`, `shipment_events`), `refunds`, `returns`, `return_items`, `consents`, `data_erasure_requests`, `data_access_logs`, `outbox_events`, `email_logs`, `settings`.

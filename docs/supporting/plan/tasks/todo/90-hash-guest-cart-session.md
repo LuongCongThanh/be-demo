@@ -28,14 +28,14 @@ Token khác trong repo đã lưu hash: `identity/auth/application/token.service.
 - `carts.session_id` lưu `sha256(sessionId)` dạng hex (64 ký tự, vừa `VarChar(64)`). Tra cứu hash giá trị header rồi so.
 - Response giỏ vãng lai vẫn trả `sessionId` nguyên văn mà client đang giữ (giá trị vừa tạo, hoặc giá trị lấy từ header), không trả hash. API Contract không đổi.
 - Migration hash mọi `session_id` hiện có ngay trong DB (`encode(sha256(session_id::bytea), 'hex')`), để client đang giữ giá trị cũ vẫn mở được giỏ của mình. Chạy được lại không hỏng dữ liệu (chỉ hash dòng chưa phải hash, hoặc đánh dấu bằng phiên bản migration).
-- Tên cột: giữ `session_id` hoặc đổi thành `session_id_hash`; chọn trong `plan.md`. Đổi tên thì sửa [11-database.md](../../../../canonical/architecture/11-database.md) §7.1 và [modules/cart.md](../../../../canonical/architecture/modules/cart.md) §4.
+- Tên cột: giữ `session_id` hoặc đổi thành `session_id_hash`; chọn trong `plan.md`. Đổi tên thì sửa [11-database.md §7](../../../../canonical/architecture/11-database.md#7-schema-hiện-tại-khác-mục-tiêu) và [modules/cart.md](../../../../canonical/architecture/modules/cart.md) §4.
 
 ### Việc cần làm
 
 - [ ] Hàm hash dùng chung với `token.service.ts`, hoặc một hàm thuần ở `cart/domain`; không thêm I/O.
 - [ ] `CartService`, `CartMergeService` và repository hash `sessionId` trước khi tra cứu hay ghi; `CartView` nhận `sessionId` nguyên văn từ service.
 - [ ] Migration hash dòng hiện có.
-- [ ] Sửa [modules/cart.md](../../../../canonical/architecture/modules/cart.md) §4 ("lưu `sessionId` nguyên văn") và [11-database.md](../../../../canonical/architecture/11-database.md) §7.1.
+- [ ] Sửa [modules/cart.md](../../../../canonical/architecture/modules/cart.md) §4 ("lưu `sessionId` nguyên văn") và [11-database.md §7](../../../../canonical/architecture/11-database.md#7-schema-hiện-tại-khác-mục-tiêu).
 
 ### Tiêu chí hoàn tất
 

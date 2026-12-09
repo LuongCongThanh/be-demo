@@ -160,7 +160,8 @@ Chỉ áp dụng nhóm liên quan đến phạm vi thay đổi. PR thêm/sửa A
 
 **Testing và delivery**
 
-- [ ] Regression test cho bug đã sửa; test độc lập.
+- [ ] Unit/integration test phù hợp đã thêm hoặc cập nhật; regression test cho bug đã sửa; test độc lập.
+- [ ] Build, lint, typecheck, test, `format:check` đạt.
 - [ ] Swagger diff rỗng khi chỉ refactor; import path và module provider cập nhật; không đổi hành vi ngoài phạm vi ticket.
 - [ ] PR nêu rõ thay đổi, rủi ro và cách kiểm chứng.
 

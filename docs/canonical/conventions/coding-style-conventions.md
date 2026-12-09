@@ -27,7 +27,7 @@ Kebab-case, hậu tố theo vai trò — đúng pattern đã dùng xuyên suốt
 
 Class bên trong file dùng PascalCase khớp tên file (`token.service.ts` → `TokenService`). Biến/instance dùng camelCase (`private readonly productService: ProductService`).
 
-Thư mục thực thể trong module là kebab-case **số ít**, trùng tên resource trên URL ở dạng số ít: `product/`, `category/`, `product-option/`, `pricing/`. Tên file vẫn đầy đủ (không rút gọn vì đã có thư mục cha) để tìm bằng tên (Ctrl+P) không bị trùng: `product.service.ts`, không phải `service.ts`. File của bề mặt Back-office giữ tiền tố `admin-` để tìm nhanh và giữ tên class/`operationId` ổn định; Swagger dùng tag có tiền tố `Storefront —` hoặc `Admin CMS —`.
+Thư mục thực thể trong module là kebab-case **số ít**, trùng tên resource trên URL ở dạng số ít: `product/`, `category/`, `product-option/`, `pricing/`. Tên file vẫn đầy đủ (không rút gọn vì đã có thư mục cha) để tìm bằng tên (Ctrl+P) không bị trùng: `product.service.ts`, không phải `service.ts`. File của bề mặt Back-office giữ tiền tố `admin-` để tìm nhanh và giữ tên class/`operationId` ổn định. Không suy ra route chỉ từ folder hoặc tên file: route do decorator của Controller quyết định, còn quyền được khai báo rõ bằng `@Authorize(Permission...)`.
 
 Thứ tự ưu tiên khi phân vân hậu tố: có decorator Nest (`@Injectable`) → `.service.ts`; có decorator class-validator/Swagger → `dto/*.dto.ts`; hàm thuần không I/O → không hậu tố nếu là luật nghiệp vụ (`category-tree.ts`, `order-state-machine.ts`), `.mapper.ts` nếu chỉ đổi hình dạng dữ liệu; Persistence Port → `<tên>.repository.ts`, adapter → `prisma-<tên>.repository.ts`; port I/O khác → `<tên>.port.ts`.
 
@@ -109,7 +109,7 @@ Package ngoài (`@nestjs/*`, thư viện npm khác) đứng trước import nộ
 
 ## 7. Khi nào tách file
 
-Mục tiêu khoảng **150 dòng**, giới hạn cứng **200 dòng** mỗi file (không đếm dòng trống và comment; `max-lines` chặn). Vượt 200 thì tách theo trách nhiệm (ví dụ tách theo use case: đăng ký, đăng nhập, reset-password thành các service nhỏ), không tách chỉ để đạt con số khi logic gắn chặt. Miễn: code sinh tự động (`src/generated/`) và file test; ngoại lệ cho một file cụ thể chỉ khi có comment giải thích lý do ngay trong file. Chi tiết: [module-architecture-conventions.md §8](module-architecture-conventions.md#8-giới-hạn-kích-thước-file).
+Giới hạn dòng mỗi file và các trường hợp miễn: [module-architecture-conventions.md §8](module-architecture-conventions.md#8-giới-hạn-kích-thước-file).
 
 ## Checklist khi thêm file mới
 

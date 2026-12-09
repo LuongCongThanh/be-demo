@@ -4,7 +4,7 @@
 
 Dùng placeholder **`Resource`/`resource`** — class và feature folder dùng số ít (`Product`, `product/`), route dùng số nhiều (`/products`). Business rule cụ thể của resource sống ở `docs/canonical/architecture/modules/<module>.md`.
 
-Các ví dụ trong file này minh họa **trình tự các bước** cho resource CRUD generic, dùng tên thư mục theo [ADR 0024](../../canonical/adr/0024-plain-names-for-module-layer-folders.md) (`api/`, `admin/`, `storefront/`, `services/`, `services/contracts/`, `models/`, `data/`). Service gọi Persistence Port (adapter Prisma nằm ở `data/`), ném lỗi từ `src/common/errors/` và mở giao dịch bằng `TransactionRunner`, theo [module-architecture-conventions.md](../../canonical/conventions/module-architecture-conventions.md). Ví dụ thật theo tên mới: [`src/modules/auth/`](../../../src/modules/auth/); module chưa chuyển (vd. [`src/modules/voucher/`](../../../src/modules/voucher/)) còn tên cũ, bảng đối chiếu ở [module-architecture-conventions.md §2.1](../../canonical/conventions/module-architecture-conventions.md#21-tên-thư-mục-theo-adr-0024-đang-chuyển-dần).
+Các ví dụ trong file này minh họa **trình tự các bước** cho resource CRUD generic. Service gọi Persistence Port (adapter Prisma nằm ở `infrastructure/`), ném lỗi từ `src/common/errors/` và mở giao dịch bằng `TransactionRunner`, theo [module-architecture-conventions.md](../../canonical/conventions/module-architecture-conventions.md). Ví dụ thật: [`src/modules/voucher/`](../../../src/modules/voucher/).
 
 ## B0. Requirement / Contract (rút gọn cho CRUD)
 
@@ -44,13 +44,13 @@ Cấu trúc đích generic (ESM — **mọi import nội bộ có đuôi `.js`**
 
 ```
 src/modules/resource/
-  models/
+  domain/
     resource.model.ts            # Domain Model: type thuần
-  services/
+  application/
     resource.service.ts
-    contracts/
+    ports/
       resource.repository.ts     # abstract class: Port và token DI
-  data/
+  infrastructure/
     prisma-resource.repository.ts
   admin/                         # bề mặt Back-office (storefront/ tương tự)
     controllers/
@@ -100,10 +100,10 @@ Quy tắc validation và DTO: [api-rules.md §R1](../../canonical/conventions/ap
 Quy tắc về Port, lỗi và pre-fetch: [api-rules.md §R2–R3](../../canonical/conventions/api-rules.md#r2-service--use-case); Prisma Client và transaction: [prisma-conventions.md §4](../../canonical/conventions/prisma-conventions.md#4-prisma-client-trong-nestjs).
 
 ```ts
-// models/resource.model.ts
+// domain/resource.model.ts
 export type Resource = { id: string; name: string; description: string | null };
 
-// services/contracts/resource.repository.ts — abstract class vừa là kiểu vừa là token DI
+// application/ports/resource.repository.ts — abstract class vừa là kiểu vừa là token DI
 export abstract class ResourceRepository {
   abstract create(data: { name: string; description?: string }): Promise<Resource>;
   abstract findPage(skip: number, take: number): Promise<{ items: Resource[]; total: number }>;
@@ -112,12 +112,12 @@ export abstract class ResourceRepository {
   abstract remove(id: string): Promise<void>;
 }
 
-// services/resource.service.ts
+// application/resource.service.ts
 import { Injectable } from '@nestjs/common';
 import { NotFoundError } from '#src/common/errors/business-errors.js';
 import { PaginationDto } from '#src/common/pagination/pagination.dto.js';
-import type { Resource } from '#src/modules/resource/models/resource.model.js';
-import { ResourceRepository } from '#src/modules/resource/services/contracts/resource.repository.js';
+import type { Resource } from '#src/modules/resource/domain/resource.model.js';
+import { ResourceRepository } from '#src/modules/resource/application/ports/resource.repository.js';
 
 @Injectable()
 export class ResourceService {
@@ -147,7 +147,7 @@ export class ResourceService {
   }
 }
 
-// data/prisma-resource.repository.ts — chỗ duy nhất được import PrismaService
+// infrastructure/prisma-resource.repository.ts — chỗ duy nhất được import PrismaService
 @Injectable()
 export class PrismaResourceRepository extends ResourceRepository {
   constructor(private readonly prisma: PrismaService) {
@@ -182,7 +182,7 @@ import { ApiCreatedResponse, ApiNoContentResponse, ApiOkResponse, ApiOperation, 
 import { Authorize } from '#src/security/authorization/permissions/authorize.decorator.js';
 import { Permission } from '#src/security/contracts/permission.enum.js';
 import { API_TAGS } from '#src/common/swagger/api-tags.js';
-import { ResourceService } from '#src/modules/resource/services/resource.service.js';
+import { ResourceService } from '#src/modules/resource/application/resource.service.js';
 import { CreateResourceDto } from '#src/modules/resource/admin/dto/create-resource.dto.js';
 import { ResourceResponseDto, PaginatedResourceResponseDto } from '#src/modules/resource/admin/dto/resource-response.dto.js';
 import { UpdateResourceDto } from '#src/modules/resource/admin/dto/update-resource.dto.js';
@@ -292,11 +292,11 @@ Chiến lược và mức test cần có: [api-rules.md §R10](../../canonical/c
 ### a. Service unit test
 
 ```ts
-// services/resource.service.spec.ts — fake Port, không dựng Prisma
+// application/resource.service.spec.ts — fake Port, không dựng Prisma
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NotFoundError } from '#src/common/errors/business-errors.js';
-import { ResourceService } from '#src/modules/resource/services/resource.service.js';
-import { ResourceRepository } from '#src/modules/resource/services/contracts/resource.repository.js';
+import { ResourceService } from '#src/modules/resource/application/resource.service.js';
+import { ResourceRepository } from '#src/modules/resource/application/ports/resource.repository.js';
 
 describe('ResourceService', () => {
   let service: ResourceService;
