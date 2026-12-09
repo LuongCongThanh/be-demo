@@ -1,7 +1,8 @@
 import type {
   Account,
   AccountStatus,
-  NewAccount,
+  GoogleLink,
+  NewGoogleCustomer,
   NewPendingCustomer,
   NewStaffAccount,
   PasswordFromLink,
@@ -11,6 +12,7 @@ import type {
 /** Mọi đọc/ghi phần đăng nhập của `users`: email, mật khẩu, Google, trạng thái, `session_version`, loại Tài khoản. */
 export abstract class AccountRepository {
   abstract findByEmail(email: string): Promise<Account | null>;
+  /** Tài khoản đã liên kết subject; không có thì Tài khoản của email. */
   abstract findByGoogleSubjectOrEmail(googleSubject: string, email: string): Promise<Account | null>;
   /** Ném lỗi "không tìm thấy" của Prisma (bộ lọc đổi thành 404) khi Tài khoản không tồn tại. */
   abstract getById(id: string): Promise<Account>;
@@ -20,15 +22,19 @@ export abstract class AccountRepository {
    */
   abstract findById(id: string, options?: { lockForUpdate?: boolean }): Promise<Account | null>;
   abstract findSessionState(id: string): Promise<SessionState | null>;
-  /** Ném `ConflictError(EMAIL_IN_USE_MESSAGE)` khi đụng unique `email`. Tài khoản luôn là CUSTOMER, ACTIVE. */
-  abstract createCustomer(account: NewAccount): Promise<Account>;
+  /**
+   * Khách hàng Hoạt động từ Google. Ném `ConflictError(EMAIL_IN_USE_MESSAGE)` khi đụng unique `email` hoặc
+   * `google_subject` (hai lần đăng nhập Google/đăng ký đồng thời).
+   */
+  abstract createGoogleCustomer(account: NewGoogleCustomer): Promise<Account>;
   /** Khách hàng Chờ kích hoạt. Ném `ConflictError(EMAIL_IN_USE_MESSAGE)` khi đụng unique `email` (đăng ký đồng thời). */
   abstract createPendingCustomer(account: NewPendingCustomer): Promise<Account>;
   /** Trả id. Ném `ConflictError(EMAIL_IN_USE_MESSAGE)` khi đụng unique `email` (race). */
   abstract createStaff(account: NewStaffAccount): Promise<string>;
   /** Khi vô hiệu hoá: tăng `session_version` (access token cũ → 401). Refresh token thu hồi riêng. */
   abstract updateStatus(id: string, status: AccountStatus): Promise<void>;
-  abstract linkGoogleSubject(id: string, googleSubject: string): Promise<Account>;
+  /** Trả Tài khoản sau khi ghi để cấp phiên trong cùng giao dịch. */
+  abstract linkGoogle(id: string, link: GoogleLink): Promise<Account>;
   /** Trả Tài khoản sau khi ghi (có `session_version` mới) để cấp phiên trong cùng giao dịch. */
   abstract setPasswordFromLink(id: string, change: PasswordFromLink): Promise<Account>;
 }

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { INestApplication } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
@@ -17,6 +18,7 @@ describe('Auth — Google login (e2e)', () => {
   let prisma: PrismaService;
   let passwords: PasswordService;
   let accounts: TestAccounts;
+  let policyVersion: string;
   const google = new FakeGoogleIdentityVerifier();
 
   beforeAll(async () => {
@@ -25,17 +27,26 @@ describe('Auth — Google login (e2e)', () => {
     prisma = created.moduleFixture.get(PrismaService);
     passwords = created.moduleFixture.get(PasswordService);
     accounts = new TestAccounts(app, created.moduleFixture, EMAIL_DOMAIN);
+    policyVersion = created.moduleFixture.get(ConfigService).getOrThrow<string>('PRIVACY_POLICY_VERSION');
   });
 
   afterAll(async () => {
+    // Bằng chứng đồng ý giữ khoá ngoại `Restrict` tới user.
+    await prisma.consent.deleteMany({ where: { user: { email: { endsWith: EMAIL_DOMAIN } } } });
     await accounts.cleanup();
     await app.close();
   });
 
   const server = () => app.getHttpServer();
   const email = (tag: string) => `${tag}-${randomUUID().slice(0, 8)}${EMAIL_DOMAIN}`;
-  const login = (idToken: unknown, surface = 'storefront') =>
-    request(server()).post('/api/v1/auth/google').set(CLIENT_SURFACE_HEADER, surface).send({ idToken });
+  const login = (idToken: unknown, surface = 'storefront', extra: Record<string, unknown> = {}) =>
+    request(server())
+      .post('/api/v1/auth/google')
+      .set(CLIENT_SURFACE_HEADER, surface)
+      .send({ idToken, ...extra });
+  const loginWithConsent = (idToken: string, extra: Record<string, unknown> = {}) =>
+    login(idToken, 'storefront', { consent: true, policyVersion, ...extra });
+  const consentsOf = (userId: string) => prisma.consent.findMany({ where: { userId } });
   /** A verified Google identity for a new subject. */
   const identity = (address: string, extra: Record<string, unknown> = {}) =>
     google.register({
@@ -46,31 +57,48 @@ describe('Auth — Google login (e2e)', () => {
       ...extra,
     });
 
-  async function localUser(options: { role?: 'CUSTOMER' | 'STAFF' | 'ADMIN'; status?: 'ACTIVE' | 'DISABLED'; verified?: boolean }) {
+  async function localUser(options: { role?: 'CUSTOMER' | 'STAFF' | 'ADMIN'; status?: 'ACTIVE' | 'DISABLED' | 'PENDING'; verified?: boolean }) {
     return createTestUser(prisma, {
       emailDomain: EMAIL_DOMAIN,
       emailSuffix: 'local-',
-      passwordHash: await passwords.hash(TEST_PASSWORD),
+      passwordHash: options.status === 'PENDING' ? null : await passwords.hash(TEST_PASSWORD),
       role: options.role ?? 'CUSTOMER',
       status: options.status ?? 'ACTIVE',
       emailVerifiedAt: options.verified === false ? null : new Date(),
     });
   }
 
-  it('a new identity creates a verified Customer, sets the refresh cookie, and a second login returns the same account', async () => {
+  it('a new identity without consent is 400 consent_required and creates nothing; with consent it creates a verified Customer', async () => {
     const address = email('new');
     const subject = `sub-${randomUUID()}`;
     const token = google.register({ subject, email: address, emailVerified: true, name: 'Lan' });
 
-    const first = await login(token).expect(200);
+    const refused = await login(token).expect(400);
+    expect(refused.body).toMatchObject({ code: 'consent_required' });
+    expect(refused.headers['set-cookie']).toBeUndefined();
+    expect(await prisma.user.count({ where: { email: address } })).toBe(0);
+
+    const first = await loginWithConsent(token, { locale: 'en' }).expect(200);
     expect(first.body.accessToken).toEqual(expect.any(String));
-    expect(first.body.user).toMatchObject({ email: address, role: 'CUSTOMER' });
+    expect(first.body.user).toMatchObject({ email: address, role: 'CUSTOMER', emailVerified: true });
     expect(String(first.headers['set-cookie'])).toContain('refresh_token=');
     const user = await prisma.user.findUniqueOrThrow({ where: { email: address } });
-    expect(user.googleSubject).toBe(subject);
+    expect(user).toMatchObject({
+      googleSubject: subject,
+      status: 'ACTIVE',
+      passwordHash: null,
+      phone: null,
+      interfaceLocale: 'en',
+      emailLocale: 'en',
+    });
     expect(user.emailVerifiedAt).not.toBeNull();
+    expect(await consentsOf(user.id)).toEqual([
+      expect.objectContaining({ purpose: 'DATA_PROCESSING', granted: true, policyVersion, channel: 'SIGNUP' }),
+    ]);
 
+    // Đăng nhập lại không hỏi đồng ý và không ghi thêm bằng chứng.
     const second = await login(token).expect(200);
+    expect(await consentsOf(user.id)).toHaveLength(1);
     expect(second.body.user.id).toBe(user.id);
     expect(await prisma.user.count({ where: { email: address } })).toBe(1);
   });
@@ -95,20 +123,22 @@ describe('Auth — Google login (e2e)', () => {
   });
 
   it('an unverified Google email or an invalid token is 401; a missing or empty idToken is 400', async () => {
-    await login(identity(email('unverified'), { emailVerified: false })).expect(401);
-    await login('unknown-token').expect(401);
+    // Lỗi Google đứng trước câu hỏi đồng ý: không có `code`.
+    expect((await login(identity(email('unverified'), { emailVerified: false })).expect(401)).body).not.toHaveProperty('code');
+    expect((await login('unknown-token').expect(401)).body).not.toHaveProperty('code');
     await request(server()).post('/api/v1/auth/google').set(CLIENT_SURFACE_HEADER, 'storefront').send({}).expect(400);
     await login('').expect(400);
   });
 
-  it('a Staff or Admin email, a DISABLED Customer and an unverified local account are 401', async () => {
+  it('a Staff or Admin email, a DISABLED Customer and an unverified local account are 401 without a code', async () => {
     for (const user of [
       await localUser({ role: 'STAFF' }),
       await localUser({ role: 'ADMIN' }),
       await localUser({ status: 'DISABLED' }),
       await localUser({ verified: false }),
     ]) {
-      await login(google.register({ subject: `sub-${randomUUID()}`, email: user.email, emailVerified: true })).expect(401);
+      const res = await login(google.register({ subject: `sub-${randomUUID()}`, email: user.email, emailVerified: true })).expect(401);
+      expect(res.body).not.toHaveProperty('code');
       expect((await prisma.user.findUniqueOrThrow({ where: { id: user.id } })).googleSubject).toBeNull();
     }
   });
@@ -134,7 +164,7 @@ describe('Auth — Google login (e2e)', () => {
 
   it('passes the configured client id to the verifier, and the access token works on GET /me', async () => {
     google.clientIds.length = 0;
-    const res = await login(identity(email('me'))).expect(200);
+    const res = await loginWithConsent(identity(email('me'))).expect(200);
 
     expect(google.clientIds).toEqual(['e2e-google-client-id']);
     const me = await request(server())

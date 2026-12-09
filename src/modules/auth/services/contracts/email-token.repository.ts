@@ -4,6 +4,8 @@ import type { EmailTokenRecord, EmailTokenType } from '#src/modules/auth/models/
 export abstract class EmailTokenRepository {
   /** Thu hồi mọi token cùng loại còn dùng được của Tài khoản rồi tạo token mới. */
   abstract replace(userId: string, type: EmailTokenType, tokenHash: string, expiresAt: Date): Promise<void>;
+  /** Thu hồi mọi token cùng loại còn dùng được (Google kích hoạt Tài khoản: Link kích hoạt cũ hết hiệu lực). */
+  abstract revokeUsable(userId: string, type: EmailTokenType): Promise<void>;
   abstract findByHash(tokenHash: string): Promise<EmailTokenRecord | null>;
   /**
    * Đánh dấu token đã dùng và thu hồi token cùng loại còn lại. `false` khi token đã dùng hoặc bị thu hồi

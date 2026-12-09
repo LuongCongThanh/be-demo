@@ -19,7 +19,7 @@ docs/supporting/plan/
 
 | Thư mục                           | Số nhiệm vụ | Ý nghĩa                                           |
 | --------------------------------- | ----------- | ------------------------------------------------- |
-| [tasks/todo/](./tasks/todo)       | 40          | Chưa hoàn tất: 38 `todo`, 2 `in-progress`.        |
+| [tasks/todo/](./tasks/todo)       | 40          | Chưa hoàn tất: 37 `todo`, 3 `in-progress`.        |
 | [tasks/done/](./tasks/done)       | 61          | Đã hợp nhất.                                      |
 | [tasks/wontfix/](./tasks/wontfix) | 6           | Đã quyết định không làm, lý do trong file Ticket. |
 
@@ -52,14 +52,14 @@ Nhóm theo module đích ở [02-modules.md §2](../../canonical/architecture/02
 
 #### `auth`
 
-| #   | Nhiệm vụ                                                                                                         | Trạng thái | Phụ thuộc                                                                                    |
-| --- | ---------------------------------------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------- |
-| 57  | [Chặn bằng lint truy cập `users` ngoài `auth` và `user-profile`](./tasks/todo/57-users-table-ownership.md)       | todo       | —                                                                                            |
-| 97  | [Mời Quản lý shop bằng Lời mời](./tasks/todo/97-staff-invitations.md)                                            | todo       | 94-two-fixed-roles, 96-shared-email-tokens-and-set-password                                  |
-| 98  | [Google kích hoạt Khách hàng và bổ sung đồng ý còn thiếu](./tasks/todo/98-google-login-links-pending-account.md) | todo       | 96-shared-email-tokens-and-set-password, 103-signup-activation-and-consent                   |
-| 100 | [`/me` dùng chung, đổi mật khẩu và thu hồi phiên](./tasks/todo/100-me-for-every-account.md)                      | todo       | 94-two-fixed-roles, 96-shared-email-tokens-and-set-password, 104-legacy-auth-data-conversion |
-| 104 | [Chuyển dữ liệu Auth cũ, bảo toàn mật khẩu chưa rõ nguồn gốc](./tasks/todo/104-legacy-auth-data-conversion.md)   | todo       | 96-shared-email-tokens-and-set-password, 103-signup-activation-and-consent                   |
-| 107 | [Rate limit dùng store Redis chung cho mọi instance](./tasks/todo/107-shared-rate-limit-store.md)                | todo       | —                                                                                            |
+| #   | Nhiệm vụ                                                                                                         | Trạng thái  | Phụ thuộc                                                                                    |
+| --- | ---------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------- |
+| 57  | [Chặn bằng lint truy cập `users` ngoài `auth` và `user-profile`](./tasks/todo/57-users-table-ownership.md)       | todo        | —                                                                                            |
+| 97  | [Mời Quản lý shop bằng Lời mời](./tasks/todo/97-staff-invitations.md)                                            | todo        | 94-two-fixed-roles, 96-shared-email-tokens-and-set-password                                  |
+| 98  | [Google kích hoạt Khách hàng và bổ sung đồng ý còn thiếu](./tasks/todo/98-google-login-links-pending-account.md) | in-progress | 96-shared-email-tokens-and-set-password, 103-signup-activation-and-consent                   |
+| 100 | [`/me` dùng chung, đổi mật khẩu và thu hồi phiên](./tasks/todo/100-me-for-every-account.md)                      | todo        | 94-two-fixed-roles, 96-shared-email-tokens-and-set-password, 104-legacy-auth-data-conversion |
+| 104 | [Chuyển dữ liệu Auth cũ, bảo toàn mật khẩu chưa rõ nguồn gốc](./tasks/todo/104-legacy-auth-data-conversion.md)   | todo        | 96-shared-email-tokens-and-set-password, 103-signup-activation-and-consent                   |
+| 107 | [Rate limit dùng store Redis chung cho mọi instance](./tasks/todo/107-shared-rate-limit-store.md)                | todo        | —                                                                                            |
 
 #### `user-profile`
 
@@ -238,9 +238,9 @@ Cập nhật ngày 2026-12-10. Phase là nhóm thứ tự trong repo này. Trạ
 **Phase 2, Định danh theo ADR 0022 và ADR 0026** ([ADR 0022](../../canonical/adr/0022-two-fixed-roles-and-link-based-activation.md), [rà soát 2026-12-09](../../canonical/adr/0026-auth-legacy-consent-and-coordinated-release.md)):
 
 1. **Đã merge (5/10):** [95](./tasks/done/95-drop-login-lockout.md), [94](./tasks/done/94-two-fixed-roles.md), [99](./tasks/done/99-client-surface-header.md), [96](./tasks/done/96-shared-email-tokens-and-set-password.md), [103](./tasks/done/103-signup-activation-and-consent.md). Hiện trạng module: [báo cáo Auth 2026-12-10](../reports/module/2026-12-10-auth-module-report.md).
-2. **Còn lại:** [104](./tasks/todo/104-legacy-auth-data-conversion.md) chuyển dữ liệu, rồi 98, 97, 100, 101. 103 sở hữu phần bằng chứng đồng ý của compliance để 98 và 36 dùng lại; không đổi quyền sở hữu bảng sang Auth.
+2. **Còn lại:** [98](./tasks/todo/98-google-login-links-pending-account.md) (PR #259), rồi [104](./tasks/todo/104-legacy-auth-data-conversion.md) chuyển dữ liệu, 97, 100, 101. 103 sở hữu phần bằng chứng đồng ý của compliance để 98 và 36 dùng lại; không đổi quyền sở hữu bảng sang Auth.
 3. Phụ thuộc chức năng: 97 sau 94/96; 98 sau 96/103; 100 sau 94/96/104; 101 sau 94/96/97/104. Ticket 30 không còn chờ 103/98 vì ADR 0027 bỏ gắn đơn vãng lai; 36 dùng lại bằng chứng đồng ý và phần tích hợp Google đã có. `blocked-by` trong từng ticket là nguồn chuẩn; số ticket mới không có nghĩa phải làm sau mọi số nhỏ hơn.
-4. **Thứ tự merge cố định:** 95 → 94 → 99 → 96 → 103 (đã merge) → **104 → 98 → 97 → 100 → 101**. PR sau cập nhật theo PR trước; migration chưa phát hành được tạo lại khi cần. Không sửa migration đã áp dụng. Các ticket cùng sửa `users`/`session.service.ts` cần đối chiếu lại source khi bắt đầu. 107 (từ báo cáo Auth) không nằm trong chuỗi này và không phá tương thích.
+4. **Thứ tự merge cố định:** 95 → 94 → 99 → 96 → 103 (đã merge) → **98 → 104 → 97 → 100 → 101**. Ngày 2026-12-10 chủ dự án đổi 98 lên trước 104: 98 chỉ chờ 96 và 103 (đã xong) và đã có PR; 104 rebase lên sau khi 98 merge. Tài khoản `ACTIVE` chưa xác thực email vẫn bị từ chối Google login (`401 Email is not verified`) tới khi 104 chuyển chúng sang `PENDING`. PR sau cập nhật theo PR trước; migration chưa phát hành được tạo lại khi cần. Không sửa migration đã áp dụng. Các ticket cùng sửa `users`/`session.service.ts` cần đối chiếu lại source khi bắt đầu. 107 (từ báo cáo Auth) không nằm trong chuỗi này và không phá tương thích.
 5. **Merge khác với triển khai.** 94, 99, 103, 98, 97, 100 phá tương thích. CMS và Storefront là client bên ngoài, pin Contract Version; Backend chỉ triển khai khi chủ các client đó báo sẵn sàng với Contract Version cuối của loạt. PR trung gian được giữ handler/bảng cũ để kiểm thử, nhưng không chạy migration hay triển khai riêng. Bản cuối gỡ route cũ, không giữ hai bộ API.
 6. **Điều kiện phát hành:** kiểm Contract Version cuối, header, `/me`, path `/set-password`, checkbox/`consent_required`, `policyVersion` khớp nội dung chính sách, CORS/cookie; thử E2E liên repo. Sao lưu/thử khôi phục trước chuyển đổi; dừng phục vụ Auth cũ khi chạy migration/chuyển ứng dụng; chỉ mở lại sau smoke test các luồng đăng nhập/kích hoạt/Google/đổi mật khẩu và thu hồi phiên. 101 chỉ thêm route nhưng vẫn thuộc bản Auth hoàn chỉnh. Kế hoạch này không tự cho phép chạy migration, deploy hay ghi GitHub.
 

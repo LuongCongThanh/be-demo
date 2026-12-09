@@ -87,19 +87,24 @@ export class AuthController {
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post('google')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Sign in or create a Customer using a Google ID token' })
+  @ApiOperation({
+    summary: 'Sign in, create or activate a Customer using a Google ID token; asks for missing data-processing consent with consent_required',
+  })
   @ApiRequiredClientSurface()
   @ApiOkResponse({ type: LoginResponseDto })
   @ApiErrorResponses(
-    [400, 'Invalid input, or X-Client-Surface header missing or unknown'],
-    [401, 'Invalid or unverified Google credentials, or the backoffice surface (no Google sign-in there)'],
+    [
+      400,
+      'Invalid input, X-Client-Surface header missing or unknown, or `code: consent_required` (new or awaiting-activation account without valid consent)',
+    ],
+    [401, 'Invalid or unverified Google credentials, account not allowed, or the backoffice surface (no Google sign-in there)'],
   )
   async googleLogin(
     @Body() dto: GoogleLoginDto,
     @RequiredClientSurface() surface: ClientSurface,
     @Res({ passthrough: true }) response: Response,
   ): Promise<LoginResponseDto> {
-    const { accessToken, rawRefreshToken, user } = await this.googleLoginService.googleLogin(dto.idToken, surface);
+    const { accessToken, rawRefreshToken, user } = await this.googleLoginService.googleLogin(dto, surface);
     this.refreshCookie.set(response, rawRefreshToken);
     return { accessToken, user };
   }

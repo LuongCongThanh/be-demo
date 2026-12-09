@@ -7,7 +7,7 @@ import { AuthTokenRepository } from '#src/modules/auth/services/contracts/auth-t
 import { ConsentEvidence } from '#src/modules/auth/services/contracts/consent-evidence.port.js';
 import { EmailTokenRepository } from '#src/modules/auth/services/contracts/email-token.repository.js';
 import { SessionIssuerService, type LoginResult } from '#src/modules/auth/services/login/session-issuer.service.js';
-import { requireConsent } from '#src/modules/auth/services/require-consent.util.js';
+import { requireConsentUnlessRecorded } from '#src/modules/auth/services/require-consent.util.js';
 import { TokenService } from '#src/modules/auth/services/token.service.js';
 import { accountAcceptsToken, EmailTokenType, INVALID_LINK_MESSAGE, isUsable } from '#src/modules/auth/models/email-token.model.js';
 
@@ -54,7 +54,7 @@ export class SetPasswordService {
       if (!account || !token || !isUsable(token, new Date()) || !accountAcceptsToken(token.type, account)) throw invalidLink();
       const resetting = token.type === EmailTokenType.PASSWORD_RESET;
       // Link đã hợp lệ mới xét đồng ý: link sai luôn trả `invalid_link`. Thiếu đồng ý thì dừng trước khi dùng token.
-      const consentToRecord = resetting ? null : await this.consentNeededFor(account.id, input);
+      const consentToRecord = resetting ? null : await requireConsentUnlessRecorded(this.consents, account.id, input.consent, input.policyVersion);
       if (!(await this.emailTokens.consume(token))) throw invalidLink();
 
       const updated = await this.accounts.setPasswordFromLink(account.id, {
@@ -70,14 +70,5 @@ export class SetPasswordService {
 
       return this.issuer.issueLogin(updated);
     });
-  }
-
-  /**
-   * Kích hoạt Tài khoản chưa có Bằng chứng đồng ý còn hiệu lực: cần `consent=true` và phiên bản đang chấp nhận.
-   * Trả phiên bản cần ghi, hoặc `null` khi bằng chứng đã có (không ghi thêm thay chủ Tài khoản).
-   */
-  private async consentNeededFor(accountId: string, input: SetPasswordInput): Promise<string | null> {
-    if (await this.consents.hasDataProcessingConsent(accountId)) return null;
-    return requireConsent(this.consents, input.consent, input.policyVersion);
   }
 }
