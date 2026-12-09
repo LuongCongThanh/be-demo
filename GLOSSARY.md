@@ -384,6 +384,10 @@ _Tránh_: doanh số, GMV, sales
 Sự chấp thuận của Người mua cho việc xử lý dữ liệu cá nhân, ghi lại lúc thu thập.
 _Tránh_: accept terms
 
+**Bằng chứng đồng ý** (`ConsentEvidence`):
+Bản ghi một lần **Người mua** đồng ý hoặc rút đồng ý, gắn với mục đích, phiên bản chính sách đã hiển thị, thời điểm và kênh thu thập. Việc nhập email của một **Tài khoản** đã có vào form đăng ký không phải bằng chứng chủ **Tài khoản** đó đã đồng ý.
+_Tránh_: cờ đã đồng ý, checkbox (khi nói về bằng chứng)
+
 **Yêu cầu xoá dữ liệu** (`ErasureRequest`):
 Yêu cầu của Người mua xoá hoặc ẩn danh dữ liệu cá nhân, trong giới hạn nghĩa vụ lưu trữ pháp lý.
 _Tránh_: delete account

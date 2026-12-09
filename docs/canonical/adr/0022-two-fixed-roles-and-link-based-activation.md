@@ -45,4 +45,4 @@ Cùng lần rà đó, chủ shop chốt thứ tự kích hoạt: xác thực ema
 
 ## Trạng thái triển khai
 
-Chưa có phần nào. Code đang chạy theo ADR 0021 và luồng cũ; danh sách chỗ khác nhau ở [architecture/05-auth-security.md §9.2](../architecture/05-auth-security.md). Ticket theo dõi: Backend 94–101 ([supporting/plan/README.md](../../supporting/plan/README.md)), CMS 12–16, Storefront 50, 81, 82.
+Chưa có phần nào. Code đang chạy theo ADR 0021 và luồng cũ; danh sách chỗ khác nhau ở [architecture/05-auth-security.md §9.2](../architecture/05-auth-security.md). Bổ sung dữ liệu cũ/đồng ý và phát hành phối hợp ở [ADR 0026](./0026-auth-legacy-consent-and-coordinated-release.md). Ticket theo dõi: Backend 94–101, 103, 104 ([supporting/plan/README.md](../../supporting/plan/README.md)), CMS 12–16, Storefront 50, 81, 82.

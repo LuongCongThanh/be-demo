@@ -33,3 +33,5 @@ Mỗi ADR theo khuôn ở [docs-structure.md](../../agents/docs-structure.md) m�
 | [0022](./0022-two-fixed-roles-and-link-based-activation.md)        | Back-office chỉ có hai Vai trò cố định; mọi Tài khoản đặt mật khẩu qua link gửi tới email                   | `not-started`    |
 | [0023](./0023-split-identity-into-auth-and-user-profile.md)        | Tách `identity` thành `auth` và `user-profile`, chia bảng `users` theo cột                                  | `done`           |
 | [0024](./0024-plain-names-for-module-layer-folders.md)             | Thư mục lớp trong module dùng tên `api`, `services`, `models`, `data`; gom theo nhóm việc và theo công nghệ | `partial`        |
+| [0025](./0025-optional-error-code-for-client-branching.md)         | Response lỗi có `code` tuỳ chọn, chỉ khi client phải rẽ nhánh; lỗi chống dò tài khoản không có `code`       | `not-started`    |
+| [0026](./0026-auth-legacy-consent-and-coordinated-release.md)      | Bảo toàn mật khẩu cũ, bù bằng chứng đồng ý và phát hành Auth cùng Backend–CMS–Storefront                    | `not-started`    |

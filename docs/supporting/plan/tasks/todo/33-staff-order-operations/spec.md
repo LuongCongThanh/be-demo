@@ -4,7 +4,7 @@ pr:
 blocked-by:
   - 27-inventory-availability
   - 32-ghn-fulfillment
-  - 17-access-admin-api
+  - 94-two-fixed-roles
   - 41-migrate-inventory
   - 52-after-delivery-rules-design
   - 53-staff-cod-order-operations
@@ -14,7 +14,7 @@ blocked-by:
 
 **What to build:** Staff bàn giao đơn cho GHN, xử lý Cờ, huỷ đơn gặp sự cố vận chuyển hoặc đã thanh toán online, và hoàn tất đơn đã giao. Danh sách, chi tiết, xác nhận, đóng gói và huỷ đơn COD trước Bàn giao đã làm ở [53-staff-cod-order-operations](../53-staff-cod-order-operations/spec.md).
 
-**Blocked by:** 27-inventory-availability, 32-ghn-fulfillment, 17-access-admin-api, 41-migrate-inventory, 52-after-delivery-rules-design, 53-staff-cod-order-operations
+**Blocked by:** 27-inventory-availability, 32-ghn-fulfillment, 94-two-fixed-roles, 41-migrate-inventory, 52-after-delivery-rules-design, 53-staff-cod-order-operations
 
 - [ ] Danh sách đơn lọc thêm theo từng loại Cờ; Staff gỡ Cờ khi xử lý xong (US-601 AC2).
 - [ ] Bàn giao theo quy trình GHN chỉ xoá Hàng chờ xuất sau khi Vận đơn tạo thành công.

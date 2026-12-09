@@ -1,30 +1,38 @@
 ---
 status: todo
 pr:
-blocked-by: [96-link-activation-and-set-password]
+blocked-by: [96-link-activation-and-set-password, 103-signup-activation-and-consent]
 ---
 
-# Google login activates a pending customer and asks for consent once
+# Google login activates a pending customer and asks for missing consent
 
 Cross-repo blocked by: —
 
 ## Yêu cầu
 
-**Vấn đề.** `POST /auth/google` hiện tạo Khách hàng mà không hỏi đồng ý dữ liệu, và trả `401 Email is not verified` khi email thuộc Khách hàng chưa xác thực. US-502 AC2–AC4 và [business/07 §3.2](../../../../canonical/business/07-identity-access.md#32-đăng-nhập-google-trên-storefront-us-502) đổi hành vi.
+**Vấn đề.** Google hiện tạo Khách hàng thiếu đồng ý dữ liệu, từ chối Khách hàng chưa xác thực. US-502 và [ADR 0026](../../../../canonical/adr/0026-auth-legacy-consent-and-coordinated-release.md) yêu cầu kích hoạt `PENDING`, bù bằng chứng thiếu và giữ dữ liệu cũ theo Ticket 104. Dùng cơ chế token/cấp phiên của 96 và interface consent/phiên bản của 103.
 
 **Phạm vi.**
 
-- [ ] Body `{ idToken, consent?, locale? }`. Email Google chưa có Tài khoản: thiếu `consent=true` thì trả lỗi riêng `consent_required` (client hiện checkbox rồi gọi lại); có thì tạo Khách hàng `ACTIVE`, `email_verified_at = now`, liên kết `google_subject`, lưu `emailLocale`/`interfaceLocale` = `locale` (BR-AUTH-10; thiếu thì `vi`), lưu một dòng `consents` (`channel=signup`).
-- [ ] Email thuộc Khách hàng `PENDING`: liên kết Google, chuyển `ACTIVE`, `email_verified_at = now`, Link kích hoạt còn hạn hết hiệu lực (US-502 AC3).
-- [ ] Email thuộc Khách hàng `ACTIVE`: liên kết nếu chưa, đăng nhập.
-- [ ] Email thuộc Khách hàng `DISABLED` hoặc Tài khoản nội bộ: `401` lỗi chung như sai mật khẩu (BR-AUTH-01, 08).
-- [ ] Không còn luật xoá mật khẩu khi liên kết Google (ADR 0022 mục Hệ quả).
-- [ ] Hai nhánh tạo mới và kích hoạt để lại cùng điểm gọi "Tài khoản vừa kích hoạt" như Ticket 96, để Ticket 30 gắn đơn vãng lai.
-- [ ] Test: unit cho 5 nhánh trên với `GoogleIdentityVerifier` giả; e2e nhánh `consent_required` rồi gọi lại thành công.
+- [ ] Body `{ idToken, consent?, policyVersion?, locale? }`; giữ xác minh subject, audience và email đã xác thực qua `GoogleIdentityVerifier`. Header/bề mặt theo 99; không trả `consent_required` trước khi xác minh Google và kiểm Tài khoản được phép.
+- [ ] Email chưa có Tài khoản: thiếu `consent=true` hoặc phiên bản không được chấp nhận thì `400`, `code: consent_required`, không tạo Tài khoản hay cấp phiên. Có đủ thì một giao dịch tạo `CUSTOMER ACTIVE`, `password_hash=null`, `phone=null`, `email_verified_at=now`, liên kết subject, đặt ngôn ngữ (`locale`, mặc định `vi`), ghi bằng chứng `channel=signup`, cấp phiên. Không tạo mật khẩu ngẫu nhiên/điện thoại giả.
+- [ ] Khách hàng `PENDING`: sau khi kiểm danh tính và subject, thiếu Bằng chứng đồng ý hợp lệ thì cùng `400 consent_required`; client hiện chính sách/checkbox không tick sẵn rồi gọi lại với đúng phiên bản. Chưa đồng ý thì không liên kết, kích hoạt, dùng/thu hồi link hoặc cấp phiên. Khi có đủ: khoá Tài khoản, kiểm lại trạng thái/subject/bằng chứng trong giao dịch, ghi đồng ý thiếu (`channel=account`), liên kết Google, chuyển `ACTIVE`, xác thực email, thu hồi Link kích hoạt, cấp phiên với version hiện tại.
+- [ ] Khách hàng `ACTIVE`: liên kết nếu chưa và đăng nhập, không xoá mật khẩu hay tự ép thu lại đồng ý của toàn bộ dữ liệu cũ. Subject đã liên kết khác subject trong idToken: `401` lỗi chung **ở cả ACTIVE lẫn PENDING**, không ghi đè liên kết.
+- [ ] `DISABLED`, Tài khoản nội bộ, sai thông tin Google: `401` lỗi chung như sai mật khẩu, không có `code`. Tài khoản Đã ẩn danh do 36 bổ sung nhánh tương tự.
+- [ ] Nhánh tạo mới/kích hoạt dùng điểm gọi "Tài khoản vừa kích hoạt" của 103 để 30 gắn đơn. Link kích hoạt cũ sau Google không đặt lại mật khẩu hay thay trạng thái được.
+- [ ] Tuần tự hoá với set-password, khoá/đổi email và refresh theo 96. Nếu hai Google/register cùng tạo email, xử lý xung đột unique bằng đọc lại và kiểm quy tắc, không bỏ qua subject/consent. Không cấp phiên từ snapshot Tài khoản đã cũ.
+- [ ] Unit giả `GoogleIdentityVerifier`: tạo mới, thiếu/từ chối đồng ý, phiên bản sai, `PENDING` có/thiếu bằng chứng, `ACTIVE`, subject khác ở cả hai trạng thái, `DISABLED`/nội bộ/Google không hợp lệ. E2e `consent_required` rồi thành công, đúng phiên bản lưu; không có mutation khi thiếu consent; email/Google kích hoạt đồng thời không dùng được link cũ hoặc tạo hai lần kích hoạt; khoá đồng thời không sống lại Tài khoản/phiên.
+- [ ] Cập nhật OpenAPI, tài liệu nghiệp vụ/Auth và phần trạng thái ADR 0026 khi triển khai. UI Google của Storefront phải gửi phiên bản và xử lý nhánh bổ sung đồng ý.
 
-**Ngoài phạm vi.** Header `X-Client-Surface` (Ticket 99). Email của Tài khoản Đã ẩn danh (Ticket 36).
+**Ngoài phạm vi.** Header/bề mặt (99); dữ liệu cũ (104); email Đã ẩn danh (36); gắn đơn vãng lai (30); thu lại đồng ý hàng loạt từ Khách hàng `ACTIVE`.
+
+**Thứ tự merge và phát hành.** Theo loạt Auth trong [README](../../README.md#thứ-tự-thực-hiện); sau 96/103. Chỉ triển khai khi cả ba ứng dụng sẵn sàng theo ADR 0026.
 
 **Tiêu chí hoàn tất.**
 
-- [ ] OpenAPI khai `consent`, `locale` và lỗi `consent_required`. Breaking Change (hành vi lần đầu đổi).
-- [ ] `npm run lint`, `typecheck`, `test`, `test:e2e` đạt.
+- [ ] OpenAPI có `consent`, `policyVersion`, `locale`, lỗi `consent_required`. Breaking Change của lần tạo/kích hoạt cần đồng ý.
+- [ ] `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:e2e` đạt khi triển khai.
+
+## Kết quả
+
+Chưa triển khai. Bổ sung nhánh dữ liệu cũ và phiên bản chính sách theo quyết định rà soát ngày 2026-12-09.

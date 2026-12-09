@@ -151,13 +151,18 @@ flowchart TD
     H --> I{"Link còn hiệu lực?"}
     I -- "Không" --> J["Báo Link không còn hiệu lực, cho gửi lại"]
     J --> E
-    I -- "Có" --> K["Đặt mật khẩu, nhập hai lần (BR-AUTH-03)"]
+    I -- "Có" --> DY{"Có Bằng chứng đồng ý?"}
+    DY -- "Có" --> K["Đặt mật khẩu, nhập hai lần (BR-AUTH-03)"]
+    DY -- "Thiếu" --> CB["Hiện chính sách, checkbox không tick sẵn"]
+    CB --> YN{"Đồng ý đúng phiên bản?"}
+    YN -- "Chưa" --> CB
+    YN -- "Có: ghi bằng chứng cùng bước kích hoạt" --> K
     K --> L["Tài khoản Hoạt động, email đã xác thực"]
     L --> M["Gắn đơn vãng lai cùng email (BR-ORD-08)"]
     M --> N["Đăng nhập luôn"]
 ```
 
-Các nhánh tại bước C đều dẫn tới cùng một thông báo ở bước G (BR-AUTH-01).
+Các nhánh tại bước C đều dẫn tới cùng một thông báo ở bước G (BR-AUTH-01). Đăng ký lại cho Tài khoản đã có chỉ gửi link, không ghi đè hồ sơ hoặc tạo Bằng chứng đồng ý thay chủ Tài khoản. Khi thiếu đồng ý, link chưa bị dùng, Tài khoản chưa kích hoạt và chưa cấp phiên. Phiên bản chính sách phải là bản đã hiển thị và được Backend chấp nhận (ADR 0026).
 
 ### 3.2. Đăng nhập Google trên storefront (US-502)
 
@@ -168,7 +173,12 @@ flowchart TD
     C -- "Tài khoản nội bộ" --> X["Lỗi chung (BR-AUTH-08)"]
     C -- "Chưa có" --> D["Hỏi đồng ý xử lý dữ liệu (CMP-01)"]
     D --> E["Tạo Tài khoản Khách hàng Hoạt động"]
-    C -- "Khách hàng Chờ kích hoạt" --> F["Liên kết Google, chuyển Hoạt động, Link kích hoạt cũ hết hiệu lực"]
+    C -- "Khách hàng Chờ kích hoạt" --> P{"Có Bằng chứng đồng ý?"}
+    P -- "Có" --> F["Liên kết Google, chuyển Hoạt động, Link kích hoạt cũ hết hiệu lực"]
+    P -- "Thiếu" --> PD["Hiện chính sách và checkbox sau khi Google đã xác minh"]
+    PD --> PY{"Đồng ý đúng phiên bản?"}
+    PY -- "Chưa" --> PD
+    PY -- "Có: ghi bằng chứng cùng giao dịch" --> F
     C -- "Khách hàng Hoạt động" --> G["Liên kết Google"]
     C -- "Khách hàng Vô hiệu hoá, hoặc email của Tài khoản Đã ẩn danh" --> X
     E --> H["Gắn đơn vãng lai cùng email (BR-ORD-08)"]
@@ -176,6 +186,8 @@ flowchart TD
     G --> I["Đăng nhập"]
     H --> I
 ```
+
+Thiếu đồng ý thì không liên kết Google, đổi Trạng thái, thu hồi Link kích hoạt hoặc cấp Phiên. Tài khoản Hoạt động không bị bắt đồng ý lại hàng loạt trong đợt chuyển đổi này (ADR 0026).
 
 ### 3.3. Mời và kích hoạt Quản lý shop (US-1001, US-1201)
 

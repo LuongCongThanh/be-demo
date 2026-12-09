@@ -2,11 +2,12 @@
 status: todo
 pr:
 blocked-by:
-  - 17-access-admin-api
+  - 94-two-fixed-roles
   - 28-cod-checkout
   - 33-staff-order-operations
   - 34-returns-refunds
-  - 96-link-activation-and-set-password
+  - 103-signup-activation-and-consent
+  - 98-google-login-links-pending-account
   - 101-back-office-customers
 ---
 
@@ -14,9 +15,9 @@ blocked-by:
 
 **What to build:** Admin có thể cấu hình vận hành và xuất dữ liệu kế toán, trong khi hệ thống ghi Consent, xử lý ErasureRequest và truy cập dữ liệu cá nhân theo quy tắc hợp lệ.
 
-**Blocked by:** 17-access-admin-api, 28-cod-checkout, 33-staff-order-operations, 34-returns-refunds, 96-link-activation-and-set-password, 101-back-office-customers
+**Blocked by:** 94-two-fixed-roles, 28-cod-checkout, 33-staff-order-operations, 34-returns-refunds, 103-signup-activation-and-consent, 98-google-login-links-pending-account, 101-back-office-customers
 
-- [ ] Checkout thu Consent không tick sẵn; lưu riêng consent xử lý dữ liệu và email marketing kèm phiên bản chính sách, thời điểm và kênh. Consent lúc đăng ký và đăng nhập Google lần đầu, cùng bảng `consents`, do Ticket [96](../96-link-activation-and-set-password.md) và [98](../98-google-login-links-pending-account.md) làm (2026-12-07).
+- [ ] Checkout thu Consent không tick sẵn; lưu riêng consent xử lý dữ liệu và email marketing kèm phiên bản chính sách, thời điểm và kênh. Bảng `consents` và interface bằng chứng đồng ý do phần compliance ở Ticket 103 làm; Auth không ghi trực tiếp bảng này. Consent lúc đăng ký, kích hoạt lại Khách hàng cũ thiếu bằng chứng và Google do Ticket [103](../103-signup-activation-and-consent.md) và [98](../98-google-login-links-pending-account.md) làm (rà soát 2026-12-09). Không tạo lại bảng/service đồng ý; checkout gọi cùng interface, gửi và kiểm `policyVersion` của chính sách đã hiển thị, không lưu mặc định một phiên bản thay cho bản client gửi.
 - [ ] Cấu hình FallbackShippingFee, FreeShippingThreshold, CodLimit và ánh xạ phường/xã GHN chỉ bởi Admin, qua Quyền `ADMINISTRATION_SETTINGS_VIEW` và `ADMINISTRATION_SETTINGS_MANAGE` (tên chốt 2026-12-02, workspace `phase-0-decisions` ticket 03); Quản lý shop không có hai Quyền này (Quyền tính từ `AccountType`, Ticket [94](../94-two-fixed-roles.md)). API cho CMS (cms#05/07, quyết định 2026-12-02: Settings ở lại Phase 4 trong ticket này): đọc và cập nhật ba giá trị qua endpoint Back-office; mỗi lần thay đổi ghi lịch sử (giá trị trước/sau, người thực hiện, thời điểm) và có endpoint đọc lịch sử đó.
 - [ ] Yêu cầu xoá dữ liệu chỉ bắt đầu khi mọi đơn liên quan đã chót và không còn Hoàn tiền chờ; hoàn tất chỉ khi tất cả bước bắt buộc thành công.
 - [ ] Đơn Khách vãng lai chưa gắn Tài khoản không dùng yêu cầu xoá trong tài khoản; Staff có thể lập yêu cầu riêng qua kênh hỗ trợ với số điện thoại và mã đơn, xác minh người yêu cầu trước khi xử lý, rồi chỉ ẩn danh khi mọi đơn liên quan đã ở trạng thái cuối và không còn Hoàn tiền chờ (US-1101 AC1, AC4–5; CMP-05).

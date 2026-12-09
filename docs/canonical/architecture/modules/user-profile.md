@@ -32,10 +32,10 @@ Không route nào ở đây đọc header này ([auth.md §4.1](./auth.md#41-hea
 
 ### 4.2. Dùng chung mọi loại Tài khoản (2)
 
-| Method  | Path  | Auth      | Use-case        | Ghi chú                                                                        |
-| ------- | ----- | --------- | --------------- | ------------------------------------------------------------------------------ |
-| `GET`   | `/me` | Đăng nhập | —               | Tài khoản đang đăng nhập; Tài khoản nội bộ có thêm Vai trò và Quyền (từ token) |
-| `PATCH` | `/me` | Đăng nhập | US-506, US-1204 | Họ tên. Khách hàng có thêm số điện thoại và ngôn ngữ. Không sửa email          |
+| Method  | Path  | Auth      | Use-case        | Ghi chú                                                                                                                              |
+| ------- | ----- | --------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET`   | `/me` | Đăng nhập | —               | Tài khoản đang đăng nhập; Tài khoản nội bộ thêm Vai trò/Quyền tính từ hằng số theo AccountType (94/100), không đọc claim permissions |
+| `PATCH` | `/me` | Đăng nhập | US-506, US-1204 | Họ tên. Khách hàng có thêm số điện thoại và ngôn ngữ. Không sửa email                                                                |
 
 Đổi mật khẩu khi đang đăng nhập (`PUT /me/password`) là của `auth` ([auth.md §4.2](./auth.md#42-dùng-chung-mọi-loại-tài-khoản-7)). Controller của route dùng chung nằm ở `presentation/controllers/`.
 
@@ -70,7 +70,7 @@ Use-case ở [business/08](../../business/08-customer-account.md), US-1301 và U
 | `GET`  | `/admin/customers`             | US-1301 AC1 | Phân trang; `q` tìm theo email hoặc số điện thoại; lọc `status`. Tìm theo số điện thoại thì ghi lịch sử truy cập (CMP-07, Ticket 36); theo email thì không |
 | `GET`  | `/admin/customers/:id`         | US-1301 AC2 | Hồ sơ, Trạng thái, cách đăng nhập, đơn đã gắn, lý do khoá gần nhất. Không trả sổ địa chỉ. Ghi lịch sử truy cập khi có (CMP-07, Ticket 36)                  |
 | `POST` | `/admin/customers/:id/disable` | US-1302 AC1 | Body `{ reason }` bắt buộc. Một transaction: Vô hiệu hoá, `session_version += 1`, thu hồi refresh token và token email còn hạn (qua `AuthService`), audit  |
-| `POST` | `/admin/customers/:id/enable`  | US-1302 AC5 | Có mật khẩu hoặc `google_subject` thì về Hoạt động, không thì về Chờ kích hoạt. Ghi audit                                                                  |
+| `POST` | `/admin/customers/:id/enable`  | US-1302 AC5 | Có mật khẩu hoặc `google_subject` thì về Hoạt động, không thì về Chờ kích hoạt. Audit cùng giao dịch                                                       |
 
 Tài khoản Đã ẩn danh: `disable` và `enable` trả `409`. `:id` không phải Khách hàng: `404`.
 
@@ -79,6 +79,8 @@ Tài khoản Đã ẩn danh: `disable` và `enable` trả `409`. `:id` không ph
 ### 5.1. Khoá Tài khoản Quản lý shop
 
 Trong một giao dịch: `user-profile` khoá dòng `users` (`findStaff` với `lockForUpdate`), gọi `AuthService.changeStatus` (chặn Admin, tăng `session_version`, thu hồi refresh token), đọc lại Tài khoản rồi ghi audit `staff.disable`/`staff.enable`. Đã ở trạng thái đích thì không làm gì, không ghi audit.
+
+Thiết kế đích bổ sung theo rà soát 2026-12-09: thao tác Staff/Khách hàng gọi Auth và ghi audit trong cùng transaction của `user-profile`; gửi thư sau commit. Chưa có Lời mời trong lịch sử Staff cũ thì trả null, không tạo lịch sử giả. `hasPassword` chỉ phản ánh hash được lưu, có giới hạn Google cũ theo Ticket 104. Đổi mật khẩu ở 100 thu hồi mọi token cũ rồi cấp cặp mới cho trình duyệt gọi, không cần nhận refresh cookie ở `/me/password` (ADR 0026).
 
 ## 6. Hiện trạng triển khai (as-built)
 

@@ -8,7 +8,7 @@ PostgreSQL, 49 bảng chia theo module (xem [`architecture/02-modules.md`](./02-
 
 | Module             | Bảng                                                                                                                                              |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| auth               | `users` (cột đăng nhập), `user_auth_providers`, `refresh_tokens`, `password_reset_tokens`, `email_verification_tokens`, `guest_order_sessions`    |
+| auth               | `users` (cột đăng nhập), `user_auth_providers`, `refresh_tokens`, `auth_email_tokens`, `guest_order_sessions`                                     |
 | user-profile       | `users` (cột hồ sơ: họ tên, số điện thoại, ngôn ngữ), `customer_addresses` ([ADR 0023](../adr/0023-split-identity-into-auth-and-user-profile.md)) |
 | catalog            | `categories`, `category_translations`, `products`, `sizes`, `colors`, `product_variants`, `product_images`, `product_sales_stats`                 |
 | pricing            | `sale_prices`, `vouchers`, `voucher_usages`                                                                                                       |
@@ -168,21 +168,21 @@ Ký hiệu: **PK**, **FK**, **UK** (unique), **NN** (not null), **IX** (index).
 
 Một dòng cho mỗi Tài khoản: Khách hàng, Staff hoặc Admin (`business/02` §1). Mỗi email chỉ thuộc một Tài khoản.
 
-| Cột                    | Kiểu                            | Ràng buộc         | Ghi chú                                                                                      |
-| ---------------------- | ------------------------------- | ----------------- | -------------------------------------------------------------------------------------------- |
-| id                     | uuid                            | PK                |                                                                                              |
-| role                   | enum `CUSTOMER`/`STAFF`/`ADMIN` | NN                | ADR 0005. `GUEST` không có dòng                                                              |
-| email                  | citext                          | UK, NN            | so khớp không phân biệt hoa thường (BR-ORD-08)                                               |
-| email_verified_at      | timestamptz                     |                   |                                                                                              |
-| password_hash          | text                            |                   | null nếu chỉ đăng nhập Google                                                                |
-| full_name              | text                            | NN                |                                                                                              |
-| phone                  | text                            |                   |                                                                                              |
-| locale                 | enum `vi`/`en`                  | NN, default `vi`  | BR-NTF-02, US-505                                                                            |
-| status                 | enum `ACTIVE`/`DISABLED`        | NN                |                                                                                              |
-| session_version        | int                             | NN, default 0     | tăng khi vô hiệu hoá/đổi mật khẩu → mọi phiên mất hiệu lực ngay (`business/02` §4, ADR 0005) |
-| marketing_opt_in       | boolean                         | NN, default false | CMP-03 (bằng chứng ở `consents`)                                                             |
-| anonymized_at          | timestamptz                     |                   | CMP-05                                                                                       |
-| created_at, updated_at | timestamptz                     | NN                |                                                                                              |
+| Cột                    | Kiểu                               | Ràng buộc         | Ghi chú                                                                                      |
+| ---------------------- | ---------------------------------- | ----------------- | -------------------------------------------------------------------------------------------- |
+| id                     | uuid                               | PK                |                                                                                              |
+| role                   | enum `CUSTOMER`/`STAFF`/`ADMIN`    | NN                | ADR 0005. `GUEST` không có dòng                                                              |
+| email                  | citext                             | UK, NN            | so khớp không phân biệt hoa thường (BR-ORD-08)                                               |
+| email_verified_at      | timestamptz                        |                   |                                                                                              |
+| password_hash          | text                               |                   | null khi chưa đặt mật khẩu/Google mới; Google cũ giữ theo 104 nếu không rõ nguồn gốc hash    |
+| full_name              | text                               |                   | Khách hàng mới bắt buộc; Staff chưa đặt tên cho phép null (97)                               |
+| phone                  | text                               |                   |                                                                                              |
+| locale                 | enum `vi`/`en`                     | NN, default `vi`  | BR-NTF-02, US-505                                                                            |
+| status                 | enum `PENDING`/`ACTIVE`/`DISABLED` | NN                | PENDING ở 96/104; Đã ẩn danh bổ sung bởi 36                                                  |
+| session_version        | int                                | NN, default 0     | tăng khi vô hiệu hoá/đổi mật khẩu → mọi phiên mất hiệu lực ngay (`business/02` §4, ADR 0005) |
+| marketing_opt_in       | boolean                            | NN, default false | CMP-03 (bằng chứng ở `consents`)                                                             |
+| anonymized_at          | timestamptz                        |                   | CMP-05                                                                                       |
+| created_at, updated_at | timestamptz                        | NN                |                                                                                              |
 
 #### `user_auth_providers`
 
@@ -211,20 +211,36 @@ UK `(provider, provider_subject)`. Tài khoản nội bộ không được liên
 | is_default             | boolean     | NN                         | partial UK `(user_id) WHERE is_default` |
 | created_at, updated_at | timestamptz | NN                         |                                         |
 
-#### `refresh_tokens`, `password_reset_tokens`, `email_verification_tokens`
+#### `refresh_tokens`
 
-Cùng khuôn: chỉ lưu **hash** token, không lưu token thô. `refresh_tokens` xoay vòng mỗi lần refresh; token đặt lại mật khẩu/xác minh email dùng một lần, có hạn.
+Chỉ lưu **hash** token; `refresh_tokens` xoay vòng mỗi lần refresh. Hai bảng token email cũ được giữ trong PR trung gian, gỡ ở 103 sau khi chuyển hết producer/consumer (ADR 0026).
 
-| Cột                                | Kiểu        | Ràng buộc                  | Ghi chú                                                                                 |
-| ---------------------------------- | ----------- | -------------------------- | --------------------------------------------------------------------------------------- |
-| id                                 | uuid        | PK                         |                                                                                         |
-| user_id                            | uuid        | FK → users CASCADE, NN, IX |                                                                                         |
-| token_hash                         | text        | UK, NN                     |                                                                                         |
-| expires_at                         | timestamptz | NN                         |                                                                                         |
-| session_version                    | int         | NN                         | _(chỉ `refresh_tokens`)_ khác `users.session_version` → token vô hiệu                   |
-| revoked_at / used_at / verified_at | timestamptz |                            | tương ứng từng bảng                                                                     |
-| user_agent, ip_hmac                | text        |                            | _(chỉ `refresh_tokens`)_ IP dạng HMAC ([05-auth-security.md](./05-auth-security.md) §8) |
-| created_at                         | timestamptz | NN                         |                                                                                         |
+| Cột                 | Kiểu        | Ràng buộc                  | Ghi chú                                                                                 |
+| ------------------- | ----------- | -------------------------- | --------------------------------------------------------------------------------------- |
+| id                  | uuid        | PK                         |                                                                                         |
+| user_id             | uuid        | FK → users CASCADE, NN, IX |                                                                                         |
+| token_hash          | text        | UK, NN                     |                                                                                         |
+| expires_at          | timestamptz | NN                         |                                                                                         |
+| session_version     | int         | NN                         | _(chỉ `refresh_tokens`)_ khác `users.session_version` → token vô hiệu                   |
+| revoked_at          | timestamptz |                            | thời điểm thu hồi refresh token                                                         |
+| user_agent, ip_hmac | text        |                            | _(chỉ `refresh_tokens`)_ IP dạng HMAC ([05-auth-security.md](./05-auth-security.md) §8) |
+| created_at          | timestamptz | NN                         |                                                                                         |
+
+#### `auth_email_tokens`
+
+Mô hình đích theo 96/97 và [ADR 0026](../adr/0026-auth-legacy-consent-and-coordinated-release.md), chưa có trong schema hiện tại.
+
+| Cột                 | Kiểu                                            | Ràng buộc                  | Ghi chú                                            |
+| ------------------- | ----------------------------------------------- | -------------------------- | -------------------------------------------------- |
+| id                  | uuid                                            | PK                         |                                                    |
+| user_id             | uuid                                            | FK → users CASCADE, NN, IX | Auth sở hữu                                        |
+| type                | enum `activation`/`password_reset`/`invitation` | NN                         | Lời mời thêm ở 97                                  |
+| token_hash          | text                                            | UK, NN                     | Không lưu token thô                                |
+| expires_at          | timestamptz                                     | NN                         | Kích hoạt/Lời mời 24 giờ, reset 1 giờ              |
+| used_at, revoked_at | timestamptz                                     |                            | Chưa dùng, chưa thu hồi và chưa hết hạn mới hợp lệ |
+| created_at          | timestamptz                                     | NN                         |                                                    |
+
+Phát hành/thay thế/dùng token khoá theo Tài khoản, kiểm lại điều kiện trong giao dịch; tối đa một token cùng loại còn dùng được, không dùng hai lần. Dùng token cùng giao dịch với đổi mật khẩu/trạng thái, đồng ý nếu thiếu và cấp phiên. Không áp job xoá reset/verification cũ cho lịch sử bảng này: 97 cần Lời mời mới nhất để suy ra trạng thái.
 
 #### `guest_order_sessions`
 
@@ -860,7 +876,7 @@ CMP-01..03.
 | ip_hmac        | text                                     |                      |                                        |
 | created_at     | timestamptz                              | NN                   |                                        |
 
-CHECK ít nhất một trong `user_id`/`order_id`. Chỉ thêm, không sửa — đổi ý là một dòng mới (CMP-02, CMP-03).
+CHECK ít nhất một trong `user_id`/`order_id`. Chỉ thêm, không sửa — đổi ý là một dòng mới (CMP-02, CMP-03). `policy_version` là bản client đã hiển thị và Backend kiểm khi ghi, không tự gán lại sau đó. 103 triển khai bảng/interface do compliance sở hữu; 98/36 dùng lại. Bù đồng ý sau khi kiểm link/Google dùng `channel=account`, đăng ký mới dùng `signup` (ADR 0026).
 
 #### `data_erasure_requests`
 
@@ -962,16 +978,16 @@ Tổng Hoàn tiền ≤ số thực nhận (BR-REF-06); lượt Voucher (BR-VCH-
 
 Thời hạn theo [`business/06-compliance.md`](../business/06-compliance.md) §5; job ở [`architecture/07-async-events-jobs.md`](./07-async-events-jobs.md) §4.
 
-| Bảng                                                                                           | Xử lý                                                                    |
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `outbox_events`                                                                                | xoá dòng `done` sau 90 ngày                                              |
-| `email_logs`                                                                                   | sau 90 ngày đặt `recipient`, `amount` = null, giữ dòng                   |
-| `refresh_tokens`, `password_reset_tokens`, `email_verification_tokens`, `guest_order_sessions` | xoá dòng hết hạn/đã dùng (job định kỳ)                                   |
-| `checkout_quotes`                                                                              | xoá dòng hết hạn không gắn đơn                                           |
-| `idempotency_keys`                                                                             | xoá sau `expires_at`                                                     |
-| `carts`                                                                                        | `expired` sau 30 ngày không hoạt động (BR-CRT-02), xoá sau đó            |
-| `payment_notifications.raw_payload`, `shipments.creation_input`, địa chỉ trên `orders`         | **[Cần xác minh trước go-live]**, chỉ ẩn danh khi có Yêu cầu xoá dữ liệu |
-| `users`, `orders`, `customer_addresses`, `consents`                                            | ẩn danh theo CMP-05, không xoá dòng                                      |
+| Bảng                                                                                   | Xử lý                                                                                          |
+| -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `outbox_events`                                                                        | xoá dòng `done` sau 90 ngày                                                                    |
+| `email_logs`                                                                           | sau 90 ngày đặt `recipient`, `amount` = null, giữ dòng                                         |
+| `refresh_tokens`, `guest_order_sessions`                                               | xoá dòng hết hạn/đã dùng (job định kỳ); không áp dụng cho lịch sử `auth_email_tokens` (103/97) |
+| `checkout_quotes`                                                                      | xoá dòng hết hạn không gắn đơn                                                                 |
+| `idempotency_keys`                                                                     | xoá sau `expires_at`                                                                           |
+| `carts`                                                                                | `expired` sau 30 ngày không hoạt động (BR-CRT-02), xoá sau đó                                  |
+| `payment_notifications.raw_payload`, `shipments.creation_input`, địa chỉ trên `orders` | **[Cần xác minh trước go-live]**, chỉ ẩn danh khi có Yêu cầu xoá dữ liệu                       |
+| `users`, `orders`, `customer_addresses`, `consents`                                    | ẩn danh theo CMP-05, không xoá dòng                                                            |
 
 ## 7. As-built inventory — database
 

@@ -85,3 +85,14 @@ Không file nào trong `src/`, `prisma/`, `scripts/`, `test/` đọc các biến
 - `.env.example` ghi `FRONTEND_URL` để trống thì mặc định `http://localhost:3000`. Theo §1, giá trị rỗng không rơi về mặc định: link đặt lại mật khẩu thành `/reset-password?token=…`. Mặc định chỉ áp khi xoá hẳn dòng.
 - `.env.example` ghi `OPENAPI_URL` mặc định `http://localhost:3000/docs-json`; script dùng `http://localhost:8080/docs-json`.
 - Các biến ở §4 nằm trong `.env.example` mà không có code đọc.
+
+## 6. Cấu hình Auth đích, chưa được code đọc
+
+Các biến dưới đây **chưa có validate/consumer** và không nằm trong bảng as-built §2. Khi triển khai phải thêm validate, `.env.example` và test; ghi trong tài liệu không làm biến có hiệu lực.
+
+| Biến                     | Ticket | Yêu cầu khi triển khai                                                                                                                                                                             |
+| ------------------------ | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CMS_URL`                | 96/103 | Gốc URL back-office cho `/set-password?token=…`; validate URL hợp lệ. CORS của 99 cho origin CMS và header `X-Client-Surface`.                                                                     |
+| `PRIVACY_POLICY_VERSION` | 103    | Chuỗi không rỗng, bắt buộc, không có mặc định giả. Phiên bản được chấp nhận khi thu đồng ý mới; client gửi bản thực sự hiển thị, Backend kiểm khớp. Release đồng bộ nội dung/phiên bản (ADR 0026). |
+
+`ip_hmac` của bằng chứng cho phép null. 103 không lưu IP thô hoặc giả định đã có HMAC/log masking; đó vẫn là mục tiêu ở 05-auth-security §9.1.

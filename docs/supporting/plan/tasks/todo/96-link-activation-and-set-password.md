@@ -4,38 +4,38 @@ pr:
 blocked-by: []
 ---
 
-# Activate accounts by email link and add one set-password endpoint
+# Build shared email tokens and the set-password flow
 
 Cross-repo blocked by: —
 
 ## Yêu cầu
 
-**Vấn đề.** Hiện đăng ký nhận mật khẩu và số điện thoại ngay (`RegisterDto`), không nhận đồng ý dữ liệu, rồi xác thực email bằng mã 6 chữ số hạn 10 phút. Email đã có Tài khoản thì trả `409`, lộ việc email tồn tại. [ADR 0022](../../../../canonical/adr/0022-two-fixed-roles-and-link-based-activation.md) và US-501, US-503 đổi sang: xác thực email trước bằng **Link kích hoạt**, đặt mật khẩu sau, và mọi phản hồi không lộ email (BR-AUTH-01). Luồng: [business/07 §3.1, §3.5](../../../../canonical/business/07-identity-access.md), [architecture/05-auth-security.md §10.3](../../../../canonical/architecture/05-auth-security.md). API: [architecture/modules/auth.md §4.2–4.3](../../../../canonical/architecture/modules/auth.md#4-api-thiết-kế-mục-tiêu).
+**Vấn đề.** Token xác thực và đặt lại đang ở hai bảng; đặt lại chưa tăng `session_version`, bước dùng token nằm ngoài giao dịch đổi mật khẩu. [ADR 0022](../../../../canonical/adr/0022-two-fixed-roles-and-link-based-activation.md) yêu cầu một endpoint đặt mật khẩu; [ADR 0026](../../../../canonical/adr/0026-auth-legacy-consent-and-coordinated-release.md) ghi kết quả rà soát 2026-12-09. Ticket này giữ cơ chế dùng chung; đăng ký/consent sang [103](./103-signup-activation-and-consent.md), dữ liệu cũ sang [104](./104-legacy-auth-data-conversion.md).
 
 **Phạm vi.**
 
-- [ ] Mô hình: `users.password_hash` cho phép null; `UserStatus` thêm `PENDING` (Chờ kích hoạt); họ tên vẫn bắt buộc với Khách hàng; `phone` không bắt buộc lúc đăng ký. Chỉ Tài khoản `ACTIVE` đăng nhập được.
-- [ ] Bảng `consents` theo [architecture/11-database.md](../../../../canonical/architecture/11-database.md) (phần `consents`), chỉ thêm, không sửa. Đăng ký lưu một dòng `purpose=data_processing`, `granted=true`, `policy_version`, `channel=signup`, `ip_hmac` (CMP-01, CMP-02).
-- [ ] `POST /auth/register` body `{ email, fullName, consent, locale }`. Thiếu `consent=true` thì `400`. Luôn trả cùng một phản hồi `202` "Kiểm tra email để kích hoạt tài khoản" (US-501 AC3):
-  - email mới: tạo Khách hàng `PENDING`, lưu `emailLocale`/`interfaceLocale` = `locale` (BR-AUTH-10), gửi Link kích hoạt;
-  - Khách hàng `PENDING`: gửi Link kích hoạt mới, link cũ hết hiệu lực;
-  - Khách hàng `ACTIVE` hoặc `DISABLED`, Tài khoản nội bộ: gửi thư "có người vừa thử đăng ký"; không đổi gì.
-- [ ] Token một lần chung cho Link kích hoạt và link đặt lại: lưu hash, có loại (`activation`, `password_reset`; Ticket 97 thêm `invitation`), hạn 24 giờ cho kích hoạt và 1 giờ cho đặt lại (BR-AUTH-02, 04). Tạo token mới thì thu hồi token cùng loại còn hạn của Tài khoản đó. Thay bảng `email_verification_tokens` và `password_reset_tokens` bằng một bảng nếu gọn hơn; ghi lựa chọn vào `## Kết quả`.
-- [ ] `POST /auth/resend-activation` body `{ email }`: luôn cùng phản hồi; chỉ Khách hàng `PENDING` nhận link mới. Giới hạn theo email như `forgot-password` hiện tại.
-- [ ] `POST /auth/set-password` body `{ token, password }` (BR-AUTH-03 kiểm ở server; ô nhập lại là việc của client). Một transaction: kiểm token chưa dùng, chưa hết hạn; đặt mật khẩu; với `activation` thì `PENDING → ACTIVE`, `email_verified_at = now`; với `password_reset` thì `session_version += 1` và thu hồi mọi refresh token (BR-AUTH-06); đánh dấu token đã dùng. Thành công thì cấp phiên như login. Token sai, đã dùng, quá hạn: `400` cùng một mã lỗi "link không còn hiệu lực".
-- [ ] `POST /auth/forgot-password` (US-503, US-1203): Tài khoản `ACTIVE` nhận link đặt lại; Khách hàng `PENDING` nhận Link kích hoạt mới; `DISABLED`, Tài khoản nội bộ `PENDING`, không có Tài khoản: không gửi gì. Mọi link email (kích hoạt, đặt lại, Lời mời) có dạng `{gốc}/set-password?token=…`, gốc là `FRONTEND_URL` cho Khách hàng, `CMS_URL` (biến mới, khai ở [architecture/12-configuration.md](../../../../canonical/architecture/12-configuration.md)) cho Tài khoản nội bộ. Storefront và CMS dựng trang ở đúng path này (Storefront Ticket 81, CMS Ticket 13); bỏ path `/reset-password` cũ. Khách hàng chỉ có Google (chưa có mật khẩu) đặt mật khẩu lần đầu bằng luồng này (US-503 AC4).
-- [ ] Gỡ `POST /auth/verify-email`, `POST /auth/resend-verification`, `POST /auth/reset-password`, mã 6 chữ số và `MAX_VERIFY_ATTEMPTS`.
-- [ ] Email: Link kích hoạt, thư "có người thử đăng ký", link đặt lại, theo [business/07 §5](../../../../canonical/business/07-identity-access.md#5-email-của-luồng-định-danh), song ngữ vi/en cho Khách hàng.
-- [ ] Test e2e: mỗi nhánh của đăng ký nhận cùng phản hồi và đúng thư (kiểm bằng mail sink); kích hoạt rồi được đăng nhập; link dùng lại, quá hạn, bị thay đều `400`; Tài khoản `PENDING` đăng nhập bằng mật khẩu thì `401` lỗi chung; đặt lại mật khẩu thu hồi mọi phiên.
-- [ ] Viết lại `architecture/modules/auth.md` §5.1, §10, `05-auth-security.md` §9.2 và `11-database.md` (`password_hash` null, `PENDING`, bảng token) cho khớp.
+- [ ] Cho phép `users.password_hash` và `phone` null, thêm `UserStatus.PENDING`. Chỉ `ACTIVE` được đăng nhập, refresh hoặc dùng access token; kiểm cả đường JWT, refresh và cấp phiên, không chỉ login. Chưa chuyển dữ liệu cũ trong ticket này.
+- [ ] Tạo `auth_email_tokens` do `auth` sở hữu: `user_id`, `type` (`activation`, `password_reset`; 97 thêm `invitation`), `token_hash` duy nhất, `expires_at`, `used_at`, `revoked_at`, `created_at`. Chỉ lưu hash; kích hoạt 24 giờ, đặt lại 1 giờ. Tạo mới/thu hồi token cùng loại tuần tự hoá theo Tài khoản, tối đa một token cùng loại còn dùng được kể cả hai request đồng thời.
+- [ ] `POST /auth/set-password` body `{ token, password, consent?, policyVersion? }`; hai trường cuối tích hợp ở 103 khi kích hoạt Khách hàng thiếu bằng chứng, không bắt buộc với đặt lại/Lời mời. Mật khẩu theo BR-AUTH-03; nhập lại là việc client.
+- [ ] Băm mật khẩu trước giao dịch, không thay trạng thái token trước khi băm. Một giao dịch: khoá Tài khoản; đọc lại trạng thái/loại và hiệu lực token (chưa dùng, chưa thu hồi, `expires_at > now`); đặt mật khẩu; đánh dấu đã dùng, thu hồi token cùng loại còn lại. `activation` chỉ cho `CUSTOMER PENDING`, chuyển `ACTIVE`, ghi `email_verified_at`; `password_reset` chỉ cho `ACTIVE`, tăng `session_version`, thu hồi mọi refresh token. Cấp phiên với version mới trong cùng giao dịch để không cấp sau một thao tác khoá/đổi email đã hoàn tất. Rollback giữ token chưa dùng, không để lại phiên mới.
+- [ ] Token sai, đã dùng, quá hạn, bị thu hồi hoặc sai trạng thái/loại Tài khoản: `400`, `code: invalid_link`. Hai lần dùng đồng thời chỉ một request được đổi mật khẩu/cấp phiên.
+- [ ] Thêm `code` tuỳ chọn vào lỗi nghiệp vụ, `AllExceptionsFilter`, schema lỗi OpenAPI theo [ADR 0025](../../../../canonical/adr/0025-optional-error-code-for-client-branching.md). Ticket này sở hữu hạ tầng cho `invalid_link` và `consent_required`; 103/98 tích hợp nhánh thiếu đồng ý. Lỗi chống dò giữ body và không có `code`. Cập nhật convention lỗi khi triển khai.
+- [ ] Cơ chế dùng token/thu hồi phiên công khai qua `AuthService`, không để `user-profile` ghi bảng Auth. Refresh, khoá, đổi email, dùng token phải cùng quy tắc khoá Tài khoản; refresh không cấp phiên hợp lệ từ version/trạng thái đã cũ.
+- [ ] Cung cấp link đặt lại `{FRONTEND_URL|CMS_URL}/set-password?token=…` theo loại Tài khoản; khi triển khai thêm `CMS_URL` vào validate cấu hình/`.env.example`. Ticket 103 chuyển luồng quên mật khẩu sang cơ chế này.
+- [ ] Giữ bảng/handler xác thực–đặt lại cũ trong PR trung gian chưa triển khai. Ticket 103 chuyển producer/consumer rồi gỡ toàn bộ đường cũ. Không triển khai bản trung gian có hai luồng theo [README](../../README.md#thứ-tự-thực-hiện).
+- [ ] Unit/integration: link một lần/thay link/biên hết hạn; hai lần dùng chỉ một thành công; hai lần phát hành chỉ link cuối hiệu lực; rollback không đốt link. E2e: reset thu hồi access và refresh cũ, phiên mới dùng được; `PENDING`/`DISABLED` không refresh/dùng access token. Giữ hoặc chuyển coverage chống dùng lại reset token hiện có.
+- [ ] Cập nhật mục tiêu/hiện trạng Auth, bảo mật, database và cấu hình đúng phần đã triển khai; không đánh dấu cả ADR 0022 đã xong.
 
-**Ngoài phạm vi.**
+**Ngoài phạm vi.** Đăng ký/consent, chuyển producer email và gỡ route/bảng cũ (103); dữ liệu cũ (104); Lời mời/Lần khoá (97); Google (98); đổi mật khẩu khi đăng nhập/đăng xuất mọi thiết bị (100).
 
-- Gắn đơn vãng lai cùng email khi kích hoạt (BR-ORD-08, US-501 AC7): Ticket [30](./30-buyer-order-access/spec.md). Ticket này chỉ cần để lại một điểm gọi rõ ràng sau khi kích hoạt thành công.
-- Chặn email của Tài khoản Đã ẩn danh (BR-AUTH-09): Ticket [36](./36-compliance-operations-reporting/spec.md).
-- Lời mời Quản lý shop (Ticket 97), Google (Ticket 98).
+**Thứ tự merge và phát hành.** Theo loạt Auth trong [README](../../README.md#thứ-tự-thực-hiện). Đây là nền cho 103/97, chưa phải bản phát hành Auth hoàn chỉnh.
 
 **Tiêu chí hoàn tất.**
 
-- [ ] OpenAPI có `register` mới, `resend-activation`, `set-password`; không còn 3 route cũ. Breaking Change.
-- [ ] `npm run lint`, `typecheck`, `test`, `test:e2e` đạt.
+- [ ] OpenAPI có `set-password`, `invalid_link`, trường lỗi `code` tuỳ chọn; PR nền tảng chưa gỡ route cũ.
+- [ ] Không mất dữ liệu cũ; migration chỉ mở rộng mô hình và thêm bảng mới.
+- [ ] `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:e2e` đạt khi triển khai.
+
+## Kết quả
+
+Chưa triển khai. Tách phạm vi Ticket 96 cũ theo quyết định rà soát ngày 2026-12-09.

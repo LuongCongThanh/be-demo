@@ -15,13 +15,15 @@ Cross-repo blocked by: —
 **Phạm vi.**
 
 - [ ] `POST /auth/login` và `POST /auth/google` đọc header `X-Client-Surface: storefront | backoffice`. Thiếu hoặc giá trị lạ: `400`.
-- [ ] `storefront` chỉ nhận `CUSTOMER`; `backoffice` chỉ nhận `STAFF`, `ADMIN`. Sai loại: `401` với đúng mã và thông báo của sai mật khẩu, và không cấp phiên.
-- [ ] `POST /auth/google` với `backoffice`: `401` lỗi chung (back-office không có đăng nhập Google, US-1202 AC3).
+- [ ] `storefront` chỉ nhận `CUSTOMER`; `backoffice` chỉ nhận `STAFF`, `ADMIN`. Sai loại: `401` với đúng body của sai mật khẩu (không có `code`, ADR 0025), và không cấp phiên. Ở `POST /auth/login`, kiểm bề mặt **sau** khi so mật khẩu đúng, cùng chỗ kiểm `DISABLED`, để thời gian phản hồi không lộ loại Tài khoản.
+- [ ] `POST /auth/google` với `backoffice`: `401` lỗi chung ngay, trước khi xác minh `idToken` (back-office không có đăng nhập Google, US-1202 AC3; không có bí mật nào để lộ).
 - [ ] Các API khác bỏ qua header này; CORS cho phép header.
 - [ ] OpenAPI khai header là bắt buộc ở hai route.
 - [ ] Test e2e: bốn tổ hợp loại Tài khoản × bề mặt; thiếu header `400`; so sánh body lỗi sai bề mặt và sai mật khẩu giống hệt nhau.
 
 **Ngoài phạm vi.** Client gắn header (CMS Ticket 15, Storefront Ticket 50).
+
+**Thứ tự merge và phát hành.** Theo loạt Auth trong [README](../../README.md#thứ-tự-thực-hiện). Rebase/tạo lại migration chưa phát hành sau ticket đứng trước khi cần; không chạy migration hoặc deploy riêng mỗi PR. Bản triển khai cuối chờ Backend, CMS và Storefront cùng sẵn sàng (ADR 0026).
 
 **Tiêu chí hoàn tất.**
 
