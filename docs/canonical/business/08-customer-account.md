@@ -102,6 +102,7 @@ classDiagram
         người xem: Quản lý shop | Admin
         thời điểm
         loại: chi tiết Khách hàng | chi tiết Đơn hàng | tìm theo số điện thoại
+        số điện thoại đã tìm (khi tìm theo số điện thoại)
     }
     class DonHang["Đơn hàng"]
     class Khoa["Lần khoá"]
@@ -111,9 +112,10 @@ classDiagram
     TaiKhoan "1" --> "0..*" YeuCauXoa
     TaiKhoan "1" --> "0..*" Khoa
     LichSuTruyCap "0..*" --> "0..1" TaiKhoan : dữ liệu của ai
+    LichSuTruyCap "0..*" --> "0..1" DonHang : đơn được xem
 ```
 
-- Lịch sử truy cập ghi dữ liệu của Người mua, không chỉ của Khách hàng: mở chi tiết Đơn hàng vãng lai hoặc tìm theo số điện thoại không gắn Tài khoản nào thì bản ghi không trỏ tới Tài khoản (CMP-07).
+- Lịch sử truy cập ghi dữ liệu của Người mua, không chỉ của Khách hàng, và luôn cho biết đã xem dữ liệu của ai (US-1102 AC1, CMP-07): mở chi tiết Khách hàng thì trỏ tới Tài khoản; mở chi tiết Đơn hàng thì trỏ tới Đơn hàng, và tới Tài khoản nếu đơn đã gắn; tìm theo số điện thoại thì lưu số đã tìm.
 - Yêu cầu xoá dữ liệu ghi thời điểm nhận và thời điểm hoàn tất (CMP-06).
 - Mỗi Tài khoản có nhiều nhất một Địa chỉ mặc định; chọn mặc định mới thì địa chỉ cũ thôi là mặc định (US-504).
 - Sau khi ẩn danh, Tài khoản chỉ còn hash của email (BR-AUTH-09); họ tên, số điện thoại và sổ địa chỉ bị ẩn danh hoặc xoá (CMP-05).

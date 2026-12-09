@@ -88,4 +88,4 @@ Ký hiệu: ✅ được phép · ⚠️ được phép có điều kiện (xem 
 - Điều chỉnh Tồn kho thủ công bắt buộc nhập lý do (ví dụ: kiểm kê, hàng lỗi, hàng mẫu).
 - Staff huỷ đơn ở bất kỳ trạng thái nào cũng bắt buộc nhập lý do. Người mua tự huỷ thì không cần.
 - Khoá Tài khoản Khách hàng bắt buộc nhập lý do. Mở khoá thì không cần.
-- Tài khoản Quản lý shop hoặc Khách hàng bị vô hiệu hoá, hoặc Tài khoản Quản lý shop bị Admin đổi email, thì mọi Phiên đăng nhập của tài khoản đó mất hiệu lực ngay (BR-AUTH-06).
+- Tài khoản Quản lý shop hoặc Khách hàng bị vô hiệu hoá, Tài khoản Quản lý shop bị Admin đổi email, hoặc Tài khoản bị ẩn danh, thì mọi Phiên đăng nhập của tài khoản đó mất hiệu lực ngay (BR-AUTH-06).
