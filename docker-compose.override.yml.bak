@@ -1,5 +1,0 @@
-# Cá nhân, gitignored: cổng 5432 trên máy đã bị Postgres cài sẵn chiếm.
-services:
-  postgres:
-    ports: !override
-      - '5433:5432'
