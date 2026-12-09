@@ -1,5 +1,5 @@
 ---
-status: todo
+status: wontfix
 pr:
 blocked-by: []
 ---
@@ -8,9 +8,9 @@ blocked-by: []
 
 ## Yêu cầu
 
-**Blocked by:** —
+**Quyết định (2026-12-09): không làm.** [ADR 0027](../../../../canonical/adr/0027-customer-account-required-to-buy.md) bỏ Giỏ hàng vãng lai và BR-CRT-02; [Ticket 105](../todo/105-remove-guest-checkout.md) gỡ toàn bộ code giỏ vãng lai, nên lỗi này không còn chỗ để xảy ra. Nội dung dưới đây giữ lại để tham khảo.
 
-> Ghi chú 2026-12-09: [ADR 0027](../../../../canonical/adr/0027-customer-account-required-to-buy.md) bỏ giỏ vãng lai và BR-CRT-02. Ticket này sẽ chuyển sang `tasks/wontfix/` theo [Ticket 105](105-remove-guest-checkout.md).
+**Blocked by:** —
 
 **Nguồn:** BR-CRT-02. Phát hiện ở ticket [59](../done/59-cart-e2e.md).
 

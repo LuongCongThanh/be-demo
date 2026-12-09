@@ -1,5 +1,5 @@
 ---
-status: todo
+status: wontfix
 pr:
 blocked-by: []
 ---
@@ -7,6 +7,8 @@ blocked-by: []
 # Lưu hash của `sessionId` giỏ vãng lai, không lưu nguyên văn
 
 ## Yêu cầu
+
+**Quyết định (2026-12-09): không làm.** [ADR 0027](../../../../canonical/adr/0027-customer-account-required-to-buy.md) bỏ Giỏ hàng vãng lai và BR-CRT-02; [Ticket 105](../todo/105-remove-guest-checkout.md) gỡ toàn bộ code giỏ vãng lai, nên lỗi này không còn chỗ để xảy ra. Nội dung dưới đây giữ lại để tham khảo.
 
 **Blocked by:** —
 

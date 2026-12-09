@@ -42,12 +42,12 @@ Code (task 45): `src/modules/cart/` theo kiến trúc chung, không export gì. 
 | `PATCH`  | `/cart/me/items/:itemId` | customer |                                                                                                             |
 | `DELETE` | `/cart/me/items/:itemId` | customer |                                                                                                             |
 
-Route `customer` dùng `@AuthorizeAccountType('CUSTOMER')`. Khách vãng lai gửi `sessionId` của giỏ trong header `X-Cart-Session` (Ticket 66, `storefront/controllers/cart-session.decorator.ts`); thiếu header thì Backend tạo giỏ mới với `sessionId` = `randomUUID()` và trả nó trong response. Server lưu `sessionId` nguyên văn ở `carts.session_id` (`VarChar(64)`, unique, `schema.prisma`), không lưu hash ([Ticket 90](../../../supporting/plan/tasks/todo/90-hash-guest-cart-session.md)).
+Route `customer` dùng `@AuthorizeAccountType('CUSTOMER')`. Khách vãng lai gửi `sessionId` của giỏ trong header `X-Cart-Session` (Ticket 66, `storefront/controllers/cart-session.decorator.ts`); thiếu header thì Backend tạo giỏ mới với `sessionId` = `randomUUID()` và trả nó trong response. Server lưu `sessionId` nguyên văn ở `carts.session_id` (`VarChar(64)`, unique, `schema.prisma`), không lưu hash ([Ticket 90](../../../supporting/plan/tasks/wontfix/90-hash-guest-cart-session.md)).
 
 Header không được kiểm: `cart.controller.ts` (`sessionId()`) đọc nguyên giá trị, không kiểm định dạng UUID hay độ dài. Khi giá trị gửi lên không khớp giỏ `ACTIVE` còn hạn nào, `CartService` tạo giỏ mới dùng **chính giá trị đó** làm `session_id`, nên client tự chọn được `sessionId`. Khoảng trống đã biết:
 
 - Chuỗi dài hơn 64 ký tự làm câu `INSERT` thất bại; lỗi Prisma này không thuộc các mã `AllExceptionsFilter` ánh xạ nên trả 500.
-- Giá trị trùng `session_id` của một giỏ đã hết hạn, đã gộp hoặc đã đặt đơn vi phạm unique → `P2002` → 409 ([Ticket 71](../../../supporting/plan/tasks/todo/71-expired-guest-cart-session.md)).
+- Giá trị trùng `session_id` của một giỏ đã hết hạn, đã gộp hoặc đã đặt đơn vi phạm unique → `P2002` → 409 ([Ticket 71](../../../supporting/plan/tasks/wontfix/71-expired-guest-cart-session.md)).
 
 ## 5. Luồng
 
@@ -61,7 +61,7 @@ Không phát, không nghe.
 
 ## 7. Job
 
-Chưa có job nào. Giỏ vãng lai có `expires_at` = 30 ngày kể từ lần đọc/tạo gần nhất (`CART_TTL_MS`); giỏ quá hạn không được đọc lại nhưng dòng vẫn nằm trong DB (BR-CRT-02; hành vi khi hết hạn: [Ticket 69](../../../supporting/plan/tasks/todo/69-guest-cart-read-extends-ttl.md), [Ticket 71](../../../supporting/plan/tasks/todo/71-expired-guest-cart-session.md)). `CartStatus` chỉ có `ACTIVE`, `CHECKED_OUT`, `MERGED`, không có `expired`.
+Chưa có job nào. Giỏ vãng lai có `expires_at` = 30 ngày kể từ lần đọc/tạo gần nhất (`CART_TTL_MS`); giỏ quá hạn không được đọc lại nhưng dòng vẫn nằm trong DB (BR-CRT-02; hành vi khi hết hạn: [Ticket 69](../../../supporting/plan/tasks/wontfix/69-guest-cart-read-extends-ttl.md), [Ticket 71](../../../supporting/plan/tasks/wontfix/71-expired-guest-cart-session.md)). `CartStatus` chỉ có `ACTIVE`, `CHECKED_OUT`, `MERGED`, không có `expired`.
 
 ## 8. Bao phủ
 

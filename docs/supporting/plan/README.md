@@ -19,9 +19,9 @@ docs/supporting/plan/
 
 | Thư mục                           | Số nhiệm vụ | Ý nghĩa                                           |
 | --------------------------------- | ----------- | ------------------------------------------------- |
-| [tasks/todo/](./tasks/todo)       | 46          | Chưa hoàn tất: 44 `todo`, 2 `in-progress`.        |
+| [tasks/todo/](./tasks/todo)       | 44          | Chưa hoàn tất: 42 `todo`, 2 `in-progress`.        |
 | [tasks/done/](./tasks/done)       | 56          | Đã hợp nhất.                                      |
-| [tasks/wontfix/](./tasks/wontfix) | 3           | Đã quyết định không làm, lý do trong file Ticket. |
+| [tasks/wontfix/](./tasks/wontfix) | 6           | Đã quyết định không làm, lý do trong file Ticket. |
 
 Quy ước:
 
@@ -43,6 +43,8 @@ Quy ước:
 Kế hoạch phát hành liên repo (Phase, việc của từng repo): `docs/business-implementation/plan.md` trong workspace. Initiative đã đóng và tài liệu đã xoá: [chỉ mục archive](../archive/README.md).
 
 Hàng có sẵn và May đo: map quyết định [initiatives/product-offerings/](./initiatives/product-offerings/map.md).
+
+Lát cắt COD trong 5 ngày (lịch, hai track song song, luật chống conflict): [initiatives/five-day-cod-slice/](./initiatives/five-day-cod-slice/map.md).
 
 ### Chưa hoàn tất (`tasks/todo/`)
 
@@ -87,11 +89,8 @@ Nhóm theo module đích ở [02-modules.md §2](../../canonical/architecture/02
 
 | #   | Nhiệm vụ                                                                                                  | Trạng thái | Phụ thuộc |
 | --- | --------------------------------------------------------------------------------------------------------- | ---------- | --------- |
-| 69  | [Đọc giỏ vãng lai phải gia hạn 30 ngày](./tasks/todo/69-guest-cart-read-extends-ttl.md)                   | todo       | —         |
 | 70  | [Giỏ từ chối Biến thể của Sản phẩm không đang bán](./tasks/todo/70-cart-rejects-inactive-product.md)      | todo       | —         |
-| 71  | [Giỏ vãng lai hết hạn trả giỏ trống mới thay vì 409](./tasks/todo/71-expired-guest-cart-session.md)       | todo       | —         |
 | 72  | [`itemId` của giỏ không phải UUID trả 404 hoặc 400, không phải 500](./tasks/todo/72-cart-item-id-uuid.md) | todo       | —         |
-| 90  | [Lưu hash của `sessionId` giỏ vãng lai, không lưu nguyên văn](./tasks/todo/90-hash-guest-cart-session.md) | todo       | —         |
 
 #### `inventory`
 
@@ -106,13 +105,14 @@ Nhóm theo module đích ở [02-modules.md §2](../../canonical/architecture/02
 
 | #   | Nhiệm vụ                                                                                                                | Trạng thái | Phụ thuộc                                                                                                                                              |
 | --- | ----------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 30  | [Tra cứu và xem đơn Buyer](./tasks/todo/30-buyer-order-access.md)                                                       | todo       | 28-cod-checkout, 37-customer-identity-profile, 103-signup-activation-and-consent, 98-google-login-links-pending-account                                |
-| 31  | [Huỷ đơn Buyer và hoàn nghĩa vụ](./tasks/todo/31-buyer-cancellation.md)                                                 | todo       | 28-cod-checkout, 29-online-payment                                                                                                                     |
+| 30  | [Khách hàng xem lịch sử và chi tiết đơn](./tasks/todo/30-buyer-order-access.md)                                         | todo       | 28-cod-checkout, 37-customer-identity-profile                                                                                                          |
+| 31  | [Huỷ đơn COD của Khách hàng và hoàn nghĩa vụ](./tasks/todo/31-buyer-cancellation.md)                                    | todo       | 28-cod-checkout                                                                                                                                        |
 | 33  | [Nghiệp vụ Staff xử lý đơn](./tasks/todo/33-staff-order-operations.md)                                                  | todo       | 27-inventory-availability, 41-migrate-inventory, 32-ghn-fulfillment, 94-two-fixed-roles, 52-after-delivery-rules-design, 53-staff-cod-order-operations |
 | 53  | [Staff xử lý đơn COD cơ bản](./tasks/todo/53-staff-cod-order-operations.md)                                             | todo       | 94-two-fixed-roles, 27-inventory-availability, 28-cod-checkout, 41-migrate-inventory, 51-order-stock-movements                                         |
 | 87  | [Checkout khoá giỏ và đóng giỏ sau khi đặt đơn](./tasks/todo/87-checkout-locks-and-closes-cart.md)                      | todo       | —                                                                                                                                                      |
 | 91  | [Sinh lại Mã đơn khi trùng thay vì làm hỏng request đặt đơn](./tasks/todo/91-retry-order-number-conflict.md)            | todo       | —                                                                                                                                                      |
 | 92  | [Bỏ `PaymentModule` khỏi `imports` của `CheckoutModule` khi chưa dùng](./tasks/todo/92-checkout-drop-payment-import.md) | todo       | —                                                                                                                                                      |
+| 106 | [Huỷ đơn online của Khách hàng và nghĩa vụ hoàn tiền](./tasks/todo/106-buyer-cancellation-online.md)                    | todo       | 29-online-payment, 31-buyer-cancellation                                                                                                               |
 
 #### `payment`
 
@@ -240,7 +240,7 @@ Cập nhật ngày 2026-12-02. Thứ tự giữa bốn repo, các đợt (wave) 
 
 **Phase 1:** [51 movement khi trừ kho](./tasks/todo/51-order-stock-movements.md), [55 khóa Variant theo thứ tự id](./tasks/todo/55-ordered-variant-locks.md).
 
-**Phase 2:** [30 tra cứu và xem đơn Buyer](./tasks/todo/30-buyer-order-access.md); [53 Staff xử lý đơn COD](./tasks/todo/53-staff-cod-order-operations.md) sau 51; [65 danh sách tồn kho và sổ biến động](./tasks/todo/65-inventory-list-movement-history.md) sau 51 và 58.
+**Phase 2:** [30 Khách hàng xem đơn](./tasks/todo/30-buyer-order-access.md); [31 huỷ đơn COD](./tasks/todo/31-buyer-cancellation.md); [53 Staff xử lý đơn COD](./tasks/todo/53-staff-cod-order-operations.md) sau 51; [65 danh sách tồn kho và sổ biến động](./tasks/todo/65-inventory-list-movement-history.md) sau 51 và 58.
 
 **Phase 2, Hàng có sẵn và May đo** ([map quyết định](./initiatives/product-offerings/map.md)): [79](./tasks/todo/79-garment-type-fit-gender.md) → [80](./tasks/todo/80-product-offerings-publish-rule.md) (Breaking Change; CMS và Storefront nâng Contract Version sau khi nó phát hành) → song song [81](./tasks/todo/81-fabrics-and-style-options.md), [83](./tasks/todo/83-suits.md), [84](./tasks/todo/84-storefront-offering-listing.md); [82](./tasks/todo/82-size-charts.md) làm được ngay sau 79, khi đã chốt cột số đo.
 
@@ -248,20 +248,23 @@ Cập nhật ngày 2026-12-02. Thứ tự giữa bốn repo, các đợt (wave) 
 
 1. Nền tảng có thể chuẩn bị song song: [94](./tasks/todo/94-two-fixed-roles.md), [95](./tasks/todo/95-drop-login-lockout.md), [96](./tasks/todo/96-shared-email-tokens-and-set-password.md), [99](./tasks/todo/99-client-surface-header.md). Dùng checkout hiện tại; tạo worktree chỉ khi người dùng yêu cầu/xác nhận theo AGENTS.md.
 2. Ticket 96 cũ tách thành **96 → 103 → 104**: 96 làm token/đặt mật khẩu, [103](./tasks/todo/103-signup-activation-and-consent.md) làm đăng ký/kích hoạt/consent và gỡ đường cũ, [104](./tasks/todo/104-legacy-auth-data-conversion.md) chuyển dữ liệu. 103 sở hữu phần bằng chứng đồng ý của compliance để 98 và 36 dùng lại; không đổi quyền sở hữu bảng sang Auth.
-3. Phụ thuộc chức năng: 97 sau 94/96; 98 sau 96/103; 100 sau 94/96/104; 101 sau 94/96/97/104. Ticket 30 chờ điểm kích hoạt của 103/98; 36 dùng lại bằng chứng đồng ý và phần tích hợp Google đã có. `blocked-by` trong từng ticket là nguồn chuẩn; số ticket mới không có nghĩa phải làm sau mọi số nhỏ hơn.
+3. Phụ thuộc chức năng: 97 sau 94/96; 98 sau 96/103; 100 sau 94/96/104; 101 sau 94/96/97/104. Ticket 30 không còn chờ 103/98 vì ADR 0027 bỏ gắn đơn vãng lai; 36 dùng lại bằng chứng đồng ý và phần tích hợp Google đã có. `blocked-by` trong từng ticket là nguồn chuẩn; số ticket mới không có nghĩa phải làm sau mọi số nhỏ hơn.
 4. **Thứ tự merge cố định:** **95 → 94 → 99 → 96 → 103 → 104 → 98 → 97 → 100 → 101**. PR sau cập nhật theo PR trước; migration chưa phát hành được tạo lại khi cần. Không sửa migration đã áp dụng. Các ticket cùng sửa `users`/`session.service.ts` cần đối chiếu lại source khi bắt đầu.
 5. **Merge khác với triển khai.** 94, 99, 103, 98, 97, 100 phá tương thích. CMS/Storefront giữ PR cập nhật Contract Version tới bản cuối của loạt rồi sửa một lần. Backend cùng CMS 12–16 và Storefront 50/81/82 phải sẵn sàng trước khi triển khai. PR trung gian được giữ handler/bảng cũ để kiểm thử, nhưng không chạy migration hay triển khai riêng. Bản cuối gỡ route cũ, không giữ hai bộ API.
 6. **Điều kiện phát hành:** kiểm Contract Version cuối, header, `/me`, path `/set-password`, checkbox/`consent_required`, `policyVersion` khớp nội dung chính sách, CORS/cookie; thử E2E liên repo. Sao lưu/thử khôi phục trước chuyển đổi; dừng phục vụ Auth cũ khi chạy migration/chuyển ứng dụng; chỉ mở lại sau smoke test các luồng đăng nhập/kích hoạt/Google/đổi mật khẩu và thu hồi phiên. 101 chỉ thêm route nhưng vẫn thuộc bản Auth hoàn chỉnh. Kế hoạch này không tự cho phép chạy migration, deploy hay ghi GitHub.
 
-**Phase 3–5:** 29, 31–36 theo `blocked-by` và Phase của workspace. 25 đóng sau cùng, khi 26–37 đã `done` và kiểm thử end-to-end tổng thể đạt.
+**Phase 3–5:** 29, 32–36 và 106 theo `blocked-by` và Phase của workspace. 25 đóng sau cùng, khi 26–37 đã `done` và kiểm thử end-to-end tổng thể đạt.
 
 ### Không làm (`tasks/wontfix/`)
 
-| #   | Nhiệm vụ                                                                                           | Lý do                                                                       |
-| --- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| 11  | [Triển khai backend miễn phí (Render + Neon)](./tasks/wontfix/11-deploy-render-free.md)            | AWS staging ở Phase 3 của kế hoạch phát hành thay cho bản demo              |
-| 54  | [Đăng nhập Google tôn trọng khoá tài khoản](./tasks/wontfix/54-google-login-lock-check.md)         | ADR 0022 bỏ khoá đăng nhập (2026-12-07); không còn khoá để tôn trọng        |
-| 56  | [Dọn hai ngoại lệ còn lại của kiến trúc chung](./tasks/wontfix/56-application-boundary-cleanup.md) | Kế hoạch phát hành (2026-12-01) hoãn đến sau khi MVP go-live; mở lại khi đó |
+| #   | Nhiệm vụ                                                                                                     | Lý do                                                                       |
+| --- | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| 11  | [Triển khai backend miễn phí (Render + Neon)](./tasks/wontfix/11-deploy-render-free.md)                      | AWS staging ở Phase 3 của kế hoạch phát hành thay cho bản demo              |
+| 54  | [Đăng nhập Google tôn trọng khoá tài khoản](./tasks/wontfix/54-google-login-lock-check.md)                   | ADR 0022 bỏ khoá đăng nhập (2026-12-07); không còn khoá để tôn trọng        |
+| 56  | [Dọn hai ngoại lệ còn lại của kiến trúc chung](./tasks/wontfix/56-application-boundary-cleanup.md)           | Kế hoạch phát hành (2026-12-01) hoãn đến sau khi MVP go-live; mở lại khi đó |
+| 69  | [Đọc giỏ vãng lai phải gia hạn 30 ngày](./tasks/wontfix/69-guest-cart-read-extends-ttl.md)                   | ADR 0027 bỏ Giỏ hàng vãng lai (2026-12-09); Ticket 105 gỡ code              |
+| 71  | [Giỏ vãng lai hết hạn trả giỏ trống mới thay vì 409](./tasks/wontfix/71-expired-guest-cart-session.md)       | ADR 0027 bỏ Giỏ hàng vãng lai (2026-12-09); Ticket 105 gỡ code              |
+| 90  | [Lưu hash của `sessionId` giỏ vãng lai, không lưu nguyên văn](./tasks/wontfix/90-hash-guest-cart-session.md) | ADR 0027 bỏ Giỏ hàng vãng lai (2026-12-09); Ticket 105 gỡ code              |
 
 ### Mức độ xác nhận
 
