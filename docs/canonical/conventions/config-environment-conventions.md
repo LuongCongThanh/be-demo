@@ -52,8 +52,8 @@ Mọi biến môi trường mới **phải** có 1 dòng tương ứng trong `..
 
 ```bash
 # .env.example — mẫu 1 biến optional có giải thích
-# Base URL của frontend — dùng để build link trong email (verify-email,
-# forgot-password). Bỏ trống thì mặc định http://localhost:3000.
+# Base URL của frontend — dùng để build link trong email (kích hoạt,
+# đặt lại mật khẩu). Bỏ trống thì mặc định http://localhost:3000.
 FRONTEND_URL=
 ```
 

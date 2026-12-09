@@ -273,9 +273,9 @@ export const API_TAGS = {
 @Controller('resources')
 export class ResourceController { ... }
 
-@Post('verify-email')
-@ApiOperation({ summary: 'Verify email address using the 6-digit code sent by email' })
-verify(@Body() dto: VerifyEmailDto) { ... }
+@Post('resend-activation')
+@ApiOperation({ summary: 'Email a new activation link to a Customer awaiting activation (same response for every email)' })
+resendActivation(@Body() dto: ResendActivationDto) { ... }
 
 @Get(':id')
 @ApiOkResponse({ type: ResourceResponseDto })

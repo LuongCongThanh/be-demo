@@ -45,6 +45,6 @@ Cùng lần rà đó, chủ shop chốt thứ tự kích hoạt: xác thực ema
 
 ## Trạng thái triển khai
 
-Đã có: hai Vai trò cố định (Ticket 94). Quyền là hằng số trong `src/security/contracts/role-permissions.ts` tính từ `AccountType`, access token không mang Quyền, ba bảng Vai trò và 9 route Vai trò đã gỡ, Admin duy nhất dựa trên `AccountType`.
+Đã có: hai Vai trò cố định (Ticket 94); link đặt mật khẩu dùng chung (Ticket 96); đăng ký, kích hoạt và quên mật khẩu bằng link, đã gỡ mã 6 chữ số (Ticket 103). Quyền là hằng số trong `src/security/contracts/role-permissions.ts` tính từ `AccountType`, access token không mang Quyền, ba bảng Vai trò và 9 route Vai trò đã gỡ, Admin duy nhất dựa trên `AccountType`.
 
-Mục này chỉ ghi phần Vai trò; với các phần khác của quyết định, code chạy theo luồng cũ tới khi Ticket tương ứng xong. Danh sách chỗ khác nhau ở [architecture/modules/auth.md §10](../architecture/modules/auth.md#10-hiện-trạng-triển-khai-as-built). Bổ sung dữ liệu cũ/đồng ý và phát hành phối hợp ở [ADR 0026](./0026-auth-legacy-consent-and-coordinated-release.md). Ticket theo dõi: Backend 94–101, 103, 104 ([supporting/plan/README.md](../../supporting/plan/README.md)), CMS 12–16, Storefront 50, 81, 82.
+Mục này chỉ ghi chi tiết phần Vai trò; với các phần khác của quyết định, code chạy theo luồng cũ tới khi Ticket tương ứng xong. Danh sách chỗ khác nhau ở [architecture/modules/auth.md §10](../architecture/modules/auth.md#10-hiện-trạng-triển-khai-as-built). Bổ sung dữ liệu cũ/đồng ý và phát hành phối hợp ở [ADR 0026](./0026-auth-legacy-consent-and-coordinated-release.md). Ticket theo dõi: Backend 94–101, 103, 104 ([supporting/plan/README.md](../../supporting/plan/README.md)), CMS 12–16, Storefront 50, 81, 82.

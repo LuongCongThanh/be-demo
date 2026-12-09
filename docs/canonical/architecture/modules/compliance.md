@@ -30,6 +30,14 @@ Phần bằng chứng đồng ý được triển khai trước ở Ticket 103, 
 
 Theo [ADR 0026](../../adr/0026-auth-legacy-consent-and-coordinated-release.md), Auth gọi qua Port, adapter của compliance được ghép ở composition root và nhập vào transaction của Auth; không import ngược Nest module. Đây là ngoại lệ giới hạn cho bằng chứng đồng ý với quy tắc `administration` ở 02-modules §3. Các phần erasure/reporting/settings không thuộc ngoại lệ.
 
+**Hiện trạng (Ticket 103).** Chỉ phần bằng chứng đồng ý `data_processing` có code, ở feature `compliance` của module `administration` (`src/modules/administration/compliance/`). Class công khai `AdministrationService` (`administration/services/administration.service.ts`) có ba hàm, thay cho `recordConsent(...)` tổng quát ở bảng trên:
+
+- `acceptsPolicyVersion(policyVersion)`: đúng khi bằng `PRIVACY_POLICY_VERSION`.
+- `hasDataProcessingConsent(userId)`: dòng `data_processing` mới nhất của Tài khoản (`created_at DESC, id DESC`) có `granted=true`. Đã rút đồng ý về sau thì không tính dòng `granted=true` cũ; đổi cấu hình phiên bản không làm bằng chứng cũ hết hiệu lực.
+- `recordDataProcessingConsent(userId, policyVersion, channel)`: thêm một dòng `granted=true` với phiên bản client gửi; `channel` là `SIGNUP` hoặc `ACCOUNT`. Không có hàm sửa hay xoá.
+
+`auth` gọi qua Port `ConsentEvidence`; `src/composition/consent-evidence.module.ts` ghép Port vào `AdministrationService`. Chưa có `marketing_email`, đồng ý lúc checkout, `/me/consents`, `ip_hmac` (luôn `null`), Yêu cầu xoá dữ liệu và `data_access_logs` (Ticket 36).
+
 ## 4. API
 
 | Method  | Path                                                  | Actor    | Ghi chú                                                                                             |
