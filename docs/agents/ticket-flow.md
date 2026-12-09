@@ -47,7 +47,7 @@ Ticket cũ giữ nguyên trạng thái đã ghi, không sửa lại cho khớp b
    - Ticket thêm endpoint cần một e2e happy path; `npm run e2e:contract-report` không được báo thêm operation chưa có e2e.
 8. **Mở PR** vào `dev` theo `git-flow.md` mục 6, ở trạng thái ready for review.
 9. **Đóng Ticket trong cùng PR.** Khi đã có số PR, đẩy thêm một commit: `status: done`, `pr: #N`, mục `## Kết quả` của file Ticket, `git mv` file sang `done/`, sửa link trỏ tới nó và bảng `docs/supporting/plan/README.md`. Ticket thành `done` trên `dev` đúng lúc PR merge. Không mở PR riêng chỉ để đánh dấu `done`. `pr-policy` (R15, `scripts/check-pr-policy.ts`) kiểm trạng thái khớp thư mục và Ticket có ô `[x]` không còn ở `todo`/`ready-for-agent`.
-   - **Bằng chứng test.** Trong cùng PR đóng Ticket, tác giả đổi cột Test của các hàng liên quan ở `docs/canonical/testing/traceability.md` sang `PASS`. Bằng chứng trong ô: đường dẫn file test, SHA commit và lệnh chạy; CI xanh của PR đó tính là bằng chứng. Ticket chỉ `done` khi mọi hàng P0 của nó là `PASS`.
+   - **Bằng chứng test.** Trong cùng PR đóng Ticket, đổi các dòng của Ticket trong traceability sang `PASS` theo [Ghi PASS](../canonical/testing/traceability.md#ghi-pass); Ticket chỉ `done` khi mọi dòng P0 của nó đã `PASS`.
 10. **Review và merge.** Review diff thật và sửa các phát hiện; CI xanh chưa đủ. Ghi kết quả vào dòng `Code review:` của PR body. Rebase lên `origin/dev`. Khi mọi check bắt buộc xanh, báo link PR và chờ người dùng xem; chỉ squash merge sau khi người dùng bảo merge.
 
 ### Hoàn tất

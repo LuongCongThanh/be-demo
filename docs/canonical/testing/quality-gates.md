@@ -6,12 +6,12 @@
 
 ## Lịch chạy
 
-| Giai đoạn | Chạy gì                                                                                                     | Ở đâu                                  |
-| --------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| Local     | Lint, typecheck, unit liên quan đến file đổi; `npm test` trước khi push                                     | Máy dev, hook `pre-commit`, `pre-push` |
-| PR        | Lint, typecheck, `test:cov` (có ngưỡng), `test:e2e` trên Postgres và Redis thật, contract diff, báo cáo e2e | `.github/workflows/ci.yml`             |
-| Release   | Smoke thủ công với sandbox thật của VNPay, MoMo, GHN; xem kết quả CI của commit release                     | Thủ công                               |
-| Nightly   | Mutation testing. **Chưa triển khai**: chưa có Stryker, config hay workflow nightly                         | —                                      |
+| Giai đoạn | Chạy gì                                                                                                                                                                       | Ở đâu                      |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| Local     | `pre-commit`: `agents:check`, `git-policy:test`, oxlint và prettier trên file đã stage; `pre-push`: typecheck (bỏ qua khi chỉ đổi docs hoặc CI). Unit và e2e chạy tay khi cần | Hook husky                 |
+| PR        | Lint, typecheck, `test:cov` (có ngưỡng), `test:e2e` trên Postgres và Redis thật, contract diff, báo cáo e2e                                                                   | `.github/workflows/ci.yml` |
+| Release   | Smoke thủ công với sandbox thật của VNPay, MoMo, GHN; xem kết quả CI của commit release                                                                                       | Thủ công                   |
+| Nightly   | Mutation testing. **Chưa triển khai**: chưa có Stryker, config hay workflow nightly                                                                                           | —                          |
 
 ## Gate không bù được bằng điểm
 
@@ -29,19 +29,17 @@ Một gate fail thì không merge (PR) hoặc không release, dù điểm audit 
 
 ## Metric
 
-| Metric                        | Ngưỡng                                      | Ghi chú                                                        |
-| ----------------------------- | ------------------------------------------- | -------------------------------------------------------------- |
-| Coverage unit, toàn `src/`    | Dòng và statement ≥ 50%, nhánh và hàm ≥ 45% | Sàn chống tụt, không phải mục tiêu; `test:cov` đỏ khi dưới sàn |
-| Coverage unit, `domain/`      | Dòng ≥ 75%, nhánh ≥ 50%                     | `src/modules/**/domain/**`                                     |
-| Coverage unit, `application/` | Dòng ≥ 65%, nhánh ≥ 45%                     | `src/modules/**/application/**`                                |
-| Mutation score                | ≥ 75% trên phạm vi mutation                 | **Chưa triển khai**; không chặn PR khi có                      |
-| Luật P0 đã build có test PASS | 100%                                        | Đo từ traceability                                             |
-| Luật P1 đã build có test PASS | Theo dõi, hướng tới 100%                    |                                                                |
-| Flaky rate                    | < 1%, hướng tới 0                           | Flaky = pass/fail khác nhau khi code và dữ liệu không đổi      |
-| Thời gian CI của PR           | Theo dõi; cảnh báo khi một job vượt 15 phút | Không bỏ test P0 để CI nhanh hơn                               |
-| Lỗi lọt                       | Theo dõi                                    | Mỗi lỗi lọt có regression test khi khả thi                     |
+| Metric                        | Ngưỡng                                                                                                                  | Ghi chú                                                        |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Coverage unit                 | Ngưỡng riêng cho toàn `src/`, cho `domain/` và cho `application/`, đặt ở `coverage.thresholds` trong `vitest.config.ts` | Sàn chống tụt, không phải mục tiêu; `test:cov` đỏ khi dưới sàn |
+| Mutation score                | ≥ 75% trên phạm vi mutation                                                                                             | **Chưa triển khai**; không chặn PR khi có                      |
+| Luật P0 đã build có test PASS | 100%                                                                                                                    | Đo từ traceability                                             |
+| Luật P1 đã build có test PASS | Theo dõi, hướng tới 100%                                                                                                |                                                                |
+| Flaky rate                    | < 1%, hướng tới 0                                                                                                       | Flaky = pass/fail khác nhau khi code và dữ liệu không đổi      |
+| Thời gian CI của PR           | Theo dõi; cảnh báo khi một job vượt 15 phút                                                                             | Không bỏ test P0 để CI nhanh hơn                               |
+| Lỗi lọt                       | Theo dõi                                                                                                                | Mỗi lỗi lọt có regression test khi khả thi                     |
 
-Ngưỡng coverage nằm ở `vitest.config.ts`. Coverage chỉ đo unit test; controller, adapter và bootstrap được e2e phủ nên phần ngoài `domain/` và `application/` có sàn thấp hơn. Chỉ tăng ngưỡng khi số thực tế đã vượt ổn định qua nhiều PR; không bao giờ hạ. Số ngày 2026-12-10: toàn `src/` 53% dòng, 49% nhánh; `domain/` 77% dòng; `application/` 67% dòng.
+Ngưỡng coverage chỉ ghi ở `vitest.config.ts`. Coverage chỉ đo unit test; controller, adapter và bootstrap được e2e phủ nên phần ngoài `domain/` và `application/` có sàn thấp hơn. Chỉ tăng ngưỡng khi số thực tế đã vượt ổn định qua nhiều PR; không bao giờ hạ.
 
 **Phạm vi mutation**, chỉ logic tiền và Tồn kho:
 

@@ -88,7 +88,7 @@ Job `e2e-test` dùng service PostgreSQL (DB `be_demo_test`) và Redis, chạy `p
 
 ### Chạy ở máy
 
-E2E dùng PostgreSQL và Redis cài trên máy, với một DB riêng cho test. E2E ghi dữ liệu thẳng vào DB, nên `test/support/e2e-global-setup.ts` dừng ngay nếu tên DB trong `DATABASE_URL` không kết thúc bằng `_test`.
+E2E dùng PostgreSQL cài trên máy với một DB riêng cho test, và Redis (`docker compose up -d redis` như README, hoặc Redis cài trên máy). E2E ghi dữ liệu thẳng vào DB, nên `test/support/e2e-global-setup.ts` dừng ngay nếu tên DB trong `DATABASE_URL` không kết thúc bằng `_test`.
 
 1. Tạo DB test một lần: `createdb be_demo_test`.
 2. Chép `.env.test.example` thành `.env.test` và điền giá trị. `vitest.config.e2e.ts` nạp `.env.test` trước `.env`, nên e2e không bao giờ dùng `DATABASE_URL` của DB dev. Biến bắt buộc: `DATABASE_URL`, `REDIS_URL`, `JWT_ACCESS_SECRET` (≥ 32 ký tự), `ADMIN_BOOTSTRAP_EMAIL`, `ADMIN_BOOTSTRAP_PASSWORD`, `PRIVACY_POLICY_VERSION`. `GOOGLE_CLIENT_ID` do `vitest.config.e2e.ts` đặt sẵn.

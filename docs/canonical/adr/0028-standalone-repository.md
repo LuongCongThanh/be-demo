@@ -2,7 +2,7 @@
 status: accepted
 date: 2026-12-10
 implementation: done
-supersedes: []
+supersedes: [0014, 0026]
 superseded-by: []
 ---
 
@@ -31,7 +31,3 @@ Chủ repo quyết định ngày 2026-12-10 tách be-demo thành repo độc l�
 - Sửa git policy, hook hay quy trình Ticket thì sửa thẳng trong repo này.
 - Thay thế một phần [ADR 0014](./0014-shared-agent-flow-native-adapters.md) (kế hoạch tách bộ cấu hình agent cho `cms` và `fe-ecommerce-nike-style`) và [ADR 0026](./0026-auth-legacy-consent-and-coordinated-release.md) (phát hành Auth cùng CMS và Storefront: nay client tự pin Contract Version).
 - Tài liệu lịch sử (ADR cũ, Ticket `done`/`wontfix`, `research/`) vẫn nhắc workspace; đó là bản ghi tại thời điểm viết.
-
-## Trạng thái triển khai
-
-- Đã xong trong PR tách repo: workflow PR chạy tại chỗ, bỏ header sync, xoá `docs/agents/workspace.md`, luật kiểm thử đủ trong `docs/canonical/testing/`.
