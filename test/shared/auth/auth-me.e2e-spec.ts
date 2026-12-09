@@ -3,6 +3,7 @@ import request from 'supertest';
 import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
 import { PasswordService } from '#src/modules/auth/services/password/password.service.js';
 import { createTestUser } from '../../support/create-test-user.js';
+import { CLIENT_SURFACE_HEADER, surfaceFor } from '../../support/client-surface.js';
 import { createTestApp } from '../../support/create-test-app.js';
 
 const TEST_EMAIL_DOMAIN = '@auth-me.e2e-test.local';
@@ -44,7 +45,10 @@ describe('Auth — GET /auth/me (e2e)', () => {
   }
 
   async function loginAndGetAccessToken(email: string): Promise<string> {
-    const res = await request(app.getHttpServer()).post('/api/v1/auth/login').send({ email, password: VALID_PASSWORD });
+    const res = await request(app.getHttpServer())
+      .post('/api/v1/auth/login')
+      .set(CLIENT_SURFACE_HEADER, surfaceFor('CUSTOMER'))
+      .send({ email, password: VALID_PASSWORD });
     return res.body.accessToken;
   }
 

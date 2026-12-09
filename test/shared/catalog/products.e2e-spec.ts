@@ -5,6 +5,7 @@ import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
 import { PasswordService } from '#src/modules/auth/services/password/password.service.js';
 import type { AccountType } from '#src/generated/prisma/enums.js';
 import { createTestUser } from '../../support/create-test-user.js';
+import { CLIENT_SURFACE_HEADER, surfaceFor } from '../../support/client-surface.js';
 import { createTestApp } from '../../support/create-test-app.js';
 
 // Prefix cố định cho mọi product/category tạo trong file này — dùng để
@@ -73,7 +74,11 @@ describe('Products — cross-audience contract (e2e)', () => {
       role,
       emailVerifiedAt: new Date(),
     });
-    const res = await request(server()).post('/api/v1/auth/login').send({ email: user.email, password: VALID_PASSWORD }).expect(200);
+    const res = await request(server())
+      .post('/api/v1/auth/login')
+      .set(CLIENT_SURFACE_HEADER, surfaceFor(role))
+      .send({ email: user.email, password: VALID_PASSWORD })
+      .expect(200);
     return res.body.accessToken;
   }
 

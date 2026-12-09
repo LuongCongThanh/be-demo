@@ -8,6 +8,7 @@ import { CategoryTranslationClient } from '#src/modules/catalog/category/infrast
 import { CategoryTranslationService } from '#src/modules/catalog/category/application/category-translation.service.js';
 import { PrismaCategoryTranslationJobRepository } from '#src/modules/catalog/category/infrastructure/prisma-category-translation-job.repository.js';
 import { createTestUser } from '../../support/create-test-user.js';
+import { CLIENT_SURFACE_HEADER, surfaceFor } from '../../support/client-surface.js';
 import { createTestApp } from '../../support/create-test-app.js';
 
 // Prefix cố định cho mọi category tạo trong file này — dùng để cleanup ở
@@ -119,7 +120,11 @@ describe('Categories — Admin CMS (e2e)', () => {
       role,
       emailVerifiedAt: new Date(),
     });
-    const res = await request(server()).post('/api/v1/auth/login').send({ email: user.email, password: VALID_PASSWORD }).expect(200);
+    const res = await request(server())
+      .post('/api/v1/auth/login')
+      .set(CLIENT_SURFACE_HEADER, surfaceFor(role))
+      .send({ email: user.email, password: VALID_PASSWORD })
+      .expect(200);
     return res.body.accessToken;
   }
 

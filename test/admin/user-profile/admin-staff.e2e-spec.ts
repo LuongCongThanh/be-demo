@@ -4,6 +4,7 @@ import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
 import { PasswordService } from '#src/modules/auth/services/password/password.service.js';
 import type { AccountType } from '#src/generated/prisma/enums.js';
 import { createTestUser } from '../../support/create-test-user.js';
+import { CLIENT_SURFACE_HEADER, surfaceFor } from '../../support/client-surface.js';
 import { createTestApp } from '../../support/create-test-app.js';
 
 const TEST_EMAIL_DOMAIN = '@admin-staff.e2e-test.local';
@@ -52,12 +53,12 @@ describe('Admin — staff management (e2e)', () => {
       role,
       emailVerifiedAt: new Date(),
     });
-    const res = await login(user.email).expect(200);
+    const res = await login(user.email, role).expect(200);
     return { id: user.id, email: user.email, token: res.body.accessToken as string };
   }
 
-  function login(email: string, password = VALID_PASSWORD) {
-    return request(server()).post('/api/v1/auth/login').send({ email, password });
+  function login(email: string, role: AccountType = 'STAFF', password = VALID_PASSWORD) {
+    return request(server()).post('/api/v1/auth/login').set(CLIENT_SURFACE_HEADER, surfaceFor(role)).send({ email, password });
   }
 
   async function createStaff(name = 'Nhan Vien A') {

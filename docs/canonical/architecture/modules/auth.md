@@ -151,12 +151,13 @@ Vai trò và Quyền chạy theo §5.4 (Ticket 94): hai Vai trò cố định t�
 
 Đăng nhập không khoá Tài khoản sau nhiều lần sai mật khẩu (BR-AUTH-07): sai bao nhiêu lần cũng chỉ nhận `401` lỗi chung, chống dò mật khẩu chỉ bằng rate limit theo IP của `POST /auth/login` ([05-auth-security.md §7](../05-auth-security.md#7-rate-limiting-webhook-secret-dữ-liệu-cá-nhân)). Bảng `users` không còn cột đếm/khoá đăng nhập (migration `20261209090000_drop_login_lockout`, Ticket 95).
 
+Header `X-Client-Surface` chạy theo §4.1 (Ticket 99): `POST /auth/login` và `POST /auth/google` đọc nó qua `api/controllers/client-surface.decorator.ts`; thiếu hoặc giá trị lạ (phân biệt hoa thường) → `400`. Quy tắc bề mặt nằm ở `models/client-surface.ts`. `SessionService.login` kiểm bề mặt sau khi mật khẩu đúng, cùng chỗ kiểm `DISABLED`, và trả đúng `401` của sai mật khẩu (không có `code`, ADR 0025); `GoogleLoginService` từ chối `backoffice` bằng `401` lỗi chung trước khi xác minh `idToken`. Route khác bỏ qua header; CORS cho phép header ở `bootstrap/cors.ts`. Client phải gắn header: CMS Ticket 15, Storefront Ticket 50.
+
 Đến khi các Ticket theo [ADR 0022](../../adr/0022-two-fixed-roles-and-link-based-activation.md) xong, code vẫn chạy theo cách cũ. Đừng coi §§1–9, [business/07](../../business/07-identity-access.md) hay [05-auth-security.md](../05-auth-security.md) §3 là hành vi hiện tại ở những điểm sau:
 
 - Đăng ký nhận mật khẩu và số điện thoại ngay (`RegisterDto`), không nhận đồng ý dữ liệu, nên **chưa lưu bằng chứng đồng ý** (CMP-01/02); chưa có bù đồng ý cho dữ liệu cũ, chưa kiểm `policyVersion` (Ticket 103, 98), chưa chuyển dữ liệu theo 104.
 - Xác thực email bằng mã 6 chữ số, hạn 10 phút, tối đa 5 lần nhập sai (`services/token.service.ts`, `models/auth-rules.ts`), không phải Link kích hoạt; token lưu ở `password_reset_tokens`/`email_verification_tokens`, chưa có `auth_email_tokens` (Ticket 96, 103). Đăng nhập cần email đã xác minh.
 - Admin tạo Staff kèm mật khẩu ban đầu (`CreateStaffDto.password`); chưa có Lời mời, chưa sửa được email Staff (Ticket 97).
-- `POST /auth/login` chưa đọc `X-Client-Surface`; storefront tự lọc theo `role`, CMS tự chặn `CUSTOMER` bằng 403 riêng (Ticket 99).
 - CMS còn module `src/modules/roles/` và `InternalAccountRoles.vue` gọi 9 route Vai trò đã gỡ, và có thể còn đọc Quyền từ JWT thay vì `GET /auth/me` (CMS Ticket 12).
 - Chưa có `PUT /me/password`; vẫn còn `verify-email`, `resend-verification`, `reset-password`, `GET /auth/me` (§4.5; Ticket 96, 100).
 - `logout-all` chỉ thu hồi refresh token, chưa tăng `session_version` để thu hồi access token ngay (Ticket 100).

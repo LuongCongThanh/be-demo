@@ -5,6 +5,7 @@ import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
 import { PasswordService } from '#src/modules/auth/services/password/password.service.js';
 import { TokenService } from '#src/modules/auth/services/token.service.js';
 import { createTestUser } from '../../support/create-test-user.js';
+import { CLIENT_SURFACE_HEADER, surfaceFor } from '../../support/client-surface.js';
 import { createTestApp } from '../../support/create-test-app.js';
 
 const TEST_EMAIL_DOMAIN = '@auth-logout.e2e-test.local';
@@ -48,7 +49,10 @@ describe('Auth — POST /auth/logout, POST /auth/logout-all (e2e)', () => {
   }
 
   async function loginAndGetTokens(email: string): Promise<{ accessToken: string; rawRefreshToken: string }> {
-    const res = await request(app.getHttpServer()).post('/api/v1/auth/login').send({ email, password: VALID_PASSWORD });
+    const res = await request(app.getHttpServer())
+      .post('/api/v1/auth/login')
+      .set(CLIENT_SURFACE_HEADER, surfaceFor('CUSTOMER'))
+      .send({ email, password: VALID_PASSWORD });
     const setCookie = res.headers['set-cookie'] as unknown as string[];
     const refreshCookie = setCookie.find((c) => c.startsWith('refresh_token='))!;
     const rawRefreshToken = refreshCookie.split(';')[0].split('=')[1];

@@ -5,6 +5,7 @@ import { AccountRepository } from '#src/modules/auth/services/contracts/account.
 import { AuthTokenRepository } from '#src/modules/auth/services/contracts/auth-token.repository.js';
 import { SessionIssuerService, type LoginResult } from '#src/modules/auth/services/login/session-issuer.service.js';
 import { TokenService } from '#src/modules/auth/services/token.service.js';
+import { surfaceAcceptsAccountType, type ClientSurface } from '#src/modules/auth/models/client-surface.js';
 
 export type { LoginResult };
 
@@ -23,7 +24,7 @@ export class SessionService {
     private readonly issuer: SessionIssuerService,
   ) {}
 
-  async login(input: { email: string; password: string }): Promise<LoginResult> {
+  async login(input: { email: string; password: string }, surface: ClientSurface): Promise<LoginResult> {
     const user = await this.accounts.findByEmail(input.email);
 
     // Không tồn tại → lỗi generic, KHÔNG phân biệt với sai password (chống
@@ -42,7 +43,9 @@ export class SessionService {
     // password đúng, để không lộ thêm thông tin cho kẻ đoán sai password.
     // Lỗi chung, giống sai mật khẩu: không lộ việc tài khoản (vd. Staff đã
     // nghỉ việc) tồn tại nhưng bị vô hiệu hoá.
-    if (user.status === 'DISABLED') {
+    // Sai bề mặt (BR-AUTH-08) kiểm cùng chỗ với DISABLED: cùng lỗi, cùng thời
+    // điểm so mật khẩu, nên phản hồi không lộ loại Tài khoản.
+    if (user.status === 'DISABLED' || !surfaceAcceptsAccountType(surface, user.role)) {
       throw new UnauthenticatedError('Invalid email or password');
     }
     if (!user.emailVerifiedAt) {
