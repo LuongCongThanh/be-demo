@@ -1,6 +1,6 @@
 ---
-status: todo
-pr:
+status: done
+pr: #248
 blocked-by: []
 ---
 
