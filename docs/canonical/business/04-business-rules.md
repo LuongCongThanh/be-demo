@@ -1,6 +1,6 @@
 # 04. Quy tắc nghiệp vụ
 
-> Trạng thái: **Đã chốt cho MVP** ([quy ước](../../README.md#trạng-thái-tài-liệu)). Mỗi quy tắc có mã `BR-xxx` để user story và test tham chiếu tới. Quy tắc gồm nhiều ý được tách thành ý con `BR-xxx.n`, mỗi ý kiểm chứng riêng được; mã gốc `BR-xxx` vẫn chỉ cả nhóm.
+> Trạng thái: **Đã chốt cho MVP** ([quy ước](../../README.md#trạng-thái-tài-liệu)). Mỗi quy tắc có mã `BR-xxx` để user story và test tham chiếu tới. Quy tắc gồm nhiều ý được tách thành ý con `BR-xxx.n`, mỗi ý kiểm chứng riêng được; mã gốc `BR-xxx` vẫn chỉ cả nhóm. Quy tắc ghi **Bỏ** là đã rút theo ADR được dẫn; mã giữ lại và không dùng lại.
 > Thuật ngữ dùng theo [GLOSSARY.md](../../../GLOSSARY.md). Việc ghi cho Quản lý shop thì Admin cũng làm được (Admin có mọi Quyền của Quản lý shop, [02](./02-actors-permissions.md) mục 1).
 
 ## 1. Sản phẩm và Danh mục

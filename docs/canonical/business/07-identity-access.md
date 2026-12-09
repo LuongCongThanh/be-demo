@@ -10,7 +10,7 @@ Hai bề mặt, mỗi bề mặt chỉ nhận đúng loại Tài khoản của n
 
 ```mermaid
 flowchart LR
-    guest(["👤 Người chưa đăng nhập"])
+    visitor(["👤 Người chưa đăng nhập"])
     customer(["👤 Khách hàng"])
     google(["🌐 Google"])
     staff(["👤 Quản lý shop"])
@@ -38,8 +38,8 @@ flowchart LR
 
     cli(["Tạo Admin duy nhất · seed"])
 
-    guest --> uc501
-    guest --> uc502b
+    visitor --> uc501
+    visitor --> uc502b
     customer --> uc502a
     customer --> uc502b
     customer --> uc503

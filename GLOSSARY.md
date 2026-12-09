@@ -12,6 +12,10 @@ _Tránh_: user, khách (chung chung), client
 Đã bỏ theo [ADR 0027](docs/canonical/adr/0027-customer-account-required-to-buy.md): không còn mua hàng không cần Tài khoản. Người chưa đăng nhập storefront chỉ xem, tìm và lọc Sản phẩm. Giữ mục này để đọc được tài liệu và code cũ; không dùng cho tính năng mới.
 _Tránh_: anonymous user, khách lẻ
 
+**Người chưa đăng nhập** (`Visitor`):
+Người dùng storefront chưa đăng nhập; chỉ xem, tìm và lọc Sản phẩm (ADR 0027).
+_Tránh_: Khách vãng lai, guest
+
 **Khách hàng** (`Customer`):
 Người mua có Tài khoản đã đăng ký.
 _Tránh_: member, thành viên
@@ -239,7 +243,7 @@ Tổng hàng đang nằm trong Kho, bằng Tồn kho cộng Hàng chờ xuất.
 _Tránh_: tồn thực tế, physical stock
 
 **Kiểm kê** (`StockCount`):
-Việc Staff nhập số đếm thực tế của một Biến thể để điều chỉnh Tồn kho theo chênh lệch với Hàng trên kệ.
+Việc Quản lý shop nhập số đếm thực tế của một Biến thể để điều chỉnh Tồn kho theo chênh lệch với Hàng trên kệ.
 _Tránh_: stocktake, audit kho
 
 **Điều chỉnh tồn kho** (`StockAdjustment`):
@@ -311,7 +315,7 @@ Việc định kỳ hỏi lại Cổng thanh toán hoặc GHN để chốt trạ
 _Tránh_: sync, polling
 
 **Hoàn tiền** (`Refund`):
-Việc trả lại tiền cho Người mua, gắn với đúng một Thanh toán đã nhận tiền; MVP do Staff thực hiện thủ công rồi ghi nhận.
+Việc trả lại tiền cho Người mua, gắn với đúng một Thanh toán đã nhận tiền; MVP do Quản lý shop thực hiện thủ công rồi ghi nhận.
 _Tránh_: chargeback, trả tiền
 
 **Yêu cầu Hoàn tiền** (`RefundRequest`):
@@ -319,7 +323,7 @@ Nghĩa vụ hoàn tiền đã phát sinh nhưng chưa được ghi nhận là đ
 _Tránh_: refund pending
 
 **Cờ cần xử lý** (`Flag`):
-Dấu hiệu gắn lên đơn báo Staff phải can thiệp (tiền sai, tiền về muộn, phí ship dự phòng, Vận đơn lỗi…).
+Dấu hiệu gắn lên đơn báo Quản lý shop phải can thiệp (tiền sai, tiền về muộn, phí ship dự phòng, Vận đơn lỗi…).
 _Tránh_: alert, cảnh báo, issue
 
 ## Đổi trả
@@ -333,7 +337,7 @@ Lý do bắt buộc của một Đổi trả: hàng lỗi (`defective`), giao sa
 _Tránh_: return type, loại đổi trả
 
 **Chấp nhận / Từ chối** (`Accepted` / `Rejected`):
-Kết quả Staff xét Đổi trả theo từng dòng; Chấp nhận khi có ít nhất một sản phẩm được nhận.
+Kết quả Quản lý shop xét Đổi trả theo từng dòng; Chấp nhận khi có ít nhất một sản phẩm được nhận.
 _Tránh_: approve, duyệt
 
 ## Vận chuyển
@@ -343,7 +347,7 @@ _Tránh_: approve, duyệt
 _Tránh_: tracking, delivery order
 
 **Bàn giao** (`Handover`):
-Việc Staff giao gói hàng cho GHN, kích hoạt tạo Vận đơn.
+Việc Quản lý shop giao gói hàng cho GHN, kích hoạt tạo Vận đơn.
 _Tránh_: dispatch, xuất kho
 
 **Hoàn hàng** (`ReturnedToSender`):
@@ -366,7 +370,7 @@ _Tránh_: COD (khi ý là số tiền)
 
 **Thông báo** (`Notification`):
 Tin hệ thống gửi cho Người mua về Đơn hàng hoặc Hoàn tiền của họ; MVP chỉ có một kênh là Email giao dịch.
-_Tránh_: alert (đó là Cờ cần xử lý cho Staff), push, tin nhắn marketing
+_Tránh_: alert (đó là Cờ cần xử lý cho Quản lý shop), push, tin nhắn marketing
 
 **Email giao dịch** (`TransactionalEmail`):
 Thông báo gửi qua email khi đơn đổi trạng thái hoặc Hoàn tiền được ghi nhận, theo ngôn ngữ đã chọn.
@@ -389,7 +393,7 @@ Bản ghi một lần **Người mua** đồng ý hoặc rút đồng ý, gắn 
 _Tránh_: cờ đã đồng ý, checkbox (khi nói về bằng chứng)
 
 **Yêu cầu xoá dữ liệu** (`ErasureRequest`):
-Yêu cầu của Người mua xoá hoặc ẩn danh dữ liệu cá nhân, trong giới hạn nghĩa vụ lưu trữ pháp lý.
+Yêu cầu của Người mua xoá hoặc ẩn danh dữ liệu cá nhân, trong giới hạn nghĩa vụ lưu trữ pháp lý. Trạng thái: Chờ xác minh (chỉ yêu cầu qua kênh hỗ trợ), Chờ, Đang xử lý, Hoàn tất, Từ chối (xác minh thất bại, CMP-05.8).
 _Tránh_: delete account
 
 **Ẩn danh hoá** (`Anonymization`):

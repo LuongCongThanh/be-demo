@@ -3,6 +3,7 @@
 > Trạng thái: **Đã chốt cho MVP** ([quy ước](../../README.md#trạng-thái-tài-liệu)). Chỉ gồm phạm vi **MVP**.
 > Thuật ngữ dùng theo [GLOSSARY.md](../../../GLOSSARY.md). Việc ghi cho Quản lý shop thì Admin cũng làm được (Admin có mọi Quyền của Quản lý shop, [02](./02-actors-permissions.md) mục 1).
 > Mỗi tiêu chí nghiệm thu (AC) là một câu điều kiện → kết quả kiểm chứng được; AC cần dữ liệu đầu vào cụ thể viết theo dạng _Cho trước / Khi / Thì_. AC tham chiếu tới quy tắc `BR-xxx` trong [04-business-rules.md](./04-business-rules.md) thay vì chép lại quy tắc.
+> Story hoặc AC ghi **Bỏ** là đã rút khỏi phạm vi theo ADR được dẫn; mã giữ lại để tra cứu và không dùng lại.
 > Độ ưu tiên: **P1** bắt buộc cho MVP. **P2** cũng thuộc MVP; chỉ được bỏ một story P2 khỏi đợt phát hành khi có ngoại lệ được duyệt, ghi rõ người chịu trách nhiệm, rủi ro và cách giảm thiểu.
 
 ## Danh sách epic
@@ -421,7 +422,7 @@ Luồng và sơ đồ của epic này: [07-identity-access.md](./07-identity-acc
 - AC2: Quản lý shop xử lý yêu cầu thì thông tin cá nhân được ẩn danh, dữ liệu đơn vẫn giữ cho kế toán (CMP-05).
 - AC3: Tài khoản đã ẩn danh không đăng nhập được nữa, và email của nó không đăng ký lại được (BR-AUTH-09).
 - AC4: Yêu cầu chỉ được hoàn thành khi mọi Đơn hàng của người đó đã ở trạng thái cuối (Hoàn tất, Đã huỷ, Hoàn hàng) và không còn Hoàn tiền nào chờ xử lý; trước đó yêu cầu ở trạng thái chờ.
-- AC5: Bỏ ([ADR 0027](../adr/0027-customer-account-required-to-buy.md)): mọi Đơn hàng thuộc một Tài khoản, nên yêu cầu của Khách hàng áp cho mọi đơn của Tài khoản đó.
+- AC5: Yêu cầu của Khách hàng áp cho mọi Đơn hàng của Tài khoản đó (CMP-05.7).
 - AC6: Quản lý shop không xác minh được người yêu cầu qua kênh hỗ trợ thì chuyển yêu cầu sang Từ chối, bắt buộc nhập lý do; thao tác được ghi lịch sử. Người yêu cầu được gửi yêu cầu mới (CMP-05.8).
 
 ### US-1102 · Lịch sử truy cập dữ liệu Người mua · P2

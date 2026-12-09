@@ -75,7 +75,7 @@ stateDiagram-v2
     TuChoi: Từ chối
 ```
 
-Theo CMP-05: không báo Hoàn tất khi còn bước lỗi. Từ chối là trạng thái cuối; người yêu cầu gửi yêu cầu mới được (US-1101 AC6). Mọi Đơn hàng thuộc một Tài khoản, nên yêu cầu áp cho mọi đơn của Tài khoản đó (ADR 0027).
+Theo CMP-05: không báo Hoàn tất khi còn bước lỗi. Từ chối là trạng thái cuối; người yêu cầu gửi yêu cầu mới được (US-1101 AC6). Yêu cầu áp cho mọi Đơn hàng của Tài khoản đó (CMP-05.7).
 
 ## 3. Mô hình khái niệm
 
@@ -162,7 +162,7 @@ sequenceDiagram
     else Tài khoản Chờ kích hoạt hoặc Vô hiệu hoá
         KH->>QL: Liên hệ kênh hỗ trợ
         QL->>HT: Ghi nhận Yêu cầu xoá dữ liệu (Chờ xác minh)
-        QL->>QL: Xác minh người yêu cầu (Mã đơn, số điện thoại)
+        QL->>QL: Xác minh người yêu cầu là chủ Tài khoản
         break Xác minh thất bại
             QL->>HT: Từ chối, nhập lý do (CMP-05.8)
         end

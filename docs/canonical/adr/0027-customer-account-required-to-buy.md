@@ -2,7 +2,7 @@
 status: accepted
 date: 2026-12-09
 implementation: not-started
-supersedes: [0005, 0011]
+supersedes: [0005, 0009, 0011]
 superseded-by: []
 ---
 
@@ -10,7 +10,7 @@ superseded-by: []
 
 ## Bối cảnh
 
-[ADR 0011](./0011-guest-identity-by-order-code-and-phone.md) cho mua hàng không cần Tài khoản: Giỏ hàng vãng lai (header `X-Cart-Session`), Gộp giỏ khi đăng nhập, phiên 30 phút sau khi đặt, tra cứu đơn bằng Mã đơn + số điện thoại, gắn đơn vãng lai vào Tài khoản qua email đã xác thực, và xin đồng ý xử lý dữ liệu ở checkout. Phần lớn luồng này chưa có trong code (ADR 0011 `partial`, Ticket 30 còn `todo`).
+[ADR 0011](./0011-guest-identity-by-order-code-and-phone.md) cho mua hàng không cần Tài khoản: Giỏ hàng vãng lai (header `X-Cart-Session`), Gộp giỏ khi đăng nhập, phiên 30 phút sau khi đặt, tra cứu đơn bằng Mã đơn + số điện thoại, gắn đơn vãng lai vào Tài khoản qua email đã xác thực, và xin đồng ý xử lý dữ liệu ở checkout. Giỏ hàng vãng lai và Gộp giỏ đã có trong code; phiên 30 phút, tra cứu đơn và gắn đơn theo email thì chưa (ADR 0011 `partial`, Ticket 30 còn `todo`).
 
 Fashion Store là tiệm may suit (sơ mi, quần áo vest); bán online là kênh bán chính. Chủ dự án quyết định bỏ mua hàng không cần Tài khoản ngày 2026-12-09.
 
@@ -38,4 +38,4 @@ Fashion Store là tiệm may suit (sơ mi, quần áo vest); bán online là kê
 
 ## Trạng thái triển khai
 
-- Chưa có: code vẫn cho Giỏ hàng vãng lai theo `X-Cart-Session` và `POST /cart/merge`; `orders.user_id` và `carts.user_id` vẫn nullable; tài liệu kiến trúc và `testing/traceability.md` chưa sửa. Theo dõi: [Ticket 105](../../supporting/plan/tasks/todo/105-remove-guest-checkout.md).
+- Chưa có: code vẫn cho Giỏ hàng vãng lai theo `X-Cart-Session` và `POST /cart/merge`; `orders.user_id` và `carts.user_id` vẫn nullable; tài liệu kiến trúc chưa sửa. Theo dõi: [Ticket 105](../../supporting/plan/tasks/todo/105-remove-guest-checkout.md).

@@ -41,7 +41,7 @@ Cột:
 | BR-VCH-03            | Chỉ nhận hai kiểu: % (mức giảm tối đa tuỳ chọn) hoặc số tiền cố định; kiểu khác bị từ chối                             | U, A         | P0  | —    | Not assessed |
 | BR-VCH-04            | Bảng quyết định: hiệu lực × đơn tối thiểu (dưới, bằng, trên) × tổng lượt × lượt mỗi Người mua; mốc hết hạn qua `Clock` | U, A         | P0  | —    | Not assessed |
 | BR-VCH-06, BR-VCH-10 | % làm tròn xuống trước khi áp mức tối đa và giới hạn Tạm tính; cố định dùng `min(value, subtotal)`; không số thực      | U (mutation) | P0  | —    | Not assessed |
-| BR-VCH-07            | Lượt đếm theo Tài khoản **hoặc** số điện thoại: Khách hàng hết lượt đặt lại như Khách vãng lai cùng số bị từ chối      | A            | P0  | —    | Not assessed |
+| BR-VCH-07            | Lượt đếm theo Tài khoản **hoặc** số điện thoại: Khách hàng hết lượt đặt bằng Tài khoản khác cùng số bị từ chối         | A            | P0  | —    | Not assessed |
 | BR-VCH-04, BR-VCH-07 | Hai đơn cùng lúc dùng lượt cuối (tổng và mỗi Người mua): đúng một đơn thành công                                       | C            | P0  | —    | Not assessed |
 | BR-VCH-08            | Huỷ trước `SHIPPING` trả lượt; huỷ ở T14 không trả lượt                                                                | A            | P0  | 31   | Not assessed |
 | BR-VCH-09            | `sale10` và `SALE10` là một mã                                                                                         | U, A         | P0  | —    | Not assessed |
@@ -67,40 +67,41 @@ Cột:
 
 ## Giỏ hàng (`CRT` P1)
 
-| Mã                   | Kịch bản                                                                                              | Tầng    | Mức | Task | Test         |
-| -------------------- | ----------------------------------------------------------------------------------------------------- | ------- | --- | ---- | ------------ |
-| BR-CRT-01, BR-CRT-02 | Giỏ vãng lai lưu server; hết hạn sau 30 ngày không hoạt động (qua `Clock`)                            | A       | P1  | —    | Not assessed |
-| BR-CRT-03            | Gộp khi đăng nhập: cộng dồn, không vượt Số lượng bán được, không vượt 10; gộp hai lần không cộng thêm | A, J4   | P1  | —    | Not assessed |
-| BR-CRT-04            | Giá trong giỏ là Giá áp dụng hiện tại; giá đổi thì response báo cho Người mua                         | A       | P1  | —    | Not assessed |
-| BR-CRT-05            | Số lượng 10 được, 11, 0, âm bị từ chối; hai request cộng cùng lúc không vượt 10                       | U, A, C | P1  | —    | Not assessed |
-| BR-CRT-06            | Thêm hoặc sửa vượt Số lượng bán được bị từ chối, giỏ giữ nguyên; hết hàng không thêm được             | A       | P1  | —    | Not assessed |
-| Ownership giỏ        | Đọc hoặc sửa giỏ của người khác bị từ chối                                                            | A       | P0  | —    | Not assessed |
+| Mã            | Kịch bản                                                                                            | Tầng    | Mức | Task | Test         |
+| ------------- | --------------------------------------------------------------------------------------------------- | ------- | --- | ---- | ------------ |
+| BR-CRT-01     | Giỏ chỉ cho Khách hàng đã đăng nhập; chưa đăng nhập gọi API giỏ bị từ chối. BR-CRT-02 bỏ (ADR 0027) | A       | P1  | 105  | Not assessed |
+| BR-CRT-03     | Bỏ (ADR 0027): không còn Gộp giỏ                                                                    | —       | —   | 105  | —            |
+| BR-CRT-04     | Giá trong giỏ là Giá áp dụng hiện tại; giá đổi thì response báo cho Người mua                       | A       | P1  | —    | Not assessed |
+| BR-CRT-05     | Số lượng 10 được, 11, 0, âm bị từ chối; hai request cộng cùng lúc không vượt 10                     | U, A, C | P1  | —    | Not assessed |
+| BR-CRT-06     | Thêm hoặc sửa vượt Số lượng bán được bị từ chối, giỏ giữ nguyên; hết hàng không thêm được           | A       | P1  | —    | Not assessed |
+| Ownership giỏ | Đọc hoặc sửa giỏ của người khác bị từ chối                                                          | A       | P0  | —    | Not assessed |
 
 ## Đặt hàng (`ORD` P0) và vòng đời Đơn hàng
 
-| Mã             | Kịch bản                                                                                                                                             | Tầng         | Mức | Task   | Test         |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | --- | ------ | ------------ |
-| BR-ORD-01      | Tổng = Tạm tính − Voucher + phí ship, tính bằng số nguyên                                                                                            | U            | P0  | —      | Not assessed |
-| BR-ORD-02      | Phân bổ Voucher theo `variant_id`, phần dư dồn dòng cuối và chuyển ngược khi vượt; ví dụ 500/501đ và ba dòng 1đ; property-based                      | U (mutation) | P0  | —      | Not assessed |
-| BR-ORD-02      | Sửa Sản phẩm, giá, Voucher sau khi đặt không đổi bản chụp trên Dòng đơn hàng                                                                         | A            | P0  | —      | Not assessed |
-| BR-ORD-03      | Mã đơn đúng `FS<YYMM>-` + 6 ký tự; không tuần tự; va chạm mã thì sinh lại                                                                            | U            | P0  | —      | Not assessed |
-| BR-ORD-04      | Địa chỉ thiếu tỉnh hoặc phường/xã, mã không hợp lệ bị từ chối                                                                                        | A            | P0  | —      | Not assessed |
-| BR-ORD-05      | Không có API huỷ từng Dòng đơn hàng; huỷ luôn áp cho cả đơn                                                                                          | A            | P0  | 31, 33 | Not assessed |
-| BR-ORD-06      | Luật huỷ và chuyển trạng thái: xem các dòng T1–T14 dưới đây                                                                                          | —            | P0  | —      | —            |
-| BR-ORD-07      | Đặt đơn khác Tính thử ở bất kỳ điểm nào (dòng, giá, điều kiện) bị từ chối kể cả cùng tổng; Tính thử hết hạn bị từ chối                               | U, A, J2     | P0  | —      | Not assessed |
-| BR-ORD-08      | Đơn vãng lai gắn vào Tài khoản cùng email (không phân biệt hoa thường) khi email được xác thực; không gắn theo số điện thoại                         | A            | P0  | 30     | Not assessed |
-| BR-ORD-09      | Tổng = 0 hoặc âm, giỏ rỗng bị từ chối; không tạo Order, Payment, Giữ hàng, Hàng chờ xuất, lượt Voucher                                               | U, A         | P0  | —      | Not assessed |
-| Idempotency    | Cùng key + cùng payload: một đơn; cùng key + khác payload: từ chối; hai request cùng key song song: một đơn; thử lại sau timeout trả đúng đơn đã tạo | A, C, J1     | P0  | —      | Not assessed |
-| Rollback       | Lỗi DB giữa Order, Dòng đơn hàng, trừ Tồn kho, lượt Voucher: không commit dở; deadlock (P2034) được caller thử lại an toàn                           | I            | P0  | —      | Not assessed |
-| Outbox         | Sự kiện ghi cùng transaction với Order (ADR 0003); worker chết giữa chừng thì chạy lại không tạo tác động trùng (ADR 0007)                           | I            | P0  | —      | Not assessed |
-| T2             | Đặt COD hợp lệ → `PLACED`, khoản thu COD, email; vượt hạn mức COD (BR-PAY-06) bị từ chối                                                             | A, J1        | P0  | —      | Not assessed |
-| T1, T3–T5      | Online → `PENDING_PAYMENT`; IPN đúng số tiền → `PLACED`; hết 15 phút → `CANCELLED`, job chạy lại không huỷ hai lần; Người mua tự huỷ                 | U, A, J6     | P0  | 29     | Not assessed |
-| T6–T9          | Staff xác nhận, đóng gói; huỷ từ `PLACED`, `CONFIRMED`, `PACKING` có lý do; Người mua không huỷ được từ `PACKING`                                    | U, A, J5     | P0  | 31, 33 | Not assessed |
-| T10–T14        | Vận đơn tạo xong → `SHIPPING`; giao → `DELIVERED`; Hoàn hàng; 7 ngày → `COMPLETED`; T14 chỉ khi Vận đơn sự cố                                        | U, A, J8     | P0  | 32, 34 | Not assessed |
-| Bảng T1–T14    | Mọi cặp trạng thái không có trong bảng bị từ chối (sinh từ bảng, không viết tay từng cặp)                                                            | U            | P0  | —      | Not assessed |
-| Mục 4.1, 4.2   | Tiền về khi đơn không còn chờ: giữ trạng thái, tự tạo Hoàn tiền; IPN và webhook GHN sai thứ tự, lặp, mâu thuẫn                                       | U, A         | P0  | 29, 32 | Not assessed |
-| Mục 4.5        | Huỷ khi Vận đơn `creating`, `creation_unknown` bị từ chối; GHN tạo xong cho đơn đã huỷ thì tự huỷ Vận đơn                                            | A            | P0  | 32     | Not assessed |
-| US-401, US-402 | Người mua chỉ đọc đơn của mình; Khách vãng lai cần Mã đơn + số điện thoại; sai một trong hai trả như không tồn tại                                   | A, J7        | P0  | 30     | Not assessed |
+| Mã           | Kịch bản                                                                                                                                             | Tầng         | Mức | Task   | Test         |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | --- | ------ | ------------ |
+| BR-ORD-01    | Tổng = Tạm tính − Voucher + phí ship, tính bằng số nguyên                                                                                            | U            | P0  | —      | Not assessed |
+| BR-ORD-02    | Phân bổ Voucher theo `variant_id`, phần dư dồn dòng cuối và chuyển ngược khi vượt; ví dụ 500/501đ và ba dòng 1đ; property-based                      | U (mutation) | P0  | —      | Not assessed |
+| BR-ORD-02    | Sửa Sản phẩm, giá, Voucher sau khi đặt không đổi bản chụp trên Dòng đơn hàng                                                                         | A            | P0  | —      | Not assessed |
+| BR-ORD-03    | Mã đơn đúng `FS<YYMM>-` + 6 ký tự; không tuần tự; va chạm mã thì sinh lại                                                                            | U            | P0  | —      | Not assessed |
+| BR-ORD-04    | Địa chỉ thiếu tỉnh hoặc phường/xã, mã không hợp lệ bị từ chối                                                                                        | A            | P0  | —      | Not assessed |
+| BR-ORD-05    | Không có API huỷ từng Dòng đơn hàng; huỷ luôn áp cho cả đơn                                                                                          | A            | P0  | 31, 33 | Not assessed |
+| BR-ORD-06    | Luật huỷ và chuyển trạng thái: xem các dòng T1–T14 dưới đây                                                                                          | —            | P0  | —      | —            |
+| BR-ORD-07    | Đặt đơn khác Tính thử ở bất kỳ điểm nào (dòng, giá, điều kiện) bị từ chối kể cả cùng tổng; Tính thử hết hạn bị từ chối                               | U, A, J2     | P0  | —      | Not assessed |
+| BR-ORD-08    | Bỏ (ADR 0027): không còn gắn đơn vãng lai                                                                                                            | —            | —   | 105    | —            |
+| BR-ORD-12    | Chưa đăng nhập hoặc Tài khoản không Hoạt động không Tính thử, không đặt đơn được; đơn luôn gắn Tài khoản đã đặt                                      | A            | P0  | 105    | Not assessed |
+| BR-ORD-09    | Tổng = 0 hoặc âm, giỏ rỗng bị từ chối; không tạo Order, Payment, Giữ hàng, Hàng chờ xuất, lượt Voucher                                               | U, A         | P0  | —      | Not assessed |
+| Idempotency  | Cùng key + cùng payload: một đơn; cùng key + khác payload: từ chối; hai request cùng key song song: một đơn; thử lại sau timeout trả đúng đơn đã tạo | A, C, J1     | P0  | —      | Not assessed |
+| Rollback     | Lỗi DB giữa Order, Dòng đơn hàng, trừ Tồn kho, lượt Voucher: không commit dở; deadlock (P2034) được caller thử lại an toàn                           | I            | P0  | —      | Not assessed |
+| Outbox       | Sự kiện ghi cùng transaction với Order (ADR 0003); worker chết giữa chừng thì chạy lại không tạo tác động trùng (ADR 0007)                           | I            | P0  | —      | Not assessed |
+| T2           | Đặt COD hợp lệ → `PLACED`, khoản thu COD, email; vượt hạn mức COD (BR-PAY-06) bị từ chối                                                             | A, J1        | P0  | —      | Not assessed |
+| T1, T3–T5    | Online → `PENDING_PAYMENT`; IPN đúng số tiền → `PLACED`; hết 15 phút → `CANCELLED`, job chạy lại không huỷ hai lần; Người mua tự huỷ                 | U, A, J6     | P0  | 29     | Not assessed |
+| T6–T9        | Staff xác nhận, đóng gói; huỷ từ `PLACED`, `CONFIRMED`, `PACKING` có lý do; Người mua không huỷ được từ `PACKING`                                    | U, A, J5     | P0  | 31, 33 | Not assessed |
+| T10–T14      | Vận đơn tạo xong → `SHIPPING`; giao → `DELIVERED`; Hoàn hàng; 7 ngày → `COMPLETED`; T14 chỉ khi Vận đơn sự cố                                        | U, A, J8     | P0  | 32, 34 | Not assessed |
+| Bảng T1–T14  | Mọi cặp trạng thái không có trong bảng bị từ chối (sinh từ bảng, không viết tay từng cặp)                                                            | U            | P0  | —      | Not assessed |
+| Mục 4.1, 4.2 | Tiền về khi đơn không còn chờ: giữ trạng thái, tự tạo Hoàn tiền; IPN và webhook GHN sai thứ tự, lặp, mâu thuẫn                                       | U, A         | P0  | 29, 32 | Not assessed |
+| Mục 4.5      | Huỷ khi Vận đơn `creating`, `creation_unknown` bị từ chối; GHN tạo xong cho đơn đã huỷ thì tự huỷ Vận đơn                                            | A            | P0  | 32     | Not assessed |
+| US-402       | Khách hàng chỉ đọc đơn của mình; đơn của Tài khoản khác trả như không tồn tại. US-401 bỏ (ADR 0027)                                                  | A, J7        | P0  | 30     | Not assessed |
 
 ## Thanh toán (`PAY` P0), Hoàn tiền (`REF` P0)
 
@@ -139,7 +140,7 @@ Cột:
 | BR-RET-09            | Hàng không được chấp nhận: yêu cầu lưu ghi chú gửi lại, không đổi Tồn kho                                                                                         | A    | P1  | 34   | Not assessed |
 | Mục 4.4              | Đơn chưa `COMPLETED` khi còn Đổi trả đang mở, kể cả đã quá 7 ngày                                                                                                 | A    | P1  | 34   | Not assessed |
 | BR-NTF-01            | Email đúng sự kiện; đơn online chưa trả không nhận email kể cả khi huỷ; job chạy lại không gửi trùng; email không chứa dữ liệu thừa                               | A    | P1  | 35   | Not assessed |
-| BR-NTF-02, BR-NTF-03 | Email theo ngôn ngữ đã chọn; Khách vãng lai không email thì không gửi                                                                                             | A    | P1  | 35   | Not assessed |
+| BR-NTF-02            | Email theo ngôn ngữ đã chọn. BR-NTF-03 bỏ (ADR 0027)                                                                                                              | A    | P1  | 35   | Not assessed |
 | BR-REV-01, BR-REV-02 | Doanh thu theo ngày Hoàn tất giờ Việt Nam (đơn hoàn tất 23:59 và 00:00); trừ Hoàn tiền Đổi trả, không trừ BR-PAY-04, BR-PAY-05                                    | U, A | P1  | 36   | Not assessed |
 
 ## Xác thực, phân quyền, dữ liệu cá nhân (P0)
