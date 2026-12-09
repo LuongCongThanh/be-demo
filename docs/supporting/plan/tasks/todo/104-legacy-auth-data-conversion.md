@@ -1,7 +1,7 @@
 ---
 status: todo
 pr:
-blocked-by: [96-link-activation-and-set-password, 103-signup-activation-and-consent]
+blocked-by: [96-shared-email-tokens-and-set-password, 103-signup-activation-and-consent]
 ---
 
 # Convert legacy Auth data without guessing password provenance

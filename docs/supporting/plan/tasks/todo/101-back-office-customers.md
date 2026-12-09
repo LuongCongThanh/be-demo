@@ -1,7 +1,7 @@
 ---
 status: todo
 pr:
-blocked-by: [94-two-fixed-roles, 96-link-activation-and-set-password, 97-staff-invitations, 104-legacy-auth-data-conversion]
+blocked-by: [94-two-fixed-roles, 96-shared-email-tokens-and-set-password, 97-staff-invitations, 104-legacy-auth-data-conversion]
 ---
 
 # List, view and lock customer accounts in the back office
@@ -30,7 +30,7 @@ Cross-repo blocked by: —
 - Danh sách đơn đã gắn với Khách hàng: CMS gọi `GET /admin/orders?customerId=…` của Ticket [53](./53-staff-cod-order-operations/spec.md). `user-profile` không gọi `ordering`/`checkout`, vì sơ đồ đích đã có chiều `ordering → user-profile` ([02-modules.md §3](../../../../canonical/architecture/02-modules.md#3-quy-tắc-phụ-thuộc)); gọi ngược sẽ tạo vòng.
 - Màn hình CMS (CMS Ticket 16).
 
-**Thứ tự merge và phát hành.** Theo loạt Auth trong [README](../../README.md#thứ-tự-thực-hiện). Rebase/tạo lại migration chưa phát hành sau ticket đứng trước khi cần; không chạy migration hoặc deploy riêng mỗi PR. Bản triển khai cuối chờ Backend, CMS và Storefront cùng sẵn sàng (ADR 0026).
+**Thứ tự merge và phát hành.** Theo loạt Auth trong [README](../../README.md#thứ-tự-thực-hiện).
 
 **Tiêu chí hoàn tất.**
 

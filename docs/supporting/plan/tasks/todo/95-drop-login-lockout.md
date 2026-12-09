@@ -22,7 +22,7 @@ Cross-repo blocked by: —
 
 **Ngoài phạm vi.** Ticket [54](../wontfix/54-google-login-lock-check/spec.md) đã chuyển `wontfix` vì việc này.
 
-**Thứ tự merge và phát hành.** Theo loạt Auth trong [README](../../README.md#thứ-tự-thực-hiện). Rebase/tạo lại migration chưa phát hành sau ticket đứng trước khi cần; không chạy migration hoặc deploy riêng mỗi PR. Bản triển khai cuối chờ Backend, CMS và Storefront cùng sẵn sàng (ADR 0026).
+**Thứ tự merge và phát hành.** Theo loạt Auth trong [README](../../README.md#thứ-tự-thực-hiện).
 
 **Tiêu chí hoàn tất.**
 

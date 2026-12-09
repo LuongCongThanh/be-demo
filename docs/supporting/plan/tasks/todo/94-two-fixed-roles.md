@@ -29,7 +29,7 @@ Cross-repo blocked by: —
 
 **Ngoài phạm vi.** Màn hình CMS (CMS Ticket 12; CMS lấy Quyền từ `/auth/me` hoặc `/me`, không từ JWT). Lời mời và luồng mật khẩu (Ticket 96, 97, 103, 104).
 
-**Thứ tự merge và phát hành.** Theo loạt Auth trong [README](../../README.md#thứ-tự-thực-hiện). Rebase/tạo lại migration chưa phát hành sau ticket đứng trước khi cần; không chạy migration hoặc deploy riêng mỗi PR. Bản triển khai cuối chờ Backend, CMS và Storefront cùng sẵn sàng (ADR 0026).
+**Thứ tự merge và phát hành.** Theo loạt Auth trong [README](../../README.md#thứ-tự-thực-hiện).
 
 **Tiêu chí hoàn tất.**
 
