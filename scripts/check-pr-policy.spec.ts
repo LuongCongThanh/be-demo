@@ -1,9 +1,68 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { BRANCH_NAME_PATTERN, checkBranchName, checkNoMergeCommits } from './check-pr-policy.js';
+import { BRANCH_NAME_PATTERN, checkBranchName, checkNoMergeCommits, checkTicketLifecycle } from './check-pr-policy.js';
+
+describe('R15 Ticket lifecycle', () => {
+  it('rejects a numbered branch whose Ticket is missing', () => {
+    const cwd = mkdtempSync(join(tmpdir(), 'ticket-policy-'));
+    try {
+      expect(checkTicketLifecycle('feature/99-client-surface-header', cwd)).toEqual([
+        expect.stringMatching(/^R15: branch feature\/99-client-surface-header must match exactly one Ticket numbered 99$/),
+      ]);
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
+  });
+
+  function withTicket(folder: string, status: string, run: (cwd: string) => void) {
+    const cwd = mkdtempSync(join(tmpdir(), 'ticket-policy-'));
+    try {
+      const directory = join(cwd, 'docs/supporting/plan/tasks', folder);
+      mkdirSync(directory, { recursive: true });
+      writeFileSync(join(directory, '94-two-fixed-roles.md'), `---\nstatus: ${status}\n---\n- [x] Complete\n`);
+      run(cwd);
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
+  }
+
+  it.each(['todo', 'ready-for-agent'])('rejects ticked items while the status is %s', (status) => {
+    withTicket('todo', status, (cwd) => {
+      expect(checkTicketLifecycle('feature/94-two-fixed-roles', cwd)).toEqual([
+        `R15: Ticket 94-two-fixed-roles.md has ticked items but status is ${status}; set it to in-progress`,
+      ]);
+    });
+  });
+
+  it.each([
+    ['todo', 'in-progress'],
+    ['done', 'done'],
+    ['wontfix', 'wontfix'],
+  ])('accepts a Ticket in %s/ with status %s (done in the same PR, ticket-flow step 9)', (folder, status) => {
+    withTicket(folder, status, (cwd) => {
+      expect(checkTicketLifecycle('feature/94-two-fixed-roles', cwd)).toEqual([]);
+    });
+  });
+
+  it('rejects a status that does not match the folder', () => {
+    withTicket('todo', 'done', (cwd) => {
+      expect(checkTicketLifecycle('feature/94-two-fixed-roles', cwd)).toEqual([
+        'R15: Ticket 94-two-fixed-roles.md has status done but sits in todo/; move it to done/',
+      ]);
+    });
+  });
+
+  it('rejects an unknown status', () => {
+    withTicket('todo', 'review', (cwd) => {
+      expect(checkTicketLifecycle('feature/94-two-fixed-roles', cwd)).toEqual([
+        expect.stringMatching(/^R15: Ticket 94-two-fixed-roles\.md has unknown status review;/),
+      ]);
+    });
+  });
+});
 
 describe('R13 branch name', () => {
   it.each(['feature/102-machine-enforced-agent-rules', 'fix/login', 'chore/deps', 'docs/adr-0024', 'hotfix/fix-checkout'])('accepts %s', (branch) => {
