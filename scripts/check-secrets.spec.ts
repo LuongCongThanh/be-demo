@@ -25,6 +25,13 @@ describe('R3 secret checks', () => {
     expect(checkSecrets(dir)).toEqual([]);
   });
 
+  it('allows .env.test.example but still rejects .env.test', () => {
+    const dir = fixture();
+    writeFileSync(join(dir, '.env.test.example'), 'JWT_ACCESS_SECRET=\n');
+    writeFileSync(join(dir, '.env.test'), 'JWT_ACCESS_SECRET=real\n');
+    expect(checkSecrets(dir)).toEqual(['R3: environment file must not be committed: .env.test']);
+  });
+
   it('rejects source logs that expose authorization, passwords, bearer tokens, API keys, or secrets', () => {
     const dir = fixture();
     writeFileSync(join(dir, 'authorization.ts'), 'logger.warn({ authorization: request.headers.authorization });');

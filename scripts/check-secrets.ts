@@ -4,6 +4,8 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import * as ts from 'typescript';
 
+// Committed env templates: keys and fake local values only, never real secrets.
+const envTemplates = new Set(['.env.example', '.env.test.example']);
 const logMethods = new Set(['log', 'debug', 'info', 'warn', 'error', 'verbose', 'fatal']);
 const sensitiveNames =
   /(?:^|_)(?:authorization(?:_header)?|password(?:_hash)?|passwd|passphrase|(?:access|refresh|id)?_?token(?:_hash|_value)?|api_key(?:_value)?|secret(?:_key|_hash|_value)?)$/i;
@@ -135,10 +137,10 @@ export function checkSecrets(root = resolve('.')): string[] {
   for (const file of files(root)) {
     const rel = relative(root, file).replace(/\\/g, '/');
     const name = basename(file);
-    if (/^\.env(?:\.|$)/.test(name) && name !== '.env.example' && (tracked === undefined || tracked.has(rel))) {
+    if (/^\.env(?:\.|$)/.test(name) && !envTemplates.has(name) && (tracked === undefined || tracked.has(rel))) {
       errors.push(`R3: environment file must not be committed: ${rel}`);
     }
-    if (/(^|\/)(\.env(?:\.|$))/.test(rel) && name !== '.env.example') continue;
+    if (/(^|\/)(\.env(?:\.|$))/.test(rel) && !envTemplates.has(name)) continue;
     const text = readFileSync(file, 'utf8');
     const secretPatterns = [
       /(?:AIza[0-9A-Za-z_-]{35}|ghp_[A-Za-z0-9]{36}|sk-[A-Za-z0-9]{20,})/,
