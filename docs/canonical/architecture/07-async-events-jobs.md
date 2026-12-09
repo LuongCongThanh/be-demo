@@ -4,8 +4,8 @@
 
 **Chưa triển khai** (đọc là thiết kế đích, không phải hành vi hiện tại):
 
-- Outbox, dispatcher, BullMQ và worker (§2, §3, §5): chưa có bảng outbox, chưa có thư viện queue, `src/worker.ts` chưa có ([ADR 0007](../adr/0007-outbox-done-means-downstream-ack.md), [Ticket 35](../../supporting/plan/tasks/todo/35-order-notifications/spec.md)). Backend chưa dùng Redis; rate limit chạy trong bộ nhớ (`ThrottlerModule`).
-- Nhận IPN (§1): bảng `payment_notifications` đã có, endpoint và xử lý chưa có ([Ticket 29](../../supporting/plan/tasks/todo/29-online-payment/spec.md)). Webhook GHN và `shipment_events`: [Ticket 32](../../supporting/plan/tasks/todo/32-ghn-fulfillment/spec.md).
+- Outbox, dispatcher, BullMQ và worker (§2, §3, §5): chưa có bảng outbox, chưa có thư viện queue, `src/worker.ts` chưa có ([ADR 0007](../adr/0007-outbox-done-means-downstream-ack.md), [Ticket 35](../../supporting/plan/tasks/todo/35-order-notifications.md)). Backend chưa dùng Redis; rate limit chạy trong bộ nhớ (`ThrottlerModule`).
+- Nhận IPN (§1): bảng `payment_notifications` đã có, endpoint và xử lý chưa có ([Ticket 29](../../supporting/plan/tasks/todo/29-online-payment/spec.md)). Webhook GHN và `shipment_events`: [Ticket 32](../../supporting/plan/tasks/todo/32-ghn-fulfillment.md).
 - Job định kỳ (§4): chưa job nào chạy. Riêng hàng đợi dịch tên Danh mục chạy bằng `setInterval` trong process API (`CategoryTranslationService`), không qua BullMQ.
 - Email hiện gửi đồng bộ trong request (xác thực email, quên mật khẩu) qua `infrastructure/mail`.
 

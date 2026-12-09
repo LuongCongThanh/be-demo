@@ -30,4 +30,4 @@ Bộ vest là một Sản phẩm có Loại trang phục Bộ vest, không có B
 ## Trạng thái triển khai
 
 - Đã có: Giỏ hàng, Tính thử và Đơn hàng chỉ có dòng Biến thể (`cart_items.variant_id`, `order_items.variant_id`).
-- Chưa có: Loại trang phục Bộ vest và liên kết các món. Theo dõi: [Ticket 79](../../supporting/plan/tasks/todo/79-garment-type-fit-gender/spec.md), [Ticket 83](../../supporting/plan/tasks/todo/83-suits/spec.md).
+- Chưa có: Loại trang phục Bộ vest và liên kết các món. Theo dõi: [Ticket 79](../../supporting/plan/tasks/todo/79-garment-type-fit-gender.md), [Ticket 83](../../supporting/plan/tasks/todo/83-suits.md).

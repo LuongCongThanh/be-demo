@@ -60,7 +60,7 @@ Route hiện có (`admin/controllers/inventory.controller.ts`). Module chưa có
 | `POST` | `/admin/inventory/:variantId/counts`       | `CATALOG_PRODUCT_MANAGE` | Body `physicalCount` (số nguyên ≥ 0); tạo phiếu Kiểm kê                                                                              |
 | `POST` | `/admin/inventory/counts/:countId/confirm` | `CATALOG_PRODUCT_MANAGE` | Xác nhận phiếu Kiểm kê (§5.1)                                                                                                        |
 
-Thiết kế đích còn thiếu: danh sách Tồn kho lọc dưới ngưỡng (US-702) và lịch sử biến động ([Ticket 65](../../../supporting/plan/tasks/todo/65-inventory-list-movement-history/spec.md)); lý do điều chỉnh theo danh sách cố định (§9); Quyền riêng cho Tồn kho.
+Thiết kế đích còn thiếu: danh sách Tồn kho lọc dưới ngưỡng (US-702) và lịch sử biến động ([Ticket 65](../../../supporting/plan/tasks/todo/65-inventory-list-movement-history.md)); lý do điều chỉnh theo danh sách cố định (§9); Quyền riêng cho Tồn kho.
 
 ### 4.1. Cấu trúc source
 

@@ -1,12 +1,12 @@
 # Convention: kiến trúc module (mọi module trong `src/modules`)
 
-> 📖 Xem [README.md](README.md) để biết vị trí file này trong bộ convention. Quyết định gốc: [ADR 0015](../adr/0015-one-layered-architecture-for-every-module.md). Lý do và các phương án đã loại: [map chuẩn kiến trúc toàn src](../../supporting/archive/initiatives/src-wide-architecture-standard/map.md). Bản rút gọn cho agent: [`.claude/rules/module-architecture.md`](../../../.claude/rules/module-architecture.md).
+> 📖 Xem [README.md](README.md) để biết vị trí file này trong bộ convention. Quyết định gốc: [ADR 0015](../adr/0015-one-layered-architecture-for-every-module.md). Lý do và các phương án đã loại: [map chuẩn kiến trúc toàn src](../../supporting/archive/README.md). Bản rút gọn cho agent: [`.claude/rules/module-architecture.md`](../../../.claude/rules/module-architecture.md).
 
 Đây là **nguồn chuẩn duy nhất** cho phân tầng, vị trí file, Port/adapter, DI, lỗi, transaction và ranh giới module. Mọi module trong `src/modules` dùng **một** kiến trúc Hexagonal, không có ngoại lệ cho module nhỏ. Tiêu chí chất lượng code nằm ở [code-quality-conventions.md](code-quality-conventions.md); đặt tên file và import alias ở [coding-style-conventions.md](coding-style-conventions.md).
 
 **Phạm vi áp dụng.** Quy tắc áp dụng cho mọi module và feature trong `src/modules`, không có ngoại lệ.
 
-**Thành phần dùng chung.** Bộ lỗi `src/common/errors/`, `TransactionRunner` (`src/infrastructure/database/transaction-runner.port.ts`) cùng `nestjs-cls`, và các port dùng chung (Idempotency, Mail, Storage, Audit) có sẵn trong repo ([nền móng dùng chung](../../supporting/plan/tasks/done/39-shared-architecture-foundations/spec.md)). Bộ sinh luật lint ([bộ sinh luật lint](../../supporting/plan/tasks/done/40-lint-boundary-generator/spec.md)) chặn cả bảy luật trên mọi thư mục dưới `src/modules/`, nên module mới được bảo vệ ngay từ commit đầu tiên.
+**Thành phần dùng chung.** Bộ lỗi `src/common/errors/`, `TransactionRunner` (`src/infrastructure/database/transaction-runner.port.ts`) cùng `nestjs-cls`, và các port dùng chung (Idempotency, Mail, Storage, Audit) có sẵn trong repo ([nền móng dùng chung](../../supporting/plan/tasks/done/39-shared-architecture-foundations.md)). Bộ sinh luật lint ([bộ sinh luật lint](../../supporting/plan/tasks/done/40-lint-boundary-generator.md)) chặn cả bảy luật trên mọi thư mục dưới `src/modules/`, nên module mới được bảo vệ ngay từ commit đầu tiên.
 
 ## 1. Nguyên tắc
 

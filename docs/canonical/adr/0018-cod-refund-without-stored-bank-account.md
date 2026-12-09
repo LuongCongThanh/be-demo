@@ -28,4 +28,4 @@ ADR gốc không ghi riêng mục này.
 
 ## Trạng thái triển khai
 
-- Chưa có: bảng `refunds` và thao tác ghi nhận Hoàn tiền COD. Theo dõi: [Ticket 34](../../supporting/plan/tasks/todo/34-returns-refunds/spec.md).
+- Chưa có: bảng `refunds` và thao tác ghi nhận Hoàn tiền COD. Theo dõi: [Ticket 34](../../supporting/plan/tasks/todo/34-returns-refunds.md).

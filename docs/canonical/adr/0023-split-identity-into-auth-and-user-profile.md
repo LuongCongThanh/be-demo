@@ -31,7 +31,7 @@ Module `identity` gộp ba feature (`auth`, `access`, `internal-account`) trong 
 
 ## Hệ quả
 
-- Hai module cùng ghi một bảng; ranh giới cột chỉ được giữ bằng review cho tới khi [Ticket 57](../../supporting/plan/tasks/todo/57-users-table-ownership/spec.md) có luật lint.
+- Hai module cùng ghi một bảng; ranh giới cột chỉ được giữ bằng review cho tới khi [Ticket 57](../../supporting/plan/tasks/todo/57-users-table-ownership.md) có luật lint.
 - `user-profile` đọc `user_roles`/`roles` để trả Vai trò trong response Staff; phần này mất khi Ticket 94 bỏ các bảng Vai trò.
 - `RoleSummaryResponseDto` có hai bản cùng tên, cùng hình ở `auth` và `user-profile` (module khác không import DTO của nhau), để OpenAPI vẫn một schema.
 - Contract OpenAPI không đổi.

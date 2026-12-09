@@ -2,7 +2,7 @@
 
 <!-- Synced from the fashion-store workspace repository (shared/agents/docs-structure.md). Edit it there, not here. -->
 
-Mọi repo trong workspace Fashion Store xếp `docs/` cùng một kiểu. Nội dung khác nhau theo repo; tên thư mục và tên file thì không. Lý do: ADR 0004 và ADR 0007 của workspace.
+Mọi repo trong workspace Fashion Store xếp `docs/` cùng một kiểu. Nội dung khác nhau theo repo; tên thư mục và tên file thì không. Lý do: ADR 0004, ADR 0007 và ADR 0008 của workspace.
 
 ## Hai nhóm tài liệu
 
@@ -19,6 +19,29 @@ Khi tài liệu nói khác nhau:
 
 Một Ticket đang mở là căn cứ cho riêng tính năng của nó. Khi Ticket xong, quy tắc còn dùng lâu dài chuyển vào `canonical/`.
 
+## Loại tài liệu
+
+Mỗi file Markdown trong `docs/` thuộc đúng một trong sáu loại (ADR 0008 của workspace). Trước khi tạo file, tìm file cùng loại và cùng chủ đề; có rồi thì viết vào đó.
+
+| Loại | Ở đâu | Tạo file mới khi | Vòng đời |
+|---|---|---|---|
+| Luật | `canonical/architecture/`, `conventions/`, `business/`, `testing/` | Có một chủ đề luật mới | Sửa tại chỗ cho khớp source; luật hết dùng thì xoá |
+| ADR | `canonical/adr/` | Có một quyết định khó đảo ngược | Không viết lại; thay bằng ADR mới (mục ADR dưới đây) |
+| Hướng dẫn | `supporting/guides/` | Có một quy trình thao tác tay mới | Sửa tại chỗ; quy trình hết dùng thì xoá |
+| Ticket | `supporting/plan/tasks/<trạng thái>/` | Có một đơn vị việc mới | `git mv` giữa `todo/`, `done/`, `wontfix/`; không xoá |
+| Nghiên cứu | `supporting/research/` | Có một câu hỏi nghiên cứu mới | Mở đầu bằng ngày; thành yêu cầu chỉ khi Ticket hoặc ADR chấp nhận; hết dùng thì xoá |
+| Báo cáo | `supporting/reports/` | Có một retro, review hay audit có ngày | Không sửa sau khi viết; tên file bắt đầu bằng `YYYY-MM-DD-` |
+
+Ngoài sáu loại chỉ có: file `README.md` chỉ mục, `docs/agents/`, map Initiative trong `supporting/plan/initiatives/`, và `supporting/archive/README.md`.
+
+Xoá thay vì archive: tài liệu hết áp dụng thì `git rm`, rồi thêm một dòng vào `supporting/archive/README.md`:
+
+```markdown
+| `docs/supporting/research/old-topic.md` | `a1b2c3d` | Nghiên cứu cách chia module trước ADR 0003 |
+```
+
+Cột thứ hai là commit cuối còn file (`git log -1 --format=%h -- <path>`); xem lại bằng `git show <commit>:<path>`.
+
 ## Thư mục
 
 Chỉ tạo thư mục khi có nội dung. Đã có thì dùng đúng tên và vai trò này.
@@ -34,16 +57,17 @@ Chỉ tạo thư mục khi có nội dung. Đã có thì dùng đúng tên và v
 | `canonical/business/` | Sản phẩm làm gì: phạm vi, actor, luật, vòng đời. |
 | `supporting/plan/` | Việc cần làm và đã làm (xem dưới). |
 | `supporting/research/` | Nghiên cứu và tài liệu học. Chỉ thành yêu cầu khi một Ticket hoặc ADR chấp nhận. |
-| `supporting/archive/` | Tài liệu không còn áp dụng, giữ để tra. Không gì trỏ tới đây như hướng dẫn hiện hành. |
+| `supporting/reports/` | Báo cáo có ngày: retro, review, audit. |
+| `supporting/archive/` | Chỉ một file `README.md`: chỉ mục tài liệu đã xoá kèm commit để xem lại. |
 | `supporting/guides/` | Hướng dẫn thao tác: chạy app, chụp màn hình, quy trình tay. |
 
-Repo được thêm thư mục bảng này không có (ví dụ `openapi/` của Backend). Phải liệt kê ở "Khác biệt của repo này" trong `docs/README.md`. Repo chưa dời sang cây này vẫn dùng cây cũ (`docs/plan/`, `docs/adr/`, …) tới PR dời của nó.
+Repo được thêm thư mục bảng này không có (ví dụ `openapi/` của Backend). Phải liệt kê ở "Khác biệt của repo này" trong `docs/README.md`.
 
 Mỗi file mục lục (`README.md`) trong `canonical/` mở đầu bằng dòng "**Tài liệu chính thống**: phải tuân theo khi code"; trong `supporting/` là "**Tài liệu bổ trợ**: chỉ tham khảo, không phải luật".
 
 ## ADR
 
-Một file `canonical/adr/NNNN-<slug>.md` (workspace: `docs/adr/`), số tăng dần, không đánh lại. Khuôn chung cho mọi repo:
+Một file `canonical/adr/NNNN-<slug>.md`, số tăng dần, không đánh lại. Khuôn chung cho mọi repo:
 
 ```markdown
 ---
@@ -81,23 +105,42 @@ superseded-by: []
 supporting/plan/
   README.md                         trạng thái mọi Ticket và Initiative
   roadmap.md                        tuỳ chọn: việc chưa chia thành Ticket
-  tasks/{todo,done,wontfix}/<ticket>/
+  tasks/{todo,done,wontfix}/NN-<slug>.md
   initiatives/<slug>/map.md         cùng issues/, research/, assets/ khi cần
 ```
 
-Thư mục Ticket là `NN-<slug>`, gồm:
+Mỗi Ticket là **một file** `NN-<slug>.md`. File Ticket là nguồn gốc của trạng thái.
 
-| File | Bắt buộc | Vai trò |
-|---|---|---|
-| `spec.md` | có | Yêu cầu, tiêu chí nghiệm thu và trạng thái Ticket. Nguồn gốc của trạng thái. |
-| `plan.md` | khi bắt đầu làm | Các bước thực hiện. |
-| `guide.md` | không | Bố cục hoặc thiết kế đích. |
-| `manifest.md` | không | File trong phạm vi. |
-| `metric.md` | không | Số đo trước và sau. |
-| `report.md` | khi xong | Kết quả và chỗ khác so với plan. |
-| `issues/` | không | Issue con. |
+```markdown
+---
+status: todo
+pr:
+blocked-by: []
+---
 
-Dời thư mục giữa `todo/`, `done/` và `wontfix/` khi trạng thái đổi.
+# <Việc cần làm, viết như tiêu đề PR>
+
+Cross-repo blocked by: —
+
+## Yêu cầu
+
+Vấn đề, phạm vi, ngoài phạm vi, tiêu chí hoàn tất (checklist).
+
+## Kế hoạch
+
+Thêm khi bắt đầu làm: các bước, branch, file trong phạm vi, cách kiểm thử, rủi ro.
+
+## Kết quả
+
+Thêm khi xong: đã làm gì, chỗ khác so với kế hoạch, số đo trước và sau.
+```
+
+- Repo được thêm trường frontmatter riêng (ví dụ `kind`, `approved` của Storefront) và mục con dưới ba mục trên, nhưng không thêm file.
+- Việc cần nhiều PR thì chia thành nhiều Ticket, nối bằng `blocked-by`. Không có thư mục `issues/` trong Ticket. Nhóm Ticket cùng mục tiêu thì gom bằng một Initiative.
+- Ảnh hay file kèm theo một Ticket để trong `supporting/plan/assets/NN-<slug>/`.
+- `git mv` file giữa `todo/`, `done/` và `wontfix/` khi trạng thái đổi.
+
+**Thời kỳ chuyển.** Ticket kiểu thư mục cũ (`NN-<slug>/spec.md` cùng `plan.md`, `report.md`, `issues/`…) còn hợp lệ trong một repo cho tới PR chuyển Ticket của repo đó (Work Item `P0-DOC-CONS-*` của workspace). Ticket mới viết theo khuôn một file từ khi workspace#12 (`audit.mjs` đọc Ticket một file) đã merge.
 
 ## Ngôn ngữ
 

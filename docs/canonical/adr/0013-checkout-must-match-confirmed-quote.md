@@ -27,4 +27,4 @@ Tính thử là một bản ghi có hạn, đặt đơn cần idempotency key đ
 ## Trạng thái triển khai
 
 - Đã có: Tính thử lưu ở `checkout_quotes` (có `fingerprint`, hạn 15 phút); đặt đơn COD tính lại trong transaction, so `fingerprint`, bắt buộc `Idempotency-Key` (`PlaceCodOrderService`).
-- Code làm khác: Tính thử chưa gọi GHN; phí ship là mức dự phòng 30.000đ (`DEFAULT_SHIPPING_FEE`) và được đánh dấu trên Tính thử, đơn (`shipping_fee_fallback`). Theo dõi: [Ticket 32](../../supporting/plan/tasks/todo/32-ghn-fulfillment/spec.md).
+- Code làm khác: Tính thử chưa gọi GHN; phí ship là mức dự phòng 30.000đ (`DEFAULT_SHIPPING_FEE`) và được đánh dấu trên Tính thử, đơn (`shipping_fee_fallback`). Theo dõi: [Ticket 32](../../supporting/plan/tasks/todo/32-ghn-fulfillment.md).

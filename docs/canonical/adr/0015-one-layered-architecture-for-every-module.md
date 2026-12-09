@@ -33,4 +33,4 @@ ADR gốc không ghi riêng mục này.
 ## Trạng thái triển khai
 
 - Đã có: mọi module trong `src/modules` theo kiến trúc chung (Ticket 41–49).
-- Còn hai ngoại lệ: `catalog/product/application/product.service.ts` import DTO của `storefront/`, và `AuditLogService` còn chữ ký cũ `record(tx, entry)`. [Ticket 56](../../supporting/plan/tasks/wontfix/56-application-boundary-cleanup/spec.md) dọn hai chỗ này; Ticket đã hoãn tới sau go-live.
+- Còn hai ngoại lệ: `catalog/product/application/product.service.ts` import DTO của `storefront/`, và `AuditLogService` còn chữ ký cũ `record(tx, entry)`. [Ticket 56](../../supporting/plan/tasks/wontfix/56-application-boundary-cleanup.md) dọn hai chỗ này; Ticket đã hoãn tới sau go-live.

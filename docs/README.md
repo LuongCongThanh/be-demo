@@ -28,7 +28,7 @@ Thứ tự đọc:
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | [supporting/plan/](supporting/plan/README.md) | Tracker: Ticket (`tasks/{todo,done,wontfix}`) và Initiative; trạng thái implement thực tế chỉ ghi ở đây       |
 | [supporting/research/](supporting/research/)  | Nghiên cứu và tài liệu học (pháp lý, GHN, handbook kiểm thử); chỉ thành yêu cầu khi Ticket hoặc ADR chấp nhận |
-| [supporting/archive/](supporting/archive/)    | Tài liệu hết hiệu lực và các Initiative đã đóng, chỉ để tra                                                   |
+| [supporting/archive/](supporting/archive/)    | Chỉ một `README.md`: path và commit cuối của tài liệu đã xoá, để tra bằng git                                 |
 
 ## Trạng thái tài liệu
 
@@ -58,7 +58,7 @@ docs/
 └── supporting/         # TÀI LIỆU BỔ TRỢ
     ├── plan/           # README, tasks/{todo,done,wontfix}
     ├── research/       # pháp lý, GHN, handbook kiểm thử
-    └── archive/        # tài liệu cũ, initiatives/ đã đóng
+    └── archive/        # README: chỉ mục tài liệu đã xoá
 ```
 
 ## Khác biệt của repo này
@@ -67,4 +67,4 @@ docs/
 - `canonical/business/` là nguồn ưu tiên khi mâu thuẫn với `canonical/architecture/`, `canonical/adr/` hoặc `canonical/conventions/`.
 - `canonical/architecture/` đánh số theo chủ đề (`01-`…`12-`) và có `modules/<module>.md` cho từng module.
 - `agents/` có thư mục con `flows/` (flow dùng chung `feature`, `ship`) và `workflows/` (adapter theo nền tảng); xem [ADR 0014](canonical/adr/0014-shared-agent-flow-native-adapters.md).
-- Ticket có thêm `guide.md` (hướng dẫn tự code); Initiative có thể có `research/` và `assets/` riêng.
+- Ticket 29 (đang làm) vẫn là thư mục có `issues/` tới khi được chia thành nhiều Ticket; mọi Ticket khác là một file ([plan/README](supporting/plan/README.md#cấu-trúc)).

@@ -31,4 +31,4 @@ Kể cả khi lỗi do cửa hàng, "đổi" vẫn là trả hàng + Hoàn tiề
 
 ## Trạng thái triển khai
 
-- Chưa có: bảng Đổi trả, Lý do Đổi trả và luồng Hoàn tiền. Theo dõi: [Ticket 34](../../supporting/plan/tasks/todo/34-returns-refunds/spec.md).
+- Chưa có: bảng Đổi trả, Lý do Đổi trả và luồng Hoàn tiền. Theo dõi: [Ticket 34](../../supporting/plan/tasks/todo/34-returns-refunds.md).

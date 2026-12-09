@@ -190,4 +190,4 @@ US-501–503, US-507, US-508, US-1201–1205; business/02 §1–2, §4; ADR 0005
 ### 10.4. Khoảng trống phạm vi
 
 - Outbox/sự kiện, phiên Khách vãng lai và job dọn token chỉ có trong thiết kế mục tiêu.
-- Bảng `users` chia sở hữu theo cột với `user-profile`; chưa có luật lint chặn module khác ghi cột đăng nhập ([Ticket 57](../../../supporting/plan/tasks/todo/57-users-table-ownership/spec.md)).
+- Bảng `users` chia sở hữu theo cột với `user-profile`; chưa có luật lint chặn module khác ghi cột đăng nhập ([Ticket 57](../../../supporting/plan/tasks/todo/57-users-table-ownership.md)).

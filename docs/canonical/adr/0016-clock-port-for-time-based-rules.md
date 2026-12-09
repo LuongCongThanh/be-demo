@@ -30,4 +30,4 @@ ADR gốc không ghi riêng mục này.
 
 ## Trạng thái triển khai
 
-- Chưa có: `src/` không có `Clock`; `src/modules` gọi `new Date()` hoặc `Date.now()` trực tiếp 52 lần (không tính file test). Một số service nhận `now` làm tham số mặc định (ví dụ `PaymentService`). Chuỗi migrate kiến trúc (Ticket 41–49) đã xong mà chưa đưa port vào. Theo dõi: [Ticket 86](../../supporting/plan/tasks/todo/86-clock-port/spec.md).
+- Chưa có: `src/` không có `Clock`; `src/modules` gọi `new Date()` hoặc `Date.now()` trực tiếp 52 lần (không tính file test). Một số service nhận `now` làm tham số mặc định (ví dụ `PaymentService`). Chuỗi migrate kiến trúc (Ticket 41–49) đã xong mà chưa đưa port vào. Theo dõi: [Ticket 86](../../supporting/plan/tasks/todo/86-clock-port.md).
