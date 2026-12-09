@@ -12,6 +12,8 @@ blocked-by:
 
 **Blocked by:** 28-cod-checkout, 29-online-payment
 
+**Nghiên cứu:** [giới hạn webhook và đối soát GHN](../../../../research/ghn-reconciliation-limits.md) (lịch retry, thứ tự theo OrderCode, 4xx không retry).
+
 - [ ] Bàn giao tạo Vận đơn GHN nền; thất bại giữ đơn ở ĐANG ĐÓNG GÓI và gắn Cờ vận đơn.
 - [ ] Thử lại bàn giao dùng lại Vận đơn đã tạo thay vì tạo vận đơn trùng.
 - [ ] Webhook và polling áp dụng chỉ chuyển trạng thái hợp lệ, deduplicate theo sự kiện và bỏ qua mâu thuẫn/lặp.

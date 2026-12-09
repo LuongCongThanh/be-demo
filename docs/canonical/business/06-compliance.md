@@ -13,6 +13,8 @@
 | Thương mại điện tử     | Nghị định 52/2013/NĐ-CP (sửa đổi bởi Nghị định 85/2021/NĐ-CP)                                               | Website bán hàng phải **thông báo với Bộ Công Thương**. **[Cần xác minh trước go-live]** văn bản mới thay thế, nếu có                                                                                                                                                           |
 | Bảo vệ người tiêu dùng | Luật Bảo vệ quyền lợi người tiêu dùng 2023                                                                  | Yêu cầu công khai thông tin, chính sách đổi trả và giải quyết khiếu nại                                                                                                                                                                                                         |
 
+Nghiên cứu nền cho các mục **[Cần xác minh trước go-live]** (chỉ tham khảo, chưa được pháp chế xác nhận): [dữ liệu cá nhân](../../supporting/research/vietnam-data-protection-obligations.md), [hoá đơn điện tử](../../supporting/research/vietnam-e-invoicing-obligations.md), [thông báo website thương mại điện tử](../../supporting/research/vietnam-ecommerce-notification.md).
+
 ## 2. Dữ liệu cá nhân
 
 ### 2.1. Dữ liệu thu thập
