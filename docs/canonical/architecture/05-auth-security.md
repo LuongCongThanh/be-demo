@@ -28,7 +28,7 @@ Control bắt buộc: HTTPS, hash mật khẩu (argon2/bcrypt), access token ng�
 
 **Token:** access token JWT ngắn hạn (khoảng 15 phút); refresh token ngẫu nhiên, chỉ lưu hash, xoay vòng mỗi lần dùng, mỗi lần xoay cấp hạn mới 7 ngày (`REFRESH_TOKEN_TTL`, BR-AUTH-05); dùng lại một refresh token đã xoay thì thu hồi cả chuỗi (phát hiện token bị lộ). Mỗi thiết bị một phiên.
 
-Theo [ADR 0026](../adr/0026-auth-legacy-consent-and-coordinated-release.md), Khách hàng Chờ kích hoạt thiếu bằng chứng phải bổ sung đồng ý sau khi kiểm link/Google. Form gửi phiên bản đã hiển thị; Backend kiểm trước khi ghi qua interface compliance. Thiếu đồng ý/phiên bản không khớp sau kiểm danh tính: `400 consent_required`, chưa dùng link/cấp phiên; link sai: `invalid_link`. Đăng ký lại Tài khoản đã có không tạo bằng chứng thay chủ email. Đây là mục tiêu của 103/98, chưa có code.
+Khách hàng Chờ kích hoạt thiếu bằng chứng bổ sung đồng ý theo BR-AUTH-11 ([04-business-rules.md](../business/04-business-rules.md), [ADR 0026](../adr/0026-auth-legacy-consent-and-coordinated-release.md)). Form gửi phiên bản đã hiển thị; Backend kiểm trước khi ghi qua interface compliance. Thiếu đồng ý/phiên bản không khớp sau kiểm danh tính: `400 consent_required`, chưa dùng link/cấp phiên; link sai: `invalid_link`. Đây là mục tiêu của 103/98, chưa có code.
 
 ## 3. Vai trò và phân quyền
 

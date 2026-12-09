@@ -62,7 +62,7 @@ Website phải công khai:
 
 Riêng phiên bản chính sách bảo mật mà Người mua đồng ý vẫn được Backend lưu cùng bằng chứng đồng ý (CMP-02). Theo [ADR 0026](../adr/0026-auth-legacy-consent-and-coordinated-release.md), form gửi phiên bản của nội dung đã hiển thị; Backend kiểm phiên bản được chấp nhận rồi lưu đúng bản đó, không tự gán phiên bản hiện tại thay cho bản người dùng đã thấy.
 
-Khách hàng Chờ kích hoạt thiếu Bằng chứng đồng ý phải bổ sung khi kích hoạt bằng link hoặc Google, sau khi chứng minh quyền truy cập email/danh tính. Không tạo bằng chứng cho Tài khoản đã có chỉ vì ai đó nhập email vào form đăng ký lại/gửi lại link. Bằng chứng đã có không tự hết hiệu lực chỉ do cấu hình phiên bản mới đổi; phạm vi này không thu lại đồng ý hàng loạt từ Khách hàng Hoạt động.
+Khách hàng Chờ kích hoạt thiếu Bằng chứng đồng ý bổ sung khi kích hoạt theo [BR-AUTH-11](./04-business-rules.md). Bằng chứng đã có không tự hết hiệu lực chỉ do cấu hình phiên bản mới đổi; phạm vi này không thu lại đồng ý hàng loạt từ Khách hàng Hoạt động.
 
 ## 5. Thời hạn lưu dữ liệu
 
