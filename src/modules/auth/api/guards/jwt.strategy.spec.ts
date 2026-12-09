@@ -3,10 +3,12 @@ import { ConfigService } from '@nestjs/config';
 import { JwtStrategy } from '#src/modules/auth/api/guards/jwt.strategy.js';
 import type { AccountRepository } from '#src/modules/auth/services/contracts/account.repository.js';
 
-function createStrategy(userSessionVersion: number | null) {
+function createStrategy(userSessionVersion: number | null, status: 'PENDING' | 'ACTIVE' | 'DISABLED' = 'ACTIVE') {
   const config = { getOrThrow: () => 'test-secret' } as unknown as ConfigService;
   const accounts = {
-    findSessionState: vi.fn().mockResolvedValue(userSessionVersion === null ? null : { sessionVersion: userSessionVersion, role: 'CUSTOMER' }),
+    findSessionState: vi
+      .fn()
+      .mockResolvedValue(userSessionVersion === null ? null : { sessionVersion: userSessionVersion, role: 'CUSTOMER', status }),
   } as unknown as AccountRepository;
   return new JwtStrategy(config, accounts);
 }
@@ -44,6 +46,13 @@ describe('JwtStrategy', () => {
       role: 'CUSTOMER' as const,
       sessionVersion: 0,
     };
+
+    await expect(strategy.validate(payload)).rejects.toThrow(UnauthorizedException);
+  });
+
+  it.each(['PENDING', 'DISABLED'] as const)('rejects a matching payload when the account is %s', async (status) => {
+    const strategy = createStrategy(2, status);
+    const payload = { sub: 'user-1', email: 'user@example.com', role: 'CUSTOMER' as const, sessionVersion: 2 };
 
     await expect(strategy.validate(payload)).rejects.toThrow(UnauthorizedException);
   });

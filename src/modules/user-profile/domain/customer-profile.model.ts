@@ -3,7 +3,8 @@ export interface CustomerProfileRecord {
   id: string;
   email: string;
   fullName: string;
-  phone: string;
+  /** `null` khi Tài khoản chưa nhập số điện thoại (Chờ kích hoạt, ADR 0022). */
+  phone: string | null;
   interfaceLocale: string;
   emailLocale: string;
 }

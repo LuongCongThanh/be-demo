@@ -5,10 +5,13 @@ import { TransactionRunner } from '#src/infrastructure/database/transaction-runn
 import { PasswordService } from '#src/modules/auth/services/password/password.service.js';
 import { AccountRepository } from '#src/modules/auth/services/contracts/account.repository.js';
 import { AuthTokenRepository } from '#src/modules/auth/services/contracts/auth-token.repository.js';
+import { EmailLinkService } from '#src/modules/auth/services/email-link/email-link.service.js';
 import type { AccountStatus } from '#src/modules/auth/models/account.model.js';
+import type { EmailTokenType } from '#src/modules/auth/models/email-token.model.js';
 import { ADMIN_NOT_DISABLED, EMAIL_IN_USE_MESSAGE } from '#src/modules/auth/models/auth-rules.js';
 
 export type { AccountStatus } from '#src/modules/auth/models/account.model.js';
+export type { EmailTokenType } from '#src/modules/auth/models/email-token.model.js';
 
 export interface NewStaffAccountInput {
   email: string;
@@ -30,7 +33,16 @@ export class AuthService {
     private readonly passwords: PasswordService,
     private readonly auditLog: AuditLog,
     private readonly transactionRunner: TransactionRunner,
+    private readonly emailLinks: EmailLinkService,
   ) {}
+
+  /**
+   * Phát hành link đặt mật khẩu dùng một lần; link cũ cùng loại của Tài khoản hết hiệu lực. Gọi NGOÀI giao dịch
+   * của caller và gửi email sau khi hàm này trả về (ADR-0003).
+   */
+  issueSetPasswordLink(accountId: string, type: EmailTokenType): Promise<string> {
+    return this.emailLinks.issueSetPasswordLink(accountId, type);
+  }
 
   /** Tạo Tài khoản Quản lý shop và ghi audit `staff.create` trong cùng giao dịch. Trả id. */
   async createStaffAccount(input: NewStaffAccountInput, actorUserId: string): Promise<string> {

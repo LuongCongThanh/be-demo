@@ -2,10 +2,24 @@
  * Lỗi nghiệp vụ dùng chung cho `domain/` và `application/`. Không import
  * NestJS: `AllExceptionsFilter` (lớp HTTP) đổi từng loại sang status tương ứng.
  */
+/**
+ * Mã ổn định cho lỗi mà client phải rẽ nhánh giao diện (ADR 0025). Thuộc API Contract: đổi hoặc bỏ một mã là
+ * Breaking Change. Lỗi chống dò tài khoản (BR-AUTH-01, BR-AUTH-08) không bao giờ có mã.
+ */
+export const ERROR_CODES = ['invalid_link', 'consent_required'] as const;
+export type ErrorCode = (typeof ERROR_CODES)[number];
+
+export interface BusinessErrorOptions extends ErrorOptions {
+  code?: ErrorCode;
+}
+
 export abstract class BusinessError extends Error {
-  constructor(message: string, options?: ErrorOptions) {
+  readonly code?: ErrorCode;
+
+  constructor(message: string, options?: BusinessErrorOptions) {
     super(message, options);
     this.name = new.target.name;
+    this.code = options?.code;
   }
 }
 

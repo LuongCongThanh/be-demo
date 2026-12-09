@@ -13,7 +13,7 @@ export interface CustomerProfile {
   id: string;
   email: string;
   fullName: string;
-  phone: string;
+  phone: string | null;
   interfaceLocale: 'vi' | 'en';
   emailLocale: 'vi' | 'en';
 }

@@ -1,4 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ERROR_CODES, type ErrorCode } from '#src/common/errors/business-errors.js';
 
 /** Shape lỗi duy nhất do `AllExceptionsFilter` trả về cho mọi status 4xx/5xx. */
 export class ErrorResponseDto {
@@ -11,6 +12,13 @@ export class ErrorResponseDto {
     example: 'Category #3f2a… not found',
   })
   message: string | string[];
+
+  @ApiPropertyOptional({
+    enum: ERROR_CODES,
+    description: 'Mã ổn định để client rẽ nhánh giao diện; chỉ có ở vài lỗi (ADR 0025). Rẽ nhánh theo trường này, không theo `message`',
+    example: 'invalid_link',
+  })
+  code?: ErrorCode;
 
   @ApiProperty({
     example: '7c9e6679-7425-40de-944b-e07fc1f90ae7',

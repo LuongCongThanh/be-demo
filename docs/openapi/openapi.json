@@ -1191,6 +1191,7 @@
             "type": "string"
           },
           "phone": {
+            "nullable": true,
             "type": "string"
           }
         },
@@ -1206,6 +1207,15 @@
       },
       "ErrorResponseDto": {
         "properties": {
+          "code": {
+            "description": "Mã ổn định để client rẽ nhánh giao diện; chỉ có ở vài lỗi (ADR 0025). Rẽ nhánh theo trường này, không theo `message`",
+            "enum": [
+              "invalid_link",
+              "consent_required"
+            ],
+            "example": "invalid_link",
+            "type": "string"
+          },
           "message": {
             "description": "Thông báo lỗi; là mảng khi validate DTO thất bại (mỗi phần tử 1 lỗi field)",
             "example": "Category #3f2a… not found",
@@ -2213,6 +2223,24 @@
         ],
         "type": "object"
       },
+      "SetPasswordDto": {
+        "properties": {
+          "password": {
+            "example": "NewAbcde@123456789",
+            "type": "string"
+          },
+          "token": {
+            "description": "Raw token taken from the set-password link sent by email",
+            "example": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "password"
+        ],
+        "type": "object"
+      },
       "SizeResponseDto": {
         "properties": {
           "code": {
@@ -2792,6 +2820,7 @@
       },
       "UserStatus": {
         "enum": [
+          "PENDING",
           "ACTIVE",
           "DISABLED"
         ],
@@ -8347,6 +8376,58 @@
           }
         },
         "summary": "Reset password using the token received by email",
+        "tags": [
+          "Storefront — Authentication"
+        ]
+      }
+    },
+    "/api/v1/auth/set-password": {
+      "post": {
+        "operationId": "PasswordController_setPassword_v1",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPasswordDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input; or `code: invalid_link` when the link is wrong, used, expired, replaced, or not valid for the account"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "summary": "Set the password with a one-time email link (activation or reset) and sign in (refresh token is set as an HttpOnly cookie)",
         "tags": [
           "Storefront — Authentication"
         ]

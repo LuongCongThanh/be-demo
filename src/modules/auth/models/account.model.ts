@@ -1,15 +1,17 @@
 export const AccountType = { CUSTOMER: 'CUSTOMER', STAFF: 'STAFF', ADMIN: 'ADMIN' } as const;
 export type AccountType = (typeof AccountType)[keyof typeof AccountType];
 
-export type AccountStatus = 'ACTIVE' | 'DISABLED';
+/** `PENDING`: Chờ kích hoạt, chưa có mật khẩu. Chỉ `ACTIVE` được đăng nhập, refresh và dùng access token. */
+export type AccountStatus = 'PENDING' | 'ACTIVE' | 'DISABLED';
 
 /** Tài khoản đăng nhập (bảng `users`). */
 export interface Account {
   id: string;
   email: string;
-  passwordHash: string;
+  /** `null` khi Chờ kích hoạt (ADR 0022). */
+  passwordHash: string | null;
   fullName: string;
-  phone: string;
+  phone: string | null;
   role: AccountType;
   status: AccountStatus;
   sessionVersion: number;
@@ -32,6 +34,15 @@ export interface NewAccount {
 export interface SessionState {
   sessionVersion: number;
   role: AccountType;
+  status: AccountStatus;
+}
+
+/** Đổi mật khẩu bằng link: kích hoạt (`PENDING` → `ACTIVE`) hoặc đặt lại (tăng `session_version`). */
+export interface PasswordFromLink {
+  passwordHash: string;
+  activate: boolean;
+  bumpSessionVersion: boolean;
+  emailVerifiedAt: Date;
 }
 
 /** Tài khoản Quản lý shop mới: ACTIVE, đã xác thực email, gán Vai trò hệ thống `Staff`. */

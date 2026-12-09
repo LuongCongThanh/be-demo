@@ -4,7 +4,7 @@ import { ConflictError } from '#src/common/errors/business-errors.js';
 import type { PrismaTransactionHost } from '#src/infrastructure/database/cls-transaction-runner.js';
 import { isUniqueViolation, violatedUniqueIndex } from '#src/infrastructure/database/prisma-error.util.js';
 import { AccountRepository } from '#src/modules/auth/services/contracts/account.repository.js';
-import type { Account, AccountStatus, NewAccount, NewStaffAccount, SessionState } from '#src/modules/auth/models/account.model.js';
+import type { Account, AccountStatus, NewAccount, NewStaffAccount, PasswordFromLink, SessionState } from '#src/modules/auth/models/account.model.js';
 import { EMAIL_IN_USE_MESSAGE } from '#src/modules/auth/models/auth-rules.js';
 
 /** Chỉ unique `email` mới là "email đã tồn tại" (unique khác, ví dụ googleSubject, giữ nguyên lỗi gốc). */
@@ -33,8 +33,14 @@ export class PrismaAccountRepository extends AccountRepository {
     return this.txHost.tx.user.findUniqueOrThrow({ where: { id } });
   }
 
+  async findById(id: string, options?: { lockForUpdate?: boolean }): Promise<Account | null> {
+    const { tx } = this.txHost;
+    if (options?.lockForUpdate) await tx.$queryRaw`SELECT id FROM users WHERE id = ${id}::uuid FOR UPDATE`;
+    return tx.user.findUnique({ where: { id } });
+  }
+
   findSessionState(id: string): Promise<SessionState | null> {
-    return this.txHost.tx.user.findUnique({ where: { id }, select: { sessionVersion: true, role: true } });
+    return this.txHost.tx.user.findUnique({ where: { id }, select: { sessionVersion: true, role: true, status: true } });
   }
 
   async createCustomer(account: NewAccount): Promise<Account> {
@@ -84,5 +90,17 @@ export class PrismaAccountRepository extends AccountRepository {
 
   async setPasswordHash(id: string, passwordHash: string): Promise<void> {
     await this.txHost.tx.user.update({ where: { id }, data: { passwordHash } });
+  }
+
+  setPasswordFromLink(id: string, change: PasswordFromLink): Promise<Account> {
+    return this.txHost.tx.user.update({
+      where: { id },
+      data: {
+        passwordHash: change.passwordHash,
+        emailVerifiedAt: change.emailVerifiedAt,
+        ...(change.activate && { status: 'ACTIVE' }),
+        ...(change.bumpSessionVersion && { sessionVersion: { increment: 1 } }),
+      },
+    });
   }
 }

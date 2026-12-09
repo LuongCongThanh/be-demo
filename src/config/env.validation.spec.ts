@@ -24,3 +24,17 @@ describe('validate() — SWAGGER_ENABLED', () => {
     expect(() => validate({ ...base, SWAGGER_ENABLED: raw })).toThrow(/SWAGGER_ENABLED/);
   });
 });
+
+describe('validate() — CMS_URL', () => {
+  it.each(['http://localhost:3001', 'https://cms.example.com/admin'])("accepts '%s'", (raw) => {
+    expect(validate({ ...base, CMS_URL: raw }).CMS_URL).toBe(raw);
+  });
+
+  it('treats an empty value as unset so the default applies', () => {
+    expect(validate({ ...base, CMS_URL: '' }).CMS_URL).toBeUndefined();
+  });
+
+  it.each(['cms.example.com', 'ftp://cms.example.com'])("rejects '%s'", (raw) => {
+    expect(() => validate({ ...base, CMS_URL: raw })).toThrow(/CMS_URL/);
+  });
+});

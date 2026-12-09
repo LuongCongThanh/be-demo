@@ -4,7 +4,8 @@ import type { AccountType, UserStatus } from '#src/generated/prisma/enums.js';
 export interface CreateTestUserOptions {
   emailDomain: string;
   emailSuffix: string;
-  passwordHash?: string;
+  /** `null`: Tài khoản Chờ kích hoạt chưa có mật khẩu. */
+  passwordHash?: string | null;
   role?: AccountType;
   status?: UserStatus;
   emailVerifiedAt?: Date | null;
@@ -20,7 +21,7 @@ export async function createTestUser(prisma: PrismaService, options: CreateTestU
   return prisma.user.create({
     data: {
       email,
-      passwordHash: options.passwordHash ?? 'irrelevant-for-this-test',
+      passwordHash: options.passwordHash === undefined ? 'irrelevant-for-this-test' : options.passwordHash,
       fullName: 'Nguyen Van A',
       phone: '0912345678',
       role: options.role ?? 'CUSTOMER',

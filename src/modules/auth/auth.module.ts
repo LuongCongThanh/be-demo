@@ -11,6 +11,10 @@ import { EmailVerificationService } from '#src/modules/auth/services/signup/emai
 import { GoogleLoginService } from '#src/modules/auth/services/login/google-login.service.js';
 import { PasswordResetService } from '#src/modules/auth/services/password/password-reset.service.js';
 import { PasswordService } from '#src/modules/auth/services/password/password.service.js';
+import { EmailLinkService } from '#src/modules/auth/services/email-link/email-link.service.js';
+import { SetPasswordService } from '#src/modules/auth/services/email-link/set-password.service.js';
+import { EmailTokenRepository } from '#src/modules/auth/services/contracts/email-token.repository.js';
+import { PrismaEmailTokenRepository } from '#src/modules/auth/data/prisma/prisma-email-token.repository.js';
 import { AccountRepository } from '#src/modules/auth/services/contracts/account.repository.js';
 import { AuthTokenRepository } from '#src/modules/auth/services/contracts/auth-token.repository.js';
 import { GoogleIdentityVerifier } from '#src/modules/auth/services/contracts/google-identity.verifier.js';
@@ -61,6 +65,8 @@ import { RefreshTokenCookie } from '#src/modules/auth/api/controllers/refresh-to
     SessionIssuerService,
     GoogleLoginService,
     PasswordResetService,
+    EmailLinkService,
+    SetPasswordService,
     CurrentAccountService,
     PasswordService,
     TokenService,
@@ -68,9 +74,11 @@ import { RefreshTokenCookie } from '#src/modules/auth/api/controllers/refresh-to
     JwtStrategy,
     PrismaAccountRepository,
     PrismaAuthTokenRepository,
+    PrismaEmailTokenRepository,
     GoogleOAuthIdentityVerifier,
     { provide: AccountRepository, useExisting: PrismaAccountRepository },
     { provide: AuthTokenRepository, useExisting: PrismaAuthTokenRepository },
+    { provide: EmailTokenRepository, useExisting: PrismaEmailTokenRepository },
     { provide: GoogleIdentityVerifier, useExisting: GoogleOAuthIdentityVerifier },
   ],
   // PassportModule: module khác dùng guard JWT (`@Authorize`) qua strategy 'jwt' đăng ký ở đây.

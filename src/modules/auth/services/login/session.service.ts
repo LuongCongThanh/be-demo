@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { UnauthenticatedError } from '#src/common/errors/business-errors.js';
+import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import { PasswordService } from '#src/modules/auth/services/password/password.service.js';
 import { AccountRepository } from '#src/modules/auth/services/contracts/account.repository.js';
 import { AuthTokenRepository } from '#src/modules/auth/services/contracts/auth-token.repository.js';
@@ -14,6 +15,8 @@ export interface RefreshTokenResult {
   newRawRefreshToken: string;
 }
 
+type RotationOutcome = { kind: 'rotated'; result: RefreshTokenResult } | { kind: 'not-active' } | { kind: 'reused' };
+
 @Injectable()
 export class SessionService {
   constructor(
@@ -22,6 +25,7 @@ export class SessionService {
     private readonly passwordService: PasswordService,
     private readonly tokenService: TokenService,
     private readonly issuer: SessionIssuerService,
+    private readonly transactionRunner: TransactionRunner,
   ) {}
 
   async login(input: { email: string; password: string }, surface: ClientSurface): Promise<LoginResult> {
@@ -35,7 +39,8 @@ export class SessionService {
 
     // Không khoá Tài khoản sau nhiều lần sai (BR-AUTH-07, ADR 0022): chống dò
     // mật khẩu chỉ bằng rate limit theo IP của POST /auth/login.
-    const passwordValid = await this.passwordService.verify(user.passwordHash, input.password);
+    // Chờ kích hoạt chưa có mật khẩu: cùng lỗi với sai mật khẩu (BR-AUTH-01).
+    const passwordValid = user.passwordHash !== null && (await this.passwordService.verify(user.passwordHash, input.password));
     if (!passwordValid) {
       throw new UnauthenticatedError('Invalid email or password');
     }
@@ -45,7 +50,7 @@ export class SessionService {
     // nghỉ việc) tồn tại nhưng bị vô hiệu hoá.
     // Sai bề mặt (BR-AUTH-08) kiểm cùng chỗ với DISABLED: cùng lỗi, cùng thời
     // điểm so mật khẩu, nên phản hồi không lộ loại Tài khoản.
-    if (user.status === 'DISABLED' || !surfaceAcceptsAccountType(surface, user.role)) {
+    if (user.status !== 'ACTIVE' || !surfaceAcceptsAccountType(surface, user.role)) {
       throw new UnauthenticatedError('Invalid email or password');
     }
     if (!user.emailVerifiedAt) {
@@ -79,27 +84,29 @@ export class SessionService {
       throw new UnauthenticatedError('Refresh token has expired');
     }
 
-    // Disable đã thu hồi refresh token trong cùng transaction; check này là
-    // lưới an toàn nếu có token nào lọt (vd. tạo đồng thời với lúc disable).
-    if (record.user.status === 'DISABLED') {
-      throw new UnauthenticatedError('Invalid refresh token');
-    }
+    const outcome = await this.rotate(record.id, record.userId);
+    // Thu hồi mọi phiên khi gặp reuse nằm NGOÀI giao dịch xoay vòng: ném lỗi trong giao dịch sẽ rollback cả lệnh thu hồi.
+    if (outcome.kind === 'reused') return this.revokeAllSessionsAsReuseDetected(record.userId);
+    if (outcome.kind === 'not-active') throw new UnauthenticatedError('Invalid refresh token');
+    return outcome.result;
+  }
 
-    // Rotation: "claim" quyền xoay vòng bằng conditional update, đóng race
-    // window giữa find ở trên và update này. Chỉ request nào update trúng
-    // đúng 1 dòng (revokedAt vẫn còn null tại thời điểm ghi) mới thắng và
-    // được cấp token mới; request thua coi như gặp reuse.
-    const claimed = await this.tokens.claimRefreshToken(record.id);
-    if (!claimed) {
-      // Thua race: 1 request khác đã claim token này trước — từ góc nhìn
-      // của request này, token đã bị "dùng" bởi ai đó khác, coi như reuse.
-      return this.revokeAllSessionsAsReuseDetected(record.userId);
-    }
+  /**
+   * Xoay vòng trong một giao dịch, sau khi khoá dòng `users` (cùng khoá với đổi trạng thái và dùng link email):
+   * trạng thái và `session_version` đọc sau khoá nên không cấp phiên từ dữ liệu đã cũ. Chỉ `ACTIVE` được refresh.
+   */
+  private rotate(refreshTokenId: string, userId: string): Promise<RotationOutcome> {
+    return this.transactionRunner.run(async (): Promise<RotationOutcome> => {
+      const account = await this.accounts.findById(userId, { lockForUpdate: true });
+      if (account?.status !== 'ACTIVE') return { kind: 'not-active' };
 
-    const newRawRefreshToken = await this.tokenService.createRefreshToken(record.userId);
-    const accessToken = this.issuer.signAccessToken(record.user);
+      // "Claim" bằng conditional update (revokedAt vẫn null lúc ghi): request thua race, hoặc token vừa bị
+      // thu hồi bởi đặt lại mật khẩu/vô hiệu hoá, coi như reuse.
+      if (!(await this.tokens.claimRefreshToken(refreshTokenId))) return { kind: 'reused' };
 
-    return { accessToken, newRawRefreshToken };
+      const newRawRefreshToken = await this.tokenService.createRefreshToken(account.id);
+      return { kind: 'rotated', result: { accessToken: this.issuer.signAccessToken(account), newRawRefreshToken } };
+    });
   }
 
   // Revoke TOÀN BỘ session của user (không chỉ 1 token) rồi reject —

@@ -1,5 +1,5 @@
 import { Transform, plainToInstance } from 'class-transformer';
-import { IsBoolean, IsEmail, IsInt, IsOptional, IsString, Max, Min, MinLength, validateSync } from 'class-validator';
+import { IsBoolean, IsEmail, IsInt, IsOptional, IsString, IsUrl, Max, Min, MinLength, validateSync } from 'class-validator';
 import { IsStrongPassword } from '#src/common/validation/is-strong-password.decorator.js';
 
 // class-validator's `@IsOptional()` only skips null/undefined, not an empty
@@ -99,6 +99,12 @@ export class EnvironmentVariables {
   @IsOptional()
   @IsString()
   FRONTEND_URL?: string;
+
+  // Gốc URL của CMS, dùng cho link đặt mật khẩu của Tài khoản nội bộ (Ticket 96).
+  @emptyStringToUndefined()
+  @IsOptional()
+  @IsUrl({ protocols: ['http', 'https'], require_protocol: true, require_tld: false })
+  CMS_URL?: string;
 
   // Thanh toán online (module payment). Tuỳ chọn: thiếu thì chỉ Cổng đó báo 503 khi người mua chọn, app vẫn chạy.
   @emptyStringToUndefined()

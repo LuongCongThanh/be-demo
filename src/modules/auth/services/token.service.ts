@@ -29,8 +29,8 @@ export class TokenService {
     return { rawCode, tokenHash };
   }
 
-  /** Sinh chuỗi hex 32-byte ngẫu nhiên (raw) + hash SHA-256 — dùng cho refresh token (không cần user gõ tay, xem quyết định #18). */
-  private generateOpaqueToken(): { rawToken: string; tokenHash: string } {
+  /** Sinh chuỗi hex 32-byte ngẫu nhiên (raw) + hash SHA-256 — dùng cho refresh token và link email (không cần user gõ tay, xem quyết định #18). */
+  generateOpaqueToken(): { rawToken: string; tokenHash: string } {
     const rawToken = randomBytes(32).toString('hex');
     const tokenHash = this.hashRawToken(rawToken);
     return { rawToken, tokenHash };

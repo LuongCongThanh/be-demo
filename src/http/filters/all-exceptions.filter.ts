@@ -2,6 +2,7 @@ import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logge
 import type { Response } from 'express';
 import {
   BusinessError,
+  type ErrorCode,
   ConflictError,
   ForbiddenError,
   InvalidInputError,
@@ -27,6 +28,8 @@ const BUSINESS_ERROR_STATUS: [abstract new (...args: never[]) => BusinessError, 
 interface ResolvedError {
   status: number;
   message: string | string[];
+  /** Chỉ lỗi nghiệp vụ mang `code` (ADR 0025); không có thì bỏ hẳn trường khỏi body. */
+  code?: ErrorCode;
 }
 
 // Safety net cho MỌI exception (HttpException, Prisma, hay lỗi không lường
@@ -41,7 +44,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost) {
     const response = host.switchToHttp().getResponse<Response>();
     const requestId = RequestContext.getRequestId();
-    const { status, message } = this.resolve(exception);
+    const { status, message, code } = this.resolve(exception);
 
     // Chỉ log lỗi 5xx (không lường trước) — lỗi 4xx (400/401/403/404/409...)
     // là luồng nghiệp vụ dự kiến, log ra sẽ chỉ tạo noise trong log server.
@@ -49,7 +52,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
       this.logger.error(exception instanceof Error ? exception.stack : String(exception));
     }
 
-    response.status(status).json({ statusCode: status, message, requestId });
+    response.status(status).json({ statusCode: status, message, ...(code && { code }), requestId });
   }
 
   private resolve(exception: unknown): ResolvedError {
@@ -58,7 +61,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
       // Lỗi nghiệp vụ chưa được ánh xạ là lỗi lập trình: 500 + message chung,
       // message thật chỉ vào log (qua stack ở `catch`).
       if (!match) return { status: HttpStatus.INTERNAL_SERVER_ERROR, message: 'Internal server error' };
-      return { status: match[1], message: exception.message };
+      return { status: match[1], message: exception.message, code: exception.code };
     }
 
     if (exception instanceof HttpException) {

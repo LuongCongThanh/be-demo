@@ -23,12 +23,12 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
    * tra thêm sessionVersion khớp DB hiện tại — nếu user bị đổi
    * role/status sau khi token được cấp, sessionVersion trong DB tăng
    * lên và token cũ (mang version cũ) bị reject ngay, không cần chờ hết
-   * hạn (Mục 13). Fail closed: không tìm thấy user, lệch version, hoặc
-   * payload thiếu `role` → 401.
+   * hạn (Mục 13). Fail closed: không tìm thấy user, lệch version, payload
+   * thiếu `role`, hoặc Tài khoản không còn `ACTIVE` → 401.
    */
   async validate(payload: JwtPayload): Promise<JwtPayload> {
     const user = await this.accounts.findSessionState(payload.sub);
-    if (!user || user.sessionVersion !== payload.sessionVersion || user.role !== payload.role) {
+    if (!user || user.status !== 'ACTIVE' || user.sessionVersion !== payload.sessionVersion || user.role !== payload.role) {
       throw new UnauthorizedException();
     }
     return payload;

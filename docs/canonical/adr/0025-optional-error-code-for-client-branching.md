@@ -1,7 +1,7 @@
 ---
 status: accepted
 date: 2026-12-09
-implementation: not-started
+implementation: partial
 supersedes: []
 superseded-by: []
 ---
@@ -35,4 +35,4 @@ Ngược lại, BR-AUTH-01 đòi các lỗi đăng nhập (sai mật khẩu, sai
 
 ## Trạng thái triển khai
 
-Chưa có phần nào. 96 sở hữu hạ tầng `code`/`invalid_link`; 103/98 tích hợp `consent_required`, gồm kích hoạt lại Tài khoản cũ thiếu đồng ý hoặc phiên bản không khớp theo [ADR 0026](./0026-auth-legacy-consent-and-coordinated-release.md). Các quyết định lỗi chống dò ở trên giữ nguyên.
+Đã có (Ticket 96): `code` tuỳ chọn trên `BusinessError` (`ERROR_CODES` ở `src/common/errors/business-errors.ts`), `AllExceptionsFilter`, `ErrorResponseDto` trong OpenAPI, và `invalid_link` ở `POST /auth/set-password`. Còn lại: 103/98 tích hợp `consent_required`, gồm kích hoạt lại Tài khoản cũ thiếu đồng ý hoặc phiên bản không khớp theo [ADR 0026](./0026-auth-legacy-consent-and-coordinated-release.md). Các quyết định lỗi chống dò ở trên giữ nguyên.

@@ -8,7 +8,10 @@ import { TokenService } from '#src/modules/auth/services/token.service.js';
 function createHarness() {
   const accounts = {
     findByEmail: vi.fn().mockResolvedValue(null),
+    // Tài khoản đọc sau khi khoá dòng `users` trong giao dịch refresh.
+    findById: vi.fn().mockResolvedValue({ id: 'user-1', email: 'user@example.com', sessionVersion: 0, role: 'CUSTOMER', status: 'ACTIVE' }),
   };
+  const transactionRunner = { run: vi.fn(<T>(work: () => Promise<T>) => work()) };
 
   const tokens = {
     findRefreshSession: vi.fn().mockResolvedValue(null),
@@ -39,9 +42,10 @@ function createHarness() {
     passwordService as unknown as PasswordService,
     tokenService as unknown as TokenService,
     issuer,
+    transactionRunner as never,
   );
 
-  return { service, accounts, tokens, passwordService, tokenService, jwtService };
+  return { service, accounts, tokens, passwordService, tokenService, jwtService, transactionRunner };
 }
 
 describe('SessionService.login', () => {
@@ -119,6 +123,17 @@ describe('SessionService.login', () => {
       new UnauthenticatedError('Invalid email or password'),
     );
     expect(passwordService.verify).toHaveBeenCalled();
+  });
+
+  it('rejects a PENDING account without a password with the generic error and never verifies a null hash', async () => {
+    const { service, accounts, passwordService, jwtService } = createHarness();
+    accounts.findByEmail.mockResolvedValue(validLoginUser({ status: 'PENDING', passwordHash: null }));
+
+    await expect(service.login({ email: 'user@example.com', password: 'Abcde@123456789' }, 'storefront')).rejects.toThrow(
+      new UnauthenticatedError('Invalid email or password'),
+    );
+    expect(passwordService.verify).not.toHaveBeenCalled();
+    expect(jwtService.sign).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -256,30 +271,36 @@ describe('SessionService.refreshToken', () => {
     expect(tokens.revokeRefreshTokensOf).toHaveBeenCalledWith(['user-1']);
   });
 
+  it.each(['PENDING', 'DISABLED'])('rejects a %s account without rotating or issuing anything', async (status) => {
+    const { service, tokens, accounts, tokenService, jwtService } = createHarness();
+    tokens.findRefreshSession.mockResolvedValue(validRefreshTokenRecord());
+    accounts.findById.mockResolvedValue({ id: 'user-1', email: 'user@example.com', sessionVersion: 0, role: 'CUSTOMER', status });
+
+    await expect(service.refreshToken('valid-token')).rejects.toThrow(new UnauthenticatedError('Invalid refresh token'));
+    expect(tokens.claimRefreshToken).not.toHaveBeenCalled();
+    expect(tokenService.createRefreshToken).not.toHaveBeenCalled();
+    expect(jwtService.sign).not.toHaveBeenCalled();
+  });
+
   it('rotates: revokes the presented token and returns a new access token + new raw refresh token', async () => {
-    const { service, tokens, tokenService, jwtService } = createHarness();
-    tokens.findRefreshSession.mockResolvedValue(
-      validRefreshTokenRecord({
-        user: {
-          id: 'user-1',
-          email: 'user@example.com',
-          sessionVersion: 0,
-          role: 'CUSTOMER',
-        },
-      }),
-    );
+    const { service, tokens, accounts, tokenService, jwtService, transactionRunner } = createHarness();
+    tokens.findRefreshSession.mockResolvedValue(validRefreshTokenRecord());
+    // The access token carries the version read AFTER the account row lock, not the one joined to the token record.
+    accounts.findById.mockResolvedValue({ id: 'user-1', email: 'user@example.com', sessionVersion: 4, role: 'CUSTOMER', status: 'ACTIVE' });
     tokenService.createRefreshToken.mockResolvedValue('new-raw-refresh-token');
     jwtService.sign.mockReturnValue('new-signed-access-token');
 
     const result = await service.refreshToken('valid-token');
 
+    expect(transactionRunner.run).toHaveBeenCalledTimes(1);
+    expect(accounts.findById).toHaveBeenCalledWith('user-1', { lockForUpdate: true });
     expect(tokens.claimRefreshToken).toHaveBeenCalledWith('token-1');
     expect(tokenService.createRefreshToken).toHaveBeenCalledWith('user-1');
     expect(jwtService.sign).toHaveBeenCalledWith({
       sub: 'user-1',
       email: 'user@example.com',
       role: 'CUSTOMER',
-      sessionVersion: 0,
+      sessionVersion: 4,
     });
     expect(result).toEqual({
       accessToken: 'new-signed-access-token',
