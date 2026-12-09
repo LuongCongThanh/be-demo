@@ -27,11 +27,11 @@ Tạo file task mới trong `docs/supporting/plan/tasks/todo/` như trên.
 Used by `/wayfinder`. Wayfinder maps are decision maps; their child tickets resolve decisions and are separate from implementation tasks in `docs/supporting/plan/tasks/`.
 
 - **Map**: `docs/supporting/plan/initiatives/<effort>/map.md`.
-- **Child ticket**: `docs/supporting/plan/initiatives/<effort>/issues/NN-<slug>.md`, numbered from `01`; the file exists only while the question is open. Each ticket has `Type: research|prototype|grilling|task`, `Status: open|claimed|resolved`, and an optional `Blocked by: NN, NN` line near the top.
-- **Blocking**: `Blocked by` lists child-ticket numbers. A ticket is unblocked when every listed ticket is resolved (its file is gone and its answer is in the map's Decisions-so-far).
+- **Child ticket**: `docs/supporting/plan/initiatives/<effort>/issues/NN-<slug>.md`, numbered from `01`. Each ticket has `Type: research|prototype|grilling|task`, `Status: open|claimed|resolved`, and an optional `Blocked by: NN, NN` line near the top.
+- **Blocking**: `Blocked by` lists child-ticket numbers. A ticket is unblocked when every listed ticket has `Status: resolved`.
 - **Frontier**: the open, unblocked, unclaimed child tickets; the lowest number goes first.
 - **Claim**: set `Status: claimed` and save before starting work.
-- **Resolve**: append the answer under `## Answer`, set `Status: resolved`, then move the gist of the answer into the map's Decisions-so-far and delete the child file (ADR 0008 of the workspace: no lasting `issues/`).
+- **Resolve**: append the answer under `## Answer`, set `Status: resolved`, then append a context pointer (gist + link) to the map's Decisions-so-far.
 
 ## Pull requests as a triage surface
 

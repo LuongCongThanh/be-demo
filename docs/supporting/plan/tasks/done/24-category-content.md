@@ -379,6 +379,7 @@ Tiền đề là bản Việt/Anh Giai đoạn A đang có trong working tree, k
 Parent: [Hoàn thiện hợp đồng category cho CMS và store](24-category-content.md)
 Plan: [Giai đoạn B — mở rộng đa ngôn ngữ](24-category-content.md#kế-hoạch)
 Readiness: ready-for-agent
+Status: done · PR: [#96](https://github.com/LuongCongThanh/be-demo/pull/96)
 
 #### What to build
 
@@ -449,6 +450,7 @@ See [implementation report](24-category-content.md#issue).
 Parent: [Hoàn thiện hợp đồng category cho CMS và store](24-category-content.md)
 Plan: [Giai đoạn B — mở rộng đa ngôn ngữ](24-category-content.md#kế-hoạch)
 Readiness: ready-for-agent
+Status: done · PR: [#98](https://github.com/LuongCongThanh/be-demo/pull/98) · Blocked-by: `02-language-enablement-backfill`
 
 #### What to build
 

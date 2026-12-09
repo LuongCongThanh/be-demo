@@ -13,7 +13,7 @@ blocked-by:
 
 **What to build:** Mỗi lần trừ tồn kho cho đơn hàng (`InventoryService.commitStockForOrder`) ghi một dòng `inventory_movements` cho mỗi variant, lý do gắn với mã đơn hàng, để sổ movement khớp với số tồn. Người dùng chốt ngày 2026-11-27; làm sau task 46 vì task 41 và 46 chỉ refactor, không đổi hành vi.
 
-**Nguồn:** `docs/supporting/plan/tasks/done/41-migrate-inventory/report.md` mục "Sửa theo code review".
+**Nguồn:** [Ticket 41, mục Kết quả](../done/41-migrate-inventory.md#kết-quả), mục "Sửa theo code review".
 
 ### Hiện trạng
 

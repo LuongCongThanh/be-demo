@@ -13,7 +13,7 @@ blocked-by:
 
 **What to build:** Hai request `POST /admin/inventory/counts/:countId/confirm` đồng thời cho cùng một phiếu chỉ được điều chỉnh tồn kho và ghi `inventory_movements` **một lần**. Người dùng chốt ngày 2026-11-27: sửa ngay sau task 41, trước task 42.
 
-**Nguồn:** `docs/supporting/plan/tasks/done/41-migrate-inventory/report.md` mục "Ghi nhận, không sửa".
+**Nguồn:** [Ticket 41, mục Kết quả](41-migrate-inventory.md#kết-quả), mục "Ghi nhận, không sửa".
 
 ### Hiện trạng
 
