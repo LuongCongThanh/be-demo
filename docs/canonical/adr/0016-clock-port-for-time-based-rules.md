@@ -14,7 +14,7 @@ ADR gốc không ghi riêng mục này.
 
 ## Quyết định
 
-Mọi code nghiệp vụ đọc giờ hiện tại qua một `Clock` port của project (cùng kiểu với `TransactionRunner`), không gọi thẳng `new Date()` hay `Date.now()`. Adapter production trả giờ hệ thống; test dùng fake clock đặt và tua được. Lý do: nhiều luật phụ thuộc mốc thời gian (Giữ hàng 15 phút và link thanh toán 10 phút, BR-INV-05; giỏ vãng lai 30 ngày, BR-CRT-02; hiệu lực Voucher, BR-VCH-04; Giá khuyến mãi, BR-PRC-03; 7 × 24 giờ Đổi trả, BR-RET-01; ngày Hoàn tất theo giờ Việt Nam, BR-REV-01), và API test chạy app thật cần kiểm đúng các mốc đó mà không chờ thời gian thật. Port được đưa vào trong chuỗi migrate Hexagonal (ADR 0015), ở module đầu tiên cần nó, rồi lần lượt các module còn lại.
+Mọi code nghiệp vụ đọc giờ hiện tại qua một `Clock` port của project (cùng kiểu với `TransactionRunner`), không gọi thẳng `new Date()` hay `Date.now()`. Adapter production trả giờ hệ thống; test dùng fake clock đặt và tua được. Lý do: nhiều luật phụ thuộc mốc thời gian (Giữ hàng 15 phút và link thanh toán 10 phút, BR-INV-05; giỏ vãng lai 30 ngày, BR-CRT-02 (Ghi chú 2026-12-09: [ADR 0027](./0027-customer-account-required-to-buy.md) bỏ mua hàng không cần Tài khoản, mốc này không còn); hiệu lực Voucher, BR-VCH-04; Giá khuyến mãi, BR-PRC-03; 7 × 24 giờ Đổi trả, BR-RET-01; ngày Hoàn tất theo giờ Việt Nam, BR-REV-01), và API test chạy app thật cần kiểm đúng các mốc đó mà không chờ thời gian thật. Port được đưa vào trong chuỗi migrate Hexagonal (ADR 0015), ở module đầu tiên cần nó, rồi lần lượt các module còn lại.
 
 Endpoint hoặc cơ chế tua giờ cho E2E full-stack chỉ được đăng ký trong môi trường test; build production không có nó.
 

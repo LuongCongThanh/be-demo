@@ -26,7 +26,7 @@ Cột:
 | BR-CAT-13                     | Tìm theo chuỗi con, không phân biệt hoa thường và dấu; từ khoá rỗng hoặc toàn khoảng trắng = không lọc                                                                            | U, A    | P2  | —    | Not assessed |
 | BR-CAT-14, BR-CAT-15          | Lọc Nam/Nữ gồm Unisex, Trẻ em thì không; lọc danh mục gồm mọi danh mục con cháu, bỏ nhánh ẩn; phân trang không trùng, không sót                                                   | A       | P1  | —    | Not assessed |
 | Category (bổ sung 2026-11-19) | Slug ổn định khi đổi tên hoặc cha; ẩn danh mục ẩn cả nhánh, đọc nhánh ẩn trả 404; đổi cha đồng thời không tạo vòng                                                                | U, A, C | P1  | —    | Not assessed |
-| BR-CAT-10                     | Bản dịch Anh tự dịch nền, sửa tay được, thiếu thì dùng tiếng Việt; đổi tên Việt giữ bản Anh sửa tay và đánh dấu rà soát                                                           | U, A    | P2  | —    | Not assessed |
+| BR-CAT-10                     | Tên Danh mục dịch nền cho mỗi ngôn ngữ Admin bật, sửa tay được, thiếu thì dùng tiếng Việt; tiếng Việt không tắt được; đổi tên Việt giữ bản sửa tay và đánh dấu rà soát            | U, A    | P2  | —    | Not assessed |
 | BR-PRC-01, BR-PRC-02          | Giá khuyến mãi ≥ Giá bán bị từ chối; hai Giá khuyến mãi chồng thời gian trên một Biến thể bị từ chối, kể cả song song                                                             | U, A, C | P0  | —    | Not assessed |
 | BR-PRC-03                     | Giá áp dụng ngay trước, đúng và sau mốc bắt đầu và kết thúc (qua `Clock`)                                                                                                         | U       | P0  | —    | Not assessed |
 | BR-PRC-04                     | Mức giảm tính chính xác không làm tròn; đúng 50% và trên 50% (dùng cho BR-RET-03)                                                                                                 | U       | P0  | —    | Not assessed |
@@ -73,6 +73,7 @@ Cột:
 | BR-CRT-03            | Gộp khi đăng nhập: cộng dồn, không vượt Số lượng bán được, không vượt 10; gộp hai lần không cộng thêm | A, J4   | P1  | —    | Not assessed |
 | BR-CRT-04            | Giá trong giỏ là Giá áp dụng hiện tại; giá đổi thì response báo cho Người mua                         | A       | P1  | —    | Not assessed |
 | BR-CRT-05            | Số lượng 10 được, 11, 0, âm bị từ chối; hai request cộng cùng lúc không vượt 10                       | U, A, C | P1  | —    | Not assessed |
+| BR-CRT-06            | Thêm hoặc sửa vượt Số lượng bán được bị từ chối, giỏ giữ nguyên; hết hàng không thêm được             | A       | P1  | —    | Not assessed |
 | Ownership giỏ        | Đọc hoặc sửa giỏ của người khác bị từ chối                                                            | A       | P0  | —    | Not assessed |
 
 ## Đặt hàng (`ORD` P0) và vòng đời Đơn hàng

@@ -5,11 +5,11 @@ Cửa hàng thời trang bán lẻ trực tuyến trong nước. Người mua đ
 ## Định danh & phân quyền
 
 **Người mua** (`Buyer`):
-Người đặt đơn trên storefront, gồm cả Khách vãng lai và Khách hàng.
+Người đặt đơn trên storefront. Từ [ADR 0027](docs/canonical/adr/0027-customer-account-required-to-buy.md), mọi Người mua là Khách hàng đã đăng nhập; "Người mua" dùng khi nói về vai trò mua hàng, "Khách hàng" khi nói về Tài khoản.
 _Tránh_: user, khách (chung chung), client
 
 **Khách vãng lai** (`Guest`):
-Người mua không có Tài khoản, được nhận diện bằng Giỏ hàng gắn trình duyệt và bằng Mã đơn + số điện thoại khi tra cứu đơn.
+Đã bỏ theo [ADR 0027](docs/canonical/adr/0027-customer-account-required-to-buy.md): không còn mua hàng không cần Tài khoản. Người chưa đăng nhập storefront chỉ xem, tìm và lọc Sản phẩm. Giữ mục này để đọc được tài liệu và code cũ; không dùng cho tính năng mới.
 _Tránh_: anonymous user, khách lẻ
 
 **Khách hàng** (`Customer`):
@@ -205,11 +205,11 @@ _Tránh_: redemption
 ## Giỏ hàng
 
 **Giỏ hàng** (`Cart`):
-Danh sách Biến thể Người mua định mua, lưu ở server cho cả Khách vãng lai và Khách hàng; không Giữ hàng.
+Danh sách Biến thể Người mua định mua, lưu ở server, mỗi Tài khoản Khách hàng một giỏ; chỉ Khách hàng đã đăng nhập mới có (BR-CRT-01). Không Giữ hàng.
 _Tránh_: basket, bag
 
 **Gộp giỏ** (`CartMerge`):
-Việc dồn Giỏ hàng vãng lai vào Giỏ hàng của Tài khoản khi Khách vãng lai đăng nhập.
+Đã bỏ theo [ADR 0027](docs/canonical/adr/0027-customer-account-required-to-buy.md). Trước đây là việc dồn Giỏ hàng vãng lai vào Giỏ hàng của Tài khoản khi Khách vãng lai đăng nhập.
 _Tránh_: sync giỏ
 
 ## Tồn kho

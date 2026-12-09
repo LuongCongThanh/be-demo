@@ -33,7 +33,7 @@ Code (task 45): `src/modules/cart/` theo kiến trúc chung, không export gì. 
 | Method   | Path                     | Actor    | Ghi chú                                                                         |
 | -------- | ------------------------ | -------- | ------------------------------------------------------------------------------- |
 | `GET`    | `/cart`                  | guest    | Đọc hoặc tạo giỏ vãng lai; giá hiện tại, Biến thể hết hàng/`archived` (US-202)  |
-| `POST`   | `/cart/items`            | guest    | Kẹp theo Số lượng bán được và 10 (US-201)                                       |
+| `POST`   | `/cart/items`            | guest    | Vượt Số lượng bán được hoặc 10 → `409`, giỏ giữ nguyên (BR-CRT-06, US-201)      |
 | `PATCH`  | `/cart/items/:itemId`    | guest    | `itemId` là id dòng giỏ, không phải `variantId`                                 |
 | `DELETE` | `/cart/items/:itemId`    | guest    |                                                                                 |
 | `POST`   | `/cart/merge`            | customer | Gộp giỏ vãng lai trong header vào giỏ Khách hàng (US-204); thiếu header → `400` |
@@ -65,7 +65,7 @@ Chưa có job nào. Giỏ vãng lai có `expires_at` = 30 ngày kể từ lần 
 
 ## 8. Bao phủ
 
-BR-CRT-01–05, BR-INV-03; US-201–204; ADR 0009.
+BR-CRT-01–06, BR-INV-03; US-201–204; ADR 0009.
 
 ## 9. Câu hỏi mở
 

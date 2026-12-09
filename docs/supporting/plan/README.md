@@ -26,7 +26,7 @@ docs/supporting/plan/
 
 | Thư mục                           | Số nhiệm vụ | Ý nghĩa                                    |
 | --------------------------------- | ----------- | ------------------------------------------ |
-| [tasks/todo/](./tasks/todo)       | 45          | Chưa hoàn tất: 43 `todo`, 2 `in-progress`. |
+| [tasks/todo/](./tasks/todo)       | 46          | Chưa hoàn tất: 44 `todo`, 2 `in-progress`. |
 | [tasks/done/](./tasks/done)       | 56          | Đã hợp nhất.                               |
 | [tasks/wontfix/](./tasks/wontfix) | 3           | Đã quyết định không làm, lý do trong spec. |
 
@@ -158,6 +158,7 @@ Nhóm theo module đích ở [02-modules.md §2](../../canonical/architecture/02
 | 25  | [MVP thương mại end-to-end](./tasks/todo/25-mvp-commerce-end-to-end/spec.md) (nhiệm vụ cha)                   | todo        | 94-two-fixed-roles, 24-category-content |
 | 86  | [Đưa `Clock` port vào cho luật dựa trên thời gian](./tasks/todo/86-clock-port/spec.md)                        | todo        | —                                       |
 | 102 | [Chuyển luật của repo sang kiểm tra bằng máy cho mọi agent](./tasks/todo/102-machine-enforced-agent-rules.md) | in-progress | —                                       |
+| 105 | [Bỏ giỏ và checkout cho Khách vãng lai theo ADR 0027](./tasks/todo/105-remove-guest-checkout.md)              | todo        | —                                       |
 
 ### Đã hoàn tất (`tasks/done/`)
 

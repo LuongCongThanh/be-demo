@@ -3,7 +3,7 @@ status: accepted
 date: 2026-11-05
 implementation: partial
 supersedes: []
-superseded-by: [0021]
+superseded-by: [0021, 0027]
 ---
 
 # Phân quyền theo bốn vai trò: guest, customer, staff, admin
@@ -14,7 +14,7 @@ Thay thế mô hình cũ `CUSTOMER`/`ORDER_STAFF`/`STORE_MANAGER`/`MASTER_ADMIN`
 
 ## Quyết định
 
-Vai trò theo `business/02-actors-permissions.md`: `GUEST` (không có Tài khoản, nhận diện bằng cookie giỏ và số điện thoại), `CUSTOMER`, `STAFF`, `ADMIN`. (Ghi chú 2026-12-07: Ticket 66 đã đổi cookie giỏ sang header `X-Cart-Session`.) Tài khoản nội bộ có đúng một vai trò `STAFF` hoặc `ADMIN`; (Ghi chú 2026-12-07: theo [ADR 0021](./0021-rbac-permissions-per-route.md), loại tài khoản `STAFF`/`ADMIN` vẫn là một, nhưng một Tài khoản nội bộ có thể có nhiều Vai trò.) `ADMIN` có mọi quyền của `STAFF`; Tài khoản nội bộ không mua hàng và bị từ chối đăng nhập storefront. Chỉ có **một** endpoint đăng nhập email/mật khẩu chung cho mọi Tài khoản, trả về `role`; storefront/back-office tự từ chối vai trò sai kênh (lỗi chung), còn chốt chặn thật ở server là `@Roles` trên từng route (giỏ hàng/đặt đơn chỉ `CUSTOMER`, `/admin/*` chỉ `STAFF`/`ADMIN`). (Ghi chú 2026-12-07: Thay bởi [ADR 0021](./0021-rbac-permissions-per-route.md): route back-office khai `@Authorize(Permission…)`, route chỉ cho Khách hàng khai `@AuthorizeAccountType('CUSTOMER')`, không có `@Roles`.) Mỗi route khai báo tường minh danh sách vai trò được phép — không suy từ cây phân cấp — để ma trận quyền review được.
+Vai trò theo `business/02-actors-permissions.md`: `GUEST` (không có Tài khoản, nhận diện bằng cookie giỏ và số điện thoại), `CUSTOMER`, `STAFF`, `ADMIN`. (Ghi chú 2026-12-07: Ticket 66 đã đổi cookie giỏ sang header `X-Cart-Session`.) (Ghi chú 2026-12-09: [ADR 0027](./0027-customer-account-required-to-buy.md) bỏ mua hàng không cần Tài khoản: không còn vai trò `GUEST`; người chưa đăng nhập chỉ xem Sản phẩm.) Tài khoản nội bộ có đúng một vai trò `STAFF` hoặc `ADMIN`; (Ghi chú 2026-12-07: theo [ADR 0021](./0021-rbac-permissions-per-route.md), loại tài khoản `STAFF`/`ADMIN` vẫn là một, nhưng một Tài khoản nội bộ có thể có nhiều Vai trò.) `ADMIN` có mọi quyền của `STAFF`; Tài khoản nội bộ không mua hàng và bị từ chối đăng nhập storefront. Chỉ có **một** endpoint đăng nhập email/mật khẩu chung cho mọi Tài khoản, trả về `role`; storefront/back-office tự từ chối vai trò sai kênh (lỗi chung), còn chốt chặn thật ở server là `@Roles` trên từng route (giỏ hàng/đặt đơn chỉ `CUSTOMER`, `/admin/*` chỉ `STAFF`/`ADMIN`). (Ghi chú 2026-12-07: Thay bởi [ADR 0021](./0021-rbac-permissions-per-route.md): route back-office khai `@Authorize(Permission…)`, route chỉ cho Khách hàng khai `@AuthorizeAccountType('CUSTOMER')`, không có `@Roles`.) Mỗi route khai báo tường minh danh sách vai trò được phép — không suy từ cây phân cấp — để ma trận quyền review được.
 
 ## Các phương án đã cân nhắc
 
