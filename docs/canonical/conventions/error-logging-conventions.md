@@ -23,7 +23,7 @@ Lỗi không lường trước       → AllExceptionsFilter bắt, trả 500 ge
 
 - `message` có thể là `string` (lỗi đơn) hoặc `string[]` (nhiều lỗi validate cùng lúc từ `class-validator`) — giữ nguyên hành vi mặc định của `ValidationPipe`, không ép về 1 string.
 - `requestId` luôn có mặt (trừ khi middleware chưa chạy tới, cực hiếm) — dùng để đối chiếu với dòng log server khi debug/support (xem [§4](#4-request-id--trace-1-request-qua-nhiều-dòng-log)).
-- Response **không có** field `code` hay `details`. Thứ tự filter chọn status: [03-api.md §4](../architecture/03-api.md#4-định-dạng-lỗi).
+- `code` tuỳ chọn ([ADR 0025](../adr/0025-optional-error-code-for-client-branching.md)): chỉ lỗi nghiệp vụ client phải rẽ nhánh mới có, ném bằng `new InvalidInputError(message, { code: 'invalid_link' })`. Danh sách mã ở `ERROR_CODES` (`src/common/errors/business-errors.ts`); thêm mã là thay đổi API Contract. Lỗi chống dò tài khoản (BR-AUTH-01, BR-AUTH-08) không bao giờ có `code`. Không có field `details`. Thứ tự filter chọn status: [03-api.md §4](../architecture/03-api.md#4-định-dạng-lỗi).
 - Prisma error được map (implementation: `src/http/filters/all-exceptions.filter.ts`):
 
 | Mã Prisma | HTTP | `message`                                                                           |

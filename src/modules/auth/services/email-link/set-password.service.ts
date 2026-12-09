@@ -1,0 +1,60 @@
+import { Injectable } from '@nestjs/common';
+import { InvalidInputError } from '#src/common/errors/business-errors.js';
+import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
+import { PasswordService } from '#src/modules/auth/services/password/password.service.js';
+import { AccountRepository } from '#src/modules/auth/services/contracts/account.repository.js';
+import { AuthTokenRepository } from '#src/modules/auth/services/contracts/auth-token.repository.js';
+import { EmailTokenRepository } from '#src/modules/auth/services/contracts/email-token.repository.js';
+import { SessionIssuerService, type LoginResult } from '#src/modules/auth/services/login/session-issuer.service.js';
+import { TokenService } from '#src/modules/auth/services/token.service.js';
+import { accountAcceptsToken, EmailTokenType, INVALID_LINK_MESSAGE, isUsable } from '#src/modules/auth/models/email-token.model.js';
+
+function invalidLink(): InvalidInputError {
+  return new InvalidInputError(INVALID_LINK_MESSAGE, { code: 'invalid_link' });
+}
+
+/** Đặt mật khẩu bằng link email (`POST /auth/set-password`): kích hoạt hoặc đặt lại, rồi cấp phiên mới. */
+@Injectable()
+export class SetPasswordService {
+  constructor(
+    private readonly accounts: AccountRepository,
+    private readonly emailTokens: EmailTokenRepository,
+    private readonly refreshTokens: AuthTokenRepository,
+    private readonly passwords: PasswordService,
+    private readonly tokenService: TokenService,
+    private readonly issuer: SessionIssuerService,
+    private readonly transactionRunner: TransactionRunner,
+  ) {}
+
+  async setPassword(input: { token: string; password: string }): Promise<LoginResult> {
+    const tokenHash = this.tokenService.hashRawToken(input.token);
+    // Băm trước giao dịch (argon2 chậm có chủ đích) và trước khi đụng tới token: lỗi khi băm không đốt link.
+    const passwordHash = await this.passwords.hash(input.password);
+
+    // Mọi lỗi trong giao dịch rollback cả việc đánh dấu token: link chưa bị dùng, không còn phiên mới.
+    return this.transactionRunner.run(async () => {
+      const found = await this.emailTokens.findByHash(tokenHash);
+      if (!found) throw invalidLink();
+
+      // Khoá Tài khoản trước, rồi đọc lại token: phát hành, dùng link, refresh và đổi trạng thái cùng khoá dòng
+      // này, nên trạng thái token và Tài khoản đọc dưới đây không đổi tới khi giao dịch kết thúc.
+      const account = await this.accounts.findById(found.userId, { lockForUpdate: true });
+      const token = await this.emailTokens.findByHash(tokenHash);
+      if (!account || !token || !isUsable(token, new Date()) || !accountAcceptsToken(token.type, account)) throw invalidLink();
+      if (!(await this.emailTokens.consume(token))) throw invalidLink();
+
+      const resetting = token.type === EmailTokenType.PASSWORD_RESET;
+      const updated = await this.accounts.setPasswordFromLink(account.id, {
+        passwordHash,
+        activate: !resetting,
+        // Đặt lại: access token cũ (version cũ) bị JWT strategy từ chối; refresh token cũ thu hồi ngay dưới đây.
+        bumpSessionVersion: resetting,
+        // Mở được link là chứng minh sở hữu email (ADR 0022).
+        emailVerifiedAt: account.emailVerifiedAt ?? new Date(),
+      });
+      if (resetting) await this.refreshTokens.revokeRefreshTokensOf([account.id]);
+
+      return this.issuer.issueLogin(updated);
+    });
+  }
+}

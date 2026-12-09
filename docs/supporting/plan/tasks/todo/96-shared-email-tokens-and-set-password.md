@@ -1,5 +1,5 @@
 ---
-status: todo
+status: in-progress
 pr:
 blocked-by: []
 ---
@@ -35,6 +35,16 @@ Cross-repo blocked by: —
 - [ ] OpenAPI có `set-password`, `invalid_link`, trường lỗi `code` tuỳ chọn; PR nền tảng chưa gỡ route cũ.
 - [ ] Không mất dữ liệu cũ; migration chỉ mở rộng mô hình và thêm bảng mới.
 - [ ] `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:e2e` đạt khi triển khai.
+
+## Kế hoạch
+
+- Schema: `password_hash`, `phone` nullable; `UserStatus.PENDING`; bảng `auth_email_tokens` (`type` enum `ACTIVATION`, `PASSWORD_RESET`). Partial unique index `(user_id, type) WHERE used_at IS NULL AND revoked_at IS NULL` chặn hai token cùng loại còn dùng được ở mức DB; phát hành khoá dòng `users` trước khi thu hồi/tạo.
+- `EmailTokenService.issueSetPasswordLink`: khoá Tài khoản, thu hồi token cùng loại, tạo token mới, trả link `{FRONTEND_URL|CMS_URL}/set-password?token=…` theo loại Tài khoản. `AuthService` công khai cơ chế này cho module khác (97).
+- `SetPasswordService`: băm trước giao dịch; trong giao dịch tìm token, khoá Tài khoản, đọc lại token, kiểm hiệu lực và loại/trạng thái, đánh dấu đã dùng, đổi mật khẩu, cấp phiên. `PASSWORD_RESET` tăng `session_version`, thu hồi refresh token, ghi `email_verified_at` nếu còn trống (ADR 0022: đặt mật khẩu qua link coi như email đã xác thực).
+- `POST /auth/set-password` `{ token, password }` trả như login (access token + cookie refresh). `consent?`/`policyVersion?` để 103 thêm khi tích hợp.
+- `code` tuỳ chọn trên `BusinessError`, `AllExceptionsFilter`, `ErrorResponseDto` (ADR 0025).
+- Chỉ `ACTIVE`: login (kể cả hash null), refresh (giao dịch, khoá Tài khoản, đọc lại trạng thái trước khi cấp), JWT strategy.
+- Test: unit cho luật token/trạng thái; e2e cho reset thu hồi phiên cũ, dùng một lần, thay link, hết hạn, đồng thời, rollback, `PENDING`/`DISABLED` không refresh/dùng access token.
 
 ## Kết quả
 

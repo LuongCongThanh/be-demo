@@ -13,7 +13,15 @@ function setup() {
   const passwords = { hash: vi.fn().mockResolvedValue('hashed') };
   const audit = { record: vi.fn() };
   const transactionRunner = { run: vi.fn((work: () => Promise<unknown>) => work()) };
-  const service = new AuthService(accounts as never, tokens as never, passwords as never, audit as never, transactionRunner as never);
+  const emailLinks = { issueSetPasswordLink: vi.fn() };
+  const service = new AuthService(
+    accounts as never,
+    tokens as never,
+    passwords as never,
+    audit as never,
+    transactionRunner as never,
+    emailLinks as never,
+  );
   return { service, accounts, tokens, passwords, audit };
 }
 

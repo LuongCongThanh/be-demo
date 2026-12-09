@@ -7,7 +7,9 @@ enum AccountType {
   ADMIN
 }
 
+// PENDING: Chờ kích hoạt, chưa có mật khẩu (ADR 0022). Chỉ ACTIVE được đăng nhập, refresh và dùng access token.
 enum UserStatus {
+  PENDING
   ACTIVE
   DISABLED
 }
@@ -15,9 +17,10 @@ enum UserStatus {
 model User {
   id              String      @id @default(uuid()) @db.Uuid
   email           String      @unique @db.VarChar(255)
-  passwordHash    String      @map("password_hash")
+  // Null khi Chờ kích hoạt: mật khẩu đặt qua link gửi tới email (ADR 0022).
+  passwordHash    String?     @map("password_hash")
   fullName        String      @map("full_name") @db.VarChar(255)
-  phone           String      @db.VarChar(30)
+  phone           String?     @db.VarChar(30)
   // Loại tài khoản (CUSTOMER / STAFF / ADMIN), đồng thời là Vai trò của Tài khoản nội bộ. Quyền tính từ cột
   // này trong code, không lưu trong DB (ADR 0022).
   role            AccountType
@@ -37,6 +40,7 @@ model User {
   refreshTokens           RefreshToken[]
   passwordResetTokens     PasswordResetToken[]
   emailVerificationTokens EmailVerificationToken[]
+  authEmailTokens         AuthEmailToken[]
   auditLogs               AuditLog[]
   salePrices              SalePrice[]
   vouchers                Voucher[]
@@ -105,4 +109,29 @@ model EmailVerificationToken {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("email_verification_tokens")
+}
+
+// Loại link đặt mật khẩu gửi qua email. Ticket 97 thêm INVITATION.
+enum AuthEmailTokenType {
+  ACTIVATION
+  PASSWORD_RESET
+}
+
+// Token dùng một lần trong link đặt mật khẩu (ADR 0022); chỉ lưu hash SHA-256. Tối đa một token cùng loại còn
+// dùng được (chưa dùng, chưa thu hồi) mỗi Tài khoản: partial unique index
+// `auth_email_tokens_one_usable_per_type` trong migration.
+model AuthEmailToken {
+  id        String             @id @default(uuid()) @db.Uuid
+  userId    String             @map("user_id") @db.Uuid
+  type      AuthEmailTokenType
+  tokenHash String             @unique @map("token_hash")
+  expiresAt DateTime           @map("expires_at") @db.Timestamptz(6)
+  usedAt    DateTime?          @map("used_at") @db.Timestamptz(6)
+  revokedAt DateTime?          @map("revoked_at") @db.Timestamptz(6)
+  createdAt DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("auth_email_tokens")
 }

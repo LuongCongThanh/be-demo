@@ -10,8 +10,8 @@ export class CustomerProfileResponseDto {
   @ApiProperty()
   fullName: string;
 
-  @ApiProperty()
-  phone: string;
+  @ApiProperty({ type: String, nullable: true })
+  phone: string | null;
 
   @ApiProperty({ enum: ['vi', 'en'] })
   interfaceLocale: 'vi' | 'en';

@@ -85,7 +85,7 @@ Ma trận quyền đầy đủ: [02-actors-permissions.md](../business/02-actors
 
 ## 4. Định dạng lỗi
 
-Mọi lỗi đi qua một `AllExceptionsFilter` (`src/http/filters/all-exceptions.filter.ts`, `APP_FILTER`). Response luôn có đúng ba field (`ErrorResponseDto`, `src/common/swagger/error-response.dto.ts`):
+Mọi lỗi đi qua một `AllExceptionsFilter` (`src/http/filters/all-exceptions.filter.ts`, `APP_FILTER`). Response có ba field cố định và `code` tuỳ chọn (`ErrorResponseDto`, `src/common/swagger/error-response.dto.ts`):
 
 ```json
 {
@@ -95,22 +95,23 @@ Mọi lỗi đi qua một `AllExceptionsFilter` (`src/http/filters/all-exception
 }
 ```
 
-| Field        | Kiểu                   | Ý nghĩa                                                                                                                                                                                        |
-| ------------ | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `statusCode` | number                 | Trùng HTTP status.                                                                                                                                                                             |
-| `message`    | `string` \| `string[]` | Mảng khi `ValidationPipe` từ chối DTO (mỗi phần tử một lỗi field); chuỗi trong mọi trường hợp khác. Message lỗi nghiệp vụ viết bằng tiếng Anh; message ánh xạ lỗi Prisma viết bằng tiếng Việt. |
-| `requestId`  | string                 | Trùng header `X-Request-Id`. Vắng mặt nếu lỗi xảy ra ngoài ngữ cảnh request (JSON bỏ field `undefined`).                                                                                       |
+| Field        | Kiểu                   | Ý nghĩa                                                                                                                                                                                                                           |
+| ------------ | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `statusCode` | number                 | Trùng HTTP status.                                                                                                                                                                                                                |
+| `message`    | `string` \| `string[]` | Mảng khi `ValidationPipe` từ chối DTO (mỗi phần tử một lỗi field); chuỗi trong mọi trường hợp khác. Message lỗi nghiệp vụ viết bằng tiếng Anh; message ánh xạ lỗi Prisma viết bằng tiếng Việt.                                    |
+| `requestId`  | string                 | Trùng header `X-Request-Id`. Vắng mặt nếu lỗi xảy ra ngoài ngữ cảnh request (JSON bỏ field `undefined`).                                                                                                                          |
+| `code`       | string, tuỳ chọn       | Mã ổn định để client rẽ nhánh giao diện ([ADR 0025](../adr/0025-optional-error-code-for-client-branching.md)). Hiện có `invalid_link` (`POST /auth/set-password`); `consent_required` dành cho 103/98. Không có thì bỏ hẳn field. |
 
 **Filter chọn status theo thứ tự:**
 
-1. Lỗi nghiệp vụ (`BusinessError`, `src/common/errors/business-errors.ts`) → status theo class, `message` của lỗi. Lớp con `BusinessError` chưa có trong bảng ánh xạ → 500 `Internal server error`. Bảng class: [error-logging-conventions.md §2.1](../conventions/error-logging-conventions.md#21-bảng-lỗi).
+1. Lỗi nghiệp vụ (`BusinessError`, `src/common/errors/business-errors.ts`) → status theo class, `message` và `code` (nếu có) của lỗi. Lớp con `BusinessError` chưa có trong bảng ánh xạ → 500 `Internal server error`. Bảng class: [error-logging-conventions.md §2.1](../conventions/error-logging-conventions.md#21-bảng-lỗi).
 2. `HttpException` của Nest (guard, pipe, `ServiceUnavailableException` của Cloudinary, route không tồn tại…) → status của exception; `message` lấy từ body của exception.
 3. `Prisma.PrismaClientKnownRequestError` → status và `message` theo bảng ánh xạ ở [error-logging-conventions.md §2](../conventions/error-logging-conventions.md#2-response-shape-lỗi--thống-nhất-toàn-app); mã không có trong bảng → 500.
 4. Mọi lỗi khác → 500 `Internal server error`.
 
 Mức log theo lỗi: [error-logging-conventions.md §3](../conventions/error-logging-conventions.md#3-log-level--khi-nào-log-gì).
 
-**Khoảng trống so với thiết kế mục tiêu:** response không có `code` (mã máy đọc ổn định) hay `details`. Frontend chỉ phân biệt lỗi bằng `statusCode` và chuỗi `message`. Các mã mục tiêu như `OUT_OF_STOCK` (BR-INV-06, kèm Biến thể thiếu và số còn), `QUOTE_CHANGED`/`QUOTE_EXPIRED` (ADR 0013), `COD_LIMIT_EXCEEDED` (BR-PAY-06), `INVALID_TRANSITION`, `ORDER_NOT_FOUND` (US-401 AC2) chưa tồn tại; hiện các tình huống này là `ConflictError`/`NotFoundError` với message tiếng Anh. Thêm `code` là thay đổi API Contract, cần Ticket riêng. _(Đã thay bởi [ADR 0025](../adr/0025-optional-error-code-for-client-branching.md): `code` là trường tuỳ chọn, được thêm ở Ticket 96 cho `invalid_link`/`consent_required`; các mã mục tiêu khác thêm theo Ticket của nghiệp vụ tương ứng. Lỗi chống dò tài khoản không có `code`.)_
+**Khoảng trống so với thiết kế mục tiêu:** chỉ `invalid_link` có `code` (Ticket 96); response không có `details`. Các mã mục tiêu như `OUT_OF_STOCK` (BR-INV-06, kèm Biến thể thiếu và số còn), `QUOTE_CHANGED`/`QUOTE_EXPIRED` (ADR 0013), `COD_LIMIT_EXCEEDED` (BR-PAY-06), `INVALID_TRANSITION`, `ORDER_NOT_FOUND` (US-401 AC2) chưa tồn tại; hiện các tình huống này là `ConflictError`/`NotFoundError` với message tiếng Anh. Thêm `code` là thay đổi API Contract, cần Ticket riêng. _(Đã thay bởi [ADR 0025](../adr/0025-optional-error-code-for-client-branching.md): `code` là trường tuỳ chọn, được thêm ở Ticket 96 cho `invalid_link`/`consent_required`; các mã mục tiêu khác thêm theo Ticket của nghiệp vụ tương ứng. Lỗi chống dò tài khoản không có `code`.)_
 
 ## 5. Phân trang, lọc, sắp xếp
 

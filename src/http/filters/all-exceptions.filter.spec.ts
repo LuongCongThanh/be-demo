@@ -48,6 +48,12 @@ describe('AllExceptionsFilter business errors', () => {
     expect(body).toEqual({ statusCode: 500, message: 'Internal server error', requestId: 'req-1' });
   });
 
+  it('adds the stable code to the body when the error carries one', () => {
+    const { status, body } = run(new InvalidInputError('link gone', { code: 'invalid_link' }));
+    expect(status).toBe(400);
+    expect(body).toEqual({ statusCode: 400, message: 'link gone', code: 'invalid_link', requestId: 'req-1' });
+  });
+
   it('subclasses of a business error map like their parent', () => {
     class SlugTakenError extends ConflictError {}
     expect(run(new SlugTakenError('slug')).status).toBe(409);
