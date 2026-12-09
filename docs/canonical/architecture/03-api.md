@@ -120,7 +120,7 @@ Mọi lỗi đi qua một `AllExceptionsFilter` (`src/http/filters/all-exception
 
 Chỉ lỗi ≥ 500 được log (`error`, kèm stack); 4xx không log.
 
-**Khoảng trống so với thiết kế mục tiêu:** response không có `code` (mã máy đọc ổn định) hay `details`. Frontend chỉ phân biệt lỗi bằng `statusCode` và chuỗi `message`. Các mã mục tiêu như `OUT_OF_STOCK` (BR-INV-06, kèm Biến thể thiếu và số còn), `QUOTE_CHANGED`/`QUOTE_EXPIRED` (ADR 0013), `COD_LIMIT_EXCEEDED` (BR-PAY-06), `INVALID_TRANSITION`, `ORDER_NOT_FOUND` (US-401 AC2) chưa tồn tại; hiện các tình huống này là `ConflictError`/`NotFoundError` với message tiếng Anh. Thêm `code` là thay đổi API Contract, cần Ticket riêng.
+**Khoảng trống so với thiết kế mục tiêu:** response không có `code` (mã máy đọc ổn định) hay `details`. Frontend chỉ phân biệt lỗi bằng `statusCode` và chuỗi `message`. Các mã mục tiêu như `OUT_OF_STOCK` (BR-INV-06, kèm Biến thể thiếu và số còn), `QUOTE_CHANGED`/`QUOTE_EXPIRED` (ADR 0013), `COD_LIMIT_EXCEEDED` (BR-PAY-06), `INVALID_TRANSITION`, `ORDER_NOT_FOUND` (US-401 AC2) chưa tồn tại; hiện các tình huống này là `ConflictError`/`NotFoundError` với message tiếng Anh. Thêm `code` là thay đổi API Contract, cần Ticket riêng. _(Đã thay bởi [ADR 0025](../adr/0025-optional-error-code-for-client-branching.md): `code` là trường tuỳ chọn, được thêm ở Ticket 96 cho `invalid_link`/`consent_required`; các mã mục tiêu khác thêm theo Ticket của nghiệp vụ tương ứng. Lỗi chống dò tài khoản không có `code`.)_
 
 ## 5. Phân trang, lọc, sắp xếp
 

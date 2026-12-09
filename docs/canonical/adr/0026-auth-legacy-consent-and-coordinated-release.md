@@ -35,6 +35,7 @@ Người dùng xác nhận hai vòng quyết định ngày 2026-12-09: giữ m�
 
 - Google cũ không rõ nguồn gốc hash có thể vẫn có `hasPassword=true`; cờ chỉ nói có hash lưu. Khách không biết mật khẩu dùng quên mật khẩu; Google mới không có hash giả.
 - `set-password` có `consent?`/`policyVersion?`; đăng ký và Google thêm phiên bản chính sách. Thiếu đồng ý/phiên bản không khớp sau kiểm danh tính dùng `400 consent_required`, không dùng token/cấp phiên; link sai vẫn `invalid_link`, lỗi chống dò không có `code`. Cả `invalid_link` và `consent_required` dùng `InvalidInputError (400)` theo ADR 0025; không thay quyết định HTTP status đó.
+- Quan hệ với [ADR 0023](./0023-split-identity-into-auth-and-user-profile.md): không thay quyết định nào của ADR 0023 (`supersedes: []`). Chiều `user-profile → auth` và `AuthService` là class công khai duy nhất của `auth` giữ nguyên. Điểm mới là `auth` có thêm một phụ thuộc ra ngoài: Port bằng chứng đồng ý do `auth` khai báo, adapter thuộc `compliance`, ghép tại composition root; `auth` không import module của `compliance`. Đây là ngoại lệ ghi ở [02-modules.md §3](../architecture/02-modules.md), không phải ngoại lệ với ADR 0023.
 - Khi triển khai phải đồng bộ ticket frontend tương ứng; đợt rà soát Backend không tự sửa repo CMS/Storefront.
 
 ## Trạng thái triển khai
