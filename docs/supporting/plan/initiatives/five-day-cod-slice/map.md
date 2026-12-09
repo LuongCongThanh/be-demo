@@ -45,7 +45,7 @@ Demo dừng ở **Đang đóng gói**. Bàn giao, giao hàng và các bước sa
 | 4    |                                                           | 103                    | [31](../../tasks/todo/31-buyer-cancellation.md), bắt đầu [53](../../tasks/todo/53-staff-cod-order-operations.md)                                                                                                                           |
 | 5    | E2E cả lát cắt; cập nhật kết quả vào Ticket 25 và map này | Merge 103 (ngày đệm)   | Merge 53                                                                                                                                                                                                                                   |
 
-Ticket của Track A: [95](../../tasks/done/95-drop-login-lockout.md), [94](../../tasks/done/94-two-fixed-roles.md), [99](../../tasks/todo/99-client-surface-header.md), [96](../../tasks/todo/96-shared-email-tokens-and-set-password.md), [103](../../tasks/todo/103-signup-activation-and-consent.md).
+Ticket của Track A: [95](../../tasks/done/95-drop-login-lockout.md), [94](../../tasks/done/94-two-fixed-roles.md), [99](../../tasks/done/99-client-surface-header.md), [96](../../tasks/todo/96-shared-email-tokens-and-set-password.md), [103](../../tasks/todo/103-signup-activation-and-consent.md).
 
 ## Luật chống conflict
 
