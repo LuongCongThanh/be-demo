@@ -57,8 +57,6 @@ export class PrismaAccountRepository extends AccountRepository {
           status: 'ACTIVE',
           // Tài khoản do Admin tạo, không qua bước xác thực email.
           emailVerifiedAt: new Date(),
-          // Quyền đến từ Vai trò hệ thống `Staff`, không từ cột `role`.
-          userRoles: { create: { role: { connect: { name: 'Staff' } } } },
         },
         select: { id: true },
       });

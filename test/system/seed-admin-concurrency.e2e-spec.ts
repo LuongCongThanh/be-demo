@@ -27,16 +27,13 @@ describe('Admin seed concurrency (e2e)', () => {
     });
     expect(existingAdmins.length).toBeGreaterThan(0);
 
-    const adminRole = await prisma.role.findUnique({ where: { name: 'Admin' }, select: { id: true } });
-    if (!adminRole) throw new Error('Admin system role is missing from the e2e database');
-
     try {
       await prisma.user.updateMany({
         where: { id: { in: existingAdmins.map((admin) => admin.id) } },
         data: { role: 'CUSTOMER' },
       });
 
-      await Promise.all(emails.map((email) => ensureSingleAdmin(prisma, email, 'unused-test-hash', adminRole.id)));
+      await Promise.all(emails.map((email) => ensureSingleAdmin(prisma, email, 'unused-test-hash')));
 
       const admins = await prisma.user.findMany({
         where: { role: 'ADMIN' },

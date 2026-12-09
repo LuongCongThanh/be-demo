@@ -12,14 +12,10 @@ export interface CreateTestUserOptions {
 
 /**
  * Tạo 1 user test với email random (không đụng user thật giữa các lần chạy).
- * Mặc định `role: CUSTOMER` — dùng chung cho mọi e2e spec dưới `test/`.
+ * Mặc định `role: CUSTOMER` — dùng chung cho mọi e2e spec dưới `test/`. Quyền tính từ `role` (ADR 0022).
  */
 export async function createTestUser(prisma: PrismaService, options: CreateTestUserOptions) {
   const email = `${options.emailSuffix}${Date.now()}${Math.random().toString(36).slice(2)}${options.emailDomain}`;
-
-  const accountType = options.role ?? 'CUSTOMER';
-  // Quyền đến từ Vai trò hệ thống (migration/seed đã tạo `Admin`, `Staff`), không từ cột `role`.
-  const systemRole = { ADMIN: 'Admin', STAFF: 'Staff' }[accountType as string];
 
   return prisma.user.create({
     data: {
@@ -27,10 +23,9 @@ export async function createTestUser(prisma: PrismaService, options: CreateTestU
       passwordHash: options.passwordHash ?? 'irrelevant-for-this-test',
       fullName: 'Nguyen Van A',
       phone: '0912345678',
-      role: accountType,
+      role: options.role ?? 'CUSTOMER',
       status: options.status ?? 'ACTIVE',
       emailVerifiedAt: options.emailVerifiedAt,
-      ...(systemRole && { userRoles: { create: { role: { connect: { name: systemRole } } } } }),
     },
   });
 }

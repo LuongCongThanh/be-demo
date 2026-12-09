@@ -94,7 +94,7 @@ export class SessionService {
     }
 
     const newRawRefreshToken = await this.tokenService.createRefreshToken(record.userId);
-    const accessToken = await this.issuer.signAccessToken(record.user);
+    const accessToken = this.issuer.signAccessToken(record.user);
 
     return { accessToken, newRawRefreshToken };
   }

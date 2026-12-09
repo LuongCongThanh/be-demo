@@ -3,7 +3,6 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
-import { Permission } from '#src/security/contracts/permission.enum.js';
 import { CatalogFixtures } from '../../support/catalog-fixtures.js';
 import { createTestApp } from '../../support/create-test-app.js';
 import { TestAccounts, type TestAccount } from '../../support/test-accounts.js';
@@ -22,7 +21,6 @@ describe('Sale Prices — Back-office (e2e)', () => {
   let catalog: CatalogFixtures;
   let admin: TestAccount;
   let staff: TestAccount;
-  let viewer: TestAccount;
 
   beforeAll(async () => {
     const created = await createTestApp();
@@ -31,7 +29,6 @@ describe('Sale Prices — Back-office (e2e)', () => {
     accounts = new TestAccounts(app, created.moduleFixture, EMAIL_DOMAIN);
     admin = await accounts.create('ADMIN');
     staff = await accounts.create('STAFF');
-    viewer = await accounts.withPermissions([Permission.PRICING_SALE_PRICE_VIEW]);
     catalog = new CatalogFixtures(app, prisma, admin.token, CODE_PREFIX);
   });
 
@@ -62,7 +59,7 @@ describe('Sale Prices — Back-office (e2e)', () => {
   }
 
   describe('permissions', () => {
-    it('is 401 without a token, 403 for Staff on every route; view-only reads but cannot change', async () => {
+    it('is 401 without a token and 403 for Staff on every route (sale prices are Admin-only); Admin reads', async () => {
       const { productId, variantIds } = await product(200_000);
       const existing = await sale(productId, variantIds[0] as string, { startsAt: iso(DAY), endsAt: iso(2 * DAY) });
       const routes = [
@@ -77,14 +74,7 @@ describe('Sale Prices — Back-office (e2e)', () => {
         await request(server())[method](`/api/v1${path}`).send({}).expect(401);
         await request(server())[method](`/api/v1${path}`).set(as(staff)).send({}).expect(403);
       }
-      await request(server()).get(`/api/v1/admin/products/${productId}/sale-prices`).set(as(viewer)).expect(200);
-      for (const [method, path] of routes.slice(1)) {
-        await request(server())
-          [method](`/api/v1${path}`)
-          .set(as(viewer))
-          .send({ endsAt: iso(3 * DAY) })
-          .expect(403);
-      }
+      await request(server()).get(`/api/v1/admin/products/${productId}/sale-prices`).set(as(admin)).expect(200);
       expect((await prisma.salePrice.findUniqueOrThrow({ where: { id: existing.id } })).price).toBe(100_000n);
     });
   });

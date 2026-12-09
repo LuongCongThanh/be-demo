@@ -18,8 +18,6 @@ describe('JwtStrategy', () => {
       sub: 'user-1',
       email: 'user@example.com',
       role: 'CUSTOMER' as const,
-      roles: [],
-      permissions: [],
       sessionVersion: 2,
     };
 
@@ -32,8 +30,6 @@ describe('JwtStrategy', () => {
       sub: 'user-1',
       email: 'user@example.com',
       role: 'CUSTOMER' as const,
-      roles: [],
-      permissions: [],
       sessionVersion: 2,
     };
 
@@ -46,8 +42,6 @@ describe('JwtStrategy', () => {
       sub: 'deleted-user',
       email: 'gone@example.com',
       role: 'CUSTOMER' as const,
-      roles: [],
-      permissions: [],
       sessionVersion: 0,
     };
 

@@ -13,7 +13,6 @@ const staff = (over: Record<string, unknown> = {}) => ({
   status: 'ACTIVE',
   createdAt: new Date(0),
   updatedAt: new Date(0),
-  roles: [{ id: 'r-staff', name: 'Staff', isSystem: true }],
   ...over,
 });
 

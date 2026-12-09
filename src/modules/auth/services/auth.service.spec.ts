@@ -3,21 +3,18 @@ import { ConflictError } from '#src/common/errors/business-errors.js';
 import { AuthService } from '#src/modules/auth/services/auth.service.js';
 
 function setup() {
-  const accounts = { findByEmail: vi.fn().mockResolvedValue(null), createStaff: vi.fn(), updateStatus: vi.fn() };
+  const accounts = {
+    findByEmail: vi.fn().mockResolvedValue(null),
+    createStaff: vi.fn(),
+    updateStatus: vi.fn(),
+    findSessionState: vi.fn().mockResolvedValue({ sessionVersion: 0, role: 'STAFF' }),
+  };
   const tokens = { revokeRefreshTokensOf: vi.fn() };
   const passwords = { hash: vi.fn().mockResolvedValue('hashed') };
-  const access = { assertNotAdminHolder: vi.fn() };
   const audit = { record: vi.fn() };
   const transactionRunner = { run: vi.fn((work: () => Promise<unknown>) => work()) };
-  const service = new AuthService(
-    accounts as never,
-    tokens as never,
-    passwords as never,
-    access as never,
-    audit as never,
-    transactionRunner as never,
-  );
-  return { service, accounts, tokens, passwords, access, audit };
+  const service = new AuthService(accounts as never, tokens as never, passwords as never, audit as never, transactionRunner as never);
+  return { service, accounts, tokens, passwords, audit };
 }
 
 const input = { email: 's@x.local', fullName: 'Nhan Vien', password: 'Abcde@123456789' };
@@ -63,22 +60,31 @@ describe('AuthService.createStaffAccount', () => {
 });
 
 describe('AuthService.changeStatus', () => {
-  it('disabling checks the Admin holder, updates the status and revokes refresh tokens', async () => {
+  it('disabling checks the account type, updates the status and revokes refresh tokens', async () => {
     const h = setup();
 
     await h.service.changeStatus('s1', 'DISABLED');
 
-    expect(h.access.assertNotAdminHolder).toHaveBeenCalledWith('s1');
+    expect(h.accounts.findSessionState).toHaveBeenCalledWith('s1');
     expect(h.accounts.updateStatus).toHaveBeenCalledWith('s1', 'DISABLED');
     expect(h.tokens.revokeRefreshTokensOf).toHaveBeenCalledWith(['s1']);
   });
 
-  it('enabling skips the Admin holder check and keeps refresh tokens', async () => {
+  it('refuses to disable the Admin account (409) and changes nothing', async () => {
+    const h = setup();
+    h.accounts.findSessionState.mockResolvedValue({ sessionVersion: 0, role: 'ADMIN' });
+
+    await expect(h.service.changeStatus('a1', 'DISABLED')).rejects.toThrow(ConflictError);
+    expect(h.accounts.updateStatus).not.toHaveBeenCalled();
+    expect(h.tokens.revokeRefreshTokensOf).not.toHaveBeenCalled();
+  });
+
+  it('enabling skips the Admin check and keeps refresh tokens', async () => {
     const h = setup();
 
     await h.service.changeStatus('s1', 'ACTIVE');
 
-    expect(h.access.assertNotAdminHolder).not.toHaveBeenCalled();
+    expect(h.accounts.findSessionState).not.toHaveBeenCalled();
     expect(h.accounts.updateStatus).toHaveBeenCalledWith('s1', 'ACTIVE');
     expect(h.tokens.revokeRefreshTokensOf).not.toHaveBeenCalled();
   });

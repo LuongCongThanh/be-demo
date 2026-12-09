@@ -61,4 +61,4 @@ Phạm vi mutation, gate và mục N/A theo `docs/canonical/testing/quality-gate
 
 Job `e2e-test` dùng service PostgreSQL và Redis, chạy `prisma migrate deploy`, kiểm drift schema/migration, `db:seed`, `test:e2e`, rồi in báo cáo operation vào step summary. `--strict` (đỏ khi còn operation chưa có happy path) bật sau khi các ticket e2e 59–64 xong.
 
-Chạy e2e ở máy: PostgreSQL và Redis đang chạy (`docker compose up -d` ở repo workspace cho Redis), `DATABASE_URL` trỏ database dev, rồi `npm run test:e2e` và `npm run e2e:contract-report`. Fixture dùng chung nằm trong `test/support/`: `test-accounts.ts` (tài khoản, Vai trò tuỳ biến), `catalog-fixtures.ts` (danh mục, size, màu, Sản phẩm `ACTIVE`, Biến thể, tồn kho), `voucher-fixtures.ts`.
+Chạy e2e ở máy: PostgreSQL và Redis đang chạy (`docker compose up -d` ở repo workspace cho Redis), `DATABASE_URL` trỏ database dev, rồi `npm run test:e2e` và `npm run e2e:contract-report`. Fixture dùng chung nằm trong `test/support/`: `test-accounts.ts` (tài khoản theo loại `ADMIN`/`STAFF`/`CUSTOMER`), `catalog-fixtures.ts` (danh mục, size, màu, Sản phẩm `ACTIVE`, Biến thể, tồn kho), `voucher-fixtures.ts`.

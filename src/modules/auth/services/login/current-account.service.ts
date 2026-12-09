@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import type { JwtPayload } from '#src/security/contracts/jwt-payload.js';
 import type { Permission } from '#src/security/contracts/permission.enum.js';
+import { permissionsOf } from '#src/security/contracts/role-permissions.js';
 import { AccountRepository } from '#src/modules/auth/services/contracts/account.repository.js';
 import type { Account } from '#src/modules/auth/models/account.model.js';
 
@@ -10,7 +10,6 @@ export interface MeView {
   fullName: string;
   role: Account['role'];
   emailVerified: boolean;
-  roles: string[];
   permissions: Permission[];
 }
 
@@ -19,7 +18,7 @@ export interface MeView {
 export class CurrentAccountService {
   constructor(private readonly accounts: AccountRepository) {}
 
-  async getMe(userId: string, claims: Pick<JwtPayload, 'roles' | 'permissions'>): Promise<MeView> {
+  async getMe(userId: string): Promise<MeView> {
     const user = await this.accounts.getById(userId);
 
     // Map thủ công sang view allow-list — KHÔNG return thẳng `user` (có passwordHash).
@@ -29,9 +28,8 @@ export class CurrentAccountService {
       fullName: user.fullName,
       role: user.role,
       emailVerified: user.emailVerifiedAt !== null,
-      // Từ access token (đúng thứ guard đang áp dụng), không đọc lại DB.
-      roles: claims.roles ?? [],
-      permissions: claims.permissions ?? [],
+      // Cùng hằng số guard đang áp dụng, tính từ loại Tài khoản. Client đọc Quyền ở đây, không decode JWT.
+      permissions: [...permissionsOf(user.role)].sort(),
     };
   }
 }

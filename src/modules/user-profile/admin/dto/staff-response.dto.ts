@@ -1,6 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { AccountStatus } from '#src/modules/user-profile/domain/staff-account.model.js';
-import { RoleSummaryResponseDto } from '#src/modules/user-profile/admin/dto/role-summary-response.dto.js';
 
 export class StaffResponseDto {
   @ApiProperty()
@@ -15,8 +14,8 @@ export class StaffResponseDto {
   @ApiProperty({ enum: AccountStatus, enumName: 'UserStatus' })
   status: AccountStatus;
 
-  @ApiProperty({ type: [RoleSummaryResponseDto], description: 'RBAC roles assigned to the account, sorted by name' })
-  roles: RoleSummaryResponseDto[];
+  @ApiProperty({ enum: ['STAFF'], example: 'STAFF', description: 'Fixed role of the account; always STAFF here' })
+  role: 'STAFF';
 
   @ApiProperty()
   createdAt: Date;

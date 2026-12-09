@@ -9,7 +9,7 @@ export function toStaffResponse(user: StaffAccount): StaffResponseDto {
     email: user.email,
     name: user.fullName,
     status: user.status,
-    roles: user.roles,
+    role: 'STAFF',
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
   };

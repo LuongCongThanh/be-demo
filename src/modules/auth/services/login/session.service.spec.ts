@@ -1,7 +1,6 @@
 import { UnauthenticatedError } from '#src/common/errors/business-errors.js';
 import { JwtService } from '@nestjs/jwt';
 import { SessionService } from '#src/modules/auth/services/login/session.service.js';
-import { RoleClaimsService } from '#src/modules/auth/services/roles/role-claims.service.js';
 import { SessionIssuerService } from '#src/modules/auth/services/login/session-issuer.service.js';
 import { PasswordService } from '#src/modules/auth/services/password/password.service.js';
 import { TokenService } from '#src/modules/auth/services/token.service.js';
@@ -33,15 +32,7 @@ function createHarness() {
     sign: vi.fn().mockReturnValue('signed-access-token'),
   };
 
-  const accessClaims = {
-    resolve: vi.fn().mockResolvedValue({ roles: [], permissions: [] }),
-  };
-
-  const issuer = new SessionIssuerService(
-    tokenService as unknown as TokenService,
-    jwtService as unknown as JwtService,
-    accessClaims as unknown as RoleClaimsService,
-  );
+  const issuer = new SessionIssuerService(tokenService as unknown as TokenService, jwtService as unknown as JwtService);
   const service = new SessionService(
     accounts as never,
     tokens as never,
@@ -151,8 +142,6 @@ describe('SessionService.login', () => {
       sub: 'user-1',
       email: 'user@example.com',
       role: 'CUSTOMER',
-      roles: [],
-      permissions: [],
       sessionVersion: 0,
     });
     expect(tokenService.createRefreshToken).toHaveBeenCalledWith('user-1');
@@ -262,8 +251,6 @@ describe('SessionService.refreshToken', () => {
       sub: 'user-1',
       email: 'user@example.com',
       role: 'CUSTOMER',
-      roles: [],
-      permissions: [],
       sessionVersion: 0,
     });
     expect(result).toEqual({

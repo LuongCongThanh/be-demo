@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest';
+import { Permission } from '#src/security/contracts/permission.enum.js';
+import { ADMIN_PERMISSIONS, STAFF_PERMISSIONS, permissionsOf } from '#src/security/contracts/role-permissions.js';
+
+/**
+ * Ma trận back-office ở docs/canonical/business/02-actors-permissions.md §3.2, ánh xạ sang enum `Permission`
+ * đang có. Mỗi dòng "—" của Quản lý shop là một Quyền `STAFF` không có. Dòng ✅ chưa có route/Quyền (đơn
+ * hàng, Khách hàng, kiểm kê...) thêm vào đây khi ticket tương ứng thêm Quyền (53, 65, 101).
+ */
+const STAFF_DENIED_BY_MATRIX: ReadonlyArray<[row: string, permission: Permission]> = [
+  ['Tạo, sửa, ẩn Sản phẩm và Biến thể', Permission.CATALOG_PRODUCT_MANAGE],
+  ['Quản lý danh sách size và bảng màu', Permission.CATALOG_PRODUCT_OPTION_MANAGE],
+  ['Đặt giá bán và Giá khuyến mãi', Permission.PRICING_SALE_PRICE_VIEW],
+  ['Đặt giá bán và Giá khuyến mãi', Permission.PRICING_SALE_PRICE_MANAGE],
+  ['Tạo, sửa, vô hiệu Voucher', Permission.PRICING_VOUCHER_VIEW],
+  ['Tạo, sửa, vô hiệu Voucher', Permission.PRICING_VOUCHER_MANAGE],
+  ['Mời, sửa, vô hiệu hoá Tài khoản Quản lý shop (chỉ Admin quản lý Tài khoản nội bộ)', Permission.ADMINISTRATION_INTERNAL_ACCOUNT_VIEW],
+  ['Mời, sửa, vô hiệu hoá Tài khoản Quản lý shop (chỉ Admin quản lý Tài khoản nội bộ)', Permission.ADMINISTRATION_INTERNAL_ACCOUNT_MANAGE],
+  // Danh mục là cấu hình hàng hoá: §1 "Admin quản lý toàn bộ: cấu hình, hàng hoá".
+  ['Cấu hình hàng hoá: Danh mục', Permission.CATALOG_CATEGORY_MANAGE],
+];
+
+/** Quản lý shop xem hàng hoá để vận hành (Tồn kho, đơn hàng), không sửa. */
+const STAFF_GRANTED = [Permission.CATALOG_CATEGORY_VIEW, Permission.CATALOG_PRODUCT_OPTION_VIEW, Permission.CATALOG_PRODUCT_VIEW];
+
+describe('role permissions', () => {
+  it.each(STAFF_DENIED_BY_MATRIX)('STAFF lacks the permission of the "—" row "%s" (%s)', (_row, permission) => {
+    expect(STAFF_PERMISSIONS).not.toContain(permission);
+    expect(ADMIN_PERMISSIONS).toContain(permission);
+  });
+
+  it('STAFF holds exactly the read permissions it needs to operate the shop', () => {
+    expect([...STAFF_PERMISSIONS].sort()).toEqual([...STAFF_GRANTED].sort());
+  });
+
+  it('every permission is either granted to STAFF or denied by a matrix row', () => {
+    const denied = new Set(STAFF_DENIED_BY_MATRIX.map(([, permission]) => permission));
+    for (const permission of Object.values(Permission)) {
+      expect(STAFF_PERMISSIONS.includes(permission) !== denied.has(permission)).toBe(true);
+    }
+  });
+
+  it('ADMIN holds every permission of the enum, so it has every permission of STAFF', () => {
+    expect([...ADMIN_PERMISSIONS].sort()).toEqual(Object.values(Permission).sort());
+    for (const permission of STAFF_PERMISSIONS) expect(ADMIN_PERMISSIONS).toContain(permission);
+  });
+
+  it('permissionsOf derives the permissions from the account type; CUSTOMER has none', () => {
+    expect(permissionsOf('ADMIN')).toBe(ADMIN_PERMISSIONS);
+    expect(permissionsOf('STAFF')).toBe(STAFF_PERMISSIONS);
+    expect(permissionsOf('CUSTOMER')).toEqual([]);
+  });
+
+  it('an unknown account type gets no permission (fail closed)', () => {
+    expect(permissionsOf('UNKNOWN' as never)).toEqual([]);
+  });
+});

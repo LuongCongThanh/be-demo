@@ -19,17 +19,14 @@ export class AuthUserResponseDto {
   emailVerified: boolean;
 }
 
-/** `GET /auth/me`: thêm Vai trò + Quyền (lấy từ access token); login giữ `AuthUserResponseDto`. */
+/** `GET /auth/me`: thêm Quyền (tính từ loại Tài khoản `role`); login giữ `AuthUserResponseDto`. */
 export class MeResponseDto extends AuthUserResponseDto {
-  @ApiProperty({ type: [String], example: ['Staff'], description: 'Names of the RBAC roles assigned to the account' })
-  roles: string[];
-
   @ApiProperty({
     enum: Permission,
     enumName: 'Permission',
     isArray: true,
     example: [Permission.CATALOG_PRODUCT_VIEW],
-    description: 'Union of the permissions granted by the account roles (empty for customers)',
+    description: 'Permissions of the fixed role given by the account type: every permission for ADMIN, the staff set for STAFF, none for CUSTOMER',
   })
   permissions: Permission[];
 }
