@@ -91,7 +91,7 @@ Các mục 1–8 là thiết kế mục tiêu. Cơ chế dùng chung chưa có h
 - Redis fail-closed, cache `session_version`, IP HMAC, che PII tập trung và phiên truy cập đơn của Khách vãng lai chưa có. Rate limit chạy trong bộ nhớ process, chưa khoá theo IP + email ([03-api.md §1](./03-api.md#1-request-pipeline)).
 - Kiểm chữ ký VNPay/MoMo có code trong `src/modules/payment/infrastructure/` nhưng chưa route IPN/webhook nào gọi tới.
 - `OwnedResource`/`OwnershipGuard` có code và unit spec nhưng chưa route nào gắn.
-- Luồng xác thực và Vai trò còn chạy theo cách trước [ADR 0022](../adr/0022-two-fixed-roles-and-link-based-activation.md) (đăng ký có mật khẩu, mã 6 số, khoá đăng nhập, Vai trò tuỳ biến, chưa có `X-Client-Surface`, `logout-all` chưa tăng `session_version`...): danh sách duy nhất ở [modules/auth.md §10](./modules/auth.md#10-hiện-trạng-triển-khai-as-built).
+- Luồng xác thực và Vai trò còn chạy theo cách trước [ADR 0022](../adr/0022-two-fixed-roles-and-link-based-activation.md) (đăng ký có mật khẩu, mã 6 số, Vai trò tuỳ biến, chưa có `X-Client-Surface`, `logout-all` chưa tăng `session_version`...): danh sách duy nhất ở [modules/auth.md §10](./modules/auth.md#10-hiện-trạng-triển-khai-as-built).
 
 ## 10. Sơ đồ
 

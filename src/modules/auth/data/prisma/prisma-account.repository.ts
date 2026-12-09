@@ -4,7 +4,7 @@ import { ConflictError } from '#src/common/errors/business-errors.js';
 import type { PrismaTransactionHost } from '#src/infrastructure/database/cls-transaction-runner.js';
 import { isUniqueViolation, violatedUniqueIndex } from '#src/infrastructure/database/prisma-error.util.js';
 import { AccountRepository } from '#src/modules/auth/services/contracts/account.repository.js';
-import type { Account, AccountStatus, LoginState, NewAccount, NewStaffAccount, SessionState } from '#src/modules/auth/models/account.model.js';
+import type { Account, AccountStatus, NewAccount, NewStaffAccount, SessionState } from '#src/modules/auth/models/account.model.js';
 import { EMAIL_IN_USE_MESSAGE } from '#src/modules/auth/models/auth-rules.js';
 
 /** Chỉ unique `email` mới là "email đã tồn tại" (unique khác, ví dụ googleSubject, giữ nguyên lỗi gốc). */
@@ -73,17 +73,6 @@ export class PrismaAccountRepository extends AccountRepository {
     await this.txHost.tx.user.update({
       where: { id },
       data: { status, ...(disabling && { sessionVersion: { increment: 1 } }) },
-    });
-  }
-
-  async updateLoginState(id: string, state: LoginState): Promise<void> {
-    await this.txHost.tx.user.update({ where: { id }, data: state });
-  }
-
-  async clearLoginLock(id: string): Promise<void> {
-    await this.txHost.tx.user.update({
-      where: { id },
-      data: { failedLoginCount: 0, failedLoginStartedAt: null, lockedUntil: null },
     });
   }
 

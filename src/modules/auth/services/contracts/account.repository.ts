@@ -1,4 +1,4 @@
-import type { Account, AccountStatus, LoginState, NewAccount, NewStaffAccount, SessionState } from '#src/modules/auth/models/account.model.js';
+import type { Account, AccountStatus, NewAccount, NewStaffAccount, SessionState } from '#src/modules/auth/models/account.model.js';
 
 /** Mọi đọc/ghi phần đăng nhập của `users`: email, mật khẩu, Google, trạng thái, `session_version`, loại Tài khoản. */
 export abstract class AccountRepository {
@@ -13,9 +13,6 @@ export abstract class AccountRepository {
   abstract createStaff(account: NewStaffAccount): Promise<string>;
   /** Khi vô hiệu hoá: tăng `session_version` (access token cũ → 401). Refresh token thu hồi riêng. */
   abstract updateStatus(id: string, status: AccountStatus): Promise<void>;
-  abstract updateLoginState(id: string, state: LoginState): Promise<void>;
-  /** Đặt lại bộ đếm đăng nhập sai và mở khoá. */
-  abstract clearLoginLock(id: string): Promise<void>;
   abstract linkGoogleSubject(id: string, googleSubject: string): Promise<Account>;
   abstract markEmailVerified(id: string): Promise<void>;
   abstract setPasswordHash(id: string, passwordHash: string): Promise<void>;

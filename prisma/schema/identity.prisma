@@ -26,11 +26,6 @@ model User {
   interfaceLocale      String      @default("vi") @map("interface_locale") @db.VarChar(2)
   emailLocale          String      @default("vi") @map("email_locale") @db.VarChar(2)
   googleSubject        String?     @unique @map("google_subject") @db.VarChar(255)
-  failedLoginCount     Int         @default(0) @map("failed_login_count")
-  failedLoginStartedAt DateTime?   @map("failed_login_started_at") @db.Timestamptz(6)
-  lockedUntil          DateTime?   @map("locked_until") @db.Timestamptz(6)
-  lockCycles24h        Int         @default(0) @map("lock_cycles_24h")
-  lockCyclesStartedAt  DateTime?   @map("lock_cycles_started_at") @db.Timestamptz(6)
   createdAt            DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt            DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
 

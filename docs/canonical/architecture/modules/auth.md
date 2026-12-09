@@ -141,12 +141,13 @@ US-501–503, US-507, US-508, US-1201–1205; business/02 §1–2, §4; ADR 0005
 
 Code ở `src/modules/auth/` (tên thư mục theo ADR 0024: `api/`, `admin/`, `services/`, `models/`, `data/`). `AuthModule` export `PassportModule` và `AuthService` (`services/auth.service.ts`), class công khai duy nhất, chỉ `user-profile` dùng: `createStaffAccount` (băm argon2 ngoài giao dịch, tạo `STAFF` gán Vai trò `Staff`, audit `staff.create`) và `changeStatus` (chặn Tài khoản giữ Vai trò `Admin`, tăng `session_version`, thu hồi refresh token; chạy trong giao dịch của caller).
 
+Đăng nhập không khoá Tài khoản sau nhiều lần sai mật khẩu (BR-AUTH-07): sai bao nhiêu lần cũng chỉ nhận `401` lỗi chung, chống dò mật khẩu chỉ bằng rate limit theo IP của `POST /auth/login` ([05-auth-security.md §7](../05-auth-security.md#7-rate-limiting-webhook-secret-dữ-liệu-cá-nhân)). Bảng `users` không còn cột đếm/khoá đăng nhập (migration `20261209090000_drop_login_lockout`, Ticket 95).
+
 Đến khi các Ticket theo [ADR 0022](../../adr/0022-two-fixed-roles-and-link-based-activation.md) xong, code vẫn chạy theo cách cũ. Đừng coi §§1–9, [business/07](../../business/07-identity-access.md) hay [05-auth-security.md](../05-auth-security.md) §3 là hành vi hiện tại ở những điểm sau:
 
 - Đăng ký nhận mật khẩu và số điện thoại ngay (`RegisterDto`), không nhận đồng ý dữ liệu, nên **chưa lưu bằng chứng đồng ý** (CMP-01/02); chưa có bù đồng ý cho dữ liệu cũ, chưa kiểm `policyVersion` (Ticket 103, 98), chưa chuyển dữ liệu theo 104.
 - Xác thực email bằng mã 6 chữ số, hạn 10 phút, tối đa 5 lần nhập sai (`services/token.service.ts`, `models/auth-rules.ts`), không phải Link kích hoạt; token lưu ở `password_reset_tokens`/`email_verification_tokens`, chưa có `auth_email_tokens` (Ticket 96, 103). Đăng nhập cần email đã xác minh.
 - Admin tạo Staff kèm mật khẩu ban đầu (`CreateStaffDto.password`); chưa có Lời mời, chưa sửa được email Staff (Ticket 97).
-- Đăng nhập khoá Tài khoản 15 phút sau 5 lần sai (`services/login/session.service.ts`, các cột `failed_login_count`, `locked_until`, `lock_cycles_24h`) (Ticket 95).
 - `POST /auth/login` chưa đọc `X-Client-Surface`; storefront tự lọc theo `role`, CMS tự chặn `CUSTOMER` bằng 403 riêng (Ticket 99).
 - Còn Vai trò tuỳ biến: bảng `roles`/`role_permissions`/`user_roles`, 9 route `/admin/permissions`, `/admin/roles*`, `/admin/internal-accounts/:accountId/roles*` (`admin/controllers/admin-role.controller.ts`), CMS `src/modules/roles/` và `InternalAccountRoles.vue`. Gán/gỡ Vai trò, đổi Quyền hoặc tên Vai trò đang gán thì trong một giao dịch tăng `session_version`, thu hồi refresh token và ghi audit. Access JWT mang claim Vai trò/Quyền (Ticket 94).
 - Chưa có `PUT /me/password`; vẫn còn `verify-email`, `resend-verification`, `reset-password`, `GET /auth/me` (§4.5; Ticket 96, 100).

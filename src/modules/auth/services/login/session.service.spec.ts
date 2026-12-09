@@ -9,8 +9,6 @@ import { TokenService } from '#src/modules/auth/services/token.service.js';
 function createHarness() {
   const accounts = {
     findByEmail: vi.fn().mockResolvedValue(null),
-    updateLoginState: vi.fn().mockResolvedValue(undefined),
-    clearLoginLock: vi.fn().mockResolvedValue(undefined),
   };
 
   const tokens = {
@@ -69,9 +67,6 @@ describe('SessionService.login', () => {
       emailVerifiedAt: new Date(),
       sessionVersion: 0,
       role: 'CUSTOMER',
-      failedLoginCount: 0,
-      failedLoginStartedAt: null,
-      lockedUntil: null,
       ...overrides,
     };
   }
@@ -94,16 +89,25 @@ describe('SessionService.login', () => {
     await expect(service.login({ email: 'user@example.com', password: 'wrong' })).rejects.toThrow(
       new UnauthenticatedError('Invalid email or password'),
     );
-    expect(accounts.updateLoginState).toHaveBeenCalled();
   });
 
-  it('rejects locked customer accounts with the generic credentials error', async () => {
-    const { service, accounts } = createHarness();
-    accounts.findByEmail.mockResolvedValue(validLoginUser({ lockedUntil: new Date(Date.now() + 60_000) }));
+  it('still logs in with the right password after 6 consecutive wrong ones (no account lockout, BR-AUTH-07)', async () => {
+    // The harness port only reads accounts: a wrong password must not write
+    // any lock state. Brute force is throttled per IP instead (05-auth-security.md §7).
+    const { service, accounts, passwordService } = createHarness();
+    accounts.findByEmail.mockResolvedValue(validLoginUser());
+    passwordService.verify.mockResolvedValue(false);
 
-    await expect(service.login({ email: 'user@example.com', password: 'Abcde@123456789' })).rejects.toThrow(
-      new UnauthenticatedError('Invalid email or password'),
-    );
+    for (let attempt = 0; attempt < 6; attempt++) {
+      await expect(service.login({ email: 'user@example.com', password: 'wrong' })).rejects.toThrow(
+        new UnauthenticatedError('Invalid email or password'),
+      );
+    }
+
+    passwordService.verify.mockResolvedValue(true);
+    const result = await service.login({ email: 'user@example.com', password: 'Abcde@123456789' });
+
+    expect(result.accessToken).toBe('signed-access-token');
   });
 
   it.each(['STAFF', 'ADMIN'] as const)('allows %s login through the shared credential flow', async (role) => {
