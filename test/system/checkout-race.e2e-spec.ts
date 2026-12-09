@@ -82,7 +82,7 @@ describe('Checkout — concurrent COD placement (e2e)', () => {
   const awaiting = (variantId: string) => prisma.awaitingDispatchItem.count({ where: { variantId } });
   const statuses = (responses: { status: number }[]) => responses.map((res) => res.status).sort();
 
-  it('BR-INV-06 last unit: two quotes for the last unit placed together: one 201, one 409; stock 0, one order, one awaiting line', async () => {
+  it('BR-INV-02: last unit, two quotes for the last unit placed together: one 201, one 409; stock 0, one order, one awaiting line', async () => {
     const variantId = await variant(1);
     const [a, b] = [await quote(variantId), await quote(variantId)];
 
@@ -94,7 +94,7 @@ describe('Checkout — concurrent COD placement (e2e)', () => {
     expect(await awaiting(variantId)).toBe(1);
   });
 
-  it('BR-INV-06 many buyers: stock 2, five quotes placed together: exactly two orders; stock 0, never negative', async () => {
+  it('BR-INV-02: many buyers, stock 2, five quotes placed together: exactly two orders; stock 0, never negative', async () => {
     const variantId = await variant(2);
     const quotes: string[] = [];
     for (let i = 0; i < 5; i++) quotes.push(await quote(variantId));
