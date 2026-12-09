@@ -8,7 +8,7 @@ blocked-by: [01-rename-roles]
 
 ## Yêu cầu
 
-Branch: `feature/backoffice-login-and-staff-management` · Plan tổng: [PR 2](../../../archive/README.md)
+Branch: `feature/backoffice-login-and-staff-management` · Plan tổng: [PR 2](../../../archive.md)
 
 ### Problem Statement
 

@@ -8,7 +8,7 @@ blocked-by: [02-login-role-staff-cli]
 
 ## Yêu cầu
 
-Branch: `refactor/product-status-and-archive` · Plan tổng: [PR 3](../../../archive/README.md)
+Branch: `refactor/product-status-and-archive` · Plan tổng: [PR 3](../../../archive.md)
 
 ### Problem Statement
 

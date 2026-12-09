@@ -40,7 +40,7 @@ Quy ước:
 
 ## Danh sách nhiệm vụ
 
-Kế hoạch phát hành liên repo (Phase, việc của từng repo): `docs/business-implementation/plan.md` trong workspace. Initiative đã đóng và tài liệu đã xoá: [chỉ mục archive](../archive/README.md).
+Kế hoạch phát hành liên repo (Phase, việc của từng repo): `docs/business-implementation/plan.md` trong workspace. Initiative đã đóng và tài liệu đã xoá: [chỉ mục archive](../archive.md).
 
 Hàng có sẵn và May đo: map quyết định [initiatives/product-offerings/](./initiatives/product-offerings/map.md).
 

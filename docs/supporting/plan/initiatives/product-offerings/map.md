@@ -2,13 +2,13 @@
 
 ## Destination
 
-Chốt mọi quyết định còn mở trong đề xuất Backend (`roadmap.md`, đã xoá, xem [archive](../../../archive/README.md)) để viết được Ticket triển khai cho Sản phẩm bán Hàng có sẵn, May đo hoặc cả hai. Kết quả là `GLOSSARY.md` có thuật ngữ mới, ADR cho các quyết định khó đảo ngược, quy tắc và user story đã sửa, Work Item trong Phase của workspace, và Ticket trong `tasks/todo/`.
+Chốt mọi quyết định còn mở trong đề xuất Backend (`roadmap.md`, đã xoá, xem [archive](../../../archive.md)) để viết được Ticket triển khai cho Sản phẩm bán Hàng có sẵn, May đo hoặc cả hai. Kết quả là `GLOSSARY.md` có thuật ngữ mới, ADR cho các quyết định khó đảo ngược, quy tắc và user story đã sửa, Work Item trong Phase của workspace, và Ticket trong `tasks/todo/`.
 
 ## Notes
 
 - Đây là bước 1 (Chốt quyết định) của [Ticket flow](../../../../agents/ticket-flow.md). Chưa mục nào ở đây cho phép bắt đầu code.
 - Nguồn nghiệp vụ: đề xuất Backend (quyết định D1–D14) và [nghiên cứu nghiệp vụ may bộ vest](https://github.com/LuongCongThanh/fe-ecommerce-nike-style/blob/dev/docs/supporting/research/suit-tailoring-domain.md) của Storefront. Quyết định ghi "NC" trong đề xuất đã chốt với cửa hàng; chỉ mở lại khi mâu thuẫn với miền Backend.
-- Câu hỏi con nằm trong `issues/`. Các câu đã chốt (01–07, 09, 11, 12) được gom vào bảng dưới và file gốc đã xoá; toàn văn xem git history, chỉ mục ở [archive](../../../archive/README.md).
+- Câu hỏi con nằm trong `issues/`. Các câu đã chốt (01–07, 09, 11, 12) được gom vào bảng dưới và file gốc đã xoá; toàn văn xem git history, chỉ mục ở [archive](../../../archive.md).
 
 ## Decisions so far
 

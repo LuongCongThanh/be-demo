@@ -15,12 +15,12 @@ blocked-by:
 
 **What to build:** Dọn phần chuyển tiếp sau khi mọi module đã chuyển đổi, để rule và tài liệu chỉ còn mô tả một kiến trúc.
 
-**Quyết định nguồn:** [Bộ tài liệu chuẩn cho toàn src](../../../archive/README.md) (mục Bổ sung về rule agent), [Bộ luật lint bắt buộc và lộ trình bật](../../../archive/README.md).
+**Quyết định nguồn:** [Bộ tài liệu chuẩn cho toàn src](../../../archive.md) (mục Bổ sung về rule agent), [Bộ luật lint bắt buộc và lộ trình bật](../../../archive.md).
 
 ### Đọc trước khi làm (bắt buộc với mọi agent: Claude Code, Codex, Copilot)
 
 1. Rule kiến trúc: [`.claude/rules/module-architecture.md`](../../../../../.claude/rules/module-architecture.md) và quyết định [ADR 0015](../../../../canonical/adr/0015-one-layered-architecture-for-every-module.md).
-2. Map quyết định: [Chuẩn kiến trúc thống nhất cho toàn `src/modules`](../../../archive/README.md) và các ticket được link trong spec này. Ticket là nguồn quyết định; spec này không được mâu thuẫn với ticket.
+2. Map quyết định: [Chuẩn kiến trúc thống nhất cho toàn `src/modules`](../../../archive.md) và các ticket được link trong spec này. Ticket là nguồn quyết định; spec này không được mâu thuẫn với ticket.
 3. **Đối chiếu code hiện tại trước khi sửa.** Nếu code khác với mô tả trong spec (file đã đổi tên, đã có người làm một phần...), dừng lại và hỏi người dùng, không tự suy diễn.
 4. Quy trình Git của repo: branch từ `dev`, Conventional Commit, PR vào `dev`, squash merge. **Không** ghi attribution AI/agent trong commit hay PR.
 
@@ -36,7 +36,7 @@ blocked-by:
 
 - [ ] `npm run build`, `typecheck`, `lint`, `lint:boundaries:check`, `test`, `test:e2e`, `agents:check` đạt; Swagger diff rỗng.
 - [ ] Hai lệnh grep ở trên cho kết quả đúng.
-- [ ] Map [Chuẩn kiến trúc thống nhất cho toàn `src/modules`](../../../archive/README.md) được ghi chú "đã triển khai xong" kèm PR.
+- [ ] Map [Chuẩn kiến trúc thống nhất cho toàn `src/modules`](../../../archive.md) được ghi chú "đã triển khai xong" kèm PR.
 
 ## Kết quả
 

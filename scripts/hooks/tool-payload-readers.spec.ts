@@ -39,7 +39,7 @@ describe('read-tool-command.js', () => {
       const payload = {
         toolCalls: [
           { name: 'bash', args: encode(form, { command: 'git status' }) },
-          { name: 'view', args: encode(form, { path: 'README.md' }) },
+          { name: 'view', args: encode(form, { path: 'archive.md' }) },
           { name: 'bash', args: encode(form, { command: 'git push --force' }) },
         ],
       };

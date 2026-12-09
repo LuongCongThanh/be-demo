@@ -198,7 +198,7 @@ const POST_TOOL_SCENARIOS: Scenario[] = [
     expected: 'remind',
     build: (agent) => edit(agent, controllerWithoutSummary),
   },
-  { name: 'edited file needs no Swagger reminder', expected: 'allow', build: (agent) => edit(agent, 'README.md') },
+  { name: 'edited file needs no Swagger reminder', expected: 'allow', build: (agent) => edit(agent, 'archive.md') },
   {
     name: 'a PR was just created',
     expected: 'remind',

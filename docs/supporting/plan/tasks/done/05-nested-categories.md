@@ -8,7 +8,7 @@ blocked-by: [04-sizes-colors-variants]
 
 ## Yêu cầu
 
-Branch: `feature/nested-categories` · Plan tổng: [PR 5](../../../archive/README.md)
+Branch: `feature/nested-categories` · Plan tổng: [PR 5](../../../archive.md)
 
 ### Problem Statement
 

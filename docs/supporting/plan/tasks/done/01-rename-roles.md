@@ -8,7 +8,7 @@ blocked-by: []
 
 ## Yêu cầu
 
-Branch: `refactor/four-actor-roles` · Plan tổng: [PR 1](../../../archive/README.md)
+Branch: `refactor/four-actor-roles` · Plan tổng: [PR 1](../../../archive.md)
 
 ### Problem Statement
 

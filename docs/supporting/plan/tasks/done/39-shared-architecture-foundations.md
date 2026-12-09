@@ -13,12 +13,12 @@ blocked-by:
 
 **What to build:** Các thành phần dùng chung mà mọi module cần trước khi chuyển đổi: bộ lỗi nghiệp vụ, `TransactionRunner`, port dùng chung cho Idempotency/Mail/Storage/Audit. **Chưa chuyển module nghiệp vụ nào**; hành vi app không đổi.
 
-**Quyết định nguồn:** [Chiến lược xử lý lỗi toàn src](../../../archive/README.md), [Hợp đồng transaction trong và giữa các module](../../../archive/README.md), [Thư viện transaction có chạy với NestJS 12 và Prisma 7 không](../../../archive/README.md) (đọc cả [docs/research](../../../archive/README.md) mục 4 "Wiring chạy được"), [Bản đồ chuyển đổi cho từng module](../../../archive/README.md) quy tắc 3, [Cách tách checkout](../../../archive/README.md) mục 2.
+**Quyết định nguồn:** [Chiến lược xử lý lỗi toàn src](../../../archive.md), [Hợp đồng transaction trong và giữa các module](../../../archive.md), [Thư viện transaction có chạy với NestJS 12 và Prisma 7 không](../../../archive.md) (đọc cả [docs/research](../../../archive.md) mục 4 "Wiring chạy được"), [Bản đồ chuyển đổi cho từng module](../../../archive.md) quy tắc 3, [Cách tách checkout](../../../archive.md) mục 2.
 
 ### Đọc trước khi làm (bắt buộc với mọi agent: Claude Code, Codex, Copilot)
 
 1. Rule kiến trúc: [`.claude/rules/module-architecture.md`](../../../../../.claude/rules/module-architecture.md) và quyết định [ADR 0015](../../../../canonical/adr/0015-one-layered-architecture-for-every-module.md).
-2. Map quyết định: [Chuẩn kiến trúc thống nhất cho toàn `src/modules`](../../../archive/README.md) và các ticket được link trong spec này. Ticket là nguồn quyết định; spec này không được mâu thuẫn với ticket.
+2. Map quyết định: [Chuẩn kiến trúc thống nhất cho toàn `src/modules`](../../../archive.md) và các ticket được link trong spec này. Ticket là nguồn quyết định; spec này không được mâu thuẫn với ticket.
 3. **Đối chiếu code hiện tại trước khi sửa.** Nếu code khác với mô tả trong spec (file đã đổi tên, đã có người làm một phần...), dừng lại và hỏi người dùng, không tự suy diễn.
 4. Quy trình Git của repo: branch từ `dev`, Conventional Commit, PR vào `dev`, squash merge. **Không** ghi attribution AI/agent trong commit hay PR.
 
