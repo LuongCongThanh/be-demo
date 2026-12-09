@@ -1,5 +1,7 @@
 # GitHub Copilot Instructions
 
+This file is a quick-start summary. The linked sources are canonical: when this summary and a source disagree, follow the source and fix this file.
+
 ## Repository workflow
 
 - Follow root [`AGENTS.md`](../AGENTS.md) for repository policy and [`docs/agents/execution-workflow.md`](../docs/agents/execution-workflow.md) for analysis, implementation, docs, Git, and GitHub work.
@@ -75,7 +77,9 @@ E2E tests require a running PostgreSQL database and normally use the seeded data
 
 ## Git and agent configuration
 
-- Branch from `dev` as `feature/*`, `fix/*`, `chore/*`, or `docs/*` with kebab-case names. Never push development directly to `main`, `master`, or `dev`.
-- Use Conventional Commit headers; repository policy forbids AI attribution in commit/PR metadata.
+- Full process: [`.claude/rules/git-workflow.md`](../.claude/rules/git-workflow.md) and [`docs/agents/git-flow.md`](../docs/agents/git-flow.md).
+- Branch from `dev` as `feature/*`, `fix/*`, `chore/*`, or `docs/*` with kebab-case names. Never commit or push directly to `main`, `master`, or `dev`; submit changes through a Pull Request.
+- Use Conventional Commit headers (at most 100 characters); pick the type from what the net diff changes, for example `docs` when only documentation changes. Repository policy forbids AI attribution in commit/PR metadata.
+- Rebase onto `dev` instead of merging; after rebasing a pushed branch use `git push --force-with-lease`, never `--force`.
 - Before commit/push/PR work, read `CONTRIBUTING.md` and `.github/pull_request_template.md`, and run `npm run git-policy:test`.
 - PR bodies must follow `.github/pull_request_template.md`; merge feature work into `dev` with Squash and Merge.

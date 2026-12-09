@@ -87,10 +87,10 @@ Nhóm theo module đích ở [02-modules.md §2](../../canonical/architecture/02
 
 #### `cart`
 
-| #   | Nhiệm vụ                                                                                                  | Trạng thái | Phụ thuộc |
-| --- | --------------------------------------------------------------------------------------------------------- | ---------- | --------- |
-| 70  | [Giỏ từ chối Biến thể của Sản phẩm không đang bán](./tasks/todo/70-cart-rejects-inactive-product.md)      | todo       | —         |
-| 72  | [`itemId` của giỏ không phải UUID trả 404 hoặc 400, không phải 500](./tasks/todo/72-cart-item-id-uuid.md) | todo       | —         |
+| #   | Nhiệm vụ                                                                                                  | Trạng thái | Phụ thuộc                 |
+| --- | --------------------------------------------------------------------------------------------------------- | ---------- | ------------------------- |
+| 70  | [Giỏ từ chối Biến thể của Sản phẩm không đang bán](./tasks/todo/70-cart-rejects-inactive-product.md)      | todo       | —                         |
+| 72  | [`itemId` của giỏ không phải UUID trả 404 hoặc 400, không phải 500](./tasks/todo/72-cart-item-id-uuid.md) | todo       | 105-remove-guest-checkout |
 
 #### `inventory`
 
@@ -106,7 +106,7 @@ Nhóm theo module đích ở [02-modules.md §2](../../canonical/architecture/02
 | #   | Nhiệm vụ                                                                                                                | Trạng thái | Phụ thuộc                                                                                                                                              |
 | --- | ----------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 30  | [Khách hàng xem lịch sử và chi tiết đơn](./tasks/todo/30-buyer-order-access.md)                                         | todo       | 28-cod-checkout, 37-customer-identity-profile                                                                                                          |
-| 31  | [Huỷ đơn COD của Khách hàng và hoàn nghĩa vụ](./tasks/todo/31-buyer-cancellation.md)                                    | todo       | 28-cod-checkout                                                                                                                                        |
+| 31  | [Huỷ đơn COD của Khách hàng và hoàn nghĩa vụ](./tasks/todo/31-buyer-cancellation.md)                                    | todo       | 28-cod-checkout, 51-order-stock-movements                                                                                                              |
 | 33  | [Nghiệp vụ Staff xử lý đơn](./tasks/todo/33-staff-order-operations.md)                                                  | todo       | 27-inventory-availability, 41-migrate-inventory, 32-ghn-fulfillment, 94-two-fixed-roles, 52-after-delivery-rules-design, 53-staff-cod-order-operations |
 | 53  | [Staff xử lý đơn COD cơ bản](./tasks/todo/53-staff-cod-order-operations.md)                                             | todo       | 94-two-fixed-roles, 27-inventory-availability, 28-cod-checkout, 41-migrate-inventory, 51-order-stock-movements                                         |
 | 87  | [Checkout khoá giỏ và đóng giỏ sau khi đặt đơn](./tasks/todo/87-checkout-locks-and-closes-cart.md)                      | todo       | —                                                                                                                                                      |
@@ -240,7 +240,7 @@ Cập nhật ngày 2026-12-02. Thứ tự giữa bốn repo, các đợt (wave) 
 
 **Phase 1:** [51 movement khi trừ kho](./tasks/todo/51-order-stock-movements.md), [55 khóa Variant theo thứ tự id](./tasks/todo/55-ordered-variant-locks.md).
 
-**Phase 2:** [30 Khách hàng xem đơn](./tasks/todo/30-buyer-order-access.md); [31 huỷ đơn COD](./tasks/todo/31-buyer-cancellation.md); [53 Staff xử lý đơn COD](./tasks/todo/53-staff-cod-order-operations.md) sau 51; [65 danh sách tồn kho và sổ biến động](./tasks/todo/65-inventory-list-movement-history.md) sau 51 và 58.
+**Phase 2:** [30 Khách hàng xem đơn](./tasks/todo/30-buyer-order-access.md); [31 huỷ đơn COD](./tasks/todo/31-buyer-cancellation.md) sau 51; [53 Staff xử lý đơn COD](./tasks/todo/53-staff-cod-order-operations.md) sau 51; [65 danh sách tồn kho và sổ biến động](./tasks/todo/65-inventory-list-movement-history.md) sau 51 và 58.
 
 **Phase 2, Hàng có sẵn và May đo** ([map quyết định](./initiatives/product-offerings/map.md)): [79](./tasks/todo/79-garment-type-fit-gender.md) → [80](./tasks/todo/80-product-offerings-publish-rule.md) (Breaking Change; CMS và Storefront nâng Contract Version sau khi nó phát hành) → song song [81](./tasks/todo/81-fabrics-and-style-options.md), [83](./tasks/todo/83-suits.md), [84](./tasks/todo/84-storefront-offering-listing.md); [82](./tasks/todo/82-size-charts.md) làm được ngay sau 79, khi đã chốt cột số đo.
 

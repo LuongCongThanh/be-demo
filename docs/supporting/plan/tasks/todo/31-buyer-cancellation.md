@@ -3,6 +3,7 @@ status: todo
 pr:
 blocked-by:
   - 28-cod-checkout
+  - 51-order-stock-movements
 ---
 
 # Huỷ đơn COD của Khách hàng và hoàn nghĩa vụ
@@ -11,7 +12,7 @@ blocked-by:
 
 **What to build:** Khách hàng huỷ đơn COD hợp lệ trước Đang đóng gói, đồng thời trả Hàng chờ xuất về Tồn kho và trả lượt Voucher.
 
-**Blocked by:** 28-cod-checkout
+**Blocked by:** 28-cod-checkout, 51-order-stock-movements
 
 > Ghi chú 2026-12-09: phần huỷ đơn online (Hoàn tiền, `PENDING_PAYMENT`, cạnh tranh với thanh toán) tách sang [Ticket 106](106-buyer-cancellation-online.md), để Ticket này không phải chờ [29](29-online-payment/spec.md). Xem [map lát cắt COD](../../initiatives/five-day-cod-slice/map.md), quyết định 10.
 
