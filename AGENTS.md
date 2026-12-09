@@ -57,7 +57,7 @@ Top-down index and reading order for all convention docs: `docs/canonical/conven
 
 ### API conventions (NestJS)
 
-Two docs: `api-rules.md` (flow for any API — CRUD or business/use-case — plus rules, Definition of Done, checklists) and `api-crud-walkthrough.md` (step-by-step CRUD code using a placeholder `Resource` entity, CLI appendix). Written for devs to read and write the code themselves, not as agent context for autogenerating code. See `docs/canonical/conventions`. Resource-specific business rules and real implementation status live in that resource's own plan doc (`docs/canonical/architecture/modules/<module>.md`), not in this convention doc.
+Two docs: `api-rules.md` (flow for any API — CRUD or business/use-case — plus rules, Definition of Done, checklists) and `docs/supporting/guides/api-crud-walkthrough.md` (supporting, not rules: step-by-step CRUD code using a placeholder `Resource` entity, CLI appendix). Written for devs to read and write the code themselves, not as agent context for autogenerating code. See `docs/canonical/conventions`. Resource-specific business rules and real implementation status live in that resource's own plan doc (`docs/canonical/architecture/modules/<module>.md`), not in this convention doc.
 
 ### Config & environment conventions
 

@@ -18,7 +18,7 @@ Cross-repo blocked by: —
 - [ ] Migration xoá 5 cột trên của `users`.
 - [ ] Sai mật khẩu bao nhiêu lần cũng chỉ nhận `401` lỗi chung (BR-AUTH-01); rate limit theo IP của `POST /auth/login` giữ nguyên.
 - [ ] Test: unit sai mật khẩu 6 lần liên tiếp rồi đúng mật khẩu thì vẫn đăng nhập được; e2e `auth-rate-limiting` vẫn đạt. Bỏ test lockout tự động; giữ test Tài khoản bị chủ động vô hiệu hoá vẫn không đăng nhập được và giữ rate limit. Không bỏ cơ chế thu hồi phiên khi Admin/Quản lý shop khoá Tài khoản.
-- [ ] Sửa `architecture/05-auth-security.md` §9.2 và `architecture/11-database.md` cho khớp.
+- [ ] Sửa `architecture/modules/auth.md` §10 và `architecture/11-database.md` cho khớp.
 
 **Ngoài phạm vi.** Ticket [54](../wontfix/54-google-login-lock-check.md) đã chuyển `wontfix` vì việc này.
 

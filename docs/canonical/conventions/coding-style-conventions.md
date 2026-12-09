@@ -27,46 +27,20 @@ Kebab-case, hậu tố theo vai trò — đúng pattern đã dùng xuyên suốt
 
 Class bên trong file dùng PascalCase khớp tên file (`token.service.ts` → `TokenService`). Biến/instance dùng camelCase (`private readonly productService: ProductService`).
 
+Thư mục thực thể trong module là kebab-case **số ít**, trùng tên resource trên URL ở dạng số ít: `product/`, `category/`, `product-option/`, `pricing/`. Tên file vẫn đầy đủ (không rút gọn vì đã có thư mục cha) để tìm bằng tên (Ctrl+P) không bị trùng: `product.service.ts`, không phải `service.ts`. File của bề mặt Back-office giữ tiền tố `admin-` để tìm nhanh và giữ tên class/`operationId` ổn định; Swagger dùng tag có tiền tố `Storefront —` hoặc `Admin CMS —`.
+
+Thứ tự ưu tiên khi phân vân hậu tố: có decorator Nest (`@Injectable`) → `.service.ts`; có decorator class-validator/Swagger → `dto/*.dto.ts`; hàm thuần không I/O → không hậu tố nếu là luật nghiệp vụ (`category-tree.ts`, `order-state-machine.ts`), `.mapper.ts` nếu chỉ đổi hình dạng dữ liệu; Persistence Port → `<tên>.repository.ts`, adapter → `prisma-<tên>.repository.ts`; port I/O khác → `<tên>.port.ts`.
+
 **Vì sao kebab-case cho tên file và thư mục (không dùng `productService/`, `ProductService.ts`)?** Đây là quy ước được ghi lại ở đây, chưa có lint rule ép:
 
 - Theo NestJS: `nest g service product-options` sinh ra `product-options/product-options.service.ts`; style guide chính thức của Nest cũng dùng kebab-case. camelCase chỉ dành cho **tên biến**, PascalCase cho **tên class**.
 - Tránh bug phân biệt hoa/thường: Linux (CI, Docker) phân biệt hoa/thường trong đường dẫn còn macOS/Windows thì không — import `productService` vs `ProductService` chạy được ở máy dev nhưng vỡ trên CI. Toàn chữ thường thì không xảy ra.
 
-## 2. Cấu trúc thư mục theo module
+## 2. Cấu trúc thư mục và test
 
-Kiến trúc, bộ khung thư mục và ranh giới module là một chuẩn duy nhất cho mọi module: [module-architecture-conventions.md](module-architecture-conventions.md). Cây source hiện tại và danh sách module nằm ở [02-modules.md §4](../architecture/02-modules.md#4-cấu-trúc-thư-mục). Phần này chỉ giữ quy tắc đặt tên và nhóm file để biết 1 file mới phải đặt ở đâu.
+Bộ khung thư mục trong module, vị trí file theo tầng/bề mặt và ranh giới module: [module-architecture-conventions.md §2](module-architecture-conventions.md#2-bộ-khung-thư-mục), [§7](module-architecture-conventions.md#7-ranh-giới-module-và-feature). Cây `src/`, thư mục dùng chung cấp ứng dụng (`common/`, `http/`, `security/`, `infrastructure/`) và quy tắc phụ thuộc giữa chúng: [02-modules.md §3–4](../architecture/02-modules.md#4-cấu-trúc-thư-mục). Không nhắc lại ở đây.
 
-### 2.1 Gốc module và feature folder theo thực thể
-
-Gốc `modules/<module>/` chứa `<module>.module.ts` làm composition root và bộ khung `domain/`, `application/`, `infrastructure/`, `presentation/`, `admin/`, `storefront/`. Module có nhiều thực thể (`catalog`) tách theo thư mục thực thể và lặp cùng bộ khung trong mỗi feature; feature folder không mặc nhiên là một Nest module riêng (chỉ Category tách Core/Admin/Storefront theo quy tắc có điều kiện ở module-architecture §2). Chỉ tạo thư mục khi có file thật, không dựng trước cây rỗng.
-
-### 2.2 Feature folder theo thực thể, file nhóm theo vai trò
-
-Mỗi thực thể là một thư mục kebab-case **số ít**, trùng tên resource trên URL ở dạng số ít: `product/`, `category/`, `product-option/`, `pricing/`. Bên trong, file nhóm theo tầng và bề mặt theo bảng ở [module-architecture-conventions.md §2](module-architecture-conventions.md#2-bộ-khung-thư-mục); không tạo thư mục `controllers/storefront|admin`, `services/storefront|admin` hay `mappers/shared` như bố cục cũ. Trong thư mục bề mặt (`admin/`, `storefront/`) nhóm tiếp theo vai trò:
-
-- `controllers/`, `dto/`, `mappers/` và guard riêng của bề mặt; service nằm ở `application/`, không nằm trong thư mục bề mặt.
-- `domain/` cho luật nghiệp vụ, hằng số, enum, Domain Model và helper thuần; `decorators/`, `guards/`, `strategies/`, `utils/` chỉ khi module có loại file đó (strategy, interceptor dùng chung ở `presentation/`).
-- Thành phần dùng cho cả hai bề mặt đặt ở `presentation/`; không nhân đôi file chỉ để cây cân đối. Module chỉ phục vụ một bề mặt vẫn giữ thư mục bề mặt đó.
-
-Swagger dùng tag riêng có tiền tố `Storefront —` hoặc `Admin CMS —` để tìm endpoint theo người dùng.
-
-Test `*.spec.ts` đặt cạnh file được test. Cây hiện tại của `catalog/`, `identity/` và `voucher/` nằm tại [02-modules.md §4](../architecture/02-modules.md#4-cấu-trúc-thư-mục).
-
-`admin/` là bề mặt **Back-office**, không phải Vai trò Admin; giữ tiền tố `admin-` trong tên file của bề mặt này để tìm nhanh và giữ tên class/`operationId` ổn định. Không suy ra route chỉ từ folder hoặc tên file: route do decorator của Controller quyết định, còn quyền được khai báo rõ bằng `@Authorize(Permission...)`.
-
-Tên file bên trong vẫn đầy đủ (không rút gọn vì đã có thư mục cha) để tìm file bằng tên (Ctrl+P) không bị trùng: `product.service.ts`, không phải `service.ts`.
-
-Thứ tự ưu tiên khi phân vân hậu tố: có decorator Nest (`@Injectable`) → `.service.ts`; có decorator class-validator/Swagger → `dto/*.dto.ts`; hàm thuần không I/O → không hậu tố nếu là luật nghiệp vụ (`category-tree.ts`, `order-state-machine.ts`), `.mapper.ts` nếu chỉ đổi hình dạng dữ liệu; Persistence Port → `<tên>.repository.ts`, adapter → `prisma-<tên>.repository.ts`; port I/O khác → `<tên>.port.ts`.
-
-### 2.3 Ranh giới giữa module
-
-- Cửa ngõ của module là `<module>.module.ts` và **một** class công khai `application/<module>.service.ts`; module khác chỉ import hai file đó, không import file ruột theo đường dẫn. Chi tiết và luật lint: [module-architecture-conventions.md §7](module-architecture-conventions.md#7-ranh-giới-module-và-feature).
-- Port/DI: `abstract class` làm token, một Persistence Port mỗi feature; không dùng `Symbol` + `@Inject`. Xem module-architecture §4.
-- Transaction xuyên module chạy qua `TransactionRunner` và service công khai của từng module ([module-architecture-conventions.md §6](module-architecture-conventions.md#6-transaction)); không để controller quản lý transaction.
-- `common/` không import `http/`, `security/`, `infrastructure/` hoặc `modules/`; quy tắc chi tiết về các thư mục dùng chung cấp ứng dụng ở §2.5.
-- Giữ `CatalogModule` làm composition root bên ngoài cho Catalog (import `CategoryModule`, module duy nhất đang tách Core/Admin/Storefront) ; `AuthModule` và `UserProfileModule` mỗi module một file module. Các feature folder còn lại không cần Nest module riêng chỉ để cây thư mục đồng đều. Chỉ cân nhắc tách thêm khi có nhu cầu độc lập về ownership, lifecycle, kiểm thử hoặc export service; trước khi tách phải xác nhận dependency một chiều, không có vòng import và chỉ export API cần thiết.
-
-### 2.4 Test
+### 2.1 Test
 
 `*.spec.ts` nằm **cạnh** file được test (mặc định của Nest), không tạo `__tests__/`. E2E nằm trong `test/`, xếp theo audience rồi theo domain:
 
@@ -75,47 +49,11 @@ test/
 ├── admin/
 ├── storefront/
 ├── shared/       # luồng E2E đi qua nhiều audience
-├── system/       # health, metrics, mail, CLI, migration, versioning
+├── system/       # health, metrics, mail, seed, migration, race, versioning
 └── support/      # helper dùng chung, không chứa test suite
 ```
 
 Suite theo riêng một bề mặt API đặt dưới `admin/` hoặc `storefront/`; test bao phủ luồng qua cả hai đặt dưới `shared/`. Unit spec vẫn đi cùng source, không chuyển vào `test/`.
-
-### 2.5 Các thư mục dùng chung cấp ứng dụng
-
-Mỗi thư mục cấp ứng dụng có trách nhiệm riêng; không dùng `common/` làm nơi chứa mọi thứ "được dùng ở nhiều nơi":
-
-```text
-common/
-├── pagination/   # paginate.ts, pagination.dto.ts, pagination-meta.dto.ts
-├── swagger/      # api-error-responses.decorator.ts, api-tags.ts, error-response.dto.ts
-├── utils/        # slug.util.ts
-└── validation/   # is-strong-password.decorator.ts
-
-http/
-├── filters/      # global HTTP exception mapping
-└── middleware/  # HTTP request pipeline, ví dụ request-id
-
-security/
-├── contracts/      # jwt-payload.ts, permission.enum.ts
-├── authentication/ # JWT guard, current-user decorator
-└── authorization/  # permission/account-type/ownership policy and guards
-
-infrastructure/
-├── audit/
-├── database/
-├── mail/
-├── observability/   # health/, logging/, metrics/
-└── storage/
-```
-
-`common/` là tầng dùng chung ít phụ thuộc: không import `http/`, `security/`, `infrastructure/` hoặc `modules/`. `http/` xử lý giao thức HTTP; `security/` chứa chính sách xác thực/phân quyền dùng xuyên module. Hai tầng này có thể dùng `common/` và adapter cần thiết từ `infrastructure/`, nhưng không import business module. `security/contracts/` chứa kiểu claim và enum Quyền dùng chung để authentication và authorization không phụ thuộc vòng vào nhau. `infrastructure/` có thể dùng thành phần thuần từ `common/`, không import `modules/`. `RequestContext` và `AppLogger` thuộc `infrastructure/observability/logging/`; middleware HTTP sử dụng `RequestContext` nhưng không sở hữu nó.
-
-`bootstrap/` chỉ lắp ráp cấu hình ứng dụng (ValidationPipe, versioning, Swagger), `config/` xác thực biến môi trường lúc khởi động, còn `cli.ts` là entry point riêng cho ứng dụng trong `cli/`. Không chuyển implementation HTTP/security vào `bootstrap/` hoặc tạo thư mục con rỗng chỉ để cây cân đối.
-
-### 2.6 Ví dụ hoàn chỉnh
-
-Ví dụ cấu trúc đầy đủ theo bộ khung: [`src/modules/catalog/category/`](../../../src/modules/catalog/category/). Cây as-built của `identity/`, `voucher/` và các module khác ở [02-modules.md §4](../architecture/02-modules.md#4-cấu-trúc-thư-mục).
 
 ## 3. Barrel file (`index.ts`) — **cấm**
 
@@ -176,8 +114,8 @@ Mục tiêu khoảng **150 dòng**, giới hạn cứng **200 dòng** mỗi file
 ## Checklist khi thêm file mới
 
 - [ ] Tên file kebab-case, đúng hậu tố theo vai trò ([§1](#1-đặt-tên-file))
-- [ ] File nằm trong module/thực thể và đúng thư mục vai trò; chỉ tạo thư mục có file thực tế ([§2.2](#22-feature-folder-theo-thực-thể-file-nhóm-theo-vai-trò))
-- [ ] Không import file ruột của module khác; chỉ import `<module>.module.ts` và `application/<module>.service.ts` ([§2.3](#23-ranh-giới-giữa-module))
+- [ ] File nằm trong module/thực thể và đúng thư mục vai trò; chỉ tạo thư mục có file thực tế ([module-architecture §2](module-architecture-conventions.md#2-bộ-khung-thư-mục))
+- [ ] Không import file ruột của module khác; chỉ import `<module>.module.ts` và class công khai `<module>.service.ts` ([module-architecture §7](module-architecture-conventions.md#7-ranh-giới-module-và-feature))
 - [ ] Không tạo `index.ts` barrel file
 - [ ] Import tới file trong `src/` dùng `#src/...` — không dùng relative, kể cả trong cùng thư mục và trong test
 - [ ] Không thêm `any` mới trừ khi thực sự cần thiết (lint sẽ warn)

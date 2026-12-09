@@ -4,24 +4,24 @@
 
 ## 1. Tổng quan
 
-PostgreSQL, 49 bảng chia theo module (xem [`architecture/02-modules.md`](./02-modules.md)). Mỗi bảng chỉ do **một** module ghi.
+PostgreSQL, 50 bảng chia theo module (xem [`architecture/02-modules.md`](./02-modules.md)). Mỗi bảng chỉ do **một** module ghi. Bảng dưới là nguồn duy nhất cho quyền sở hữu bảng; module khác chỉ đọc/ghi qua service công khai của module sở hữu ([02-modules.md §2](./02-modules.md#2-quyền-sở-hữu-dữ-liệu)).
 
-| Module             | Bảng                                                                                                                                              |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| auth               | `users` (cột đăng nhập), `user_auth_providers`, `refresh_tokens`, `auth_email_tokens`, `guest_order_sessions`                                     |
-| user-profile       | `users` (cột hồ sơ: họ tên, số điện thoại, ngôn ngữ), `customer_addresses` ([ADR 0023](../adr/0023-split-identity-into-auth-and-user-profile.md)) |
-| catalog            | `categories`, `category_translations`, `products`, `sizes`, `colors`, `product_variants`, `product_images`, `product_sales_stats`                 |
-| pricing            | `sale_prices`, `vouchers`, `voucher_usages`                                                                                                       |
-| cart               | `carts`, `cart_items`                                                                                                                             |
-| inventory          | `warehouses`, `inventory_levels`, `inventory_reservations`, `awaiting_dispatch_items`, `inventory_movements`, `stock_counts`                      |
-| ordering           | `checkout_quotes`, `orders`, `order_items`, `order_status_history`, `order_flags`                                                                 |
-| payments           | `payments`, `payment_notifications`, `cod_collections`                                                                                            |
-| refunds-returns    | `refunds`, `returns`, `return_items`                                                                                                              |
-| fulfillment        | `provinces`, `wards`, `ghn_ward_mappings`, `shipments`, `shipment_events`                                                                         |
-| notifications      | `outbox_events`, `email_logs`                                                                                                                     |
-| compliance         | `consents`, `data_erasure_requests`, `data_access_logs`                                                                                           |
-| admin-config       | `settings`, `audit_logs`                                                                                                                          |
-| hạ tầng dùng chung | `idempotency_keys`                                                                                                                                |
+| Module             | Bảng                                                                                                                                                    |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| auth               | `users` (cột đăng nhập), `user_auth_providers`, `refresh_tokens`, `auth_email_tokens`, `guest_order_sessions`                                           |
+| user-profile       | `users` (cột hồ sơ: họ tên, số điện thoại, ngôn ngữ), `customer_addresses` ([ADR 0023](../adr/0023-split-identity-into-auth-and-user-profile.md))       |
+| catalog            | `categories`, `category_translations`, `category_languages`, `products`, `sizes`, `colors`, `product_variants`, `product_images`, `product_sales_stats` |
+| pricing            | `sale_prices`, `vouchers`, `voucher_usages`                                                                                                             |
+| cart               | `carts`, `cart_items`                                                                                                                                   |
+| inventory          | `warehouses`, `inventory_levels`, `inventory_reservations`, `awaiting_dispatch_items`, `inventory_movements`, `stock_counts`                            |
+| ordering           | `checkout_quotes`, `orders`, `order_items`, `order_status_history`, `order_flags`                                                                       |
+| payments           | `payments`, `payment_notifications`, `cod_collections`                                                                                                  |
+| refunds-returns    | `refunds`, `returns`, `return_items`                                                                                                                    |
+| fulfillment        | `provinces`, `wards`, `ghn_ward_mappings`, `shipments`, `shipment_events`                                                                               |
+| notifications      | `outbox_events`, `email_logs`                                                                                                                           |
+| compliance         | `consents`, `data_erasure_requests`, `data_access_logs`                                                                                                 |
+| admin-config       | `settings`, `audit_logs`                                                                                                                                |
+| hạ tầng dùng chung | `idempotency_keys`                                                                                                                                      |
 
 ---
 
@@ -257,7 +257,7 @@ Quyền thao tác 30 phút của Khách vãng lai với **một** đơn (`busine
 
 #### `audit_logs`
 
-Mọi thao tác ghi trên back-office (`business/02` §4). Chỉ thêm, không sửa. Thuộc module `admin-config` ([02-modules](./02-modules.md) §2); module khác (vd. `auth`) ghi qua service.
+Mọi thao tác ghi trên back-office (`business/02` §4). Chỉ thêm, không sửa. Thuộc module `admin-config` (§1); module khác (vd. `auth`) ghi qua `infrastructure/audit`.
 
 | Cột                    | Kiểu        | Ràng buộc               | Ghi chú                                            |
 | ---------------------- | ----------- | ----------------------- | -------------------------------------------------- |
@@ -989,91 +989,13 @@ Thời hạn theo [`business/06-compliance.md`](../business/06-compliance.md) §
 | `payment_notifications.raw_payload`, `shipments.creation_input`, địa chỉ trên `orders` | **[Cần xác minh trước go-live]**, chỉ ẩn danh khi có Yêu cầu xoá dữ liệu                       |
 | `users`, `orders`, `customer_addresses`, `consents`                                    | ẩn danh theo CMP-05, không xoá dòng                                                            |
 
-## 7. As-built inventory — database
+## 7. Schema hiện tại khác mục tiêu
 
-Các mục §1–§6 phía trên là schema và nguyên tắc **mục tiêu**, không phải mô tả database đã triển khai. Inventory dưới đây dựa trên Prisma source, migration SQL, seed, test và config trong working tree; không kiểm tra một database đang chạy nên không khẳng định migration nào đã được áp dụng ở môi trường cụ thể. `src/generated/`, `node_modules/`, build output và file dependency bị loại trừ.
+Các mục §1–§6 là schema mục tiêu. Nguồn schema hiện tại: `prisma/schema/*.prisma` (cách chia file: [prisma-conventions.md §1](../conventions/prisma-conventions.md#1-vị-trí-file)) và `prisma/migrations/`. Không khẳng định migration nào đã chạy ở môi trường cụ thể. Chỗ khác mục tiêu:
 
-### 7.1 Prisma source hiện tại
-
-| File                                    | Trách nhiệm, ký hiệu chính và phụ thuộc đáng kể                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `prisma/schema/schema.prisma`           | Prisma generator dùng provider `prisma-client`, output `src/generated/prisma`; datasource PostgreSQL. Model: `Category`, `CategoryTranslation`, `CategoryLanguage`, `Product`, `ProductImage`, `ProductVariant`, `SalePrice`, `Voucher`, `VoucherUsage`, `Size`, `Color`, `Inventory`, `InventoryMovement`, `InventoryStockCount`, `Cart`, `CartItem`, `Order`, `OrderItem`, `AwaitingDispatchItem`, `CheckoutQuote`, `IdempotencyKey`, `AuditLog`, `Payment`, `PaymentNotification`. |
-| `prisma/schema/identity.prisma`         | `AccountType`, `UserStatus`, `User`, `CustomerAddress`, `RefreshToken`, `PasswordResetToken`, `EmailVerificationToken`, `Role`, `RolePermission`, `UserRole`; tài khoản, sổ địa chỉ Khách hàng và RBAC. Không khai báo `UserAuthProvider` hay `GuestOrderSession`.                                                                                                                                                                                                                    |
-| `prisma/schema/enums.prisma`            | `ProductStatus`, `Gender`, `VoucherType`, `VariantStatus`, `CartStatus`, `OrderStatus`, `PaymentMethod`, `PaymentGateway`, `PaymentStatus`, `PaymentConfirmationSource`, `CategoryTranslationStatus`.                                                                                                                                                                                                                                                                                 |
-| `prisma/migrations/migration_lock.toml` | Ghi provider của lịch sử migration là PostgreSQL.                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-
-Cách chia file Prisma: [prisma-conventions.md §1](../conventions/prisma-conventions.md#1-vị-trí-file).
-
-Source model khác schema mục tiêu ở những điểm xác nhận được trực tiếp:
-
-- `Inventory` một dòng mỗi Biến thể (`quantity`, `reserved_quantity`), không có Kho và không có `inventory_reservations` ([ADR 0003](../adr/0003-inventory-reservations-and-transactional-outbox.md) mục Trạng thái triển khai). Sổ biến động là `inventory_movements`, Kiểm kê là `inventory_stock_counts`.
+- `inventories` một dòng mỗi Biến thể (`quantity`, `reserved_quantity`), chưa có Kho và `inventory_reservations` ([ADR 0003](../adr/0003-inventory-reservations-and-transactional-outbox.md) mục Trạng thái triển khai, [Ticket 88](../../supporting/plan/tasks/todo/88-inventory-reservation-rows.md)). Kiểm kê là `inventory_stock_counts`.
 - Mọi số tiền (`ProductVariant.price`, `SalePrice.price`, `Voucher.value`, `Order.*`, `OrderItem.*`, `CheckoutQuote.*`, `Payment.amount_*`) là `BigInt` VND.
-- `Cart.userId`, `Order.userId` nullable. Giỏ vãng lai dùng `carts.session_id` (`varchar(64)`, unique, lưu nguyên văn giá trị header `X-Cart-Session`; Backend chỉ sinh UUID khi client không gửi header, không kiểm định dạng giá trị client gửi — [modules/cart.md §4](./modules/cart.md#4-api)) và `expires_at`, không có `guest_token_hash`.
-- Mã đơn là `orders.order_number`, không phải `orders.code`; `order_items` thay cho `order_lines`.
-- Chưa có model: shipment, refund/return, order status history, order flags, COD collection, consent, outbox, email log, settings.
-- `User.email` là `varchar(255)` unique, không phải `citext`.
-
-Đây là khác biệt source-schema, không phải tuyên bố trạng thái runtime/deploy.
-
-**Quyết định sở hữu địa chỉ:** target `customer_addresses` do module tương lai `customer` sở hữu. Hiện model `CustomerAddress` nằm trong `identity.prisma` và API sổ địa chỉ ở `GET/POST/PATCH/DELETE /me/addresses` của `identity` (`me.controller.ts`); chưa có module `customer` ([Ticket 57](../../supporting/plan/tasks/todo/57-users-table-ownership.md)).
-
-### 7.2 Migration history đã có trong source
-
-Các file dưới đây là migration artifacts, theo timestamp; migration mới nhất trong working tree là `20261129120000_payments`. Nội dung mô tả theo thay đổi trong SQL, không khẳng định đã chạy trong môi trường nào.
-
-| File                                                                             | Thay đổi chính                                                                                                                                                                |
-| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `prisma/migrations/20260910101956_init/migration.sql`                            | Tạo schema khởi đầu cho user, catalog, inventory, cart, order, RBAC đời đầu và token xác thực; bổ sung index/constraints.                                                     |
-| `prisma/migrations/20260911030156_init_ecommerce/migration.sql`                  | Bổ sung index cho các truy vấn e-commerce ban đầu.                                                                                                                            |
-| `prisma/migrations/20260915100403_require_user_profile_fields/migration.sql`     | Bổ sung yêu cầu profile fields cho User.                                                                                                                                      |
-| `prisma/migrations/20260915165859_add_email_verification_attempts/migration.sql` | Thêm số lần thử vào email verification token.                                                                                                                                 |
-| `prisma/migrations/20260919102332_add_authorization_version/migration.sql`       | Thêm version phục vụ invalidation phiên trên User.                                                                                                                            |
-| `prisma/migrations/20260919102648_rename_admin_to_master_admin/migration.sql`    | Đổi/seed lại tên role Admin hiện hành.                                                                                                                                        |
-| `prisma/migrations/20261106090000_four_actor_roles/migration.sql`                | Đổi mô hình thành AccountType bốn actor, chuẩn hoá trạng thái tài khoản/token và loại bỏ role tables đời đầu trước khi RBAC mới được thêm.                                    |
-| `prisma/migrations/20261106100000_audit_logs/migration.sql`                      | Tạo `audit_logs` cùng các index.                                                                                                                                              |
-| `prisma/migrations/20261106110000_product_status_archive/migration.sql`          | Chuẩn hoá product/variant status sang archived và thêm các ràng buộc liên quan.                                                                                               |
-| `prisma/migrations/20261106120000_sizes_colors_variant_rules/migration.sql`      | Tạo/seed bảng size, color; bổ sung ràng buộc SKU/variant, giá và ảnh.                                                                                                         |
-| `prisma/migrations/20261106130000_nested_categories/migration.sql`               | Thêm quan hệ parent cho category và index.                                                                                                                                    |
-| `prisma/migrations/20261113090000_rbac_roles_permissions/migration.sql`          | Tạo roles, role permissions, user roles; seed role/quyền hệ thống.                                                                                                            |
-| `prisma/migrations/20261113120000_unaccent_search/migration.sql`                 | Cài extension cần cho tìm kiếm không dấu.                                                                                                                                     |
-| `prisma/migrations/20261113150000_product_gender/migration.sql`                  | Thêm enum/field gender cho Product.                                                                                                                                           |
-| `prisma/migrations/20261113180000_sale_prices/migration.sql`                     | Tạo sale prices, index/ràng buộc khoảng thời gian và seed quyền.                                                                                                              |
-| `prisma/migrations/20261114090000_vouchers/migration.sql`                        | Tạo voucher và enum, index/ràng buộc, seed quyền.                                                                                                                             |
-| `prisma/migrations/20261119000000_category_content/migration.sql`                | Bổ sung field nội dung category/translation và trạng thái translation.                                                                                                        |
-| `prisma/migrations/20261119100000_category_locale_translations/migration.sql`    | Tạo `category_translations`, thêm `source_version`, migrate dữ liệu/trạng thái Anh cũ sang locale table.                                                                      |
-| `prisma/migrations/20261120090000_category_language_enablement/migration.sql`    | Tạo bảng `category_languages`, seed locale và bổ sung generation/state cho translation.                                                                                       |
-| `prisma/migrations/20261122190000_cod_checkout/migration.sql`                    | Tạo `checkout_quotes`, `idempotency_keys`, `voucher_usages`, enum `PaymentMethod`; đổi `OrderStatus`; đổi tiền của `orders`/`order_items` sang `BIGINT` và thêm cột bản chụp. |
-| `prisma/migrations/20261122190000_customer_profile_addresses/migration.sql`      | Tạo `customer_addresses`; thêm `users.google_subject` unique.                                                                                                                 |
-| `prisma/migrations/20261122193000_guest_carts/migration.sql`                     | Thêm `carts.session_id` (unique), `expires_at`, index hết hạn; unique `(cart_id, variant_id)` trên `cart_items`.                                                              |
-| `prisma/migrations/20261122194000_inventory_movements_counts/migration.sql`      | Tạo `inventory_movements` và `inventory_stock_counts`.                                                                                                                        |
-| `prisma/migrations/20261122200000_checkout_awaiting_dispatch/migration.sql`      | Tạo `awaiting_dispatch_items`.                                                                                                                                                |
-| `prisma/migrations/20261129120000_payments/migration.sql`                        | Tạo `payments`, `payment_notifications` (UK `(gateway, dedup_key)`) và các enum Thanh toán.                                                                                   |
-
-### 7.3 Runtime DB wiring, seed và test
-
-| File(s)                                                     | Trách nhiệm, ký hiệu chính và phụ thuộc đáng kể                                                                                                                                                                                                                            |
-| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/infrastructure/database/prisma.service.ts`             | `PrismaService` extends generated Prisma Client, khởi tạo `PrismaPg` bằng `DATABASE_URL`, connect/disconnect theo Nest lifecycle.                                                                                                                                          |
-| `src/infrastructure/database/prisma.module.ts`              | `PrismaModule` global, export `PrismaService`.                                                                                                                                                                                                                             |
-| `src/infrastructure/database/prisma-error.util.ts`          | `getUniqueConstraintTarget()` đọc meta P2002; `writeUnique()` bắt race unique trên write và ném `ConflictException` cho field được chỉ định.                                                                                                                               |
-| `src/infrastructure/audit/audit-log.service.ts`             | `AuditLogService.record(entry)` ghi `auditLog` trong transaction đang mở và đính kèm `requestId`; chữ ký cũ `record(tx, entry)` còn giữ (Ticket 56).                                                                                                                       |
-| `src/infrastructure/audit/audit.module.ts`                  | `AuditModule` đăng ký và export `AuditLogService`.                                                                                                                                                                                                                         |
-| `prisma/seed.ts`                                            | Khởi tạo Prisma qua `PrismaPg`; seed locale, system Admin/Staff permissions, bootstrap Admin (`argon2`) và catalog mẫu (size/color/category/product/variant/inventory) theo upsert/idempotent pattern. Đọc env trực tiếp vì chạy standalone, như comment trong source nêu. |
-| `test/system/catalog/category-locale-migration.e2e-spec.ts` | Chạy migrations đến trước locale migration trong schema PostgreSQL tách biệt, chèn các trạng thái editorial legacy, áp migration và kiểm preservation/unique key. Cần PostgreSQL qua `DATABASE_URL`.                                                                       |
-| `test/support/create-test-app.ts`                           | Test bootstrap tạo Nest app thật, áp `configureApp` và stub throttling/storage theo mục tiêu test; rate-limit test có thể dùng guard thật.                                                                                                                                 |
-| `test/support/create-test-user.ts`                          | Tạo user test qua `PrismaService`, role hệ thống và email ngẫu nhiên.                                                                                                                                                                                                      |
-
-### 7.4 Cấu hình database/repository được kiểm tra
-
-- `prisma7.config.ts` trỏ schema tới `prisma/schema`, migration path tới `prisma/migrations`, seed tới `tsx prisma/seed.ts` và URL datasource tới `DATABASE_URL`.
-- `package.json` khai báo `prisma:generate`, `db:seed`, `build`, `test`, `test:e2e`, `typecheck`; dependencies database gồm `@prisma/client`, `@prisma/adapter-pg`, `pg`, `prisma`.
-- `tsconfig.json` bật TypeScript strict/NodeNext, đặt alias `#src/*` và cấu hình type roots dùng chung.
-- `tsconfig.build.json` giới hạn build vào `src/` và loại test/generated files theo cấu hình.
-- `nest-cli.json` đặt `src` làm source root cho Nest CLI.
-- `docker-compose.yml` chỉ định nghĩa Redis 8 và Mailpit; không có PostgreSQL. Local dùng PostgreSQL cài trên máy qua `DATABASE_URL`.
-- `.env.example` yêu cầu `DATABASE_URL`; Redis/S3/payment/shipping được đánh dấu `[PLANNED]`.
-- `.gitignore` loại `src/generated/prisma`, `.env`, `dist`, `node_modules` và coverage khỏi source control.
-- `Dockerfile` multi-stage Node 24 cài dependencies, generate Prisma Client rồi build; runtime copy `dist`, generated client và `prisma/`, không chạy migration ở container entrypoint.
-- `vitest.config.ts` cấu hình unit runner và alias `#src/*` về source.
-- `vitest.config.e2e.ts` lọc các file `*.e2e-spec.ts`.
-- Migration test đã inventory ở trên là test database được kiểm tra trong phạm vi này; các e2e runtime system/shared khác có danh sách per-file tại [02-modules.md §5.3](./02-modules.md#53-test-và-repository-entrypoints-liên-quan). Không thấy test về `customer_addresses`/address management trong scope đã kiểm tra.
+- `Cart.userId`, `Order.userId` nullable. Giỏ vãng lai dùng `carts.session_id` (`varchar(64)`, unique, lưu nguyên văn header `X-Cart-Session`; Backend chỉ sinh UUID khi client không gửi header, không kiểm định dạng — [modules/cart.md §4](./modules/cart.md#4-api)) và `expires_at`, chưa có `guest_token_hash` ([Ticket 90](../../supporting/plan/tasks/todo/90-hash-guest-cart-session.md)).
+- Mã đơn là `orders.order_number`, không phải `orders.code`.
+- Auth: còn `password_reset_tokens`, `email_verification_tokens` (chưa có `auth_email_tokens`, Ticket 96/103) và `roles`, `role_permissions`, `user_roles` (Ticket 94); Google liên kết qua cột `users.google_subject`, chưa có `user_auth_providers`; chưa có `guest_order_sessions`. `User.email` là `varchar(255)` unique, không phải `citext`.
+- Chưa có bảng: `warehouses`, `product_sales_stats`, `order_status_history`, `order_flags`, `cod_collections`, bảng của `fulfillment` (`provinces`, `wards`, `ghn_ward_mappings`, `shipments`, `shipment_events`), `refunds`, `returns`, `return_items`, `consents`, `data_erasure_requests`, `data_access_logs`, `outbox_events`, `email_logs`, `settings`.

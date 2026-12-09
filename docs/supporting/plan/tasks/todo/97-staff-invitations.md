@@ -27,7 +27,7 @@ Cross-repo blocked by: —
 - [ ] Cho phép `fullName=null` xuyên suốt schema, Account model, kết quả/DTO đăng nhập và response Staff; không chỉ sửa danh sách Staff. Bỏ giả định chuỗi không null ở mapper; Khách hàng mới vẫn bắt buộc họ tên theo 103.
 - [ ] Staff cũ chưa có lịch sử Lời mời trả trạng thái/thời điểm Lời mời là null, không suy đoán Đã chấp nhận từ mật khẩu hoặc tạo Lời mời giả. Tài khoản đã ở trạng thái đích khi disable/enable giữ hành vi idempotent hiện tại, không ghi thêm Lần khoá/audit; thao tác trên Admin/Khách hàng trả `404` như bộ lọc Staff hiện có.
 - [ ] Test e2e: mời → đặt mật khẩu → đăng nhập back-office; mời email đã dùng (kể cả Khách hàng) `409`; gửi lại làm link cũ `400`; đổi email làm phiên cũ `401` và gửi Lời mời mới; vô hiệu hoá làm Lời mời đang chờ không dùng được; bật lại hai nhánh; Staff cũ không có Lời mời; đăng nhập với `fullName=null`; rollback audit. Test đồng thời: đổi email/khoá với dùng Lời mời, reset hoặc refresh; sau thao tác khoá/đổi email hoàn tất không còn token/phiên cũ hợp lệ.
-- [ ] Sửa `architecture/modules/user-profile.md` §6, `auth.md` §10, `05-auth-security.md` §9.2; `11-database.md` thêm bảng Lần khoá.
+- [ ] Sửa `architecture/modules/user-profile.md` §6, `auth.md` §10; `11-database.md` thêm bảng Lần khoá.
 
 **Ngoài phạm vi.** Màn hình CMS (CMS Ticket 13, 14). Họ tên Quản lý shop: người được mời tự sửa qua `PATCH /me` (Ticket 100) hoặc Admin sửa qua `PATCH /admin/staff/:id`; `set-password` không nhận họ tên, back-office hiện email khi họ tên trống (business/07 §3.3).
 
