@@ -36,7 +36,7 @@ jobs:
           const { pull_request: pr, repository } = event;
           const path = `repos/${repository.full_name}/issues/${pr.number}`;
           const api = (...args) => execFileSync('gh', ['api', ...args], { encoding: 'utf8' });
-          // Keep in sync with the types in pr-title.yml and COMMIT_TYPES in shared/git/git-policy.mjs.
+          // Keep in sync with the types in pr-title.yml and COMMIT_TYPES in scripts/git-policy.mjs.
           const types = new Set([
             'architecture', 'build', 'chore', 'ci', 'docs', 'feat', 'fix',
             'perf', 'refactor', 'revert', 'security', 'style', 'test',

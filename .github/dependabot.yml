@@ -1,6 +1,5 @@
-# Synced from the fashion-store workspace (shared/git/github/). Edit it there, not here.
-# The Backend's copy of shared/git/github/dependabot.yml, plus its Docker image and compose file.
-# Workspace ADR 0006: security updates open as soon as an advisory is published (repository
+# npm, GitHub Actions, the Docker image and the compose file.
+# Security updates open as soon as an advisory is published (repository
 # setting, not this file). Version updates run once a month, one PR per ecosystem for every
 # minor and patch update. A major version is planned work with its own Ticket, never automatic.
 version: 2

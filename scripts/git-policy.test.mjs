@@ -1,4 +1,3 @@
-// Synced from the fashion-store workspace (shared/git/). Edit it there, not here.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -61,7 +60,7 @@ test('requires the ticked PR Type to match the title type when a title is given'
   assert.equal(validatePullRequestBody(bodyWithType('docs'), { title: 'Update docs' }).valid, false);
 });
 
-// CI runs shared/git/git-policy.mjs; applications run scripts/git-policy.mjs. Both must block.
+// The CLI must block wherever the file is copied to, not only from scripts/.
 test('the CLI blocks an invalid body from any folder name', () => {
   const policy = fileURLToPath(new URL('./git-policy.mjs', import.meta.url));
   const dir = mkdtempSync(join(tmpdir(), 'git-policy-'));
@@ -86,9 +85,7 @@ test('the CLI blocks an invalid body from any folder name', () => {
 });
 
 test('rejects AI attribution in commit messages', () => {
-  const result = validateCommitMessage(
-    'chore(agent): improve guardrails\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>\n',
-  );
+  const result = validateCommitMessage('chore(agent): improve guardrails\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>\n');
 
   assert.equal(result.valid, false);
   assert.match(result.errors.join('\n'), /AI\/tool\/agent attribution/);

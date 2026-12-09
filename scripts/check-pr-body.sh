@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Synced from the fashion-store workspace (shared/git/). Edit it there, not here.
 # Checks a PR body against .github/pull_request_template.md for local guards and scripts.
 #   scripts/check-pr-body.sh body.md        a file
 #   BODY="..." scripts/check-pr-body.sh     an environment variable
