@@ -173,11 +173,11 @@ jobs:
         run: npx prisma migrate diff --config prisma7.config.ts --from-config-datasource --to-schema prisma/schema --exit-code
       - run: npm run db:seed
       - run: npm run test:e2e
-      # Operations of the contract that no e2e calls, or calls only with status >= 400. Report only;
-      # `--strict` is ready (tickets 59-64 are done) and is turned on in a separate change.
+      # Operations of the contract that no e2e calls, or calls only with status >= 400. `--strict`
+      # fails the job when any operation has no happy path, so every endpoint needs one.
       - name: Contract operations without e2e
         if: always()
-        run: npm run e2e:contract-report -- --summary "$GITHUB_STEP_SUMMARY"
+        run: npm run e2e:contract-report -- --strict --summary "$GITHUB_STEP_SUMMARY"
 
   openapi-contract:
     runs-on: ubuntu-latest

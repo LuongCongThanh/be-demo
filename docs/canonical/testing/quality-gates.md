@@ -24,7 +24,7 @@ Một gate fail thì không merge (PR) hoặc không release, dù điểm audit 
 - [ ] Không có test flaky chưa xử lý trong bộ P0.
 - [ ] Không dùng `skip`, `only` hoặc retry để làm xanh CI; ngoại lệ phải có Ticket và hạn sửa.
 - [ ] `docs/openapi/openapi.json` khớp code (job `openapi-contract`).
-- [ ] Endpoint mới có e2e happy path; `e2e:contract-report` không có thêm operation chưa phủ.
+- [ ] Mọi operation của contract có e2e happy path (`e2e:contract-report --strict` trong job `e2e-test`).
 - [ ] Bằng chứng có commit, lệnh và thời điểm chạy.
 
 ## Metric
