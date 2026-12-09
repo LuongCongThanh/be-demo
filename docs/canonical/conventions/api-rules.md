@@ -122,13 +122,13 @@ Swagger UI: `http://localhost:8080/docs`; spec: `/docs-json` (ADR 0002). Cấu h
 
 Vitest (`vitest.config.ts` unit, `vitest.config.e2e.ts` e2e) + `supertest`.
 
-| Loại test            | Khi nào                                                                                                              |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Service unit test    | **Bắt buộc** nếu service có business logic (not-found, conflict, tính toán, điều kiện) — test cả nhánh lỗi           |
-| API e2e test         | **Bắt buộc** cho endpoint public/quan trọng (checkout, auth, payment); khuyến nghị cho mọi CRUD                      |
-| Controller unit test | **Optional** — controller mỏng chỉ xác nhận "có gọi service"; e2e mới cover route/pipe/validation/status/filter thật |
+| Loại test            | Khi nào                                                                                                                                                                            |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Service unit test    | **Bắt buộc** nếu service có business logic (not-found, conflict, tính toán, điều kiện) — test cả nhánh lỗi                                                                         |
+| API e2e test         | **Bắt buộc** cho mọi endpoint mới: ít nhất một happy path, để `npm run e2e:contract-report` không có thêm operation chưa phủ; endpoint checkout, auth, payment test thêm nhánh lỗi |
+| Controller unit test | **Optional** — controller mỏng chỉ xác nhận "có gọi service"; e2e mới cover route/pipe/validation/status/filter thật                                                               |
 
-- Unit test mock dependency ở boundary của đơn vị cần kiểm tra, không kết nối DB; service unit test mock Port (Persistence Port, `TransactionRunner`) thay vì `PrismaService`.
+- Unit test thay dependency ở boundary của đơn vị cần kiểm tra bằng fake in-memory implement đúng interface Port (Persistence Port, `TransactionRunner`), không dùng `vi.fn()` hay `vi.mock` thay Port, không kết nối DB. Luật kiểm thử đầy đủ: [testing/strategy.md](../testing/strategy.md).
 - e2e gọi `configureApp(app)` — **không duplicate bootstrap config** giữa `main.ts` và e2e (lệch config → test pass nhưng app thật khác).
 - Token ADMIN cho e2e: login 1 lần trong `beforeAll` bằng tài khoản seed (`npm run db:seed`), dùng chung cả file.
 - Chạy: `npm run test` · `npm run test:e2e` · `npm run test:cov`.

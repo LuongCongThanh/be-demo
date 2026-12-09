@@ -56,7 +56,7 @@ Quy ước thêm:
 - `services/` để phẳng khi có từ 8 service trở xuống; nhiều hơn thì gom theo nhóm việc `services/<nhóm>/` (ví dụ `auth/services/login/`). File dùng cho nhiều nhóm, `<module>.service.ts` và `contracts/` nằm ở gốc `services/`.
 - `data/` để phẳng khi module chỉ dùng Prisma; từ hai công nghệ trở lên thì chia `data/<công nghệ>/` (ví dụ `auth/data/prisma/`, `auth/data/google/`).
 - `models/` không lồng `models/models/`; chỉ tạo thư mục con khi một chủ đề có từ 2 file trở lên.
-- Test của service chạy với database thật đặt cạnh service, đuôi `*.integration.spec.ts`; adapter giả dùng chung cho test nằm trong `data/testing/`.
+- Test chạy với database thật là integration test, đặt trong `test/` với đuôi `*.e2e-spec.ts` ([testing/strategy.md](../testing/strategy.md)), không đặt cạnh service vì `npm test` chạy mọi `*.spec.ts` mà không có DB; adapter giả dùng chung cho test nằm trong `data/testing/`.
 
 Trước khi tạo file, trả lời lần lượt: file giải quyết trách nhiệm gì; thuộc tầng nào; được phép import gì; có đặt được vào file hiện có không; có cần abstraction mới không; có thật sự dùng chung không.
 
