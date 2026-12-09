@@ -95,12 +95,14 @@ classDiagram
         kênh: trong tài khoản | hỗ trợ
         người xác minh (khi qua hỗ trợ)
         trạng thái: Chờ | Đang xử lý | Hoàn tất
+        thời điểm nhận
         thời điểm hoàn tất
     }
     class LichSuTruyCap["Lịch sử truy cập"] {
         người xem: Quản lý shop | Admin
         thời điểm
         loại: chi tiết Khách hàng | chi tiết Đơn hàng | tìm theo số điện thoại
+        số điện thoại đã tìm (khi tìm theo số điện thoại)
     }
     class DonHang["Đơn hàng"]
     class Khoa["Lần khoá"]
@@ -109,9 +111,12 @@ classDiagram
     TaiKhoan "1" --> "0..*" DonHang : đã gắn (BR-ORD-08)
     TaiKhoan "1" --> "0..*" YeuCauXoa
     TaiKhoan "1" --> "0..*" Khoa
-    LichSuTruyCap "0..*" --> "1" TaiKhoan : dữ liệu của ai
+    LichSuTruyCap "0..*" --> "0..1" TaiKhoan : dữ liệu của ai
+    LichSuTruyCap "0..*" --> "0..1" DonHang : đơn được xem
 ```
 
+- Lịch sử truy cập ghi dữ liệu của Người mua, không chỉ của Khách hàng, và luôn cho biết đã xem dữ liệu của ai (US-1102 AC1, CMP-07): mở chi tiết Khách hàng thì trỏ tới Tài khoản; mở chi tiết Đơn hàng thì trỏ tới Đơn hàng, và tới Tài khoản nếu đơn đã gắn; tìm theo số điện thoại thì lưu số đã tìm.
+- Yêu cầu xoá dữ liệu ghi thời điểm nhận và thời điểm hoàn tất (CMP-06).
 - Mỗi Tài khoản có nhiều nhất một Địa chỉ mặc định; chọn mặc định mới thì địa chỉ cũ thôi là mặc định (US-504).
 - Sau khi ẩn danh, Tài khoản chỉ còn hash của email (BR-AUTH-09); họ tên, số điện thoại và sổ địa chỉ bị ẩn danh hoặc xoá (CMP-05).
 
@@ -129,11 +134,13 @@ flowchart TD
     B -- "Vô hiệu hoá" --> G["Bấm Mở khoá"]
     G --> H{"Đã có mật khẩu hoặc liên kết Google?"}
     H -- "Có" --> I["Hoạt động"]
-    H -- "Không" --> J["Chờ kích hoạt: Khách hàng tự gửi lại Link kích hoạt"]
+    H -- "Không" --> J["Chờ kích hoạt: Khách hàng tự gửi lại Link kích hoạt hoặc đăng nhập Google (US-502 AC3)"]
     B -- "Đã ẩn danh" --> K["Không có thao tác Khoá hay Mở khoá"]
 ```
 
-Khoá chỉ chặn đăng nhập. Người bị khoá vẫn đặt hàng như Khách vãng lai được (US-1302 AC4).
+Khoá chỉ chặn đăng nhập. Người bị khoá vẫn đặt hàng như Khách vãng lai được; đơn vãng lai cùng email vẫn gắn vào Tài khoản bị khoá (US-1302 AC4, BR-ORD-08).
+
+Chi tiết Khách hàng ở back-office không hiện sổ địa chỉ và không cho sửa thông tin Khách hàng (US-1301 AC3).
 
 ### 4.2. Yêu cầu xoá dữ liệu (US-1101)
 
@@ -154,19 +161,20 @@ sequenceDiagram
     loop Tới khi mọi Đơn hàng liên quan ở trạng thái cuối và không còn Hoàn tiền chờ
         HT->>HT: Giữ Chờ
     end
-    HT->>HT: Đang xử lý: ẩn danh họ tên, số điện thoại, email, địa chỉ (CMP-05)
-    HT->>HT: Tài khoản Đã ẩn danh, chỉ giữ hash email (BR-AUTH-09), thu hồi mọi Phiên
+    HT->>HT: Đang xử lý: ẩn danh họ tên, số điện thoại, email, địa chỉ, email nhận hoá đơn (CMP-05)
+    Note over HT: Giữ dữ liệu đơn cho kế toán, thuế: tên công ty, mã số thuế, địa chỉ công ty trên thông tin xuất hoá đơn
+    HT->>HT: Tài khoản Đã ẩn danh, chỉ giữ hash email (BR-AUTH-09), thu hồi mọi Phiên (BR-AUTH-06)
     HT-->>QL: Hoàn tất, ghi thời điểm
 ```
 
 ## 5. Truy vết
 
-| Story   | Quy tắc               | Sơ đồ          |
-| ------- | --------------------- | -------------- |
-| US-504  | —                     | 1, 3           |
-| US-505  | BR-NTF-02, BR-AUTH-10 | 1, 3           |
-| US-506  | CMP-04                | 1, 3           |
-| US-1101 | CMP-05, BR-AUTH-09    | 1, 2.2, 3, 4.2 |
-| US-1102 | CMP-07                | 3, 4.1         |
-| US-1301 | CMP-07                | 1, 3, 4.1      |
-| US-1302 | BR-AUTH-01, 06        | 1, 4.1         |
+| Story   | Quy tắc                                | Sơ đồ          |
+| ------- | -------------------------------------- | -------------- |
+| US-504  | —                                      | 1, 3           |
+| US-505  | BR-NTF-02, BR-AUTH-10                  | 1, 3           |
+| US-506  | CMP-04                                 | 1, 3           |
+| US-1101 | CMP-05, CMP-06, BR-AUTH-06, BR-AUTH-09 | 1, 2.2, 3, 4.2 |
+| US-1102 | CMP-07                                 | 3, 4.1         |
+| US-1301 | CMP-07                                 | 1, 3, 4.1      |
+| US-1302 | BR-AUTH-01, 06; BR-ORD-08              | 1, 4.1         |
