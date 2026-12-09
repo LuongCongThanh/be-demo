@@ -34,6 +34,6 @@ Cross-repo blocked by: —
 
 - **Breaking Change:** `POST /auth/login` và `POST /auth/google` bắt buộc header `X-Client-Surface: storefront | backoffice`; thiếu hoặc giá trị lạ trả `400`. CMS Ticket 15 và Storefront Ticket 50 phải gắn header trước khi triển khai cùng Backend.
 - Sai loại Tài khoản: `401` với đúng body của sai mật khẩu (không `code`), không cấp phiên; ở login kiểm sau khi mật khẩu đúng, cùng chỗ `DISABLED`. `POST /auth/google` với `backoffice`: `401` trước khi xác minh `idToken`.
-- CORS liệt kê rõ header cho phép ở `src/bootstrap/cors.ts` (gồm `X-Client-Surface`) thay cho phản chiếu mọi header; client gửi header khác (ví dụ header tracing) cần thêm vào danh sách.
+- CORS giữ như cũ ở `main.ts` (không giới hạn header), nên `X-Client-Surface` đi qua preflight mà không phải đổi cấu hình.
 - OpenAPI (`docs/openapi/openapi.json`) khai header bắt buộc ở hai route. Mọi e2e gọi hai route đã gửi header qua `test/support/client-surface.ts`.
 - Origin CMS trong CORS (`CMS_URL`, 12-configuration.md §6) chưa làm: biến thuộc Ticket 96/103.
