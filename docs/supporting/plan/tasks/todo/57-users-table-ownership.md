@@ -12,11 +12,9 @@ blocked-by: []
 
 **Blocked by:** —
 
-**Quyết định:** [ADR 0023](../../../../canonical/adr/0023-split-identity-into-auth-and-user-profile.md) (2026-12-08) đã chốt việc sở hữu: `auth` và `user-profile` chia bảng `users` theo cột, và module khác lấy dữ liệu Tài khoản qua `AuthService`. Quyết định cũ của ticket này ("module `identity` sở hữu `users`", ticket 05 của Initiative `phase-0-decisions` trong workspace) đã bị ADR 0023 thay, nên ticket không viết ADR mới. ADR 0023 ghi ranh giới cột hiện chỉ giữ bằng review cho tới khi ticket này có luật lint (mục Hệ quả).
+**Quyết định:** [ADR 0023](../../../../canonical/adr/0023-split-identity-into-auth-and-user-profile.md) (2026-12-08) đã chốt việc sở hữu: `auth` và `user-profile` chia bảng `users` theo cột, và module khác lấy dữ liệu Tài khoản qua `AuthService`. Quyết định cũ của ticket này ("module `identity` sở hữu `users`") đã bị ADR 0023 thay, nên ticket không viết ADR mới. ADR 0023 ghi ranh giới cột hiện chỉ giữ bằng review cho tới khi ticket này có luật lint (mục Hệ quả).
 
-**Nguồn:** follow-up mở khi hoàn tất task 49 (2026-11-30). Kế hoạch phát hành của workspace xếp việc này vào Phase 0 (Foundation, quyết định 2026-12-01), vì task 30 (tra cứu đơn của Khách hàng) và 53 thêm nơi đọc Tài khoản mới.
-
-Work Item: `P0-IDN-BE-57` trong Phase 0 (workspace `docs/business-implementation/phases/phase-0.md`).
+**Nguồn:** follow-up mở khi hoàn tất task 49 (2026-11-30). Làm sớm vì task 30 (tra cứu đơn của Khách hàng) và 53 thêm nơi đọc Tài khoản mới.
 
 ### Phạm vi
 

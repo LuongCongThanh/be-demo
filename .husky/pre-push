@@ -1,4 +1,3 @@
-# Synced from the fashion-store workspace (shared/git/husky/). Edit it there, not here.
 # Blocks pushing a branch straight into main/dev/master and checks the branch name.
 # Tags are allowed from any branch, so a Contract Version or release tag can be pushed from dev.
 if [ -f pnpm-lock.yaml ]; then run="pnpm run"; else run="npm run"; fi

@@ -3,7 +3,7 @@ status: accepted
 date: 2026-12-09
 implementation: partial
 supersedes: []
-superseded-by: []
+superseded-by: [0028]
 ---
 
 # Bảo toàn mật khẩu cũ, bổ sung bằng chứng đồng ý khi kích hoạt và phát hành Auth cùng hai giao diện
@@ -22,7 +22,7 @@ Người dùng xác nhận hai vòng quyết định ngày 2026-12-09: giữ m�
 - Bằng chứng hợp lệ cho luồng này là dòng `data_processing`, `granted=true`, gắn đúng Tài khoản, có phiên bản/thời điểm/kênh được thu theo hợp đồng. Xét quyết định đồng ý còn hiệu lực, không lấy dòng đã rút đồng ý về sau. Bằng chứng đã có không tự mất hiệu lực khi cấu hình phiên bản mới đổi; quy trình thu lại đồng ý do đổi chính sách nằm ngoài đợt này.
 - `consents` vẫn do `compliance` trong `administration` sở hữu. Ticket 103 làm phần đọc/ghi đồng ý trước 36. Auth gọi qua Port; adapter do `compliance` sở hữu, composition root ghép nối; ghi đồng ý và kích hoạt cùng transaction. Đây là ngoại lệ có giới hạn với quy tắc không phụ thuộc `administration` trong giao dịch: chỉ interface bằng chứng đồng ý, không import ngược module hoặc chuyển quyền ghi bảng sang Auth; không mở quyền gọi settings/reporting/erasure.
 - Tách 96 (token/đặt mật khẩu chung), 103 (đăng ký–kích hoạt–đồng ý), 104 (dữ liệu cũ). Mỗi PR kiểm thử riêng. PR trung gian chưa triển khai giữ handler/bảng cũ tới khi 103 thay hết; bản triển khai cuối không giữ route cũ song song, phù hợp thiết kế đích.
-- Merge source/Contract Version riêng từng PR; triển khai đợt Auth phá tương thích khi Backend, CMS và Storefront cùng sẵn sàng. Kiểm phiên bản chính sách, UI `consent_required`, path email, Contract Version; dừng phục vụ Auth cũ trong lúc áp dụng migration/chuyển ứng dụng. Không tự chạy migration/deploy sau mỗi lần merge trong loạt này.
+- Merge source/Contract Version riêng từng PR; triển khai đợt Auth phá tương thích khi Backend, CMS và Storefront cùng sẵn sàng. Kiểm phiên bản chính sách, UI `consent_required`, path email, Contract Version; dừng phục vụ Auth cũ trong lúc áp dụng migration/chuyển ứng dụng. Không tự chạy migration/deploy sau mỗi lần merge trong loạt này. _Phần phát hành cùng CMS và Storefront thay bởi [ADR 0028](./0028-standalone-repository.md): client tự pin Contract Version._
 
 ## Các phương án đã cân nhắc
 

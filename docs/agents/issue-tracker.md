@@ -4,7 +4,7 @@ Công việc của repo được theo dõi bằng file Markdown trong [`docs/sup
 
 ## Conventions
 
-- **Tạo task**: tạo file `docs/supporting/plan/tasks/todo/<NN>-<kebab-name>.md` (frontmatter `status: todo`, `pr:`, `blocked-by: []`; khuôn một file theo ADR 0008 của workspace), thêm một dòng vào bảng trong `docs/supporting/plan/README.md`.
+- **Tạo task**: tạo file `docs/supporting/plan/tasks/todo/<NN>-<kebab-name>.md` (frontmatter `status: todo`, `pr:`, `blocked-by: []`; khuôn một file: [docs-structure.md](docs-structure.md)), thêm một dòng vào bảng trong `docs/supporting/plan/README.md`.
 - **Vị trí theo tình trạng**: `tasks/todo/` cho task chưa hoàn tất (`todo`, `in-progress`), `tasks/done/` cho task đã hợp nhất, `tasks/wontfix/` cho task đã quyết định không làm (ghi lý do trong file Ticket). Thư mục chỉ để điều hướng; `status` trong frontmatter vẫn là nguồn chuẩn.
 - **Đọc task**: đọc file `<NN>-<kebab-name>.md` (`## Yêu cầu`, `## Kế hoạch`, `## Kết quả`). Ngoại lệ: Ticket 29 vẫn là thư mục (`spec.md`, `issues/`) cho tới khi được chia.
 - **Liệt kê task**: bảng trong `docs/supporting/plan/README.md`, hoặc `grep -l "status: todo" docs/supporting/plan/tasks/todo/*.md`.

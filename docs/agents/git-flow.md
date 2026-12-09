@@ -1,8 +1,6 @@
 # Git flow
 
-<!-- Synced from the fashion-store workspace repository (shared/agents/git-flow.md). Edit it there, not here. -->
-
-Một quy trình Git cho Backend, CMS và Storefront (workspace ADR 0005). Quy trình lấy Backend làm chuẩn. Hook, commitlint, policy và PR template nằm ở `shared/git/` của workspace và được `scripts/sync.sh` chép vào từng repo; đừng sửa bản chép. `CONTRIBUTING.md` của mỗi repo chỉ thêm lệnh và job CI riêng của nó.
+Quy trình Git của repo này (repo độc lập, [ADR 0028](../canonical/adr/0028-standalone-repository.md)). Hook, commitlint, policy và PR template nằm ngay trong repo (`.husky/`, `scripts/`, `.github/`). `CONTRIBUTING.md` chỉ thêm lệnh và job CI riêng.
 
 ## 1. Branch
 
@@ -24,13 +22,13 @@ docs/*    ─┘                       │
 
 `<prefix>/<kebab-case>`: tiếng Anh, chữ thường, không dấu. Prefix là `feature`, `fix`, `chore`, `docs` hoặc `hotfix`; hook `pre-push` kiểm. Khi có Ticket, đặt số Ticket ở đầu slug: `feature/51-server-cart`, `docs/52-after-delivery-rules`.
 
-| Loại việc | Prefix | Ghi chú |
-|---|---|---|
-| Tính năng | `feature/` | Ticket `kind: ui` hoặc `logic` |
-| Sửa lỗi | `fix/` | |
-| Bảo trì, refactor, cấu hình, test | `chore/` | Ticket `kind: refactor` |
-| Tài liệu | `docs/` | Ticket `kind: docs` |
-| Lỗi production khẩn cấp | `hotfix/` | Tạo từ `main` |
+| Loại việc                         | Prefix     | Ghi chú                        |
+| --------------------------------- | ---------- | ------------------------------ |
+| Tính năng                         | `feature/` | Ticket `kind: ui` hoặc `logic` |
+| Sửa lỗi                           | `fix/`     |                                |
+| Bảo trì, refactor, cấu hình, test | `chore/`   | Ticket `kind: refactor`        |
+| Tài liệu                          | `docs/`    | Ticket `kind: docs`            |
+| Lỗi production khẩn cấp           | `hotfix/`  | Tạo từ `main`                  |
 
 Tránh: `feature/UserAuth`, `feature/user_auth`, `fix/bug`, tên gom nhiều việc như `feature/auth-and-payment`.
 
@@ -68,23 +66,23 @@ Mỗi commit và mỗi PR có đúng một type. Chọn theo thứ tự dưới 
 4. Đổi code chạy được (sản phẩm hoặc script tooling): `feat`, `fix`, `perf`, `architecture` hoặc `refactor` theo bảng.
 5. Còn lại: `chore`.
 
-Khi PR đụng nhiều vùng, chọn theo lý do chính ghi ở mục `Lý do` của body. Hai lý do ngang nhau thì tách PR. "Người dùng" tính theo từng repository: với repository workspace, tool mới cho dev là `feat`. Commit của Dependabot giữ type nó tự đặt.
+Khi PR đụng nhiều vùng, chọn theo lý do chính ghi ở mục `Lý do` của body. Hai lý do ngang nhau thì tách PR. Commit của Dependabot giữ type nó tự đặt.
 
-| Type | Dùng khi | Không dùng khi |
-|---|---|---|
-| `feat` | Thêm hành vi mới mà người dùng của repository hoặc client của API thấy được | Chỉ thêm test hay bộ E2E (`test`); thêm lớp hạ tầng mà hành vi không đổi (`architecture`, `refactor`) |
-| `fix` | Code chạy được đang làm sai so với spec hoặc ý định, và PR sửa code đó | Lỗi chỉ nằm trong tài liệu, test hoặc workflow (`docs`, `test`, `ci`); khả năng trước đây chưa có (`feat`) |
-| `refactor` | Đổi tên, dời file, tách hàm, xoá code chết trong một module, hành vi giữ nguyên | Phải sửa sơ đồ module trong `docs/canonical/architecture` hoặc luật kiểm ranh giới module (`architecture`) |
-| `architecture` | Đổi ranh giới module hoặc hướng phụ thuộc: sau khi merge phải sửa sơ đồ module hoặc luật kiểm ranh giới | Chỉ viết ADR hay tài liệu thiết kế (`docs`); đổi tên bên trong một module (`refactor`) |
-| `perf` | Mục tiêu chính là nhanh hơn hoặc nhẹ hơn, body có số đo trước và sau | Tối ưu là tác dụng phụ của việc khác |
-| `security` | Vá lỗ hổng, siết quyền, auth, secret, chặn injection | Bump dependency thường lệ (`build`); thêm tính năng đăng nhập (`feat`) |
-| `test` | Chỉ thêm hoặc sửa test, fixture, stub, bộ E2E, kể cả workflow chỉ phục vụ test | Test đi kèm một feat hoặc fix (lấy type của thay đổi đó) |
-| `docs` | Chỉ đổi tài liệu, ADR, plan, tracker, `AGENTS.md`, hoặc file sinh lại như `plan.md` | Có đổi script hay code đi kèm |
-| `style` | Chỉ đổi định dạng, khoảng trắng, thứ tự import | Đổi CSS hay giao diện (`feat`, `fix`) |
-| `ci` | Đổi `.github/workflows`, pipeline CI, phiên bản GitHub Actions | Workflow chỉ phục vụ một bộ test mới (`test`); vá lỗ hổng trong workflow (`security`) |
-| `build` | Đổi dependency, lockfile, phiên bản Node hay runtime, Dockerfile, compose, bundler, Contract Version được pin | Tool chỉ dùng ở máy dev như mise, mani, mprocs, husky (`chore`); GitHub Actions (`ci`) |
-| `chore` | Release, sync hướng dẫn và skill, cấu hình tooling cho dev hay Dependabot, git hooks | Khớp bất kỳ type nào ở trên |
-| `revert` | Tiêu đề `revert: <tiêu đề cũ>`, body ghi PR hoặc commit bị hoàn tác | Viết lại theo cách khác (type của cách mới) |
+| Type           | Dùng khi                                                                                                      | Không dùng khi                                                                                             |
+| -------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `feat`         | Thêm hành vi mới mà người dùng của repository hoặc client của API thấy được                                   | Chỉ thêm test hay bộ E2E (`test`); thêm lớp hạ tầng mà hành vi không đổi (`architecture`, `refactor`)      |
+| `fix`          | Code chạy được đang làm sai so với spec hoặc ý định, và PR sửa code đó                                        | Lỗi chỉ nằm trong tài liệu, test hoặc workflow (`docs`, `test`, `ci`); khả năng trước đây chưa có (`feat`) |
+| `refactor`     | Đổi tên, dời file, tách hàm, xoá code chết trong một module, hành vi giữ nguyên                               | Phải sửa sơ đồ module trong `docs/canonical/architecture` hoặc luật kiểm ranh giới module (`architecture`) |
+| `architecture` | Đổi ranh giới module hoặc hướng phụ thuộc: sau khi merge phải sửa sơ đồ module hoặc luật kiểm ranh giới       | Chỉ viết ADR hay tài liệu thiết kế (`docs`); đổi tên bên trong một module (`refactor`)                     |
+| `perf`         | Mục tiêu chính là nhanh hơn hoặc nhẹ hơn, body có số đo trước và sau                                          | Tối ưu là tác dụng phụ của việc khác                                                                       |
+| `security`     | Vá lỗ hổng, siết quyền, auth, secret, chặn injection                                                          | Bump dependency thường lệ (`build`); thêm tính năng đăng nhập (`feat`)                                     |
+| `test`         | Chỉ thêm hoặc sửa test, fixture, stub, bộ E2E, kể cả workflow chỉ phục vụ test                                | Test đi kèm một feat hoặc fix (lấy type của thay đổi đó)                                                   |
+| `docs`         | Chỉ đổi tài liệu, ADR, plan, tracker, `AGENTS.md`, hoặc file sinh lại như `plan.md`                           | Có đổi script hay code đi kèm                                                                              |
+| `style`        | Chỉ đổi định dạng, khoảng trắng, thứ tự import                                                                | Đổi CSS hay giao diện (`feat`, `fix`)                                                                      |
+| `ci`           | Đổi `.github/workflows`, pipeline CI, phiên bản GitHub Actions                                                | Workflow chỉ phục vụ một bộ test mới (`test`); vá lỗ hổng trong workflow (`security`)                      |
+| `build`        | Đổi dependency, lockfile, phiên bản Node hay runtime, Dockerfile, compose, bundler, Contract Version được pin | Tool chỉ dùng ở máy dev như mise, mani, mprocs, husky (`chore`); GitHub Actions (`ci`)                     |
+| `chore`        | Release, sync hướng dẫn và skill, cấu hình tooling cho dev hay Dependabot, git hooks                          | Khớp bất kỳ type nào ở trên                                                                                |
+| `revert`       | Tiêu đề `revert: <tiêu đề cũ>`, body ghi PR hoặc commit bị hoàn tác                                           | Viết lại theo cách khác (type của cách mới)                                                                |
 
 Label GitHub `type:<type>` của PR theo type trong tiêu đề. Label `bug`, `enhancement`, `documentation` chỉ dùng cho Issue.
 
@@ -98,12 +96,12 @@ Commit, tiêu đề PR và PR body không được nhắc tên công cụ AI, mo
 
 - Feature, fix, chore, docs nhắm vào `dev`; release và hotfix nhắm vào `main`.
 - Tiêu đề PR theo Conventional Commits và không chứa tên công cụ AI (`pr-title.yml`), vì squash dùng nó làm commit message.
-- Body theo `.github/pull_request_template.md` (`pr-body.yml`). PR `chore`, `docs`, `ci`, `test`, `style`, `build`, `revert` chỉ cần `# Pull Request`, `## 1. Type`, `## 2. Summary` và `## 5. Verification`; các type khác phải đủ các mục `# Pull Request`, `## 1. Type` (tick đúng một ô, trùng type trong tiêu đề), `## 2. Summary`, `## 3. Input / Output` (`### Input`, `### Output`), `## 4. Changes`, `## 5. Verification` (có dòng `- [x] Code review: <kết quả>`). Kiểm ở máy: `BODY="$(cat body.md)" TITLE="<tiêu đề PR>" bash scripts/check-pr-body.sh`. Với agent, hook PreToolUse `check-pr-command.mjs` (workspace: `shared/git/`, repo: `scripts/`) tự chạy kiểm tra này trước `gh pr create` / `gh pr edit` và chặn lệnh khi body sai, nên body phải nằm trong file và truyền bằng `--body-file`.
+- Body theo `.github/pull_request_template.md` (`pr-body.yml`). PR `chore`, `docs`, `ci`, `test`, `style`, `build`, `revert` chỉ cần `# Pull Request`, `## 1. Type`, `## 2. Summary` và `## 5. Verification`; các type khác phải đủ các mục `# Pull Request`, `## 1. Type` (tick đúng một ô, trùng type trong tiêu đề), `## 2. Summary`, `## 3. Input / Output` (`### Input`, `### Output`), `## 4. Changes`, `## 5. Verification` (có dòng `- [x] Code review: <kết quả>`). Kiểm ở máy: `BODY="$(cat body.md)" TITLE="<tiêu đề PR>" bash scripts/check-pr-body.sh`. Với agent, hook PreToolUse `check-pr-command.mjs` (`scripts/`) tự chạy kiểm tra này trước `gh pr create` / `gh pr edit` và chặn lệnh khi body sai, nên body phải nằm trong file và truyền bằng `--body-file`.
 - Mở PR ở trạng thái ready for review. Chỉ để draft khi người dùng yêu cầu.
 - Workflow `PR metadata` áp dụng cho PR do người dùng mở từ nhánh cùng repo, kể cả draft. Khi PR được mở, mở lại, chỉnh sửa hoặc cập nhật nhánh, workflow gán tác giả nếu chưa có assignee và thêm label GitHub `type:<type>` theo tiêu đề. Workflow giữ các label đã gắn, kể cả khi loại trong tiêu đề thay đổi. Tạo các label `type:*` trong từng repository trước khi bật workflow.
 - Merge khi không còn conflict, review không còn yêu cầu sửa và mọi check bắt buộc xanh.
 - PR chồng nhau (base là branch của một PR khác): merge lần lượt từ PR có base là `dev`. Sau mỗi lần merge, đổi base của PR kế tiếp sang `dev`, rebase phần riêng của nó lên `dev` (`git rebase --onto origin/dev <branch cũ làm base>`), push bằng `--force-with-lease`, chờ check xanh rồi mới merge. Không merge một PR khi PR làm base của nó chưa vào `dev`.
-- `pr-title.yml` và `pr-body.yml` trong mỗi repo chỉ gọi reusable workflow cùng tên ở repo workspace (`LuongCongThanh/fashion-store`), nên luật kiểm PR chỉ có một bản.
+- `pr-title.yml` và `pr-body.yml` là workflow tại chỗ của repo; luật nằm ở `pr-title-check.yml` và `pr-body-check.yml`, gọi dạng reusable để check bắt buộc giữ tên `pr-title / conventional-title` và `pr-body / template-sections`.
 
 ## 7. Merge
 
@@ -125,15 +123,25 @@ Commit, tiêu đề PR và PR body không được nhắc tên công cụ AI, mo
    git push origin vX.Y.Z
    ```
 
-Production chỉ deploy từ `main`. Tag `openapi-vX.Y.Z` của Backend là Contract Version, do workflow của Backend gắn (workspace ADR 0002), không phải tag release.
+Production chỉ deploy từ `main`. Tag `openapi-vX.Y.Z` là Contract Version (phần dưới), không phải tag release.
+
+### Contract Version
+
+CMS và Storefront là client bên ngoài: mỗi bên pin một Contract Version của API Contract (`docs/openapi/openapi.json`) và sinh kiểu API từ đó.
+
+- `openapi-version.yml` tự gắn tag `openapi-vX.Y.Z` khi `docs/openapi/openapi.json` đổi trên `dev`, rồi gọi `openapi-release.yml` phát hành asset `openapi.json` của tag đó. Đừng gắn tag `openapi-v*` bằng tay.
+- Breaking Change (theo `oasdiff`) tăng số minor; thay đổi khác tăng patch (`scripts/next-contract-version.sh`).
+- Contract Version không phải version của URI (`/api/v1`): Breaking Change không tạo `/v2`.
+- Không dời `docs/openapi/openapi.json`: client đọc file ở path này.
+- PR nâng dependency không được đổi contract (`dependency-contract-change.md`).
 
 ## 9. Hook local (husky)
 
-| Hook | Chạy | Chặn khi |
-|---|---|---|
-| `pre-commit` | `agents:check` (nếu repo có), `git-policy:test`, `lint-staged` | Cấu hình agent lệch, policy hỏng, file staged không qua lint/format |
-| `commit-msg` | `commitlint` (gọi thẳng `node node_modules/@commitlint/cli/cli.js`, vì `npx` trên Windows có thể chạy shim `.CMD` sai thư mục) | Sai Conventional Commits, tiêu đề > 100 ký tự, có AI attribution |
-| `pre-push` | Kiểm tra đích và tên branch, `typecheck` (bỏ qua khi nhóm thay đổi là `docs` hoặc `ci`; test chạy trên CI) | Push branch thẳng vào `main`/`dev`/`master`; tên branch sai mục 2; typecheck lỗi |
+| Hook         | Chạy                                                                                                                           | Chặn khi                                                                         |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| `pre-commit` | `agents:check` (nếu repo có), `git-policy:test`, `lint-staged`                                                                 | Cấu hình agent lệch, policy hỏng, file staged không qua lint/format              |
+| `commit-msg` | `commitlint` (gọi thẳng `node node_modules/@commitlint/cli/cli.js`, vì `npx` trên Windows có thể chạy shim `.CMD` sai thư mục) | Sai Conventional Commits, tiêu đề > 100 ký tự, có AI attribution                 |
+| `pre-push`   | Kiểm tra đích và tên branch, `typecheck` (bỏ qua khi nhóm thay đổi là `docs` hoặc `ci`; test chạy trên CI)                     | Push branch thẳng vào `main`/`dev`/`master`; tên branch sai mục 2; typecheck lỗi |
 
 Push chỉ có tag (ví dụ `git push origin vX.Y.Z`) bỏ qua kiểm tra tên branch và typecheck, kể cả khi đang đứng ở `dev`. Hook có thể bị bỏ qua bằng `--no-verify`; branch protection là lớp chặn phía GitHub.
 
@@ -141,29 +149,25 @@ Push chỉ có tag (ví dụ `git push origin vX.Y.Z`) bỏ qua kiểm tra tên 
 
 Kiểm tra nào cần chạy được quyết định theo **file thay đổi**, không theo type trong tiêu đề. `node scripts/git-policy.mjs group -` đọc danh sách file và in nhóm nặng nhất:
 
-| Nhóm | File | Kiểm tra cần chạy |
-|---|---|---|
-| `docs` | `*.md`, `*.mdx` | Format, kiểm tra tài liệu, PR title/body |
-| `ci` | `.github/**` | Chính workflow đó, PR title/body |
-| `test` | `*.test.*`, `*.spec.*`, `e2e/`, `test/` | Lint, typecheck, test; không build |
-| `tooling` | `scripts/`, `.claude/`, `.husky/`, `.agents/`, `.codex/` | Lint, typecheck và test của tooling; không build hay test `src` |
-| `code` | Mọi file khác, kể cả config ở root (`package.json`, lockfile, `tsconfig*`, config ESLint/Vitest/Vite/Next) | Đầy đủ |
+| Nhóm      | File                                                                                                       | Kiểm tra cần chạy                                               |
+| --------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `docs`    | `*.md`, `*.mdx`                                                                                            | Format, kiểm tra tài liệu, PR title/body                        |
+| `ci`      | `.github/**`                                                                                               | Chính workflow đó, PR title/body                                |
+| `test`    | `*.test.*`, `*.spec.*`, `e2e/`, `test/`                                                                    | Lint, typecheck, test; không build                              |
+| `tooling` | `scripts/`, `.claude/`, `.husky/`, `.agents/`, `.codex/`                                                   | Lint, typecheck và test của tooling; không build hay test `src` |
+| `code`    | Mọi file khác, kể cả config ở root (`package.json`, lockfile, `tsconfig*`, config ESLint/Vitest/Vite/Next) | Đầy đủ                                                          |
 
 Script mà build hoặc test của app gọi tới tính là `code`; mỗi repo tự liệt kê các script đó khi lọc CI theo nhóm. Type phải khớp với file: PR `docs` chỉ được sửa file nhóm `docs`, PR `test` chỉ được sửa file test (ở bất kỳ đâu, kể cả test của tooling) và file `docs` (`git-policy.mjs changes`, chạy trong `pr-title.yml`).
 
 ## 10. Bảo vệ branch trên GitHub
 
-Cả ba repo, cho `main` và `dev`:
+Cho `main` và `dev`:
 
 - Bắt buộc Pull Request; chặn force push và xoá branch.
 - Check bắt buộc: các job CI của repo, `pr-title / conventional-title` và `pr-body / template-sections`.
 - Không bắt buộc review (một người phát triển); không bật linear history, vì release dùng merge commit.
 - Repo cho phép squash và merge commit, tắt rebase merge, bật tự xoá branch sau merge.
 - Default branch là `dev` cho tới lần release đầu tiên; sau release đó đổi sang `main`.
-
-Repo workspace `fashion-store` theo mục 2, 4, 5 và tiêu đề PR ở mục 6, nhưng chỉ có `main`: không có `dev`, không release, không có hook npm. Workflow `Workspace` của nó chạy mỗi ngày trên `dev` của cả ba repo: `scripts/sync.sh --check` (bản chép phải giống hệt `shared/`), `audit.mjs --strict` (mọi Ticket mở thuộc một Phase), test policy và kiểm link. Check `sync.sh --check` không chạy trên PR, nên PR workspace sửa `shared/` và các **Sync PR** merge theo thứ tự nào cũng được.
-
-Đồng bộ `shared/` sang các repo: sau khi PR workspace sửa `shared/` đã merge, người dùng chạy `bash scripts/sync.sh --pr`. Script mở hoặc cập nhật một Sync PR vào `dev` ở mỗi repo, dùng tài khoản `gh` trên máy. Agent không tự chạy script này; agent ghi lệnh đó vào mục Deployment của PR workspace và chỉ chạy khi người dùng bảo. Sync PR đỏ thì sửa bằng cách push thêm commit vào branch `chore/shared-sync`.
 
 ### Cấu hình ruleset bắt buộc cho ticket 102
 

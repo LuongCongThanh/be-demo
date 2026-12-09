@@ -94,7 +94,7 @@ Không có route back-office nào trong thiết kế mục tiêu. Admin quản l
 
 Ba route đầu đã gỡ ở Ticket 103; `GET /auth/me` còn tới Ticket 100.
 
-Theo [workspace.md](../../../agents/workspace.md), Breaking Change tăng số minor của Contract Version; CMS và Storefront sửa trên PR bump `chore/contract-openapi-v*`. Bản triển khai cuối không giữ route cũ song song, không tạo `/v2`. [ADR 0026](../../adr/0026-auth-legacy-consent-and-coordinated-release.md) cho PR trung gian chưa triển khai giữ handler/bảng cũ tới khi 103 chuyển producer/consumer và gỡ hết; chỉ triển khai khi Backend, CMS, Storefront cùng sẵn sàng.
+Theo [Contract Version](../../../agents/git-flow.md#contract-version), Breaking Change tăng số minor; CMS và Storefront là client bên ngoài, tự cập nhật bản pin của họ. Bản triển khai cuối không giữ route cũ song song, không tạo `/v2`. [ADR 0026](../../adr/0026-auth-legacy-consent-and-coordinated-release.md) cho PR trung gian chưa triển khai giữ handler/bảng cũ tới khi 103 chuyển producer/consumer và gỡ hết; chỉ triển khai khi chủ các client bên ngoài (CMS, Storefront) báo sẵn sàng.
 
 ## 5. Luồng mục tiêu (chưa đồng nghĩa đã triển khai)
 

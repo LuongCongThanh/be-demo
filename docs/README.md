@@ -1,13 +1,13 @@
 # Tài liệu dự án
 
-Tài liệu chia hai nhóm theo [chuẩn tài liệu chung](agents/docs-structure.md) (workspace ADR 0004, ADR 0007).
+Tài liệu chia hai nhóm theo [chuẩn tài liệu chung](agents/docs-structure.md).
 
-| Nhóm                     | Ở đâu                                                                                          | Dùng thế nào                                                                      |
-| ------------------------ | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| **Tài liệu chính thống** | [canonical/](canonical/), [GLOSSARY.md](../GLOSSARY.md), [CONTRIBUTING.md](../CONTRIBUTING.md) | Luật phải tuân theo khi viết code và xây tính năng                                |
-| **Tài liệu bổ trợ**      | [supporting/](supporting/)                                                                     | Thiết kế từng tính năng, nghiên cứu, lịch sử. Chỉ tham khảo, không phải luật      |
-| API Contract             | [openapi/openapi.json](openapi/openapi.json)                                                   | Sinh từ code; CMS và Storefront pin theo Contract Version                         |
-| Hướng dẫn agent          | [agents/](agents/)                                                                             | Execution workflow, flows, issue tracker, code review; một phần sync từ workspace |
+| Nhóm                     | Ở đâu                                                                                          | Dùng thế nào                                                                 |
+| ------------------------ | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| **Tài liệu chính thống** | [canonical/](canonical/), [GLOSSARY.md](../GLOSSARY.md), [CONTRIBUTING.md](../CONTRIBUTING.md) | Luật phải tuân theo khi viết code và xây tính năng                           |
+| **Tài liệu bổ trợ**      | [supporting/](supporting/)                                                                     | Thiết kế từng tính năng, nghiên cứu, lịch sử. Chỉ tham khảo, không phải luật |
+| API Contract             | [openapi/openapi.json](openapi/openapi.json)                                                   | Sinh từ code; CMS và Storefront pin theo Contract Version                    |
+| Hướng dẫn agent          | [agents/](agents/)                                                                             | Execution workflow, flows, issue tracker, code review                        |
 
 Khi tài liệu nói khác nhau: source/config đúng về hành vi hiện tại → `canonical/business/` đúng về nghiệp vụ → ADR đúng về quyết định → guide trong `canonical/`. Tài liệu bổ trợ không bao giờ là căn cứ để viết code. Ticket đang mở là căn cứ cho riêng tính năng của nó; khi xong, quy tắc còn dùng lâu dài phải chuyển vào `canonical/`.
 
@@ -20,7 +20,7 @@ Thứ tự đọc:
 3. [`canonical/architecture/`](canonical/architecture/README.md): kiến trúc & thiết kế hệ thống, chia theo chủ đề và theo module; [`11-database.md`](canonical/architecture/11-database.md) là schema mục tiêu; [`12-configuration.md`](canonical/architecture/12-configuration.md) liệt kê mọi biến môi trường.
 4. [`canonical/adr/`](canonical/adr/README.md): các quyết định khó đảo ngược; đọc `implementation` của từng ADR trước khi dựa vào nó.
 5. [`canonical/conventions/`](canonical/conventions/README.md): quy ước code, API, config, lỗi/log, Prisma. Git, commit và PR ở [`CONTRIBUTING.md`](../CONTRIBUTING.md).
-6. [`canonical/testing/`](canonical/testing/README.md): chiến lược kiểm thử Backend và traceability luật → kịch bản → tầng test.
+6. [`canonical/testing/`](canonical/testing/README.md): chiến lược kiểm thử Backend, traceability luật → kịch bản → tầng test và bằng chứng PASS, cổng chất lượng, audit, ánh xạ handbook.
 
 ## Tài liệu bổ trợ
 
@@ -48,13 +48,13 @@ Trong nội dung, **[Giả định · kiểm chứng: …]** đánh dấu điề
 ```text
 docs/
 ├── README.md
-├── agents/             # execution workflow, flows/, workflows/, issue tracker, code review (một phần sync từ workspace)
+├── agents/             # execution workflow, flows/, workflows/, issue tracker, code review
 ├── canonical/          # TÀI LIỆU CHÍNH THỐNG
 │   ├── adr/            # quyết định đã chấp nhận
 │   ├── architecture/   # 01-…12- theo chủ đề, modules/<module>.md
 │   ├── business/       # tầm nhìn, actor, user story, BR-*, vòng đời Đơn hàng, tuân thủ
 │   ├── conventions/    # README + quy ước viết code theo chủ đề
-│   └── testing/        # strategy, traceability
+│   └── testing/        # README, strategy, traceability, quality-gates, audit, handbook-mapping
 ├── openapi/            # openapi.json: API Contract
 └── supporting/         # TÀI LIỆU BỔ TRỢ
     ├── plan/           # README, tasks/{todo,done,wontfix}
@@ -65,7 +65,7 @@ docs/
 
 ## Khác biệt của repo này
 
-- [`openapi/openapi.json`](openapi/openapi.json) là API Contract, nằm ngoài hai nhóm. Workflow tag Contract Version (`openapi-version.yml`) và `contract-bump` của CMS, Storefront đọc đúng đường dẫn này; không di chuyển.
+- [`openapi/openapi.json`](openapi/openapi.json) là API Contract, nằm ngoài hai nhóm. Workflow tag Contract Version (`openapi-version.yml`) và client bên ngoài (CMS, Storefront, pin theo tag `openapi-vX.Y.Z`) đọc đúng đường dẫn này; không di chuyển. Repo là độc lập: [ADR 0028](canonical/adr/0028-standalone-repository.md).
 - `canonical/business/` là nguồn ưu tiên khi mâu thuẫn với `canonical/architecture/`, `canonical/adr/` hoặc `canonical/conventions/`.
 - `canonical/architecture/` đánh số theo chủ đề (`01-`…`12-`) và có `modules/<module>.md` cho từng module.
 - `agents/` có thư mục con `flows/` (flow dùng chung `feature`, `ship`) và `workflows/` (adapter theo nền tảng); xem [ADR 0014](canonical/adr/0014-shared-agent-flow-native-adapters.md).

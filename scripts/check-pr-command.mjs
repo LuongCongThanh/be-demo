@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// Synced from the fashion-store workspace (shared/git/). Edit it there, not here.
 // Agent PreToolUse hook for Bash: before `gh pr create` or `gh pr edit` sends a PR body,
 // check it with the same rules as the pr-body CI job (git-policy.mjs), so a bad body is
 // fixed locally instead of after a red check. Before a PR merge (`gh pr merge`, or the merge

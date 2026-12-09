@@ -23,6 +23,8 @@ npm run start:dev
 
 PostgreSQL không chạy trong Docker: dùng PostgreSQL cài trên máy (`DATABASE_URL` trong `.env`). Docker Compose chỉ chạy Redis và Mailpit.
 
+Chạy e2e cần DB riêng `be_demo_test` và file `.env.test`: xem [Chạy ở máy](docs/canonical/testing/strategy.md#chạy-ở-máy).
+
 ### Biến môi trường
 
 | Biến                                                                       | Bắt buộc | Ghi chú                           |

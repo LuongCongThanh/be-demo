@@ -13,26 +13,7 @@ docs/openapi/openapi.json
 !.github/skills/ship/
 !.claude/skills/ship/
 
-# Synced from the fashion-store workspace by scripts/sync.sh: keep byte-identical.
-docs/agents/workspace.md
-docs/agents/docs-structure.md
-docs/agents/git-flow.md
-scripts/git-policy.mjs
-scripts/git-policy.test.mjs
-scripts/check-pr-body.sh
-commitlint.config.mjs
-.husky/pre-commit
-.husky/commit-msg
-.husky/pre-push
-.github/pull_request_template.md
-.github/workflows/pr-title.yml
-.github/workflows/pr-body.yml
-docs/agents/ticket-flow.md
-.github/workflows/pr-metadata.yml
-.github/dependabot.yml
-scripts/check-pr-command.mjs
-
-# Skills from the fashion-store workspace (shared/skills.txt): keep identical to upstream.
+# Upstream skills (skills-lock.json): keep identical to upstream.
 .agents/skills/code-review/
 .claude/skills/code-review/
 .github/skills/code-review/

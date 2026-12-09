@@ -12,7 +12,7 @@ blocked-by: []
 
 **Blocked by:** —
 
-**Nguồn:** lỗi có từ trước, ghi trong report task 46 (2026-11-29). `PrismaSalePriceRepository.lockVariants` (`src/modules/catalog/pricing/infrastructure/prisma-sale-price.repository.ts`) chạy `SELECT … FOR UPDATE` không có `ORDER BY id`, trong khi checkout khoá theo thứ tự id. Kế hoạch phát hành của workspace xếp việc này vào Phase 1, vì checkout COD của Phase 2 chạy song song với thao tác giá trên Back-office.
+**Nguồn:** lỗi có từ trước, ghi trong report task 46 (2026-11-29). `PrismaSalePriceRepository.lockVariants` (`src/modules/catalog/pricing/infrastructure/prisma-sale-price.repository.ts`) chạy `SELECT … FOR UPDATE` không có `ORDER BY id`, trong khi checkout khoá theo thứ tự id. Cần làm sớm vì checkout COD của Phase 2 chạy song song với thao tác giá trên Back-office.
 
 ### Phạm vi
 

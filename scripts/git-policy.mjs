@@ -1,4 +1,3 @@
-// Synced from the fashion-store workspace (shared/git/). Edit it there, not here.
 import { realpathSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -26,7 +25,7 @@ const REQUIRED_PR_SECTIONS = [
 ];
 
 // The Conventional Commits types of docs/agents/git-flow.md section 4. commitlint reads this list;
-// .github/workflows/pr-title.yml and pr-metadata.yml in the workspace keep their own copy.
+// .github/workflows/pr-title-check.yml and pr-metadata.yml keep their own copy.
 export const COMMIT_TYPES = [
   'feat',
   'fix',
@@ -102,10 +101,7 @@ export function validatePullRequestBody(body, { title } = {}) {
     errors.push('Missing PR verification section');
   } else {
     const nextSectionStart = normalized.indexOf('\n## 6.', verificationStart);
-    const text =
-      nextSectionStart === -1
-        ? normalized.slice(verificationStart)
-        : normalized.slice(verificationStart, nextSectionStart);
+    const text = nextSectionStart === -1 ? normalized.slice(verificationStart) : normalized.slice(verificationStart, nextSectionStart);
     if (!/^- \[[xX]\] Code review: .+/m.test(text)) {
       errors.push('Record the code-review outcome under ## 5. Verification');
     }
@@ -160,9 +156,7 @@ export function validateTypeMatchesChanges(title, files) {
   if (allowed) {
     // A test file counts as a test wherever it lives, so a tooling spec under scripts/ fits a `test` PR.
     const isTestFile = (file) => TEST_FILE.test(file.replace(/\\/g, '/'));
-    const outside = files.filter(
-      (file) => !allowed.includes(changeGroupOf(file)) && !(allowed.includes('test') && isTestFile(file)),
-    );
+    const outside = files.filter((file) => !allowed.includes(changeGroupOf(file)) && !(allowed.includes('test') && isTestFile(file)));
     if (outside.length > 0) {
       errors.push(`A "${type}" PR may change only ${allowed.join(' and ')} files; pick another type for: ${outside.slice(0, 5).join(', ')}`);
     }
@@ -217,8 +211,7 @@ async function main() {
   }
 }
 
-// Run the CLI only when this file is the entry point, wherever it lives: scripts/ in an
-// application, shared/git/ in the workspace and in CI. Compare real paths so Windows
+// Run the CLI only when this file is the entry point. Compare real paths so Windows
 // separators and short (8.3) names do not hide the match.
 function isEntryPoint() {
   if (!process.argv[1]) return false;

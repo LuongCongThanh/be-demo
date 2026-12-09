@@ -31,7 +31,7 @@ Hướng dẫn chữ chỉ là ngữ cảnh đưa cho model. Model nào cũng c�
 | Conventional Commits, header ≤ 100, không ghi công AI (`git-workflow.md`) | commitlint + `scripts/git-policy.mjs`                                          | husky `commit-msg`, CI                          |
 | Tên nhánh; không push vào `main`/`dev`                                    | husky `pre-push`, hook `enforce-git-workflow.sh`                               | local; hook chỉ khi agent chạy hook             |
 | Không `--force` khi push                                                  | hook `enforce-git-workflow.sh`                                                 | chỉ khi agent chạy hook                         |
-| Tiêu đề và nội dung PR                                                    | workflow `pr-title.yml`, `pr-body.yml` (dùng chung từ workspace)               | CI                                              |
+| Tiêu đề và nội dung PR                                                    | workflow `pr-title.yml`, `pr-body.yml` (workflow tại chỗ)                      | CI                                              |
 | OpenAPI khớp code                                                         | `openapi:write` + `git diff --exit-code`                                       | CI                                              |
 | Migration khớp schema                                                     | `prisma migrate diff --exit-code`                                              | CI                                              |
 | Swagger đủ `@ApiTags`/response type (`api-conventions.md`)                | hook `check-swagger-completeness.sh`                                           | **chỉ** khi agent chạy hook                     |

@@ -3,7 +3,7 @@ status: accepted
 date: 2026-11-23
 implementation: done
 supersedes: []
-superseded-by: []
+superseded-by: [0028]
 ---
 
 # Một quy trình chung cho mọi AI agent, mỗi agent cấu hình theo kiểu riêng
@@ -29,4 +29,4 @@ Các file cấu hình riêng của từng agent (`.claude/settings.json`, `.code
 - Copilot trong VS Code luôn đọc cả `.github/hooks/*.json` lẫn `.claude/settings.json`, và không có setting nào tắt được một nguồn. Vì vậy Copilot dùng chung hook với Claude qua `.claude/settings.json`, và repo không có `.github/hooks/`. Copilot coding agent trên cloud vì thế không chạy hook nào của repo.
 - Claude bỏ `.claude/commands/`; `feature`/`ship` trở thành skill dùng chung.
 - Bộ Matt Pocock và các skill tiện ích mà quy trình gọi được đưa vào repo.
-- Khi bộ này ổn định, nó sẽ được tách thành một bộ cấu hình dùng chung (`agent-kit`) cho `cms` và `fe-ecommerce-nike-style`.
+- Khi bộ này ổn định, nó sẽ được tách thành một bộ cấu hình dùng chung (`agent-kit`) cho `cms` và `fe-ecommerce-nike-style`. _Thay bởi [ADR 0028](./0028-standalone-repository.md): repo độc lập, không tách bộ cấu hình cho repo khác._

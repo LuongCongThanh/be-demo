@@ -1,5 +1,10 @@
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
+
+// Local runs read .env.test (copy of .env.test.example) so e2e never picks up the dev DATABASE_URL
+// from .env. Variables already set (CI) win: loadEnvFile does not override them.
+if (existsSync('.env.test')) process.loadEnvFile('.env.test');
 
 export default defineConfig({
   // `#src/*` (package.json "imports") points at ./dist for Node at runtime.

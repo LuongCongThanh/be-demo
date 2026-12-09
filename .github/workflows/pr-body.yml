@@ -1,5 +1,6 @@
-# Synced from the fashion-store workspace (shared/git/github/workflows/). Edit it there, not here.
-# The check itself lives once in LuongCongThanh/fashion-store/.github/workflows/pr-body.yml (ADR 0005).
+# PR body rule: see pr-body-check.yml.
+# The check lives in pr-body-check.yml and is called as a reusable workflow so the required
+# status check keeps its name `pr-body / template-sections` (branch protection of dev).
 name: PR body
 
 on:
@@ -7,8 +8,9 @@ on:
     types: [opened, edited, synchronize, reopened]
 
 permissions:
+  contents: read
   pull-requests: read
 
 jobs:
   pr-body:
-    uses: LuongCongThanh/fashion-store/.github/workflows/pr-body.yml@main
+    uses: ./.github/workflows/pr-body-check.yml
