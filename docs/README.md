@@ -24,11 +24,11 @@ Thứ tự đọc:
 
 ## Tài liệu bổ trợ
 
-| Thư mục                                       | Giữ gì                                                                                                            |
-| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| [supporting/plan/](supporting/plan/README.md) | Tracker: Ticket (`tasks/{todo,done,wontfix}`) và Initiative; trạng thái implement thực tế chỉ ghi ở đây           |
-| [supporting/research/](supporting/research/)  | Nghiên cứu và tài liệu học (pháp lý, hosting, handbook kiểm thử); chỉ thành yêu cầu khi Ticket hoặc ADR chấp nhận |
-| [supporting/archive/](supporting/archive/)    | Tài liệu hết hiệu lực và các Initiative đã đóng, chỉ để tra                                                       |
+| Thư mục                                       | Giữ gì                                                                                                        |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| [supporting/plan/](supporting/plan/README.md) | Tracker: Ticket (`tasks/{todo,done,wontfix}`) và Initiative; trạng thái implement thực tế chỉ ghi ở đây       |
+| [supporting/research/](supporting/research/)  | Nghiên cứu và tài liệu học (pháp lý, GHN, handbook kiểm thử); chỉ thành yêu cầu khi Ticket hoặc ADR chấp nhận |
+| [supporting/archive/](supporting/archive/)    | Tài liệu hết hiệu lực và các Initiative đã đóng, chỉ để tra                                                   |
 
 ## Trạng thái tài liệu
 
@@ -57,7 +57,7 @@ docs/
 ├── openapi/            # openapi.json: API Contract
 └── supporting/         # TÀI LIỆU BỔ TRỢ
     ├── plan/           # README, tasks/{todo,done,wontfix}
-    ├── research/       # pháp lý, hosting, handbook kiểm thử
+    ├── research/       # pháp lý, GHN, handbook kiểm thử
     └── archive/        # tài liệu cũ, initiatives/ đã đóng
 ```
 
