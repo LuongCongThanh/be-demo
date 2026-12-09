@@ -10,7 +10,7 @@ Hai bề mặt, mỗi bề mặt chỉ nhận đúng loại Tài khoản của n
 
 ```mermaid
 flowchart LR
-    guest(["👤 Khách vãng lai"])
+    visitor(["👤 Người chưa đăng nhập"])
     customer(["👤 Khách hàng"])
     google(["🌐 Google"])
     staff(["👤 Quản lý shop"])
@@ -36,10 +36,10 @@ flowchart LR
         uc1001(["Quản lý Tài khoản Quản lý shop · US-1001"])
     end
 
-    cli(["Tạo Admin duy nhất · CLI"])
+    cli(["Tạo Admin duy nhất · seed"])
 
-    guest --> uc501
-    guest --> uc502b
+    visitor --> uc501
+    visitor --> uc502b
     customer --> uc502a
     customer --> uc502b
     customer --> uc503
@@ -65,7 +65,7 @@ flowchart LR
 Ghi chú:
 
 - Admin có mọi quyền của Quản lý shop (02 mục 3.2). Sơ đồ chỉ vẽ các use-case về định danh và truy cập.
-- Tạo Admin là việc dev làm **một lần** khi triển khai, không phải chức năng của back-office (02 mục 1). Dev nhập mật khẩu ban đầu ngay trong lệnh: ngoại lệ duy nhất của việc đặt mật khẩu qua link.
+- Tạo Admin là việc dev làm **một lần** khi triển khai, bằng seed `npm run db:seed` với email và mật khẩu ban đầu khai trong biến môi trường; không phải chức năng của back-office (02 mục 1). Đây là ngoại lệ duy nhất của việc đặt mật khẩu qua link.
 - Quản lý Tài khoản Khách hàng (hồ sơ, sổ địa chỉ, xoá dữ liệu, xem và khoá ở back-office) ở [08-customer-account.md](./08-customer-account.md).
 
 ## 2. Trạng thái Tài khoản
@@ -101,7 +101,7 @@ stateDiagram-v2
 ```mermaid
 stateDiagram-v2
     [*] --> ChoKichHoat: Admin mời bằng email (US-1001)
-    ChoKichHoat --> ChoKichHoat: Admin gửi lại Lời mời
+    ChoKichHoat --> ChoKichHoat: Admin gửi lại Lời mời hoặc đổi email
     ChoKichHoat --> HoatDong: Đặt mật khẩu từ Lời mời (US-1201)
     HoatDong --> ChoKichHoat: Admin đổi email (mật khẩu cũ bị xoá)
     ChoKichHoat --> VoHieuHoa: Admin vô hiệu hoá
@@ -158,8 +158,7 @@ flowchart TD
     YN -- "Chưa" --> CB
     YN -- "Có: ghi bằng chứng cùng bước kích hoạt" --> K
     K --> L["Tài khoản Hoạt động, email đã xác thực"]
-    L --> M["Gắn đơn vãng lai cùng email (BR-ORD-08)"]
-    M --> N["Đăng nhập luôn"]
+    L --> N["Đăng nhập luôn"]
 ```
 
 Các nhánh tại bước C đều dẫn tới cùng một thông báo ở bước G (BR-AUTH-01). Đăng ký lại cho Tài khoản đã có chỉ gửi link, không ghi đè hồ sơ hoặc tạo Bằng chứng đồng ý thay chủ Tài khoản. Khi thiếu đồng ý, link chưa bị dùng, Tài khoản chưa kích hoạt và chưa cấp phiên. Phiên bản chính sách phải là bản đã hiển thị và được Backend chấp nhận (ADR 0026).
@@ -181,10 +180,9 @@ flowchart TD
     PY -- "Có: ghi bằng chứng cùng giao dịch" --> F
     C -- "Khách hàng Hoạt động" --> G["Liên kết Google"]
     C -- "Khách hàng Vô hiệu hoá, hoặc email của Tài khoản Đã ẩn danh" --> X
-    E --> H["Gắn đơn vãng lai cùng email (BR-ORD-08)"]
-    F --> H
-    G --> I["Đăng nhập"]
-    H --> I
+    E --> I["Đăng nhập"]
+    F --> I
+    G --> I
 ```
 
 Thiếu đồng ý thì không liên kết Google, đổi Trạng thái, thu hồi Link kích hoạt hoặc cấp Phiên. Tài khoản Hoạt động không bị bắt đồng ý lại hàng loạt trong đợt chuyển đổi này (ADR 0026).
@@ -325,18 +323,18 @@ Không có thư nào khi: khoá hoặc mở khoá Tài khoản, đổi mật kh�
 
 ## 6. Truy vết
 
-| Story   | Quy tắc                                               | Sơ đồ         |
-| ------- | ----------------------------------------------------- | ------------- |
-| US-501  | BR-AUTH-01, 02, 03, 09, 10, 11; BR-ORD-08; CMP-01, 02 | 2.1, 3.1, 5   |
-| US-502  | BR-AUTH-01, 05, 07, 08, 09, 11; BR-ORD-08; CMP-01     | 2.1, 3.2, 3.4 |
-| US-503  | BR-AUTH-01, 04, 06                                    | 3.5           |
-| US-507  | BR-AUTH-03, 06                                        | 3.6           |
-| US-508  | BR-AUTH-06                                            | 3.6           |
-| US-1001 | BR-AUTH-02, 06                                        | 2.2, 2.3, 3.3 |
-| US-1201 | BR-AUTH-02, 03                                        | 2.2, 2.3, 3.3 |
-| US-1202 | BR-AUTH-01, 05, 07, 08                                | 3.4           |
-| US-1203 | BR-AUTH-01, 04, 06                                    | 3.5           |
-| US-1204 | BR-AUTH-03, 06                                        | 3.6           |
-| US-1205 | BR-AUTH-06                                            | 3.6           |
-| US-1101 | BR-AUTH-09                                            | 2.1           |
-| US-1302 | BR-AUTH-01, 06                                        | 2.1           |
+| Story   | Quy tắc                                    | Sơ đồ         |
+| ------- | ------------------------------------------ | ------------- |
+| US-501  | BR-AUTH-01, 02, 03, 09, 10, 11; CMP-01, 02 | 2.1, 3.1, 5   |
+| US-502  | BR-AUTH-01, 05, 07, 08, 09, 11; CMP-01     | 2.1, 3.2, 3.4 |
+| US-503  | BR-AUTH-01, 04, 06                         | 3.5           |
+| US-507  | BR-AUTH-03, 06                             | 3.6           |
+| US-508  | BR-AUTH-06                                 | 3.6           |
+| US-1001 | BR-AUTH-02, 06                             | 2.2, 2.3, 3.3 |
+| US-1201 | BR-AUTH-02, 03                             | 2.2, 2.3, 3.3 |
+| US-1202 | BR-AUTH-01, 05, 07, 08                     | 3.4           |
+| US-1203 | BR-AUTH-01, 04, 06                         | 3.5           |
+| US-1204 | BR-AUTH-03, 06                             | 3.6           |
+| US-1205 | BR-AUTH-06                                 | 3.6           |
+| US-1101 | BR-AUTH-09                                 | 2.1           |
+| US-1302 | BR-AUTH-01, 06                             | 2.1           |

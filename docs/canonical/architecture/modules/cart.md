@@ -30,17 +30,17 @@ Code (task 45): `src/modules/cart/` theo kiến trúc chung, không export gì. 
 
 ## 4. API
 
-| Method   | Path                     | Actor    | Ghi chú                                                                         |
-| -------- | ------------------------ | -------- | ------------------------------------------------------------------------------- |
-| `GET`    | `/cart`                  | guest    | Đọc hoặc tạo giỏ vãng lai; giá hiện tại, Biến thể hết hàng/`archived` (US-202)  |
-| `POST`   | `/cart/items`            | guest    | Kẹp theo Số lượng bán được và 10 (US-201)                                       |
-| `PATCH`  | `/cart/items/:itemId`    | guest    | `itemId` là id dòng giỏ, không phải `variantId`                                 |
-| `DELETE` | `/cart/items/:itemId`    | guest    |                                                                                 |
-| `POST`   | `/cart/merge`            | customer | Gộp giỏ vãng lai trong header vào giỏ Khách hàng (US-204); thiếu header → `400` |
-| `GET`    | `/cart/me`               | customer |                                                                                 |
-| `POST`   | `/cart/me/items`         | customer |                                                                                 |
-| `PATCH`  | `/cart/me/items/:itemId` | customer |                                                                                 |
-| `DELETE` | `/cart/me/items/:itemId` | customer |                                                                                 |
+| Method   | Path                     | Actor    | Ghi chú                                                                                                     |
+| -------- | ------------------------ | -------- | ----------------------------------------------------------------------------------------------------------- |
+| `GET`    | `/cart`                  | guest    | Đọc hoặc tạo giỏ vãng lai; giá hiện tại, Biến thể hết hàng/`archived` (US-202)                              |
+| `POST`   | `/cart/items`            | guest    | Một request quá 10 → `400`; tổng vượt Số lượng bán được hoặc 10 → `409`, giỏ giữ nguyên (BR-CRT-06, US-201) |
+| `PATCH`  | `/cart/items/:itemId`    | guest    | `itemId` là id dòng giỏ, không phải `variantId`                                                             |
+| `DELETE` | `/cart/items/:itemId`    | guest    |                                                                                                             |
+| `POST`   | `/cart/merge`            | customer | Gộp giỏ vãng lai trong header vào giỏ Khách hàng (US-204); thiếu header → `400`                             |
+| `GET`    | `/cart/me`               | customer |                                                                                                             |
+| `POST`   | `/cart/me/items`         | customer |                                                                                                             |
+| `PATCH`  | `/cart/me/items/:itemId` | customer |                                                                                                             |
+| `DELETE` | `/cart/me/items/:itemId` | customer |                                                                                                             |
 
 Route `customer` dùng `@AuthorizeAccountType('CUSTOMER')`. Khách vãng lai gửi `sessionId` của giỏ trong header `X-Cart-Session` (Ticket 66, `storefront/controllers/cart-session.decorator.ts`); thiếu header thì Backend tạo giỏ mới với `sessionId` = `randomUUID()` và trả nó trong response. Server lưu `sessionId` nguyên văn ở `carts.session_id` (`VarChar(64)`, unique, `schema.prisma`), không lưu hash ([Ticket 90](../../../supporting/plan/tasks/todo/90-hash-guest-cart-session/spec.md)).
 
@@ -65,7 +65,7 @@ Chưa có job nào. Giỏ vãng lai có `expires_at` = 30 ngày kể từ lần 
 
 ## 8. Bao phủ
 
-BR-CRT-01–05, BR-INV-03; US-201–204; ADR 0009.
+BR-CRT-01–06, BR-INV-03; US-201–204; ADR 0009.
 
 ## 9. Câu hỏi mở
 

@@ -1,26 +1,28 @@
 # 03. User stories
 
 > Trạng thái: **Đã chốt cho MVP** ([quy ước](../../README.md#trạng-thái-tài-liệu)). Chỉ gồm phạm vi **MVP**.
-> Mỗi story có tiêu chí nghiệm thu (AC) viết theo dạng _Cho trước / Khi / Thì_, và tham chiếu tới quy tắc `BR-xxx` trong [04-business-rules.md](./04-business-rules.md).
+> Thuật ngữ dùng theo [GLOSSARY.md](../../../GLOSSARY.md). Việc ghi cho Quản lý shop thì Admin cũng làm được (Admin có mọi Quyền của Quản lý shop, [02](./02-actors-permissions.md) mục 1).
+> Mỗi tiêu chí nghiệm thu (AC) là một câu điều kiện → kết quả kiểm chứng được; AC cần dữ liệu đầu vào cụ thể viết theo dạng _Cho trước / Khi / Thì_. AC tham chiếu tới quy tắc `BR-xxx` trong [04-business-rules.md](./04-business-rules.md) thay vì chép lại quy tắc.
+> Story hoặc AC ghi **Bỏ** là đã rút khỏi phạm vi theo ADR được dẫn; mã giữ lại để tra cứu và không dùng lại.
 > Độ ưu tiên: **P1** bắt buộc cho MVP. **P2** cũng thuộc MVP; chỉ được bỏ một story P2 khỏi đợt phát hành khi có ngoại lệ được duyệt, ghi rõ người chịu trách nhiệm, rủi ro và cách giảm thiểu.
 
 ## Danh sách epic
 
-| Epic | Tên                          | Vai trò chính          |
-| ---- | ---------------------------- | ---------------------- |
-| E1   | Duyệt và tìm kiếm Sản phẩm   | Guest, Customer        |
-| E2   | Giỏ hàng                     | Guest, Customer        |
-| E3   | Checkout và thanh toán       | Guest, Customer        |
-| E4   | Theo dõi và huỷ đơn          | Guest, Customer        |
-| E5   | Tài khoản Khách hàng         | Customer               |
-| E6   | Xử lý Đơn hàng               | Staff                  |
-| E7   | Tồn kho                      | Staff                  |
-| E8   | Quản lý Sản phẩm và Danh mục | Admin                  |
-| E9   | Khuyến mãi                   | Admin                  |
-| E10  | Quản trị hệ thống            | Admin                  |
-| E11  | Dữ liệu cá nhân              | Guest, Customer, Staff |
-| E12  | Đăng nhập back-office        | Quản lý shop, Admin    |
-| E13  | Quản lý Khách hàng           | Quản lý shop, Admin    |
+| Epic | Tên                          | Vai trò chính                    |
+| ---- | ---------------------------- | -------------------------------- |
+| E1   | Duyệt và tìm kiếm Sản phẩm   | Người chưa đăng nhập, Khách hàng |
+| E2   | Giỏ hàng                     | Khách hàng                       |
+| E3   | Checkout và thanh toán       | Khách hàng                       |
+| E4   | Theo dõi và huỷ đơn          | Khách hàng                       |
+| E5   | Tài khoản Khách hàng         | Khách hàng                       |
+| E6   | Xử lý Đơn hàng               | Quản lý shop                     |
+| E7   | Tồn kho                      | Quản lý shop                     |
+| E8   | Quản lý Sản phẩm và Danh mục | Admin                            |
+| E9   | Khuyến mãi                   | Admin                            |
+| E10  | Quản trị hệ thống            | Admin                            |
+| E11  | Dữ liệu cá nhân              | Khách hàng, Quản lý shop         |
+| E12  | Đăng nhập back-office        | Quản lý shop, Admin              |
+| E13  | Quản lý Khách hàng           | Quản lý shop, Admin              |
 
 ---
 
@@ -52,7 +54,7 @@
 
 - AC1: Gõ "ao thun", "áo thun" hoặc "ÁO THUN" cho cùng kết quả; bỏ khoảng trắng đầu/cuối từ khoá (BR-CAT-13).
 - AC2: Gõ một phần tên, ví dụ "basic", vẫn ra Sản phẩm "Áo thun Basic cổ tròn".
-- AC3: Không có kết quả thì hiển thị thông báo và gợi ý danh mục.
+- AC3: Không có kết quả thì API trả danh sách rỗng, không phải lỗi; storefront hiện thông báo không có kết quả và liên kết tới các danh mục cấp 1 đang hiển thị, lấy từ API danh mục (BR-CAT-18).
 - AC4: Khớp chuỗi con liên tiếp: "ao thun" khớp "Áo thun Basic cổ tròn"; "ao thnu" hoặc "thun ao" không khớp tên này. MVP không tự sửa lỗi gõ hoặc tìm gần đúng (BR-CAT-13).
 - AC5: Từ khoá rỗng hoặc chỉ có khoảng trắng cho kết quả như không tìm kiếm. Kết quả vẫn áp dụng trạng thái hiển thị, các bộ lọc và cách sắp xếp của US-101, US-102.
 
@@ -72,42 +74,40 @@
 
 ### US-201 · Thêm vào giỏ · P1
 
-- AC1: Cho trước Biến thể còn 3, khi Người mua thêm 2, thì giỏ có 2. Thêm tiếp 2 thì báo chỉ còn 3 và giỏ giữ ở mức 3.
+- AC1: Cho trước Biến thể có Số lượng bán được là 3, khi Người mua thêm 2, thì giỏ có 2. Thêm tiếp 2 thì bị từ chối, Người mua được báo tối đa là 3 và giỏ vẫn có 2 (BR-CRT-06).
 - AC2: Không vượt quá 10 cho mỗi Biến thể (BR-CRT-05).
 - AC3: Thêm vào giỏ không làm giảm Số lượng bán được (BR-INV-03).
+- AC4: Biến thể có Số lượng bán được bằng 0 thì không thêm vào giỏ được (BR-CRT-06).
+- AC5: Người chưa đăng nhập bấm thêm vào giỏ thì được chuyển tới đăng nhập hoặc đăng ký; giỏ không được tạo (BR-CRT-01).
 
 ### US-202 · Xem và sửa giỏ · P1
 
 - AC1: Giỏ hiện giá **hiện tại** của từng Biến thể. Nếu giá đã đổi so với lúc thêm, hiện thông báo (BR-CRT-04).
 - AC2: Biến thể đã hết hàng hoặc bị `archived` được đánh dấu và không cho checkout cho tới khi Người mua xoá khỏi giỏ.
 
-### US-203 · Giữ giỏ cho Khách vãng lai · P1
+### US-203 · Giữ giỏ cho Khách vãng lai · Bỏ
 
-- AC1: Khách vãng lai thêm hàng, đóng trình duyệt, quay lại sau 3 ngày vẫn thấy giỏ.
-- AC2: Sau 30 ngày không hoạt động thì giỏ bị xoá (BR-CRT-02).
+Bỏ theo [ADR 0027](../adr/0027-customer-account-required-to-buy.md): không còn Giỏ hàng vãng lai. Mã US-203 không dùng lại.
 
-### US-204 · Gộp giỏ khi đăng nhập · P1
+### US-204 · Gộp giỏ khi đăng nhập · Bỏ
 
-- AC1: Cho trước giỏ vãng lai có Biến thể A × 2, giỏ tài khoản có A × 1 và B × 1, khi đăng nhập, thì giỏ tài khoản có A × 3 và B × 1 (BR-CRT-03).
-- AC2: Nếu A chỉ còn 2 thì A được giữ ở mức 2 và Người mua được thông báo.
+Bỏ theo [ADR 0027](../adr/0027-customer-account-required-to-buy.md): không còn Giỏ hàng vãng lai để gộp. Mã US-204 không dùng lại.
 
 ---
 
 ## E3. Checkout và thanh toán
 
-### US-301 · Checkout không cần tài khoản · P1
+### US-301 · Checkout không cần tài khoản · Bỏ
 
-**Là** Khách vãng lai, **tôi muốn** đặt hàng mà không phải đăng ký **để** mua nhanh.
-
-- AC1: Bắt buộc nhập họ tên, số điện thoại, tỉnh/thành, phường/xã, địa chỉ chi tiết; email tuỳ chọn.
-- AC2: Số điện thoại phải là số di động Việt Nam hợp lệ.
-- AC3: Bắt buộc tick đồng ý xử lý dữ liệu cá nhân, checkbox không tick sẵn (CMP-01).
-- AC4: Ngay sau khi đặt đơn, Khách vãng lai xem, thanh toán và huỷ được đơn vừa đặt trong 30 phút mà không phải tra cứu lại (xem [02-actors-permissions.md](./02-actors-permissions.md) mục 2).
+Bỏ theo [ADR 0027](../adr/0027-customer-account-required-to-buy.md). Thông tin giao hàng bắt buộc chuyển sang US-302 AC3, AC4. Đồng ý xử lý dữ liệu chỉ xin khi đăng ký (CMP-01). Mã US-301 không dùng lại.
 
 ### US-302 · Checkout với tài khoản · P1
 
 - AC1: Khách hàng chọn được địa chỉ từ sổ địa chỉ hoặc nhập địa chỉ mới (có tuỳ chọn lưu vào sổ).
 - AC2: Thông tin liên hệ được điền sẵn từ hồ sơ.
+- AC3: Bắt buộc có họ tên, số điện thoại, tỉnh/thành, phường/xã, địa chỉ chi tiết.
+- AC4: Số điện thoại phải là số di động Việt Nam hợp lệ.
+- AC5: Chỉ Khách hàng Hoạt động đang đăng nhập mới Tính thử và đặt đơn được; Người chưa đăng nhập được chuyển tới đăng nhập hoặc đăng ký (BR-ORD-12).
 
 ### US-303 · Xem phí ship · P1
 
@@ -126,7 +126,7 @@
 
 - AC1: Cho trước giỏ hợp lệ và tổng tiền ≤ hạn mức COD (mặc định 10.000.000đ), khi chọn COD và đặt hàng, thì đơn ở trạng thái Chờ xác nhận, Tồn kho bị trừ ngay (BR-INV-04), Người mua thấy Mã đơn.
 - AC2: Tổng tiền vượt hạn mức COD thì không cho chọn COD (BR-PAY-06).
-- AC3: Có email thì nhận email "Đặt đơn thành công".
+- AC3: Khách hàng nhận email "Đặt đơn thành công" (BR-NTF-01).
 
 ### US-306 · Thanh toán VNPay / MoMo · P1
 
@@ -150,11 +150,9 @@
 
 ## E4. Theo dõi và huỷ đơn
 
-### US-401 · Khách vãng lai tra cứu đơn · P1
+### US-401 · Khách vãng lai tra cứu đơn · Bỏ
 
-- AC1: Nhập đúng mã đơn và số điện thoại thì xem được chi tiết đơn và trạng thái.
-- AC2: Sai một trong hai thì báo "Không tìm thấy đơn", không tiết lộ thông tin nào khác.
-- AC3: Giới hạn số lần tra cứu sai theo IP để chống dò mã đơn.
+Bỏ theo [ADR 0027](../adr/0027-customer-account-required-to-buy.md): mọi Đơn hàng thuộc một Tài khoản, Khách hàng xem đơn qua US-402. Mã US-401 không dùng lại.
 
 ### US-402 · Khách hàng xem lịch sử đơn · P1
 
@@ -171,11 +169,11 @@
 
 ## E5. Tài khoản Khách hàng
 
-Luồng và sơ đồ của epic này: [07-identity-access.md](./07-identity-access.md). Quy tắc chung: BR-AUTH-01 tới BR-AUTH-08.
+Luồng và sơ đồ của epic này: [07-identity-access.md](./07-identity-access.md). Quy tắc chung: BR-AUTH-01 tới BR-AUTH-11.
 
 ### US-501 · Đăng ký và kích hoạt Tài khoản · P1
 
-**Là** Khách vãng lai, **tôi muốn** tạo Tài khoản bằng email **để** lưu sổ địa chỉ và xem lịch sử đơn.
+**Là** người chưa có Tài khoản, **tôi muốn** tạo Tài khoản bằng email **để** mua hàng, lưu sổ địa chỉ và xem lịch sử đơn.
 
 - AC1: Form đăng ký chỉ gồm email, họ tên và một checkbox đồng ý xử lý dữ liệu cá nhân, không tick sẵn, có liên kết tới chính sách bảo mật (CMP-01). Không có ô mật khẩu, không có ô số điện thoại. Chưa tick đồng ý thì không gửi được.
 - AC2: Cho trước email chưa thuộc Tài khoản nào, khi gửi form hợp lệ, thì hệ thống tạo Tài khoản Khách hàng ở trạng thái Chờ kích hoạt, lưu bằng chứng đồng ý (CMP-02) và gửi Link kích hoạt (BR-AUTH-02) theo ngôn ngữ storefront đang dùng (BR-AUTH-10).
@@ -183,8 +181,8 @@ Luồng và sơ đồ của epic này: [07-identity-access.md](./07-identity-acc
 - AC4: Mở Link kích hoạt còn hiệu lực thì vào trang đặt mật khẩu: nhập mật khẩu và nhập lại (BR-AUTH-03). Khách hàng Chờ kích hoạt thiếu Bằng chứng đồng ý phải xem chính sách và tick checkbox không tick sẵn ở bước này; chưa đồng ý thì link chưa bị dùng và Tài khoản chưa kích hoạt (BR-AUTH-11, ADR 0026). Đặt xong thì Tài khoản chuyển sang Hoạt động, email được coi là đã xác thực, và Khách hàng được đăng nhập luôn, không phải nhập lại.
 - AC5: Link đã dùng, đã bị thay bằng link mới hoặc quá hạn thì báo "Link không còn hiệu lực", kèm nút gửi lại Link kích hoạt.
 - AC6: Tài khoản Chờ kích hoạt đăng nhập bằng email + mật khẩu thì nhận lỗi chung như sai mật khẩu. Hệ thống không tự xoá Tài khoản Chờ kích hoạt.
-- AC7: Ngay khi Tài khoản được kích hoạt (kể cả qua đăng nhập Google), các đơn đặt như Khách vãng lai bằng cùng email được gắn vào Tài khoản (BR-ORD-08).
-- AC8: Khách hàng đã kích hoạt mà đặt đơn như Khách vãng lai bằng cùng email thì đơn được gắn vào Tài khoản ngay lúc đặt (BR-ORD-08).
+- AC7: Bỏ ([ADR 0027](../adr/0027-customer-account-required-to-buy.md)): không còn đơn vãng lai để gắn vào Tài khoản.
+- AC8: Bỏ ([ADR 0027](../adr/0027-customer-account-required-to-buy.md)).
 
 ### US-502 · Đăng nhập bằng email hoặc Google · P1
 
@@ -230,75 +228,75 @@ Luồng và sơ đồ của epic này: [07-identity-access.md](./07-identity-acc
 
 ---
 
-## E6. Xử lý Đơn hàng (Staff)
+## E6. Xử lý Đơn hàng (Quản lý shop)
 
 ### US-601 · Danh sách đơn cần xử lý · P1
 
 - AC1: Lọc theo trạng thái, phương thức thanh toán, khoảng ngày; tìm theo mã đơn hoặc số điện thoại.
-- AC2: Lọc được các đơn có Cờ cần xử lý, theo từng loại: phí ship dự phòng (BR-SHP-02), sai số tiền (BR-PAY-04), tiền về cho đơn không còn chờ thanh toán (BR-PAY-05), tạo Vận đơn thất bại (BR-SHP-05). Staff gỡ cờ khi xử lý xong.
+- AC2: Lọc được các đơn có Cờ cần xử lý, theo từng loại: phí ship dự phòng (BR-SHP-02), sai số tiền (BR-PAY-04), tiền về cho đơn không còn chờ thanh toán (BR-PAY-05), tạo Vận đơn thất bại (BR-SHP-05). Quản lý shop gỡ cờ khi xử lý xong.
 
 ### US-602 · Xác nhận và đóng gói · P1
 
-- AC1: Staff chuyển Chờ xác nhận → Đã xác nhận → Đang đóng gói (T6, T8).
+- AC1: Quản lý shop chuyển Chờ xác nhận → Đã xác nhận → Đang đóng gói (T6, T8).
 - AC2: Chọn nhiều đơn và xác nhận hàng loạt.
 - AC3: Chi tiết đơn COD hiện số đơn Hoàn hàng trước đây của cùng số điện thoại (BR-ORD-11); hệ thống không tự chặn việc xác nhận.
 
 ### US-603 · Bàn giao vận chuyển · P1
 
-- AC1: Staff bấm bàn giao cho một hoặc nhiều đơn Đang đóng gói; hệ thống tạo Vận đơn ở GHN ở chế độ chạy nền. Khi GHN tạo xong, đơn chuyển sang Đang giao và lưu mã Vận đơn (T10).
-- AC2: Tạo Vận đơn thất bại thì đơn giữ nguyên Đang đóng gói, được gắn Cờ cần xử lý và Staff thấy lý do lỗi.
-- AC3: Trong lúc Vận đơn đang được tạo, Staff không huỷ được đơn (xem [05-order-lifecycle.md](./05-order-lifecycle.md) mục 4.5).
-- AC4: Sau khi tạo Vận đơn thất bại, Staff xử lý nguyên nhân rồi bàn giao lại thì hệ thống dùng lại Vận đơn đó và gửi lại yêu cầu tạo sang GHN (BR-SHP-05).
+- AC1: Quản lý shop bấm bàn giao cho một hoặc nhiều đơn Đang đóng gói; hệ thống tạo Vận đơn ở GHN ở chế độ chạy nền. Khi GHN tạo xong, đơn chuyển sang Đang giao và lưu mã Vận đơn (T10).
+- AC2: Tạo Vận đơn thất bại thì đơn giữ nguyên Đang đóng gói, được gắn Cờ cần xử lý và Quản lý shop thấy lý do lỗi.
+- AC3: Trong lúc Vận đơn đang được tạo, Quản lý shop không huỷ được đơn (xem [05-order-lifecycle.md](./05-order-lifecycle.md) mục 4.5).
+- AC4: Sau khi tạo Vận đơn thất bại, Quản lý shop xử lý nguyên nhân rồi bàn giao lại thì hệ thống dùng lại Vận đơn đó và gửi lại yêu cầu tạo sang GHN (BR-SHP-05).
 
-### US-604 · Staff huỷ đơn · P1
+### US-604 · Quản lý shop huỷ đơn · P1
 
 - AC1: Huỷ được ở Chờ xác nhận, Đã xác nhận, Đang đóng gói (T7, T9); bắt buộc nhập lý do.
 - AC2: Đơn đã thanh toán online thì tạo yêu cầu Hoàn tiền ở trạng thái chờ xử lý.
 
 ### US-605 · Ghi nhận Hoàn tiền thủ công · P1
 
-- AC1: Staff nhập mã giao dịch hoàn và ngày hoàn, yêu cầu chuyển sang Đã hoàn tiền (BR-REF-03); Người mua nhận email.
-- AC2: Hoàn tiền đơn COD bằng chuyển khoản thì Staff nhập mã giao dịch và 4 số cuối tài khoản nhận; hệ thống không có ô nhập số tài khoản đầy đủ (BR-REF-04).
+- AC1: Quản lý shop nhập mã giao dịch hoàn và ngày hoàn, yêu cầu chuyển sang Đã hoàn tiền (BR-REF-03); Người mua nhận email.
+- AC2: Hoàn tiền đơn COD bằng chuyển khoản thì Quản lý shop nhập mã giao dịch và 4 số cuối tài khoản nhận; hệ thống không có ô nhập số tài khoản đầy đủ (BR-REF-04).
 
 ### US-606 · Ghi nhận Đổi trả · P1
 
-- AC1: Chỉ tạo được cho đơn Đã giao trong vòng 7 ngày, tính đến lúc Staff ghi nhận; không ghi lùi ngày (BR-RET-01).
-- AC2: Staff bắt buộc chọn Lý do Đổi trả: hàng lỗi, giao sai hoặc theo nhu cầu (BR-RET-10). Sửa được lý do đến khi xét Chấp nhận/Từ chối.
+- AC1: Chỉ tạo được cho đơn Đã giao trong vòng 7 ngày, tính đến lúc Quản lý shop ghi nhận; không ghi lùi ngày (BR-RET-01).
+- AC2: Quản lý shop bắt buộc chọn Lý do Đổi trả: hàng lỗi, giao sai hoặc theo nhu cầu (BR-RET-10). Sửa được lý do đến khi xét Chấp nhận/Từ chối.
 - AC3: Với lý do theo nhu cầu, dòng có Giá khuyến mãi giảm trên 50% không được chọn; với hàng lỗi hoặc giao sai thì chọn được (BR-RET-03).
-- AC4: Phí ship gửi trả không vào số tiền Hoàn tiền; khi cửa hàng chịu phí, Staff hoàn riêng ngoài hệ thống và ghi chú vào yêu cầu (BR-RET-06).
-- AC5: Staff xác nhận đã nhận hàng thì yêu cầu chuyển sang Đã nhận hàng; Tồn kho **chưa** được cộng lại.
-- AC6: Staff Chấp nhận theo từng dòng: nhập số lượng được chấp nhận (từ 0 tới số lượng gửi trả) và chọn nhập lại Tồn kho hay không (hàng lỗi). Chỉ phần được chấp nhận và chọn nhập lại mới cộng lại Tồn kho (BR-INV-08, BR-RET-08).
+- AC4: Phí ship gửi trả không vào số tiền Hoàn tiền; khi cửa hàng chịu phí, Quản lý shop hoàn riêng ngoài hệ thống và ghi chú vào yêu cầu (BR-RET-06).
+- AC5: Quản lý shop xác nhận đã nhận hàng thì yêu cầu chuyển sang Đã nhận hàng; Tồn kho **chưa** được cộng lại.
+- AC6: Quản lý shop Chấp nhận theo từng dòng: nhập số lượng được chấp nhận (từ 0 tới số lượng gửi trả) và chọn nhập lại Tồn kho hay không (hàng lỗi). Chỉ phần được chấp nhận và chọn nhập lại mới cộng lại Tồn kho (BR-INV-08, BR-RET-08).
 - AC7: Số tiền Hoàn tiền đề xuất = phần Người mua đã thực trả cho số lượng được chấp nhận (BR-RET-07). Không dòng nào được chấp nhận thì yêu cầu bị Từ chối; hàng được gửi lại Người mua (BR-RET-09).
 
 ### US-607 · Xử lý đơn Hoàn hàng · P1
 
-- AC1: Đơn Hoàn hàng hiện trong danh sách chờ Staff xác nhận nhận hàng về Kho; xác nhận xong thì cộng lại Tồn kho.
-- AC2: Danh sách cũng gồm đơn huỷ T14 đã xác nhận hàng chưa rời Kho và còn cần nhập lại; không gồm hàng mất/hư hoặc đơn đã trả allocation khi huỷ trước Bàn giao. Hai thao tác xác nhận đồng thời hoặc gọi lại chỉ cộng tồn một lần.
+- AC1: Đơn Hoàn hàng hiện trong danh sách chờ Quản lý shop xác nhận nhận hàng về Kho; xác nhận xong thì cộng lại Tồn kho.
+- AC2: Danh sách cũng gồm đơn huỷ T14 đã xác nhận hàng chưa rời Kho và còn cần nhập lại; không gồm hàng mất/hư, và không gồm đơn huỷ trước Bàn giao (Hàng chờ xuất của đơn đó đã trả về Tồn kho ngay khi huỷ, BR-INV-07). Hai thao tác xác nhận đồng thời hoặc gọi lại chỉ cộng tồn một lần.
 
 ### US-608 · Xử lý tiền về cho đơn không còn chờ thanh toán · P1
 
-- AC1: Có danh sách các yêu cầu Hoàn tiền do hệ thống tự tạo (BR-PAY-05) để Staff xử lý, gồm cả đơn đã huỷ và đơn được trả tiền hai lần.
+- AC1: Có danh sách các yêu cầu Hoàn tiền do hệ thống tự tạo (BR-PAY-05) để Quản lý shop xử lý, gồm cả đơn đã huỷ và đơn được trả tiền hai lần.
 
 ### US-609 · Xử lý Vận đơn gặp sự cố · P1
 
 - AC1: Đơn Đang giao mà GHN báo mất hàng, hư hàng, sự cố, hoặc tự huỷ Vận đơn thì được gắn Cờ cần xử lý và hiện trong bộ lọc cờ (BR-SHP-08).
-- AC2: Staff huỷ được đơn đó (T14), bắt buộc nhập lý do; đơn đã thanh toán online được tạo Hoàn tiền toàn bộ (BR-REF-05).
-- AC3: Khi huỷ T14, Staff phải xác nhận hàng chưa rời Kho hay mất/hư. Chỉ hàng chưa rời Kho được đánh dấu chờ nhập lại; huỷ chưa tự tăng tồn. Staff xác nhận nhập lại theo US-607; hàng mất/hư không được nhập lại.
-- AC4: Đơn Đang giao không có cờ này thì Staff không huỷ được.
+- AC2: Quản lý shop huỷ được đơn đó (T14), bắt buộc nhập lý do; đơn đã thanh toán online được tạo Hoàn tiền toàn bộ (BR-REF-05).
+- AC3: Khi huỷ T14, Quản lý shop phải xác nhận hàng chưa rời Kho hay mất/hư. Chỉ hàng chưa rời Kho được đánh dấu chờ nhập lại; huỷ chưa tự tăng tồn. Quản lý shop xác nhận nhập lại theo US-607; hàng mất/hư không được nhập lại.
+- AC4: Đơn Đang giao không có cờ này thì Quản lý shop không huỷ được.
 
 ### US-610 · Sửa thông tin giao hàng của đơn · P2
 
-**Là** Staff, **tôi muốn** sửa thông tin liên hệ khi Người mua gọi báo nhập sai **để** không phải huỷ đơn và đặt lại.
+**Là** Quản lý shop, **tôi muốn** sửa thông tin liên hệ khi Người mua gọi báo nhập sai **để** không phải huỷ đơn và đặt lại.
 
-- AC1: Đơn ở Chờ xác nhận, Đã xác nhận, hoặc Đang đóng gói khi chưa có Vận đơn đang tạo hay đã tạo thì Staff sửa được họ tên, số điện thoại, địa chỉ chi tiết (BR-ORD-10).
+- AC1: Đơn ở Chờ xác nhận, Đã xác nhận, hoặc Đang đóng gói khi chưa có Vận đơn đang tạo hay đã tạo thì Quản lý shop sửa được họ tên, số điện thoại, địa chỉ chi tiết (BR-ORD-10).
 - AC2: Không sửa được tỉnh/thành, phường/xã, Dòng đơn hàng hay tiền; hệ thống hướng dẫn huỷ và đặt lại nếu cần đổi phường/xã.
-- AC3: Cho trước đơn vãng lai đặt bằng số A, khi Staff sửa sang số B, thì tra cứu bằng Mã đơn + B tìm được đơn, còn Mã đơn + A báo "Không tìm thấy đơn".
+- AC3: Bỏ ([ADR 0027](../adr/0027-customer-account-required-to-buy.md)): không còn tra cứu đơn bằng Mã đơn + số điện thoại.
 - AC4: Sửa số điện thoại không đổi lượt dùng Voucher đã tính theo số lúc đặt (BR-VCH-07).
 - AC5: Mỗi lần sửa được ghi lịch sử giá trị cũ và mới.
 
 ---
 
-## E7. Tồn kho (Staff)
+## E7. Tồn kho (Quản lý shop)
 
 ### US-701 · Nhập kho và điều chỉnh · P1
 
@@ -309,14 +307,14 @@ Luồng và sơ đồ của epic này: [07-identity-access.md](./07-identity-acc
 ### US-702 · Xem tồn kho · P1
 
 - AC1: Xem theo Biến thể: Tồn kho, số đang Giữ hàng, Hàng chờ xuất, Số lượng bán được.
-- AC2: Lọc các Biến thể có Số lượng bán được dưới một ngưỡng do Staff tự nhập khi lọc (mặc định 5). Ngưỡng này không phải cấu hình hệ thống.
+- AC2: Lọc các Biến thể có Số lượng bán được dưới một ngưỡng do Quản lý shop tự nhập khi lọc (mặc định 5). Ngưỡng này không phải cấu hình hệ thống.
 
 ### US-703 · Kiểm kê · P1
 
-**Là** Staff, **tôi muốn** nhập số hàng đếm được trên kệ **để** Tồn kho khớp với thực tế mà không phải tự trừ hàng của các đơn chưa Bàn giao.
+**Là** Quản lý shop, **tôi muốn** nhập số hàng đếm được trên kệ **để** Tồn kho khớp với thực tế mà không phải tự trừ hàng của các đơn chưa Bàn giao.
 
-- AC1: Staff nhập số đếm thực tế của từng Biến thể; hệ thống hiện Tồn kho, Hàng chờ xuất và chênh lệch = số đếm − (Tồn kho + Hàng chờ xuất) (BR-INV-12).
-- AC2: Cho trước Tồn kho 7 và 3 áo thuộc đơn COD chưa Bàn giao, khi Staff đếm được 10, thì chênh lệch bằng 0 và không có điều chỉnh nào.
+- AC1: Quản lý shop nhập số đếm thực tế của từng Biến thể; hệ thống hiện Tồn kho, Hàng chờ xuất và chênh lệch = số đếm − (Tồn kho + Hàng chờ xuất) (BR-INV-12).
+- AC2: Cho trước Tồn kho 7 và 3 áo thuộc đơn COD chưa Bàn giao, khi Quản lý shop đếm được 10, thì chênh lệch bằng 0 và không có điều chỉnh nào.
 - AC3: Xác nhận thì Tồn kho được điều chỉnh theo chênh lệch, tính tại lúc xác nhận, với lý do "kiểm kê" và được ghi lịch sử (BR-INV-09). Chênh lệch giảm vượt quá Số lượng bán được thì báo lỗi như US-701 AC3.
 
 ---
@@ -411,7 +409,7 @@ Luồng và sơ đồ của epic này: [07-identity-access.md](./07-identity-acc
 ### US-1004 · Ánh xạ phường/xã sang GHN · P1
 
 - AC1: Admin xem danh sách phường/xã chưa có ánh xạ sang GHN, kèm số đơn đang có Cờ cần xử lý `ghn_ward_unmapped`.
-- AC2: Admin chọn ID tỉnh, quận, phường của GHN cho một phường/xã; lưu xong thì Staff bàn giao các đơn đó như bình thường rồi gỡ cờ.
+- AC2: Admin chọn ID tỉnh, quận, phường của GHN cho một phường/xã; lưu xong thì Quản lý shop bàn giao các đơn đó như bình thường rồi gỡ cờ.
 - AC3: Story này có thể bỏ nếu kiểm tra cho thấy API GHN đã dùng địa chỉ 2 cấp (xem [06-integrations.md](../architecture/06-integrations.md) mục 4.2).
 
 ---
@@ -420,15 +418,16 @@ Luồng và sơ đồ của epic này: [07-identity-access.md](./07-identity-acc
 
 ### US-1101 · Yêu cầu xoá dữ liệu · P1
 
-- AC1: Khách hàng gửi yêu cầu xoá trong tài khoản; Khách vãng lai và Khách hàng Chờ kích hoạt hoặc bị Vô hiệu hoá (không đăng nhập được) gửi qua kênh hỗ trợ, Quản lý shop xác minh người yêu cầu.
-- AC2: Staff xử lý yêu cầu thì thông tin cá nhân được ẩn danh, dữ liệu đơn vẫn giữ cho kế toán (CMP-05).
+- AC1: Khách hàng gửi yêu cầu xoá trong tài khoản; Khách hàng Chờ kích hoạt hoặc bị Vô hiệu hoá (không đăng nhập được) gửi qua kênh hỗ trợ, Quản lý shop xác minh người yêu cầu.
+- AC2: Quản lý shop xử lý yêu cầu thì thông tin cá nhân được ẩn danh, dữ liệu đơn vẫn giữ cho kế toán (CMP-05).
 - AC3: Tài khoản đã ẩn danh không đăng nhập được nữa, và email của nó không đăng ký lại được (BR-AUTH-09).
 - AC4: Yêu cầu chỉ được hoàn thành khi mọi Đơn hàng của người đó đã ở trạng thái cuối (Hoàn tất, Đã huỷ, Hoàn hàng) và không còn Hoàn tiền nào chờ xử lý; trước đó yêu cầu ở trạng thái chờ.
-- AC5: Yêu cầu của Khách hàng chỉ ẩn danh các đơn đã gắn vào Tài khoản. Đơn vãng lai chưa gắn cần một Yêu cầu xoá dữ liệu riêng, Quản lý shop xác minh người yêu cầu (CMP-05).
+- AC5: Yêu cầu của Khách hàng áp cho mọi Đơn hàng của Tài khoản đó (CMP-05.7).
+- AC6: Quản lý shop không xác minh được người yêu cầu qua kênh hỗ trợ thì chuyển yêu cầu sang Từ chối, bắt buộc nhập lý do; thao tác được ghi lịch sử. Người yêu cầu được gửi yêu cầu mới (CMP-05.8).
 
 ### US-1102 · Lịch sử truy cập dữ liệu Người mua · P2
 
-- AC1: Mỗi lần Staff mở chi tiết Khách hàng, mở chi tiết Đơn hàng, hoặc tìm đơn theo số điện thoại đều được ghi lại: ai, lúc nào, xem dữ liệu của ai (CMP-07).
+- AC1: Mỗi lần Quản lý shop mở chi tiết Khách hàng, mở chi tiết Đơn hàng, hoặc tìm đơn theo số điện thoại đều được ghi lại: ai, lúc nào, xem dữ liệu của ai (CMP-07).
 - AC2: Mở danh sách đơn không được ghi.
 
 ---
@@ -490,7 +489,7 @@ Quản lý shop và Admin xem và khoá Tài khoản Khách hàng. Luồng và s
 - AC1: Khoá được Tài khoản Khách hàng đang Chờ kích hoạt hoặc Hoạt động. Khoá bắt buộc nhập lý do; thao tác được ghi lịch sử (ai, lúc nào, lý do).
 - AC2: Khoá xong thì Tài khoản ở trạng thái Vô hiệu hoá, mọi Phiên đăng nhập mất hiệu lực ngay (BR-AUTH-06), và Link kích hoạt hoặc link đặt lại đang còn hạn hết hiệu lực. Hệ thống không gửi thư báo cho Khách hàng.
 - AC3: Tài khoản Vô hiệu hoá đăng nhập bằng mật khẩu hay Google đều nhận lỗi chung (BR-AUTH-01); quên mật khẩu không gửi thư nào.
-- AC4: Khoá chỉ chặn đăng nhập. Người đó vẫn đặt hàng như Khách vãng lai được; đơn vãng lai cùng email vẫn gắn vào Tài khoản theo BR-ORD-08.
+- AC4: Khoá chặn đăng nhập, nên người đó không thêm vào giỏ hay đặt đơn được bằng Tài khoản này (BR-ORD-12). Đơn đã đặt trước khi khoá vẫn được xử lý bình thường.
 - AC5: Mở khoá Tài khoản đã có mật khẩu hoặc đã liên kết Google thì về Hoạt động; chưa có cả hai thì về Chờ kích hoạt. Mở khoá được ghi lịch sử, không cần lý do.
 - AC6: Tài khoản Đã ẩn danh không khoá và không mở khoá được. Tài khoản Chờ kích hoạt hoặc Vô hiệu hoá vẫn được ẩn danh khi Yêu cầu xoá dữ liệu hoàn thành (US-1101).
 - AC7: Chỉ khoá được Tài khoản Khách hàng ở chức năng này; Tài khoản Quản lý shop do Admin quản lý theo US-1001.

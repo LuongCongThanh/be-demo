@@ -8,6 +8,8 @@ blocked-by: []
 
 **Blocked by:** —
 
+> Ghi chú 2026-12-09: [ADR 0027](../../../../../canonical/adr/0027-customer-account-required-to-buy.md) bỏ giỏ vãng lai và BR-CRT-02. Ticket này sẽ chuyển sang `tasks/wontfix/` theo [Ticket 105](../105-remove-guest-checkout.md).
+
 **Nguồn:** BR-CRT-02. Phát hiện ở ticket [59](../../done/59-cart-e2e/spec.md).
 
 **Lỗi:** `GET /cart` với `sessionId` của giỏ đã hết hạn trả 409: `ensureGuestCart` tạo giỏ mới với **cùng** `sessionId`, đụng unique `carts.session_id` của giỏ cũ.

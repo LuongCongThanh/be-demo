@@ -9,7 +9,7 @@
 ```mermaid
 flowchart LR
     customer(["👤 Khách hàng"])
-    guest(["👤 Khách vãng lai"])
+    locked(["👤 Chủ Tài khoản Chờ kích hoạt hoặc Vô hiệu hoá"])
     staff(["👤 Quản lý shop"])
     admin(["👤 Admin"])
 
@@ -32,7 +32,7 @@ flowchart LR
     customer --> uc505
     customer --> uc506
     customer --> uc1101a
-    guest --> support
+    locked --> support
     staff --> uc1301
     staff --> uc1302
     staff --> uc1101b
@@ -44,7 +44,7 @@ flowchart LR
 
 Ghi chú:
 
-- Khách hàng Chờ kích hoạt hoặc bị Vô hiệu hoá không đăng nhập được, nên gửi Yêu cầu xoá dữ liệu qua kênh hỗ trợ như Khách vãng lai (US-1101 AC1).
+- Khách hàng Chờ kích hoạt hoặc bị Vô hiệu hoá không đăng nhập được, nên gửi Yêu cầu xoá dữ liệu qua kênh hỗ trợ (US-1101 AC1).
 - Đổi mật khẩu và đăng xuất của Khách hàng ở [07 §3.6](./07-identity-access.md#36-đổi-mật-khẩu-và-đăng-xuất-us-507-us-508-us-1204-us-1205).
 - MVP không cho Khách hàng tự đổi email (US-506 AC2) và không có chặn theo số điện thoại.
 
@@ -58,18 +58,24 @@ Sơ đồ duy nhất ở [07 §2.1](./07-identity-access.md#21-tài-khoản-khá
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Cho: Khách hàng gửi, hoặc Quản lý shop lập sau khi xác minh người yêu cầu
-    Cho --> DangXuLy: Mọi Đơn hàng liên quan ở trạng thái cuối, không còn Hoàn tiền chờ
+    [*] --> Cho: Khách hàng gửi trong tài khoản (coi như đã xác minh)
+    [*] --> ChoXacMinh: Quản lý shop ghi nhận yêu cầu qua kênh hỗ trợ
+    ChoXacMinh --> Cho: Xác minh đúng người yêu cầu
+    ChoXacMinh --> TuChoi: Xác minh thất bại, nhập lý do (CMP-05.8)
+    Cho --> DangXuLy: Quản lý shop bắt đầu xử lý, khi mọi Đơn hàng liên quan ở trạng thái cuối và không còn Hoàn tiền chờ
     DangXuLy --> DangXuLy: Một bước ẩn danh lỗi, thử lại
     DangXuLy --> HoanTat: Mọi bước ẩn danh bắt buộc thành công
     HoanTat --> [*]
+    TuChoi --> [*]
 
+    ChoXacMinh: Chờ xác minh
     Cho: Chờ
     DangXuLy: Đang xử lý
     HoanTat: Hoàn tất
+    TuChoi: Từ chối
 ```
 
-Theo CMP-05: không báo Hoàn tất khi còn bước lỗi. Yêu cầu của Khách hàng chỉ ẩn danh các đơn đã gắn vào Tài khoản; đơn vãng lai chưa gắn cần một yêu cầu riêng (US-1101 AC5).
+Theo CMP-05: không báo Hoàn tất khi còn bước lỗi. Từ chối là trạng thái cuối; người yêu cầu gửi yêu cầu mới được (US-1101 AC6). Yêu cầu áp cho mọi Đơn hàng của Tài khoản đó (CMP-05.7).
 
 ## 3. Mô hình khái niệm
 
@@ -94,7 +100,8 @@ classDiagram
     class YeuCauXoa["Yêu cầu xoá dữ liệu"] {
         kênh: trong tài khoản | hỗ trợ
         người xác minh (khi qua hỗ trợ)
-        trạng thái: Chờ | Đang xử lý | Hoàn tất
+        trạng thái: Chờ xác minh | Chờ | Đang xử lý | Hoàn tất | Từ chối
+        lý do từ chối
         thời điểm nhận
         thời điểm hoàn tất
     }
@@ -108,14 +115,14 @@ classDiagram
     class Khoa["Lần khoá"]
 
     TaiKhoan "1" --> "0..*" DiaChi
-    TaiKhoan "1" --> "0..*" DonHang : đã gắn (BR-ORD-08)
+    TaiKhoan "1" --> "0..*" DonHang : đặt (BR-ORD-12)
     TaiKhoan "1" --> "0..*" YeuCauXoa
     TaiKhoan "1" --> "0..*" Khoa
     LichSuTruyCap "0..*" --> "0..1" TaiKhoan : dữ liệu của ai
     LichSuTruyCap "0..*" --> "0..1" DonHang : đơn được xem
 ```
 
-- Lịch sử truy cập ghi dữ liệu của Người mua, không chỉ của Khách hàng, và luôn cho biết đã xem dữ liệu của ai (US-1102 AC1, CMP-07): mở chi tiết Khách hàng thì trỏ tới Tài khoản; mở chi tiết Đơn hàng thì trỏ tới Đơn hàng, và tới Tài khoản nếu đơn đã gắn; tìm theo số điện thoại thì lưu số đã tìm.
+- Lịch sử truy cập ghi dữ liệu của Người mua, không chỉ của Khách hàng, và luôn cho biết đã xem dữ liệu của ai (US-1102 AC1, CMP-07): mở chi tiết Khách hàng thì trỏ tới Tài khoản; mở chi tiết Đơn hàng thì trỏ tới Đơn hàng và Tài khoản đã đặt đơn; tìm theo số điện thoại thì lưu số đã tìm.
 - Yêu cầu xoá dữ liệu ghi thời điểm nhận và thời điểm hoàn tất (CMP-06).
 - Mỗi Tài khoản có nhiều nhất một Địa chỉ mặc định; chọn mặc định mới thì địa chỉ cũ thôi là mặc định (US-504).
 - Sau khi ẩn danh, Tài khoản chỉ còn hash của email (BR-AUTH-09); họ tên, số điện thoại và sổ địa chỉ bị ẩn danh hoặc xoá (CMP-05).
@@ -138,7 +145,7 @@ flowchart TD
     B -- "Đã ẩn danh" --> K["Không có thao tác Khoá hay Mở khoá"]
 ```
 
-Khoá chỉ chặn đăng nhập. Người bị khoá vẫn đặt hàng như Khách vãng lai được; đơn vãng lai cùng email vẫn gắn vào Tài khoản bị khoá (US-1302 AC4, BR-ORD-08).
+Khoá chặn đăng nhập, nên người bị khoá không đặt đơn được bằng Tài khoản đó; đơn đã đặt trước khi khoá vẫn được xử lý (US-1302 AC4, BR-ORD-12).
 
 Chi tiết Khách hàng ở back-office không hiện sổ địa chỉ và không cho sửa thông tin Khách hàng (US-1301 AC3).
 
@@ -152,15 +159,19 @@ sequenceDiagram
 
     alt Khách hàng đăng nhập được
         KH->>HT: Gửi Yêu cầu xoá dữ liệu trong tài khoản
-    else Khách vãng lai, Tài khoản Chờ kích hoạt hoặc Vô hiệu hoá
+    else Tài khoản Chờ kích hoạt hoặc Vô hiệu hoá
         KH->>QL: Liên hệ kênh hỗ trợ
-        QL->>QL: Xác minh người yêu cầu (Mã đơn, số điện thoại)
-        QL->>HT: Lập Yêu cầu xoá dữ liệu
+        QL->>HT: Ghi nhận Yêu cầu xoá dữ liệu (Chờ xác minh)
+        QL->>QL: Xác minh người yêu cầu là chủ Tài khoản
+        break Xác minh thất bại
+            QL->>HT: Từ chối, nhập lý do (CMP-05.8)
+        end
     end
     HT->>HT: Yêu cầu ở trạng thái Chờ
     loop Tới khi mọi Đơn hàng liên quan ở trạng thái cuối và không còn Hoàn tiền chờ
         HT->>HT: Giữ Chờ
     end
+    QL->>HT: Bắt đầu xử lý (US-1101 AC2)
     HT->>HT: Đang xử lý: ẩn danh họ tên, số điện thoại, email, địa chỉ, email nhận hoá đơn (CMP-05)
     Note over HT: Giữ dữ liệu đơn cho kế toán, thuế: tên công ty, mã số thuế, địa chỉ công ty trên thông tin xuất hoá đơn
     HT->>HT: Tài khoản Đã ẩn danh, chỉ giữ hash email (BR-AUTH-09), thu hồi mọi Phiên (BR-AUTH-06)
@@ -177,4 +188,4 @@ sequenceDiagram
 | US-1101 | CMP-05, CMP-06, BR-AUTH-06, BR-AUTH-09 | 1, 2.2, 3, 4.2 |
 | US-1102 | CMP-07                                 | 3, 4.1         |
 | US-1301 | CMP-07                                 | 1, 3, 4.1      |
-| US-1302 | BR-AUTH-01, 06; BR-ORD-08              | 1, 4.1         |
+| US-1302 | BR-AUTH-01, 06; BR-ORD-12              | 1, 4.1         |
