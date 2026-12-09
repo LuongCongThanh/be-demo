@@ -24,63 +24,19 @@ constructor(private readonly config: ConfigService) {}
 const dbUrl = this.config.get<string>('DATABASE_URL');
 ```
 
-> **Không có ngoại lệ cho việc đọc `process.env` trực tiếp** — trường hợp dưới đây vẫn 100% dùng `ConfigService`, chỉ khác ở **cách gọi**: class extend 1 class khác (vd. `PrismaService extends PrismaClient`) cần giá trị config **trước khi gọi `super()`**, nên phải lấy qua **tham số constructor** (dùng được trước `super()`), không phải `this.config` (chỉ gán được sau `super()`, do TypeScript tự chèn `this.config = config` ngay sau lệnh `super()`):
-
-```ts
-// src/infrastructure/database/prisma.service.ts
-@Injectable()
-export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
-  constructor(config: ConfigService) {
-    super({
-      adapter: new PrismaPg({ connectionString: config.get<string>('DATABASE_URL') }),
-    });
-  }
-}
-```
+> **Không có ngoại lệ cho việc đọc `process.env` trực tiếp** — trường hợp dưới đây vẫn 100% dùng `ConfigService`, chỉ khác ở **cách gọi**: class extend 1 class khác (vd. `PrismaService extends PrismaClient`) cần giá trị config **trước khi gọi `super()`**, nên phải lấy qua **tham số constructor** (dùng được trước `super()`), không phải `this.config` (chỉ gán được sau `super()`, do TypeScript tự chèn `this.config = config` ngay sau lệnh `super()`). Ví dụ thật: [`src/infrastructure/database/prisma.service.ts`](../../../src/infrastructure/database/prisma.service.ts).
 
 ## 2. Đặt tên biến môi trường
 
 - `UPPER_SNAKE_CASE`, tiếng Anh.
 - Prefix theo nhóm chức năng để dễ tìm trong `../../.env`/`.env.example`: `JWT_*`, `REFRESH_TOKEN_*`, `SMTP_*`, `ADMIN_BOOTSTRAP_*`... Biến đứng riêng lẻ không thuộc nhóm nào (`PORT`, `FRONTEND_URL`, `DATABASE_URL`) thì giữ tên ngắn gọn, không cần prefix giả.
-- Đơn vị thời gian dùng string dạng `ms`-compatible (`15m`, `7d`) thay vì số giây/ms trần — khớp cách `token.service.ts`/`auth.controller.ts` đang parse bằng package `ms`.
+- Đơn vị thời gian dùng string dạng `ms`-compatible (`15m`, `7d`) thay vì số giây/ms trần — khớp cách `token.service.ts`/`refresh-token-cookie.util.ts` đang parse bằng package `ms`.
 
 ## 3. Validate lúc startup (fail-fast)
 
-Project khai `EnvironmentVariables` ở `../../src/config/env.validation.ts` bằng `class-validator`/`class-transformer` (đã là dependency sẵn có — không cần thêm Joi/Zod), và truyền hàm `validate` vào `ConfigModule.forRoot`:
-
-```ts
-// src/config/env.validation.ts
-export class EnvironmentVariables {
-  @IsString()
-  @MinLength(1)
-  DATABASE_URL: string;
-
-  @IsOptional()
-  @IsInt()
-  @Min(1)
-  @Max(65535)
-  PORT?: number;
-  // ... các field khác, xem file thật
-}
-
-export function validate(config: Record<string, unknown>): EnvironmentVariables {
-  const validated = plainToInstance(EnvironmentVariables, config, { enableImplicitConversion: true });
-  const errors = validateSync(validated, { skipMissingProperties: false });
-  if (errors.length > 0) {
-    throw new Error(`Biến môi trường không hợp lệ — kiểm tra lại .env: ${/* ... */ ''}`);
-  }
-  return validated;
-}
-```
-
-```ts
-// src/app.module.ts
-ConfigModule.forRoot({ isGlobal: true, validate });
-```
+Project khai `EnvironmentVariables` ở [`src/config/env.validation.ts`](../../../src/config/env.validation.ts) bằng `class-validator`/`class-transformer` (dependency sẵn có — không thêm Joi/Zod) và truyền hàm `validate` vào `ConfigModule.forRoot({ isGlobal: true, validate })` trong `src/app.module.ts`. Cách nạp và kiểm hiện hành (`enableImplicitConversion`, chuỗi rỗng → `undefined`): [12-configuration.md §1](../architecture/12-configuration.md#1-cách-app-nạp-và-kiểm-biến).
 
 Kết quả: **thiếu hoặc sai định dạng 1 biến bắt buộc → app throw ngay lúc `NestFactory.create()`, không boot lên được** — thay vì boot thành công rồi lỗi `undefined`/`500` khi có request đầu tiên chạm tới biến đó (thường là ở production, lúc dở khóc dở cười nhất).
-
-> `enableImplicitConversion: true` khiến `class-transformer` tự chuyển kiểu theo type khai trong class (vd. `PORT?: number` → chuỗi `"8080"` từ `../../.env` được convert thành số `8080`) — nhờ vậy `ConfigService.get('PORT', 8080)` trả về `number` thật, không phải string.
 
 ## 4. Biến bắt buộc vs biến optional
 

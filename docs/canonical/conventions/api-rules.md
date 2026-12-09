@@ -1,6 +1,6 @@
 # Convention: quy tắc phát triển API (NestJS)
 
-> 📖 Xem [README.md](README.md) để biết vị trí file này trong bộ convention. Đây là nguồn quy tắc API; [api-crud-walkthrough.md](api-crud-walkthrough.md) chỉ minh họa trình tự và code mẫu. Shape API (prefix, versioning, envelope lỗi, phân nhóm route) do [`../architecture/03-api.md`](../architecture/03-api.md) định nghĩa. Kiến trúc module (tầng, Port, lỗi, transaction, ranh giới) theo [module-architecture-conventions.md](module-architecture-conventions.md); chất lượng code theo [code-quality-conventions.md](code-quality-conventions.md).
+> 📖 Xem [README.md](README.md) để biết vị trí file này trong bộ convention. Đây là nguồn quy tắc API; [api-crud-walkthrough.md](../../supporting/guides/api-crud-walkthrough.md) (tài liệu bổ trợ) chỉ minh họa trình tự và code mẫu. Shape API (prefix, versioning, envelope lỗi, phân nhóm route) do [`../architecture/03-api.md`](../architecture/03-api.md) định nghĩa. Kiến trúc module (tầng, Port, lỗi, transaction, ranh giới) theo [module-architecture-conventions.md](module-architecture-conventions.md); chất lượng code theo [code-quality-conventions.md](code-quality-conventions.md).
 
 Tài liệu cho **dev tự đọc và tự viết code**, không phải ngữ cảnh để agent tự sinh code. Đây là convention **generic** — business rule và trạng thái implement thật của từng resource sống ở `../architecture/modules/<module>.md`.
 
@@ -41,7 +41,7 @@ Với CRUD đơn giản nhiều bước co lại (§01–04 vài câu, §05/§12
 
 ## B. Quy tắc theo bước
 
-Các mục dưới đây là quy tắc; code mẫu tương ứng ở [api-crud-walkthrough.md](api-crud-walkthrough.md).
+Các mục dưới đây là quy tắc; code mẫu tương ứng ở [api-crud-walkthrough.md](../../supporting/guides/api-crud-walkthrough.md).
 
 ### R1. Request DTO + Validation
 
@@ -155,11 +155,23 @@ Concurrency     request kia nhận lỗi rõ ràng → conditional atomic update
 Service         OrdersService.cancelOrder(id, userId) trong $transaction; refund gọi NGOÀI transaction
 ```
 
-Tên `cancelOrder()` chứ không phải `update()` — đây là hành vi nhiều điều kiện + side-effect; bắt đầu từ "update field `status`" dễ bỏ sót ownership, tồn kho, refund. Code minh hoạ: [api-crud-walkthrough.md § Phụ lục — ví dụ non-CRUD](api-crud-walkthrough.md#phụ-lục-b--ví-dụ-non-crud-cancelorder). Đừng coi transaction chạy được là xong — đối chiếu lại đủ danh sách business rule.
+Tên `cancelOrder()` chứ không phải `update()` — đây là hành vi nhiều điều kiện + side-effect; bắt đầu từ "update field `status`" dễ bỏ sót ownership, tồn kho, refund. Code minh hoạ: [api-crud-walkthrough.md § Phụ lục — ví dụ non-CRUD](../../supporting/guides/api-crud-walkthrough.md#phụ-lục-b--ví-dụ-non-crud-cancelorder). Đừng coi transaction chạy được là xong — đối chiếu lại đủ danh sách business rule.
 
 ## Definition of Done
 
-API chỉ hoàn tất khi business rule và authorization đã rõ, contract/documentation khớp implementation, các checklist áp dụng bên dưới đạt, và PR đã được review. Không dùng Definition of Done này thay cho checklist CRUD/non-CRUD cụ thể.
+Một tính năng (kể cả API) chỉ xong khi:
+
+1. Đúng nghiệp vụ và đáp ứng acceptance criteria; business rule và authorization đã rõ.
+2. Code nằm đúng tầng, đúng trách nhiệm; không phá chiều phụ thuộc ([module-architecture-conventions.md](module-architecture-conventions.md)).
+3. Có xử lý lỗi, validation và authorization phù hợp.
+4. Transaction/concurrency xử lý phù hợp với rủi ro của use case.
+5. Có test cho luồng thành công và các trường hợp lỗi quan trọng (R10).
+6. Build/typecheck/lint/test liên quan và `format:check` đạt.
+7. Không có regression đã biết ở Back-office, Storefront hoặc module phụ thuộc.
+8. API contract, tài liệu (kể cả cây thư mục/đường dẫn) cập nhật trong cùng PR và khớp implementation.
+9. Checklist áp dụng bên dưới và [checklist review PR](code-quality-conventions.md#14-checklist-review-pull-request) đạt; PR đã được review.
+
+Definition of Done không thay cho checklist CRUD/non-CRUD cụ thể.
 
 ## Checklist
 

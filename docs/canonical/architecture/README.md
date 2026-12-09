@@ -25,7 +25,6 @@
 ## 2. Quy ước viết
 
 - Không chép lại quy tắc nghiệp vụ: trích mã `BR-*`, `US-*`, `ADR xxxx`.
-- Phần thiết kế của tài liệu mô tả **kiến trúc mục tiêu** sau tái cấu trúc. Các mục có nhãn **As-built inventory** là phần tách biệt, chỉ kiểm kê trách nhiệm và bằng chứng có trong source hiện tại; không thay thế thiết kế mục tiêu hoặc hàm ý mọi năng lực mục tiêu đã được triển khai.
-- Năng lực/thư mục/bảng chưa có bằng chứng trong source phải được ghi là **target-only / chưa triển khai**. Trạng thái implement tổng thể theo dõi trong [`docs/supporting/plan/`](../../supporting/plan/README.md); inventory nêu rõ phạm vi và nguồn đã kiểm tra.
-- Inventory loại trừ mã sinh tự động, dependency và output build; test được ghi như bằng chứng/phạm vi kiểm thử, không được xem là xác nhận test đã chạy thành công.
+- Phần thiết kế của tài liệu mô tả **kiến trúc mục tiêu** sau tái cấu trúc. Không kiểm kê lại source: chỗ code hiện tại khác mục tiêu chỉ ghi ngắn ở một mục "hiện trạng" của tài liệu sở hữu (ví dụ [11-database.md §7](11-database.md#7-schema-hiện-tại-khác-mục-tiêu), [modules/auth.md §10](modules/auth.md#10-hiện-trạng-triển-khai-as-built)), kèm link Ticket sẽ xử lý.
+- Năng lực/thư mục/bảng chưa có bằng chứng trong source phải được ghi là **target-only / chưa triển khai**. Trạng thái implement tổng thể theo dõi trong [`docs/supporting/plan/`](../../supporting/plan/README.md).
 - Quyết định khó đảo ngược ghi thành ADR ở [`../adr/`](../adr/), tài liệu ở đây chỉ link tới.

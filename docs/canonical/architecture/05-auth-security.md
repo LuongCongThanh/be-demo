@@ -1,6 +1,6 @@
 # 05. Xác thực, phân quyền và bảo mật
 
-> Trạng thái: **Đã chốt cho MVP**. Nguồn nghiệp vụ: [business/02](../business/02-actors-permissions.md), [business/03](../business/03-user-stories.md) E5 và E12, [business/04](../business/04-business-rules.md) `BR-AUTH-*`, [business/06](../business/06-compliance.md), [business/07](../business/07-identity-access.md). Quyết định: [ADR 0005](../adr/0005-four-actor-authorization-model.md), [ADR 0011](../adr/0011-guest-identity-by-order-code-and-phone.md), [ADR 0021](../adr/0021-rbac-permissions-per-route.md), [ADR 0022](../adr/0022-two-fixed-roles-and-link-based-activation.md). Code hiện tại còn khác các mục 2, 3 ở nhiều điểm: xem mục 9.2.
+> Trạng thái: **Đã chốt cho MVP**. Nguồn nghiệp vụ: [business/02](../business/02-actors-permissions.md), [business/03](../business/03-user-stories.md) E5 và E12, [business/04](../business/04-business-rules.md) `BR-AUTH-*`, [business/06](../business/06-compliance.md), [business/07](../business/07-identity-access.md). Quyết định: [ADR 0005](../adr/0005-four-actor-authorization-model.md), [ADR 0011](../adr/0011-guest-identity-by-order-code-and-phone.md), [ADR 0021](../adr/0021-rbac-permissions-per-route.md), [ADR 0022](../adr/0022-two-fixed-roles-and-link-based-activation.md). Code hiện tại còn khác ở nhiều điểm: xem mục 9.
 
 ## 1. Các lớp bảo mật
 
@@ -13,22 +13,17 @@ Control bắt buộc: HTTPS, hash mật khẩu (argon2/bcrypt), access token ng�
 
 ## 2. Xác thực
 
-Áp dụng cho Khách hàng (storefront) và Tài khoản nội bộ (back-office). Quy tắc nghiệp vụ ở `BR-AUTH-*`; bảng này ghi cách hiện thực.
+Áp dụng cho Khách hàng (storefront) và Tài khoản nội bộ (back-office). Mỗi loại thông tin có một nơi giữ:
 
-| Luồng                     | Cách hiện thực                                                                                                                                                                                                                                                                                                                                                                                                   | Nguồn                         |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| Đăng ký Khách hàng        | Body gồm email, họ tên, đồng ý (bắt buộc `true`). Tạo User trạng thái Chờ kích hoạt, **không có mật khẩu**, ghi bằng chứng đồng ý trong cùng transaction. Mọi request hợp lệ về định dạng trả **cùng một phản hồi**                                                                                                                                                                                              | US-501, CMP-01/02, BR-AUTH-01 |
-| Link kích hoạt và Lời mời | Token ngẫu nhiên, chỉ lưu hash, dùng một lần, hết hạn 24 giờ. Tạo token mới thì thu hồi token cũ cùng loại của User. Đặt mật khẩu từ token: ghi hash mật khẩu, `email_verified_at`, trạng thái Hoạt động, gắn đơn vãng lai cùng email (Khách hàng), rồi cấp phiên ngay                                                                                                                                           | BR-AUTH-02, BR-ORD-08         |
-| Mời Quản lý shop          | Chỉ Admin. Body chỉ có email; họ tên để trống tới khi người dùng tự cập nhật. Đổi email: xoá hash mật khẩu, tăng `session_version`, thu hồi refresh token, về Chờ kích hoạt, gửi Lời mời mới — trong một transaction                                                                                                                                                                                             | US-1001, US-1201              |
-| Đăng nhập Google          | Chỉ storefront. Email mới → hỏi đồng ý rồi tạo Khách hàng Hoạt động. Email của Khách hàng Chờ kích hoạt → liên kết, chuyển Hoạt động, thu hồi Link kích hoạt. Email của Tài khoản nội bộ hoặc Đã ẩn danh → lỗi chung                                                                                                                                                                                             | US-502                        |
-| Đăng nhập email/mật khẩu  | Một `POST /auth/login` cho cả hai bề mặt. Client khai bề mặt bằng header `X-Client-Surface` (`storefront` hoặc `backoffice`); server từ chối loại Tài khoản không khớp bằng **cùng lỗi** với sai mật khẩu, không để client tự lọc theo `role` trả về. Header chỉ bắt buộc ở login và Google ([modules/auth.md §4.1](./modules/auth.md#41-header-x-client-surface)). Không khoá Tài khoản; chỉ rate limit (mục 7) | BR-AUTH-07, BR-AUTH-08        |
-| Quên mật khẩu             | Luôn trả "Nếu email tồn tại…". Hoạt động → link đặt lại 1 lần, 1 giờ. Khách hàng Chờ kích hoạt → Link kích hoạt mới. Còn lại không gửi gì. Đặt lại thành công thì thu hồi mọi phiên                                                                                                                                                                                                                              | US-503, US-1203, BR-AUTH-04   |
-| Đổi mật khẩu              | **Một endpoint** cho mọi loại Tài khoản, cần mật khẩu hiện tại. Tăng `session_version`, thu hồi mọi refresh token khác, rồi cấp lại cặp token cho phiên đang dùng                                                                                                                                                                                                                                                | US-507, US-1204, BR-AUTH-06   |
-| Đăng xuất                 | `logout` thu hồi refresh token của thiết bị này; `logout-all` tăng `session_version` và thu hồi mọi refresh token                                                                                                                                                                                                                                                                                                | US-508, US-1205               |
+- Hành vi từng luồng (đăng ký, Link kích hoạt, Lời mời, Google, đăng nhập, quên/đổi mật khẩu, đăng xuất) và quy tắc `BR-AUTH-*`: [business/07 §3](../business/07-identity-access.md#3-luồng), [business/04](../business/04-business-rules.md).
+- Route, body, header `X-Client-Surface` và luồng hiện thực của `auth`: [modules/auth.md §4–5](./modules/auth.md#4-api-thiết-kế-mục-tiêu); route Tài khoản của `user-profile`: [modules/user-profile.md §4](./modules/user-profile.md#4-api-thiết-kế-mục-tiêu).
+- Cơ chế dùng chung (token, phiên, phân quyền, rate limit, log): tài liệu này.
 
-**Token:** access token JWT ngắn hạn (khoảng 15 phút); refresh token ngẫu nhiên, chỉ lưu hash, xoay vòng mỗi lần dùng, mỗi lần xoay cấp hạn mới 7 ngày (`REFRESH_TOKEN_TTL`, BR-AUTH-05); dùng lại một refresh token đã xoay thì thu hồi cả chuỗi (phát hiện token bị lộ). Mỗi thiết bị một phiên.
+**Token email** (Link kích hoạt, Lời mời, link đặt lại): ngẫu nhiên, chỉ lưu hash, dùng một lần; tạo token mới thì thu hồi token cũ cùng loại của User ([11-database.md `auth_email_tokens`](./11-database.md#auth_email_tokens)).
 
-Khách hàng Chờ kích hoạt thiếu bằng chứng bổ sung đồng ý theo BR-AUTH-11 ([04-business-rules.md](../business/04-business-rules.md), [ADR 0026](../adr/0026-auth-legacy-consent-and-coordinated-release.md)). Form gửi phiên bản đã hiển thị; Backend kiểm trước khi ghi qua interface compliance. Thiếu đồng ý/phiên bản không khớp sau kiểm danh tính: `400 consent_required`, chưa dùng link/cấp phiên; link sai: `invalid_link`. Đây là mục tiêu của 103/98, chưa có code.
+**Token phiên:** access token JWT ngắn hạn (khoảng 15 phút); refresh token ngẫu nhiên, chỉ lưu hash, xoay vòng mỗi lần dùng, mỗi lần xoay cấp hạn mới 7 ngày (`REFRESH_TOKEN_TTL`, BR-AUTH-05); dùng lại một refresh token đã xoay thì thu hồi cả chuỗi (phát hiện token bị lộ). Mỗi thiết bị một phiên.
+
+Bù đồng ý cho Khách hàng Chờ kích hoạt thiếu bằng chứng (BR-AUTH-11, [ADR 0026](../adr/0026-auth-legacy-consent-and-coordinated-release.md)): [modules/auth.md §5.1–5.2](./modules/auth.md#51-đăng-ký-và-xác-thực-email-mục-tiêu).
 
 ## 3. Vai trò và phân quyền
 
@@ -54,7 +49,7 @@ Các sự kiện ở BR-AUTH-06 (đặt lại mật khẩu, đăng xuất mọi 
 - Mỗi User có `session_version`; access token mang version lúc cấp.
 - Request có xác thực so version trong token với giá trị hiện tại (cache ngắn trong Redis, nguồn là PostgreSQL). Lệch → 401.
 - Với route back-office, không xác minh được version (Redis và DB lỗi) thì **fail closed**.
-- Đồng thời thu hồi toàn bộ refresh token của User.
+- Đồng thời thu hồi toàn bộ refresh token của User và xoá cache `session_version` của User trong Redis.
 
 ## 6. Audit log
 
@@ -87,62 +82,16 @@ Webhook (VNPay, MoMo, GHN) **không** bị rate limit chung và không cần Red
 - **Che PII** trước khi ghi: email, số điện thoại, tên, địa chỉ, token, mật khẩu, header `Authorization`/`Cookie` và payload webhook thanh toán bị mask hoặc loại bỏ bằng một danh sách field tập trung.
 - **IP chỉ ghi dạng HMAC** (khoá bí mật riêng) — vẫn so khớp được để điều tra gian lận/rate limit, nhưng không đọc ngược ra IP.
 - Log ứng dụng **tự xoá sau 30 ngày** ([business/06 §5](../business/06-compliance.md)). Audit log và bằng chứng đồng ý không phải log ứng dụng và theo thời hạn lưu riêng.
-- Chỉ log lỗi 5xx ở mức `error`; lỗi 4xx không log (theo convention error handling).
+- Mức log theo lỗi (5xx, 4xx): [error-logging-conventions.md §3](../conventions/error-logging-conventions.md#3-log-level--khi-nào-log-gì).
 
-## 9. As-built inventory — security
+## 9. Code còn khác mục tiêu
 
-Phần trên là chính sách mục tiêu. Mục này chỉ ghi thành phần xác thực/phân quyền dùng chung có trong source ngoài `src/modules/`; các flow nghiệp vụ trong `AuthModule` và `UserProfileModule` không thuộc phạm vi inventory này. Tên file được kiểm tra trong source hiện tại; test liệt kê là phạm vi có test, không phải kết quả chạy test.
+Các mục 1–8 là thiết kế mục tiêu. Cơ chế dùng chung chưa có hoặc khác trong code:
 
-| File                                                                          | Trách nhiệm, ký hiệu chính và phụ thuộc đáng kể                                                                                                                                                                             |
-| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/security/contracts/jwt-payload.ts`                                       | `JwtPayload`: `sub`, `email`, `role: AccountType`, `roles`, `permissions` và `sessionVersion`; phụ thuộc enum generated `AccountType` cùng `Permission`.                                                                    |
-| `src/security/contracts/permission.enum.ts`                                   | `Permission`, `STAFF_ROLE_PERMISSIONS`, `ADMIN_ROLE_PERMISSIONS`; enum chứa nhóm catalog/pricing/administration hiện có, Admin map tới toàn enum. Chú thích code xác nhận chưa có `OPERATIONS_*` vì chưa có route vận hành. |
-| `src/security/authentication/current-user.decorator.ts`                       | `CurrentUser` lấy `request.user` và cung cấp nó dưới dạng `JwtPayload` cho handler.                                                                                                                                         |
-| `src/security/authentication/jwt-auth.guard.ts`                               | `JwtAuthGuard` là adapter `AuthGuard('jwt')` của Passport; token và claim được xác minh bởi strategy.                                                                                                                       |
-| `src/security/authorization/account-type/account-type.guard.ts`               | `AccountTypeGuard` đọc metadata account type qua `Reflector` và chặn actor không thuộc nhóm yêu cầu; đây không phải kiểm tra quyền RBAC.                                                                                    |
-| `src/security/authorization/account-type/authorize-account-type.decorator.ts` | `RequireAccountTypes` giữ metadata loại tài khoản; `AuthorizeAccountType()` ghép `JwtAuthGuard`, `AccountTypeGuard` và Swagger bearer cho route.                                                                            |
-| `src/security/authorization/permissions/permissions.decorator.ts`             | `RequirePermissions` lưu danh sách quyền cần thiết làm metadata cho guard.                                                                                                                                                  |
-| `src/security/authorization/permissions/permissions.guard.ts`                 | `PermissionsGuard` yêu cầu mọi quyền khai báo phải có trong JWT; phụ thuộc `JwtPayload`, `Permission` và Nest `Reflector`.                                                                                                  |
-| `src/security/authorization/permissions/authorize.decorator.ts`               | `Authorize()` ghép JWT và permissions guards, cho phép metadata method ghi đè class và loại guard/bearer metadata lặp; dùng Nest metadata và Swagger.                                                                       |
-| `src/security/authorization/ownership/owned-resource.decorator.ts`            | `OwnedResourceOptions` khai báo route param và callback `fetch(id, prisma)`; decorator đặt metadata cho guard.                                                                                                              |
-| `src/security/authorization/ownership/ownership.guard.ts`                     | `OwnershipGuard` trả 404 khi thiếu resource, 403 khi sai chủ, cho phép đúng chủ và bỏ qua kiểm tra với `ADMIN`; phụ thuộc `PrismaService`, `Reflector`, `JwtPayload`. Không khẳng định mọi route đã wire guard này.         |
-| `src/common/validation/is-strong-password.decorator.ts`                       | `IsStrongPassword()` định nghĩa policy mật khẩu được CLI và env validator tái sử dụng.                                                                                                                                      |
-| `src/config/env.validation.ts`                                                | `validate()` yêu cầu `DATABASE_URL`, JWT secret tối thiểu 32 ký tự, bootstrap email/password và kiểm tra biến optional đang dùng; `ADMIN_BOOTSTRAP_PASSWORD` dùng policy mạnh.                                              |
-| `src/infrastructure/mail/mail.module.ts`                                      | `MailModule` đăng ký và export `MailService`.                                                                                                                                                                               |
-| `src/infrastructure/mail/mail.service.ts`                                     | `MailService` gửi mã xác minh/link reset qua SMTP khi đủ cấu hình; nếu không có SMTP log thông báo dev do caller cung cấp, không log raw code/token. Phụ thuộc nodemailer/ConfigService.                                    |
-| `src/app.module.ts`                                                           | Cài `ThrottlerModule` + `ThrottlerGuard` toàn cục với 20 request/phút và `AllExceptionsFilter`; đây là throttling tại app, không phải bằng chứng cho Redis-backed rate limiting.                                            |
-
-Unit specs cross-cutting về security:
-
-| File                                                                 | Phạm vi kiểm tra                                                                          |
-| -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `src/security/authorization/permissions/authorize.decorator.spec.ts` | Guard metadata, class/method override, bearer metadata và loại bỏ guard/bearer lặp.       |
-| `src/security/authorization/permissions/permissions.guard.spec.ts`   | Metadata lookup, user thiếu, thiếu quyền và yêu cầu đủ mọi quyền.                         |
-| `src/security/authorization/ownership/ownership.guard.spec.ts`       | Metadata vắng mặt, user thiếu, ADMIN bypass, resource không tồn tại, sai chủ và đúng chủ. |
-
-E2E system/shared của runtime được liệt kê tại [02-modules.md §5.3](./02-modules.md#53-test-và-repository-entrypoints-liên-quan). E2E auth thuộc phạm vi [modules/auth.md](./modules/auth.md), e2e hồ sơ và Quản lý shop thuộc [modules/user-profile.md](./modules/user-profile.md); không lặp tại inventory cross-cutting này.
-
-### 9.1 Target-only hoặc chưa được chứng minh ở phạm vi này
-
-- Redis fail-closed, cache `session_version`, IP HMAC, mask PII tập trung và phiên vãng lai là yêu cầu/thiết kế mục tiêu, chưa có trong code. Rate limit hiện chạy trong bộ nhớ process ([03-api.md §1](./03-api.md#1-request-pipeline)).
-- Đăng nhập Google đã có: `POST /auth/google` kiểm Google ID token bằng `google-auth-library` (`src/modules/auth/data/google/google-oauth-identity.verifier.ts`), liên kết qua cột `users.google_subject`. Hành vi và chỗ khác thiết kế mục tiêu: [modules/auth.md §10.1](./modules/auth.md#101-ranh-giới-và-hành-vi-hiện-tại).
-- Kiểm chữ ký VNPay/MoMo có code trong `src/modules/payment/infrastructure/` (`gateway-signature.ts`, `vnpay.gateway.ts`, `momo.gateway.ts`) nhưng chưa có route IPN/webhook nào gọi tới.
-- `OwnedResource`/`OwnershipGuard` là building blocks có code và unit spec; không có căn cứ trong inventory này để khẳng định route nghiệp vụ nào đang áp dụng chúng.
-- Sổ địa chỉ thuộc module `user-profile` ([ADR 0023](../adr/0023-split-identity-into-auth-and-user-profile.md)). `customer_addresses` đã có (migration `20261122190000_customer_profile_addresses`, model trong `prisma/schema/identity.prisma`) và được quản lý qua `GET`/`POST /me/addresses`, `PATCH`/`DELETE /me/addresses/:addressId`, cùng `PATCH /me` cho hồ sơ (`me.controller.ts`, chỉ `CUSTOMER`).
-
-### 9.2 Code còn khác mục 2, 3 (theo ADR 0022)
-
-Đến khi các Ticket theo ADR 0022 xong, code hiện tại vẫn chạy theo cách cũ. Đừng coi các mục 2, 3 là hành vi hiện tại ở những điểm sau:
-
-- Đăng ký nhận mật khẩu và số điện thoại ngay (`RegisterDto`), không nhận đồng ý dữ liệu, nên **chưa lưu bằng chứng đồng ý** (CMP-01/02).
-- Xác thực email bằng mã 6 chữ số, hạn 10 phút, tối đa 5 lần nhập sai (`token.service.ts`, `auth-rules.ts`), không phải Link kích hoạt.
-- Admin tạo Staff kèm mật khẩu ban đầu (`CreateStaffDto.password`); chưa có Lời mời, chưa sửa được email Staff.
-- Đăng nhập khoá Tài khoản 15 phút sau 5 lần sai (`session.service.ts`, các cột `failed_login_count`, `locked_until`, `lock_cycles_24h`).
-- `POST /auth/login` chưa đọc `X-Client-Surface`; storefront tự lọc theo `role`, CMS tự chặn `CUSTOMER` bằng 403 riêng.
-- Còn API và màn hình Vai trò tuỳ biến: `/admin/roles`, `/admin/internal-accounts/:accountId/roles` (`admin-role.controller.ts`), CMS `src/modules/roles/` và `InternalAccountRoles.vue`.
-- Chưa có endpoint đổi mật khẩu (`PUT /me/password`); vẫn còn `verify-email`, `resend-verification`, `reset-password`, `GET /auth/me` và 9 route Vai trò ([modules/auth.md §4.5](./modules/auth.md#45-gỡ-bỏ-so-với-code-hiện-tại-breaking-change)).
-
-- Rà soát 2026-12-09: chưa có bù đồng ý cho dữ liệu cũ/kiểm `policyVersion` (103/98), chưa chuyển dữ liệu theo 104. `logout-all` hiện chỉ thu hồi refresh token, chưa tăng `session_version` để thu hồi access ngay (100). Nội dung mục tiêu không phải hành vi đã triển khai.
+- Redis fail-closed, cache `session_version`, IP HMAC, che PII tập trung và phiên truy cập đơn của Khách vãng lai chưa có. Rate limit chạy trong bộ nhớ process, chưa khoá theo IP + email ([03-api.md §1](./03-api.md#1-request-pipeline)).
+- Kiểm chữ ký VNPay/MoMo có code trong `src/modules/payment/infrastructure/` nhưng chưa route IPN/webhook nào gọi tới.
+- `OwnedResource`/`OwnershipGuard` có code và unit spec nhưng chưa route nào gắn.
+- Luồng xác thực và Vai trò còn chạy theo cách trước [ADR 0022](../adr/0022-two-fixed-roles-and-link-based-activation.md) (đăng ký có mật khẩu, mã 6 số, khoá đăng nhập, Vai trò tuỳ biến, chưa có `X-Client-Surface`, `logout-all` chưa tăng `session_version`...): danh sách duy nhất ở [modules/auth.md §10](./modules/auth.md#10-hiện-trạng-triển-khai-as-built).
 
 ## 10. Sơ đồ
 
@@ -177,79 +126,10 @@ flowchart LR
     dev -->|"npm run db:seed (tạo Admin)"| db
 ```
 
-### 10.2. Đăng nhập, refresh, đăng xuất
+### 10.2. Luồng
 
-```mermaid
-sequenceDiagram
-    participant C as Client (Storefront hoặc CMS)
-    participant API as Backend /auth
-    participant DB as PostgreSQL
+Sơ đồ luồng ở tài liệu nghiệp vụ, không vẽ lại ở đây:
 
-    C->>API: POST /auth/login (email, mật khẩu) + header X-Client-Surface
-    API->>DB: Tìm User theo email
-    alt Không Hoạt động, sai mật khẩu, hoặc sai bề mặt
-        API-->>C: 401 "Email hoặc mật khẩu không đúng"
-    else Hợp lệ
-        API->>DB: Lưu hash refresh token (hạn 7 ngày)
-        API-->>C: access token (~15 phút) + cookie refresh HttpOnly
-    end
-
-    Note over C,API: Access token hết hạn
-    C->>API: POST refresh (cookie)
-    API->>DB: Thu hồi refresh token cũ, lưu token mới (hạn 7 ngày)
-    API-->>C: access token mới + cookie mới
-
-    C->>API: POST logout
-    API->>DB: Thu hồi refresh token của thiết bị này
-    C->>API: POST logout-all
-    API->>DB: Tăng session_version, thu hồi mọi refresh token
-```
-
-### 10.3. Kích hoạt từ Link kích hoạt hoặc Lời mời
-
-```mermaid
-sequenceDiagram
-    participant C as Client
-    participant API as Backend
-    participant DB as PostgreSQL
-    participant M as SMTP
-
-    Note over API,M: Lúc đăng ký (Khách hàng) hoặc lúc Admin mời (Quản lý shop)
-    API->>DB: Tạo User Chờ kích hoạt, thu hồi token cũ cùng loại, lưu hash token mới (24 giờ)
-    API->>M: Gửi link chứa token gốc
-
-    C->>API: POST đặt mật khẩu (token, mật khẩu)
-    API->>DB: Tìm token theo hash, kiểm chưa dùng, chưa thu hồi, chưa hết hạn và đúng trạng thái
-    alt Token không còn hiệu lực
-        API-->>C: 400 link không còn hiệu lực
-    else Hợp lệ
-        opt Khách hàng thiếu Bằng chứng đồng ý
-            API-->>C: 400 consent_required, chưa dùng link
-            C->>API: Gửi lại token, mật khẩu, consent=true, policyVersion
-        end
-        Note over API,DB: Chỉ tiếp tục khi đủ đồng ý; băm mật khẩu trước giao dịch
-        API->>DB: Khoá Tài khoản, kiểm lại token/trạng thái, một transaction ghi đồng ý nếu thiếu, mật khẩu, xác thực email, Hoạt động, dùng token, cấp phiên
-        API-->>C: Phiên mới sau commit; điểm kích hoạt cho Ticket 30 gắn đơn
-    end
-```
-
-### 10.4. Khoá Tài khoản Khách hàng (US-1302)
-
-```mermaid
-sequenceDiagram
-    participant CMS as Back-office
-    participant API as Backend
-    participant DB as PostgreSQL
-    participant R as Redis
-
-    CMS->>API: POST /admin/customers/:id/disable { reason }
-    API->>API: Kiểm Quyền của Quản lý shop hoặc Admin
-    API->>DB: Một transaction: status Vô hiệu hoá, session_version += 1, thu hồi refresh token, thu hồi Link kích hoạt và link đặt lại còn hạn, ghi audit có lý do
-    API->>R: Xoá cache session_version của User
-    API-->>CMS: 200, Tài khoản Vô hiệu hoá
-
-    Note over API: Request kế tiếp của Khách hàng
-    API->>R: Đọc session_version (miss thì đọc DB)
-    API-->>API: Lệch version trong access token → 401
-    Note over API: Refresh token đã thu hồi → refresh cũng 401, storefront về Khách vãng lai
-```
+- Đăng ký và kích hoạt: [business/07 §3.1](../business/07-identity-access.md#31-đăng-ký-và-kích-hoạt-tài-khoản-khách-hàng-us-501); Lời mời Quản lý shop: [§3.3](../business/07-identity-access.md#33-mời-và-kích-hoạt-quản-lý-shop-us-1001-us-1201).
+- Đăng nhập, quên mật khẩu, đổi mật khẩu và đăng xuất: [business/07 §3.4–3.6](../business/07-identity-access.md#34-đăng-nhập-email-và-mật-khẩu-us-502-us-1202); token và phiên: mục 2, 5.
+- Khoá Tài khoản Khách hàng (US-1302): [business/08 §4.1](../business/08-customer-account.md#41-khoá-và-mở-khoá-tài-khoản-khách-hàng-us-1302); route: [modules/user-profile.md §4.6](./modules/user-profile.md#46-back-office-quản-lý-shop-và-admin-khách-hàng-4).

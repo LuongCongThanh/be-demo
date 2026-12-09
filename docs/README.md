@@ -24,11 +24,12 @@ Thứ tự đọc:
 
 ## Tài liệu bổ trợ
 
-| Thư mục                                       | Giữ gì                                                                                                        |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| [supporting/plan/](supporting/plan/README.md) | Tracker: Ticket (`tasks/{todo,done,wontfix}`) và Initiative; trạng thái implement thực tế chỉ ghi ở đây       |
-| [supporting/research/](supporting/research/)  | Nghiên cứu và tài liệu học (pháp lý, GHN, handbook kiểm thử); chỉ thành yêu cầu khi Ticket hoặc ADR chấp nhận |
-| [supporting/archive/](supporting/archive/)    | Chỉ một `README.md`: path và commit cuối của tài liệu đã xoá, để tra bằng git                                 |
+| Thư mục                                           | Giữ gì                                                                                                        |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| [supporting/plan/](supporting/plan/README.md)     | Tracker: Ticket (`tasks/{todo,done,wontfix}`) và Initiative; trạng thái implement thực tế chỉ ghi ở đây       |
+| [supporting/guides/](supporting/guides/README.md) | Hướng dẫn từng bước kèm code mẫu (CRUD walkthrough); minh hoạ cho `canonical/conventions/`, không phải luật   |
+| [supporting/research/](supporting/research/)      | Nghiên cứu và tài liệu học (pháp lý, GHN, handbook kiểm thử); chỉ thành yêu cầu khi Ticket hoặc ADR chấp nhận |
+| [supporting/archive/](supporting/archive/)        | Chỉ một `README.md`: path và commit cuối của tài liệu đã xoá, để tra bằng git                                 |
 
 ## Trạng thái tài liệu
 
@@ -57,6 +58,7 @@ docs/
 ├── openapi/            # openapi.json: API Contract
 └── supporting/         # TÀI LIỆU BỔ TRỢ
     ├── plan/           # README, tasks/{todo,done,wontfix}
+    ├── guides/         # hướng dẫn từng bước kèm code mẫu
     ├── research/       # pháp lý, GHN, handbook kiểm thử
     └── archive/        # README: chỉ mục tài liệu đã xoá
 ```

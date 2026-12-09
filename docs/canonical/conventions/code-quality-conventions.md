@@ -133,7 +133,7 @@ Giới hạn kích thước file (150/200 dòng, miễn trừ): [module-architec
 
 ## 14. Checklist review Pull Request
 
-Chỉ áp dụng nhóm liên quan đến phạm vi thay đổi.
+Chỉ áp dụng nhóm liên quan đến phạm vi thay đổi. PR thêm/sửa API dùng thêm checklist CRUD/non-CRUD ở [api-rules.md](api-rules.md#checklist); mục đã có trong [Definition of Done](api-rules.md#definition-of-done) (test, build/lint/typecheck, tài liệu) không lặp ở đây.
 
 **Architecture**
 
@@ -161,22 +161,13 @@ Chỉ áp dụng nhóm liên quan đến phạm vi thay đổi.
 **Testing và delivery**
 
 - [ ] Unit/integration test phù hợp đã thêm hoặc cập nhật; regression test cho bug đã sửa; test độc lập.
-- [ ] Build, lint, typecheck, test, `format:check` đạt; Swagger diff rỗng khi chỉ refactor.
-- [ ] Import path và module provider cập nhật; không đổi hành vi ngoài phạm vi ticket.
-- [ ] Tài liệu cây thư mục/đường dẫn và API contract cập nhật trong cùng PR.
+- [ ] Build, lint, typecheck, test, `format:check` đạt.
+- [ ] Swagger diff rỗng khi chỉ refactor; import path và module provider cập nhật; không đổi hành vi ngoài phạm vi ticket.
 - [ ] PR nêu rõ thay đổi, rủi ro và cách kiểm chứng.
 
 ## 15. Definition of Done cho một tính năng
 
-1. Đúng nghiệp vụ và đáp ứng acceptance criteria.
-2. Code nằm đúng tầng, đúng trách nhiệm; không phá chiều phụ thuộc.
-3. Có xử lý lỗi, validation và authorization phù hợp.
-4. Transaction/concurrency xử lý phù hợp với rủi ro của use case.
-5. Có test cho luồng thành công và các trường hợp lỗi quan trọng.
-6. Build/typecheck/lint/test liên quan đạt.
-7. Không có regression đã biết ở Back-office, Storefront hoặc module phụ thuộc.
-8. API contract và tài liệu liên quan được cập nhật; với API mới còn phải đạt Definition of Done và checklist ở [api-rules.md](api-rules.md#definition-of-done).
-9. PR được review theo checklist trên.
+Một Definition of Done duy nhất cho mọi tính năng, kể cả API: [api-rules.md](api-rules.md#definition-of-done).
 
 ---
 

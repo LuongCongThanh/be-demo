@@ -100,4 +100,4 @@ Polling chỉ đối soát các Vận đơn cần kiểm tra. Khi truy vấn GHN
 
 - Authorization Code + PKCE; server đổi code lấy ID token, xác minh `aud`, `iss`, chữ ký và `email_verified`.
 - Liên kết theo email theo US-502; email thuộc Tài khoản nội bộ bị từ chối (US-502 AC4).
-- Đăng nhập Google được tính là xác thực email (kích hoạt gắn đơn BR-ORD-08). Chi tiết: [05-auth-security.md](./05-auth-security.md) §2.
+- Đăng nhập Google được tính là xác thực email (kích hoạt gắn đơn BR-ORD-08). Chi tiết: [business/07 §3.2](../business/07-identity-access.md#32-đăng-nhập-google-trên-storefront-us-502).

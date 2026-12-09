@@ -55,7 +55,7 @@ Test chạm bộ đếm: `inventory/application/admin-inventory.service.spec.ts`
 - [ ] `InventoryService.reserve`, `convertReservations`, `releaseReservations`; `getAvailability` và `AdminInventoryService` tính từ bản ghi.
 - [ ] Bỏ `reservedQuantity` khỏi `CheckoutLine` hoặc thay bằng số tính từ bản ghi; fingerprint Tính thử không đổi (Ticket 75).
 - [ ] Sửa fixture, seed và các test trong danh sách trên.
-- [ ] Sửa tài liệu: ADR 0003 mục Trạng thái triển khai, [04-data-consistency.md](../../../../canonical/architecture/04-data-consistency.md) §2 (bỏ câu "lưu bộ đếm `reserved` để đọc O(1)" và khối "Chưa triển khai" phần Giữ hàng), [modules/inventory.md](../../../../canonical/architecture/modules/inventory.md) §3, [11-database.md](../../../../canonical/architecture/11-database.md) §7.1.
+- [ ] Sửa tài liệu: ADR 0003 mục Trạng thái triển khai, [04-data-consistency.md](../../../../canonical/architecture/04-data-consistency.md) §2 (bỏ câu "lưu bộ đếm `reserved` để đọc O(1)" và khối "Chưa triển khai" phần Giữ hàng), [modules/inventory.md](../../../../canonical/architecture/modules/inventory.md) §3, [11-database.md §7](../../../../canonical/architecture/11-database.md#7-schema-hiện-tại-khác-mục-tiêu).
 
 ### Tiêu chí hoàn tất
 

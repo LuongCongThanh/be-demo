@@ -1,6 +1,6 @@
 # Traceability Backend: luật → kịch bản → tầng
 
-**Trạng thái:** Đã chốt cho MVP (2026-11-28). Luật gốc: [02-actors-permissions.md](../business/02-actors-permissions.md), [04-business-rules.md](../business/04-business-rules.md), [05-order-lifecycle.md](../business/05-order-lifecycle.md), [06-compliance.md](../business/06-compliance.md). Cách chọn tầng: [strategy.md](strategy.md). Kịch bản của handbook không có luật tương ứng (N/A, khoảng trống cần BA) ghi ở `docs/testing/handbook-mapping.md` của repo workspace.
+**Trạng thái:** Đã chốt cho MVP (2026-11-28). Luật gốc: [02-actors-permissions.md](../business/02-actors-permissions.md), [04-business-rules.md](../business/04-business-rules.md), [05-order-lifecycle.md](../business/05-order-lifecycle.md), [06-compliance.md](../business/06-compliance.md). Cách chọn tầng: [strategy.md](strategy.md). Kịch bản của handbook không có luật tương ứng (N/A, khoảng trống cần BA) ghi ở `docs/canonical/testing/handbook-mapping.md` của repo workspace.
 
 Cột:
 

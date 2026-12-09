@@ -1,20 +1,20 @@
 # CRUD walkthrough: tạo 1 resource từ đầu tới PR
 
-> 📖 Quy tắc (vì sao, khi nào bắt buộc) nằm ở [api-rules.md](api-rules.md) — file này chỉ là các bước + code mẫu. Thiết kế DB đích: [`../architecture/11-database.md`](../architecture/11-database.md); cách viết schema/Prisma Client: [prisma-conventions.md](prisma-conventions.md).
+> **Tài liệu bổ trợ**: chỉ tham khảo, không phải luật. Quy tắc (vì sao, khi nào bắt buộc) nằm ở [api-rules.md](../../canonical/conventions/api-rules.md) — file này chỉ là các bước + code mẫu. Thiết kế DB đích: [`11-database.md`](../../canonical/architecture/11-database.md); cách viết schema/Prisma Client: [prisma-conventions.md](../../canonical/conventions/prisma-conventions.md).
 
-Dùng placeholder **`Resource`/`resource`** — class và feature folder dùng số ít (`Product`, `product/`), route dùng số nhiều (`/products`). Business rule cụ thể của resource sống ở `../architecture/modules/<module>.md`.
+Dùng placeholder **`Resource`/`resource`** — class và feature folder dùng số ít (`Product`, `product/`), route dùng số nhiều (`/products`). Business rule cụ thể của resource sống ở `docs/canonical/architecture/modules/<module>.md`.
 
-Các ví dụ trong file này minh họa **trình tự các bước** cho resource CRUD generic. Service gọi Persistence Port (adapter Prisma nằm ở `infrastructure/`), ném lỗi từ `src/common/errors/` và mở giao dịch bằng `TransactionRunner`, theo [module-architecture-conventions.md](module-architecture-conventions.md). Ví dụ thật: [`src/modules/voucher/`](../../../src/modules/voucher/).
+Các ví dụ trong file này minh họa **trình tự các bước** cho resource CRUD generic. Service gọi Persistence Port (adapter Prisma nằm ở `infrastructure/`), ném lỗi từ `src/common/errors/` và mở giao dịch bằng `TransactionRunner`, theo [module-architecture-conventions.md](../../canonical/conventions/module-architecture-conventions.md). Ví dụ thật: [`src/modules/voucher/`](../../../src/modules/voucher/).
 
 ## B0. Requirement / Contract (rút gọn cho CRUD)
 
 - Requirement: quản lý 1 loại dữ liệu (tạo/sửa/xoá/liệt kê).
 - Business rule: field nào server tự sinh, field nào unique, FK nào chặn xoá (cascade/restrict/set null) — mỗi resource khác nhau.
-- Contract: `POST/GET/GET/PATCH/DELETE /resources`, gần như map 1-1 với model (trừ field server tự sinh). API nghiệp vụ không được rút gọn bước này ([api-rules.md §C](api-rules.md#c-businessuse-case-api-non-crud)).
+- Contract: `POST/GET/GET/PATCH/DELETE /resources`, gần như map 1-1 với model (trừ field server tự sinh). API nghiệp vụ không được rút gọn bước này ([api-rules.md §C](../../canonical/conventions/api-rules.md#c-businessuse-case-api-non-crud)).
 
 ## B1. Model trong `prisma/schema/schema.prisma`
 
-Đối chiếu với [`11-database.md`](../architecture/11-database.md) trước, rồi khai báo (hoặc kiểm tra) model:
+Đối chiếu với [`11-database.md`](../../canonical/architecture/11-database.md) trước, rồi khai báo (hoặc kiểm tra) model:
 
 ```prisma
 model Resource {
@@ -28,11 +28,11 @@ model Resource {
 }
 ```
 
-Schema tách nhiều file theo [prisma-conventions.md §1](prisma-conventions.md#1-vị-trí-file); Prisma tự merge cả thư mục (`prisma7.config.ts` trỏ `schema: "prisma/schema"`), không cần import. Kiểu `id` (uuid hay autoincrement) quyết định pipe ở B6. Chi tiết: [prisma-conventions.md](prisma-conventions.md).
+Schema tách nhiều file theo [prisma-conventions.md §1](../../canonical/conventions/prisma-conventions.md#1-vị-trí-file); Prisma tự merge cả thư mục (`prisma7.config.ts` trỏ `schema: "prisma/schema"`), không cần import. Kiểu `id` (uuid hay autoincrement) quyết định pipe ở B6. Chi tiết: [prisma-conventions.md](../../canonical/conventions/prisma-conventions.md).
 
 ## B2. Migration + generate
 
-Thực hiện migration, generate và seed theo [Prisma conventions §3, §5](prisma-conventions.md). Ở Prisma v7, `migrate dev` không tự chạy `generate`/seed. Chỉ dùng `migrate dev` trên database dev.
+Thực hiện migration, generate và seed theo [Prisma conventions §3, §5](../../canonical/conventions/prisma-conventions.md). Ở Prisma v7, `migrate dev` không tự chạy `generate`/seed. Chỉ dùng `migrate dev` trên database dev.
 
 ## B3. Scaffold
 
@@ -64,7 +64,7 @@ src/modules/resource/
   resource.module.ts
 ```
 
-Nest CLI có thể tạo cấu trúc theo tên resource; đặt các file trong feature folder theo [coding-style-conventions.md](coding-style-conventions.md). Sau CLI, xoá `entities/` và test rỗng; hoàn thiện validation/Swagger; dùng pagination dùng chung thay vì tạo bản riêng.
+Nest CLI có thể tạo cấu trúc theo tên resource; đặt các file trong feature folder theo [coding-style-conventions.md](../../canonical/conventions/coding-style-conventions.md). Sau CLI, xoá `entities/` và test rỗng; hoàn thiện validation/Swagger; dùng pagination dùng chung thay vì tạo bản riêng.
 
 ## B4. Request DTO
 
@@ -93,11 +93,11 @@ import { CreateResourceDto } from '#src/modules/resource/admin/dto/create-resour
 export class UpdateResourceDto extends PartialType(CreateResourceDto) {}
 ```
 
-Quy tắc validation và DTO: [api-rules.md §R1](api-rules.md#r1-request-dto--validation).
+Quy tắc validation và DTO: [api-rules.md §R1](../../canonical/conventions/api-rules.md#r1-request-dto--validation).
 
 ## B5. Service, Port và adapter
 
-Quy tắc về Port, lỗi và pre-fetch: [api-rules.md §R2–R3](api-rules.md#r2-service--use-case); Prisma Client và transaction: [prisma-conventions.md §4](prisma-conventions.md#4-prisma-client-trong-nestjs).
+Quy tắc về Port, lỗi và pre-fetch: [api-rules.md §R2–R3](../../canonical/conventions/api-rules.md#r2-service--use-case); Prisma Client và transaction: [prisma-conventions.md §4](../../canonical/conventions/prisma-conventions.md#4-prisma-client-trong-nestjs).
 
 ```ts
 // domain/resource.model.ts
@@ -169,11 +169,11 @@ export class PrismaResourceRepository extends ResourceRepository {
 providers: [ResourceService, PrismaResourceRepository, { provide: ResourceRepository, useExisting: PrismaResourceRepository }],
 ```
 
-Nếu use case cần atomicity, service bọc công việc trong `transactionRunner.run(async () => { ... })` theo [api-rules.md §R4](api-rules.md#r4-transaction) và [prisma-conventions.md §4.1](prisma-conventions.md#41-transaction).
+Nếu use case cần atomicity, service bọc công việc trong `transactionRunner.run(async () => { ... })` theo [api-rules.md §R4](../../canonical/conventions/api-rules.md#r4-transaction) và [prisma-conventions.md §4.1](../../canonical/conventions/prisma-conventions.md#41-transaction).
 
 ## B6. Controller
 
-Ranh giới controller, authorization và response DTO: [api-rules.md §R5, §R7](api-rules.md#r5-authorization-checkpoint).
+Ranh giới controller, authorization và response DTO: [api-rules.md §R5, §R7](../../canonical/conventions/api-rules.md#r5-authorization-checkpoint).
 
 ```ts
 // resource.controller.ts
@@ -238,11 +238,11 @@ export class ResourceController {
 }
 ```
 
-Controller chỉ nhận request, gọi service và đổi Domain Model sang Response DTO bằng mapper (`admin/mappers/`); `findAll` map từng phần tử của `data` tương tự. Chi tiết route/status, authorization, error mapping và ID pipe nằm ở [api-rules.md §R1, §R5–R6](api-rules.md#r1-request-dto--validation).
+Controller chỉ nhận request, gọi service và đổi Domain Model sang Response DTO bằng mapper (`admin/mappers/`); `findAll` map từng phần tử của `data` tương tự. Chi tiết route/status, authorization, error mapping và ID pipe nằm ở [api-rules.md §R1, §R5–R6](../../canonical/conventions/api-rules.md#r1-request-dto--validation).
 
 ## B7. Response DTO
 
-Khai báo response DTO allow-list khi contract cần ổn định hoặc model có field không được công khai ([quy tắc §R7](api-rules.md#r7-response-dto--serialization)):
+Khai báo response DTO allow-list khi contract cần ổn định hoặc model có field không được công khai ([quy tắc §R7](../../canonical/conventions/api-rules.md#r7-response-dto--serialization)):
 
 ```ts
 export class ResourceResponseDto {
@@ -261,12 +261,12 @@ export class PaginatedResourceResponseDto {
 
 ## B8. Swagger
 
-Quy tắc: [§R8](api-rules.md#r8-swagger--openapi). Mẫu:
+Quy tắc: [§R8](../../canonical/conventions/api-rules.md#r8-swagger--openapi). Mẫu:
 
 ```ts
 // src/common/swagger/api-tags.ts — nguồn duy nhất, openapi.ts tự addTag từ đây
 export const API_TAGS = {
-  RESOURCES: { name: 'Resources', description: 'Resource CRUD — writes gated to MASTER_ADMIN, reads public' },
+  RESOURCES: { name: 'Resources', description: 'Resource CRUD — writes need RESOURCE_MANAGE, reads public' },
 } as const;
 
 @ApiTags(API_TAGS.RESOURCES.name)
@@ -283,11 +283,11 @@ verify(@Body() dto: VerifyEmailDto) { ... }
 findOne(@Param('id', ParseUUIDPipe) id: string) { ... }
 ```
 
-Sau khi cập nhật endpoint, đồng bộ Postman theo [api-rules.md §R8](api-rules.md#r8-swagger--openapi).
+Sau khi cập nhật endpoint, đồng bộ Postman theo [api-rules.md §R8](../../canonical/conventions/api-rules.md#r8-swagger--openapi).
 
 ## B9. Testing
 
-Chiến lược và mức test cần có: [api-rules.md §R10](api-rules.md#r10-testing). Các ví dụ dưới đây minh họa cách dựng unit/e2e test trong repository.
+Chiến lược và mức test cần có: [api-rules.md §R10](../../canonical/conventions/api-rules.md#r10-testing). Các ví dụ dưới đây minh họa cách dựng unit/e2e test trong repository.
 
 ### a. Service unit test
 
@@ -394,19 +394,19 @@ describe('Resources (e2e)', () => {
 
 - CRUD scaffold: `nest g resource modules/resource` — thay `resource` bằng tên feature số ít, chọn REST API và CRUD entry points ([B3](#b3-scaffold)).
 - API nghiệp vụ: `nest g controller RESOURCE_NAME --no-spec` hoặc `nest g service RESOURCE_NAME --no-spec`.
-- Chỉ dùng `nest g module RESOURCE_NAME` khi thực sự cần một Nest module mới. Kiểm tra folder/file đích theo [coding-style-conventions.md](coding-style-conventions.md).
+- Chỉ dùng `nest g module RESOURCE_NAME` khi thực sự cần một Nest module mới. Kiểm tra folder/file đích theo [coding-style-conventions.md](../../canonical/conventions/coding-style-conventions.md).
 
 ### Prisma và npm scripts
 
-Lệnh Prisma, kể cả `--config prisma7.config.ts`, nằm trong [prisma-conventions.md §7](prisma-conventions.md#7-lệnh-cli-hay-dùng). Các script dự án chuẩn được khai trong `package.json`; thường dùng `npm run test`, `npm run test:e2e`, `npm run lint`, `npm run typecheck` và `npm run build`.
+Lệnh Prisma, kể cả `--config prisma7.config.ts`, nằm trong [prisma-conventions.md §7](../../canonical/conventions/prisma-conventions.md#7-lệnh-cli-hay-dùng). Các script dự án chuẩn được khai trong `package.json`; thường dùng `npm run test`, `npm run test:e2e`, `npm run lint`, `npm run typecheck` và `npm run build`.
 
-Sau khi cập nhật Swagger endpoint, đồng bộ Postman bằng `npm run start:dev` rồi `npm run postman:sync` ([api-rules.md §R8](api-rules.md#r8-swagger--openapi)).
+Sau khi cập nhật Swagger endpoint, đồng bộ Postman bằng `npm run start:dev` rồi `npm run postman:sync` ([api-rules.md §R8](../../canonical/conventions/api-rules.md#r8-swagger--openapi)).
 
 Git/PR: xem [git flow](../../agents/git-flow.md).
 
 ## Phụ lục B — Ví dụ non-CRUD: `cancelOrder`
 
-Minh hoạ cho [api-rules.md §C](api-rules.md#c-businessuse-case-api-non-crud) — chưa implement; đối chiếu schema thật trước khi dùng.
+Minh hoạ cho [api-rules.md §C](../../canonical/conventions/api-rules.md#c-businessuse-case-api-non-crud) — chưa implement; đối chiếu schema thật trước khi dùng.
 
 ```ts
 // OrderService.cancelOrder — Port thay cho `tx`: adapter tự nhập vào giao dịch đang mở

@@ -2,9 +2,9 @@
 
 > Trạng thái: **Đã chốt cho MVP** ([quy ước](../../../README.md#trạng-thái-tài-liệu)). Bảng: [`../11-database.md`](../11-database.md). Ranh giới: [`../02-modules.md`](../02-modules.md). Nguồn nghiệp vụ: [business/02](../../business/02-actors-permissions.md), [business/07](../../business/07-identity-access.md), [business/03](../../business/03-user-stories.md) E5. Bảo mật: [../05-auth-security.md](../05-auth-security.md). Tách từ module `identity` cũ cùng với [`user-profile`](./user-profile.md): [ADR 0023](../../adr/0023-split-identity-into-auth-and-user-profile.md).
 
-> **Phân biệt thiết kế mục tiêu và hiện trạng:** §§1–9 ghi thiết kế mục tiêu; chúng không khẳng định các luồng đã được triển khai. Kiểm kê mã hiện tại và khác biệt nằm ở §10.
+> **Phân biệt thiết kế mục tiêu và hiện trạng:** §§1–9 ghi thiết kế mục tiêu; chúng không khẳng định các luồng đã được triển khai. Chỗ code hiện tại còn khác nằm ở §10 (danh sách duy nhất cho phần xác thực và Vai trò).
 
-> **Đã có thiết kế mới hơn:** [ADR 0022](../../adr/0022-two-fixed-roles-and-link-based-activation.md) và [../05-auth-security.md](../05-auth-security.md) §§2–3 (hai Vai trò cố định, Link kích hoạt, Lời mời, không khoá đăng nhập, một endpoint đổi mật khẩu). Chỗ nào §§1–9 mâu thuẫn với chúng thì ADR 0022 thắng.
+> **Đã có thiết kế mới hơn:** [ADR 0022](../../adr/0022-two-fixed-roles-and-link-based-activation.md) và [business/07](../../business/07-identity-access.md), [../05-auth-security.md](../05-auth-security.md) §3 (hai Vai trò cố định, Link kích hoạt, Lời mời, không khoá đăng nhập, một endpoint đổi mật khẩu). Chỗ nào §§1–9 mâu thuẫn với chúng thì ADR 0022 thắng.
 
 ## 1. Trách nhiệm (thiết kế mục tiêu)
 
@@ -33,7 +33,7 @@ Hàm không nhận `tx`: caller bọc lời gọi trong `TransactionRunner.run()
 | Hàm                                                                           | Dùng bởi                                |
 | ----------------------------------------------------------------------------- | --------------------------------------- |
 | `AuthModule` export `PassportModule` (strategy `jwt`)                         | Guard `@Authorize` của mọi module       |
-| `AuthService.createStaffAccount`, `AuthService.changeStatus`                  | `user-profile` (§10.1)                  |
+| `AuthService.createStaffAccount`, `AuthService.changeStatus`                  | `user-profile` (§10)                    |
 | `findVerifiedUserByEmail(email)`                                              | `ordering` (gắn đơn lúc đặt, BR-ORD-08) |
 | `issueGuestOrderSession(orderId)` / `verifyGuestOrderSession(token, orderId)` | `ordering`                              |
 
@@ -47,7 +47,7 @@ Theo [ADR 0022](../../adr/0022-two-fixed-roles-and-link-based-activation.md) và
 
 - `/auth/*`: mở và đóng Phiên đăng nhập, và các luồng bằng token gửi qua email. Không cần đăng nhập, trừ `logout`, `logout-all`.
 - `PUT /me/password`: path thuộc nhóm `/me` nhưng là việc của `auth` vì đổi mật khẩu và thu hồi phiên.
-- Controller của các route dùng chung nằm ở `presentation/controllers/`, không ở `storefront/` ([ADR 0015](../../adr/0015-one-layered-architecture-for-every-module.md)).
+- Controller của các route dùng chung nằm ở `api/controllers/`, không ở `storefront/` ([ADR 0024](../../adr/0024-plain-names-for-module-layer-folders.md)).
 
 ### 4.1. Header `X-Client-Surface`
 
@@ -139,55 +139,17 @@ US-501–503, US-507, US-508, US-1201–1205; business/02 §1–2, §4; ADR 0005
 
 ## 10. Hiện trạng triển khai (as-built)
 
-### 10.1. Ranh giới và hành vi hiện tại
+Code ở `src/modules/auth/` (tên thư mục theo ADR 0024: `api/`, `admin/`, `services/`, `models/`, `data/`). `AuthModule` export `PassportModule` và `AuthService` (`services/auth.service.ts`), class công khai duy nhất, chỉ `user-profile` dùng: `createStaffAccount` (băm argon2 ngoài giao dịch, tạo `STAFF` gán Vai trò `Staff`, audit `staff.create`) và `changeStatus` (chặn Tài khoản giữ Vai trò `Admin`, tăng `session_version`, thu hồi refresh token; chạy trong giao dịch của caller).
 
-- `src/modules/auth/` hiện thực đăng ký, đăng nhập (mật khẩu, Google), Phiên đăng nhập, xác thực email, quên/đặt lại mật khẩu, `GET /auth/me`, Vai trò/Quyền và 9 route quản lý Vai trò. `AuthModule` export `PassportModule` (strategy `jwt` cho guard của mọi module) và `AuthService`.
-- `AuthService` (`application/auth.service.ts`) là class công khai duy nhất, chỉ `user-profile` dùng: `createStaffAccount` (kiểm email trùng, băm argon2 ngoài giao dịch, tạo Tài khoản `STAFF` gán Vai trò `Staff`, audit `staff.create` trong một giao dịch) và `changeStatus` (vô hiệu hoá: chặn Tài khoản giữ Vai trò `Admin`, tăng `session_version`, thu hồi mọi refresh token; chạy trong giao dịch của caller).
-- Route hiện có: `POST /auth/register`, `/auth/verify-email`, `/auth/resend-verification`, `/auth/login`, `/auth/google`, `/auth/refresh`, `/auth/forgot-password`, `/auth/reset-password`, `/auth/logout`, `/auth/logout-all`, `GET /auth/me`; `/admin/permissions`, CRUD `/admin/roles`, `PUT`/`DELETE /admin/internal-accounts/:accountId/roles/:roleId`. Chưa có `PUT /me/password`.
-- Đăng ký tạo Tài khoản Customer chưa xác minh và mã email 6 chữ số; xác thực email giới hạn 5 lần thử sai cho mỗi mã, hết hạn sau 10 phút. Gửi email là best-effort sau khi ghi dữ liệu. Đăng nhập cần mật khẩu hợp lệ, Tài khoản đang hoạt động và email đã xác minh; access JWT mang claim Vai trò/Quyền và `sessionVersion`. Refresh token được xoay vòng, lưu hash; phát hiện dùng lại sẽ thu hồi các refresh token còn hoạt động. Đặt lại mật khẩu thu hồi refresh token.
-- Đăng nhập Google: `POST /auth/google` nhận Google ID token, kiểm bằng `OAuth2Client.verifyIdToken` với `audience` = `GOOGLE_CLIENT_ID` (`infrastructure/google-oauth-identity.verifier.ts`); thiếu biến → 401. Liên kết lưu ở cột `users.google_subject`. Email chưa có Tài khoản → tạo Customer đã xác thực email; email thuộc Tài khoản không phải `CUSTOMER` hoặc không `ACTIVE` → 401 lỗi chung; Customer chưa xác thực email → 401 `Email is not verified` (khác §5.2).
-- Gán/gỡ Vai trò, đổi Quyền hoặc tên Vai trò đang được gán: một giao dịch gồm thay đổi, `session_version += 1`, thu hồi refresh token của mọi Tài khoản bị ảnh hưởng và audit. Vai trò `Admin` read-only, chỉ một Tài khoản giữ; Vai trò hệ thống không xoá, không đổi tên. Phần này bị gỡ ở Ticket 94.
-- Không có CLI. Admin tạo bằng seed (§5.5).
-- Outbox và sự kiện ở §§5–6, phiên Khách vãng lai và job dọn token là thiết kế mục tiêu, chưa có trong code.
-- Thời hạn access token mặc định `15m`, refresh token `7d` (cấu hình được); mã xác thực email `10 phút`, đặt lại mật khẩu `1 giờ`.
+Đến khi các Ticket theo [ADR 0022](../../adr/0022-two-fixed-roles-and-link-based-activation.md) xong, code vẫn chạy theo cách cũ. Đừng coi §§1–9, [business/07](../../business/07-identity-access.md) hay [05-auth-security.md](../05-auth-security.md) §3 là hành vi hiện tại ở những điểm sau:
 
-### 10.2. Kiểm kê file triển khai
-
-Đường dẫn tính từ `src/modules/auth/`. File `*.spec.ts` liệt kê ở §10.3.
-
-| File / thư mục                                                                                                              | Trách nhiệm                                                                                                                                    |
-| --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `auth.module.ts`                                                                                                            | `AuthModule`: JWT, Passport, controller, binding port → adapter; export `PassportModule`, `AuthService`.                                       |
-| `api/controllers/auth.controller.ts`                                                                                        | `AuthController`: đăng ký, xác minh email, login, Google, refresh, `GET /auth/me`, logout.                                                     |
-| `api/controllers/password.controller.ts`                                                                                    | `PasswordController`: `/auth/forgot-password`, `/auth/reset-password` (giữ `operationId` cũ của `AuthController`).                             |
-| `api/controllers/refresh-token-cookie.ts`                                                                                   | `RefreshTokenCookie`: đọc/đặt/xoá cookie HttpOnly chứa refresh token.                                                                          |
-| `api/dto/*.dto.ts`                                                                                                          | DTO của `/auth/*`: register, login, Google, verify/resend, forgot/reset, response login/refresh/me/message.                                    |
-| `api/guards/email-throttler.guard.ts`                                                                                       | `EmailThrottlerGuard`: giới hạn in-memory theo route và email/IP cho resend và forgot-password.                                                |
-| `api/guards/jwt.strategy.ts`                                                                                                | `JwtStrategy`: xác thực Bearer JWT, từ chối user không còn tồn tại, sai `sessionVersion` hoặc sai loại Tài khoản.                              |
-| `admin/controllers/admin-role.controller.ts`, `admin/dto/*`, `admin/mappers/role-response.mapper.ts`                        | 9 route quản lý Vai trò, gán/gỡ Vai trò (bị gỡ ở Ticket 94).                                                                                   |
-| `services/auth.service.ts`                                                                                                  | `AuthService`: class công khai cho `user-profile` (§10.1).                                                                                     |
-| `services/token.service.ts`, `services/send-best-effort.util.ts`                                                            | Dùng chung cho nhiều nhóm: sinh và hash token; gửi email best-effort.                                                                          |
-| `services/login/session.service.ts`, `session-issuer.service.ts`                                                            | Login, refresh rotation, reuse detection, logout; `SessionIssuerService` ký JWT và tạo refresh token.                                          |
-| `services/login/google-login.service.ts`                                                                                    | Đăng nhập/tạo Customer bằng Google ID token.                                                                                                   |
-| `services/login/current-account.service.ts`                                                                                 | `CurrentAccountService`: allow-list cho `GET /auth/me`.                                                                                        |
-| `services/signup/registration.service.ts`, `email-verification.service.ts`                                                  | Đăng ký Customer, mã xác minh email, resend.                                                                                                   |
-| `services/password/password.service.ts`, `password-reset.service.ts`                                                        | argon2; quên/đặt lại mật khẩu.                                                                                                                 |
-| `services/roles/role.service.ts`, `role-assignment.service.ts`, `role-claims.service.ts`                                    | `RoleService` (CRUD Vai trò, `assertNotAdminHolder`), `RoleAssignmentService` (gán/gỡ Vai trò), `RoleClaimsService` (Vai trò/Quyền cho token). |
-| `services/contracts/account.repository.ts`, `auth-token.repository.ts`, `role.repository.ts`, `google-identity.verifier.ts` | Port: cột đăng nhập của `users`; `refresh_tokens` và token email; `roles`/`role_permissions`/`user_roles`; Google ID token.                    |
-| `data/prisma/prisma-account.repository.ts`, `prisma-auth-token.repository.ts`, `prisma-role.repository.ts`                  | Adapter Prisma của các port trên; đổi P2002 trên `email` thành `ConflictError`.                                                                |
-| `data/google/google-oauth-identity.verifier.ts`                                                                             | Adapter `OAuth2Client` của `GoogleIdentityVerifier`.                                                                                           |
-| `models/account.model.ts`, `auth-token.model.ts`, `auth-rules.ts`, `role.model.ts`, `role-rules.ts`                         | Model và luật thuần: Tài khoản đăng nhập, token, Vai trò/Quyền, thông điệp lỗi.                                                                |
-
-### 10.3. Kiểm kê test
-
-| File                                                                                           | Mục đích                                                                                                      |
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `src/modules/auth/services/**/*.spec.ts`                                                       | `AuthService` (tạo Staff, đổi Trạng thái), `CurrentAccountService`, password, token, đăng ký, session, reset. |
-| `src/modules/auth/api/guards/jwt.strategy.spec.ts`, `api/guards/email-throttler.guard.spec.ts` | `sessionVersion` của JWT; throttle theo email/route.                                                          |
-| `test/shared/auth/*.e2e-spec.ts`                                                               | Mọi route `/auth/*`: đăng ký, xác minh, login, Google, refresh, logout, quên/đặt lại mật khẩu, rate limit.    |
-| `test/admin/auth/roles.e2e-spec.ts`, `test/admin/auth/admin-roles.e2e-spec.ts`                 | Phân tách actor, guard Vai trò, quản lý và gán Vai trò.                                                       |
-
-### 10.4. Khoảng trống phạm vi
-
-- Outbox/sự kiện, phiên Khách vãng lai và job dọn token chỉ có trong thiết kế mục tiêu.
-- Bảng `users` chia sở hữu theo cột với `user-profile`; chưa có luật lint chặn module khác ghi cột đăng nhập ([Ticket 57](../../../supporting/plan/tasks/todo/57-users-table-ownership.md)).
+- Đăng ký nhận mật khẩu và số điện thoại ngay (`RegisterDto`), không nhận đồng ý dữ liệu, nên **chưa lưu bằng chứng đồng ý** (CMP-01/02); chưa có bù đồng ý cho dữ liệu cũ, chưa kiểm `policyVersion` (Ticket 103, 98), chưa chuyển dữ liệu theo 104.
+- Xác thực email bằng mã 6 chữ số, hạn 10 phút, tối đa 5 lần nhập sai (`services/token.service.ts`, `models/auth-rules.ts`), không phải Link kích hoạt; token lưu ở `password_reset_tokens`/`email_verification_tokens`, chưa có `auth_email_tokens` (Ticket 96, 103). Đăng nhập cần email đã xác minh.
+- Admin tạo Staff kèm mật khẩu ban đầu (`CreateStaffDto.password`); chưa có Lời mời, chưa sửa được email Staff (Ticket 97).
+- Đăng nhập khoá Tài khoản 15 phút sau 5 lần sai (`services/login/session.service.ts`, các cột `failed_login_count`, `locked_until`, `lock_cycles_24h`) (Ticket 95).
+- `POST /auth/login` chưa đọc `X-Client-Surface`; storefront tự lọc theo `role`, CMS tự chặn `CUSTOMER` bằng 403 riêng (Ticket 99).
+- Còn Vai trò tuỳ biến: bảng `roles`/`role_permissions`/`user_roles`, 9 route `/admin/permissions`, `/admin/roles*`, `/admin/internal-accounts/:accountId/roles*` (`admin/controllers/admin-role.controller.ts`), CMS `src/modules/roles/` và `InternalAccountRoles.vue`. Gán/gỡ Vai trò, đổi Quyền hoặc tên Vai trò đang gán thì trong một giao dịch tăng `session_version`, thu hồi refresh token và ghi audit. Access JWT mang claim Vai trò/Quyền (Ticket 94).
+- Chưa có `PUT /me/password`; vẫn còn `verify-email`, `resend-verification`, `reset-password`, `GET /auth/me` (§4.5; Ticket 96, 100).
+- `logout-all` chỉ thu hồi refresh token, chưa tăng `session_version` để thu hồi access token ngay (Ticket 100).
+- Đăng nhập Google (`POST /auth/google`, `data/google/google-oauth-identity.verifier.ts`, kiểm `audience` = `GOOGLE_CLIENT_ID`, thiếu biến → 401) liên kết qua cột `users.google_subject`, chưa có `user_auth_providers`. Email mới → tạo Customer đã xác thực email, chưa hỏi đồng ý; email của Tài khoản không phải `CUSTOMER` hoặc không `ACTIVE` → 401 lỗi chung; Customer chưa xác thực email → 401 `Email is not verified`, khác §5.2 (Ticket 98).
+- Outbox và sự kiện (§6), phiên Khách vãng lai, job dọn token (§7) chưa có. Bảng `users` chia sở hữu theo cột với `user-profile` nhưng chưa có luật lint chặn module khác ghi cột đăng nhập ([Ticket 57](../../../supporting/plan/tasks/todo/57-users-table-ownership.md)).

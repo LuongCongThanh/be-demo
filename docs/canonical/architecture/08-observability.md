@@ -8,7 +8,7 @@ Mục tiêu: luôn trả lời được "tiền và tồn kho của đơn này �
 
 - **JSON có cấu trúc**, một dòng một sự kiện: `timestamp`, `level`, `request_id`, `module`, `message`, ngữ cảnh (order_id, payment_id…).
 - `request_id` lấy từ header `X-Request-Id` hoặc sinh mới, lan truyền qua `AsyncLocalStorage` tới mọi log trong request; job/consumer dùng `event_id`/`job_id` làm correlation id và mang theo `request_id` gốc nếu có.
-- Mức log: lỗi 5xx và lỗi không mong đợi ở `error`; 4xx không log ở `error` (lỗi của client, không phải sự cố).
+- Mức log theo lỗi (5xx, 4xx): [error-logging-conventions.md §3](../conventions/error-logging-conventions.md#3-log-level--khi-nào-log-gì).
 - **Che PII** (email, SĐT, địa chỉ, tên) trước khi ghi; IP chỉ ghi dạng HMAC ([05-auth-security.md](./05-auth-security.md) mục 8). Lưu 30 ngày (business/06 mục 5).
 - Lỗi gửi về Sentry với data scrubbing bắt buộc bật.
 

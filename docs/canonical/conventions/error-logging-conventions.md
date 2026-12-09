@@ -23,8 +23,17 @@ Lỗi không lường trước       → AllExceptionsFilter bắt, trả 500 ge
 
 - `message` có thể là `string` (lỗi đơn) hoặc `string[]` (nhiều lỗi validate cùng lúc từ `class-validator`) — giữ nguyên hành vi mặc định của `ValidationPipe`, không ép về 1 string.
 - `requestId` luôn có mặt (trừ khi middleware chưa chạy tới, cực hiếm) — dùng để đối chiếu với dòng log server khi debug/support (xem [§4](#4-request-id--trace-1-request-qua-nhiều-dòng-log)).
-- Prisma error được map: `P2002` → `409` (unique), `P2003` → `409` (foreign key), `P2011` → `400` (required field), `P2014` → `409` (required relation), `P2025` → `404` (record không tồn tại); mã khác → `500`. Mapping implementation nằm tại `src/http/filters/all-exceptions.filter.ts`.
-- Response **không có** field `code` hay `details`. Thứ tự filter chọn status và message ánh xạ Prisma: [03-api.md §4](../architecture/03-api.md#4-định-dạng-lỗi).
+- Response **không có** field `code` hay `details`. Thứ tự filter chọn status: [03-api.md §4](../architecture/03-api.md#4-định-dạng-lỗi).
+- Prisma error được map (implementation: `src/http/filters/all-exceptions.filter.ts`):
+
+| Mã Prisma | HTTP | `message`                                                                           |
+| --------- | ---- | ----------------------------------------------------------------------------------- |
+| `P2002`   | 409  | `Giá trị đã tồn tại cho field: <cột>` (không đọc được cột thì `Giá trị đã tồn tại`) |
+| `P2003`   | 409  | `Bản ghi đang được tham chiếu bởi dữ liệu khác, không thể thực hiện thao tác`       |
+| `P2011`   | 400  | `Thiếu giá trị bắt buộc cho một trường dữ liệu`                                     |
+| `P2014`   | 409  | `Thao tác vi phạm quan hệ bắt buộc giữa các bản ghi`                                |
+| `P2025`   | 404  | `Record không tồn tại`                                                              |
+| mã khác   | 500  | `Internal server error`                                                             |
 
 ### 2.1. Bảng lỗi
 

@@ -1,6 +1,6 @@
 # 03. API
 
-> Trạng thái: **Nháp** ([quy ước](../../README.md#trạng-thái-tài-liệu)). Quy trình viết một API theo [`../convention/api-rules.md`](../conventions/api-rules.md) (code mẫu CRUD: [`api-crud-walkthrough.md`](../conventions/api-crud-walkthrough.md)). §1, §4, §5 mô tả code hiện tại; chỗ thiết kế mục tiêu còn khác được ghi riêng trong từng mục.
+> Trạng thái: **Nháp** ([quy ước](../../README.md#trạng-thái-tài-liệu)). Quy trình viết một API theo [`../convention/api-rules.md`](../conventions/api-rules.md) (code mẫu CRUD, tài liệu bổ trợ: [`api-crud-walkthrough.md`](../../supporting/guides/api-crud-walkthrough.md)). §1, §4, §5 mô tả code hiện tại; chỗ thiết kế mục tiêu còn khác được ghi riêng trong từng mục.
 
 ## 1. Request pipeline
 
@@ -105,20 +105,10 @@ Mọi lỗi đi qua một `AllExceptionsFilter` (`src/http/filters/all-exception
 
 1. Lỗi nghiệp vụ (`BusinessError`, `src/common/errors/business-errors.ts`) → status theo class, `message` của lỗi. Lớp con `BusinessError` chưa có trong bảng ánh xạ → 500 `Internal server error`. Bảng class: [error-logging-conventions.md §2.1](../conventions/error-logging-conventions.md#21-bảng-lỗi).
 2. `HttpException` của Nest (guard, pipe, `ServiceUnavailableException` của Cloudinary, route không tồn tại…) → status của exception; `message` lấy từ body của exception.
-3. `Prisma.PrismaClientKnownRequestError`:
-
-| Mã Prisma | HTTP | `message`                                                                           |
-| --------- | ---- | ----------------------------------------------------------------------------------- |
-| `P2002`   | 409  | `Giá trị đã tồn tại cho field: <cột>` (không đọc được cột thì `Giá trị đã tồn tại`) |
-| `P2003`   | 409  | `Bản ghi đang được tham chiếu bởi dữ liệu khác, không thể thực hiện thao tác`       |
-| `P2011`   | 400  | `Thiếu giá trị bắt buộc cho một trường dữ liệu`                                     |
-| `P2014`   | 409  | `Thao tác vi phạm quan hệ bắt buộc giữa các bản ghi`                                |
-| `P2025`   | 404  | `Record không tồn tại`                                                              |
-| mã khác   | 500  | `Internal server error`                                                             |
-
+3. `Prisma.PrismaClientKnownRequestError` → status và `message` theo bảng ánh xạ ở [error-logging-conventions.md §2](../conventions/error-logging-conventions.md#2-response-shape-lỗi--thống-nhất-toàn-app); mã không có trong bảng → 500.
 4. Mọi lỗi khác → 500 `Internal server error`.
 
-Chỉ lỗi ≥ 500 được log (`error`, kèm stack); 4xx không log.
+Mức log theo lỗi: [error-logging-conventions.md §3](../conventions/error-logging-conventions.md#3-log-level--khi-nào-log-gì).
 
 **Khoảng trống so với thiết kế mục tiêu:** response không có `code` (mã máy đọc ổn định) hay `details`. Frontend chỉ phân biệt lỗi bằng `statusCode` và chuỗi `message`. Các mã mục tiêu như `OUT_OF_STOCK` (BR-INV-06, kèm Biến thể thiếu và số còn), `QUOTE_CHANGED`/`QUOTE_EXPIRED` (ADR 0013), `COD_LIMIT_EXCEEDED` (BR-PAY-06), `INVALID_TRANSITION`, `ORDER_NOT_FOUND` (US-401 AC2) chưa tồn tại; hiện các tình huống này là `ConflictError`/`NotFoundError` với message tiếng Anh. Thêm `code` là thay đổi API Contract, cần Ticket riêng. _(Đã thay bởi [ADR 0025](../adr/0025-optional-error-code-for-client-branching.md): `code` là trường tuỳ chọn, được thêm ở Ticket 96 cho `invalid_link`/`consent_required`; các mã mục tiêu khác thêm theo Ticket của nghiệp vụ tương ứng. Lỗi chống dò tài khoản không có `code`.)_
 
