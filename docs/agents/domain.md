@@ -52,4 +52,4 @@ If your output contradicts an existing ADR, surface it explicitly rather than si
 
 ## ADR
 
-ADR của repo này nằm ở `docs/canonical/adr/` (workspace ADR 0007), không phải `docs/adr/` như skill mặc định ghi. Tạo ADR mới ở đó, đánh số tiếp theo số lớn nhất.
+ADR của repo này nằm ở `docs/canonical/adr/`, không phải `docs/adr/` như skill mặc định ghi. Tạo ADR mới ở đó, đánh số tiếp theo số lớn nhất.

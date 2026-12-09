@@ -17,11 +17,11 @@ blocked-by:
 
 **Blocked by:** 94-two-fixed-roles, 27-inventory-availability, 28-cod-checkout, 41-migrate-inventory, 51-order-stock-movements
 
-**Nguồn:** tách từ task 33, vì task 33 bị chặn bởi 32-ghn-fulfillment và 52-after-delivery-rules-design. Kế hoạch phát hành của workspace cần luồng này ở Phase 2 (`fashion-store/docs/business-implementation/phases/phase-2.md`).
+**Nguồn:** tách từ task 33, vì task 33 bị chặn bởi 32-ghn-fulfillment và 52-after-delivery-rules-design.
 
 ### Quyết định đã chốt (2026-12-02)
 
-Ticket 03 "Xử lý chỗ thiếu của Tier 1" của Initiative `phase-0-decisions` trong workspace (`docs/plan/initiatives/phase-0-decisions/issues/03-tier1-gaps.md`), theo nhu cầu ở cms `docs/supporting/plan/tasks/todo/05-three-repo-restructure/issues/07-tier1-contract-needs.md`:
+Ticket 03 "Xử lý chỗ thiếu của Tier 1":
 
 - **Dòng danh sách:** Mã đơn, thời điểm đặt, tên và số điện thoại Buyer, tổng, trạng thái, phương thức thanh toán.
 - **Chi tiết đơn:** Order line với snapshot giá và phân bổ Voucher theo dòng (ADR 0012); subtotal, giảm giá, phí ship, tổng; Buyer và địa chỉ giao hàng; phương thức thanh toán; lịch sử trạng thái (từ → đến, thời gian, người thực hiện, lý do); `allowedActions[]`.
@@ -31,7 +31,7 @@ Ticket 03 "Xử lý chỗ thiếu của Tier 1" của Initiative `phase-0-decisi
 
 ### Phạm vi
 
-- [ ] Danh sách đơn cho Staff: lọc theo trạng thái, phương thức thanh toán, khoảng ngày; tìm theo Mã đơn hoặc số điện thoại; lọc theo `customerId` (đơn đã gắn với một Khách hàng, để màn hình chi tiết Khách hàng của CMS Ticket 16 và Backend Ticket 101 dùng); cột như "Quyết định đã chốt"; Quyền `OPERATIONS_ORDER_VIEW` (US-601 AC1).
+- [ ] Danh sách đơn cho Staff: lọc theo trạng thái, phương thức thanh toán, khoảng ngày; tìm theo Mã đơn hoặc số điện thoại; lọc theo `customerId` (đơn đã gắn với một Khách hàng, để màn hình chi tiết Khách hàng của CMS và Backend Ticket 101 dùng); cột như "Quyết định đã chốt"; Quyền `OPERATIONS_ORDER_VIEW` (US-601 AC1).
 - [ ] Chi tiết đơn với các field ở "Quyết định đã chốt", có `allowedActions[]` do Backend tính theo trạng thái đơn và Quyền của người gọi; consumer không tự suy ra thao tác.
 - [ ] Staff chuyển Chờ xác nhận → Đã xác nhận → Đang đóng gói, từng đơn hoặc hàng loạt (T6, T8; US-602 AC1, AC2); hàng loạt là một request trả kết quả từng đơn.
 - [ ] Chi tiết đơn COD hiện số đơn Hoàn hàng trước đây của cùng số điện thoại; không chặn xác nhận (BR-ORD-11; US-602 AC3).

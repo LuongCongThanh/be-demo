@@ -26,7 +26,7 @@ docs/supporting/plan/
 Quy ước:
 
 - `NN` là thứ tự thực hiện. Tên file dùng tiếng Anh theo kiểu kebab-case.
-- Mỗi Ticket là **một file** `tasks/<trạng thái>/NN-<slug>.md` theo ADR 0008 của workspace (`docs/canonical/adr/0008-document-types-and-one-file-tickets.md`): `## Yêu cầu` (vấn đề, phạm vi, tiêu chí hoàn tất), `## Kế hoạch` (thêm khi bắt đầu làm), `## Kết quả` (thêm khi xong, gồm số đo trước và sau). Ticket cũ đã được ghép từ `spec.md`, `plan.md`, `guide.md`, `metric.md`, `report.md`; tên file gốc ghi trong tiêu đề mục con.
+- Mỗi Ticket là **một file** `tasks/<trạng thái>/NN-<slug>.md` (khuôn ở [docs-structure.md](../../agents/docs-structure.md)): `## Yêu cầu` (vấn đề, phạm vi, tiêu chí hoàn tất), `## Kế hoạch` (thêm khi bắt đầu làm), `## Kết quả` (thêm khi xong, gồm số đo trước và sau). Ticket cũ đã được ghép từ `spec.md`, `plan.md`, `guide.md`, `metric.md`, `report.md`; tên file gốc ghi trong tiêu đề mục con.
 - Việc cần nhiều PR thì chia thành nhiều Ticket nối bằng `blocked-by`, không dùng thư mục `issues/`. Ngoại lệ còn lại: [Ticket 29](./tasks/todo/29-online-payment/spec.md) đang làm dở, vẫn là thư mục có `issues/` cho tới khi được chia.
 - Trường `status` trong frontmatter nhận một trong các giá trị `todo` | `ready-for-agent` | `in-progress` | `done`. `ready-for-agent` theo [nhãn triage](../../agents/triage-labels.md): task đã đủ đặc tả để agent bắt đầu; chỉ người dùng chuyển `todo` sang `ready-for-agent`. Cập nhật bảng cùng lúc.
 - Chỉ viết đầy đủ nội dung nhiệm vụ khi bắt đầu (sau khi nhiệm vụ trước đã được hợp nhất); trước đó chỉ cần `## Yêu cầu`. Khi bắt đầu phải đối chiếu lại với mã hiện tại.
@@ -40,7 +40,7 @@ Quy ước:
 
 ## Danh sách nhiệm vụ
 
-Kế hoạch phát hành liên repo (Phase, việc của từng repo): `docs/business-implementation/plan.md` trong workspace. Initiative đã đóng và tài liệu đã xoá: [chỉ mục archive](../archive/README.md).
+Thứ tự thực hiện ở mục dưới. Initiative đã đóng và tài liệu đã xoá: [chỉ mục archive](../archive/README.md).
 
 Hàng có sẵn và May đo: map quyết định [initiatives/product-offerings/](./initiatives/product-offerings/map.md).
 
@@ -224,7 +224,7 @@ Ghi chú:
 
 ## Thứ tự thực hiện
 
-Cập nhật ngày 2026-12-02. Thứ tự giữa bốn repo, các đợt (wave) và điểm chờ repo khác nằm ở mục "Execution plan" của `docs/business-implementation/roadmap.md` trong workspace. Phase của từng nhiệm vụ do bảng Work breakdown trong `docs/business-implementation/phases/` của workspace quyết định. Trạng thái chỉ ghi trong frontmatter của file Ticket. Agent chạy song song tối đa năm worktree.
+Cập nhật ngày 2026-12-02. Phase là nhóm thứ tự trong repo này; các đợt (wave) ghi ngay dưới. Trạng thái chỉ ghi trong frontmatter của file Ticket. Agent chạy song song tối đa năm worktree.
 
 **Phase 0 (Foundation): Backend xong nền móng rồi mới làm tính năng.**
 
@@ -250,10 +250,10 @@ Cập nhật ngày 2026-12-02. Thứ tự giữa bốn repo, các đợt (wave) 
 2. Ticket 96 cũ tách thành **96 → 103 → 104**: 96 làm token/đặt mật khẩu, [103](./tasks/done/103-signup-activation-and-consent.md) làm đăng ký/kích hoạt/consent và gỡ đường cũ, [104](./tasks/todo/104-legacy-auth-data-conversion.md) chuyển dữ liệu. 103 sở hữu phần bằng chứng đồng ý của compliance để 98 và 36 dùng lại; không đổi quyền sở hữu bảng sang Auth.
 3. Phụ thuộc chức năng: 97 sau 94/96; 98 sau 96/103; 100 sau 94/96/104; 101 sau 94/96/97/104. Ticket 30 không còn chờ 103/98 vì ADR 0027 bỏ gắn đơn vãng lai; 36 dùng lại bằng chứng đồng ý và phần tích hợp Google đã có. `blocked-by` trong từng ticket là nguồn chuẩn; số ticket mới không có nghĩa phải làm sau mọi số nhỏ hơn.
 4. **Thứ tự merge cố định:** **95 → 94 → 99 → 96 → 103 → 104 → 98 → 97 → 100 → 101**. PR sau cập nhật theo PR trước; migration chưa phát hành được tạo lại khi cần. Không sửa migration đã áp dụng. Các ticket cùng sửa `users`/`session.service.ts` cần đối chiếu lại source khi bắt đầu.
-5. **Merge khác với triển khai.** 94, 99, 103, 98, 97, 100 phá tương thích. CMS/Storefront giữ PR cập nhật Contract Version tới bản cuối của loạt rồi sửa một lần. Backend cùng CMS 12–16 và Storefront 50/81/82 phải sẵn sàng trước khi triển khai. PR trung gian được giữ handler/bảng cũ để kiểm thử, nhưng không chạy migration hay triển khai riêng. Bản cuối gỡ route cũ, không giữ hai bộ API.
+5. **Merge khác với triển khai.** 94, 99, 103, 98, 97, 100 phá tương thích. CMS và Storefront là client bên ngoài, pin Contract Version; Backend chỉ triển khai khi chủ các client đó báo sẵn sàng với Contract Version cuối của loạt. PR trung gian được giữ handler/bảng cũ để kiểm thử, nhưng không chạy migration hay triển khai riêng. Bản cuối gỡ route cũ, không giữ hai bộ API.
 6. **Điều kiện phát hành:** kiểm Contract Version cuối, header, `/me`, path `/set-password`, checkbox/`consent_required`, `policyVersion` khớp nội dung chính sách, CORS/cookie; thử E2E liên repo. Sao lưu/thử khôi phục trước chuyển đổi; dừng phục vụ Auth cũ khi chạy migration/chuyển ứng dụng; chỉ mở lại sau smoke test các luồng đăng nhập/kích hoạt/Google/đổi mật khẩu và thu hồi phiên. 101 chỉ thêm route nhưng vẫn thuộc bản Auth hoàn chỉnh. Kế hoạch này không tự cho phép chạy migration, deploy hay ghi GitHub.
 
-**Phase 3–5:** 29, 32–36 và 106 theo `blocked-by` và Phase của workspace. 25 đóng sau cùng, khi 26–37 đã `done` và kiểm thử end-to-end tổng thể đạt.
+**Phase 3–5:** 29, 32–36 và 106 theo `blocked-by`. 25 đóng sau cùng, khi 26–37 đã `done` và kiểm thử end-to-end tổng thể đạt.
 
 ### Không làm (`tasks/wontfix/`)
 

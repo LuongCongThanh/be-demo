@@ -30,3 +30,5 @@ Các file cấu hình riêng của từng agent (`.claude/settings.json`, `.code
 - Claude bỏ `.claude/commands/`; `feature`/`ship` trở thành skill dùng chung.
 - Bộ Matt Pocock và các skill tiện ích mà quy trình gọi được đưa vào repo.
 - Khi bộ này ổn định, nó sẽ được tách thành một bộ cấu hình dùng chung (`agent-kit`) cho `cms` và `fe-ecommerce-nike-style`.
+
+> Một phần bị thay thế bởi [ADR 0028](0028-standalone-repository.md): kế hoạch tách agent-kit dùng chung cho cms và fe-ecommerce không còn áp dụng.

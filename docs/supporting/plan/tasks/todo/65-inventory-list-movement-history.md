@@ -14,9 +14,7 @@ blocked-by:
 
 **What to build:** Hai API đọc cho màn Tồn kho của CMS: danh sách theo Biến thể (Tồn kho, Giữ hàng, Hàng chờ xuất, Số lượng bán được; tìm theo SKU hoặc tên Sản phẩm; lọc Số lượng bán được dưới ngưỡng), và sổ biến động (lọc, phân trang). Đây là Feature, không phải nền móng. Chặn bởi 51 vì sổ biến động phải gồm movement của đơn hàng.
 
-**Nguồn:** US-701, US-702 (`docs/canonical/business/03-user-stories.md`), BR-INV-02, BR-INV-09, BR-INV-10; mục "inventory" của cms `docs/supporting/plan/tasks/todo/05-three-repo-restructure/issues/07-tier1-contract-needs.md`; bảng API ở `docs/canonical/architecture/modules/inventory.md` mục 4; Feature F10 trong workspace `docs/business-implementation/features.md` ("no list or movement-history endpoint").
-
-Work Item: `P2-INV-BE` trong Phase 2 (workspace `docs/business-implementation/phases/phase-2.md`).
+**Nguồn:** US-701, US-702 (`docs/canonical/business/03-user-stories.md`), BR-INV-02, BR-INV-09, BR-INV-10; bảng API ở `docs/canonical/architecture/modules/inventory.md` mục 4.
 
 ### Hiện trạng
 
@@ -26,7 +24,7 @@ Work Item: `P2-INV-BE` trong Phase 2 (workspace `docs/business-implementation/ph
 
 ### Quyết định đã chốt (2026-12-02)
 
-Ticket 03 "Xử lý chỗ thiếu của Tier 1" của Initiative `phase-0-decisions` trong workspace (`docs/plan/initiatives/phase-0-decisions/issues/03-tier1-gaps.md`):
+Ticket 03 "Xử lý chỗ thiếu của Tier 1":
 
 - **Nhập kho** là một lý do của Điều chỉnh tồn kho (GLOSSARY), không có operation riêng: `POST /admin/inventory/{variantId}/adjust` với `delta > 0` và lý do `RECEIPT`.
 - **Lý do điều chỉnh** là danh sách cố định: `RECEIPT` (nhập kho), `DAMAGED` (hàng lỗi), `SAMPLE` (hàng mẫu), `COUNT_CORRECTION` (kiểm kê), `OTHER` (bắt buộc kèm ghi chú). Đổi `AdjustInventoryDto.reason` từ string tự do sang enum là Breaking Change; chưa consumer nào gọi endpoint này. Đóng câu hỏi mở ở `docs/canonical/architecture/modules/inventory.md` §9.
@@ -47,7 +45,7 @@ Ticket 03 "Xử lý chỗ thiếu của Tier 1" của Initiative `phase-0-decisi
 4. **`GET /api/v1/admin/inventory/movements`**: khai **trước** route `:variantId` để không bị bắt nhầm. Query kế thừa `PaginationDto`, thêm `variantId` (UUID), `from`, `to` (date-time, `to` không tính), và `type`. Nếu task 51 chưa thêm `type`/`order_id` theo `11-database.md` mục 4.5 thì ticket này thêm (đã chốt, không phải hỏi). Mỗi dòng: `id`, `createdAt`, `variantId`, `sku`, `type`, `quantityDelta`, before/after, `reason`, `note`, mã đơn khi có, `actorUserId`, `actorName` (qua service public của `identity`). Sắp `createdAt` giảm dần, tie-breaker `id`. Sửa dòng `/admin/inventory/:variantId/movements` trong `inventory.md` cho khớp.
 5. **Quyền:** thêm `OPERATIONS_INVENTORY_VIEW` (đọc, danh sách, sổ biến động) và `OPERATIONS_INVENTORY_MANAGE` (adjust, counts, confirm), thay `CATALOG_PRODUCT_*` trên mọi endpoint tồn kho. Thêm cả hai vào `STAFF_PERMISSIONS` (`src/security/contracts/role-permissions.ts`), theo dòng "Nhập kho, điều chỉnh Tồn kho" và "Kiểm kê" (✅) của `docs/canonical/business/02-actors-permissions.md` §3.2. Ticket 94 hoãn phần này sang đây: tới khi 65 merge, Staff vẫn `403` ở adjust, counts, confirm. Cập nhật `role-permissions.spec.ts` cho hai dòng ✅ này. Thêm giá trị enum là thay đổi contract; đổi Quyền của endpoint đã có ghi vào `report.md`.
 6. **Theo convention:** Response DTO allow-list, `@ApiOperation`, `@ApiOkResponse({ type })`, `@ApiErrorResponses(400, 401, 403)`, `@ApiTags(API_TAGS.<X>.name)` (thêm tag vào `src/common/swagger/api-tags.ts` với cùng tên `Inventory` để contract không đổi tag); Persistence Port và adapter Prisma ở `infrastructure/`; `npm run lint:boundaries:check` xanh.
-7. **Contract:** `npm run openapi:write`, commit `docs/openapi/openapi.json`. Thêm endpoint là thay đổi không phá vỡ (Contract Version tăng patch khi merge vào `dev`). CMS chỉ dùng sau khi Contract Version được phát hành (workspace `release-gates.md`, mục contract rule).
+7. **Contract:** `npm run openapi:write`, commit `docs/openapi/openapi.json`. Thêm endpoint là thay đổi không phá vỡ (Contract Version tăng patch khi merge vào `dev`). CMS chỉ dùng sau khi Contract Version được phát hành ([git-flow.md](../../../../agents/git-flow.md#contract-version)).
 8. Cập nhật `docs/canonical/architecture/modules/inventory.md` và dòng `BR-INV-09`, US-702 trong `docs/canonical/testing/traceability.md`.
 
 ### Tiêu chí nghiệm thu
