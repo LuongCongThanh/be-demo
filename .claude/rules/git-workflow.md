@@ -1,6 +1,6 @@
 # Git workflow (condensed — full process: docs/agents/git-flow.md)
 
-**Kiểm bằng:** R12/R13 (`pr-policy`); R14 (GitHub ruleset do chủ repo cấu hình); commit/PR policy trong CI.
+**Kiểm bằng:** R12/R13/R15 (`pr-policy`; R15 kiểm Ticket của branch có số: đúng một file, trạng thái hợp lệ khớp thư mục, có ô `[x]` thì không còn `todo`/`ready-for-agent`); R14 (GitHub ruleset do chủ repo cấu hình); commit/PR policy trong CI.
 
 - Branch from `dev` using `feature/*`, `fix/*`, `chore/*`, or `docs/*`; kebab-case English names, with the task number first when there is one (`feature/54-google-login-lock-check`). Create `hotfix/*` from `main` only when production is live.
 - **Never commit or push directly to `main`, `master`, or `dev`**—submit all changes through a Pull Request from a dedicated branch. Pushing a tag from `dev` is allowed.
