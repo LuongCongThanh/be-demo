@@ -7,6 +7,7 @@ import { PasswordService } from '#src/modules/auth/services/password/password.se
 import type { AccountType, UserStatus } from '#src/generated/prisma/enums.js';
 import { ADMIN_PERMISSIONS, STAFF_PERMISSIONS } from '#src/security/contracts/role-permissions.js';
 import { createTestUser } from '../../support/create-test-user.js';
+import { CLIENT_SURFACE_HEADER, surfaceFor } from '../../support/client-surface.js';
 import { createTestApp } from '../../support/create-test-app.js';
 
 const TEST_EMAIL_DOMAIN = '@roles.e2e-test.local';
@@ -41,20 +42,23 @@ describe('Four actors and the two fixed back-office roles (e2e)', () => {
     });
   }
 
-  async function login(email: string) {
-    return request(app.getHttpServer()).post('/api/v1/auth/login').send({ email, password: VALID_PASSWORD });
+  async function login(email: string, role: AccountType) {
+    return request(app.getHttpServer())
+      .post('/api/v1/auth/login')
+      .set(CLIENT_SURFACE_HEADER, surfaceFor(role))
+      .send({ email, password: VALID_PASSWORD });
   }
 
   async function tokenFor(role: AccountType): Promise<string> {
     const user = await createUser(role);
-    const res = await login(user.email);
+    const res = await login(user.email, role);
     expect(res.status).toBe(200);
     return res.body.accessToken;
   }
 
   it.each(['CUSTOMER', 'STAFF', 'ADMIN'] as const)('login and /auth/me return role "%s" as a single string', async (role) => {
     const user = await createUser(role);
-    const loginRes = await login(user.email);
+    const loginRes = await login(user.email, role);
 
     expect(loginRes.status).toBe(200);
     expect(loginRes.body.user.role).toBe(role);
@@ -81,7 +85,7 @@ describe('Four actors and the two fixed back-office roles (e2e)', () => {
 
   it('refuses login for a DISABLED account', async () => {
     const user = await createUser('CUSTOMER', 'DISABLED');
-    expect((await login(user.email)).status).toBe(401);
+    expect((await login(user.email, 'CUSTOMER')).status).toBe(401);
   });
 
   describe('catalog writes are ADMIN-only', () => {

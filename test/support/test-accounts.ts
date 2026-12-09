@@ -5,6 +5,7 @@ import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
 import { PasswordService } from '#src/modules/auth/services/password/password.service.js';
 import type { AccountType } from '#src/generated/prisma/enums.js';
 import { createTestUser } from './create-test-user.js';
+import { CLIENT_SURFACE_HEADER, surfaceFor } from './client-surface.js';
 
 export const TEST_PASSWORD = 'Abc@1234';
 
@@ -31,8 +32,13 @@ export class TestAccounts {
     this.passwords = moduleFixture.get(PasswordService);
   }
 
-  async login(email: string, password = TEST_PASSWORD): Promise<string> {
-    const res = await request(this.app.getHttpServer()).post('/api/v1/auth/login').send({ email, password }).expect(200);
+  /** Đăng nhập bằng mật khẩu; `role` chọn header `X-Client-Surface` đúng bề mặt của Tài khoản. */
+  async login(email: string, role: AccountType = 'CUSTOMER', password = TEST_PASSWORD): Promise<string> {
+    const res = await request(this.app.getHttpServer())
+      .post('/api/v1/auth/login')
+      .set(CLIENT_SURFACE_HEADER, surfaceFor(role))
+      .send({ email, password })
+      .expect(200);
     return res.body.accessToken as string;
   }
 
@@ -45,7 +51,7 @@ export class TestAccounts {
       role,
       emailVerifiedAt: new Date(),
     });
-    return { id: user.id, email: user.email, token: await this.login(user.email) };
+    return { id: user.id, email: user.email, token: await this.login(user.email, role) };
   }
 
   async cleanup(): Promise<void> {

@@ -8,6 +8,7 @@ import { createTestApp } from '../../support/create-test-app.js';
 import { createTestUser } from '../../support/create-test-user.js';
 import { FakeGoogleIdentityVerifier } from '../../support/fake-google-identity-verifier.js';
 import { TEST_PASSWORD, TestAccounts } from '../../support/test-accounts.js';
+import { CLIENT_SURFACE_HEADER } from '../../support/client-surface.js';
 
 const EMAIL_DOMAIN = '@auth-google.e2e-test.local';
 
@@ -33,7 +34,8 @@ describe('Auth — Google login (e2e)', () => {
 
   const server = () => app.getHttpServer();
   const email = (tag: string) => `${tag}-${randomUUID().slice(0, 8)}${EMAIL_DOMAIN}`;
-  const login = (idToken: unknown) => request(server()).post('/api/v1/auth/google').send({ idToken });
+  const login = (idToken: unknown, surface = 'storefront') =>
+    request(server()).post('/api/v1/auth/google').set(CLIENT_SURFACE_HEADER, surface).send({ idToken });
   /** A verified Google identity for a new subject. */
   const identity = (address: string, extra: Record<string, unknown> = {}) =>
     google.register({
@@ -95,7 +97,7 @@ describe('Auth — Google login (e2e)', () => {
   it('an unverified Google email or an invalid token is 401; a missing or empty idToken is 400', async () => {
     await login(identity(email('unverified'), { emailVerified: false })).expect(401);
     await login('unknown-token').expect(401);
-    await request(server()).post('/api/v1/auth/google').send({}).expect(400);
+    await request(server()).post('/api/v1/auth/google').set(CLIENT_SURFACE_HEADER, 'storefront').send({}).expect(400);
     await login('').expect(400);
   });
 
@@ -109,6 +111,25 @@ describe('Auth — Google login (e2e)', () => {
       await login(google.register({ subject: `sub-${randomUUID()}`, email: user.email, emailVerified: true })).expect(401);
       expect((await prisma.user.findUniqueOrThrow({ where: { id: user.id } })).googleSubject).toBeNull();
     }
+  });
+
+  it('the backoffice surface is 401 before the idToken is verified, and creates no account (US-1202 AC3)', async () => {
+    google.clientIds.length = 0;
+    const address = email('backoffice');
+
+    const res = await login(identity(address), 'backoffice').expect(401);
+
+    expect(res.body).not.toHaveProperty('code');
+    expect(res.headers['set-cookie']).toBeUndefined();
+    expect(google.clientIds).toEqual([]);
+    expect(await prisma.user.count({ where: { email: address } })).toBe(0);
+  });
+
+  it('a missing or unknown X-Client-Surface header is 400', async () => {
+    const token = identity(email('no-surface'));
+
+    await request(server()).post('/api/v1/auth/google').send({ idToken: token }).expect(400);
+    await login(token, 'admin').expect(400);
   });
 
   it('passes the configured client id to the verifier, and the access token works on GET /me', async () => {

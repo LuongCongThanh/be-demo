@@ -7854,7 +7854,21 @@
     "/api/v1/auth/google": {
       "post": {
         "operationId": "AuthController_googleLogin_v1",
-        "parameters": [],
+        "parameters": [
+          {
+            "description": "The client surface signing in. `storefront` accepts only Customer accounts; `backoffice` accepts only Staff and Admin accounts. An account of the wrong type gets the same 401 as a wrong password. Missing or unknown value: 400.",
+            "in": "header",
+            "name": "X-Client-Surface",
+            "required": true,
+            "schema": {
+              "enum": [
+                "storefront",
+                "backoffice"
+              ],
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -7876,6 +7890,16 @@
             },
             "description": ""
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input, or X-Client-Surface header missing or unknown"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -7884,7 +7908,7 @@
                 }
               }
             },
-            "description": "Invalid or unverified Google credentials"
+            "description": "Invalid or unverified Google credentials, or the backoffice surface (no Google sign-in there)"
           },
           "429": {
             "content": {
@@ -7906,7 +7930,21 @@
     "/api/v1/auth/login": {
       "post": {
         "operationId": "AuthController_login_v1",
-        "parameters": [],
+        "parameters": [
+          {
+            "description": "The client surface signing in. `storefront` accepts only Customer accounts; `backoffice` accepts only Staff and Admin accounts. An account of the wrong type gets the same 401 as a wrong password. Missing or unknown value: 400.",
+            "in": "header",
+            "name": "X-Client-Surface",
+            "required": true,
+            "schema": {
+              "enum": [
+                "storefront",
+                "backoffice"
+              ],
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -7936,7 +7974,7 @@
                 }
               }
             },
-            "description": "Invalid input"
+            "description": "Invalid input, or X-Client-Surface header missing or unknown"
           },
           "401": {
             "content": {
@@ -7946,7 +7984,7 @@
                 }
               }
             },
-            "description": "Invalid credentials, account locked, or email not verified"
+            "description": "Invalid credentials, account type not accepted on this surface, or email not verified"
           },
           "429": {
             "content": {

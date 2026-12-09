@@ -24,6 +24,8 @@ import { RegisterResponseDto } from '#src/modules/auth/api/dto/register-response
 import { CurrentUser } from '#src/security/authentication/current-user.decorator.js';
 import type { JwtPayload } from '#src/security/contracts/jwt-payload.js';
 import { GoogleLoginDto } from '#src/modules/auth/api/dto/google-login.dto.js';
+import { ApiRequiredClientSurface, RequiredClientSurface } from '#src/modules/auth/api/controllers/client-surface.decorator.js';
+import type { ClientSurface } from '#src/modules/auth/models/client-surface.js';
 
 // Mức throttle mặc định (20 request/phút) cho các route không cần siết chặt
 // hơn mức global — dùng chung để đổi 1 chỗ thay vì lặp lại object này ở từng
@@ -76,10 +78,18 @@ export class AuthController {
   @Post('login')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Log in and receive an access token (refresh token is set as an HttpOnly cookie)' })
+  @ApiRequiredClientSurface()
   @ApiOkResponse({ type: LoginResponseDto })
-  @ApiErrorResponses([400, 'Invalid input'], [401, 'Invalid credentials, account locked, or email not verified'])
-  async login(@Body() dto: LoginDto, @Res({ passthrough: true }) response: Response): Promise<LoginResponseDto> {
-    const { accessToken, rawRefreshToken, user } = await this.sessionService.login(dto);
+  @ApiErrorResponses(
+    [400, 'Invalid input, or X-Client-Surface header missing or unknown'],
+    [401, 'Invalid credentials, account type not accepted on this surface, or email not verified'],
+  )
+  async login(
+    @Body() dto: LoginDto,
+    @RequiredClientSurface() surface: ClientSurface,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<LoginResponseDto> {
+    const { accessToken, rawRefreshToken, user } = await this.sessionService.login(dto, surface);
 
     this.refreshCookie.set(response, rawRefreshToken);
 
@@ -90,10 +100,18 @@ export class AuthController {
   @Post('google')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Sign in or create a Customer using a Google ID token' })
+  @ApiRequiredClientSurface()
   @ApiOkResponse({ type: LoginResponseDto })
-  @ApiErrorResponses([401, 'Invalid or unverified Google credentials'])
-  async googleLogin(@Body() dto: GoogleLoginDto, @Res({ passthrough: true }) response: Response): Promise<LoginResponseDto> {
-    const { accessToken, rawRefreshToken, user } = await this.googleLoginService.googleLogin(dto.idToken);
+  @ApiErrorResponses(
+    [400, 'Invalid input, or X-Client-Surface header missing or unknown'],
+    [401, 'Invalid or unverified Google credentials, or the backoffice surface (no Google sign-in there)'],
+  )
+  async googleLogin(
+    @Body() dto: GoogleLoginDto,
+    @RequiredClientSurface() surface: ClientSurface,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<LoginResponseDto> {
+    const { accessToken, rawRefreshToken, user } = await this.googleLoginService.googleLogin(dto.idToken, surface);
     this.refreshCookie.set(response, rawRefreshToken);
     return { accessToken, user };
   }
