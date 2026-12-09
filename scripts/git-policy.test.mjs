@@ -162,7 +162,7 @@ test('a chore/docs-style PR may keep only sections 1, 2 and 5; a feat/fix PR may
 });
 
 test('sorts changed files into change groups and takes the heaviest', () => {
-  assert.equal(changeGroupOf('docs/plan/archive.md'), 'docs');
+  assert.equal(changeGroupOf('docs/plan/README.md'), 'docs');
   assert.equal(changeGroupOf('.github/workflows/ci.yml'), 'ci');
   assert.equal(changeGroupOf('scripts/check-docs.ts'), 'tooling');
   assert.equal(changeGroupOf('.claude/hooks/agent-guard.test.ts'), 'tooling');
@@ -170,13 +170,13 @@ test('sorts changed files into change groups and takes the heaviest', () => {
   assert.equal(changeGroupOf('e2e/checkout.spec.ts'), 'test');
   assert.equal(changeGroupOf('src/cart/cart.ts'), 'code');
   assert.equal(changeGroupOf('package.json'), 'code');
-  assert.equal(changeGroup(['archive.md', '.github/workflows/ci.yml']), 'ci');
-  assert.equal(changeGroup(['archive.md', 'src/a.ts']), 'code');
+  assert.equal(changeGroup(['README.md', '.github/workflows/ci.yml']), 'ci');
+  assert.equal(changeGroup(['README.md', 'src/a.ts']), 'code');
   assert.equal(changeGroup([]), 'docs');
 });
 
 test('a docs PR changes only docs and a test PR only tests and docs', () => {
-  assert.equal(validateTypeMatchesChanges('docs(plan): x', ['docs/a.md', 'archive.md']).valid, true);
+  assert.equal(validateTypeMatchesChanges('docs(plan): x', ['docs/a.md', 'README.md']).valid, true);
   assert.equal(validateTypeMatchesChanges('docs(plan): x', ['docs/a.md', 'src/a.ts']).valid, false);
   assert.equal(validateTypeMatchesChanges('test(cart): x', ['src/a.test.ts', 'docs/a.md']).valid, true);
   assert.equal(validateTypeMatchesChanges('test(cart): x', ['src/a.ts']).valid, false);

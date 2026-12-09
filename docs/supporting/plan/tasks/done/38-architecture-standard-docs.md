@@ -12,12 +12,12 @@ blocked-by: []
 
 **What to build:** Bộ tài liệu chuẩn duy nhất trong `docs/canonical/conventions/` mô tả kiến trúc chung cho mọi module (ADR 0015), thay cho hai tài liệu Category v1.6, và gỡ mọi mâu thuẫn trong các tài liệu hiện có. **Chỉ sửa tài liệu**, không sửa code `src/`.
 
-**Quyết định nguồn:** [Bộ tài liệu chuẩn cho toàn src](../../../archive.md) (kể cả hai mục Bổ sung), [Bản đồ chuyển đổi cho từng module](../../../archive.md), [Chiến lược xử lý lỗi toàn src](../../../archive.md), [Hợp đồng transaction trong và giữa các module](../../../archive.md), [Ownership dữ liệu cho cart và checkout](../../../archive.md), [Bộ luật lint bắt buộc và lộ trình bật](../../../archive.md).
+**Quyết định nguồn:** [Bộ tài liệu chuẩn cho toàn src](../../../archive/README.md) (kể cả hai mục Bổ sung), [Bản đồ chuyển đổi cho từng module](../../../archive/README.md), [Chiến lược xử lý lỗi toàn src](../../../archive/README.md), [Hợp đồng transaction trong và giữa các module](../../../archive/README.md), [Ownership dữ liệu cho cart và checkout](../../../archive/README.md), [Bộ luật lint bắt buộc và lộ trình bật](../../../archive/README.md).
 
 ### Đọc trước khi làm (bắt buộc với mọi agent: Claude Code, Codex, Copilot)
 
 1. Rule kiến trúc: [`.claude/rules/module-architecture.md`](../../../../../.claude/rules/module-architecture.md) và quyết định [ADR 0015](../../../../canonical/adr/0015-one-layered-architecture-for-every-module.md).
-2. Map quyết định: [Chuẩn kiến trúc thống nhất cho toàn `src/modules`](../../../archive.md) và các ticket được link trong spec này. Ticket là nguồn quyết định; spec này không được mâu thuẫn với ticket.
+2. Map quyết định: [Chuẩn kiến trúc thống nhất cho toàn `src/modules`](../../../archive/README.md) và các ticket được link trong spec này. Ticket là nguồn quyết định; spec này không được mâu thuẫn với ticket.
 3. **Đối chiếu code hiện tại trước khi sửa.** Nếu code khác với mô tả trong spec (file đã đổi tên, đã có người làm một phần...), dừng lại và hỏi người dùng, không tự suy diễn.
 4. Quy trình Git của repo: branch từ `dev`, Conventional Commit, PR vào `dev`, squash merge. **Không** ghi attribution AI/agent trong commit hay PR.
 

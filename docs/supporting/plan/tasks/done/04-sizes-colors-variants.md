@@ -8,7 +8,7 @@ blocked-by: [03-product-status-archive]
 
 ## Yêu cầu
 
-Branch: `feature/sizes-colors-and-variant-rules` · Plan tổng: [PR 4](../../../archive.md)
+Branch: `feature/sizes-colors-and-variant-rules` · Plan tổng: [PR 4](../../../archive/README.md)
 
 ### Problem Statement
 

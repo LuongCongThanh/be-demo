@@ -1,7 +1,7 @@
 # GHN API: giới hạn, độ mới trạng thái và chu kỳ đối soát
 
 - **Ngày truy cập tài liệu:** 2026-11-21
-- **Ticket:** `docs/supporting/archive/initiatives/fashion-store-mvp-implementation/map.md` (đã xoá, xem [chỉ mục archive](../archive.md)); hiện theo dõi ở [Ticket 32](../plan/tasks/todo/32-ghn-fulfillment.md)
+- **Ticket:** `docs/supporting/archive/initiatives/fashion-store-mvp-implementation/map.md` (đã xoá, xem [chỉ mục archive](../archive/README.md)); hiện theo dõi ở [Ticket 32](../plan/tasks/todo/32-ghn-fulfillment.md)
 - **Phạm vi:** tài liệu API chính thức tại `developer.ghn.vn`; đây là đánh giá cho MVP, không phải SLA hay cam kết hạn mức của GHN.
 
 ## Kết luận
