@@ -2,6 +2,8 @@
 status: todo
 pr:
 blocked-by:
+  - 24-category-content
+  - 94-two-fixed-roles
   - 26-buyer-cart
   - 27-inventory-availability
   - 28-cod-checkout
@@ -125,7 +127,7 @@ Tài sản giao nộp là một chuỗi module/backend có thể chạy thử en
 ## Implementation Decisions
 
 - Build MVP as ordered vertical slices through public API behavior: identity/customer prerequisites (task 37); Cart; Quote and Checkout; inventory and Order state; payment; fulfillment; staff operations; refunds/returns; notifications; reporting/compliance. Catalog/category remains a prerequisite for slices that browse or purchase products.
-- Complete task 17 before relying on the Admin/Staff permission matrix; retain task 24 as the catalog/locale contract for Category and Product. Task 11 and hosting rollout remain separate from feature implementation.
+- Complete task 94 (two fixed Roles and the single-Admin invariant, ADR 0022; replaces task 17's custom roles) before relying on Admin/Staff authorization; retain task 24 as the catalog/locale contract for Category and Product. Task 11 and hosting rollout remain separate from feature implementation.
 - Use the existing module boundaries as ownership seams: identity for authentication; the planned customer module for Customer profile, addresses and locale; cart for browser/account baskets; inventory for reservations and stock; ordering for Order state and Quotes; payment for gateways; fulfillment for GHN; returns-refunds for returns and refunds; notification for email; and administration for settings, audit, compliance and reporting.
 - Keep the existing one-warehouse constraint. AvailableQuantity, OnShelf and all inventory state remain PostgreSQL-owned; Redis is only cache, rate limit or queue, never the source of commercial truth.
 - Make checkout a two-step Quote and confirmed placement flow. Quote is time-limited and not a reservation. Placement must atomically revalidate every line, EffectivePrice, discount, Voucher, ShippingFee and total against the confirmed Quote, reject stale confirmation and remain idempotent.
@@ -180,6 +182,6 @@ Tài sản giao nộp là một chuỗi module/backend có thể chạy thử en
 ## Further Notes
 
 - The seams are deliberately one API-facing slice at a time. The single highest-value seam is the public HTTP scenario end-to-end; private module tests are subordinate and should be used only for race and calculation edges that cannot be proven through API behavior.
-- Dependencies: complete task 17's Admin permission and `create-admin` closure and task 24's category/locale contract before their capabilities are declared complete in this task. Existing task 23 Voucher and task 22 sale-price work should be reused rather than reimplemented.
+- Dependencies: complete task 94 and task 24's category/locale contract before their capabilities are declared complete in this task. Existing task 23 Voucher and task 22 sale-price work should be reused rather than reimplemented.
 - This spec is a delivery coordinate, not a substitute for module plans. The implementation should split into separate tasks only where a vertical dependency boundary produces a clear, reviewable result.
 - The order of implementation remains: identity/Customer prerequisites → catalog reuse → Cart → Quote/Checkout/Inventory/Ordering → payment and outbox → fulfillment → Staff operations → Refund/Return → notification/administration/compliance.

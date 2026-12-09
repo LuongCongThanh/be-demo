@@ -40,4 +40,4 @@ Người dùng xác nhận hai vòng quyết định ngày 2026-12-09: giữ m�
 
 ## Trạng thái triển khai
 
-Chưa có code/migration theo quyết định này. Ticket: [96](../../supporting/plan/tasks/todo/96-link-activation-and-set-password.md), [103](../../supporting/plan/tasks/todo/103-signup-activation-and-consent.md), [104](../../supporting/plan/tasks/todo/104-legacy-auth-data-conversion.md), [98](../../supporting/plan/tasks/todo/98-google-login-links-pending-account.md). Kế hoạch phát hành ở [README](../../supporting/plan/README.md#thứ-tự-thực-hiện); fixture, phiên và kiểm thử đồng thời được theo dõi ở 94, 96–101.
+Chưa có code/migration theo quyết định này. Ticket: [96](../../supporting/plan/tasks/todo/96-shared-email-tokens-and-set-password.md), [103](../../supporting/plan/tasks/todo/103-signup-activation-and-consent.md), [104](../../supporting/plan/tasks/todo/104-legacy-auth-data-conversion.md), [98](../../supporting/plan/tasks/todo/98-google-login-links-pending-account.md). Kế hoạch phát hành ở [README](../../supporting/plan/README.md#thứ-tự-thực-hiện); fixture, phiên và kiểm thử đồng thời được theo dõi ở 94, 96–101.

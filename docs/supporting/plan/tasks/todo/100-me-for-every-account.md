@@ -1,7 +1,7 @@
 ---
 status: todo
 pr:
-blocked-by: [94-two-fixed-roles, 96-link-activation-and-set-password, 104-legacy-auth-data-conversion]
+blocked-by: [94-two-fixed-roles, 96-shared-email-tokens-and-set-password, 104-legacy-auth-data-conversion]
 ---
 
 # Serve /me to every account type and add PUT /me/password
@@ -24,7 +24,7 @@ Cross-repo blocked by: —
 
 **Ngoài phạm vi.** Màn hình (CMS Ticket 15, Storefront Ticket 50 và 82).
 
-**Thứ tự merge và phát hành.** Theo loạt Auth trong [README](../../README.md#thứ-tự-thực-hiện). Rebase/tạo lại migration chưa phát hành sau ticket đứng trước khi cần; không chạy migration hoặc deploy riêng mỗi PR. Bản triển khai cuối chờ Backend, CMS và Storefront cùng sẵn sàng (ADR 0026).
+**Thứ tự merge và phát hành.** Theo loạt Auth trong [README](../../README.md#thứ-tự-thực-hiện).
 
 **Tiêu chí hoàn tất.**
 

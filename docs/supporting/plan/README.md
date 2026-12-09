@@ -56,25 +56,25 @@ Nhóm theo module đích ở [02-modules.md §2](../../canonical/architecture/02
 
 #### `auth`
 
-| #   | Nhiệm vụ                                                                                                         | Trạng thái | Phụ thuộc                                                                                |
-| --- | ---------------------------------------------------------------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------- |
-| 57  | [Chặn bằng lint truy cập `users` ngoài `auth` và `user-profile`](./tasks/todo/57-users-table-ownership/spec.md)  | todo       | —                                                                                        |
-| 94  | [Thay RBAC tuỳ biến bằng hai Vai trò cố định](./tasks/todo/94-two-fixed-roles.md)                                | todo       | —                                                                                        |
-| 95  | [Bỏ khoá Tài khoản sau nhiều lần đăng nhập sai](./tasks/todo/95-drop-login-lockout.md)                           | todo       | —                                                                                        |
-| 96  | [Token email và cơ chế đặt mật khẩu dùng chung](./tasks/todo/96-link-activation-and-set-password.md)             | todo       | —                                                                                        |
-| 97  | [Mời Quản lý shop bằng Lời mời](./tasks/todo/97-staff-invitations.md)                                            | todo       | 94-two-fixed-roles, 96-link-activation-and-set-password                                  |
-| 98  | [Google kích hoạt Khách hàng và bổ sung đồng ý còn thiếu](./tasks/todo/98-google-login-links-pending-account.md) | todo       | 96-link-activation-and-set-password, 103-signup-activation-and-consent                   |
-| 99  | [Từ chối sai loại Tài khoản lúc đăng nhập bằng `X-Client-Surface`](./tasks/todo/99-client-surface-header.md)     | todo       | —                                                                                        |
-| 100 | [`/me` dùng chung, đổi mật khẩu và thu hồi phiên](./tasks/todo/100-me-for-every-account.md)                      | todo       | 94-two-fixed-roles, 96-link-activation-and-set-password, 104-legacy-auth-data-conversion |
-| 103 | [Đăng ký, kích hoạt và bằng chứng đồng ý](./tasks/todo/103-signup-activation-and-consent.md)                     | todo       | 96-link-activation-and-set-password                                                      |
-| 104 | [Chuyển dữ liệu Auth cũ, bảo toàn mật khẩu chưa rõ nguồn gốc](./tasks/todo/104-legacy-auth-data-conversion.md)   | todo       | 96-link-activation-and-set-password, 103-signup-activation-and-consent                   |
+| #   | Nhiệm vụ                                                                                                         | Trạng thái | Phụ thuộc                                                                                    |
+| --- | ---------------------------------------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------- |
+| 57  | [Chặn bằng lint truy cập `users` ngoài `auth` và `user-profile`](./tasks/todo/57-users-table-ownership/spec.md)  | todo       | —                                                                                            |
+| 94  | [Thay RBAC tuỳ biến bằng hai Vai trò cố định](./tasks/todo/94-two-fixed-roles.md)                                | todo       | —                                                                                            |
+| 95  | [Bỏ khoá Tài khoản sau nhiều lần đăng nhập sai](./tasks/todo/95-drop-login-lockout.md)                           | todo       | —                                                                                            |
+| 96  | [Token email và cơ chế đặt mật khẩu dùng chung](./tasks/todo/96-shared-email-tokens-and-set-password.md)         | todo       | —                                                                                            |
+| 97  | [Mời Quản lý shop bằng Lời mời](./tasks/todo/97-staff-invitations.md)                                            | todo       | 94-two-fixed-roles, 96-shared-email-tokens-and-set-password                                  |
+| 98  | [Google kích hoạt Khách hàng và bổ sung đồng ý còn thiếu](./tasks/todo/98-google-login-links-pending-account.md) | todo       | 96-shared-email-tokens-and-set-password, 103-signup-activation-and-consent                   |
+| 99  | [Từ chối sai loại Tài khoản lúc đăng nhập bằng `X-Client-Surface`](./tasks/todo/99-client-surface-header.md)     | todo       | —                                                                                            |
+| 100 | [`/me` dùng chung, đổi mật khẩu và thu hồi phiên](./tasks/todo/100-me-for-every-account.md)                      | todo       | 94-two-fixed-roles, 96-shared-email-tokens-and-set-password, 104-legacy-auth-data-conversion |
+| 103 | [Đăng ký, kích hoạt và bằng chứng đồng ý](./tasks/todo/103-signup-activation-and-consent.md)                     | todo       | 96-shared-email-tokens-and-set-password                                                      |
+| 104 | [Chuyển dữ liệu Auth cũ, bảo toàn mật khẩu chưa rõ nguồn gốc](./tasks/todo/104-legacy-auth-data-conversion.md)   | todo       | 96-shared-email-tokens-and-set-password, 103-signup-activation-and-consent                   |
 
 #### `user-profile`
 
-| #   | Nhiệm vụ                                                                                                   | Trạng thái | Phụ thuộc                                                                                                      |
-| --- | ---------------------------------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------- |
-| 74  | [`addressId` không phải UUID trả 404 hoặc 400, không phải 500](./tasks/todo/74-me-address-id-uuid/spec.md) | todo       | —                                                                                                              |
-| 101 | [Xem và khoá Khách hàng ở back-office](./tasks/todo/101-back-office-customers.md)                          | todo       | 94-two-fixed-roles, 96-link-activation-and-set-password, 97-staff-invitations, 104-legacy-auth-data-conversion |
+| #   | Nhiệm vụ                                                                                                   | Trạng thái | Phụ thuộc                                                                                                          |
+| --- | ---------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------ |
+| 74  | [`addressId` không phải UUID trả 404 hoặc 400, không phải 500](./tasks/todo/74-me-address-id-uuid/spec.md) | todo       | —                                                                                                                  |
+| 101 | [Xem và khoá Khách hàng ở back-office](./tasks/todo/101-back-office-customers.md)                          | todo       | 94-two-fixed-roles, 96-shared-email-tokens-and-set-password, 97-staff-invitations, 104-legacy-auth-data-conversion |
 
 #### `catalog`
 
@@ -153,11 +153,11 @@ Nhóm theo module đích ở [02-modules.md §2](../../canonical/architecture/02
 
 #### Xuyên module
 
-| #   | Nhiệm vụ                                                                                                      | Trạng thái  | Phụ thuộc                                |
-| --- | ------------------------------------------------------------------------------------------------------------- | ----------- | ---------------------------------------- |
-| 25  | [MVP thương mại end-to-end](./tasks/todo/25-mvp-commerce-end-to-end/spec.md) (nhiệm vụ cha)                   | todo        | 17-access-admin-api, 24-category-content |
-| 86  | [Đưa `Clock` port vào cho luật dựa trên thời gian](./tasks/todo/86-clock-port/spec.md)                        | todo        | —                                        |
-| 102 | [Chuyển luật của repo sang kiểm tra bằng máy cho mọi agent](./tasks/todo/102-machine-enforced-agent-rules.md) | in-progress | —                                        |
+| #   | Nhiệm vụ                                                                                                      | Trạng thái  | Phụ thuộc                               |
+| --- | ------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------------------- |
+| 25  | [MVP thương mại end-to-end](./tasks/todo/25-mvp-commerce-end-to-end/spec.md) (nhiệm vụ cha)                   | todo        | 94-two-fixed-roles, 24-category-content |
+| 86  | [Đưa `Clock` port vào cho luật dựa trên thời gian](./tasks/todo/86-clock-port/spec.md)                        | todo        | —                                       |
+| 102 | [Chuyển luật của repo sang kiểm tra bằng máy cho mọi agent](./tasks/todo/102-machine-enforced-agent-rules.md) | in-progress | —                                       |
 
 ### Đã hoàn tất (`tasks/done/`)
 
@@ -251,11 +251,11 @@ Cập nhật ngày 2026-12-02. Thứ tự giữa bốn repo, các đợt (wave) 
 
 **Phase 2, Định danh theo ADR 0022 và ADR 0026** ([ADR 0022](../../canonical/adr/0022-two-fixed-roles-and-link-based-activation.md), [rà soát 2026-12-09](../../canonical/adr/0026-auth-legacy-consent-and-coordinated-release.md)):
 
-1. Nền tảng có thể chuẩn bị song song: [94](./tasks/todo/94-two-fixed-roles.md), [95](./tasks/todo/95-drop-login-lockout.md), [96](./tasks/todo/96-link-activation-and-set-password.md), [99](./tasks/todo/99-client-surface-header.md). Dùng checkout hiện tại; tạo worktree chỉ khi người dùng yêu cầu/xác nhận theo AGENTS.md.
+1. Nền tảng có thể chuẩn bị song song: [94](./tasks/todo/94-two-fixed-roles.md), [95](./tasks/todo/95-drop-login-lockout.md), [96](./tasks/todo/96-shared-email-tokens-and-set-password.md), [99](./tasks/todo/99-client-surface-header.md). Dùng checkout hiện tại; tạo worktree chỉ khi người dùng yêu cầu/xác nhận theo AGENTS.md.
 2. Ticket 96 cũ tách thành **96 → 103 → 104**: 96 làm token/đặt mật khẩu, [103](./tasks/todo/103-signup-activation-and-consent.md) làm đăng ký/kích hoạt/consent và gỡ đường cũ, [104](./tasks/todo/104-legacy-auth-data-conversion.md) chuyển dữ liệu. 103 sở hữu phần bằng chứng đồng ý của compliance để 98 và 36 dùng lại; không đổi quyền sở hữu bảng sang Auth.
 3. Phụ thuộc chức năng: 97 sau 94/96; 98 sau 96/103; 100 sau 94/96/104; 101 sau 94/96/97/104. Ticket 30 chờ điểm kích hoạt của 103/98; 36 dùng lại bằng chứng đồng ý và phần tích hợp Google đã có. `blocked-by` trong từng ticket là nguồn chuẩn; số ticket mới không có nghĩa phải làm sau mọi số nhỏ hơn.
 4. **Thứ tự merge cố định:** **95 → 94 → 99 → 96 → 103 → 104 → 98 → 97 → 100 → 101**. PR sau cập nhật theo PR trước; migration chưa phát hành được tạo lại khi cần. Không sửa migration đã áp dụng. Các ticket cùng sửa `users`/`session.service.ts` cần đối chiếu lại source khi bắt đầu.
-5. **Merge khác với triển khai.** 94, 99, 103, 98, 97, 100 phá tương thích. CMS/Storefront giữ PR cập nhật Contract Version tới bản cuối của loạt rồi sửa một lần. Backend cùng CMS 12–16 và Storefront 50/81/82 phải sẵn sàng trước khi triển khai. PR trung gian được giữ handler/bảng cũ để kiểm thử, nhưng không triển khai riêng. Bản cuối gỡ route cũ, không giữ hai bộ API.
+5. **Merge khác với triển khai.** 94, 99, 103, 98, 97, 100 phá tương thích. CMS/Storefront giữ PR cập nhật Contract Version tới bản cuối của loạt rồi sửa một lần. Backend cùng CMS 12–16 và Storefront 50/81/82 phải sẵn sàng trước khi triển khai. PR trung gian được giữ handler/bảng cũ để kiểm thử, nhưng không chạy migration hay triển khai riêng. Bản cuối gỡ route cũ, không giữ hai bộ API.
 6. **Điều kiện phát hành:** kiểm Contract Version cuối, header, `/me`, path `/set-password`, checkbox/`consent_required`, `policyVersion` khớp nội dung chính sách, CORS/cookie; thử E2E liên repo. Sao lưu/thử khôi phục trước chuyển đổi; dừng phục vụ Auth cũ khi chạy migration/chuyển ứng dụng; chỉ mở lại sau smoke test các luồng đăng nhập/kích hoạt/Google/đổi mật khẩu và thu hồi phiên. 101 chỉ thêm route nhưng vẫn thuộc bản Auth hoàn chỉnh. Kế hoạch này không tự cho phép chạy migration, deploy hay ghi GitHub.
 
 **Phase 3–5:** 29, 31–36 theo `blocked-by` và Phase của workspace. 25 đóng sau cùng, khi 26–37 đã `done` và kiểm thử end-to-end tổng thể đạt.

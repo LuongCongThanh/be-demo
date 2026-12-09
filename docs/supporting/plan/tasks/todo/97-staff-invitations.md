@@ -1,7 +1,7 @@
 ---
 status: todo
 pr:
-blocked-by: [94-two-fixed-roles, 96-link-activation-and-set-password]
+blocked-by: [94-two-fixed-roles, 96-shared-email-tokens-and-set-password]
 ---
 
 # Invite Staff by email instead of setting their password
@@ -31,7 +31,7 @@ Cross-repo blocked by: —
 
 **Ngoài phạm vi.** Màn hình CMS (CMS Ticket 13, 14). Họ tên Quản lý shop: người được mời tự sửa qua `PATCH /me` (Ticket 100) hoặc Admin sửa qua `PATCH /admin/staff/:id`; `set-password` không nhận họ tên, back-office hiện email khi họ tên trống (business/07 §3.3).
 
-**Thứ tự merge và phát hành.** Theo loạt Auth trong [README](../../README.md#thứ-tự-thực-hiện). Rebase/tạo lại migration chưa phát hành sau ticket đứng trước khi cần; không chạy migration hoặc deploy riêng mỗi PR. Bản triển khai cuối chờ Backend, CMS và Storefront cùng sẵn sàng (ADR 0026).
+**Thứ tự merge và phát hành.** Theo loạt Auth trong [README](../../README.md#thứ-tự-thực-hiện).
 
 **Tiêu chí hoàn tất.**
 

@@ -23,7 +23,7 @@ Cross-repo blocked by: —
 
 **Ngoài phạm vi.** Client gắn header (CMS Ticket 15, Storefront Ticket 50).
 
-**Thứ tự merge và phát hành.** Theo loạt Auth trong [README](../../README.md#thứ-tự-thực-hiện). Rebase/tạo lại migration chưa phát hành sau ticket đứng trước khi cần; không chạy migration hoặc deploy riêng mỗi PR. Bản triển khai cuối chờ Backend, CMS và Storefront cùng sẵn sàng (ADR 0026).
+**Thứ tự merge và phát hành.** Theo loạt Auth trong [README](../../README.md#thứ-tự-thực-hiện).
 
 **Tiêu chí hoàn tất.**
 

@@ -1,7 +1,7 @@
 ---
 status: todo
 pr:
-blocked-by: [96-link-activation-and-set-password]
+blocked-by: [96-shared-email-tokens-and-set-password]
 ---
 
 # Replace signup with link activation and consent evidence
