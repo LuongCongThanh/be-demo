@@ -40,7 +40,7 @@ These skills are vendored in `.agents/skills/` and mirrored for every agent, so 
 
 - Compare the final diff with the request. Confirm every requested outcome is addressed and there are no unrelated edits or unexpected deletions.
 - Run the smallest relevant checks. Report only commands actually run and their actual results; identify skipped checks and why.
-- For PR creation or editing, read `.github/pull_request_template.md`, `.github/workflows/pr-title.yml`, and `.github/workflows/pr-body.yml`. Preserve required headings and fields, use an allowed Conventional Commit title, and validate the final body against the workflow. Never claim a check passed if it was not run.
+- For PR creation or editing, read `.github/pull_request_template.md`, `.github/workflows/pr-title-check.yml`, and `.github/workflows/pr-body-check.yml`. Preserve required headings and fields, use an allowed Conventional Commit title, and validate the final body against the workflow. Never claim a check passed if it was not run.
 - Before account-sensitive GitHub actions, verify the active account and use the one the user specified. Ask if the intended account is unclear.
 
 ## 5. Close the task clearly

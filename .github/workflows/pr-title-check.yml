@@ -1,0 +1,53 @@
+# PR title rule: Conventional Commits, no AI tool names, and a docs or test PR changes only
+# what its type promises. The squash commit takes this title.
+name: PR title check
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  conventional-title:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: amannn/action-semantic-pull-request@v6
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          # Keep in sync with the types in pr-metadata.yml and COMMIT_TYPES in scripts/git-policy.mjs.
+          types: |
+            feat
+            fix
+            refactor
+            test
+            docs
+            chore
+            style
+            perf
+            ci
+            build
+            revert
+            security
+            architecture
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts
+      - name: No AI tool names or attribution in the title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          printf '%s' "$TITLE" > "$RUNNER_TEMP/pr-title.txt"
+          node scripts/git-policy.mjs commit "$RUNNER_TEMP/pr-title.txt"
+      - name: A docs or test PR changes only what its type promises
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TITLE: ${{ github.event.pull_request.title }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          # The files API pages up to 3000 files; `gh pr diff` refuses a PR over 300.
+          gh api --paginate "repos/$REPO/pulls/$PR/files?per_page=100" --jq '.[].filename' > "$RUNNER_TEMP/pr-files.txt"
+          node scripts/git-policy.mjs changes "$RUNNER_TEMP/pr-files.txt" "$TITLE"

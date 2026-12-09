@@ -1,4 +1,6 @@
-# PR body rule: the body follows .github/pull_request_template.md and its Type matches the title.
+# PR body rule: see pr-body-check.yml.
+# The check lives in pr-body-check.yml and is called as a reusable workflow so the required
+# status check keeps its name `pr-body / template-sections` (branch protection of dev).
 name: PR body
 
 on:
@@ -10,21 +12,5 @@ permissions:
   pull-requests: read
 
 jobs:
-  template-sections:
-    # Dependabot does not fill the PR template; its title is still checked by pr-title.yml.
-    if: github.event.pull_request.user.login != 'dependabot[bot]'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          sparse-checkout: scripts
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-      - name: Check body follows .github/pull_request_template.md and its Type matches the title
-        env:
-          BODY: ${{ github.event.pull_request.body }}
-          TITLE: ${{ github.event.pull_request.title }}
-        run: |
-          printf '%s' "$BODY" > "$RUNNER_TEMP/pr-body.md"
-          node scripts/git-policy.mjs pr "$RUNNER_TEMP/pr-body.md" "$TITLE"
+  pr-body:
+    uses: ./.github/workflows/pr-body-check.yml

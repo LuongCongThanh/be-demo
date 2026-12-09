@@ -101,7 +101,7 @@ Commit, tiêu đề PR và PR body không được nhắc tên công cụ AI, mo
 - Workflow `PR metadata` áp dụng cho PR do người dùng mở từ nhánh cùng repo, kể cả draft. Khi PR được mở, mở lại, chỉnh sửa hoặc cập nhật nhánh, workflow gán tác giả nếu chưa có assignee và thêm label GitHub `type:<type>` theo tiêu đề. Workflow giữ các label đã gắn, kể cả khi loại trong tiêu đề thay đổi. Tạo các label `type:*` trong từng repository trước khi bật workflow.
 - Merge khi không còn conflict, review không còn yêu cầu sửa và mọi check bắt buộc xanh.
 - PR chồng nhau (base là branch của một PR khác): merge lần lượt từ PR có base là `dev`. Sau mỗi lần merge, đổi base của PR kế tiếp sang `dev`, rebase phần riêng của nó lên `dev` (`git rebase --onto origin/dev <branch cũ làm base>`), push bằng `--force-with-lease`, chờ check xanh rồi mới merge. Không merge một PR khi PR làm base của nó chưa vào `dev`.
-- `pr-title.yml` và `pr-body.yml` là workflow tại chỗ của repo.
+- `pr-title.yml` và `pr-body.yml` là workflow tại chỗ của repo; luật nằm ở `pr-title-check.yml` và `pr-body-check.yml`, gọi dạng reusable để check bắt buộc giữ tên `pr-title / conventional-title` và `pr-body / template-sections`.
 
 ## 7. Merge
 

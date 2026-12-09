@@ -25,7 +25,7 @@ const REQUIRED_PR_SECTIONS = [
 ];
 
 // The Conventional Commits types of docs/agents/git-flow.md section 4. commitlint reads this list;
-// .github/workflows/pr-title.yml and pr-metadata.yml keep their own copy.
+// .github/workflows/pr-title-check.yml and pr-metadata.yml keep their own copy.
 export const COMMIT_TYPES = [
   'feat',
   'fix',
