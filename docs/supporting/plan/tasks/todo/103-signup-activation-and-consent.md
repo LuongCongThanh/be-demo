@@ -1,5 +1,5 @@
 ---
-status: todo
+status: in-progress
 pr:
 blocked-by: [96-shared-email-tokens-and-set-password]
 ---
@@ -40,6 +40,16 @@ Cross-repo blocked by: —
 - [ ] OpenAPI khai body mới, `202` đăng ký và `consent_required`; không còn ba route cũ. Breaking Change.
 - [ ] Không còn producer/consumer hoặc job phụ thuộc hai bảng token đã gỡ.
 - [ ] `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:e2e` đạt khi triển khai.
+
+## Kế hoạch
+
+Làm tuần tự trên một nhánh, mỗi lát một commit:
+
+1. **Bằng chứng đồng ý.** Module `administration` (feature `compliance`), bảng `consents` (enum `ConsentPurpose`, `ConsentChannel` viết hoa; CHECK `user_id`/`order_id`; FK RESTRICT; chỉ thêm). Class công khai `AdministrationService`: `acceptsPolicyVersion`, `hasDataProcessingConsent` (dòng `data_processing` mới nhất của Tài khoản là `granted=true`), `recordConsent`. `auth` khai Port `ConsentEvidence`; `src/composition/consent-evidence.module.ts` (`@Global`) ghép Port vào `AdministrationService` bằng `useFactory` có kiểu, nên `auth` và `compliance` không import nhau. `PRIVACY_POLICY_VERSION` bắt buộc.
+2. **Đăng ký và gửi lại.** `POST /auth/register` `{ email, fullName, consent, policyVersion, locale }` → `202` chung. Email mới: một giao dịch tạo `PENDING`, ghi đồng ý `SIGNUP`, phát Link kích hoạt. Trùng unique khi đăng ký đồng thời chuyển sang nhánh Tài khoản đã có. `PENDING`: chỉ thay link. Còn lại: thư "có người thử đăng ký". `POST /auth/resend-activation`.
+3. **`set-password` thu đồng ý.** Link hợp lệ trước; kích hoạt thiếu bằng chứng cần `consent=true` + phiên bản chấp nhận, không thì `400 consent_required`; ghi đồng ý `ACCOUNT` trong cùng giao dịch.
+4. **Quên mật khẩu và gỡ đường cũ.** `forgot-password` phát link 96 theo trạng thái. Gỡ `verify-email`, `resend-verification`, `reset-password`, mã 6 chữ số, `MAX_VERIFY_ATTEMPTS`, `password_reset_tokens`, `email_verification_tokens`. Thư vi/en theo business/07 §5.
+5. **Tài liệu.** Auth, compliance, database, cấu hình, ADR 0025/0026, yêu cầu UI cho Storefront 81 và CMS 13.
 
 ## Kết quả
 

@@ -41,6 +41,7 @@ model User {
   passwordResetTokens     PasswordResetToken[]
   emailVerificationTokens EmailVerificationToken[]
   authEmailTokens         AuthEmailToken[]
+  consents                Consent[]
   auditLogs               AuditLog[]
   salePrices              SalePrice[]
   vouchers                Voucher[]

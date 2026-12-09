@@ -109,6 +109,525 @@
       }
     },
     {
+      "files": ["src/modules/administration/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "#src/security/authorization/permissions/permissions.guard.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "#src/security/authorization/permissions/permissions.decorator.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^\\.{1,2}(/|$)",
+                "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: administration chỉ import auth.module.js và services/auth.service.js của module auth."
+              },
+              {
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
+                "message": "Luật 5: administration chỉ import cart.module.js và application/cart.service.js của module cart."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/**",
+                  "!#src/modules/catalog/catalog.module.js",
+                  "!#src/modules/catalog/application/catalog.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import catalog.module.js và application/catalog.service.js của module catalog."
+              },
+              {
+                "group": [
+                  "#src/modules/checkout/**",
+                  "!#src/modules/checkout/checkout.module.js",
+                  "!#src/modules/checkout/application/checkout.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import checkout.module.js và application/checkout.service.js của module checkout."
+              },
+              {
+                "group": [
+                  "#src/modules/inventory/**",
+                  "!#src/modules/inventory/inventory.module.js",
+                  "!#src/modules/inventory/application/inventory.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import inventory.module.js và application/inventory.service.js của module inventory."
+              },
+              {
+                "group": [
+                  "#src/modules/payment/**",
+                  "!#src/modules/payment/payment.module.js",
+                  "!#src/modules/payment/application/payment.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import payment.module.js và application/payment.service.js của module payment."
+              },
+              {
+                "group": [
+                  "#src/modules/user-profile/**",
+                  "!#src/modules/user-profile/user-profile.module.js",
+                  "!#src/modules/user-profile/application/user-profile.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import user-profile.module.js và application/user-profile.service.js của module user-profile."
+              },
+              {
+                "group": [
+                  "#src/modules/voucher/**",
+                  "!#src/modules/voucher/voucher.module.js",
+                  "!#src/modules/voucher/application/voucher.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import voucher.module.js và application/voucher.service.js của module voucher."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/modules/administration/compliance/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "#src/security/authorization/permissions/permissions.guard.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "#src/security/authorization/permissions/permissions.decorator.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^\\.{1,2}(/|$)",
+                "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: administration chỉ import auth.module.js và services/auth.service.js của module auth."
+              },
+              {
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
+                "message": "Luật 5: administration chỉ import cart.module.js và application/cart.service.js của module cart."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/**",
+                  "!#src/modules/catalog/catalog.module.js",
+                  "!#src/modules/catalog/application/catalog.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import catalog.module.js và application/catalog.service.js của module catalog."
+              },
+              {
+                "group": [
+                  "#src/modules/checkout/**",
+                  "!#src/modules/checkout/checkout.module.js",
+                  "!#src/modules/checkout/application/checkout.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import checkout.module.js và application/checkout.service.js của module checkout."
+              },
+              {
+                "group": [
+                  "#src/modules/inventory/**",
+                  "!#src/modules/inventory/inventory.module.js",
+                  "!#src/modules/inventory/application/inventory.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import inventory.module.js và application/inventory.service.js của module inventory."
+              },
+              {
+                "group": [
+                  "#src/modules/payment/**",
+                  "!#src/modules/payment/payment.module.js",
+                  "!#src/modules/payment/application/payment.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import payment.module.js và application/payment.service.js của module payment."
+              },
+              {
+                "group": [
+                  "#src/modules/user-profile/**",
+                  "!#src/modules/user-profile/user-profile.module.js",
+                  "!#src/modules/user-profile/application/user-profile.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import user-profile.module.js và application/user-profile.service.js của module user-profile."
+              },
+              {
+                "group": [
+                  "#src/modules/voucher/**",
+                  "!#src/modules/voucher/voucher.module.js",
+                  "!#src/modules/voucher/application/voucher.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import voucher.module.js và application/voucher.service.js của module voucher."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/modules/administration/compliance/models/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "#src/security/authorization/permissions/permissions.guard.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "#src/security/authorization/permissions/permissions.decorator.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
+              },
+              {
+                "name": "@nestjs/common",
+                "importNames": [
+                  "HttpException",
+                  "BadGatewayException",
+                  "BadRequestException",
+                  "ConflictException",
+                  "ForbiddenException",
+                  "GatewayTimeoutException",
+                  "GoneException",
+                  "HttpVersionNotSupportedException",
+                  "ImATeapotException",
+                  "InternalServerErrorException",
+                  "MethodNotAllowedException",
+                  "MisdirectedException",
+                  "NotAcceptableException",
+                  "NotFoundException",
+                  "NotImplementedException",
+                  "PayloadTooLargeException",
+                  "PreconditionFailedException",
+                  "RequestTimeoutException",
+                  "ServiceUnavailableException",
+                  "UnauthorizedException",
+                  "UnprocessableEntityException",
+                  "UnsupportedMediaTypeException"
+                ],
+                "message": "Luật 3: domain/ (models/) và application/ (services/) ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^\\.{1,2}(/|$)",
+                "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: administration chỉ import auth.module.js và services/auth.service.js của module auth."
+              },
+              {
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
+                "message": "Luật 5: administration chỉ import cart.module.js và application/cart.service.js của module cart."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/**",
+                  "!#src/modules/catalog/catalog.module.js",
+                  "!#src/modules/catalog/application/catalog.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import catalog.module.js và application/catalog.service.js của module catalog."
+              },
+              {
+                "group": [
+                  "#src/modules/checkout/**",
+                  "!#src/modules/checkout/checkout.module.js",
+                  "!#src/modules/checkout/application/checkout.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import checkout.module.js và application/checkout.service.js của module checkout."
+              },
+              {
+                "group": [
+                  "#src/modules/inventory/**",
+                  "!#src/modules/inventory/inventory.module.js",
+                  "!#src/modules/inventory/application/inventory.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import inventory.module.js và application/inventory.service.js của module inventory."
+              },
+              {
+                "group": [
+                  "#src/modules/payment/**",
+                  "!#src/modules/payment/payment.module.js",
+                  "!#src/modules/payment/application/payment.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import payment.module.js và application/payment.service.js của module payment."
+              },
+              {
+                "group": [
+                  "#src/modules/user-profile/**",
+                  "!#src/modules/user-profile/user-profile.module.js",
+                  "!#src/modules/user-profile/application/user-profile.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import user-profile.module.js và application/user-profile.service.js của module user-profile."
+              },
+              {
+                "group": [
+                  "#src/modules/voucher/**",
+                  "!#src/modules/voucher/voucher.module.js",
+                  "!#src/modules/voucher/application/voucher.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import voucher.module.js và application/voucher.service.js của module voucher."
+              },
+              {
+                "group": ["@nestjs/**", "#src/infrastructure/**", "#src/generated/**"],
+                "message": "Luật 1: domain/ (models/) thuần, không import @nestjs, infrastructure hay generated."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/modules/administration/compliance/services/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "#src/security/authorization/permissions/permissions.guard.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "#src/security/authorization/permissions/permissions.decorator.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
+              },
+              {
+                "name": "#src/infrastructure/database/prisma.service.js",
+                "message": "Luật 2: application/ (services/) không import PrismaService; đi qua Port."
+              },
+              {
+                "name": "@nestjs/common",
+                "importNames": [
+                  "HttpException",
+                  "BadGatewayException",
+                  "BadRequestException",
+                  "ConflictException",
+                  "ForbiddenException",
+                  "GatewayTimeoutException",
+                  "GoneException",
+                  "HttpVersionNotSupportedException",
+                  "ImATeapotException",
+                  "InternalServerErrorException",
+                  "MethodNotAllowedException",
+                  "MisdirectedException",
+                  "NotAcceptableException",
+                  "NotFoundException",
+                  "NotImplementedException",
+                  "PayloadTooLargeException",
+                  "PreconditionFailedException",
+                  "RequestTimeoutException",
+                  "ServiceUnavailableException",
+                  "UnauthorizedException",
+                  "UnprocessableEntityException",
+                  "UnsupportedMediaTypeException"
+                ],
+                "message": "Luật 3: domain/ (models/) và application/ (services/) ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^\\.{1,2}(/|$)",
+                "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: administration chỉ import auth.module.js và services/auth.service.js của module auth."
+              },
+              {
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
+                "message": "Luật 5: administration chỉ import cart.module.js và application/cart.service.js của module cart."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/**",
+                  "!#src/modules/catalog/catalog.module.js",
+                  "!#src/modules/catalog/application/catalog.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import catalog.module.js và application/catalog.service.js của module catalog."
+              },
+              {
+                "group": [
+                  "#src/modules/checkout/**",
+                  "!#src/modules/checkout/checkout.module.js",
+                  "!#src/modules/checkout/application/checkout.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import checkout.module.js và application/checkout.service.js của module checkout."
+              },
+              {
+                "group": [
+                  "#src/modules/inventory/**",
+                  "!#src/modules/inventory/inventory.module.js",
+                  "!#src/modules/inventory/application/inventory.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import inventory.module.js và application/inventory.service.js của module inventory."
+              },
+              {
+                "group": [
+                  "#src/modules/payment/**",
+                  "!#src/modules/payment/payment.module.js",
+                  "!#src/modules/payment/application/payment.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import payment.module.js và application/payment.service.js của module payment."
+              },
+              {
+                "group": [
+                  "#src/modules/user-profile/**",
+                  "!#src/modules/user-profile/user-profile.module.js",
+                  "!#src/modules/user-profile/application/user-profile.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import user-profile.module.js và application/user-profile.service.js của module user-profile."
+              },
+              {
+                "group": [
+                  "#src/modules/voucher/**",
+                  "!#src/modules/voucher/voucher.module.js",
+                  "!#src/modules/voucher/application/voucher.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import voucher.module.js và application/voucher.service.js của module voucher."
+              },
+              {
+                "group": ["#src/generated/**", "nestjs-cls", "@nestjs-cls/**"],
+                "message": "Luật 2: application/ (services/) không import Prisma generated hay nestjs-cls; đi qua Port."
+              },
+              {
+                "group": [
+                  "#src/infrastructure/**",
+                  "!#src/infrastructure/**/*.port.js",
+                  "#src/modules/administration/compliance/data/**",
+                  "!#src/modules/administration/compliance/data/**/*.port.js"
+                ],
+                "message": "Luật 2: application/ (services/) chỉ import port dùng chung (*.port.js) từ infrastructure/, không import adapter."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/modules/administration/compliance/admin/**",
+        "src/modules/administration/compliance/storefront/**",
+        "src/modules/administration/compliance/api/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "#src/security/authorization/permissions/permissions.guard.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "#src/security/authorization/permissions/permissions.decorator.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
+              },
+              {
+                "name": "#src/infrastructure/database/prisma.service.js",
+                "message": "Luật 4: admin/, storefront/, presentation/ (api/) không import PrismaService."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^\\.{1,2}(/|$)",
+                "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: administration chỉ import auth.module.js và services/auth.service.js của module auth."
+              },
+              {
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
+                "message": "Luật 5: administration chỉ import cart.module.js và application/cart.service.js của module cart."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/**",
+                  "!#src/modules/catalog/catalog.module.js",
+                  "!#src/modules/catalog/application/catalog.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import catalog.module.js và application/catalog.service.js của module catalog."
+              },
+              {
+                "group": [
+                  "#src/modules/checkout/**",
+                  "!#src/modules/checkout/checkout.module.js",
+                  "!#src/modules/checkout/application/checkout.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import checkout.module.js và application/checkout.service.js của module checkout."
+              },
+              {
+                "group": [
+                  "#src/modules/inventory/**",
+                  "!#src/modules/inventory/inventory.module.js",
+                  "!#src/modules/inventory/application/inventory.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import inventory.module.js và application/inventory.service.js của module inventory."
+              },
+              {
+                "group": [
+                  "#src/modules/payment/**",
+                  "!#src/modules/payment/payment.module.js",
+                  "!#src/modules/payment/application/payment.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import payment.module.js và application/payment.service.js của module payment."
+              },
+              {
+                "group": [
+                  "#src/modules/user-profile/**",
+                  "!#src/modules/user-profile/user-profile.module.js",
+                  "!#src/modules/user-profile/application/user-profile.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import user-profile.module.js và application/user-profile.service.js của module user-profile."
+              },
+              {
+                "group": [
+                  "#src/modules/voucher/**",
+                  "!#src/modules/voucher/voucher.module.js",
+                  "!#src/modules/voucher/application/voucher.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import voucher.module.js và application/voucher.service.js của module voucher."
+              },
+              {
+                "group": ["#src/generated/**"],
+                "message": "Luật 4: admin/, storefront/, presentation/ (api/) không import Prisma generated."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["src/modules/auth/**"],
       "rules": {
         "no-restricted-imports": [
@@ -132,6 +651,14 @@
               {
                 "regex": "^\\.{1,2}(/|$)",
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: auth chỉ import administration.module.js và application/administration.service.js của module administration."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -242,6 +769,14 @@
               {
                 "regex": "^\\.{1,2}(/|$)",
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: auth chỉ import administration.module.js và application/administration.service.js của module administration."
               },
               {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
@@ -362,6 +897,14 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: auth chỉ import administration.module.js và application/administration.service.js của module administration."
+              },
+              {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: auth chỉ import cart.module.js và application/cart.service.js của module cart."
               },
@@ -461,6 +1004,14 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: auth chỉ import administration.module.js và application/administration.service.js của module administration."
+              },
+              {
                 "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/application/cart.service.js"],
                 "message": "Luật 5: auth chỉ import cart.module.js và application/cart.service.js của module cart."
               },
@@ -545,6 +1096,14 @@
               {
                 "regex": "^\\.{1,2}(/|$)",
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: cart chỉ import administration.module.js và application/administration.service.js của module administration."
               },
               {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
@@ -655,6 +1214,14 @@
               {
                 "regex": "^\\.{1,2}(/|$)",
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: cart chỉ import administration.module.js và application/administration.service.js của module administration."
               },
               {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
@@ -775,6 +1342,14 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: cart chỉ import administration.module.js và application/administration.service.js của module administration."
+              },
+              {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
                 "message": "Luật 5: cart chỉ import auth.module.js và services/auth.service.js của module auth."
               },
@@ -874,6 +1449,14 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: cart chỉ import administration.module.js và application/administration.service.js của module administration."
+              },
+              {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
                 "message": "Luật 5: cart chỉ import auth.module.js và services/auth.service.js của module auth."
               },
@@ -960,6 +1543,14 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import administration.module.js và application/administration.service.js của module administration."
+              },
+              {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
                 "message": "Luật 5: catalog chỉ import auth.module.js và services/auth.service.js của module auth."
               },
@@ -1036,6 +1627,14 @@
               {
                 "regex": "^\\.{1,2}(/|$)",
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import administration.module.js và application/administration.service.js của module administration."
               },
               {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
@@ -1169,6 +1768,14 @@
               {
                 "regex": "^\\.{1,2}(/|$)",
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import administration.module.js và application/administration.service.js của module administration."
               },
               {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
@@ -1312,6 +1919,14 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import administration.module.js và application/administration.service.js của module administration."
+              },
+              {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
                 "message": "Luật 5: catalog chỉ import auth.module.js và services/auth.service.js của module auth."
               },
@@ -1438,6 +2053,14 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import administration.module.js và application/administration.service.js của module administration."
+              },
+              {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
                 "message": "Luật 5: catalog chỉ import auth.module.js và services/auth.service.js của module auth."
               },
@@ -1545,6 +2168,14 @@
               {
                 "regex": "^\\.{1,2}(/|$)",
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import administration.module.js và application/administration.service.js của module administration."
               },
               {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
@@ -1678,6 +2309,14 @@
               {
                 "regex": "^\\.{1,2}(/|$)",
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import administration.module.js và application/administration.service.js của module administration."
               },
               {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
@@ -1821,6 +2460,14 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import administration.module.js và application/administration.service.js của module administration."
+              },
+              {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
                 "message": "Luật 5: catalog chỉ import auth.module.js và services/auth.service.js của module auth."
               },
@@ -1943,6 +2590,14 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import administration.module.js và application/administration.service.js của module administration."
+              },
+              {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
                 "message": "Luật 5: catalog chỉ import auth.module.js và services/auth.service.js của module auth."
               },
@@ -2050,6 +2705,14 @@
               {
                 "regex": "^\\.{1,2}(/|$)",
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import administration.module.js và application/administration.service.js của module administration."
               },
               {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
@@ -2183,6 +2846,14 @@
               {
                 "regex": "^\\.{1,2}(/|$)",
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import administration.module.js và application/administration.service.js của module administration."
               },
               {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
@@ -2326,6 +2997,14 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import administration.module.js và application/administration.service.js của module administration."
+              },
+              {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
                 "message": "Luật 5: catalog chỉ import auth.module.js và services/auth.service.js của module auth."
               },
@@ -2452,6 +3131,14 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import administration.module.js và application/administration.service.js của module administration."
+              },
+              {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
                 "message": "Luật 5: catalog chỉ import auth.module.js và services/auth.service.js của module auth."
               },
@@ -2559,6 +3246,14 @@
               {
                 "regex": "^\\.{1,2}(/|$)",
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import administration.module.js và application/administration.service.js của module administration."
               },
               {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
@@ -2692,6 +3387,14 @@
               {
                 "regex": "^\\.{1,2}(/|$)",
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import administration.module.js và application/administration.service.js của module administration."
               },
               {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
@@ -2835,6 +3538,14 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import administration.module.js và application/administration.service.js của module administration."
+              },
+              {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
                 "message": "Luật 5: catalog chỉ import auth.module.js và services/auth.service.js của module auth."
               },
@@ -2957,6 +3668,14 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import administration.module.js và application/administration.service.js của module administration."
+              },
+              {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
                 "message": "Luật 5: catalog chỉ import auth.module.js và services/auth.service.js của module auth."
               },
@@ -3066,6 +3785,14 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: checkout chỉ import administration.module.js và application/administration.service.js của module administration."
+              },
+              {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
                 "message": "Luật 5: checkout chỉ import auth.module.js và services/auth.service.js của module auth."
               },
@@ -3170,6 +3897,14 @@
               {
                 "regex": "^\\.{1,2}(/|$)",
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: checkout chỉ import administration.module.js và application/administration.service.js của module administration."
               },
               {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
@@ -3286,6 +4021,14 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: checkout chỉ import administration.module.js và application/administration.service.js của module administration."
+              },
+              {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
                 "message": "Luật 5: checkout chỉ import auth.module.js và services/auth.service.js của module auth."
               },
@@ -3381,6 +4124,14 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: checkout chỉ import administration.module.js và application/administration.service.js của module administration."
+              },
+              {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
                 "message": "Luật 5: checkout chỉ import auth.module.js và services/auth.service.js của module auth."
               },
@@ -3461,6 +4212,14 @@
               {
                 "regex": "^\\.{1,2}(/|$)",
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: inventory chỉ import administration.module.js và application/administration.service.js của module administration."
               },
               {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
@@ -3567,6 +4326,14 @@
               {
                 "regex": "^\\.{1,2}(/|$)",
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: inventory chỉ import administration.module.js và application/administration.service.js của module administration."
               },
               {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
@@ -3683,6 +4450,14 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: inventory chỉ import administration.module.js và application/administration.service.js của module administration."
+              },
+              {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
                 "message": "Luật 5: inventory chỉ import auth.module.js và services/auth.service.js của module auth."
               },
@@ -3778,6 +4553,14 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: inventory chỉ import administration.module.js và application/administration.service.js của module administration."
+              },
+              {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
                 "message": "Luật 5: inventory chỉ import auth.module.js và services/auth.service.js của module auth."
               },
@@ -3858,6 +4641,14 @@
               {
                 "regex": "^\\.{1,2}(/|$)",
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: payment chỉ import administration.module.js và application/administration.service.js của module administration."
               },
               {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
@@ -3964,6 +4755,14 @@
               {
                 "regex": "^\\.{1,2}(/|$)",
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: payment chỉ import administration.module.js và application/administration.service.js của module administration."
               },
               {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
@@ -4080,6 +4879,14 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: payment chỉ import administration.module.js và application/administration.service.js của module administration."
+              },
+              {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
                 "message": "Luật 5: payment chỉ import auth.module.js và services/auth.service.js của module auth."
               },
@@ -4175,6 +4982,14 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: payment chỉ import administration.module.js và application/administration.service.js của module administration."
+              },
+              {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
                 "message": "Luật 5: payment chỉ import auth.module.js và services/auth.service.js của module auth."
               },
@@ -4255,6 +5070,14 @@
               {
                 "regex": "^\\.{1,2}(/|$)",
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: user-profile chỉ import administration.module.js và application/administration.service.js của module administration."
               },
               {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
@@ -4361,6 +5184,14 @@
               {
                 "regex": "^\\.{1,2}(/|$)",
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: user-profile chỉ import administration.module.js và application/administration.service.js của module administration."
               },
               {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
@@ -4477,6 +5308,14 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: user-profile chỉ import administration.module.js và application/administration.service.js của module administration."
+              },
+              {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
                 "message": "Luật 5: user-profile chỉ import auth.module.js và services/auth.service.js của module auth."
               },
@@ -4572,6 +5411,14 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: user-profile chỉ import administration.module.js và application/administration.service.js của module administration."
+              },
+              {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
                 "message": "Luật 5: user-profile chỉ import auth.module.js và services/auth.service.js của module auth."
               },
@@ -4652,6 +5499,14 @@
               {
                 "regex": "^\\.{1,2}(/|$)",
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: voucher chỉ import administration.module.js và application/administration.service.js của module administration."
               },
               {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
@@ -4758,6 +5613,14 @@
               {
                 "regex": "^\\.{1,2}(/|$)",
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: voucher chỉ import administration.module.js và application/administration.service.js của module administration."
               },
               {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
@@ -4874,6 +5737,14 @@
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
               },
               {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: voucher chỉ import administration.module.js và application/administration.service.js của module administration."
+              },
+              {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
                 "message": "Luật 5: voucher chỉ import auth.module.js và services/auth.service.js của module auth."
               },
@@ -4967,6 +5838,14 @@
               {
                 "regex": "^\\.{1,2}(/|$)",
                 "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/application/administration.service.js"
+                ],
+                "message": "Luật 5: voucher chỉ import administration.module.js và application/administration.service.js của module administration."
               },
               {
                 "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
