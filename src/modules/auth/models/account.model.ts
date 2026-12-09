@@ -3,7 +3,7 @@ export type AccountType = (typeof AccountType)[keyof typeof AccountType];
 
 export type AccountStatus = 'ACTIVE' | 'DISABLED';
 
-/** Tài khoản đăng nhập (bảng `users`), gồm cả trạng thái khoá đăng nhập. */
+/** Tài khoản đăng nhập (bảng `users`). */
 export interface Account {
   id: string;
   email: string;
@@ -17,11 +17,6 @@ export interface Account {
   interfaceLocale: string;
   emailLocale: string;
   googleSubject: string | null;
-  failedLoginCount: number;
-  failedLoginStartedAt: Date | null;
-  lockedUntil: Date | null;
-  lockCycles24h: number;
-  lockCyclesStartedAt: Date | null;
 }
 
 export interface NewAccount {
@@ -32,15 +27,6 @@ export interface NewAccount {
   /** Tài khoản đã xác minh email ngay lúc tạo (đăng nhập Google). */
   emailVerifiedAt?: Date;
   googleSubject?: string;
-}
-
-/** Trạng thái đếm lần đăng nhập sai; chỉ ghi các trường được truyền. */
-export interface LoginState {
-  failedLoginCount: number;
-  failedLoginStartedAt: Date | null;
-  lockedUntil?: Date | null;
-  lockCycles24h?: number;
-  lockCyclesStartedAt?: Date | null;
 }
 
 export interface SessionState {

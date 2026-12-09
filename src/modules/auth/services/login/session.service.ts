@@ -1,11 +1,10 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { UnauthenticatedError } from '#src/common/errors/business-errors.js';
 import { PasswordService } from '#src/modules/auth/services/password/password.service.js';
 import { AccountRepository } from '#src/modules/auth/services/contracts/account.repository.js';
 import { AuthTokenRepository } from '#src/modules/auth/services/contracts/auth-token.repository.js';
 import { SessionIssuerService, type LoginResult } from '#src/modules/auth/services/login/session-issuer.service.js';
 import { TokenService } from '#src/modules/auth/services/token.service.js';
-import type { Account } from '#src/modules/auth/models/account.model.js';
 
 export type { LoginResult };
 
@@ -16,8 +15,6 @@ export interface RefreshTokenResult {
 
 @Injectable()
 export class SessionService {
-  private readonly logger = new Logger(SessionService.name);
-
   constructor(
     private readonly accounts: AccountRepository,
     private readonly tokens: AuthTokenRepository,
@@ -35,13 +32,10 @@ export class SessionService {
       throw new UnauthenticatedError('Invalid email or password');
     }
 
-    if (user.lockedUntil && user.lockedUntil > new Date()) {
-      throw new UnauthenticatedError('Invalid email or password');
-    }
-
+    // Không khoá Tài khoản sau nhiều lần sai (BR-AUTH-07, ADR 0022): chống dò
+    // mật khẩu chỉ bằng rate limit theo IP của POST /auth/login.
     const passwordValid = await this.passwordService.verify(user.passwordHash, input.password);
     if (!passwordValid) {
-      await this.recordFailedLogin(user);
       throw new UnauthenticatedError('Invalid email or password');
     }
     // Kiểm tra CẢ HAI trục trạng thái (quyết định #15) — SAU khi đã xác nhận
@@ -55,36 +49,7 @@ export class SessionService {
       throw new UnauthenticatedError('Email is not verified');
     }
 
-    if (user.failedLoginCount !== 0 || user.lockedUntil) {
-      await this.accounts.clearLoginLock(user.id);
-    }
-
     return this.issuer.issueLogin(user);
-  }
-
-  private async recordFailedLogin(user: Account) {
-    const now = new Date();
-    const windowStarted =
-      !user.failedLoginStartedAt || user.failedLoginStartedAt.getTime() + 15 * 60_000 < now.getTime() ? now : user.failedLoginStartedAt;
-    const count = windowStarted === now ? 1 : user.failedLoginCount + 1;
-
-    if (count >= 5) {
-      const cyclesWindowActive = user.lockCyclesStartedAt && user.lockCyclesStartedAt.getTime() + 24 * 60 * 60_000 > now.getTime();
-      const cycleCount = cyclesWindowActive ? (user.lockCycles24h ?? 0) + 1 : 1;
-      await this.accounts.updateLoginState(user.id, {
-        failedLoginCount: 0,
-        failedLoginStartedAt: null,
-        lockedUntil: new Date(now.getTime() + 15 * 60_000),
-        lockCycles24h: cycleCount,
-        lockCyclesStartedAt: cyclesWindowActive ? user.lockCyclesStartedAt : now,
-      });
-      if (cycleCount >= 3) {
-        this.logger.warn(`Account ${user.id} reached repeated login lock cycles`);
-      }
-      return;
-    }
-
-    await this.accounts.updateLoginState(user.id, { failedLoginCount: count, failedLoginStartedAt: windowStarted });
   }
 
   async refreshToken(rawRefreshToken: string | undefined): Promise<RefreshTokenResult> {
