@@ -3,7 +3,6 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
-import { Permission } from '#src/security/contracts/permission.enum.js';
 import { createTestApp } from '../../support/create-test-app.js';
 import { TestAccounts, type TestAccount } from '../../support/test-accounts.js';
 import { VoucherFixtures } from '../../support/voucher-fixtures.js';
@@ -19,7 +18,6 @@ describe('Vouchers — Back-office (e2e)', () => {
   let fixtures: VoucherFixtures;
   let admin: TestAccount;
   let staff: TestAccount;
-  let viewer: TestAccount;
   const createdCodes: string[] = [];
 
   beforeAll(async () => {
@@ -29,7 +27,6 @@ describe('Vouchers — Back-office (e2e)', () => {
     accounts = new TestAccounts(app, created.moduleFixture, EMAIL_DOMAIN);
     admin = await accounts.create('ADMIN');
     staff = await accounts.create('STAFF');
-    viewer = await accounts.withPermissions([Permission.PRICING_VOUCHER_VIEW]);
     fixtures = new VoucherFixtures(prisma, CODE_PREFIX);
   });
 
@@ -56,7 +53,7 @@ describe('Vouchers — Back-office (e2e)', () => {
   }
 
   describe('permissions', () => {
-    it('is 401 without a token, 403 for Staff on every route; view-only reads but cannot change', async () => {
+    it('is 401 without a token and 403 for Staff on every route (vouchers are Admin-only); Admin reads', async () => {
       const voucher = await fixtures.create(admin.id);
       const routes = [
         ['get', '/admin/vouchers'],
@@ -70,11 +67,8 @@ describe('Vouchers — Back-office (e2e)', () => {
         await request(server())[method](`/api/v1${path}`).send({}).expect(401);
         await request(server())[method](`/api/v1${path}`).set(as(staff)).send({}).expect(403);
       }
-      await request(server()).get('/api/v1/admin/vouchers').set(as(viewer)).expect(200);
-      await request(server()).get(`/api/v1/admin/vouchers/${voucher.id}`).set(as(viewer)).expect(200);
-      for (const [method, path] of routes.slice(2)) {
-        await request(server())[method](`/api/v1${path}`).set(as(viewer)).send(body()).expect(403);
-      }
+      await request(server()).get('/api/v1/admin/vouchers').set(as(admin)).expect(200);
+      await request(server()).get(`/api/v1/admin/vouchers/${voucher.id}`).set(as(admin)).expect(200);
       expect(await prisma.voucher.findUnique({ where: { id: voucher.id } })).not.toBeNull();
     });
   });

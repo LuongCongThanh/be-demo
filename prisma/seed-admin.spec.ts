@@ -54,7 +54,6 @@ describe('admin seed concurrency', () => {
                 return admin;
               },
             },
-            userRole: { upsert: async () => undefined },
           });
         } finally {
           if (acquiredLock) releaseLock();
@@ -62,10 +61,7 @@ describe('admin seed concurrency', () => {
       },
     };
 
-    await Promise.all([
-      ensureSingleAdmin(database, 'first@example.test', 'hash', 'admin-role'),
-      ensureSingleAdmin(database, 'second@example.test', 'hash', 'admin-role'),
-    ]);
+    await Promise.all([ensureSingleAdmin(database, 'first@example.test', 'hash'), ensureSingleAdmin(database, 'second@example.test', 'hash')]);
 
     expect(admins).toHaveLength(1);
   });

@@ -123,7 +123,7 @@ export class AuthController {
   @ApiOkResponse({ type: MeResponseDto })
   @ApiErrorResponses(401)
   getMe(@CurrentUser() user: JwtPayload): Promise<MeResponseDto> {
-    return this.currentAccountService.getMe(user.sub, user);
+    return this.currentAccountService.getMe(user.sub);
   }
 
   @Authorize()

@@ -1,10 +1,11 @@
 /**
  * Quyền (Permission): danh sách cố định, chỉ đổi khi phát hành phiên bản mới (GLOSSARY).
- * Nhóm logic theo tiền tố: CATALOG_*, PRICING_*, OPERATIONS_*, ADMINISTRATION_*. Giá trị lưu trong
- * `role_permissions.permission` đúng bằng chuỗi này; API không nhận chuỗi tuỳ ý.
+ * Nhóm logic theo tiền tố: CATALOG_*, PRICING_*, OPERATIONS_*, ADMINISTRATION_*. Quyền không lưu trong DB:
+ * mỗi Vai trò cố định có hằng số Quyền ở `role-permissions.ts`, tính từ loại Tài khoản (ADR 0022).
  *
  * Hiện chưa có route Vận hành nào (đơn hàng, tồn kho... đến ở slice C), nên chưa có OPERATIONS_*.
- * Thêm Quyền mới = thêm giá trị ở đây + migration cấp cho Vai trò `Admin` (seed cũng đồng bộ lại).
+ * Thêm Quyền mới = thêm giá trị ở đây (Admin tự có) + thêm vào `STAFF_PERMISSIONS` nếu ma trận
+ * business/02 §3.2 cho Quản lý shop.
  */
 export enum Permission {
   // Catalog — admin/products
@@ -24,20 +25,7 @@ export enum Permission {
   PRICING_VOUCHER_VIEW = 'PRICING_VOUCHER_VIEW',
   PRICING_VOUCHER_MANAGE = 'PRICING_VOUCHER_MANAGE',
 
-  // Administration — Vai trò (liệt kê Quyền, CRUD Vai trò)
-  ADMINISTRATION_ROLE_VIEW = 'ADMINISTRATION_ROLE_VIEW',
-  ADMINISTRATION_ROLE_MANAGE = 'ADMINISTRATION_ROLE_MANAGE',
-  // Administration — Tài khoản nội bộ (admin/staff hiện tại; gán Vai trò cho tài khoản)
+  // Administration — Tài khoản nội bộ (admin/staff)
   ADMINISTRATION_INTERNAL_ACCOUNT_VIEW = 'ADMINISTRATION_INTERNAL_ACCOUNT_VIEW',
   ADMINISTRATION_INTERNAL_ACCOUNT_MANAGE = 'ADMINISTRATION_INTERNAL_ACCOUNT_MANAGE',
 }
-
-/** Quyền của Vai trò hệ thống `Staff`: giữ đúng hành vi hiện tại (Staff chỉ đọc catalog). */
-export const STAFF_ROLE_PERMISSIONS: readonly Permission[] = [
-  Permission.CATALOG_PRODUCT_VIEW,
-  Permission.CATALOG_CATEGORY_VIEW,
-  Permission.CATALOG_PRODUCT_OPTION_VIEW,
-];
-
-/** Vai trò hệ thống `Admin` luôn bằng toàn bộ enum. */
-export const ADMIN_ROLE_PERMISSIONS: readonly Permission[] = Object.values(Permission);

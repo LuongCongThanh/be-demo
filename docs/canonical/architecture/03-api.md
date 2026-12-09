@@ -54,7 +54,7 @@ flowchart TD
 | `OptionalCustomerAuthGuard` (cả `CheckoutController`)                    | Không có header `Authorization` → cho qua; có thì kiểm JWT | Token sai → 401; tài khoản không phải `CUSTOMER` → 403                                                                    |
 | `EmailThrottlerGuard`                                                    | Xem bảng rate limit                                        | 429                                                                                                                       |
 
-Quyền lấy từ claim `permissions` của access token, không đọc DB mỗi request. `OwnershipGuard` và `@OwnedResource` có code (`src/security/authorization/ownership/`) nhưng chưa route nào gắn.
+Quyền tính từ loại Tài khoản (`accountType`, claim `role` của access token) qua hằng số `permissionsOf` (`src/security/contracts/role-permissions.ts`), không đọc DB mỗi request và không đọc Quyền trong token. `OwnershipGuard` và `@OwnedResource` có code (`src/security/authorization/ownership/`) nhưng chưa route nào gắn.
 
 **Khác thiết kế mục tiêu:**
 

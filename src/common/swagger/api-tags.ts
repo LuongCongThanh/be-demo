@@ -51,11 +51,6 @@ export const API_TAGS = {
     description:
       'Back-office staff accounts — create, rename, disable/enable (needs ADMINISTRATION_INTERNAL_ACCOUNT_* permissions, every change audited)',
   },
-  ADMIN_ACCESS: {
-    name: 'Admin CMS — Roles & Permissions',
-    description:
-      'Permission list, role CRUD and role assignment for internal accounts — the Admin role is read-only, role changes end the affected sessions, every change audited',
-  },
   HEALTH: {
     name: 'Health',
     description: 'Liveness/readiness probes — public, readiness depends on Postgres only',

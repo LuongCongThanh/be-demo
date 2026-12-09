@@ -21,7 +21,7 @@ Chi tiết cột, ràng buộc, enum: [`../11-database.md` §4.1](../11-database
 - `users` — chỉ các cột đăng nhập nêu ở §1; cột hồ sơ thuộc `user-profile`
 - `refresh_tokens` — Phiên đăng nhập, xoay vòng
 - `auth_email_tokens` — token một lần gửi qua email, loại activation/password_reset/invitation (96/97); 103 gỡ `password_reset_tokens` và `email_verification_tokens` cũ
-- `roles`, `role_permissions`, `user_roles` — bị bỏ khi hiện thực [ADR 0022](../../adr/0022-two-fixed-roles-and-link-based-activation.md) (Ticket 94)
+- Không có bảng Vai trò: `roles`, `role_permissions`, `user_roles` đã bỏ theo [ADR 0022](../../adr/0022-two-fixed-roles-and-link-based-activation.md) (migration `20261209100000_drop_custom_roles`, Ticket 94); Vai trò là `users.role`
 - `guest_order_sessions` — phiên 30 phút của Khách vãng lai với một đơn
 
 `audit_logs` thuộc `admin-config`; `auth` ghi vào qua port `AuditLog`.
@@ -90,7 +90,7 @@ Không có route back-office nào trong thiết kế mục tiêu. Admin quản l
 | `POST /auth/resend-verification`                                                                     | `POST /auth/resend-activation` |
 | `POST /auth/reset-password`                                                                          | `POST /auth/set-password`      |
 | `GET /auth/me`                                                                                       | `GET /me` (`user-profile`)     |
-| 9 route Vai trò: `/admin/permissions`, `/admin/roles*`, `/admin/internal-accounts/:accountId/roles*` | Không thay (ADR 0022)          |
+| 9 route Vai trò: `/admin/permissions`, `/admin/roles*`, `/admin/internal-accounts/:accountId/roles*` | Đã gỡ, không thay (Ticket 94)  |
 
 Theo [workspace.md](../../../agents/workspace.md), Breaking Change tăng số minor của Contract Version; CMS và Storefront sửa trên PR bump `chore/contract-openapi-v*`. Bản triển khai cuối không giữ route cũ song song, không tạo `/v2`. [ADR 0026](../../adr/0026-auth-legacy-consent-and-coordinated-release.md) cho PR trung gian chưa triển khai giữ handler/bảng cũ tới khi 103 chuyển producer/consumer và gỡ hết; chỉ triển khai khi Backend, CMS, Storefront cùng sẵn sàng.
 
@@ -108,13 +108,19 @@ Sau khi xác minh Google: chưa có Tài khoản hoặc `PENDING` thiếu bằng
 
 `AuthService.changeStatus` chạy trong giao dịch của caller (`user-profile`, đã khoá dòng `users`). Vô hiệu hoá: `status=disabled`, `session_version += 1`, thu hồi mọi refresh token. Guard so `session_version` trong access token với giá trị hiện tại ở mỗi request ([05-auth-security](../05-auth-security.md) §5) → phiên cũ mất hiệu lực ngay. Đổi/đặt lại mật khẩu cũng tăng `session_version`. Audit của thao tác back-office do `user-profile` ghi.
 
-### 5.4. Vai trò và Quyền (mục tiêu)
+### 5.4. Vai trò và Quyền (đã triển khai, Ticket 94)
 
-Theo [ADR 0022](../../adr/0022-two-fixed-roles-and-link-based-activation.md): hai Vai trò cố định, bảng Vai trò → Quyền nằm trong code, guard và `/me` tính Quyền từ `AccountType` qua hằng số; JWT không mang claim `permissions`, client đọc Quyền từ `/me` (94/100). Không có route tạo, sửa, xoá hay gán Vai trò.
+Theo [ADR 0022](../../adr/0022-two-fixed-roles-and-link-based-activation.md): hai Vai trò cố định, Vai trò của Tài khoản nội bộ chính là `AccountType` (`ADMIN` hoặc `STAFF`). Bảng Vai trò → Quyền là hằng số trong `src/security/contracts/role-permissions.ts`, cạnh enum `Permission`: `ADMIN_PERMISSIONS` là toàn bộ enum, `STAFF_PERMISSIONS` theo ma trận [business/02 §3.2](../../business/02-actors-permissions.md), `CUSTOMER` không có Quyền nào; `permissionsOf(accountType)` trả bảng này.
+
+- `PermissionsGuard` tính Quyền từ claim `role` (loại Tài khoản) ở mỗi request qua `permissionsOf`, không đọc DB và không đọc Quyền trong token. Đổi ma trận có hiệu lực ngay khi phát hành, không chờ token cũ hết hạn.
+- Access token chỉ mang `sub`, `email`, `role`, `sessionVersion`; không có claim `permissions` hay `roles`. Token kiểu cũ còn claim `permissions` vẫn dùng được tới khi hết hạn, nhưng claim đó bị bỏ qua.
+- Client đọc Quyền từ `GET /auth/me` (thành `GET /me` ở Ticket 100), không decode JWT: response có `role` (`ADMIN`/`STAFF`/`CUSTOMER`) và `permissions` tính từ cùng hằng số, không còn mảng `roles`.
+- Không có route tạo, sửa, xoá hay gán Vai trò. Thêm Quyền mới: thêm giá trị enum (Admin tự có) và thêm vào `STAFF_PERMISSIONS` nếu ma trận cho Quản lý shop; test `role-permissions.spec.ts` kiểm từng dòng "—" của Quản lý shop.
+- Admin duy nhất dựa trên `AccountType`: `AuthService.changeStatus` từ chối vô hiệu hoá Tài khoản `ADMIN` (`409`); seed bỏ qua khi đã có Tài khoản `ADMIN` khác email.
 
 ### 5.5. Tạo Admin (mục tiêu)
 
-Không có endpoint HTTP hay CLI. Admin được tạo một lần bằng seed: `npm run db:seed` đọc `ADMIN_BOOTSTRAP_EMAIL` và `ADMIN_BOOTSTRAP_PASSWORD`, băm mật khẩu bằng argon2, tạo Tài khoản `ADMIN` đã xác thực email; sau 94 Vai trò/Quyền suy ra từ `AccountType`, không seed các bảng Vai trò. Chạy lại an toàn: email đã có thì chỉ đảm bảo loại `ADMIN`, không ghi đè mật khẩu; đã có Admin khác email thì bỏ qua (hệ thống luôn có đúng một Admin).
+Không có endpoint HTTP hay CLI. Admin được tạo một lần bằng seed: `npm run db:seed` đọc `ADMIN_BOOTSTRAP_EMAIL` và `ADMIN_BOOTSTRAP_PASSWORD`, băm mật khẩu bằng argon2, tạo Tài khoản `ADMIN` đã xác thực email; Vai trò/Quyền suy ra từ `AccountType`, seed không tạo Vai trò nào (Ticket 94). Chạy lại an toàn: email đã có thì chỉ đảm bảo loại `ADMIN`, không ghi đè mật khẩu; đã có Admin khác email thì bỏ qua (hệ thống luôn có đúng một Admin).
 
 ## 6. Sự kiện mục tiêu
 
@@ -139,7 +145,9 @@ US-501–503, US-507, US-508, US-1201–1205; business/02 §1–2, §4; ADR 0005
 
 ## 10. Hiện trạng triển khai (as-built)
 
-Code ở `src/modules/auth/` (tên thư mục theo ADR 0024: `api/`, `admin/`, `services/`, `models/`, `data/`). `AuthModule` export `PassportModule` và `AuthService` (`services/auth.service.ts`), class công khai duy nhất, chỉ `user-profile` dùng: `createStaffAccount` (băm argon2 ngoài giao dịch, tạo `STAFF` gán Vai trò `Staff`, audit `staff.create`) và `changeStatus` (chặn Tài khoản giữ Vai trò `Admin`, tăng `session_version`, thu hồi refresh token; chạy trong giao dịch của caller).
+Code ở `src/modules/auth/` (tên thư mục theo ADR 0024: `api/`, `services/`, `models/`, `data/`; không còn `admin/` từ Ticket 94). `AuthModule` export `PassportModule` và `AuthService` (`services/auth.service.ts`), class công khai duy nhất, chỉ `user-profile` dùng: `createStaffAccount` (băm argon2 ngoài giao dịch, tạo Tài khoản `STAFF`, audit `staff.create`) và `changeStatus` (từ chối vô hiệu hoá Tài khoản `ADMIN`, tăng `session_version`, thu hồi refresh token; chạy trong giao dịch của caller).
+
+Vai trò và Quyền chạy theo §5.4 (Ticket 94): hai Vai trò cố định tính từ `AccountType`, Quyền là hằng số trong code, access token không mang Quyền, `GET /auth/me` trả `role` và `permissions`. Ba bảng Vai trò và 9 route Vai trò đã gỡ (migration `20261209100000_drop_custom_roles`).
 
 Đăng nhập không khoá Tài khoản sau nhiều lần sai mật khẩu (BR-AUTH-07): sai bao nhiêu lần cũng chỉ nhận `401` lỗi chung, chống dò mật khẩu chỉ bằng rate limit theo IP của `POST /auth/login` ([05-auth-security.md §7](../05-auth-security.md#7-rate-limiting-webhook-secret-dữ-liệu-cá-nhân)). Bảng `users` không còn cột đếm/khoá đăng nhập (migration `20261209090000_drop_login_lockout`, Ticket 95).
 
@@ -149,7 +157,7 @@ Code ở `src/modules/auth/` (tên thư mục theo ADR 0024: `api/`, `admin/`, `
 - Xác thực email bằng mã 6 chữ số, hạn 10 phút, tối đa 5 lần nhập sai (`services/token.service.ts`, `models/auth-rules.ts`), không phải Link kích hoạt; token lưu ở `password_reset_tokens`/`email_verification_tokens`, chưa có `auth_email_tokens` (Ticket 96, 103). Đăng nhập cần email đã xác minh.
 - Admin tạo Staff kèm mật khẩu ban đầu (`CreateStaffDto.password`); chưa có Lời mời, chưa sửa được email Staff (Ticket 97).
 - `POST /auth/login` chưa đọc `X-Client-Surface`; storefront tự lọc theo `role`, CMS tự chặn `CUSTOMER` bằng 403 riêng (Ticket 99).
-- Còn Vai trò tuỳ biến: bảng `roles`/`role_permissions`/`user_roles`, 9 route `/admin/permissions`, `/admin/roles*`, `/admin/internal-accounts/:accountId/roles*` (`admin/controllers/admin-role.controller.ts`), CMS `src/modules/roles/` và `InternalAccountRoles.vue`. Gán/gỡ Vai trò, đổi Quyền hoặc tên Vai trò đang gán thì trong một giao dịch tăng `session_version`, thu hồi refresh token và ghi audit. Access JWT mang claim Vai trò/Quyền (Ticket 94).
+- CMS còn module `src/modules/roles/` và `InternalAccountRoles.vue` gọi 9 route Vai trò đã gỡ, và có thể còn đọc Quyền từ JWT thay vì `GET /auth/me` (CMS Ticket 12).
 - Chưa có `PUT /me/password`; vẫn còn `verify-email`, `resend-verification`, `reset-password`, `GET /auth/me` (§4.5; Ticket 96, 100).
 - `logout-all` chỉ thu hồi refresh token, chưa tăng `session_version` để thu hồi access token ngay (Ticket 100).
 - Đăng nhập Google (`POST /auth/google`, `data/google/google-oauth-identity.verifier.ts`, kiểm `audience` = `GOOGLE_CLIENT_ID`, thiếu biến → 401) liên kết qua cột `users.google_subject`, chưa có `user_auth_providers`. Email mới → tạo Customer đã xác thực email, chưa hỏi đồng ý; email của Tài khoản không phải `CUSTOMER` hoặc không `ACTIVE` → 401 lỗi chung; Customer chưa xác thực email → 401 `Email is not verified`, khác §5.2 (Ticket 98).
