@@ -49,7 +49,7 @@ Theo ADR 0011:
 
 ## 5. Vô hiệu hoá Tài khoản và thu hồi phiên
 
-Các sự kiện ở BR-AUTH-06 (đặt lại mật khẩu, đăng xuất mọi thiết bị, vô hiệu hoá Quản lý shop hoặc Khách hàng, Admin đổi email Quản lý shop) làm **mọi phiên mất hiệu lực ngay**; đổi mật khẩu thì cấp lại phiên đang dùng ngay sau khi thu hồi ([business/02 §4](../business/02-actors-permissions.md)):
+Các sự kiện ở BR-AUTH-06 (đặt lại mật khẩu, đăng xuất mọi thiết bị, vô hiệu hoá Quản lý shop hoặc Khách hàng, Admin đổi email Quản lý shop, ẩn danh Tài khoản) làm **mọi phiên mất hiệu lực ngay**; đổi mật khẩu thì cấp lại phiên đang dùng ngay sau khi thu hồi ([business/02 §4](../business/02-actors-permissions.md)):
 
 - Mỗi User có `session_version`; access token mang version lúc cấp.
 - Request có xác thực so version trong token với giá trị hiện tại (cache ngắn trong Redis, nguồn là PostgreSQL). Lệch → 401.
