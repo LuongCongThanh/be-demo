@@ -1,6 +1,6 @@
 # Chiến lược kiểm thử Backend
 
-**Trạng thái:** Đã chốt cho MVP (2026-11-28). Luật chung cho cả ba ứng dụng (nguyên tắc, mức rủi ro, hành trình E2E full-stack, gate, audit) nằm ở `docs/testing/` của repo workspace [fashion-store](https://github.com/LuongCongThanh/fashion-store/tree/main/docs/testing). File này chỉ nói phần của Backend; quy ước chung về assertion, tên test và dữ liệu test nằm ở README của thư mục đó. Danh sách luật → kịch bản → tầng: [traceability.md](traceability.md).
+**Trạng thái:** Đã chốt cho MVP (2026-11-28). Luật chung cho cả ba ứng dụng (nguyên tắc, mức rủi ro, hành trình E2E full-stack, gate, audit) nằm ở `docs/canonical/testing/` của repo workspace [fashion-store](https://github.com/LuongCongThanh/fashion-store/tree/main/docs/canonical/testing). File này chỉ nói phần của Backend; quy ước chung về assertion, tên test và dữ liệu test nằm ở README của thư mục đó. Danh sách luật → kịch bản → tầng: [traceability.md](traceability.md).
 
 Backend là nguồn sự thật cho mọi luật nghiệp vụ, nên phần lớn kiểm thử P0 nằm ở đây. CMS và Storefront ẩn nút hay validate form không thay được việc Backend từ chối.
 
@@ -57,7 +57,7 @@ Luật cho tính năng của các task chưa làm (spec trỏ tới dòng tracea
 | `npm run e2e:contract-report` | Operation của contract chưa có e2e, hoặc chỉ có status ≥ 400; đọc file do `test:e2e` ghi | PR (step summary, chưa chặn) |
 | Stryker                       | Mutation trên phạm vi tiền và tồn kho                                                    | Nightly                      |
 
-Phạm vi mutation, gate và mục N/A theo `docs/testing/quality-gates.md` của repo workspace.
+Phạm vi mutation, gate và mục N/A theo `docs/canonical/testing/quality-gates.md` của repo workspace.
 
 Job `e2e-test` dùng service PostgreSQL và Redis, chạy `prisma migrate deploy`, kiểm drift schema/migration, `db:seed`, `test:e2e`, rồi in báo cáo operation vào step summary. `--strict` (đỏ khi còn operation chưa có happy path) bật sau khi các ticket e2e 59–64 xong.
 

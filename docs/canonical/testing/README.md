@@ -2,7 +2,7 @@
 
 > **Tài liệu chính thống**: phải tuân theo khi code.
 
-Luật chung cho ba ứng dụng nằm ở `docs/testing/` của repo workspace; thư mục này chỉ giữ phần của Backend.
+Luật chung cho ba ứng dụng nằm ở `docs/canonical/testing/` của repo workspace; thư mục này chỉ giữ phần của Backend.
 
 | Tài liệu                             | Nội dung                                                               |
 | ------------------------------------ | ---------------------------------------------------------------------- |
