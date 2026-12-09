@@ -1,11 +1,10 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Post, Req, Res, UseGuards } from '@nestjs/common';
-import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiAcceptedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Authorize } from '#src/security/authorization/permissions/authorize.decorator.js';
 import type { Request, Response } from 'express';
 import { Throttle } from '@nestjs/throttler';
 import { EmailThrottlerGuard } from '#src/modules/auth/api/guards/email-throttler.guard.js';
-import { ResendVerificationDto } from '#src/modules/auth/api/dto/resend-verification.dto.js';
-import { VerifyEmailDto } from '#src/modules/auth/api/dto/verify-email.dto.js';
+import { ResendActivationDto } from '#src/modules/auth/api/dto/resend-activation.dto.js';
 import { LoginDto } from '#src/modules/auth/api/dto/login.dto.js';
 import { LoginResponseDto } from '#src/modules/auth/api/dto/login-response.dto.js';
 import { RefreshResponseDto } from '#src/modules/auth/api/dto/refresh-response.dto.js';
@@ -14,13 +13,11 @@ import { MessageResponseDto } from '#src/modules/auth/api/dto/message-response.d
 import { ApiErrorResponses } from '#src/common/swagger/api-error-responses.decorator.js';
 import { API_TAGS } from '#src/common/swagger/api-tags.js';
 import { RegistrationService } from '#src/modules/auth/services/signup/registration.service.js';
-import { EmailVerificationService } from '#src/modules/auth/services/signup/email-verification.service.js';
 import { GoogleLoginService } from '#src/modules/auth/services/login/google-login.service.js';
 import { RefreshTokenCookie } from '#src/modules/auth/api/controllers/refresh-token-cookie.util.js';
 import { SessionService } from '#src/modules/auth/services/login/session.service.js';
 import { CurrentAccountService } from '#src/modules/auth/services/login/current-account.service.js';
 import { RegisterDto } from '#src/modules/auth/api/dto/register.dto.js';
-import { RegisterResponseDto } from '#src/modules/auth/api/dto/register-response.dto.js';
 import { CurrentUser } from '#src/security/authentication/current-user.decorator.js';
 import type { JwtPayload } from '#src/security/contracts/jwt-payload.js';
 import { GoogleLoginDto } from '#src/modules/auth/api/dto/google-login.dto.js';
@@ -29,7 +26,7 @@ import type { ClientSurface } from '#src/modules/auth/models/client-surface.js';
 
 // Mức throttle mặc định (20 request/phút) cho các route không cần siết chặt
 // hơn mức global — dùng chung để đổi 1 chỗ thay vì lặp lại object này ở từng
-// `@Throttle()` (register, verify-email, refresh).
+// `@Throttle()` (register, refresh).
 const DEFAULT_THROTTLE = { default: { limit: 20, ttl: 60_000 } };
 
 @ApiTags(API_TAGS.STOREFRONT_AUTH.name)
@@ -37,41 +34,32 @@ const DEFAULT_THROTTLE = { default: { limit: 20, ttl: 60_000 } };
 export class AuthController {
   constructor(
     private readonly registrationService: RegistrationService,
-    private readonly emailVerificationService: EmailVerificationService,
     private readonly sessionService: SessionService,
     private readonly googleLoginService: GoogleLoginService,
     private readonly currentAccountService: CurrentAccountService,
     private readonly refreshCookie: RefreshTokenCookie,
   ) {}
 
+  // Theo IP (mức mặc định) và theo email (EmailThrottlerGuard): mỗi request hợp lệ gửi một thư tới email đó.
   @Throttle(DEFAULT_THROTTLE)
+  @UseGuards(EmailThrottlerGuard)
   @Post('register')
-  @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: 'Register a new CUSTOMER account' })
-  @ApiCreatedResponse({ type: RegisterResponseDto })
-  @ApiErrorResponses([409, 'Email already exists'], [400, 'Invalid input'])
-  async register(@Body() dto: RegisterDto): Promise<RegisterResponseDto> {
+  @HttpCode(HttpStatus.ACCEPTED)
+  @ApiOperation({ summary: 'Register a Customer: creates a pending account and emails an activation link (same response for every valid email)' })
+  @ApiAcceptedResponse({ type: MessageResponseDto, description: 'Check your email to activate your account' })
+  @ApiErrorResponses([400, 'Invalid input; `code: consent_required` when consent is not given or policyVersion is not the accepted version'])
+  async register(@Body() dto: RegisterDto): Promise<MessageResponseDto> {
     return this.registrationService.register(dto);
   }
 
-  @Throttle(DEFAULT_THROTTLE)
-  @Post('verify-email')
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Verify email address using the 6-digit code sent by email' })
-  @ApiOkResponse({ type: MessageResponseDto, description: 'Email verified successfully' })
-  @ApiErrorResponses([404, 'Invalid email or code'], [400, 'Invalid input, code already used or expired, or too many attempts'])
-  async verifyEmail(@Body() dto: VerifyEmailDto): Promise<MessageResponseDto> {
-    return this.emailVerificationService.verifyEmail(dto);
-  }
-
   @UseGuards(EmailThrottlerGuard)
-  @Post('resend-verification')
+  @Post('resend-activation')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Resend the email verification code' })
-  @ApiOkResponse({ type: MessageResponseDto, description: 'A new verification email has been sent (if applicable)' })
+  @ApiOperation({ summary: 'Email a new activation link to a Customer awaiting activation (same response for every email)' })
+  @ApiOkResponse({ type: MessageResponseDto })
   @ApiErrorResponses([400, 'Invalid input'])
-  async resendVerification(@Body() dto: ResendVerificationDto): Promise<MessageResponseDto> {
-    return this.emailVerificationService.resendVerification(dto);
+  async resendActivation(@Body() dto: ResendActivationDto): Promise<MessageResponseDto> {
+    return this.registrationService.resendActivation(dto.email);
   }
 
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
@@ -82,7 +70,7 @@ export class AuthController {
   @ApiOkResponse({ type: LoginResponseDto })
   @ApiErrorResponses(
     [400, 'Invalid input, or X-Client-Surface header missing or unknown'],
-    [401, 'Invalid credentials, account type not accepted on this surface, or email not verified'],
+    [401, 'Invalid credentials, account not active, account type not accepted on this surface, or email not verified'],
   )
   async login(
     @Body() dto: LoginDto,

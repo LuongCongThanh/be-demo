@@ -4,7 +4,15 @@ import { ConflictError } from '#src/common/errors/business-errors.js';
 import type { PrismaTransactionHost } from '#src/infrastructure/database/cls-transaction-runner.js';
 import { isUniqueViolation, violatedUniqueIndex } from '#src/infrastructure/database/prisma-error.util.js';
 import { AccountRepository } from '#src/modules/auth/services/contracts/account.repository.js';
-import type { Account, AccountStatus, NewAccount, NewStaffAccount, PasswordFromLink, SessionState } from '#src/modules/auth/models/account.model.js';
+import type {
+  Account,
+  AccountStatus,
+  NewAccount,
+  NewPendingCustomer,
+  NewStaffAccount,
+  PasswordFromLink,
+  SessionState,
+} from '#src/modules/auth/models/account.model.js';
 import { EMAIL_IN_USE_MESSAGE } from '#src/modules/auth/models/auth-rules.js';
 
 /** Chỉ unique `email` mới là "email đã tồn tại" (unique khác, ví dụ googleSubject, giữ nguyên lỗi gốc). */
@@ -52,6 +60,23 @@ export class PrismaAccountRepository extends AccountRepository {
     }
   }
 
+  async createPendingCustomer(account: NewPendingCustomer): Promise<Account> {
+    try {
+      return await this.txHost.tx.user.create({
+        data: {
+          email: account.email,
+          fullName: account.fullName,
+          role: 'CUSTOMER',
+          status: 'PENDING',
+          interfaceLocale: account.locale,
+          emailLocale: account.locale,
+        },
+      });
+    } catch (err) {
+      rethrowEmailInUse(err);
+    }
+  }
+
   async createStaff(account: NewStaffAccount): Promise<string> {
     try {
       const user = await this.txHost.tx.user.create({
@@ -82,14 +107,6 @@ export class PrismaAccountRepository extends AccountRepository {
 
   linkGoogleSubject(id: string, googleSubject: string): Promise<Account> {
     return this.txHost.tx.user.update({ where: { id }, data: { googleSubject } });
-  }
-
-  async markEmailVerified(id: string): Promise<void> {
-    await this.txHost.tx.user.update({ where: { id }, data: { emailVerifiedAt: new Date() } });
-  }
-
-  async setPasswordHash(id: string, passwordHash: string): Promise<void> {
-    await this.txHost.tx.user.update({ where: { id }, data: { passwordHash } });
   }
 
   setPasswordFromLink(id: string, change: PasswordFromLink): Promise<Account> {

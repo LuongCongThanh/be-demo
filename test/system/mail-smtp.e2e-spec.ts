@@ -19,9 +19,9 @@ describe.skipIf(!runRealSmtpTests)('MailService — real SMTP send (e2e, opt-in)
     mailService = moduleFixture.get(MailService);
   });
 
-  it('sends the verification email through the configured SMTP transport without throwing', async () => {
+  it('sends the activation email through the configured SMTP transport without throwing', async () => {
     const to = `mail-smtp.e2e-test.${Date.now()}@example.com`;
 
-    await expect(mailService.sendVerificationEmail(to, '123456')).resolves.toBeUndefined();
+    await expect(mailService.sendActivationLink(to, 'https://shop.example.test/set-password?token=smtp-e2e', 'vi')).resolves.toBeUndefined();
   });
 });

@@ -1,70 +1,92 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { ConflictError } from '#src/common/errors/business-errors.js';
+import { ConflictError, InvalidInputError } from '#src/common/errors/business-errors.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import { MailSender } from '#src/infrastructure/mail/mail.port.js';
-import { PasswordService } from '#src/modules/auth/services/password/password.service.js';
 import { AccountRepository } from '#src/modules/auth/services/contracts/account.repository.js';
+import { ConsentEvidence } from '#src/modules/auth/services/contracts/consent-evidence.port.js';
+import { EmailLinkService } from '#src/modules/auth/services/email-link/email-link.service.js';
 import { sendBestEffort } from '#src/modules/auth/services/send-best-effort.util.js';
-import { TokenService } from '#src/modules/auth/services/token.service.js';
-import { EMAIL_IN_USE_MESSAGE } from '#src/modules/auth/models/auth-rules.js';
+import { mailLocaleOf, type Account } from '#src/modules/auth/models/account.model.js';
+import { CONSENT_REQUIRED_MESSAGE, GENERIC_RESEND_ACTIVATION_MESSAGE, REGISTER_MESSAGE } from '#src/modules/auth/models/auth-rules.js';
 
 export interface RegisterInput {
   email: string;
-  password: string;
   fullName: string;
-  phone: string;
+  consent: boolean;
+  policyVersion: string;
+  locale: 'vi' | 'en';
 }
 
+type Mail = () => Promise<void>;
+
+/**
+ * Đăng ký Khách hàng bằng Link kích hoạt (US-501, business/07 §3.1, ADR 0022/0026). Mọi request hợp lệ nhận cùng
+ * phản hồi; nhánh theo email chỉ khác ở thư gửi đi. Thư luôn gửi sau khi giao dịch đã commit.
+ */
 @Injectable()
 export class RegistrationService {
   private readonly logger = new Logger(RegistrationService.name);
 
   constructor(
     private readonly accounts: AccountRepository,
-    private readonly passwordService: PasswordService,
-    private readonly tokenService: TokenService,
+    private readonly consents: ConsentEvidence,
+    private readonly emailLinks: EmailLinkService,
     private readonly mailSender: MailSender,
     private readonly transactionRunner: TransactionRunner,
   ) {}
 
-  async register(input: RegisterInput): Promise<{ id: string; email: string }> {
-    // Kiểm tra email trùng tường minh (thay vì dựa vào DB unique constraint
-    // throw lỗi) để trả 409 rõ ràng trước khi tốn công hash/ghi DB, và đúng
-    // theo decision #10: register cần lỗi "email đã tồn tại" rõ ràng, khác
-    // với forgot-password hay resend-verification (cố tình giấu việc email
-    // có tồn tại hay không).
-    if (await this.accounts.findByEmail(input.email)) {
-      throw new ConflictError(EMAIL_IN_USE_MESSAGE);
+  async register(input: RegisterInput): Promise<{ message: string }> {
+    // Kiểm như nhau cho mọi email, trước khi phân nhánh: phản hồi không lộ email đã có Tài khoản.
+    if (input.consent !== true || !this.consents.acceptsPolicyVersion(input.policyVersion)) {
+      throw new InvalidInputError(CONSENT_REQUIRED_MESSAGE, { code: 'consent_required' });
     }
+    const existing = await this.accounts.findByEmail(input.email);
+    const mail = existing ? await this.mailForExisting(existing) : await this.createPending(input);
+    await this.send(mail, input.email);
+    return { message: REGISTER_MESSAGE };
+  }
 
-    // Hash password tốn CPU và không đụng tới DB, nên làm trước (và ngoài)
-    // transaction, tránh giữ transaction DB mở trong lúc argon2 chạy.
-    const passwordHash = await this.passwordService.hash(input.password);
+  /** Chỉ Khách hàng Chờ kích hoạt nhận link mới; không tạo Bằng chứng đồng ý thay chủ Tài khoản. */
+  async resendActivation(email: string): Promise<{ message: string }> {
+    const account = await this.accounts.findByEmail(email);
+    if (account?.role === 'CUSTOMER' && account.status === 'PENDING') {
+      await this.send(await this.activationMail(account), email);
+    }
+    return { message: GENERIC_RESEND_ACTIVATION_MESSAGE };
+  }
 
-    // Check findByEmail ở trên chỉ chặn được phần lớn trường hợp trùng; 2 request đồng thời cùng email đều có
-    // thể pass check đó, nên unique constraint của DB mới là chốt chặn thật sự: adapter đổi race đó thành
-    // cùng lỗi 409 (chỉ khi constraint bị vi phạm đúng là `email`, không phải `tokenHash` của code xác minh).
-    const { user, rawCode } = await this.transactionRunner.run(async () => {
-      const createdUser = await this.accounts.createCustomer({
-        email: input.email,
-        passwordHash,
-        fullName: input.fullName,
-        phone: input.phone,
+  /** Một giao dịch: tạo Khách hàng `PENDING`, ghi đồng ý `SIGNUP`, phát Link kích hoạt. */
+  private async createPending(input: RegisterInput): Promise<Mail> {
+    try {
+      const { account, link } = await this.transactionRunner.run(async () => {
+        const created = await this.accounts.createPendingCustomer({ email: input.email, fullName: input.fullName, locale: input.locale });
+        await this.consents.recordDataProcessingConsent(created.id, input.policyVersion, 'SIGNUP');
+        return { account: created, link: await this.emailLinks.issueSetPasswordLink(created.id, 'ACTIVATION') };
       });
-      const code = await this.tokenService.createEmailVerificationToken(createdUser.id);
-      return { user: createdUser, rawCode: code };
-    });
+      return () => this.mailSender.sendActivationLink(account.email, link, input.locale);
+    } catch (err) {
+      // Đăng ký đồng thời cùng email: request thua chạm unique `email`, giao dịch của nó đã rollback (không có
+      // Tài khoản hay bằng chứng thứ hai). Xử lý như email đã có để vẫn trả cùng phản hồi, không lọt 409.
+      const winner = err instanceof ConflictError ? await this.accounts.findByEmail(input.email) : null;
+      if (!winner) throw err;
+      return this.mailForExisting(winner);
+    }
+  }
 
-    // Gửi email là external call, phải chạy SAU khi transaction đã commit —
-    // không bao giờ đặt trong transaction (SMTP chậm/treo sẽ giữ lock DB).
-    // Lỗi ở đây chỉ log lại, không rollback hay fail request: user đã tạo
-    // thành công và có thể dùng "resend verification" để nhận code mới.
-    await sendBestEffort(
-      this.logger,
-      () => this.mailSender.sendVerificationEmail(user.email, rawCode),
-      `Failed to send verification email to ${user.email}`,
-    );
+  private mailForExisting(account: Account): Promise<Mail> | Mail {
+    if (account.role === 'CUSTOMER' && account.status === 'PENDING') return this.activationMail(account);
+    // Hoạt động, Vô hiệu hoá hoặc Tài khoản nội bộ: không đổi Tài khoản, chỉ báo chủ email (US-501 AC3).
+    const forgotPasswordUrl = this.emailLinks.forgotPasswordUrl(account.role);
+    return () => this.mailSender.sendSignupAttempt(account.email, forgotPasswordUrl, mailLocaleOf(account));
+  }
 
-    return { id: user.id, email: user.email };
+  private async activationMail(account: Account): Promise<Mail> {
+    const link = await this.emailLinks.issueSetPasswordLink(account.id, 'ACTIVATION');
+    return () => this.mailSender.sendActivationLink(account.email, link, mailLocaleOf(account));
+  }
+
+  // Lỗi gửi không rollback trạng thái: người dùng lấy link mới bằng gửi lại hoặc quên mật khẩu.
+  private send(mail: Mail, email: string): Promise<void> {
+    return sendBestEffort(this.logger, mail, `Failed to send an account email to ${email}`);
   }
 }

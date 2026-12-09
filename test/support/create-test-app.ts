@@ -4,6 +4,7 @@ import { ThrottlerGuard } from '@nestjs/throttler';
 import { AppModule } from '#src/app.module.js';
 import { EmailThrottlerGuard } from '#src/modules/auth/api/guards/email-throttler.guard.js';
 import { configureApp } from '#src/bootstrap/configure-app.js';
+import { MailSender } from '#src/infrastructure/mail/mail.port.js';
 import { CloudinaryClient } from '#src/infrastructure/storage/cloudinary.client.js';
 import { CategoryTranslationClient } from '#src/modules/catalog/category/infrastructure/category-translation.client.js';
 import { GoogleIdentityVerifier } from '#src/modules/auth/services/contracts/google-identity.verifier.js';
@@ -18,6 +19,8 @@ type TestAppOptions = {
   googleIdentityVerifier?: GoogleIdentityVerifier;
   /** Kho ảnh giả của spec (mặc định một `FakeImageStorage` mới: mọi key là JPEG 1 KB). */
   imageStorage?: FakeImageStorage;
+  /** Hộp thư giả (test/support/mail-sink.ts) thay SMTP thật, để spec đọc link trong thư. */
+  mailSender?: MailSender;
 };
 
 /**
@@ -49,6 +52,9 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<{ app
 
   if (options.categoryTranslationClient) {
     moduleBuilder.overrideProvider(CategoryTranslationClient).useValue(options.categoryTranslationClient);
+  }
+  if (options.mailSender) {
+    moduleBuilder.overrideProvider(MailSender).useValue(options.mailSender);
   }
   if (options.googleIdentityVerifier) {
     moduleBuilder.overrideProvider(GoogleIdentityVerifier).useValue(options.googleIdentityVerifier);

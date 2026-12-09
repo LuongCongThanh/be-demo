@@ -10,14 +10,10 @@ import { SetPasswordDto } from '#src/modules/auth/api/dto/set-password.dto.js';
 import { RefreshTokenCookie } from '#src/modules/auth/api/controllers/refresh-token-cookie.util.js';
 import { SetPasswordService } from '#src/modules/auth/services/email-link/set-password.service.js';
 import { MessageResponseDto } from '#src/modules/auth/api/dto/message-response.dto.js';
-import { ResetPasswordDto } from '#src/modules/auth/api/dto/reset-password.dto.js';
 import { EmailThrottlerGuard } from '#src/modules/auth/api/guards/email-throttler.guard.js';
 import { PasswordResetService } from '#src/modules/auth/services/password/password-reset.service.js';
 
-/**
- * Quên, đặt lại và đặt mật khẩu bằng link (`/auth/forgot-password`, `/auth/reset-password`, `/auth/set-password`),
- * dùng chung cho hai bề mặt. Ticket 103 gỡ `reset-password` khi chuyển quên mật khẩu sang `set-password`.
- */
+/** Quên mật khẩu và đặt mật khẩu bằng link email (`/auth/forgot-password`, `/auth/set-password`), dùng chung cho hai bề mặt. */
 @ApiTags(API_TAGS.STOREFRONT_AUTH.name)
 @Controller('auth')
 export class PasswordController {
@@ -32,19 +28,10 @@ export class PasswordController {
   @HttpCode(HttpStatus.OK)
   // operationId giữ nguyên như khi route còn ở AuthController: client sinh từ OpenAPI không phải đổi tên hàm.
   @ApiOperation({ summary: 'Request a password reset email', operationId: 'AuthController_forgotPassword_v1' })
-  @ApiOkResponse({ type: MessageResponseDto, description: 'A password reset email has been sent (if applicable)' })
+  @ApiOkResponse({ type: MessageResponseDto, description: 'A password reset or activation link has been sent (if applicable)' })
   @ApiErrorResponses([400, 'Invalid input'])
   async forgotPassword(@Body() dto: ForgotPasswordDto): Promise<MessageResponseDto> {
     return this.passwordResetService.forgotPassword(dto);
-  }
-
-  @Post('reset-password')
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Reset password using the token received by email', operationId: 'AuthController_resetPassword_v1' })
-  @ApiOkResponse({ type: MessageResponseDto, description: 'Password has been reset' })
-  @ApiErrorResponses([400, 'Invalid, expired, or already-used token; or invalid input'])
-  async resetPassword(@Body() dto: ResetPasswordDto): Promise<MessageResponseDto> {
-    return this.passwordResetService.resetPassword(dto);
   }
 
   // Cùng mức throttle với login: route này cấp phiên.
@@ -55,7 +42,11 @@ export class PasswordController {
     summary: 'Set the password with a one-time email link (activation or reset) and sign in (refresh token is set as an HttpOnly cookie)',
   })
   @ApiOkResponse({ type: LoginResponseDto })
-  @ApiErrorResponses([400, 'Invalid input; or `code: invalid_link` when the link is wrong, used, expired, replaced, or not valid for the account'])
+  @ApiErrorResponses([
+    400,
+    'Invalid input; `code: invalid_link` when the link is wrong, used, expired, replaced, or not valid for the account; ' +
+      '`code: consent_required` when an activation link needs `consent=true` and the accepted `policyVersion` (link left unused)',
+  ])
   async setPassword(@Body() dto: SetPasswordDto, @Res({ passthrough: true }) response: Response): Promise<LoginResponseDto> {
     const { accessToken, rawRefreshToken, user } = await this.setPasswordService.setPassword(dto);
     this.refreshCookie.set(response, rawRefreshToken);

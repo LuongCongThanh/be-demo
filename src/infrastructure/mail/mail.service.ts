@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { MailSender } from '#src/infrastructure/mail/mail.port.js';
+import { MailSender, type MailLocale } from '#src/infrastructure/mail/mail.port.js';
+import { activationMail, passwordResetMail, signupAttemptMail, type MailContent } from '#src/infrastructure/mail/identity-mail-templates.js';
 import nodemailer, { type Transporter } from 'nodemailer';
 
 /**
@@ -40,30 +41,23 @@ export class MailService extends MailSender {
     }
   }
 
-  override async sendVerificationEmail(to: string, code: string): Promise<void> {
-    await this.send(to, `[DEV] Would send verification email to ${to}`, {
-      subject: 'Verify your email address',
-      html: `<p>Your email verification code is:</p><p style="font-size:24px;font-weight:bold">${code}</p><p>This code expires in 10 minutes.</p>`,
-      text: `Your email verification code is: ${code} (expires in 10 minutes)`,
-    });
+  override async sendActivationLink(to: string, link: string, locale: MailLocale): Promise<void> {
+    await this.send(to, `[DEV] Would send activation email to ${to}`, activationMail(link, locale));
   }
 
-  override async sendPasswordResetEmail(to: string, rawToken: string): Promise<void> {
-    const frontendUrl = this.config.get<string>('FRONTEND_URL', 'http://localhost:3000');
-    const resetLink = `${frontendUrl}/reset-password?token=${rawToken}`;
+  override async sendPasswordResetLink(to: string, link: string, locale: MailLocale): Promise<void> {
+    await this.send(to, `[DEV] Would send password reset email to ${to}`, passwordResetMail(link, locale));
+  }
 
-    await this.send(to, `[DEV] Would send password reset email to ${to}`, {
-      subject: 'Reset your password',
-      html: `<p>Click the link below to reset your password:</p><p><a href="${resetLink}">${resetLink}</a></p><p>This link expires in 1 hour.</p>`,
-      text: `Reset your password: ${resetLink} (expires in 1 hour)`,
-    });
+  override async sendSignupAttempt(to: string, forgotPasswordUrl: string, locale: MailLocale): Promise<void> {
+    await this.send(to, `[DEV] Would send sign-up attempt notice to ${to}`, signupAttemptMail(forgotPasswordUrl, locale));
   }
 
   // Fallback dev/CI dùng chung cho mọi loại email: khi chưa cấu hình SMTP thì
   // chỉ log `devLogMessage` chứ không thử gửi thật. `devLogMessage` do caller
   // truyền vào — KHÔNG bao giờ chứa raw code/token (quy tắc bảo mật,
   // docs/auth-playbook/00-overview.md §5), vì đây vẫn là secret còn dùng được.
-  private async send(to: string, devLogMessage: string, content: { subject: string; html: string; text: string }): Promise<void> {
+  private async send(to: string, devLogMessage: string, content: MailContent): Promise<void> {
     if (!this.transporter) {
       this.logger.log(devLogMessage);
       return;

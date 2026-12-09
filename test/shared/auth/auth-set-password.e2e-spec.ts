@@ -1,4 +1,5 @@
 import { INestApplication } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import request from 'supertest';
 import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
 import { AuthService, type EmailTokenType } from '#src/modules/auth/services/auth.service.js';
@@ -30,6 +31,7 @@ describe('Auth — POST /auth/set-password (e2e)', () => {
   let auth: AuthService;
   let passwords: PasswordService;
   let issuer: SessionIssuerService;
+  let policyVersion: string;
 
   beforeAll(async () => {
     const created = await createTestApp();
@@ -38,6 +40,7 @@ describe('Auth — POST /auth/set-password (e2e)', () => {
     auth = created.moduleFixture.get(AuthService);
     passwords = created.moduleFixture.get(PasswordService);
     issuer = created.moduleFixture.get(SessionIssuerService);
+    policyVersion = created.moduleFixture.get(ConfigService).getOrThrow<string>('PRIVACY_POLICY_VERSION');
   });
 
   afterAll(async () => {
@@ -46,6 +49,7 @@ describe('Auth — POST /auth/set-password (e2e)', () => {
 
   beforeEach(async () => {
     vi.restoreAllMocks();
+    await prisma.consent.deleteMany({ where: { user: { email: { endsWith: TEST_EMAIL_DOMAIN } } } });
     await prisma.user.deleteMany({ where: { email: { endsWith: TEST_EMAIL_DOMAIN } } });
   });
 
@@ -74,8 +78,18 @@ describe('Auth — POST /auth/set-password (e2e)', () => {
     return new URL(link).searchParams.get('token')!;
   }
 
-  function setPassword(token: string, password = NEW_PASSWORD) {
-    return request(app.getHttpServer()).post('/api/v1/auth/set-password').send({ token, password });
+  function setPassword(token: string, password = NEW_PASSWORD, extra: Record<string, unknown> = {}) {
+    return request(app.getHttpServer())
+      .post('/api/v1/auth/set-password')
+      .send({ token, password, ...extra });
+  }
+
+  function withConsent(token: string) {
+    return setPassword(token, NEW_PASSWORD, { consent: true, policyVersion });
+  }
+
+  function consentsOf(userId: string) {
+    return prisma.consent.findMany({ where: { userId } });
   }
 
   function login(email: string, password: string) {
@@ -107,17 +121,103 @@ describe('Auth — POST /auth/set-password (e2e)', () => {
     await login(user.email, OLD_PASSWORD).expect(401);
   });
 
-  it('activates a PENDING Customer: becomes ACTIVE with a verified email and is signed in', async () => {
+  it('activates a PENDING Customer with consent: ACTIVE, verified email, signed in, ACCOUNT consent with the client version', async () => {
     const user = await pendingCustomer();
     const token = await issue(user.id, 'ACTIVATION');
 
-    const res = await setPassword(token).expect(200);
+    const res = await withConsent(token).expect(200);
 
     const stored = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
     expect(stored.status).toBe('ACTIVE');
     expect(stored.emailVerifiedAt).toBeInstanceOf(Date);
     await me(res.body.accessToken).expect(200);
     await login(user.email, NEW_PASSWORD).expect(200);
+    expect(await consentsOf(user.id)).toEqual([
+      expect.objectContaining({ purpose: 'DATA_PROCESSING', granted: true, policyVersion, channel: 'ACCOUNT' }),
+    ]);
+  });
+
+  it.each([
+    ['no consent', {}],
+    ['consent=false', { consent: false, policyVersion: 'x' }],
+    ['a policyVersion that is not the accepted one', { consent: true, policyVersion: 'not-the-current-version' }],
+  ])('without consent evidence, %s gives 400 consent_required and leaves everything unchanged; a retry with consent works', async (_label, extra) => {
+    const user = await pendingCustomer();
+    const token = await issue(user.id, 'ACTIVATION');
+
+    const res = await setPassword(token, NEW_PASSWORD, extra);
+
+    expect(res.status).toBe(400);
+    expect(res.body).toMatchObject({ code: 'consent_required' });
+    expect(res.headers['set-cookie']).toBeUndefined();
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: user.id } })).status).toBe('PENDING');
+    expect((await prisma.authEmailToken.findFirstOrThrow({ where: { userId: user.id } })).usedAt).toBeNull();
+    expect(await consentsOf(user.id)).toEqual([]);
+    expect(await prisma.refreshToken.count({ where: { userId: user.id } })).toBe(0);
+    await withConsent(token).expect(200);
+  });
+
+  it('activates without consent fields when the account already has consent evidence, and records nothing new', async () => {
+    const user = await pendingCustomer();
+    await prisma.consent.create({
+      data: { userId: user.id, purpose: 'DATA_PROCESSING', granted: true, policyVersion: 'older-version', channel: 'SIGNUP' },
+    });
+    const token = await issue(user.id, 'ACTIVATION');
+
+    await setPassword(token).expect(200);
+
+    expect(await consentsOf(user.id)).toHaveLength(1);
+  });
+
+  it('asks again when the latest data-processing decision is a withdrawal', async () => {
+    const user = await pendingCustomer();
+    await prisma.consent.create({
+      data: {
+        userId: user.id,
+        purpose: 'DATA_PROCESSING',
+        granted: true,
+        policyVersion,
+        channel: 'SIGNUP',
+        createdAt: new Date(Date.now() - 60_000),
+      },
+    });
+    await prisma.consent.create({ data: { userId: user.id, purpose: 'DATA_PROCESSING', granted: false, policyVersion, channel: 'ACCOUNT' } });
+    const token = await issue(user.id, 'ACTIVATION');
+
+    expect((await setPassword(token)).body.code).toBe('consent_required');
+  });
+
+  it('checks the link before consent: a used activation link is invalid_link even without consent', async () => {
+    const user = await pendingCustomer();
+    const token = await issue(user.id, 'ACTIVATION');
+    await withConsent(token).expect(200);
+
+    expectInvalidLink(await setPassword(token));
+    expectInvalidLink(await setPassword('f'.repeat(64)));
+  });
+
+  it('two concurrent activations with consent create one consent and one session', async () => {
+    const user = await pendingCustomer();
+    const token = await issue(user.id, 'ACTIVATION');
+
+    const results = await Promise.all([withConsent(token), withConsent(token)]);
+
+    expect(results.map((r) => r.status).sort((a, b) => a - b)).toEqual([200, 400]);
+    expect(await consentsOf(user.id)).toHaveLength(1);
+    expect(await prisma.refreshToken.count({ where: { userId: user.id } })).toBe(1);
+  });
+
+  it('a failed activation leaves no consent, no session and an unused link', async () => {
+    const user = await pendingCustomer();
+    const token = await issue(user.id, 'ACTIVATION');
+    vi.spyOn(issuer, 'issueLogin').mockRejectedValueOnce(new Error('boom'));
+
+    await withConsent(token).expect(500);
+
+    expect(await consentsOf(user.id)).toEqual([]);
+    expect(await prisma.refreshToken.count({ where: { userId: user.id } })).toBe(0);
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: user.id } })).status).toBe('PENDING');
+    await withConsent(token).expect(200);
   });
 
   it('accepts a link only once', async () => {
