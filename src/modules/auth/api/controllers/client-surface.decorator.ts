@@ -2,10 +2,7 @@ import { applyDecorators, createParamDecorator, type ExecutionContext } from '@n
 import { ApiHeader } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { InvalidInputError } from '#src/common/errors/business-errors.js';
-import { CLIENT_SURFACES, isClientSurface, type ClientSurface } from '#src/modules/auth/models/client-surface.js';
-
-/** Header khai bề mặt client lúc đăng nhập; chỉ `POST /auth/login` và `POST /auth/google` đọc (auth.md §4.1). */
-export const CLIENT_SURFACE_HEADER = 'X-Client-Surface';
+import { CLIENT_SURFACE_HEADER, CLIENT_SURFACES, isClientSurface, type ClientSurface } from '#src/modules/auth/models/client-surface.js';
 
 const INVALID_SURFACE_MESSAGE = `${CLIENT_SURFACE_HEADER} header must be one of: ${CLIENT_SURFACES.join(', ')}`;
 
