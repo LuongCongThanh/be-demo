@@ -1,6 +1,6 @@
 ---
-status: in-progress
-pr:
+status: done
+pr: #252
 blocked-by: [96-shared-email-tokens-and-set-password]
 ---
 
