@@ -105,12 +105,12 @@ Theo mục "Quy ước cho 59–64" của [ticket 58](58-e2e-ci-gate.md). File: 
 
 #### Lỗi tìm thấy
 
-| Task                                              | Route và input                                                | Thực tế                | Đúng theo luật              |
-| ------------------------------------------------- | ------------------------------------------------------------- | ---------------------- | --------------------------- |
-| [69](../todo/69-guest-cart-read-extends-ttl.md)   | `GET /cart` có `X-Cart-Session` của giỏ còn hạn               | `expires_at` không đổi | gia hạn 30 ngày (BR-CRT-02) |
-| [70](../todo/70-cart-rejects-inactive-product.md) | `POST /cart/items` với Biến thể `ACTIVE` của Sản phẩm `DRAFT` | 201                    | 404 (BR-CAT-07)             |
-| [71](../todo/71-expired-guest-cart-session.md)    | `GET /cart` với `sessionId` của giỏ hết hạn                   | 409                    | giỏ trống mới (BR-CRT-02)   |
-| [72](../todo/72-cart-item-id-uuid.md)             | `PATCH /cart/items/not-a-uuid`                                | 500                    | 404 hoặc 400                |
+| Task                                               | Route và input                                                | Thực tế                | Đúng theo luật              |
+| -------------------------------------------------- | ------------------------------------------------------------- | ---------------------- | --------------------------- |
+| [69](../wontfix/69-guest-cart-read-extends-ttl.md) | `GET /cart` có `X-Cart-Session` của giỏ còn hạn               | `expires_at` không đổi | gia hạn 30 ngày (BR-CRT-02) |
+| [70](../todo/70-cart-rejects-inactive-product.md)  | `POST /cart/items` với Biến thể `ACTIVE` của Sản phẩm `DRAFT` | 201                    | 404 (BR-CAT-07)             |
+| [71](../wontfix/71-expired-guest-cart-session.md)  | `GET /cart` với `sessionId` của giỏ hết hạn                   | 409                    | giỏ trống mới (BR-CRT-02)   |
+| [72](../todo/72-cart-item-id-uuid.md)              | `PATCH /cart/items/not-a-uuid`                                | 500                    | 404 hoặc 400                |
 
 #### Header hay cookie
 

@@ -28,7 +28,6 @@ Cross-repo blocked by: —
 - [ ] Chuyển mọi producer/consumer token sang bảng mới của 96 rồi gỡ `verify-email`, `resend-verification`, `reset-password`, mã 6 chữ số, `MAX_VERIFY_ATTEMPTS` và hai bảng token cũ. Không chuyển token cũ: mã cũ không còn route, link reset cũ hết hỗ trợ ở đợt chuyển đổi; ghi trong checklist phát hành. Không gỡ `refresh_tokens`.
 - [ ] Đồng bộ job/retention: không xoá lịch sử `auth_email_tokens` theo quy tắc dọn reset/verification cũ; Ticket 97 cần dòng Lời mời mới nhất để suy ra trạng thái.
 - [ ] Email theo business/07 §5: Khách hàng vi/en, nội bộ tiếng Việt. Gửi sau commit; lỗi gửi không rollback trạng thái, không log raw token; thử lại bằng gửi lại/quên mật khẩu.
-- [ ] Để điểm gọi "Tài khoản vừa kích hoạt" cho Ticket 30 gắn đơn vãng lai. Ticket 98 dùng cùng hợp đồng; không tạo phụ thuộc ngược `auth → ordering`.
 - [ ] Test mail sink mọi nhánh và cùng status/body phản hồi; link sai luôn `invalid_link` trước lỗi consent; thiếu/sai phiên bản không dùng link; gửi lại thành công sau khi tick đúng; rollback không để lại bằng chứng/phiên; đăng ký lại Tài khoản cũ không tự tạo bằng chứng; hai kích hoạt đồng thời không tạo hai bằng chứng/phiên. Kiểm phiên bản lưu đúng bản client đã thấy.
 - [ ] Cập nhật tài liệu Auth, compliance, database, cấu hình và phần trạng thái ADR 0025/0026. Ghi yêu cầu UI cho Storefront Ticket 81 và CMS Ticket 13; frontend triển khai ở repo tương ứng.
 

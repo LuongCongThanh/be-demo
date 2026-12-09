@@ -98,7 +98,7 @@ Theo [workspace.md](../../../agents/workspace.md), Breaking Change tăng số mi
 
 ### 5.1. Đăng ký và xác thực email (mục tiêu)
 
-Ticket 103: đăng ký tạo Khách hàng `PENDING` không mật khẩu, lưu đồng ý đúng phiên bản, tạo Link kích hoạt. Dùng link: kiểm token/trạng thái rồi thu đồng ý còn thiếu (BR-AUTH-11); trong cùng giao dịch ghi bằng chứng, đặt mật khẩu, xác thực email, kích hoạt, dùng token và cấp phiên. Thiếu đồng ý/phiên bản không khớp: `400 consent_required`, giữ link chưa dùng. Điểm "Tài khoản vừa kích hoạt" dành cho 30 gắn đơn; outbox `identity.email-verified` là cơ chế tích hợp mục tiêu, chưa khẳng định đã có code. Chuyển dữ liệu cũ ở 104 giữ mật khẩu Google không rõ nguồn gốc, không suy đoán bằng timestamp (ADR 0026).
+Ticket 103: đăng ký tạo Khách hàng `PENDING` không mật khẩu, lưu đồng ý đúng phiên bản, tạo Link kích hoạt. Dùng link: kiểm token/trạng thái rồi thu đồng ý còn thiếu (BR-AUTH-11); trong cùng giao dịch ghi bằng chứng, đặt mật khẩu, xác thực email, kích hoạt, dùng token và cấp phiên. Thiếu đồng ý/phiên bản không khớp: `400 consent_required`, giữ link chưa dùng. Không còn điểm gọi gắn đơn vãng lai cho Ticket 30 (ADR 0027); outbox `identity.email-verified` là cơ chế tích hợp mục tiêu, chưa khẳng định đã có code. Chuyển dữ liệu cũ ở 104 giữ mật khẩu Google không rõ nguồn gốc, không suy đoán bằng timestamp (ADR 0026).
 
 ### 5.2. Đăng nhập Google (mục tiêu)
 
