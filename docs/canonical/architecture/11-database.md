@@ -1015,7 +1015,7 @@ Source model khác schema mục tiêu ở những điểm xác nhận được t
 
 Đây là khác biệt source-schema, không phải tuyên bố trạng thái runtime/deploy.
 
-**Quyết định sở hữu địa chỉ:** target `customer_addresses` do module tương lai `customer` sở hữu. Hiện model `CustomerAddress` nằm trong `identity.prisma` và API sổ địa chỉ ở `GET/POST/PATCH/DELETE /me/addresses` của `identity` (`me.controller.ts`); chưa có module `customer` ([Ticket 57](../../supporting/plan/tasks/todo/57-users-table-ownership/spec.md)).
+**Quyết định sở hữu địa chỉ:** target `customer_addresses` do module tương lai `customer` sở hữu. Hiện model `CustomerAddress` nằm trong `identity.prisma` và API sổ địa chỉ ở `GET/POST/PATCH/DELETE /me/addresses` của `identity` (`me.controller.ts`); chưa có module `customer` ([Ticket 57](../../supporting/plan/tasks/todo/57-users-table-ownership.md)).
 
 ### 7.2 Migration history đã có trong source
 

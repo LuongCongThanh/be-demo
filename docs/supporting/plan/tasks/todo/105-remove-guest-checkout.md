@@ -20,7 +20,7 @@ Cross-repo blocked by: Storefront phải bắt đăng nhập trước khi thêm 
 - [ ] Tài liệu kiến trúc: bỏ Khách vãng lai, giỏ vãng lai, gộp giỏ, tra cứu đơn bằng Mã đơn + số điện thoại và kênh đồng ý `checkout` ở `architecture/01-overview.md`, `02-modules.md`, `03-api.md`, `04-data-consistency.md`, `05-auth-security.md` (cả giới hạn tra cứu theo IP ở mục 7), `06-integrations.md`, `07-async-events-jobs.md`, `11-database.md`, và `modules/README.md`, `auth.md`, `cart.md`, `compliance.md`, `notifications.md`, `ordering.md`, `payments.md`.
 - [ ] `testing/traceability.md`: đã đánh dấu Bỏ và thêm dòng BR-ORD-12 ngày 2026-12-09; khi viết test thì cập nhật cột Test của BR-CRT-01 và BR-ORD-12.
 - [ ] Test: sửa `test/storefront/cart/cart.e2e-spec.ts` và `test/storefront/checkout/checkout.e2e-spec.ts` sang Khách hàng đã đăng nhập; xoá `test/storefront/cart/cart-merge.e2e-spec.ts`. Thêm e2e: chưa đăng nhập gọi giỏ hoặc checkout nhận 401; Tài khoản Vô hiệu hoá không đặt đơn được.
-- [ ] Ticket liên quan: chuyển Ticket [69](./69-guest-cart-read-extends-ttl/spec.md) và [71](./71-expired-guest-cart-session/spec.md) sang `tasks/wontfix/` với lý do ADR 0027; thu hẹp Ticket [30](./30-buyer-order-access/spec.md) còn phần Khách hàng xem lịch sử và chi tiết đơn.
+- [ ] Ticket liên quan: chuyển Ticket [69](69-guest-cart-read-extends-ttl.md) và [71](71-expired-guest-cart-session.md) sang `tasks/wontfix/` với lý do ADR 0027; thu hẹp Ticket [30](30-buyer-order-access.md) còn phần Khách hàng xem lịch sử và chi tiết đơn.
 - [ ] Khi xong: ADR 0027 `implementation: done` và cập nhật mục Trạng thái triển khai.
 
 **Ngoài phạm vi.** Đổi `business/` và GLOSSARY (đã xong); chặn theo số điện thoại; xử lý đơn vãng lai cũ ngoài việc giữ nguyên dữ liệu; triển khai UI ở repo Storefront.

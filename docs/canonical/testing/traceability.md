@@ -7,7 +7,7 @@ Cột:
 - **Tầng**: **U** unit, **A** API, **I** integration DB, **C** đồng thời, **J** hành trình full-stack (mã J ở repo workspace).
 - **Mức**: theo nhóm luật (P0 `ORD`, `INV`, `VCH`, `PRC`, `PAY`, `REF`, xác thực, phân quyền, lộ dữ liệu; P1 `CRT`, `CAT`, `SHP`, `RET`, `NTF`, `REV`; P2 tìm kiếm, sắp xếp, bản dịch).
 - **Task**: task trong `docs/supporting/plan/tasks/` phải làm cho dòng này đạt. `—`: không gắn với task nào đang mở. Trạng thái implement của task xem trong `docs/supporting/plan/`.
-- **qua `Clock`**: kịch bản cần `Clock` port ([ADR 0016](../adr/0016-clock-port-for-time-based-rules.md)), chưa có trong `src/`; chờ [Ticket 86](../../supporting/plan/tasks/todo/86-clock-port/spec.md).
+- **qua `Clock`**: kịch bản cần `Clock` port ([ADR 0016](../adr/0016-clock-port-for-time-based-rules.md)), chưa có trong `src/`; chờ [Ticket 86](../../supporting/plan/tasks/todo/86-clock-port.md).
 - **Test**: chỉ trạng thái test. `Not assessed` = chưa audit, không có nghĩa là chưa có test. `PASS` chỉ ghi khi có test trỏ tới luật và có bằng chứng chạy (commit, lệnh).
 
 ## Danh mục, Sản phẩm (`CAT` P1), Giá khuyến mãi (`PRC` P0)

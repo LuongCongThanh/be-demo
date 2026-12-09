@@ -29,4 +29,4 @@ ADR gốc không ghi riêng mục này.
 ## Trạng thái triển khai
 
 - Đã có: mọi thao tác sửa giỏ khoá dòng `carts` (`CartService`, hàm private `lockActiveCart`); gộp giỏ khoá cả hai giỏ theo `id` tăng dần (`PrismaCartRepository.lockCarts`, `CartMergeService`).
-- Code làm khác: checkout không khoá giỏ. `PlaceCodOrderService` chỉ khoá dòng Tính thử (`checkout/application/place-cod-order.service.ts:57`); Tính thử nhận dòng hàng từ client, không đọc giỏ. Không chỗ nào đặt `CHECKED_OUT`, nên giỏ vẫn `ACTIVE` và còn đủ dòng sau khi đặt đơn. Theo dõi: [Ticket 87](../../supporting/plan/tasks/todo/87-checkout-locks-and-closes-cart/spec.md).
+- Code làm khác: checkout không khoá giỏ. `PlaceCodOrderService` chỉ khoá dòng Tính thử (`checkout/application/place-cod-order.service.ts:57`); Tính thử nhận dòng hàng từ client, không đọc giỏ. Không chỗ nào đặt `CHECKED_OUT`, nên giỏ vẫn `ACTIVE` và còn đủ dòng sau khi đặt đơn. Theo dõi: [Ticket 87](../../supporting/plan/tasks/todo/87-checkout-locks-and-closes-cart.md).

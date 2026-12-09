@@ -24,7 +24,7 @@ Quyết định này thay thế quyết định "không sao chép cấu trúc Ca
 - **Bộ khung Category v1.6 nguyên trạng** (mỗi thư mục bề mặt có `application/` riêng): bị loại vì đây là dạng lai không tham chiếu nào dùng, và gây nhân đôi `application/` và mapper.
 - **Kiểu brocoders** (bỏ thư mục bề mặt) và **mỗi use case một file**: bị loại vì phải đổi Category nhiều và đưa vào quy ước mới.
 
-Khảo sát chi tiết: `docs/supporting/archive/initiatives/src-wide-architecture-standard/research/10-nestjs-reference-architectures.md`.
+Khảo sát chi tiết: `docs/supporting/archive/initiatives/src-wide-architecture-standard/research/10-nestjs-reference-architectures.md` (đã xoá khỏi cây, xem bằng `git show 1d7aa41:<path>`; chỉ mục ở [archive](../../supporting/archive/README.md)).
 
 ## Hệ quả
 
@@ -33,4 +33,4 @@ ADR gốc không ghi riêng mục này.
 ## Trạng thái triển khai
 
 - Đã có: mọi module trong `src/modules` theo kiến trúc chung (Ticket 41–49).
-- Còn hai ngoại lệ: `catalog/product/application/product.service.ts` import DTO của `storefront/`, và `AuditLogService` còn chữ ký cũ `record(tx, entry)`. [Ticket 56](../../supporting/plan/tasks/wontfix/56-application-boundary-cleanup/spec.md) dọn hai chỗ này; Ticket đã hoãn tới sau go-live.
+- Còn hai ngoại lệ: `catalog/product/application/product.service.ts` import DTO của `storefront/`, và `AuditLogService` còn chữ ký cũ `record(tx, entry)`. [Ticket 56](../../supporting/plan/tasks/wontfix/56-application-boundary-cleanup.md) dọn hai chỗ này; Ticket đã hoãn tới sau go-live.

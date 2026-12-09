@@ -4,10 +4,10 @@
 
 Một quy trình đi từ kế hoạch tới Ticket `done`, chung cho Backend, CMS, Storefront và repo workspace. Tài liệu này chỉ nói thứ tự và quyền. Quy ước chi tiết nằm ở chỗ khác:
 
-- Tên file, artifact, kỹ năng và runner của từng repo: `docs/agents/issue-tracker.md` của repo đó (workspace: `docs/plan/README.md`).
+- Tên file, artifact, kỹ năng và runner của từng repo: `docs/agents/issue-tracker.md` của repo đó (workspace: `docs/supporting/plan/README.md`).
 - Branch, commit, PR, merge, release: `docs/agents/git-flow.md`.
 - Feature cần cả Backend lẫn CMS hoặc Storefront: `docs/agents/workspace.md`.
-- Phase, Work Item, Carry-over, audit: `docs/business-implementation/rules.md` của workspace.
+- Phase, Work Item, Carry-over, audit: `docs/supporting/business-implementation/rules.md` của workspace.
 
 ## 1. Trạng thái
 
@@ -19,16 +19,17 @@ Bộ trạng thái chung: `todo → ready-for-agent → in-progress → done`, h
 | `ready-for-agent` | **Chỉ người** | Spec đủ rõ; agent được làm khi mọi blocker đã `done` |
 | `in-progress` | Agent | Agent đang làm |
 | `done` | Agent | PR của Ticket đã merge vào `dev` |
-| `wontfix` | Người quyết, agent ghi | Không làm; lý do ghi trong spec |
+| `wontfix` | Người quyết, agent ghi | Không làm; lý do ghi trong file Ticket |
 
-Thư mục `todo/`, `done/`, `wontfix/` chỉ để điều hướng. Nguồn trạng thái là spec.
+Một Ticket là một file `docs/supporting/plan/tasks/<todo|done|wontfix>/NN-slug.md`, trạng thái ở `status` trong frontmatter. Khuôn file: `docs-structure.md` mục `supporting/plan/`. Thư mục `todo/`, `done/`, `wontfix/` chỉ để điều hướng; nguồn trạng thái là file Ticket.
 
-| Repo | Trạng thái ghi ở | Một Ticket là | Trạng thái riêng của repo |
-|---|---|---|---|
-| Backend | `status:` trong frontmatter `spec.md` | Một thư mục `docs/supporting/plan/tasks/<nhóm>/NN-slug/` | Không có |
-| Workspace | Như Backend | Như Backend | Không có |
-| CMS | Dòng `Status:` đầu mỗi file `issues/NN-slug.md` | Một issue trong thư mục feature | `needs-triage` (tương đương `todo`); `superseded` (issue đã tách thành `04a`, `04b`…); map Wayfinder dùng `claimed`, `resolved` |
-| Storefront | `status` trong frontmatter `spec.md` | Một thư mục task | `review` (PR đang mở); `needs-info`, `blocked`, `ready-for-human` (runner đặt khi dừng); frontmatter có thêm `kind`, `approved`, `allow-test-changes`. Đặt `done` sau khi PR merge (ngoại lệ của bước 9) |
+| Repo | Trạng thái và trường riêng |
+|---|---|
+| Backend, Workspace | Không có |
+| CMS | Không có. Trước PR chuyển Ticket của CMS: dòng `Status:` đầu mỗi file `issues/NN-slug.md`, `needs-triage` tương đương `todo`, `superseded` cho issue đã tách |
+| Storefront | `review` (PR đang mở); `needs-info`, `blocked`, `ready-for-human` (runner đặt khi dừng); frontmatter có thêm `kind`, `approved`, `allow-test-changes`. Đặt `done` sau khi PR merge (ngoại lệ của bước 9) |
+
+Map Wayfinder trong `initiatives/` dùng `claimed`, `resolved`, không phải trạng thái Ticket. Trong thời kỳ chuyển (ADR 0008 của workspace), Ticket kiểu thư mục `NN-slug/spec.md` còn hợp lệ ở repo chưa chuyển; ở đó `spec.md` là nguồn trạng thái.
 
 Ticket cũ giữ nguyên trạng thái đã ghi, không sửa lại cho khớp bảng chung.
 
@@ -44,16 +45,16 @@ Ticket cũ giữ nguyên trạng thái đã ghi, không sửa lại cho khớp b
 
 1. **Chốt quyết định.** Grill (`grill-with-docs`) theo từng đợt câu hỏi cho tới khi không còn nhánh nào mở. Thuật ngữ mới vào `GLOSSARY.md`; quyết định khó đảo ngược vào ADR.
 2. **Đặt vào Phase.** Thêm Work Item vào bảng Work breakdown của Phase trong workspace; chưa có Ticket thì ghi `NEW`. Kế hoạch cuốn chiếu: một Phase nhận Ticket trước khi bắt đầu. Không mở kế hoạch mới khi Phase trước còn Carry-over làm được.
-3. **Viết Ticket.** `to-spec` rồi `to-tickets`, trong `docs/supporting/plan/` của repo sở hữu, trạng thái `todo`. Phụ thuộc cùng repo ghi ở `blocked-by`; repo khác hoặc Contract Version ghi ở dòng `Cross-repo blocked by:`. Thêm một dòng vào bảng `docs/supporting/plan/README.md`.
+3. **Viết Ticket.** `to-spec` rồi `to-tickets`, trong `docs/supporting/plan/` của repo sở hữu, trạng thái `todo`, một file theo khuôn, chỉ có mục `## Yêu cầu`. Việc cần nhiều PR thì viết nhiều Ticket. Phụ thuộc cùng repo ghi ở `blocked-by`; repo khác hoặc Contract Version ghi ở dòng `Cross-repo blocked by:`. Thêm một dòng vào bảng `docs/supporting/plan/README.md`.
 4. **Sắp thứ tự.** Chia đợt (wave), đánh dấu việc chạy song song được: kế hoạch thực hiện trong `roadmap.md` của workspace và mục "Thứ tự thực hiện" trong `docs/supporting/plan/README.md` của từng repo. Hai chỗ này không chép trạng thái.
 5. **Duyệt.** Người đặt `ready-for-agent`.
 
 ### Thực hiện
 
 6. **Kiểm trước khi bắt đầu.** Chạy `node scripts/audit.mjs --stdout` ở workspace. Chỉ bắt đầu khi mọi blocker đã `done` và repo không còn Ticket của Phase sớm hơn làm được.
-7. **Làm.** Tạo branch `<prefix>/NN-slug` từ `origin/dev`, đặt `in-progress` trên branch. Làm theo kỹ năng của repo ghi trong `issue-tracker.md`, viết test theo mức rủi ro trong chiến lược test của repo. Chạy nhiều Ticket song song thì mỗi Ticket một git worktree, tối đa khoảng 5 worktree cùng lúc.
+7. **Làm.** Tạo branch `<prefix>/NN-slug` từ `origin/dev`, đặt `in-progress` trên branch và viết mục `## Kế hoạch` của file Ticket. Làm theo kỹ năng của repo ghi trong `issue-tracker.md`, viết test theo mức rủi ro trong chiến lược test của repo. Chạy nhiều Ticket song song thì mỗi Ticket một git worktree, tối đa khoảng 5 worktree cùng lúc.
 8. **Mở PR** vào `dev` theo `git-flow.md` mục 6, ở trạng thái ready for review.
-9. **Đóng Ticket trong cùng PR.** Khi đã có số PR, đẩy thêm một commit: `status: done`, `pr: #N`, artifact repo yêu cầu (ví dụ `report.md`), `git mv` thư mục sang `done/` (CMS: khi mọi issue của feature đã xong), sửa link trỏ tới nó và bảng `docs/supporting/plan/README.md`. Ticket thành `done` trên `dev` đúng lúc PR merge. Không mở PR riêng chỉ để đánh dấu `done`.
+9. **Đóng Ticket trong cùng PR.** Khi đã có số PR, đẩy thêm một commit: `status: done`, `pr: #N`, mục `## Kết quả` của file Ticket, `git mv` file sang `done/`, sửa link trỏ tới nó và bảng `docs/supporting/plan/README.md`. Ticket thành `done` trên `dev` đúng lúc PR merge. Không mở PR riêng chỉ để đánh dấu `done`.
    - **Ngoại lệ Storefront** (người dùng chốt ngày 2026-12-06): Ticket ở `review` trong lúc PR mở. Sau khi PR merge, một PR docs nhỏ vào `dev` đặt `done`, `git mv` sang `done/`, điền ngày merge và sửa chỉ mục; một PR đóng có thể gộp nhiều Ticket. Cách làm ở `issue-tracker.md` của Storefront, mục "Đóng ticket sau khi merge".
 10. **Review và merge.** Review diff thật và sửa các phát hiện; CI xanh chưa đủ. Ghi kết quả vào dòng `Code review:` của PR body. Rebase lên `origin/dev`. Khi mọi check bắt buộc xanh, báo link PR và chờ người dùng xem; chỉ squash merge sau khi người dùng bảo merge.
 
