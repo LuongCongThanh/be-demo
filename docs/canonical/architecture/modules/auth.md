@@ -98,11 +98,11 @@ Theo [workspace.md](../../../agents/workspace.md), Breaking Change tăng số mi
 
 ### 5.1. Đăng ký và xác thực email (mục tiêu)
 
-Ticket 103: đăng ký tạo Khách hàng `PENDING` không mật khẩu, lưu đồng ý đúng phiên bản, tạo Link kích hoạt. Đăng ký lại cho Tài khoản đã có không bổ sung bằng chứng thay chủ Tài khoản. Dùng link: kiểm token/trạng thái rồi thu đồng ý còn thiếu; trong cùng giao dịch ghi bằng chứng, đặt mật khẩu, xác thực email, kích hoạt, dùng token và cấp phiên. Thiếu đồng ý/phiên bản không khớp: `400 consent_required`, giữ link chưa dùng. Điểm "Tài khoản vừa kích hoạt" dành cho 30 gắn đơn; outbox `identity.email-verified` là cơ chế tích hợp mục tiêu, chưa khẳng định đã có code. Chuyển dữ liệu cũ ở 104 giữ mật khẩu Google không rõ nguồn gốc, không suy đoán bằng timestamp (ADR 0026).
+Ticket 103: đăng ký tạo Khách hàng `PENDING` không mật khẩu, lưu đồng ý đúng phiên bản, tạo Link kích hoạt. Dùng link: kiểm token/trạng thái rồi thu đồng ý còn thiếu (BR-AUTH-11); trong cùng giao dịch ghi bằng chứng, đặt mật khẩu, xác thực email, kích hoạt, dùng token và cấp phiên. Thiếu đồng ý/phiên bản không khớp: `400 consent_required`, giữ link chưa dùng. Điểm "Tài khoản vừa kích hoạt" dành cho 30 gắn đơn; outbox `identity.email-verified` là cơ chế tích hợp mục tiêu, chưa khẳng định đã có code. Chuyển dữ liệu cũ ở 104 giữ mật khẩu Google không rõ nguồn gốc, không suy đoán bằng timestamp (ADR 0026).
 
 ### 5.2. Đăng nhập Google (mục tiêu)
 
-Sau khi xác minh Google: chưa có Tài khoản hoặc `PENDING` thiếu bằng chứng thì thu đồng ý đúng phiên bản; chưa đủ trả `400 consent_required`, không liên kết/kích hoạt/cấp phiên. Đủ thì một giao dịch ghi bằng chứng, tạo mới hoặc kích hoạt, xác thực email, thu hồi Link kích hoạt và cấp phiên. Google mới có `password_hash=null`; không xoá mật khẩu khi liên kết Tài khoản đã có. Subject khác bị từ chối cả ở `ACTIVE` và `PENDING`; nội bộ/`DISABLED` nhận lỗi chung. 98 dùng điểm kích hoạt của 103 để 30 tích hợp gắn đơn.
+Sau khi xác minh Google: chưa có Tài khoản hoặc `PENDING` thiếu bằng chứng (BR-AUTH-11) thì thu đồng ý đúng phiên bản; chưa đủ trả `400 consent_required`, không liên kết/kích hoạt/cấp phiên. Đủ thì một giao dịch ghi bằng chứng, tạo mới hoặc kích hoạt, xác thực email, thu hồi Link kích hoạt và cấp phiên. Google mới có `password_hash=null`; không xoá mật khẩu khi liên kết Tài khoản đã có. Subject khác bị từ chối cả ở `ACTIVE` và `PENDING`; nội bộ/`DISABLED` nhận lỗi chung. 98 dùng điểm kích hoạt của 103 để 30 tích hợp gắn đơn.
 
 ### 5.3. Đổi Trạng thái Tài khoản (mục tiêu)
 
