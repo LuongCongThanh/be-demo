@@ -7,7 +7,7 @@ import { ConsentEvidence } from '#src/modules/auth/services/contracts/consent-ev
 import { EmailTokenRepository } from '#src/modules/auth/services/contracts/email-token.repository.js';
 import { GoogleIdentityVerifier } from '#src/modules/auth/services/contracts/google-identity.verifier.js';
 import { SessionIssuerService, type LoginResult } from '#src/modules/auth/services/login/session-issuer.service.js';
-import { requireConsent, requireConsentUnlessRecorded } from '#src/modules/auth/utils/require-consent.util.js';
+import { requireConsent, consentMustBeRecorded } from '#src/modules/auth/utils/require-consent.util.js';
 import type { Account } from '#src/modules/auth/models/account.model.js';
 import { ClientSurface } from '#src/modules/auth/models/client-surface.js';
 import { EmailTokenType } from '#src/modules/auth/models/email-token.model.js';
@@ -108,7 +108,7 @@ export class GoogleLoginService {
       }
 
       // Chờ kích hoạt: thiếu đồng ý thì dừng trước mọi ghi (không liên kết, kích hoạt hay thu hồi link).
-      const mustRecordConsent = await requireConsentUnlessRecorded(this.consents, account.id, input.consent);
+      const mustRecordConsent = await consentMustBeRecorded(this.consents, account.id, input.consent);
       const activated = await this.accounts.linkGoogle(account.id, {
         googleSubject: identity.subject,
         activate: true,

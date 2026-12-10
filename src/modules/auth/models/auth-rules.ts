@@ -8,7 +8,7 @@ export const GENERIC_RESEND_ACTIVATION_MESSAGE = 'If the email belongs to an acc
 // Cùng tinh thần: message chung cho forgotPassword() dù email tồn tại hay không, chống enumeration (quyết định #10).
 export const GENERIC_FORGOT_PASSWORD_MESSAGE = 'If the email exists, a password reset link has been sent.';
 
-// Đăng ký thiếu đồng ý hoặc phiên bản chính sách không khớp (CMP-01, ADR 0026). Kiểm trước khi phân nhánh email.
+// Đăng ký thiếu đồng ý (CMP-01, ADR 0026). Kiểm trước khi phân nhánh email.
 export const CONSENT_REQUIRED_MESSAGE = 'Consent to the current privacy policy is required';
 
 export const EMAIL_IN_USE_MESSAGE = 'Email is already in use';

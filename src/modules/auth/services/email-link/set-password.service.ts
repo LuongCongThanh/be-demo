@@ -7,7 +7,7 @@ import { AuthTokenRepository } from '#src/modules/auth/services/contracts/auth-t
 import { ConsentEvidence } from '#src/modules/auth/services/contracts/consent-evidence.port.js';
 import { EmailTokenRepository } from '#src/modules/auth/services/contracts/email-token.repository.js';
 import { SessionIssuerService, type LoginResult } from '#src/modules/auth/services/login/session-issuer.service.js';
-import { requireConsentUnlessRecorded } from '#src/modules/auth/utils/require-consent.util.js';
+import { consentMustBeRecorded } from '#src/modules/auth/utils/require-consent.util.js';
 import { TokenService } from '#src/modules/auth/services/token.service.js';
 import { accountAcceptsToken, EmailTokenType, INVALID_LINK_MESSAGE, isUsable } from '#src/modules/auth/models/email-token.model.js';
 
@@ -54,8 +54,7 @@ export class SetPasswordService {
       const resetting = token.type === EmailTokenType.PASSWORD_RESET;
       // Link đã hợp lệ mới xét đồng ý: link sai luôn trả `invalid_link`. Thiếu đồng ý thì dừng trước khi dùng token.
       // Chỉ Khách hàng kích hoạt cần Bằng chứng đồng ý; Lời mời Quản lý shop không (Ticket 97).
-      const mustRecordConsent =
-        token.type === EmailTokenType.ACTIVATION && (await requireConsentUnlessRecorded(this.consents, account.id, input.consent));
+      const mustRecordConsent = token.type === EmailTokenType.ACTIVATION && (await consentMustBeRecorded(this.consents, account.id, input.consent));
       if (!(await this.emailTokens.consume(token))) throw invalidLink();
 
       const updated = await this.accounts.setPasswordFromLink(account.id, {
