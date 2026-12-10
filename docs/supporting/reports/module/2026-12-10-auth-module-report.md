@@ -111,19 +111,21 @@ Throttle mặc định toàn app: 20 request/phút/IP (`ThrottlerGuard` là `APP
 
 | Spec                      | Test |
 | ------------------------- | ---- |
-| `session.service`         | 20   |
-| `set-password.service`    | 11   |
-| `registration.service`    | 9    |
+| `session.service`         | 24   |
+| `set-password.service`    | 22   |
+| `registration.service`    | 14   |
+| `email-token.model`       | 9    |
+| `password-reset.service`  | 7    |
 | `auth.service`            | 6    |
+| `jwt.strategy`            | 5    |
 | `email-throttler.guard`   | 5    |
+| `email-link.service`      | 5    |
 | `token.service`           | 4    |
-| `email-token.model`       | 4    |
-| `jwt.strategy`            | 4    |
-| `password-reset.service`  | 4    |
-| `email-link.service`      | 4    |
-| `google-login.service`    | 3    |
+| `google-login.service`    | 4    |
 | `password.service`        | 3    |
-| `current-account.service` | 2    |
+| `current-account.service` | 3    |
+
+Số theo từng spec đếm bằng `npx vitest run src/modules/auth --reporter=json` (sửa ngày 2026-12-10; bản đầu đếm thiếu, cộng lại chỉ 79).
 
 **Coverage unit của `auth/**`**: statements 65,6%, branches 74,1%, functions 56,3%, lines 65,1%.
 
@@ -163,17 +165,18 @@ Throttle mặc định toàn app: 20 request/phút/IP (`ThrottlerGuard` là `APP
 | 86     | Clock port thay `new Date()` (ảnh hưởng test TTL)                                                   | todo       |
 | 89     | Audit log back-office                                                                               | todo       |
 | 57     | Lint quyền sở hữu bảng `users`                                                                      | todo       |
+| 107    | Rate limit dùng store Redis chung (rủi ro #1)                                                       | todo       |
 
 Đã xong: 94 (hai vai trò cố định), 96 (link email dùng chung, `set-password`), 99 (`X-Client-Surface`), 103 (đăng ký bằng link và Consent).
 
 ## Rủi ro và đề xuất
 
-| #   | Rủi ro                                                                                              | Mức                 | Đề xuất                                                                                                            |
-| --- | --------------------------------------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| 1   | Rate limit trong bộ nhớ, sai khi chạy nhiều instance. Fallback theo IP gộp mọi client sau cùng NAT. | Cao trước khi scale | Chuyển store Throttler và `EmailThrottlerGuard` sang Redis, chọn rõ hành vi khi Redis lỗi (fail-closed cho login). |
-| 2   | Google tạo Customer không có Consent, dùng số điện thoại giả                                        | Cao (pháp lý)       | Ưu tiên Ticket 98 trước khi bật Google ở production.                                                               |
-| 3   | `logout-all` không vô hiệu access token đang sống; chưa có đổi mật khẩu                             | Trung bình          | Làm Ticket 100.                                                                                                    |
-| 4   | Mỗi request xác thực đọc PostgreSQL                                                                 | Thấp hiện tại       | Đo tải trước; nếu cần thì cache `sessionVersion` ngắn hạn.                                                         |
-| 5   | Log lỗi mail có thể chứa email                                                                      | Thấp, chưa xác minh | Kiểm object lỗi của mailer; che email trước khi log.                                                               |
-| 6   | Truy vết test mỏng                                                                                  | Thấp                | Thêm tiền tố mã luật vào tên test e2e auth theo mẫu `test/admin/voucher/vouchers.e2e-spec.ts`.                     |
-| 7   | `google-login.service` có branch coverage thấp nhất                                                 | Thấp                | Bổ sung unit test khi làm Ticket 98.                                                                               |
+| #   | Rủi ro                                                                                              | Mức                 | Đề xuất                                                                                                                                                                    |
+| --- | --------------------------------------------------------------------------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Rate limit trong bộ nhớ, sai khi chạy nhiều instance. Fallback theo IP gộp mọi client sau cùng NAT. | Cao trước khi scale | Ticket 107: chuyển store Throttler và `EmailThrottlerGuard` sang Redis, chọn rõ hành vi khi Redis lỗi (fail-closed cho login).                                             |
+| 2   | Google tạo Customer không có Consent, dùng số điện thoại giả                                        | Cao (pháp lý)       | Ưu tiên Ticket 98 trước khi bật Google ở production.                                                                                                                       |
+| 3   | `logout-all` không vô hiệu access token đang sống; chưa có đổi mật khẩu                             | Trung bình          | Làm Ticket 100.                                                                                                                                                            |
+| 4   | Mỗi request xác thực đọc PostgreSQL                                                                 | Thấp hiện tại       | Đo tải trước; nếu cần thì cache `sessionVersion` ngắn hạn.                                                                                                                 |
+| 5   | Log lỗi mail có thể chứa email                                                                      | Thấp, chưa xác minh | Ticket 100: kiểm object lỗi của mailer; che email trước khi log.                                                                                                           |
+| 6   | Truy vết test mỏng                                                                                  | Thấp                | Theo `testing/strategy.md` §Tên test: không đổi tên hàng loạt; Ticket 98, 100 thêm mã luật vào test auth mà chúng sửa, theo mẫu `test/admin/voucher/vouchers.e2e-spec.ts`. |
+| 7   | `google-login.service` có branch coverage thấp nhất                                                 | Thấp                | Bổ sung unit test khi làm Ticket 98.                                                                                                                                       |

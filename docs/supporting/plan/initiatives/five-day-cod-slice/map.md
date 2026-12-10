@@ -47,19 +47,27 @@ Demo dừng ở **Đang đóng gói**. Bàn giao, giao hàng và các bước sa
 
 Ticket của Track A: [95](../../tasks/done/95-drop-login-lockout.md), [94](../../tasks/done/94-two-fixed-roles.md), [99](../../tasks/done/99-client-surface-header.md), [96](../../tasks/done/96-shared-email-tokens-and-set-password.md), [103](../../tasks/done/103-signup-activation-and-consent.md).
 
+## Tiến độ 2026-12-10
+
+- **Track A xong sớm 3 ngày:** 95 (#248), 94 (#249), 99 (#247), 96 (#251), 103 (#252) đã merge vào `dev` trong ngày 1–2. Hiện trạng module: [báo cáo Auth 2026-12-10](../../../reports/module/2026-12-10-auth-module-report.md).
+- **Track B chưa bắt đầu:** 105 vẫn `todo`.
+- **Lập lại lịch (chốt 2026-12-10 qua phiên `grill-with-docs`):** Track A nhận [51](../../tasks/todo/51-order-stock-movements.md) (`inventory`, chỉ chờ 46 đã xong), làm ngay song song với 105. Track B còn 105 → (70 + 72) → (87 + 91 + 92) → 30 → 31 → 53. 31 và 53 vẫn chờ 51 merge. Lịch theo ngày ở trên giữ để đối chiếu, không cập nhật lại.
+- 29 và 102 vẫn tạm dừng theo quyết định 05, giữ `in-progress` và nhánh.
+
 ## Luật chống conflict
 
 1. `docs/openapi/openapi.json` không sửa tay. Khi conflict thì rebase rồi chạy `npm run openapi:write`.
 2. Migration Prisma chỉ tạo sau lần rebase cuối trước khi mở PR, để timestamp luôn mới nhất. Không sửa migration đã merge.
-3. Bảng ở `plan/README.md` và tài liệu kiến trúc dùng chung (`modules/auth.md`, `modules/compliance.md`, `05-auth-security.md`, `11-database.md`): PR merge sau rebase và giải conflict. Thứ tự merge tài liệu dùng chung: 105 trước 94, 94 trước 103.
+3. Bảng ở `plan/README.md` và tài liệu kiến trúc dùng chung (`modules/auth.md`, `modules/compliance.md`, `05-auth-security.md`, `11-database.md`): PR merge sau rebase và giải conflict. Thứ tự merge tài liệu dùng chung lúc đầu là 105 trước 94, 94 trước 103; 94 và 103 đã merge trước 105, nên 105 rebase lên `dev` hiện tại và giải conflict.
 4. Track B không sửa code trong `src/security/` hay `src/modules/auth/`. Nếu cần, phần đó chuyển sang Track A.
+5. Track A (51) chỉ sửa `src/modules/inventory/` và `modules/inventory.md`. Nếu 51 phải chạm `src/modules/checkout/`, merge sau PR 87 + 91 + 92 của Track B.
 
 ## Rủi ro
 
-- **103 trễ:** giữ nhánh, không merge vội. Demo dùng luồng đăng ký hiện có (mã 6 chữ số); lát cắt vẫn chạy.
+- ~~**103 trễ**~~: không xảy ra, 103 đã merge (#252). Demo dùng luồng đăng ký bằng link.
 - **51 cần thêm cột hoặc migration** để ghi mã đơn: dừng và hỏi chủ dự án, như Ticket 51 yêu cầu.
 - **105:** quyết định `user_id NOT NULL` khi làm, sau khi kiểm kê dữ liệu; ghi vào `## Kết quả` của Ticket 105.
 
 ## Out of scope
 
-29, 32–36, 97, 98, 100, 101, 104, 106; catalog (55, 76, 79–84); 57, 65, 73, 74, 86, 88, 89. Giao diện CMS và Storefront. Phát hành lên `main`.
+29, 32–36, 97, 98, 100, 101, 104, 106, 107; catalog (55, 76, 79–84); 57, 65, 73, 74, 86, 88, 89. Giao diện CMS và Storefront. Phát hành lên `main`.

@@ -1,6 +1,6 @@
 ---
 status: done
-pr:
+pr: #118
 blocked-by:
   - 17-access-admin-api
   - 24-category-content
