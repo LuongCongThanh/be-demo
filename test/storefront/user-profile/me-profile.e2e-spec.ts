@@ -49,7 +49,7 @@ describe('Me — Customer profile (e2e)', () => {
     expect((await me(customer).expect(200)).body).toEqual({ ...before, interfaceLocale: 'en' });
   });
 
-  it('400: a phone off the pattern, locale fr, fullName over 255, email or an unknown field', async () => {
+  it('US-506: 400 for a phone off the pattern, locale fr or null, fullName over 255, null or empty, email or an unknown field', async () => {
     const customer = await accounts.create('CUSTOMER');
     const before = (await me(customer).expect(200)).body as Record<string, unknown>;
 
@@ -58,6 +58,10 @@ describe('Me — Customer profile (e2e)', () => {
       { interfaceLocale: 'fr' },
       { emailLocale: 'fr' },
       { fullName: 'x'.repeat(256) },
+      { fullName: null },
+      { fullName: '' },
+      { interfaceLocale: null },
+      { emailLocale: null },
       { email: `other${EMAIL_DOMAIN}` },
       { nickname: 'B' },
     ]) {
