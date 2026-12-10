@@ -212,7 +212,7 @@ Nhóm theo module đích ở [02-modules.md §2](../../canonical/architecture/02
 | 94  | [Thay RBAC tuỳ biến bằng hai Vai trò cố định](./tasks/done/94-two-fixed-roles.md)                                                  | #249      |
 | 95  | [Bỏ khoá Tài khoản sau nhiều lần đăng nhập sai](./tasks/done/95-drop-login-lockout.md)                                             | #248      |
 | 96  | [Token email và cơ chế đặt mật khẩu dùng chung](./tasks/done/96-shared-email-tokens-and-set-password.md)                           | #251      |
-| 97  | [Mời Quản lý shop bằng Lời mời](./tasks/done/97-staff-invitations.md)                                                              | —         |
+| 97  | [Mời Quản lý shop bằng Lời mời](./tasks/done/97-staff-invitations.md)                                                              | #265      |
 | 98  | [Google kích hoạt Khách hàng và bổ sung đồng ý còn thiếu](./tasks/done/98-google-login-links-pending-account.md)                   | #259      |
 | 99  | [Từ chối sai loại Tài khoản lúc đăng nhập bằng `X-Client-Surface`](./tasks/done/99-client-surface-header.md)                       | #247      |
 | 103 | [Đăng ký, kích hoạt và bằng chứng đồng ý](./tasks/done/103-signup-activation-and-consent.md)                                       | #252      |
