@@ -19,7 +19,7 @@ docs/supporting/plan/
 
 | Thư mục                           | Số nhiệm vụ | Ý nghĩa                                           |
 | --------------------------------- | ----------- | ------------------------------------------------- |
-| [tasks/todo/](./tasks/todo)       | 40          | Chưa hoàn tất: 38 `todo`, 2 `in-progress`.        |
+| [tasks/todo/](./tasks/todo)       | 41          | Chưa hoàn tất: 39 `todo`, 2 `in-progress`.        |
 | [tasks/done/](./tasks/done)       | 62          | Đã hợp nhất.                                      |
 | [tasks/wontfix/](./tasks/wontfix) | 6           | Đã quyết định không làm, lý do trong file Ticket. |
 
@@ -146,9 +146,10 @@ Nhóm theo module đích ở [02-modules.md §2](../../canonical/architecture/02
 | --- | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------ |
 | 25  | [MVP thương mại end-to-end](./tasks/todo/25-mvp-commerce-end-to-end.md) (nhiệm vụ cha)                                  | todo                                                                                      | xem frontmatter (các Ticket con và 24, 94) |
 | 86  | [Đưa `Clock` port vào cho luật dựa trên thời gian](./tasks/todo/86-clock-port.md)                                       | todo                                                                                      | —                                          |
-| 108 | [Typecheck không dùng `.d.ts` cũ trong `dist/` khi file nguồn đã xoá](./tasks/todo/108-typecheck-ignores-stale-dist.md) | todo                                                                                      | —                                          |
 | 102 | [Chuyển luật của repo sang kiểm tra bằng máy cho mọi agent](./tasks/todo/102-machine-enforced-agent-rules.md)           | in-progress (tạm dừng theo [map COD](./initiatives/five-day-cod-slice/map.md), giữ nhánh) | —                                          |
 | 105 | [Bỏ giỏ và checkout cho Khách vãng lai theo ADR 0027](./tasks/todo/105-remove-guest-checkout.md)                        | todo                                                                                      | —                                          |
+| 108 | [Typecheck không dùng `.d.ts` cũ trong `dist/` khi file nguồn đã xoá](./tasks/todo/108-typecheck-ignores-stale-dist.md) | todo                                                                                      | —                                          |
+| 109 | [Lint chặn `utils/` import cửa HTTP hoặc `data/` của module](./tasks/todo/109-lint-utils-imports.md)                    | todo                                                                                      | —                                          |
 
 ### Đã hoàn tất (`tasks/done/`)
 
@@ -228,7 +229,7 @@ Ghi chú:
 
 Cập nhật ngày 2026-12-10. Phase là nhóm thứ tự trong repo này. Trạng thái chỉ ghi trong frontmatter của file Ticket. Agent chạy song song tối đa năm worktree. Việc đang chạy trong 5 ngày tới theo [map lát cắt COD](./initiatives/five-day-cod-slice/map.md); 29 và 102 tạm dừng theo map đó.
 
-**Phase 0 (Foundation): đã xong** (52, 58–64, 66–68). Còn lại [57 lint chặn truy cập `users`](./tasks/todo/57-users-table-ownership.md): quyền sở hữu đã chốt ở ADR 0023, chỉ còn luật lint.
+**Phase 0 (Foundation): đã xong** (52, 58–64, 66–68). Còn lại [57 lint chặn truy cập `users`](./tasks/todo/57-users-table-ownership.md): quyền sở hữu đã chốt ở ADR 0023, chỉ còn luật lint. [108 typecheck bỏ qua `dist/` cũ](./tasks/todo/108-typecheck-ignores-stale-dist.md) và [109 lint cho `utils/`](./tasks/todo/109-lint-utils-imports.md) là việc công cụ độc lập, làm lúc nào cũng được.
 
 **Phase 1:** [51 movement khi trừ kho](./tasks/todo/51-order-stock-movements.md), [55 khóa Variant theo thứ tự id](./tasks/todo/55-ordered-variant-locks.md).
 

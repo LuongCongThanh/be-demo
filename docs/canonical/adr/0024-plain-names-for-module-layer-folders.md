@@ -57,7 +57,7 @@ auth/
 │   ├── controllers/
 │   │   ├── auth.controller.ts              # login, register, refresh, logout, me, google
 │   │   ├── password.controller.ts          # forgot, reset, đổi mật khẩu  (tách ra, vì file cũ 192/200 dòng)
-│   │   └── refresh-token-cookie.ts         # helper chỉ controller dùng
+│   │   └── refresh-token-cookie.ts         # helper chỉ controller dùng (ADR 0029: chuyển sang utils/)
 │   ├── dto/                                # 12 DTO, giữ nguyên
 │   └── guards/
 │       ├── email-throttler.guard.ts
@@ -69,7 +69,7 @@ auth/
 ├── services/
 │   ├── auth.service.ts                     # cửa công khai cho module khác (lint bắt buộc đặt ở đây)
 │   ├── token.service.ts                    # dùng chung: login, signup, password
-│   ├── send-best-effort.util.ts            # dùng chung: signup, password
+│   ├── send-best-effort.util.ts            # dùng chung: signup, password (ADR 0029: chuyển sang utils/)
 │   ├── contracts/
 │   │   ├── account.repository.ts
 │   │   ├── auth-token.repository.ts
@@ -166,6 +166,6 @@ Trong `catalog/product/infrastructure/` và `catalog/category/infrastructure/` c
 
 ## Trạng thái triển khai
 
-Đã chuyển: `src/modules/auth/` (cây như mục Quyết định; `PasswordController` tách khỏi `AuthController`).
+Đã chuyển: `src/modules/auth/` (cây như mục Quyết định; `PasswordController` tách khỏi `AuthController`). Từ [ADR 0029](./0029-module-helper-files-grouped-by-kind.md), util của `auth` nằm ở `utils/` và decorator `X-Client-Surface` ở `api/decorators/`, khác cây ở mục Quyết định.
 
 Chưa chuyển, làm khi tính năng liên quan đụng tới: `user-profile`, `cart`, `checkout`, `inventory`, `payment` (kèm chia `data/prisma/` và `data/gateways/`), `voucher`, và các feature của `catalog` (kèm làm phẳng `category/domain/models/`, chia `category/data/{prisma,translation}/`, chuyển các `*.service.spec.ts` trong `infrastructure/` thành `*.integration.spec.ts` cạnh service).

@@ -41,4 +41,5 @@ Các luật khác của ADR 0024 giữ nguyên.
 
 - `auth`: xong (`utils/`, `api/decorators/`).
 - Module khác: chưa dời. `cart/storefront/controllers/cart-session.decorator.ts`, `catalog/product-option/admin/dto/option-code.decorator.ts`, `catalog/product/presentation/*.mapper.ts` dời khi Ticket kế tiếp chạm module đó.
-- Lint chưa kiểm luật 4; chưa có Ticket.
+- Lint chưa kiểm luật 4: theo dõi ở [Ticket 109](../../supporting/plan/tasks/todo/109-lint-utils-imports.md).
+- Dời file của module khác không có Ticket riêng, theo cùng cách dời dần của ADR 0024.
