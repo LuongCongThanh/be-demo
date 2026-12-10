@@ -19,7 +19,7 @@ docs/supporting/plan/
 
 | Thư mục                           | Số nhiệm vụ | Ý nghĩa                                           |
 | --------------------------------- | ----------- | ------------------------------------------------- |
-| [tasks/todo/](./tasks/todo)       | 41          | Chưa hoàn tất: 39 `todo`, 2 `in-progress`.        |
+| [tasks/todo/](./tasks/todo)       | 41          | Chưa hoàn tất: 38 `todo`, 3 `in-progress`.        |
 | [tasks/done/](./tasks/done)       | 62          | Đã hợp nhất.                                      |
 | [tasks/wontfix/](./tasks/wontfix) | 6           | Đã quyết định không làm, lý do trong file Ticket. |
 
@@ -52,13 +52,13 @@ Nhóm theo module đích ở [02-modules.md §2](../../canonical/architecture/02
 
 #### `auth`
 
-| #   | Nhiệm vụ                                                                                                       | Trạng thái | Phụ thuộc                                                                                    |
-| --- | -------------------------------------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------- |
-| 57  | [Chặn bằng lint truy cập `users` ngoài `auth` và `user-profile`](./tasks/todo/57-users-table-ownership.md)     | todo       | —                                                                                            |
-| 97  | [Mời Quản lý shop bằng Lời mời](./tasks/todo/97-staff-invitations.md)                                          | todo       | 94-two-fixed-roles, 96-shared-email-tokens-and-set-password                                  |
-| 100 | [`/me` dùng chung, đổi mật khẩu và thu hồi phiên](./tasks/todo/100-me-for-every-account.md)                    | todo       | 94-two-fixed-roles, 96-shared-email-tokens-and-set-password, 104-legacy-auth-data-conversion |
-| 104 | [Chuyển dữ liệu Auth cũ, bảo toàn mật khẩu chưa rõ nguồn gốc](./tasks/todo/104-legacy-auth-data-conversion.md) | todo       | 96-shared-email-tokens-and-set-password, 103-signup-activation-and-consent                   |
-| 107 | [Rate limit dùng store Redis chung cho mọi instance](./tasks/todo/107-shared-rate-limit-store.md)              | todo       | —                                                                                            |
+| #   | Nhiệm vụ                                                                                                       | Trạng thái  | Phụ thuộc                                                                                    |
+| --- | -------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------- |
+| 57  | [Chặn bằng lint truy cập `users` ngoài `auth` và `user-profile`](./tasks/todo/57-users-table-ownership.md)     | todo        | —                                                                                            |
+| 97  | [Mời Quản lý shop bằng Lời mời](./tasks/todo/97-staff-invitations.md)                                          | todo        | 94-two-fixed-roles, 96-shared-email-tokens-and-set-password                                  |
+| 100 | [`/me` dùng chung, đổi mật khẩu và thu hồi phiên](./tasks/todo/100-me-for-every-account.md)                    | todo        | 94-two-fixed-roles, 96-shared-email-tokens-and-set-password, 104-legacy-auth-data-conversion |
+| 104 | [Chuyển dữ liệu Auth cũ, bảo toàn mật khẩu chưa rõ nguồn gốc](./tasks/todo/104-legacy-auth-data-conversion.md) | in-progress | 96-shared-email-tokens-and-set-password, 103-signup-activation-and-consent                   |
+| 107 | [Rate limit dùng store Redis chung cho mọi instance](./tasks/todo/107-shared-rate-limit-store.md)              | todo        | —                                                                                            |
 
 #### `user-profile`
 

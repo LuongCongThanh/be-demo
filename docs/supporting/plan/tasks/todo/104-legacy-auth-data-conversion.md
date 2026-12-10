@@ -1,5 +1,5 @@
 ---
-status: todo
+status: in-progress
 pr:
 blocked-by: [96-shared-email-tokens-and-set-password, 103-signup-activation-and-consent]
 ---
@@ -14,13 +14,13 @@ Cross-repo blocked by: —
 
 **Phạm vi.**
 
-- [ ] Kiểm kê và thử chuyển đổi trên fixture/snapshot kiểm soát được trước khi áp dụng thật; không xuất mật khẩu, token, hash mật khẩu hoặc email nguyên văn vào báo cáo. Báo số lượng từng nhóm và giới hạn phân loại.
-- [ ] Khách hàng Google đã xác thực email: giữ mật khẩu và số điện thoại nếu không có bằng chứng chắc chắn cho từng bản ghi rằng đó là dữ liệu giả do code cũ tạo. `google_subject`, `phone='0000000000'` và timestamp bằng/khác nhau không đủ chứng minh nguồn gốc mật khẩu. Không bắt buộc xoá được hash ngẫu nhiên để đóng ticket, không dựng cờ nhận diện giả. Quy tắc xoá dựa trên nguồn bổ sung phải được chủ dự án duyệt trước khi áp dụng.
-- [ ] Khách hàng `ACTIVE` nhưng `email_verified_at` null: chuyển `PENDING`, xoá mật khẩu chưa xác thực theo luồng chống chiếm email của ADR 0022; tăng `session_version`, thu hồi refresh token và token email còn dùng được trong cùng giao dịch. Chỉ áp dụng `CUSTOMER`; không đổi Admin, Staff hoặc Tài khoản `DISABLED`.
-- [ ] Không gửi thư hàng loạt, tạo Bằng chứng đồng ý suy đoán hoặc xoá Tài khoản `PENDING`. Chủ email tự lấy Link kích hoạt qua gửi lại/quên mật khẩu. Nhờ 103, phải thu đồng ý thiếu trước khi kích hoạt; Google đi qua cùng yêu cầu ở Ticket 98.
+- [x] Kiểm kê và thử chuyển đổi trên fixture/snapshot kiểm soát được trước khi áp dụng thật; không xuất mật khẩu, token, hash mật khẩu hoặc email nguyên văn vào báo cáo. Báo số lượng từng nhóm và giới hạn phân loại.
+- [x] Khách hàng Google đã xác thực email: giữ mật khẩu và số điện thoại nếu không có bằng chứng chắc chắn cho từng bản ghi rằng đó là dữ liệu giả do code cũ tạo. `google_subject`, `phone='0000000000'` và timestamp bằng/khác nhau không đủ chứng minh nguồn gốc mật khẩu. Không bắt buộc xoá được hash ngẫu nhiên để đóng ticket, không dựng cờ nhận diện giả. Quy tắc xoá dựa trên nguồn bổ sung phải được chủ dự án duyệt trước khi áp dụng.
+- [x] Khách hàng `ACTIVE` nhưng `email_verified_at` null: chuyển `PENDING`, xoá mật khẩu chưa xác thực theo luồng chống chiếm email của ADR 0022; tăng `session_version`, thu hồi refresh token và token email còn dùng được trong cùng giao dịch. Chỉ áp dụng `CUSTOMER`; không đổi Admin, Staff hoặc Tài khoản `DISABLED`.
+- [x] Không gửi thư hàng loạt, tạo Bằng chứng đồng ý suy đoán hoặc xoá Tài khoản `PENDING`. Chủ email tự lấy Link kích hoạt qua gửi lại/quên mật khẩu. Nhờ 103, phải thu đồng ý thiếu trước khi kích hoạt; Google đi qua cùng yêu cầu ở Ticket 98.
 - [ ] Chạy lại không thay đổi tiếp bản ghi đã chuyển. Trước triển khai có sao lưu và phương án khôi phục đã thử trên môi trường kiểm soát; không mô tả xoá mật khẩu là thao tác đảo ngược được bằng SQL.
-- [ ] `hasPassword` ở 100/101 phản ánh có hash lưu (`password_hash != null`), không chứng minh người dùng biết mật khẩu. Khách Google cũ không chắc nguồn gốc hash có thể vẫn nhận `true`; khắc phục bằng quên mật khẩu, không xoá đoán để làm cờ này đúng ý muốn. Google mới từ 98 luôn tạo `password_hash=null`.
-- [ ] Test: Google-only cũ, Google đã reset mật khẩu, Tài khoản mật khẩu rồi liên kết Google, timestamp bằng/khác nhau; mọi mật khẩu có thể là thật được giữ. Khách chưa xác thực chuyển `PENDING` và mất phiên cũ; Staff/Admin/`DISABLED` giữ nguyên; chạy lại không tăng version lần nữa; không tạo bằng chứng giả.
+- [x] `hasPassword` ở 100/101 phản ánh có hash lưu (`password_hash != null`), không chứng minh người dùng biết mật khẩu. Khách Google cũ không chắc nguồn gốc hash có thể vẫn nhận `true`; khắc phục bằng quên mật khẩu, không xoá đoán để làm cờ này đúng ý muốn. Google mới từ 98 luôn tạo `password_hash=null`.
+- [x] Test: Google-only cũ, Google đã reset mật khẩu, Tài khoản mật khẩu rồi liên kết Google, timestamp bằng/khác nhau; mọi mật khẩu có thể là thật được giữ. Khách chưa xác thực chuyển `PENDING` và mất phiên cũ; Staff/Admin/`DISABLED` giữ nguyên; chạy lại không tăng version lần nữa; không tạo bằng chứng giả.
 - [ ] Kiểm thử sau chuyển đổi: lấy link → thiếu đồng ý không kích hoạt → đồng ý đúng phiên bản → kích hoạt/đăng nhập; Google `PENDING` tương tự khi 98 có mặt. Ghi số dòng thực tế và kết quả vào `## Kết quả` khi triển khai.
 
 **Ngoài phạm vi.** Reset/xoá dữ liệu thật để đơn giản hoá migration; đổi mật khẩu Google đã xác thực; thu lại đồng ý hàng loạt từ `ACTIVE`; triển khai UI ở repo khác.
@@ -29,10 +29,19 @@ Cross-repo blocked by: —
 
 **Tiêu chí hoàn tất.**
 
-- [ ] Có test dữ liệu cũ/chạy lại; không dựa timestamp/số điện thoại để xoá mật khẩu.
+- [x] Có test dữ liệu cũ/chạy lại; không dựa timestamp/số điện thoại để xoá mật khẩu.
 - [ ] Khi triển khai: có số lượng trước/sau thực tế, phương án sao lưu/khôi phục, hạn chế `hasPassword`. Không yêu cầu thao tác database thật trong đợt chỉ sửa tài liệu này.
-- [ ] `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:e2e` đạt khi triển khai; OpenAPI không đổi vì chuyển dữ liệu.
+- [x] `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:e2e` đạt khi triển khai; OpenAPI không đổi vì chuyển dữ liệu.
 
 ## Kết quả
 
-Chưa triển khai. Tách từ Ticket 96 theo quyết định rà soát ngày 2026-12-09; chưa chạy migration hay thống kê dữ liệu thật.
+Đã có migration, chưa chạy trên database thật nào. Merge vào `dev` không chạy migration; CI chỉ deploy staging/production khi `dev` được merge vào `main` ([09-deployment.md](../../../../canonical/architecture/09-deployment.md)), nên migration chạy ở đợt phát hành Auth phối hợp (ADR 0026). Không merge `dev` vào `main` trước khi Backend và hai giao diện sẵn sàng.
+
+- Migration `prisma/migrations/20261210090000_legacy_auth_conversion/migration.sql`: một câu lệnh chuyển Khách hàng `ACTIVE` có `email_verified_at` null sang `PENDING`, xoá `password_hash`, `session_version += 1`, thu hồi refresh token và token email chưa dùng/chưa thu hồi. Không đổi Khách hàng đã xác thực (kể cả Google, phone `0000000000`, timestamp bằng hoặc khác), `STAFF`, `ADMIN`, `DISABLED`; không tạo Bằng chứng đồng ý, không gửi thư. Chạy lại không đổi gì vì bản ghi đã chuyển không còn `ACTIVE`.
+- Không xoá hash Google nào: không có nguồn bổ sung được chủ dự án duyệt, nên `hasPassword` của Google cũ có thể vẫn `true` (khắc phục bằng quên mật khẩu).
+- Kiểm kê: `scripts/legacy-auth-inventory.sql` chỉ trả số lượng theo nhóm (kèm `has_password`/`no_password`), không xuất email, hash, token, số điện thoại; giới hạn phân loại ghi trong file. Chạy trước và sau khi áp dụng để có số dòng thực tế.
+- Test `test/system/auth/legacy-auth-conversion-migration.e2e-spec.ts`: dựng schema tạm, áp mọi migration trước đó rồi migration này trên fixture gồm Google-only cũ, Google đã reset, mật khẩu rồi liên kết Google, khách chưa xác thực (có và không Google), Staff/Admin chưa xác thực, khách `DISABLED`; kiểm trạng thái, phiên, token, không có consent, chạy lại không tăng version. Không chạy trên DB e2e chung vì `createTestUser` mặc định tạo khách `ACTIVE` chưa xác thực.
+- Kiểm thử sau chuyển đổi (trên code): Tài khoản được chuyển có đúng trạng thái `PENDING`, không mật khẩu, không consent mà `auth-forgot-password.e2e-spec.ts` (gửi Link kích hoạt cho `PENDING`), `auth-set-password.e2e-spec.ts` (103) và `auth-google-activation.e2e-spec.ts` (98) đã phủ: thiếu đồng ý → `consent_required`, đồng ý đúng phiên bản → kích hoạt và đăng nhập. Thêm case `PENDING` đã liên kết đúng `google_subject` (trạng thái migration tạo ra cho khách Google chưa xác thực) vào `auth-google-activation.e2e-spec.ts`. Kiểm thử lại trên môi trường thật vẫn làm khi triển khai.
+- Còn lại khi triển khai: sao lưu và thử khôi phục trên môi trường kiểm soát, chạy kiểm kê trước/sau và ghi số dòng thực tế vào đây. Xoá mật khẩu không đảo ngược được bằng SQL.
+- Kiểm tra ngày 2026-12-10 trên nhánh: `npm run lint`, `typecheck`, `test` (696 đạt), `test:e2e` (334 đạt, 6 skip) với `FRONTEND_URL` và `PRIVACY_POLICY_VERSION` đặt như CI.
+- Chạy thử trên DB dev local ngày 2026-12-10 (không phải môi trường thật): trước 9 Tài khoản (7 Khách hàng `ACTIVE` đã xác thực, 1 Khách hàng `ACTIVE` chưa xác thực, 1 Admin); sau: `customer_active_verified_password:has_password` 7, `customer_pending:no_password` 1, `internal_admin_active:has_password` 1.

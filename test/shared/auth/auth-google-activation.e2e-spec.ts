@@ -84,6 +84,22 @@ describe('Auth — Google login activates a pending Customer (e2e)', () => {
     expect((await userOf(user.id)).passwordHash).toBeNull();
   });
 
+  // Ticket 104 leaves unverified Customers that were already linked to Google as PENDING with the same subject.
+  it('BR-AUTH-11: a converted PENDING Customer already linked to the same Google subject must consent before activation', async () => {
+    const user = await pendingCustomer();
+    const subject = `sub-${randomUUID()}`;
+    await prisma.user.update({ where: { id: user.id }, data: { googleSubject: subject } });
+
+    const refused = await login(tokenFor(user.email, subject)).expect(400);
+    expect(refused.body).toMatchObject({ code: 'consent_required' });
+    expect(await userOf(user.id)).toMatchObject({ status: 'PENDING', emailVerifiedAt: null });
+    expect(await consentsOf(user.id)).toHaveLength(0);
+
+    await loginWithConsent(tokenFor(user.email, subject)).expect(200);
+    expect(await userOf(user.id)).toMatchObject({ status: 'ACTIVE', googleSubject: subject, passwordHash: null });
+    expect(await consentsOf(user.id)).toEqual([expect.objectContaining({ channel: 'ACCOUNT', granted: true, policyVersion })]);
+  });
+
   it.each([
     ['no consent', {}],
     ['consent=false', { consent: false, policyVersion: 'x' }],
