@@ -1,6 +1,6 @@
 ---
-status: in-progress
-pr:
+status: done
+pr: #263
 blocked-by: []
 ---
 
@@ -34,3 +34,12 @@ blocked-by: []
 - Ghi cách làm vào mục alias của `coding-style-conventions.md`.
 - Branch: `chore/108-typecheck-ignores-stale-dist`. File trong phạm vi: `package.json`, `docs/canonical/conventions/coding-style-conventions.md`, file Ticket này và bảng `docs/supporting/plan/README.md`.
 - Rủi ro: công cụ khác đọc khối `imports` có thể xử lý mảng có `null` khác TypeScript. Đã xét: Node bỏ qua điều kiện `types`; Vitest resolve `#src` qua `resolve.alias`; oxlint so khớp tên import, không resolve; `tsx` vẫn nạp được `#src/...`.
+
+## Kết quả
+
+- `package.json`: `imports["#src/*"].types` thành `["./src/*", null]`. Khi `src/` không có file, TypeScript dừng ở `null` và báo `TS2307` thay vì nhận `.d.ts` cũ trong `dist/`.
+- Kiểm bằng tay với `dist/zz-stale.{js,d.ts}` và một import `#src/zz-stale.js`: trước khi sửa `npm run typecheck` đạt, sau khi sửa báo `TS2307`.
+- `npm run build` đạt, `npm run start:prod` khởi động được, `npm test` 696/696 đạt. `npm run test:e2e` ở máy có 28 lỗi `Invalid URL` trong 4 file auth, giống hệt trên `dev` (do `.env` cục bộ), không do thay đổi này.
+- Node, `tsx`, Vitest (`resolve.alias`) và oxlint vẫn resolve `#src` như cũ.
+- Cách làm ghi ở [coding-style-conventions.md §4](../../../../canonical/conventions/coding-style-conventions.md#4-import-alias-src--dùng-ở-mọi-nơi), lỗi đã gặp số 3.
+- Chưa có kiểm tra tự động giữ phần tử `null`; nếu cần thì mở Ticket riêng.
