@@ -1,6 +1,6 @@
 ---
-status: in-progress
-pr:
+status: done
+pr: '#266'
 blocked-by: [94-two-fixed-roles, 96-shared-email-tokens-and-set-password, 104-legacy-auth-data-conversion]
 ---
 

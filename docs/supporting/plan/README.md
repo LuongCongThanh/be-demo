@@ -19,8 +19,8 @@ docs/supporting/plan/
 
 | Thư mục                           | Số nhiệm vụ | Ý nghĩa                                           |
 | --------------------------------- | ----------- | ------------------------------------------------- |
-| [tasks/todo/](./tasks/todo)       | 40          | Chưa hoàn tất: 37 `todo`, 3 `in-progress`.        |
-| [tasks/done/](./tasks/done)       | 63          | Đã hợp nhất.                                      |
+| [tasks/todo/](./tasks/todo)       | 39          | Chưa hoàn tất: 36 `todo`, 3 `in-progress`.        |
+| [tasks/done/](./tasks/done)       | 64          | Đã hợp nhất.                                      |
 | [tasks/wontfix/](./tasks/wontfix) | 6           | Đã quyết định không làm, lý do trong file Ticket. |
 
 Quy ước:
@@ -52,12 +52,11 @@ Nhóm theo module đích ở [02-modules.md §2](../../canonical/architecture/02
 
 #### `auth`
 
-| #   | Nhiệm vụ                                                                                                       | Trạng thái  | Phụ thuộc                                                                                    |
-| --- | -------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------- |
-| 57  | [Chặn bằng lint truy cập `users` ngoài `auth` và `user-profile`](./tasks/todo/57-users-table-ownership.md)     | todo        | —                                                                                            |
-| 100 | [`/me` dùng chung, đổi mật khẩu và thu hồi phiên](./tasks/todo/100-me-for-every-account.md)                    | todo        | 94-two-fixed-roles, 96-shared-email-tokens-and-set-password, 104-legacy-auth-data-conversion |
-| 104 | [Chuyển dữ liệu Auth cũ, bảo toàn mật khẩu chưa rõ nguồn gốc](./tasks/todo/104-legacy-auth-data-conversion.md) | in-progress | 96-shared-email-tokens-and-set-password, 103-signup-activation-and-consent                   |
-| 107 | [Rate limit dùng store Redis chung cho mọi instance](./tasks/todo/107-shared-rate-limit-store.md)              | todo        | —                                                                                            |
+| #   | Nhiệm vụ                                                                                                       | Trạng thái  | Phụ thuộc                                                                  |
+| --- | -------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------- |
+| 57  | [Chặn bằng lint truy cập `users` ngoài `auth` và `user-profile`](./tasks/todo/57-users-table-ownership.md)     | todo        | —                                                                          |
+| 104 | [Chuyển dữ liệu Auth cũ, bảo toàn mật khẩu chưa rõ nguồn gốc](./tasks/todo/104-legacy-auth-data-conversion.md) | in-progress | 96-shared-email-tokens-and-set-password, 103-signup-activation-and-consent |
+| 107 | [Rate limit dùng store Redis chung cho mọi instance](./tasks/todo/107-shared-rate-limit-store.md)              | todo        | —                                                                          |
 
 #### `user-profile`
 
@@ -214,6 +213,7 @@ Nhóm theo module đích ở [02-modules.md §2](../../canonical/architecture/02
 | 96  | [Token email và cơ chế đặt mật khẩu dùng chung](./tasks/done/96-shared-email-tokens-and-set-password.md)                           | #251      |
 | 97  | [Mời Quản lý shop bằng Lời mời](./tasks/done/97-staff-invitations.md)                                                              | #265      |
 | 98  | [Google kích hoạt Khách hàng và bổ sung đồng ý còn thiếu](./tasks/done/98-google-login-links-pending-account.md)                   | #259      |
+| 100 | [`/me` dùng chung, đổi mật khẩu và thu hồi phiên](./tasks/done/100-me-for-every-account.md)                                        | #266      |
 | 99  | [Từ chối sai loại Tài khoản lúc đăng nhập bằng `X-Client-Surface`](./tasks/done/99-client-surface-header.md)                       | #247      |
 | 103 | [Đăng ký, kích hoạt và bằng chứng đồng ý](./tasks/done/103-signup-activation-and-consent.md)                                       | #252      |
 | 108 | [Typecheck không dùng `.d.ts` cũ trong `dist/` khi file nguồn đã xoá](./tasks/done/108-typecheck-ignores-stale-dist.md)            | #263      |
