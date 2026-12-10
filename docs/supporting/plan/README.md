@@ -52,12 +52,11 @@ Nhóm theo module đích ở [02-modules.md §2](../../canonical/architecture/02
 
 #### `auth`
 
-| #   | Nhiệm vụ                                                                                                                      | Trạng thái  | Phụ thuộc                                                                  |
-| --- | ----------------------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------- |
-| 57  | [Chặn bằng lint truy cập `users` ngoài `auth` và `user-profile`](./tasks/todo/57-users-table-ownership.md)                    | todo        | —                                                                          |
-| 104 | [Chuyển dữ liệu Auth cũ, bảo toàn mật khẩu chưa rõ nguồn gốc](./tasks/todo/104-legacy-auth-data-conversion.md)                | in-progress | 96-shared-email-tokens-and-set-password, 103-signup-activation-and-consent |
-| 107 | [Rate limit dùng store Redis chung cho mọi instance](./tasks/todo/107-shared-rate-limit-store.md)                             | todo        | —                                                                          |
-| 110 | [Bỏ `policyVersion` khỏi request; Backend ghi phiên bản đang hiệu lực](./tasks/todo/110-drop-policy-version-from-requests.md) | in-progress | —                                                                          |
+| #   | Nhiệm vụ                                                                                                       | Trạng thái  | Phụ thuộc                                                                  |
+| --- | -------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------- |
+| 57  | [Chặn bằng lint truy cập `users` ngoài `auth` và `user-profile`](./tasks/todo/57-users-table-ownership.md)     | todo        | —                                                                          |
+| 104 | [Chuyển dữ liệu Auth cũ, bảo toàn mật khẩu chưa rõ nguồn gốc](./tasks/todo/104-legacy-auth-data-conversion.md) | in-progress | 96-shared-email-tokens-and-set-password, 103-signup-activation-and-consent |
+| 107 | [Rate limit dùng store Redis chung cho mọi instance](./tasks/todo/107-shared-rate-limit-store.md)              | todo        | —                                                                          |
 
 #### `user-profile`
 
@@ -218,6 +217,7 @@ Nhóm theo module đích ở [02-modules.md §2](../../canonical/architecture/02
 | 99  | [Từ chối sai loại Tài khoản lúc đăng nhập bằng `X-Client-Surface`](./tasks/done/99-client-surface-header.md)                       | #247      |
 | 103 | [Đăng ký, kích hoạt và bằng chứng đồng ý](./tasks/done/103-signup-activation-and-consent.md)                                       | #252      |
 | 108 | [Typecheck không dùng `.d.ts` cũ trong `dist/` khi file nguồn đã xoá](./tasks/done/108-typecheck-ignores-stale-dist.md)            | #263      |
+| 110 | [Bỏ `policyVersion` khỏi request; Backend ghi phiên bản đang hiệu lực](./tasks/done/110-drop-policy-version-from-requests.md)      | #267      |
 
 Ghi chú:
 
