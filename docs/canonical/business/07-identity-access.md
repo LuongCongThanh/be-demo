@@ -108,11 +108,14 @@ stateDiagram-v2
     HoatDong --> VoHieuHoa: Admin vô hiệu hoá
     VoHieuHoa --> HoatDong: Admin bật lại (đã có mật khẩu)
     VoHieuHoa --> ChoKichHoat: Admin bật lại (chưa có mật khẩu)
+    VoHieuHoa --> VoHieuHoa: Admin đổi email (mật khẩu cũ bị xoá, không gửi Lời mời)
 
     ChoKichHoat: Chờ kích hoạt
     HoatDong: Hoạt động
     VoHieuHoa: Vô hiệu hoá
 ```
+
+Đổi email không mở khoá: Tài khoản Vô hiệu hoá được đổi email vẫn Vô hiệu hoá, mật khẩu cũ bị xoá và không có Lời mời. Muốn cho vào lại, Admin bật lại (về Chờ kích hoạt vì đã hết mật khẩu) rồi gửi lại Lời mời. Chủ dự án chốt ngày 2026-12-10 (Ticket 97).
 
 Tài khoản Admin chỉ có một trạng thái là Hoạt động: không bị vô hiệu hoá, không đổi email.
 

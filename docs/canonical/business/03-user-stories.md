@@ -390,7 +390,7 @@ Luồng và sơ đồ của epic này: [07-identity-access.md](./07-identity-acc
 - AC2: Mời thành công thì hệ thống tạo Tài khoản Quản lý shop ở trạng thái Chờ kích hoạt và gửi Lời mời (BR-AUTH-02). Người được mời kích hoạt theo US-1201.
 - AC3: Danh sách Tài khoản nội bộ hiện trạng thái Tài khoản và trạng thái Lời mời (Đang chờ, Đã chấp nhận, Hết hạn). Tài khoản chưa có họ tên thì hiện email.
 - AC4: Admin gửi lại Lời mời cho Tài khoản Chờ kích hoạt; Lời mời cũ hết hiệu lực ngay.
-- AC5: Admin sửa được họ tên và email. Đổi email thì email mới phải chưa thuộc Tài khoản nào; mọi Phiên đăng nhập của Tài khoản mất hiệu lực ngay, Tài khoản về Chờ kích hoạt, mật khẩu cũ bị xoá và Lời mời mới gửi tới email mới.
+- AC5: Admin sửa được họ tên và email. Đổi email thì email mới phải chưa thuộc Tài khoản nào; mọi Phiên đăng nhập của Tài khoản mất hiệu lực ngay, Tài khoản về Chờ kích hoạt, mật khẩu cũ bị xoá và Lời mời mới gửi tới email mới. Tài khoản đang Vô hiệu hoá thì giữ Vô hiệu hoá, không gửi Lời mời; Admin bật lại rồi gửi lại Lời mời ([07 §2.2](./07-identity-access.md#22-tài-khoản-quản-lý-shop)).
 - AC6: Admin vô hiệu hoá và bật lại được Tài khoản Quản lý shop. Vô hiệu hoá thì mọi Phiên đăng nhập mất hiệu lực ngay (BR-AUTH-06) và Lời mời đang chờ hết hiệu lực. Bật lại Tài khoản đã có mật khẩu thì về Hoạt động; chưa có mật khẩu thì về Chờ kích hoạt và Admin gửi lại Lời mời.
 - AC7: Không có thao tác nào trên Tài khoản Admin. Không tạo được Admin trên back-office (xem [02-actors-permissions.md](./02-actors-permissions.md) mục 1).
 
