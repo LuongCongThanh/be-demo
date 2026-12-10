@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ConflictError, NotFoundError } from '#src/common/errors/business-errors.js';
+import { NotFoundError } from '#src/common/errors/business-errors.js';
 import type { AccountStatus } from '#src/modules/auth/services/auth.service.js';
 import { StaffStatusService } from '#src/modules/user-profile/application/staff-status.service.js';
 import { staffTestWorld } from '#src/modules/user-profile/application/testing/staff-test-fakes.js';

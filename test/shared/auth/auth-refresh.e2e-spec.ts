@@ -46,7 +46,7 @@ describe('Auth — POST /auth/refresh (e2e)', () => {
     });
   }
 
-  async function createRefreshTokenFor(userId: string, overrides: { revokedAt?: Date | null; expiresAt?: Date } = {}) {
+  async function createRefreshTokenFor(userId: string, overrides: { revokedAt?: Date | null; rotatedAt?: Date | null; expiresAt?: Date } = {}) {
     const rawToken = randomBytes(32).toString('hex');
     const tokenHash = tokenService.hashRawToken(rawToken);
 
@@ -56,6 +56,7 @@ describe('Auth — POST /auth/refresh (e2e)', () => {
         tokenHash,
         expiresAt: overrides.expiresAt ?? new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
         revokedAt: overrides.revokedAt ?? null,
+        rotatedAt: overrides.rotatedAt ?? null,
       },
     });
 
@@ -98,9 +99,26 @@ describe('Auth — POST /auth/refresh (e2e)', () => {
       .expect(401);
   });
 
-  it('reusing an already-revoked token is rejected and revokes every other session of that user', async () => {
-    const user = await createUser('reuse');
+  it('BR-AUTH-06: a token revoked without rotation (logout-all, password change) is rejected and the other sessions keep working', async () => {
+    const user = await createUser('revoked');
     const revokedToken = await createRefreshTokenFor(user.id, { revokedAt: new Date() });
+    const otherValidToken = await createRefreshTokenFor(user.id);
+
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/refresh')
+      .set('Cookie', [`refresh_token=${revokedToken}`])
+      .expect(401);
+
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/refresh')
+      .set('Cookie', [`refresh_token=${otherValidToken}`])
+      .expect(200);
+  });
+
+  it('BR-AUTH-05: reusing an already-rotated token is rejected and revokes every other session of that user', async () => {
+    const user = await createUser('reuse');
+    const rotatedAt = new Date();
+    const revokedToken = await createRefreshTokenFor(user.id, { revokedAt: rotatedAt, rotatedAt });
     const otherValidToken = await createRefreshTokenFor(user.id);
 
     await request(app.getHttpServer())

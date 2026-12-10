@@ -41,7 +41,7 @@ export class RegistrationService {
     requireConsent(this.consents, input.consent, input.policyVersion);
     const existing = await this.accounts.findByEmail(input.email);
     const mail = existing ? await this.mailForExisting(existing) : await this.createPending(input);
-    await this.send(mail, input.email);
+    await this.send(mail, 'sign-up');
     return { message: REGISTER_MESSAGE };
   }
 
@@ -49,7 +49,7 @@ export class RegistrationService {
   async resendActivation(email: string): Promise<{ message: string }> {
     const account = await this.accounts.findByEmail(email);
     if (account?.role === 'CUSTOMER' && account.status === 'PENDING') {
-      await this.send(await this.activationMail(account), email);
+      await this.send(await this.activationMail(account), 'resend activation');
     }
     return { message: GENERIC_RESEND_ACTIVATION_MESSAGE };
   }
@@ -87,7 +87,8 @@ export class RegistrationService {
   }
 
   // Lỗi gửi không rollback trạng thái: người dùng lấy link mới bằng gửi lại hoặc quên mật khẩu.
-  private send(mail: Mail, email: string): Promise<void> {
-    return sendBestEffort(this.logger, mail, `Failed to send an account email to ${email}`);
+  // Không log email (báo cáo Auth 2026-12-10, rủi ro #5): chỉ ghi luồng nào gửi thư.
+  private send(mail: Mail, flow: 'sign-up' | 'resend activation'): Promise<void> {
+    return sendBestEffort(this.logger, mail, `Failed to send an account email (${flow})`);
   }
 }

@@ -59,7 +59,7 @@ URL dùng tên trong code `staff`; nhãn "Quản lý shop" chỉ ở giao diện
 
 ### 4.5. Gỡ bỏ so với code hiện tại (Breaking Change)
 
-`GET /auth/me` của `auth` được thay bằng `GET /me` ở đây ([auth.md §4.5](./auth.md#45-gỡ-bỏ-so-với-code-hiện-tại-breaking-change)).
+`GET /auth/me` của `auth` đã được thay bằng `GET /me` ở đây (Ticket 100) ([auth.md §4.5](./auth.md#45-gỡ-bỏ-so-với-code-hiện-tại-breaking-change)).
 
 ### 4.6. Back-office, Quản lý shop và Admin: Khách hàng (4)
 
@@ -86,6 +86,7 @@ Thiết kế đích bổ sung theo rà soát 2026-12-09: thao tác Staff/Khách 
 
 Code nằm ở `src/modules/user-profile/` (tên thư mục cũ, chưa chuyển theo ADR 0024). Chỗ còn khác thiết kế mục tiêu:
 
-- `GET`/`PATCH /me` và CRUD `/me/addresses` chỉ cho `CUSTOMER` (`@AuthorizeAccountType('CUSTOMER')`); mở cho mọi loại Tài khoản ở [Ticket 100](../../../supporting/plan/tasks/todo/100-me-for-every-account.md). `GET /me` trả `id`, `email`, `fullName`, `phone`, `interfaceLocale`, `emailLocale`, chưa có Vai trò/Quyền. Địa chỉ không thuộc người gọi → 404.
+- `GET`/`PATCH /me` cho mọi loại Tài khoản (`presentation/controllers/me.controller.ts`, `application/my-account.service.ts`, Ticket 100). Mọi loại có `id`, `email`, `fullName`, `accountType`; Khách hàng thêm `phone`, `interfaceLocale`, `emailLocale`, `hasPassword`, `googleLinked` (đọc qua `AuthService.signInMethodsOf`); Tài khoản nội bộ thêm `role` và `permissions` (`permissionsOf`, sắp xếp). `PATCH /me`: mọi loại sửa `fullName`; Tài khoản nội bộ gửi `phone`/`interfaceLocale`/`emailLocale` → `400`, không đổi gì; `email` hay trường lạ → `400` từ `ValidationPipe`.
+- CRUD `/me/addresses` chỉ `CUSTOMER` (`storefront/controllers/me-addresses.controller.ts`; `operationId` giữ tên `MeController_*` cũ). Địa chỉ không thuộc người gọi → 404.
 - `/admin/staff` chạy theo §4.4 ([Ticket 97](../../../supporting/plan/tasks/done/97-staff-invitations.md)), chia ba service ở `application/`: `StaffAccountService` (đọc, `PATCH`), `StaffInvitationService` (mời, gửi lại), `StaffStatusService` (khoá, mở). Mỗi thao tác ghi mở một giao dịch, khoá dòng Staff, gọi `AuthService`, ghi audit (`staff.invite`, `staff.invitation.resend`, `staff.update`, `staff.disable`, `staff.enable`) trong cùng giao dịch; lỗi audit rollback cả thay đổi. Thư Lời mời (tiếng Việt, link `{CMS_URL}/set-password?token=…`) gửi sau commit, lỗi gửi chỉ log. Trạng thái Lời mời (`invitationStatus` `PENDING`/`ACCEPTED`/`EXPIRED`, `invitationExpiresAt`) suy ra từ token `INVITATION` mới nhất; Staff cũ chưa có token trả null. `fullName` null được. Đổi email Staff đang `DISABLED` giữ `DISABLED` (xoá mật khẩu, thu hồi phiên và link, không gửi Lời mời); Admin bật lại (→ `PENDING`) rồi gửi lại Lời mời. Bật lại không tự gửi Lời mời. Mọi truy vấn `/admin/staff` lọc `role: STAFF`, nên `:id` của Admin/Khách hàng → 404. Response trả `role: "STAFF"` (Vai trò cố định), không còn danh sách Vai trò tuỳ biến; `user-profile` không đọc bảng Vai trò nào ([Ticket 94](../../../supporting/plan/tasks/done/94-two-fixed-roles.md)).
 - Chưa có `/admin/customers` ([Ticket 101](../../../supporting/plan/tasks/todo/101-back-office-customers.md)).

@@ -103,8 +103,9 @@ describe('Admin — staff management (e2e)', () => {
       }
     });
 
-    it('STAFF gets 403 on the customer-only GET /me', async () => {
-      await request(server()).get('/api/v1/me').set('Authorization', `Bearer ${staffToken}`).expect(403);
+    it('US-1204: STAFF reads its own account on GET /me (Ticket 100)', async () => {
+      const res = await request(server()).get('/api/v1/me').set('Authorization', `Bearer ${staffToken}`).expect(200);
+      expect(res.body).toMatchObject({ accountType: 'STAFF', role: 'STAFF' });
     });
   });
 
@@ -221,7 +222,7 @@ describe('Admin — staff management (e2e)', () => {
         .expect(200);
 
       expect(res.body).toMatchObject({ email: newEmail, status: 'PENDING', invitationStatus: 'PENDING' });
-      await request(server()).get('/api/v1/auth/me').set('Authorization', `Bearer ${staff.accessToken}`).expect(401);
+      await request(server()).get('/api/v1/me').set('Authorization', `Bearer ${staff.accessToken}`).expect(401);
       await request(server()).post('/api/v1/auth/refresh').set('Cookie', staff.refreshCookie).expect(401);
       await login(staff.email).expect(401);
       await login(newEmail).expect(401);
@@ -272,7 +273,7 @@ describe('Admin — staff management (e2e)', () => {
         .send({ reason: 'Nghỉ việc' })
         .expect(200);
 
-      await request(server()).get('/api/v1/auth/me').set('Authorization', `Bearer ${staff.accessToken}`).expect(401);
+      await request(server()).get('/api/v1/me').set('Authorization', `Bearer ${staff.accessToken}`).expect(401);
       await request(server()).post('/api/v1/auth/refresh').set('Cookie', staff.refreshCookie).expect(401);
       expect((await login(staff.email).expect(401)).body.message).toBe('Invalid email or password');
       expect(await prisma.accountDisablement.findMany({ where: { userId: staff.id } })).toEqual([
@@ -321,7 +322,7 @@ describe('Admin — staff management (e2e)', () => {
 
       expect((await prisma.user.findUniqueOrThrow({ where: { id } })).status).toBe('DISABLED');
       if (accepted.status === 200) {
-        await request(server()).get('/api/v1/auth/me').set('Authorization', `Bearer ${accepted.body.accessToken}`).expect(401);
+        await request(server()).get('/api/v1/me').set('Authorization', `Bearer ${accepted.body.accessToken}`).expect(401);
         await request(server()).post('/api/v1/auth/refresh').set('Cookie', refreshCookieOf(accepted)).expect(401);
       } else {
         expect(accepted.status).toBe(400);
@@ -341,7 +342,7 @@ describe('Admin — staff management (e2e)', () => {
 
       expect(await prisma.user.findUniqueOrThrow({ where: { id } })).toMatchObject({ email: newEmail, status: 'PENDING', passwordHash: null });
       if (accepted.status === 200) {
-        await request(server()).get('/api/v1/auth/me').set('Authorization', `Bearer ${accepted.body.accessToken}`).expect(401);
+        await request(server()).get('/api/v1/me').set('Authorization', `Bearer ${accepted.body.accessToken}`).expect(401);
         await request(server()).post('/api/v1/auth/refresh').set('Cookie', refreshCookieOf(accepted)).expect(401);
       } else {
         expect(accepted.status).toBe(400);
@@ -359,12 +360,12 @@ describe('Admin — staff management (e2e)', () => {
       ]);
 
       if (refreshed.status === 200) {
-        await request(server()).get('/api/v1/auth/me').set('Authorization', `Bearer ${refreshed.body.accessToken}`).expect(401);
+        await request(server()).get('/api/v1/me').set('Authorization', `Bearer ${refreshed.body.accessToken}`).expect(401);
         await request(server()).post('/api/v1/auth/refresh').set('Cookie', refreshCookieOf(refreshed)).expect(401);
       } else {
         expect(refreshed.status).toBe(401);
       }
-      await request(server()).get('/api/v1/auth/me').set('Authorization', `Bearer ${staff.accessToken}`).expect(401);
+      await request(server()).get('/api/v1/me').set('Authorization', `Bearer ${staff.accessToken}`).expect(401);
     });
 
     it('BR-AUTH-06: changing the email while the session refreshes leaves no valid old session', async () => {
@@ -379,7 +380,7 @@ describe('Admin — staff management (e2e)', () => {
       ]);
 
       if (refreshed.status === 200) {
-        await request(server()).get('/api/v1/auth/me').set('Authorization', `Bearer ${refreshed.body.accessToken}`).expect(401);
+        await request(server()).get('/api/v1/me').set('Authorization', `Bearer ${refreshed.body.accessToken}`).expect(401);
         await request(server()).post('/api/v1/auth/refresh').set('Cookie', refreshCookieOf(refreshed)).expect(401);
       } else {
         expect(refreshed.status).toBe(401);
@@ -406,7 +407,7 @@ describe('Admin — staff management (e2e)', () => {
 
       const after = await prisma.user.findUniqueOrThrow({ where: { id: staff.id } });
       expect(after).toMatchObject({ email: staff.email, status: 'ACTIVE', passwordHash: before.passwordHash, sessionVersion: before.sessionVersion });
-      await request(server()).get('/api/v1/auth/me').set('Authorization', `Bearer ${staff.accessToken}`).expect(200);
+      await request(server()).get('/api/v1/me').set('Authorization', `Bearer ${staff.accessToken}`).expect(200);
       expect(mail.to(newEmail)).toEqual([]);
     });
 
@@ -417,7 +418,7 @@ describe('Admin — staff management (e2e)', () => {
 
       expect((await prisma.user.findUniqueOrThrow({ where: { id: staff.id } })).status).toBe('ACTIVE');
       expect(await prisma.accountDisablement.count({ where: { userId: staff.id } })).toBe(0);
-      await request(server()).get('/api/v1/auth/me').set('Authorization', `Bearer ${staff.accessToken}`).expect(200);
+      await request(server()).get('/api/v1/me').set('Authorization', `Bearer ${staff.accessToken}`).expect(200);
     });
 
     it('US-1001 AC6: a failed audit rolls back an enable: still DISABLED', async () => {

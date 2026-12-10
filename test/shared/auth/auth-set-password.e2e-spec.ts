@@ -97,7 +97,7 @@ describe('Auth — POST /auth/set-password (e2e)', () => {
   }
 
   function me(accessToken: string) {
-    return request(app.getHttpServer()).get('/api/v1/auth/me').set('Authorization', `Bearer ${accessToken}`);
+    return request(app.getHttpServer()).get('/api/v1/me').set('Authorization', `Bearer ${accessToken}`);
   }
 
   function refresh(cookie: string) {

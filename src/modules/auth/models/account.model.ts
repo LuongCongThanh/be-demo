@@ -4,6 +4,12 @@ export type AccountType = (typeof AccountType)[keyof typeof AccountType];
 /** `PENDING`: Chờ kích hoạt, chưa có mật khẩu. Chỉ `ACTIVE` được đăng nhập, refresh và dùng access token. */
 export type AccountStatus = 'PENDING' | 'ACTIVE' | 'DISABLED';
 
+/** Cách đăng nhập của một Tài khoản (`GET /me`). `hasPassword` là `password_hash != null`, kể cả hash cũ Ticket 104 giữ. */
+export interface SignInMethods {
+  hasPassword: boolean;
+  googleLinked: boolean;
+}
+
 /** Tài khoản đăng nhập (bảng `users`). */
 export interface Account {
   id: string;

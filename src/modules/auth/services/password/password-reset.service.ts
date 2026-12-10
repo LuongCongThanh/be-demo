@@ -29,16 +29,17 @@ export class PasswordResetService {
 
     if (account?.status === 'ACTIVE') {
       const link = await this.emailLinks.tryIssueSetPasswordLink(account.id, 'PASSWORD_RESET', account.email);
-      if (link) await this.send(() => this.mailSender.sendPasswordResetLink(account.email, link, locale), account.email);
+      if (link) await this.send(() => this.mailSender.sendPasswordResetLink(account.email, link, locale), account.id);
     } else if (account?.role === 'CUSTOMER' && account.status === 'PENDING') {
       const link = await this.emailLinks.tryIssueSetPasswordLink(account.id, 'ACTIVATION', account.email);
-      if (link) await this.send(() => this.mailSender.sendActivationLink(account.email, link, locale), account.email);
+      if (link) await this.send(() => this.mailSender.sendActivationLink(account.email, link, locale), account.id);
     }
 
     return { message: GENERIC_FORGOT_PASSWORD_MESSAGE };
   }
 
-  private send(mail: () => Promise<void>, email: string): Promise<void> {
-    return sendBestEffort(this.logger, mail, `Failed to send a password email to ${email}`);
+  // Log id Tài khoản, không log email (báo cáo Auth 2026-12-10, rủi ro #5).
+  private send(mail: () => Promise<void>, accountId: string): Promise<void> {
+    return sendBestEffort(this.logger, mail, `Failed to send a password email to account #${accountId}`);
   }
 }

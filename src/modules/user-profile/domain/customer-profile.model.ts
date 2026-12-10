@@ -1,4 +1,4 @@
-/** Phần Hồ sơ của Tài khoản Khách hàng mà `user-profile` đọc/ghi (bảng `users`). */
+/** Cột hồ sơ của Tài khoản mà `user-profile` đọc/ghi (bảng `users`); số điện thoại và ngôn ngữ chỉ Khách hàng sửa. */
 export interface CustomerProfileRecord {
   id: string;
   email: string;

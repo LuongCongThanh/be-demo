@@ -28,8 +28,8 @@ export class PrismaCustomerProfileRepository extends CustomerProfileRepository {
     return this.txHost.tx.user.findUniqueOrThrow({ where: { id }, select: PROFILE });
   }
 
-  updateCustomerProfile(id: string, changes: ProfileChanges): Promise<CustomerProfileRecord> {
-    return this.txHost.tx.user.update({ where: { id, role: 'CUSTOMER' }, data: changes, select: PROFILE });
+  updateProfile(id: string, changes: ProfileChanges): Promise<CustomerProfileRecord> {
+    return this.txHost.tx.user.update({ where: { id }, data: changes, select: PROFILE });
   }
 
   listAddresses(userId: string): Promise<CustomerAddress[]> {

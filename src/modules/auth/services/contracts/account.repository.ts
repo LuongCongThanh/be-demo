@@ -44,4 +44,8 @@ export abstract class AccountRepository {
   abstract linkGoogle(id: string, link: GoogleLink): Promise<Account>;
   /** Trả Tài khoản sau khi ghi (có `session_version` mới) để cấp phiên trong cùng giao dịch. */
   abstract setPasswordFromLink(id: string, change: PasswordFromLink): Promise<Account>;
+  /** Đổi mật khẩu khi đang đăng nhập (BR-AUTH-03): tăng `session_version`, trả Tài khoản sau khi ghi để cấp phiên. */
+  abstract changePassword(id: string, passwordHash: string): Promise<Account>;
+  /** Logout-all (BR-AUTH-06): access token cũ → 401. Refresh token thu hồi riêng. */
+  abstract bumpSessionVersion(id: string): Promise<void>;
 }

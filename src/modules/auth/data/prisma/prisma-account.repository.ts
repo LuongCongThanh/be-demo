@@ -146,4 +146,12 @@ export class PrismaAccountRepository extends AccountRepository {
       },
     });
   }
+
+  changePassword(id: string, passwordHash: string): Promise<Account> {
+    return this.txHost.tx.user.update({ where: { id }, data: { passwordHash, sessionVersion: { increment: 1 } } });
+  }
+
+  async bumpSessionVersion(id: string): Promise<void> {
+    await this.txHost.tx.user.update({ where: { id }, data: { sessionVersion: { increment: 1 } } });
+  }
 }
