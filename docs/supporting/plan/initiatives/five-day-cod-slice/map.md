@@ -52,7 +52,7 @@ Ticket của Track A: [95](../../tasks/done/95-drop-login-lockout.md), [94](../.
 - **Track A xong sớm 3 ngày:** 95, 94, 99, 96, 103 đã merge vào `dev` trong ngày 1–2 (số PR ở [bảng Đã hoàn tất](../../README.md#đã-hoàn-tất-tasksdone)). Hiện trạng module: [báo cáo Auth 2026-12-10](../../../reports/module/2026-12-10-auth-module-report.md).
 - **Track B chưa bắt đầu:** 105 vẫn `todo`.
 - **Lập lại lịch (chốt 2026-12-10 qua phiên `grill-with-docs`):** Track A nhận [51](../../tasks/todo/51-order-stock-movements.md) (`inventory`, chỉ chờ 46 đã xong), làm ngay song song với 105. Track B còn 105 → (70 + 72) → (87 + 91 + 92) → 30 → 31 → 53. 31 và 53 vẫn chờ 51 merge. Bảng Lịch ở trên là lịch ban đầu.
-- Đính chính báo cáo Auth (báo cáo không sửa sau khi viết): tổng 111 unit test đúng, nhưng bảng theo spec đếm thiếu. Số đúng: `session.service` 24, `set-password.service` 22, `registration.service` 14, `email-token.model` 9, `password-reset.service` 7, `auth.service` 6, `jwt.strategy` 5, `email-throttler.guard` 5, `email-link.service` 5, `token.service` 4, `google-login.service` 4, `password.service` 3, `current-account.service` 3. Rủi ro #1 của báo cáo do Ticket [107](../../tasks/todo/107-shared-rate-limit-store.md) nhận, #5 do Ticket [100](../../tasks/todo/100-me-for-every-account.md) nhận; #6 theo `testing/strategy.md` §Tên test (không đổi tên hàng loạt, Ticket sửa test nào thì gắn mã luật cho test đó).
+- Đính chính, việc đã làm và chưa làm của module Auth: mục [Cập nhật 2026-12-10](../../../reports/module/2026-12-10-auth-module-report.md#cập-nhật-2026-12-10) của báo cáo Auth.
 - 29 và 102 vẫn tạm dừng theo quyết định 05, giữ `in-progress` và nhánh.
 
 ## Luật chống conflict

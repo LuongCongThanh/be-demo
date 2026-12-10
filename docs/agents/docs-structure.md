@@ -21,14 +21,14 @@ Một Ticket đang mở là căn cứ cho riêng tính năng của nó. Khi Tick
 
 Mỗi file Markdown trong `docs/` thuộc đúng một trong sáu loại (khuôn ở file này). Trước khi tạo file, tìm file cùng loại và cùng chủ đề; có rồi thì viết vào đó.
 
-| Loại       | Ở đâu                                                              | Tạo file mới khi                       | Vòng đời                                                                            |
-| ---------- | ------------------------------------------------------------------ | -------------------------------------- | ----------------------------------------------------------------------------------- |
-| Luật       | `canonical/architecture/`, `conventions/`, `business/`, `testing/` | Có một chủ đề luật mới                 | Sửa tại chỗ cho khớp source; luật hết dùng thì xoá                                  |
-| ADR        | `canonical/adr/`                                                   | Có một quyết định khó đảo ngược        | Không viết lại; thay bằng ADR mới (mục ADR dưới đây)                                |
-| Hướng dẫn  | `supporting/guides/`                                               | Có một quy trình thao tác tay mới      | Sửa tại chỗ; quy trình hết dùng thì xoá                                             |
-| Ticket     | `supporting/plan/tasks/<trạng thái>/`                              | Có một đơn vị việc mới                 | `git mv` giữa `todo/`, `done/`, `wontfix/`; không xoá                               |
-| Nghiên cứu | `supporting/research/`                                             | Có một câu hỏi nghiên cứu mới          | Mở đầu bằng ngày; thành yêu cầu chỉ khi Ticket hoặc ADR chấp nhận; hết dùng thì xoá |
-| Báo cáo    | `supporting/reports/`                                              | Có một retro, review hay audit có ngày | Không sửa sau khi viết; tên file bắt đầu bằng `YYYY-MM-DD-`                         |
+| Loại       | Ở đâu                                                              | Tạo file mới khi                       | Vòng đời                                                                                                                                       |
+| ---------- | ------------------------------------------------------------------ | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Luật       | `canonical/architecture/`, `conventions/`, `business/`, `testing/` | Có một chủ đề luật mới                 | Sửa tại chỗ cho khớp source; luật hết dùng thì xoá                                                                                             |
+| ADR        | `canonical/adr/`                                                   | Có một quyết định khó đảo ngược        | Không viết lại; thay bằng ADR mới (mục ADR dưới đây)                                                                                           |
+| Hướng dẫn  | `supporting/guides/`                                               | Có một quy trình thao tác tay mới      | Sửa tại chỗ; quy trình hết dùng thì xoá                                                                                                        |
+| Ticket     | `supporting/plan/tasks/<trạng thái>/`                              | Có một đơn vị việc mới                 | `git mv` giữa `todo/`, `done/`, `wontfix/`; không xoá                                                                                          |
+| Nghiên cứu | `supporting/research/`                                             | Có một câu hỏi nghiên cứu mới          | Mở đầu bằng ngày; thành yêu cầu chỉ khi Ticket hoặc ADR chấp nhận; hết dùng thì xoá                                                            |
+| Báo cáo    | `supporting/reports/`                                              | Có một retro, review hay audit có ngày | Không sửa phần đã viết; tên file bắt đầu bằng `YYYY-MM-DD-`. Báo cáo module được thêm mục `## Cập nhật YYYY-MM-DD` ở cuối, mỗi lần một mục mới |
 
 Ngoài sáu loại chỉ có: file `README.md` chỉ mục, `docs/agents/`, map Initiative trong `supporting/plan/initiatives/`, và `supporting/archive/README.md`.
 

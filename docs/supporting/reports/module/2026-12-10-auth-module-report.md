@@ -177,3 +177,72 @@ Throttle mặc định toàn app: 20 request/phút/IP (`ThrottlerGuard` là `APP
 | 5   | Log lỗi mail có thể chứa email                                                                      | Thấp, chưa xác minh | Kiểm object lỗi của mailer; che email trước khi log.                                                               |
 | 6   | Truy vết test mỏng                                                                                  | Thấp                | Thêm tiền tố mã luật vào tên test e2e auth theo mẫu `test/admin/voucher/vouchers.e2e-spec.ts`.                     |
 | 7   | `google-login.service` có branch coverage thấp nhất                                                 | Thấp                | Bổ sung unit test khi làm Ticket 98.                                                                               |
+
+## Cập nhật 2026-12-10
+
+Đối chiếu `dev` @ `5f7bc8a`, sau khi Ticket 98 merge (#259). Phần trên giữ nguyên như lúc viết. Mức dùng như trên: Xong, Một phần, Chưa có. Thứ tự phát hành của loạt Auth: [README kế hoạch](../../plan/README.md#thứ-tự-thực-hiện).
+
+### Đính chính
+
+Bảng unit test theo spec ở mục Kiểm thử đếm thiếu: cộng lại chỉ 79, trong khi tổng 111 là đúng. Số đúng lúc viết: `session.service` 24, `set-password.service` 22, `registration.service` 14, `email-token.model` 9, `password-reset.service` 7, `auth.service` 6, `jwt.strategy` 5, `email-throttler.guard` 5, `email-link.service` 5, `token.service` 4, `google-login.service` 4, `password.service` 3, `current-account.service` 3.
+
+### Còn thiếu chính
+
+| Mục lúc viết                                                         | Hiện tại                                                                                                                   |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Google chưa thu Consent, số điện thoại giả, chưa kích hoạt `PENDING` | Xong (Ticket 98). Số điện thoại giả `0000000000` chỉ còn ở `createStaff` cho Tài khoản nội bộ; Ticket 97 thay bằng Lời mời |
+| Chưa có `PUT /me/password`; `logout-all` chưa tăng `session_version` | Chưa có, không đổi (Ticket 100)                                                                                            |
+| Chưa có mời Quản lý shop qua email                                   | Chưa có, không đổi (Ticket 97)                                                                                             |
+| Chưa có hash email ẩn danh (BR-AUTH-09)                              | Chưa có, không đổi (Ticket 36)                                                                                             |
+
+### Luật nghiệp vụ
+
+| Mã                             | Lúc viết         | Hiện tại                                                                                                                           |
+| ------------------------------ | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| BR-AUTH-01, 02, 04, 07, 08, 10 | Xong             | Xong, không đổi                                                                                                                    |
+| BR-AUTH-03                     | Một phần         | Một phần, không đổi                                                                                                                |
+| BR-AUTH-05                     | Một phần         | Một phần, không đổi                                                                                                                |
+| BR-AUTH-06                     | Một phần         | Một phần, không đổi: thiếu `logout-all` tăng `session_version`, đổi mật khẩu (100), đổi email bởi Admin (97), ẩn danh hoá (36)     |
+| BR-AUTH-09                     | Chưa có          | Chưa có (Ticket 36)                                                                                                                |
+| BR-AUTH-11                     | Một phần         | Một phần: `set-password` và Google đều đòi Consent khi chưa có bằng chứng; còn chuyển dữ liệu cũ (Ticket 104). Traceability `PASS` |
+| CMP-01 ô Consent               | Thiếu cho Google | Xong: Google tạo mới hoặc kích hoạt `PENDING` thiếu đồng ý trả `400 consent_required`                                              |
+| CMP-02 bằng chứng Consent      | Xong             | Xong; Google ghi kênh `SIGNUP` khi tạo mới, `ACCOUNT` khi kích hoạt                                                                |
+| ADR 0022                       | Một phần         | Một phần, không đổi: còn Lời mời (97), đổi mật khẩu và `session_version` ở `logout-all` (100)                                      |
+| ADR 0026                       | Một phần         | Một phần: phần Google xong; còn Ticket 104 và đợt phát hành phối hợp                                                               |
+
+### User story
+
+| User story                       | Lúc viết | Hiện tại                                                                                    |
+| -------------------------------- | -------- | ------------------------------------------------------------------------------------------- |
+| US-501, US-503, US-1202, US-1203 | Xong     | Xong, không đổi                                                                             |
+| US-502 đăng nhập Google          | Một phần | Xong (Ticket 98); nhánh email của Tài khoản Đã ẩn danh thuộc Ticket 36. Traceability `PASS` |
+| US-507, US-1204 đổi mật khẩu     | Chưa có  | Chưa có (Ticket 100)                                                                        |
+| US-508, US-1205 đăng xuất        | Một phần | Một phần, không đổi (Ticket 100)                                                            |
+| US-1001, US-1201 Lời mời         | Chưa có  | Chưa có (Ticket 97)                                                                         |
+
+### Kiểm thử
+
+- Unit: 13 spec, 133 test pass. Theo spec: `google-login.service` 26, `session.service` 24, `set-password.service` 22, `registration.service` 14, `email-token.model` 9, `password-reset.service` 7, `auth.service` 6, `jwt.strategy` 5, `email-throttler.guard` 5, `email-link.service` 5, `token.service` 4, `password.service` 3, `current-account.service` 3.
+- Coverage unit của `auth/**`: statements 67,9%, branches 75,1%, functions 57,5%, lines 67,3%. `google-login.service` 100% lines, 92,5% branches.
+- E2E: 83 test; thêm `test/shared/auth/auth-google-activation.e2e-spec.ts` (6 test). CI của #259 đạt.
+- Truy vết: thêm `US-502` và `BR-AUTH-11` vào tên test làm bằng chứng.
+
+### Việc còn mở
+
+| Ticket                        | Hiện tại                 |
+| ----------------------------- | ------------------------ |
+| 98                            | Xong (#259)              |
+| 97, 100, 101, 104, 86, 89, 57 | Chưa có, không đổi       |
+| 107                           | Ticket mới cho rủi ro #1 |
+
+### Rủi ro
+
+| #   | Lúc viết            | Hiện tại                                                                                                    |
+| --- | ------------------- | ----------------------------------------------------------------------------------------------------------- |
+| 1   | Cao trước khi scale | Không đổi; Ticket 107 nhận cả store Redis lẫn fallback theo IP sau NAT                                      |
+| 2   | Cao (pháp lý)       | Đã xử lý (Ticket 98)                                                                                        |
+| 3   | Trung bình          | Không đổi (Ticket 100)                                                                                      |
+| 4   | Thấp hiện tại       | Không đổi; chỉ làm khi đo tải thấy cần                                                                      |
+| 5   | Thấp, chưa xác minh | Không đổi; Ticket 100 có mục kiểm và che email                                                              |
+| 6   | Thấp                | Một phần: thêm US-502, BR-AUTH-11; các mã khác gắn khi Ticket sửa test đó (`testing/strategy.md` §Tên test) |
+| 7   | Thấp                | Đã xử lý: `google-login.service` 100% lines, 92,5% branches                                                 |
