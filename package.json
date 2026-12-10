@@ -8,7 +8,10 @@
   "type": "module",
   "imports": {
     "#src/*": {
-      "types": "./src/*",
+      "types": [
+        "./src/*",
+        null
+      ],
       "default": "./dist/*"
     }
   },

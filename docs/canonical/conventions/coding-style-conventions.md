@@ -77,13 +77,13 @@ Alias là [Node subpath imports](https://nodejs.org/api/packages.html#subpath-im
 
 ```json
 "imports": {
-  "#src/*": { "types": "./src/*", "default": "./dist/*" }
+  "#src/*": { "types": ["./src/*", null], "default": "./dist/*" }
 }
 ```
 
 | Môi trường        | `#src/x.js` resolve tới                                                            |
 | ----------------- | ---------------------------------------------------------------------------------- |
-| `tsc` / typecheck | `src/x.ts` (điều kiện `types`)                                                     |
+| `tsc` / typecheck | `src/x.ts` (điều kiện `types`); không có file trong `src/` → lỗi `TS2307`          |
 | `node dist/main`  | `dist/x.js` (điều kiện `default`)                                                  |
 | Vitest            | `src/x.ts` — qua `resolve.alias` trong `vitest.config.ts` / `vitest.config.e2e.ts` |
 
@@ -96,6 +96,7 @@ Alias là [Node subpath imports](https://nodejs.org/api/packages.html#subpath-im
 
 1. **Một class import bằng 2 kiểu specifier → NestJS DI coi là 2 class khác nhau.** Vite/Vitest coi `#src/a.js` và `../a.js` là 2 module riêng (dù cùng 1 file) → 2 object class khác tham chiếu → "Nest can't resolve dependencies". Typecheck, lint và unit test có mock **không bắt được**, chỉ lộ ra khi chạy DI thật (e2e, app boot). → Đây là lý do quy tắc là "`#src` ở mọi nơi", không có vùng nào được trộn với relative.
 2. **Vitest không được resolve `#src` sang `dist/`.** Nếu bỏ `resolve.alias` trong config Vitest, Vite đi theo điều kiện `default` → test chạy trên bản build cũ trong `dist/` (hoặc lỗi `Cannot find module` khi chưa build). Đừng thêm điều kiện resolve toàn cục (`ssr.resolve.conditions`) thay cho alias — nó đổi cách resolve của cả dependency (đã làm vỡ `@opentelemetry/api`).
+3. **Typecheck không được rơi về `.d.ts` cũ trong `dist/`.** Khi file đích của điều kiện `types` không tồn tại, TypeScript thử tiếp điều kiện kế tiếp (`default`) và nhận `dist/**/*.d.ts` còn sót từ lần build trước → import tới file đã xoá hoặc đổi tên vẫn typecheck đạt ở máy, chỉ CI (không có `dist/`) mới báo. Phần tử `null` cuối mảng `types` chặn việc đó: TypeScript dừng ở `null` thay vì đi tiếp. Node không đọc điều kiện `types` nên runtime (`node dist/...`) không đổi. Đừng bỏ `null` khi sửa khối `imports`.
 
 Ngoài ra: **không chạy dev/build code NestJS bằng `tsx`/esbuild** — esbuild không emit đủ `design:paramtypes` (`emitDecoratorMetadata`) cho một số class (vd. `PrismaService extends PrismaClient`) → tham số constructor `undefined` lúc runtime. Dùng `nest start --watch` (dùng `tsc`).
 
