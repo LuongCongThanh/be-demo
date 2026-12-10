@@ -44,8 +44,7 @@ describe('Auth — Google login (e2e)', () => {
       .post('/api/v1/auth/google')
       .set(CLIENT_SURFACE_HEADER, surface)
       .send({ idToken, ...extra });
-  const loginWithConsent = (idToken: string, extra: Record<string, unknown> = {}) =>
-    login(idToken, 'storefront', { consent: true, policyVersion, ...extra });
+  const loginWithConsent = (idToken: string, extra: Record<string, unknown> = {}) => login(idToken, 'storefront', { consent: true, ...extra });
   const consentsOf = (userId: string) => prisma.consent.findMany({ where: { userId } });
   /** A verified Google identity for a new subject. */
   const identity = (address: string, extra: Record<string, unknown> = {}) =>
@@ -67,6 +66,15 @@ describe('Auth — Google login (e2e)', () => {
       emailVerifiedAt: options.verified === false ? null : new Date(),
     });
   }
+
+  it('rejects a policyVersion in the body with 400 and creates nothing (ADR 0030)', async () => {
+    const address = email('policy-version');
+    const token = google.register({ subject: `sub-${randomUUID()}`, email: address, emailVerified: true, name: 'Lan' });
+
+    await loginWithConsent(token, { policyVersion }).expect(400);
+
+    expect(await prisma.user.count({ where: { email: address } })).toBe(0);
+  });
 
   it('US-502: a new identity without consent is 400 consent_required and creates nothing; with consent it creates a verified Customer', async () => {
     const address = email('new');

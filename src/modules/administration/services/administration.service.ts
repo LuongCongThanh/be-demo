@@ -13,15 +13,11 @@ export type { ConsentChannel } from '#src/modules/administration/compliance/mode
 export class AdministrationService {
   constructor(private readonly consents: ConsentService) {}
 
-  acceptsPolicyVersion(policyVersion: string | undefined): boolean {
-    return this.consents.acceptsPolicyVersion(policyVersion);
-  }
-
   hasDataProcessingConsent(userId: string): Promise<boolean> {
     return this.consents.hasDataProcessingConsent(userId);
   }
 
-  recordDataProcessingConsent(userId: string, policyVersion: string, channel: ConsentChannel): Promise<void> {
-    return this.consents.recordDataProcessingConsent(userId, policyVersion, channel);
+  recordDataProcessingConsent(userId: string, channel: ConsentChannel): Promise<void> {
+    return this.consents.recordDataProcessingConsent(userId, channel);
   }
 }

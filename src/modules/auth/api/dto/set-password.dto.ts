@@ -3,7 +3,7 @@ import { IsBoolean, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 import { IsStrongPassword } from '#src/common/validation/is-strong-password.decorator.js';
 
 /**
- * Nhập lại mật khẩu là việc của client (Ticket 96). `consent`/`policyVersion` chỉ cần khi Backend trả
+ * Nhập lại mật khẩu là việc của client (Ticket 96). `consent` chỉ cần khi Backend trả
  * `consent_required` cho Link kích hoạt của Tài khoản chưa có Bằng chứng đồng ý (Ticket 103).
  */
 export class SetPasswordDto {
@@ -27,10 +27,4 @@ export class SetPasswordDto {
   @IsOptional()
   @IsBoolean()
   consent?: boolean;
-
-  @ApiPropertyOptional({ description: 'Version of the privacy policy the client displayed with the consent checkbox', example: '2026-12-01' })
-  @IsOptional()
-  @IsString()
-  @IsNotEmpty()
-  policyVersion?: string;
 }

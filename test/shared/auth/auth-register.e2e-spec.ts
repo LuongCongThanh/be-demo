@@ -39,7 +39,7 @@ describe('Auth — POST /auth/register and /auth/resend-activation (e2e)', () =>
   });
 
   function payload(email: string, overrides: Record<string, unknown> = {}) {
-    return { email, fullName: 'Nguyen Van A', consent: true, policyVersion, locale: 'en', ...overrides };
+    return { email, fullName: 'Nguyen Van A', consent: true, locale: 'en', ...overrides };
   }
 
   function register(body: Record<string, unknown>) {
@@ -128,29 +128,29 @@ describe('Auth — POST /auth/register and /auth/resend-activation (e2e)', () =>
     expect(await prisma.authEmailToken.count({ where: { user: { email }, usedAt: null, revokedAt: null } })).toBe(1);
   });
 
-  it.each([
-    ['consent=false', { consent: false }],
-    ['a policyVersion that is not the accepted one', { policyVersion: 'not-the-current-version' }],
-  ])('rejects %s with 400 consent_required, the same for new and existing emails, without side effects', async (_label, overrides) => {
-    const existing = await createTestUser(prisma, { emailDomain: TEST_EMAIL_DOMAIN, emailSuffix: 'existing' });
-    const fresh = uniqueEmail('no-consent');
+  it.each([['consent=false', { consent: false }]])(
+    'rejects %s with 400 consent_required, the same for new and existing emails, without side effects',
+    async (_label, overrides) => {
+      const existing = await createTestUser(prisma, { emailDomain: TEST_EMAIL_DOMAIN, emailSuffix: 'existing' });
+      const fresh = uniqueEmail('no-consent');
 
-    const responses = [await register(payload(fresh, overrides)), await register(payload(existing.email, overrides))];
+      const responses = [await register(payload(fresh, overrides)), await register(payload(existing.email, overrides))];
 
-    for (const res of responses) {
-      expect(res.status).toBe(400);
-      expect(res.body).toMatchObject({ code: 'consent_required', message: responses[0].body.message });
-    }
-    expect(await prisma.user.count({ where: { email: fresh } })).toBe(0);
-    expect(mail.sent).toEqual([]);
-  });
+      for (const res of responses) {
+        expect(res.status).toBe(400);
+        expect(res.body).toMatchObject({ code: 'consent_required', message: responses[0].body.message });
+      }
+      expect(await prisma.user.count({ where: { email: fresh } })).toBe(0);
+      expect(mail.sent).toEqual([]);
+    },
+  );
 
   it.each([
     ['a password (no longer accepted)', { password: 'Abcde@123456789' }],
     ['a phone (no longer accepted)', { phone: '0912345678' }],
     ['no fullName', { fullName: undefined }],
     ['no consent field', { consent: undefined }],
-    ['no policyVersion', { policyVersion: undefined }],
+    ['a policyVersion (no longer accepted)', { policyVersion: '2026-12-01' }],
     ['an unsupported locale', { locale: 'fr' }],
     ['a malformed email', { email: 'not-an-email' }],
   ])('rejects a body with %s with 400 and sends nothing', async (_label, overrides) => {

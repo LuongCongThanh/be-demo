@@ -2,7 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsBoolean, IsIn, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 /**
- * `consent`/`policyVersion` chỉ cần sau phản hồi `consent_required`: tạo Tài khoản mới, hoặc kích hoạt Tài khoản
+ * `consent` chỉ cần sau phản hồi `consent_required`: tạo Tài khoản mới, hoặc kích hoạt Tài khoản
  * Chờ kích hoạt chưa có Bằng chứng đồng ý (US-502, ADR 0026).
  */
 export class GoogleLoginDto {
@@ -19,12 +19,6 @@ export class GoogleLoginDto {
   @IsOptional()
   @IsBoolean()
   consent?: boolean;
-
-  @ApiPropertyOptional({ description: 'Version of the privacy policy the client displayed with the consent checkbox', example: '2026-12-01' })
-  @IsOptional()
-  @IsString()
-  @IsNotEmpty()
-  policyVersion?: string;
 
   @ApiPropertyOptional({
     enum: ['vi', 'en'],

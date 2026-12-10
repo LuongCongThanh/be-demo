@@ -3,26 +3,19 @@ import type { ConsentEvidence } from '#src/modules/auth/services/contracts/conse
 import { CONSENT_REQUIRED_MESSAGE } from '#src/modules/auth/models/auth-rules.js';
 
 /**
- * Cổng thu đồng ý dùng chung cho đăng ký và kích hoạt (Ticket 103): cần `consent=true` và đúng phiên bản Backend
- * đang chấp nhận, không thì `400 consent_required`. Trả phiên bản client đã hiển thị để ghi nguyên vào bằng chứng.
+ * Cổng thu đồng ý dùng chung cho đăng ký và kích hoạt (Ticket 103): cần `consent=true`, không thì
+ * `400 consent_required`. Phiên bản chính sách do Backend ghi lúc lưu bằng chứng (ADR 0030).
  */
-export function requireConsent(consents: ConsentEvidence, consent: boolean | undefined, policyVersion: string | undefined): string {
-  if (consent !== true || !policyVersion || !consents.acceptsPolicyVersion(policyVersion)) {
-    throw new InvalidInputError(CONSENT_REQUIRED_MESSAGE, { code: 'consent_required' });
-  }
-  return policyVersion;
+export function requireConsent(consent: boolean | undefined): void {
+  if (consent !== true) throw new InvalidInputError(CONSENT_REQUIRED_MESSAGE, { code: 'consent_required' });
 }
 
 /**
- * Kích hoạt Tài khoản (link email hoặc Google): đã có Bằng chứng đồng ý còn hiệu lực thì `null` (không ghi thêm thay
- * chủ Tài khoản); chưa có thì như `requireConsent` và trả phiên bản cần ghi kênh `ACCOUNT`.
+ * Kích hoạt Tài khoản (link email hoặc Google): đã có Bằng chứng đồng ý còn hiệu lực thì `false` (không ghi thêm thay
+ * chủ Tài khoản); chưa có thì như `requireConsent` và trả `true`: cần ghi kênh `ACCOUNT`.
  */
-export async function requireConsentUnlessRecorded(
-  consents: ConsentEvidence,
-  accountId: string,
-  consent: boolean | undefined,
-  policyVersion: string | undefined,
-): Promise<string | null> {
-  if (await consents.hasDataProcessingConsent(accountId)) return null;
-  return requireConsent(consents, consent, policyVersion);
+export async function requireConsentUnlessRecorded(consents: ConsentEvidence, accountId: string, consent: boolean | undefined): Promise<boolean> {
+  if (await consents.hasDataProcessingConsent(accountId)) return false;
+  requireConsent(consent);
+  return true;
 }

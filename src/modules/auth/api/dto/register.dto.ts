@@ -17,11 +17,6 @@ export class RegisterDto {
   @IsBoolean()
   consent!: boolean;
 
-  @ApiProperty({ description: 'Version of the privacy policy the form displayed; must match the version the backend accepts', example: '2026-12-01' })
-  @IsString()
-  @IsNotEmpty()
-  policyVersion!: string;
-
   @ApiProperty({ enum: ['vi', 'en'], description: 'Storefront language at sign-up; used for the interface and emails (BR-AUTH-10)', example: 'vi' })
   @IsIn(['vi', 'en'])
   locale!: 'vi' | 'en';

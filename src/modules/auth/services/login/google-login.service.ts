@@ -16,7 +16,6 @@ export interface GoogleLoginInput {
   idToken: string;
   /** Chỉ cần khi tạo Tài khoản mới hoặc kích hoạt Tài khoản chưa có Bằng chứng đồng ý (`consent_required`). */
   consent?: boolean;
-  policyVersion?: string;
   /** Ngôn ngữ storefront khi tạo Tài khoản mới; mặc định `vi`. */
   locale?: 'vi' | 'en';
 }
@@ -57,7 +56,7 @@ export class GoogleLoginService {
     const existing = await this.accounts.findByGoogleSubjectOrEmail(identity.subject, identity.email);
     if (existing) return this.signInExisting(existing.id, identity, input);
 
-    const policyVersion = requireConsent(this.consents, input.consent, input.policyVersion);
+    requireConsent(input.consent);
     try {
       return await this.transactionRunner.run(async () => {
         const created = await this.accounts.createGoogleCustomer({
@@ -67,7 +66,7 @@ export class GoogleLoginService {
           emailVerifiedAt: new Date(),
           locale: input.locale ?? 'vi',
         });
-        await this.consents.recordDataProcessingConsent(created.id, policyVersion, 'SIGNUP');
+        await this.consents.recordDataProcessingConsent(created.id, 'SIGNUP');
         return this.issuer.issueLogin(created);
       });
     } catch (err) {
@@ -109,7 +108,7 @@ export class GoogleLoginService {
       }
 
       // Chờ kích hoạt: thiếu đồng ý thì dừng trước mọi ghi (không liên kết, kích hoạt hay thu hồi link).
-      const consentToRecord = await requireConsentUnlessRecorded(this.consents, account.id, input.consent, input.policyVersion);
+      const mustRecordConsent = await requireConsentUnlessRecorded(this.consents, account.id, input.consent);
       const activated = await this.accounts.linkGoogle(account.id, {
         googleSubject: identity.subject,
         activate: true,
@@ -117,7 +116,7 @@ export class GoogleLoginService {
         emailVerifiedAt: account.emailVerifiedAt ?? new Date(),
       });
       await this.emailTokens.revokeUsable(account.id, EmailTokenType.ACTIVATION);
-      if (consentToRecord) await this.consents.recordDataProcessingConsent(account.id, consentToRecord, 'ACCOUNT');
+      if (mustRecordConsent) await this.consents.recordDataProcessingConsent(account.id, 'ACCOUNT');
       return this.issuer.issueLogin(activated);
     });
   }

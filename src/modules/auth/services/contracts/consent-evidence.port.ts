@@ -7,9 +7,8 @@ export type ConsentEvidenceChannel = 'SIGNUP' | 'ACCOUNT';
  * ADR 0026: `auth` không import module `administration`. Gọi trong giao dịch của `auth`; adapter tự nhập vào.
  */
 export abstract class ConsentEvidence {
-  /** Phiên bản chính sách client đã hiển thị có đúng bản Backend chấp nhận khi thu đồng ý mới không. */
-  abstract acceptsPolicyVersion(policyVersion: string): boolean;
   /** Tài khoản có quyết định đồng ý `data_processing` còn hiệu lực không. */
   abstract hasDataProcessingConsent(accountId: string): Promise<boolean>;
-  abstract recordDataProcessingConsent(accountId: string, policyVersion: string, channel: ConsentEvidenceChannel): Promise<void>;
+  /** Ghi đồng ý với phiên bản chính sách đang hiệu lực lúc ghi (ADR 0030). */
+  abstract recordDataProcessingConsent(accountId: string, channel: ConsentEvidenceChannel): Promise<void>;
 }

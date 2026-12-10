@@ -1,5 +1,4 @@
 import { INestApplication } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import request from 'supertest';
 import { vi } from 'vitest';
 import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
@@ -22,7 +21,6 @@ describe('Admin — staff management (e2e)', () => {
   let prisma: PrismaService;
   let passwordService: PasswordService;
   let auditLog: AuditLog;
-  let policyVersion: string;
   let adminToken: string;
   let adminId: string;
   let customer: { id: string; email: string; token: string };
@@ -35,7 +33,6 @@ describe('Admin — staff management (e2e)', () => {
     prisma = created.moduleFixture.get(PrismaService);
     passwordService = created.moduleFixture.get(PasswordService);
     auditLog = created.moduleFixture.get(AuditLog);
-    policyVersion = created.moduleFixture.get(ConfigService).getOrThrow<string>('PRIVACY_POLICY_VERSION');
 
     ({ token: adminToken, id: adminId } = await userWithToken('ADMIN'));
     customer = await userWithToken('CUSTOMER');
@@ -468,7 +465,7 @@ describe('Admin — staff management (e2e)', () => {
 
   it('BR-AUTH-01: register with an internal account email gets the same response as any taken email', async () => {
     const { email: staffEmail } = await invitedStaff();
-    const payload = (email: string) => ({ email, fullName: 'Khach', consent: true, policyVersion, locale: 'vi' });
+    const payload = (email: string) => ({ email, fullName: 'Khach', consent: true, locale: 'vi' });
 
     const internal = await request(server()).post('/api/v1/auth/register').send(payload(staffEmail));
     const taken = await request(server()).post('/api/v1/auth/register').send(payload(customer.email));

@@ -49,11 +49,8 @@ function createHarness(options: { found?: Record<string, unknown> | null; locked
     verify: vi.fn().mockResolvedValue({ subject: 'g-1', email: 'user@example.com', emailVerified: true, name: 'User' }),
   };
   const consents = {
-    acceptsPolicyVersion: vi.fn((version: string) => version === 'v1'),
     hasDataProcessingConsent: vi.fn().mockResolvedValue(options.hasConsent ?? true),
-    recordDataProcessingConsent: vi
-      .fn()
-      .mockImplementation(async (_id: string, _v: string, channel: string) => void steps.push(`consent-${channel}`)),
+    recordDataProcessingConsent: vi.fn().mockImplementation(async (_id: string, channel: string) => void steps.push(`consent-${channel}`)),
   };
   const emailTokens = { revokeUsable: vi.fn().mockImplementation(async () => void steps.push('revoke-link')) };
   const issuer = {
@@ -77,7 +74,7 @@ function createHarness(options: { found?: Record<string, unknown> | null; locked
   return { service, steps, accounts, google, consents, emailTokens, issuer };
 }
 
-const withConsent: GoogleLoginInput = { idToken: 'id-token', consent: true, policyVersion: 'v1' };
+const withConsent: GoogleLoginInput = { idToken: 'id-token', consent: true };
 
 async function expectConsentRequired(promise: Promise<unknown>) {
   const error = await promise.catch((e: unknown) => e);
@@ -124,7 +121,7 @@ describe('GoogleLoginService.googleLogin', () => {
         locale: 'en',
         emailVerifiedAt: expect.any(Date),
       });
-      expect(consents.recordDataProcessingConsent).toHaveBeenCalledWith('new-user', 'v1', 'SIGNUP');
+      expect(consents.recordDataProcessingConsent).toHaveBeenCalledWith('new-user', 'SIGNUP');
       expect(steps).toEqual(['tx', 'create', 'consent-SIGNUP', 'issue']);
       expect(result.user.id).toBe('new-user');
     });
@@ -140,9 +137,7 @@ describe('GoogleLoginService.googleLogin', () => {
 
     it.each([
       ['no consent', { idToken: 'id-token' }],
-      ['consent=false', { idToken: 'id-token', consent: false, policyVersion: 'v1' }],
-      ['a policy version that is not accepted', { idToken: 'id-token', consent: true, policyVersion: 'old' }],
-      ['no policy version', { idToken: 'id-token', consent: true }],
+      ['consent=false', { idToken: 'id-token', consent: false }],
     ])('with %s gives 400 consent_required and creates nothing', async (_label, input) => {
       const { service, steps, consents } = createHarness();
 
@@ -161,7 +156,7 @@ describe('GoogleLoginService.googleLogin', () => {
       const result = await service.googleLogin(withConsent, 'storefront');
 
       expect(result.user.id).toBe('winner');
-      expect(consents.recordDataProcessingConsent).not.toHaveBeenCalledWith('winner', expect.anything(), 'ACCOUNT');
+      expect(consents.recordDataProcessingConsent).not.toHaveBeenCalledWith('winner', 'ACCOUNT');
     });
 
     it('losing a concurrent create to a DISABLED account is the generic error', async () => {
@@ -196,22 +191,22 @@ describe('GoogleLoginService.googleLogin', () => {
 
       await service.googleLogin(withConsent, 'storefront');
 
-      expect(consents.recordDataProcessingConsent).toHaveBeenCalledWith('user-1', 'v1', 'ACCOUNT');
+      expect(consents.recordDataProcessingConsent).toHaveBeenCalledWith('user-1', 'ACCOUNT');
       expect(steps).toEqual(['tx', 'lock', 'activate', 'revoke-link', 'consent-ACCOUNT', 'issue']);
     });
 
-    it.each([
-      ['no consent', { idToken: 'id-token' }],
-      ['a policy version that is not accepted', { idToken: 'id-token', consent: true, policyVersion: 'old' }],
-    ])('without consent evidence and %s: 400 consent_required, no link, activation, revocation or session', async (_label, input) => {
-      const { service, accounts, emailTokens, issuer, consents } = createHarness({ found: pending(), hasConsent: false });
+    it.each([['no consent', { idToken: 'id-token' }]])(
+      'without consent evidence and %s: 400 consent_required, no link, activation, revocation or session',
+      async (_label, input) => {
+        const { service, accounts, emailTokens, issuer, consents } = createHarness({ found: pending(), hasConsent: false });
 
-      await expectConsentRequired(service.googleLogin(input, 'storefront'));
-      expect(accounts.linkGoogle).not.toHaveBeenCalled();
-      expect(emailTokens.revokeUsable).not.toHaveBeenCalled();
-      expect(consents.recordDataProcessingConsent).not.toHaveBeenCalled();
-      expect(issuer.issueLogin).not.toHaveBeenCalled();
-    });
+        await expectConsentRequired(service.googleLogin(input, 'storefront'));
+        expect(accounts.linkGoogle).not.toHaveBeenCalled();
+        expect(emailTokens.revokeUsable).not.toHaveBeenCalled();
+        expect(consents.recordDataProcessingConsent).not.toHaveBeenCalled();
+        expect(issuer.issueLogin).not.toHaveBeenCalled();
+      },
+    );
 
     it('linked to another subject is the generic error before any consent question', async () => {
       const { service, accounts, consents } = createHarness({ found: { ...pending(), googleSubject: 'g-other' }, hasConsent: false });

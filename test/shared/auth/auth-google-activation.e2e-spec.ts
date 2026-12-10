@@ -42,7 +42,7 @@ describe('Auth — Google login activates a pending Customer (e2e)', () => {
       .post('/api/v1/auth/google')
       .set(CLIENT_SURFACE_HEADER, 'storefront')
       .send({ idToken, ...extra });
-  const loginWithConsent = (idToken: string) => login(idToken, { consent: true, policyVersion });
+  const loginWithConsent = (idToken: string) => login(idToken, { consent: true });
   const setPassword = (token: string, extra: Record<string, unknown> = {}) =>
     request(server())
       .post('/api/v1/auth/set-password')
@@ -102,8 +102,7 @@ describe('Auth — Google login activates a pending Customer (e2e)', () => {
 
   it.each([
     ['no consent', {}],
-    ['consent=false', { consent: false, policyVersion: 'x' }],
-    ['a policy version that is not accepted', { consent: true, policyVersion: 'not-the-current-version' }],
+    ['consent=false', { consent: false }],
   ])(
     'BR-AUTH-11: without consent evidence, %s is 400 consent_required with no mutation; a retry with consent records ACCOUNT consent',
     async (_label, extra) => {
@@ -155,7 +154,7 @@ describe('Auth — Google login activates a pending Customer (e2e)', () => {
     const user = await pendingCustomer();
     const link = await activationToken(user.id);
 
-    const [byGoogle, byLink] = await Promise.all([loginWithConsent(tokenFor(user.email)), setPassword(link, { consent: true, policyVersion })]);
+    const [byGoogle, byLink] = await Promise.all([loginWithConsent(tokenFor(user.email)), setPassword(link, { consent: true })]);
 
     expect(byGoogle.status).toBe(200);
     expect([200, 400]).toContain(byLink.status);
@@ -164,7 +163,7 @@ describe('Auth — Google login activates a pending Customer (e2e)', () => {
     const after = await userOf(user.id);
     expect(after.status).toBe('ACTIVE');
     expect(after.passwordHash !== null).toBe(byLink.status === 200);
-    expect((await setPassword(link, { consent: true, policyVersion }).expect(400)).body).toMatchObject({ code: 'invalid_link' });
+    expect((await setPassword(link, { consent: true }).expect(400)).body).toMatchObject({ code: 'invalid_link' });
   });
 
   it('an account disabled while Google waits for the row lock gets no session', async () => {

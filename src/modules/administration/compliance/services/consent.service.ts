@@ -15,14 +15,6 @@ export class ConsentService {
   ) {}
 
   /**
-   * Phiên bản chính sách client gửi có đúng bản Backend đang chấp nhận khi thu đồng ý mới không. Không có mặc định:
-   * `PRIVACY_POLICY_VERSION` bắt buộc lúc khởi động.
-   */
-  acceptsPolicyVersion(policyVersion: string | undefined): boolean {
-    return policyVersion !== undefined && policyVersion === this.config.getOrThrow<string>('PRIVACY_POLICY_VERSION');
-  }
-
-  /**
    * Quyết định đồng ý `data_processing` còn hiệu lực: dòng mới nhất của Tài khoản là `granted=true`. Một lần rút
    * đồng ý về sau làm dòng `granted=true` cũ hết tác dụng; đổi phiên bản cấu hình thì không.
    */
@@ -30,8 +22,9 @@ export class ConsentService {
     return (await this.consents.latestDecision(userId, 'DATA_PROCESSING')) === true;
   }
 
-  /** Ghi đồng ý `data_processing` đúng phiên bản client đã hiển thị. Caller đã kiểm `acceptsPolicyVersion`. */
-  async recordDataProcessingConsent(userId: string, policyVersion: string, channel: ConsentChannel): Promise<void> {
+  /** Ghi đồng ý `data_processing` với `PRIVACY_POLICY_VERSION` đang hiệu lực lúc ghi (bắt buộc lúc khởi động; ADR 0030). */
+  async recordDataProcessingConsent(userId: string, channel: ConsentChannel): Promise<void> {
+    const policyVersion = this.config.getOrThrow<string>('PRIVACY_POLICY_VERSION');
     await this.consents.append({ userId, purpose: 'DATA_PROCESSING', granted: true, policyVersion, channel });
   }
 }

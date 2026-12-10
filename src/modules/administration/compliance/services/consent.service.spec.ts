@@ -9,15 +9,6 @@ function setup(latest: boolean | null = null) {
 
 describe('ConsentService', () => {
   it.each([
-    ['2026-12-01', true],
-    ['2026-11-01', false],
-    ['', false],
-    [undefined, false],
-  ])('accepts policy version %j → %s', (version, expected) => {
-    expect(setup().service.acceptsPolicyVersion(version)).toBe(expected);
-  });
-
-  it.each([
     [true, true],
     [false, false],
     [null, false],
@@ -28,10 +19,10 @@ describe('ConsentService', () => {
     expect(h.consents.latestDecision).toHaveBeenCalledWith('u1', 'DATA_PROCESSING');
   });
 
-  it('appends a granted data_processing row with the version the client showed', async () => {
+  it('appends a granted data_processing row with the configured policy version', async () => {
     const h = setup();
 
-    await h.service.recordDataProcessingConsent('u1', '2026-12-01', 'SIGNUP');
+    await h.service.recordDataProcessingConsent('u1', 'SIGNUP');
 
     expect(h.consents.append).toHaveBeenCalledWith({
       userId: 'u1',

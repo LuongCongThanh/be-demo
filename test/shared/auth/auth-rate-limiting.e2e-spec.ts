@@ -2,7 +2,6 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { AppModule } from '#src/app.module.js';
-import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
 import { MailSender } from '#src/infrastructure/mail/mail.port.js';
 import { PasswordService } from '#src/modules/auth/services/password/password.service.js';
@@ -22,7 +21,6 @@ describe('Auth — rate limiting (e2e)', () => {
   let app: INestApplication;
   let prisma: PrismaService;
   let passwordService: PasswordService;
-  let policyVersion: string;
 
   beforeAll(async () => {
     // Chỉ thay SMTP bằng hộp thư giả; throttler giữ nguyên.
@@ -40,7 +38,6 @@ describe('Auth — rate limiting (e2e)', () => {
 
     prisma = moduleFixture.get(PrismaService);
     passwordService = moduleFixture.get(PasswordService);
-    policyVersion = moduleFixture.get(ConfigService).getOrThrow<string>('PRIVACY_POLICY_VERSION');
   });
 
   afterAll(async () => {
@@ -102,9 +99,7 @@ describe('Auth — rate limiting (e2e)', () => {
 
   it('blocks a 2nd /auth/register within 60s for the same email with 429, but not a different email', async () => {
     const register = (email: string) =>
-      request(app.getHttpServer())
-        .post('/api/v1/auth/register')
-        .send({ email, fullName: 'Nguyen Van A', consent: true, policyVersion, locale: 'vi' });
+      request(app.getHttpServer()).post('/api/v1/auth/register').send({ email, fullName: 'Nguyen Van A', consent: true, locale: 'vi' });
     const email = `register-throttle${Date.now()}${TEST_EMAIL_DOMAIN}`;
 
     await register(email).expect(202);
@@ -122,7 +117,7 @@ describe('Auth — rate limiting (e2e)', () => {
   // Giới hạn theo IP (20/phút) chặn cả khi mỗi request dùng một email khác, nên không lách được giới hạn theo email.
   // Bộ đếm theo route sống suốt file, nên chỉ kiểm: có 429 trong 21 request, và mọi request trước đó đều qua.
   it.each([
-    { route: 'register', ok: 202, body: (email: string) => ({ email, fullName: 'Nguyen Van A', consent: true, policyVersion, locale: 'vi' }) },
+    { route: 'register', ok: 202, body: (email: string) => ({ email, fullName: 'Nguyen Van A', consent: true, locale: 'vi' }) },
     { route: 'resend-activation', ok: 200, body: (email: string) => ({ email }) },
     { route: 'forgot-password', ok: 200, body: (email: string) => ({ email }) },
   ])('limits /auth/$route per IP (20/min) even when every request uses a different email', async ({ route, ok, body }) => {

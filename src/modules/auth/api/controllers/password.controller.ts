@@ -45,7 +45,7 @@ export class PasswordController {
   @ApiErrorResponses([
     400,
     'Invalid input; `code: invalid_link` when the link is wrong, used, expired, replaced, or not valid for the account; ' +
-      '`code: consent_required` when an activation link needs `consent=true` and the accepted `policyVersion` (link left unused)',
+      '`code: consent_required` when an activation link needs `consent=true` (link left unused)',
   ])
   async setPassword(@Body() dto: SetPasswordDto, @Res({ passthrough: true }) response: Response): Promise<LoginResponseDto> {
     const { accessToken, rawRefreshToken, user } = await this.setPasswordService.setPassword(dto);
