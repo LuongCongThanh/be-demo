@@ -890,7 +890,7 @@ CMP-01..03.
 | ip_hmac        | text                                     |                      |                                        |
 | created_at     | timestamptz                              | NN                   |                                        |
 
-CHECK ít nhất một trong `user_id`/`order_id`. Chỉ thêm, không sửa — đổi ý là một dòng mới (CMP-02, CMP-03). `policy_version` là bản client đã hiển thị và Backend kiểm khi ghi, không tự gán lại sau đó. 103 triển khai bảng/interface do compliance sở hữu; 98/36 dùng lại. Bù đồng ý sau khi kiểm link/Google dùng `channel=account`, đăng ký mới dùng `signup` (ADR 0026).
+CHECK ít nhất một trong `user_id`/`order_id`. Chỉ thêm, không sửa — đổi ý là một dòng mới (CMP-02, CMP-03). `policy_version` là `PRIVACY_POLICY_VERSION` đang hiệu lực lúc Backend ghi (ADR 0030), không tự gán lại sau đó. 103 triển khai bảng/interface do compliance sở hữu; 98/36 dùng lại. Bù đồng ý sau khi kiểm link/Google dùng `channel=account`, đăng ký mới dùng `signup` (ADR 0026).
 
 Đã có từ Ticket 103 (migration `20261209130000_consents`): enum Prisma `ConsentPurpose` (`DATA_PROCESSING`, `MARKETING_EMAIL`) và `ConsentChannel` (`SIGNUP`, `CHECKOUT`, `ACCOUNT`) viết hoa như các enum khác; CHECK `consents_subject_check`; index `(user_id, purpose, created_at DESC)` để đọc quyết định mới nhất và `(order_id)`. Chưa ghi `ip_hmac` (luôn `null`, chưa có secret HMAC). Bằng chứng còn hiệu lực là dòng mới nhất của mục đích đó (`created_at DESC, id DESC`) có `granted=true`.
 
