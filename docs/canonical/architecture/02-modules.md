@@ -143,11 +143,11 @@ modules/catalog/                           # đã chuyển sang kiến trúc chu
 
 modules/auth/             # tách từ identity (ADR 0023), tên thư mục theo ADR 0024
 ├── auth.module.ts
-├── api/{controllers,dto,guards}/   # route /auth/* dùng chung cho hai bề mặt
-├── admin/{controllers,dto,mappers}/
-├── services/{contracts,login,signup,password,roles}/
+├── api/{controllers,decorators,dto,guards}/   # route /auth/* dùng chung cho hai bề mặt
+├── services/{contracts,login,signup,password,email-link}/
 ├── models/
-└── data/{prisma,google}/
+├── data/{prisma,google}/
+└── utils/                # *.util.ts của module (ADR 0029)
 
 modules/user-profile/     # tách từ identity (ADR 0023)
 ├── user-profile.module.ts

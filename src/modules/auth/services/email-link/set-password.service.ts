@@ -7,7 +7,7 @@ import { AuthTokenRepository } from '#src/modules/auth/services/contracts/auth-t
 import { ConsentEvidence } from '#src/modules/auth/services/contracts/consent-evidence.port.js';
 import { EmailTokenRepository } from '#src/modules/auth/services/contracts/email-token.repository.js';
 import { SessionIssuerService, type LoginResult } from '#src/modules/auth/services/login/session-issuer.service.js';
-import { requireConsentUnlessRecorded } from '#src/modules/auth/services/require-consent.util.js';
+import { requireConsentUnlessRecorded } from '#src/modules/auth/utils/require-consent.util.js';
 import { TokenService } from '#src/modules/auth/services/token.service.js';
 import { accountAcceptsToken, EmailTokenType, INVALID_LINK_MESSAGE, isUsable } from '#src/modules/auth/models/email-token.model.js';
 

@@ -14,14 +14,14 @@ import { ApiErrorResponses } from '#src/common/swagger/api-error-responses.decor
 import { API_TAGS } from '#src/common/swagger/api-tags.js';
 import { RegistrationService } from '#src/modules/auth/services/signup/registration.service.js';
 import { GoogleLoginService } from '#src/modules/auth/services/login/google-login.service.js';
-import { RefreshTokenCookie } from '#src/modules/auth/api/controllers/refresh-token-cookie.util.js';
+import { RefreshTokenCookie } from '#src/modules/auth/utils/refresh-token-cookie.util.js';
 import { SessionService } from '#src/modules/auth/services/login/session.service.js';
 import { CurrentAccountService } from '#src/modules/auth/services/login/current-account.service.js';
 import { RegisterDto } from '#src/modules/auth/api/dto/register.dto.js';
 import { CurrentUser } from '#src/security/authentication/current-user.decorator.js';
 import type { JwtPayload } from '#src/security/contracts/jwt-payload.js';
 import { GoogleLoginDto } from '#src/modules/auth/api/dto/google-login.dto.js';
-import { ApiRequiredClientSurface, RequiredClientSurface } from '#src/modules/auth/api/controllers/client-surface.decorator.js';
+import { ApiRequiredClientSurface, RequiredClientSurface } from '#src/modules/auth/api/decorators/client-surface.decorator.js';
 import type { ClientSurface } from '#src/modules/auth/models/client-surface.js';
 
 // Mức throttle mặc định (20 request/phút) cho các route không cần siết chặt
