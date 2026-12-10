@@ -3,7 +3,7 @@ status: accepted
 date: 2026-12-08
 implementation: partial
 supersedes: []
-superseded-by: []
+superseded-by: [0029]
 ---
 
 # Đặt tên thư mục lớp trong module bằng từ thông dụng, gom theo nhóm việc và theo công nghệ khi module lớn
@@ -38,15 +38,15 @@ Giữ nguyên kiến trúc của ADR 0015 (Hexagonal, port là `abstract class`,
 
 Ba loại thư mục con (`services/<nhóm>/`, `data/<công nghệ>/`, thư mục con trong `models/`) chỉ tạo khi module đủ lớn, nên module nhỏ vẫn để phẳng.
 
-| #   | Luật                                                                                                                                           | Lấy từ                  |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
-| 1   | Mỗi module là một khái niệm nghiệp vụ (`auth`, `cart`, `payment`...)                                                                           | cả 3 nguồn              |
-| 2   | Trong module chỉ có các thư mục cố định: `api/` (cửa dùng chung), `admin/` và `storefront/` (cửa theo bề mặt), `services/`, `models/`, `data/` | khung hiện tại, đổi tên |
-| 3   | `services/` để phẳng khi có từ 8 service trở xuống. Nhiều hơn thì gom theo nhóm việc: `services/<nhóm>/`                                       | Sairyss                 |
-| 4   | File dùng chung cho nhiều nhóm thì đặt ở gốc `services/`, bao gồm `<module>.service.ts` (cửa công khai) và `contracts/`                        | —                       |
-| 5   | `data/` để phẳng khi module chỉ dùng Prisma. Có từ hai công nghệ trở lên thì chia `data/<công nghệ>/`                                          | SpaceDev                |
-| 6   | `models/` để phẳng, không lồng `models/models/`. Chỉ tạo thư mục con khi một chủ đề có từ 2 file trở lên (category đang có `image/`, `tree/`)  | cả 3 nguồn              |
-| 7   | Spec đặt cạnh file nó test. Test giả lập dùng chung đặt trong `data/testing/`                                                                  | NestJS mặc định         |
+| #   | Luật                                                                                                                                                                                                                              | Lấy từ                  |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| 1   | Mỗi module là một khái niệm nghiệp vụ (`auth`, `cart`, `payment`...)                                                                                                                                                              | cả 3 nguồn              |
+| 2   | Trong module chỉ có các thư mục cố định: `api/` (cửa dùng chung), `admin/` và `storefront/` (cửa theo bề mặt), `services/`, `models/`, `data/`. Thay bởi [ADR 0029](./0029-module-helper-files-grouped-by-kind.md): thêm `utils/` | khung hiện tại, đổi tên |
+| 3   | `services/` để phẳng khi có từ 8 service trở xuống. Nhiều hơn thì gom theo nhóm việc: `services/<nhóm>/`                                                                                                                          | Sairyss                 |
+| 4   | File dùng chung cho nhiều nhóm thì đặt ở gốc `services/`, bao gồm `<module>.service.ts` (cửa công khai) và `contracts/`. Util (`*.util.ts`) chuyển sang `utils/` theo ADR 0029                                                    | —                       |
+| 5   | `data/` để phẳng khi module chỉ dùng Prisma. Có từ hai công nghệ trở lên thì chia `data/<công nghệ>/`                                                                                                                             | SpaceDev                |
+| 6   | `models/` để phẳng, không lồng `models/models/`. Chỉ tạo thư mục con khi một chủ đề có từ 2 file trở lên (category đang có `image/`, `tree/`)                                                                                     | cả 3 nguồn              |
+| 7   | Spec đặt cạnh file nó test. Test giả lập dùng chung đặt trong `data/testing/`                                                                                                                                                     | NestJS mặc định         |
 
 ### Module lớn: `auth` (áp dụng luật 3, 4, 5)
 

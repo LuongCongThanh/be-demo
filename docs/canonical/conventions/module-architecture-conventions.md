@@ -51,11 +51,12 @@ Quy ước thêm:
 | `infrastructure/`                | `data/`               |
 | `admin/`, `storefront/`          | giữ nguyên            |
 
-Ở module đã chuyển, thêm bốn luật đặt chỗ:
+Ở module đã chuyển, thêm năm luật đặt chỗ:
 
 - `services/` để phẳng khi có từ 8 service trở xuống; nhiều hơn thì gom theo nhóm việc `services/<nhóm>/` (ví dụ `auth/services/login/`). File dùng cho nhiều nhóm, `<module>.service.ts` và `contracts/` nằm ở gốc `services/`.
 - `data/` để phẳng khi module chỉ dùng Prisma; từ hai công nghệ trở lên thì chia `data/<công nghệ>/` (ví dụ `auth/data/prisma/`, `auth/data/google/`).
 - `models/` không lồng `models/models/`; chỉ tạo thư mục con khi một chủ đề có từ 2 file trở lên.
+- File phụ trợ gom theo loại ([ADR 0029](../adr/0029-module-helper-files-grouped-by-kind.md)): mọi `*.util.ts` vào một `utils/` ở gốc module; `*.decorator.ts`, `*.mapper.ts` vào `decorators/`, `mappers/` trong lớp dùng chúng (ví dụ `auth/api/decorators/`). Tạo thư mục ngay từ file đầu tiên. `utils/` không import `api/`, `admin/`, `storefront/`, `data/` của chính module.
 - Test chạy với database thật là integration test, đặt trong `test/` với đuôi `*.e2e-spec.ts` ([testing/strategy.md](../testing/strategy.md)), không đặt cạnh service vì `npm test` chạy mọi `*.spec.ts` mà không có DB; adapter giả dùng chung cho test nằm trong `data/testing/`.
 
 Trước khi tạo file, trả lời lần lượt: file giải quyết trách nhiệm gì; thuộc tầng nào; được phép import gì; có đặt được vào file hiện có không; có cần abstraction mới không; có thật sự dùng chung không.

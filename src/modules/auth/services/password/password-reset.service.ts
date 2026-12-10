@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { MailSender } from '#src/infrastructure/mail/mail.port.js';
 import { AccountRepository } from '#src/modules/auth/services/contracts/account.repository.js';
 import { EmailLinkService } from '#src/modules/auth/services/email-link/email-link.service.js';
-import { sendBestEffort } from '#src/modules/auth/services/send-best-effort.util.js';
+import { sendBestEffort } from '#src/modules/auth/utils/send-best-effort.util.js';
 import { mailLocaleOf } from '#src/modules/auth/models/account.model.js';
 import { GENERIC_FORGOT_PASSWORD_MESSAGE } from '#src/modules/auth/models/auth-rules.js';
 

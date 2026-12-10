@@ -37,3 +37,4 @@ Mỗi ADR theo khuôn ở [docs-structure.md](../../agents/docs-structure.md) m�
 | [0026](./0026-auth-legacy-consent-and-coordinated-release.md)      | Bảo toàn mật khẩu cũ, bù bằng chứng đồng ý và phát hành Auth cùng Backend–CMS–Storefront                                          | `not-started`    |
 | [0027](./0027-customer-account-required-to-buy.md)                 | Chỉ Khách hàng đã đăng nhập mới có Giỏ hàng và đặt đơn; bỏ mua hàng không cần Tài khoản                                           | `not-started`    |
 | [0028](./0028-standalone-repository.md)                            | be-demo là repo độc lập; tự sở hữu luật kiểm thử, git policy và quy trình Ticket; CMS, Storefront là client theo Contract Version | `done`           |
+| [0029](./0029-module-helper-files-grouped-by-kind.md)              | File phụ trợ gom theo loại: một `utils/` ở gốc module; `decorators/`, `mappers/` trong lớp dùng chúng. Thay một phần 0024         | `partial`        |

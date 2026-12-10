@@ -7,7 +7,7 @@ import { API_TAGS } from '#src/common/swagger/api-tags.js';
 import { ForgotPasswordDto } from '#src/modules/auth/api/dto/forgot-password.dto.js';
 import { LoginResponseDto } from '#src/modules/auth/api/dto/login-response.dto.js';
 import { SetPasswordDto } from '#src/modules/auth/api/dto/set-password.dto.js';
-import { RefreshTokenCookie } from '#src/modules/auth/api/controllers/refresh-token-cookie.util.js';
+import { RefreshTokenCookie } from '#src/modules/auth/utils/refresh-token-cookie.util.js';
 import { SetPasswordService } from '#src/modules/auth/services/email-link/set-password.service.js';
 import { MessageResponseDto } from '#src/modules/auth/api/dto/message-response.dto.js';
 import { EmailThrottlerGuard } from '#src/modules/auth/api/guards/email-throttler.guard.js';
