@@ -1,3 +1,5 @@
+import type { InvitationView } from '#src/modules/auth/services/auth.service.js';
+
 // PENDING: Chờ kích hoạt (ADR 0022); Ticket 97 tạo Quản lý shop ở trạng thái này qua Lời mời.
 export const AccountStatus = { PENDING: 'PENDING', ACTIVE: 'ACTIVE', DISABLED: 'DISABLED' } as const;
 export type AccountStatus = (typeof AccountStatus)[keyof typeof AccountStatus];
@@ -13,11 +15,8 @@ export interface StaffAccount {
   updatedAt: Date;
 }
 
-/** Lời mời gần nhất (business/07 §2.3); suy ra trong `auth` từ link Lời mời mới nhất. */
-export interface StaffInvitation {
-  status: 'PENDING' | 'ACCEPTED' | 'EXPIRED';
-  expiresAt: Date;
-}
+/** Lời mời gần nhất (business/07 §2.3); `auth` suy ra từ link Lời mời mới nhất và sở hữu kiểu này. */
+export type StaffInvitation = InvitationView;
 
 /** Quản lý shop kèm Lời mời gần nhất; `null` khi chưa từng được mời (Staff tạo trước Ticket 97). */
 export interface StaffAccountView extends StaffAccount {

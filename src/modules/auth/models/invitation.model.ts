@@ -1,7 +1,8 @@
 import type { EmailTokenRecord } from '#src/modules/auth/models/email-token.model.js';
 
-/** Trạng thái Lời mời (business/07 §2.3): Đang chờ, Đã chấp nhận, Hết hạn. */
-export type InvitationStatus = 'PENDING' | 'ACCEPTED' | 'EXPIRED';
+/** Trạng thái Lời mời (business/07 §2.3): Đang chờ, Đã chấp nhận, Hết hạn. Nguồn duy nhất cho mọi khai báo khác. */
+export const INVITATION_STATUSES = ['PENDING', 'ACCEPTED', 'EXPIRED'] as const;
+export type InvitationStatus = (typeof INVITATION_STATUSES)[number];
 
 /** Lời mời gần nhất của một Quản lý shop như back-office hiển thị. */
 export interface InvitationView {

@@ -1,7 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { INVITATION_STATUSES, type InvitationStatus } from '#src/modules/auth/services/auth.service.js';
 import { AccountStatus } from '#src/modules/user-profile/domain/staff-account.model.js';
-
-const INVITATION_STATUSES = ['PENDING', 'ACCEPTED', 'EXPIRED'] as const;
 
 export class StaffResponseDto {
   @ApiProperty()
@@ -25,7 +24,7 @@ export class StaffResponseDto {
     nullable: true,
     description: 'Status of the latest invitation; null when the account was never invited',
   })
-  invitationStatus: (typeof INVITATION_STATUSES)[number] | null;
+  invitationStatus: InvitationStatus | null;
 
   @ApiProperty({ type: Date, nullable: true, description: 'Expiry of the latest invitation; null when never invited' })
   invitationExpiresAt: Date | null;

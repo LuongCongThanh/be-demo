@@ -7,6 +7,7 @@ import type { InvitationView } from '#src/modules/auth/models/invitation.model.j
 
 export type { AccountStatus } from '#src/modules/auth/models/account.model.js';
 export type { EmailTokenType } from '#src/modules/auth/models/email-token.model.js';
+export { INVITATION_STATUSES } from '#src/modules/auth/models/invitation.model.js';
 export type { InvitationStatus, InvitationView } from '#src/modules/auth/models/invitation.model.js';
 export type { DisableAccountInput } from '#src/modules/auth/services/account/account-lifecycle.service.js';
 

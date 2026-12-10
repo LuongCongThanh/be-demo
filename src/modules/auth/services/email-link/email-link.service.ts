@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { ConflictError, NotFoundError } from '#src/common/errors/business-errors.js';
+import { NotFoundError } from '#src/common/errors/business-errors.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import { AccountRepository } from '#src/modules/auth/services/contracts/account.repository.js';
 import { EmailTokenRepository } from '#src/modules/auth/services/contracts/email-token.repository.js';
@@ -22,25 +22,37 @@ export class EmailLinkService {
     private readonly config: ConfigService,
   ) {}
 
-  /** Như `issueSetPasswordLinkIfAccepted`, cho caller đã kiểm trạng thái dưới khoá: trạng thái sai là lỗi lập trình. */
+  /**
+   * Cho caller đã khoá dòng và kiểm trạng thái trong cùng giao dịch (mời, gửi lại, đổi email Staff, đăng ký mới):
+   * trạng thái sai ở đây là lỗi lập trình, nên ném `Error` thường (500), không phải lỗi nghiệp vụ.
+   */
   async issueSetPasswordLink(accountId: string, type: EmailTokenType): Promise<string> {
-    const link = await this.issueSetPasswordLinkIfAccepted(accountId, type);
-    if (!link) throw new ConflictError(`Account #${accountId} cannot receive a ${type} link`);
+    const link = await this.issue(accountId, type);
+    if (!link) throw new Error(`Account #${accountId} cannot receive a ${type} link`);
     return link;
   }
 
   /**
-   * Thu hồi token cùng loại còn dùng được rồi tạo token mới, sau khi khoá dòng `users`: hai lần phát hành đồng
-   * thời chạy tuần tự, chỉ link cuối còn hiệu lực. Trả link chứa raw token; DB chỉ lưu hash. Kiểm lại loại link
-   * với trạng thái vừa đọc dưới khoá: khoá hoặc đổi email chạy trước thì không phát hành gì và trả `null`, nên
-   * link đặt lại tới email cũ không sống lại khi Tài khoản Hoạt động trở lại (Ticket 97).
+   * Cho caller đọc Tài khoản trước khi khoá (quên mật khẩu, gửi lại Link kích hoạt). Dưới khoá, kiểm lại loại link với
+   * trạng thái và email với `expectedEmail` caller đã đọc: khoá hoặc đổi email chạy trước thì không phát gì và trả
+   * `null`. Nhờ vậy caller gửi thư tới đúng email của Tài khoản lúc phát link, và link đặt lại không sống lại khi Tài
+   * khoản Hoạt động trở lại, kể cả khi chủ email mới đã chấp nhận Lời mời (Ticket 97).
    */
-  async issueSetPasswordLinkIfAccepted(accountId: string, type: EmailTokenType): Promise<string | null> {
+  tryIssueSetPasswordLink(accountId: string, type: EmailTokenType, expectedEmail: string): Promise<string | null> {
+    return this.issue(accountId, type, expectedEmail);
+  }
+
+  /**
+   * Thu hồi token cùng loại còn dùng được rồi tạo token mới, sau khi khoá dòng `users`: hai lần phát hành đồng
+   * thời chạy tuần tự, chỉ link cuối còn hiệu lực. Trả link chứa raw token; DB chỉ lưu hash.
+   */
+  private async issue(accountId: string, type: EmailTokenType, expectedEmail?: string): Promise<string | null> {
     const { rawToken, tokenHash } = this.tokenService.generateOpaqueToken();
     const role = await this.transactionRunner.run(async () => {
       const account = await this.accounts.findById(accountId, { lockForUpdate: true });
       if (!account) throw new NotFoundError(`Account #${accountId} not found`);
       if (!accountAcceptsToken(type, account)) return null;
+      if (expectedEmail !== undefined && account.email !== expectedEmail) return null;
       await this.emailTokens.replace(accountId, type, tokenHash, new Date(Date.now() + EMAIL_TOKEN_TTL_MS[type]));
       return account.role;
     });

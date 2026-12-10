@@ -235,6 +235,26 @@ describe('Admin — staff management (e2e)', () => {
       await login(newEmail).expect(200);
     });
 
+    it('US-1001 AC5: changing the email of a DISABLED account keeps it DISABLED and invites no one until the admin enables and resends', async () => {
+      const staff = await activeStaff();
+      await asAdmin(request(server()).post(`/api/v1/admin/staff/${staff.id}/disable`)).expect(200);
+      const newEmail = uniqueEmail('moved-disabled-');
+
+      const res = await asAdmin(request(server()).patch(`/api/v1/admin/staff/${staff.id}`))
+        .send({ email: newEmail })
+        .expect(200);
+
+      expect(res.body).toMatchObject({ email: newEmail, status: 'DISABLED' });
+      expect((await prisma.user.findUniqueOrThrow({ where: { id: staff.id } })).passwordHash).toBeNull();
+      expect(mail.to(newEmail)).toEqual([]);
+      await login(newEmail).expect(401);
+
+      expect((await asAdmin(request(server()).post(`/api/v1/admin/staff/${staff.id}/enable`)).expect(200)).body.status).toBe('PENDING');
+      await asAdmin(request(server()).post(`/api/v1/admin/staff/${staff.id}/invitations`)).expect(201);
+      await setPassword(mail.lastTokenFor(newEmail)).expect(200);
+      await login(newEmail).expect(200);
+    });
+
     it('US-1001 AC5: changing the email to one already in use is 409 and changes nothing', async () => {
       const { id, email } = await invitedStaff();
       await asAdmin(request(server()).patch(`/api/v1/admin/staff/${id}`))
@@ -364,6 +384,84 @@ describe('Admin — staff management (e2e)', () => {
       } else {
         expect(refreshed.status).toBe(401);
       }
+    });
+  });
+
+  describe('audit rollback', () => {
+    async function withAuditFailure(send: () => request.Test, expectedStatus: number) {
+      const spy = vi.spyOn(auditLog, 'record').mockRejectedValueOnce(new Error('audit down'));
+      try {
+        await send().expect(expectedStatus);
+      } finally {
+        spy.mockRestore();
+      }
+    }
+
+    it('US-1001 AC5: a failed audit rolls back an email change: same email, password and session, no invitation', async () => {
+      const staff = await activeStaff();
+      const before = await prisma.user.findUniqueOrThrow({ where: { id: staff.id } });
+      const newEmail = uniqueEmail('rollback-move-');
+
+      await withAuditFailure(() => asAdmin(request(server()).patch(`/api/v1/admin/staff/${staff.id}`)).send({ email: newEmail }), 500);
+
+      const after = await prisma.user.findUniqueOrThrow({ where: { id: staff.id } });
+      expect(after).toMatchObject({ email: staff.email, status: 'ACTIVE', passwordHash: before.passwordHash, sessionVersion: before.sessionVersion });
+      await request(server()).get('/api/v1/auth/me').set('Authorization', `Bearer ${staff.accessToken}`).expect(200);
+      expect(mail.to(newEmail)).toEqual([]);
+    });
+
+    it('US-1001 AC6: a failed audit rolls back a disable: still ACTIVE, no disablement, session still valid', async () => {
+      const staff = await activeStaff();
+
+      await withAuditFailure(() => asAdmin(request(server()).post(`/api/v1/admin/staff/${staff.id}/disable`)).send({ reason: 'x' }), 500);
+
+      expect((await prisma.user.findUniqueOrThrow({ where: { id: staff.id } })).status).toBe('ACTIVE');
+      expect(await prisma.accountDisablement.count({ where: { userId: staff.id } })).toBe(0);
+      await request(server()).get('/api/v1/auth/me').set('Authorization', `Bearer ${staff.accessToken}`).expect(200);
+    });
+
+    it('US-1001 AC6: a failed audit rolls back an enable: still DISABLED', async () => {
+      const { id } = await activeStaff();
+      await asAdmin(request(server()).post(`/api/v1/admin/staff/${id}/disable`)).expect(200);
+
+      await withAuditFailure(() => asAdmin(request(server()).post(`/api/v1/admin/staff/${id}/enable`)), 500);
+
+      expect((await prisma.user.findUniqueOrThrow({ where: { id } })).status).toBe('DISABLED');
+    });
+  });
+
+  describe('races with forgot-password', () => {
+    const forgot = (email: string) => request(server()).post('/api/v1/auth/forgot-password').send({ email }).expect(200);
+    const resetTokensMailedTo = (email: string) =>
+      mail
+        .to(email)
+        .filter((m) => m.kind === 'password-reset')
+        .map((m) => new URL(m.link).searchParams.get('token')!);
+
+    it('BR-AUTH-06: a reset requested while the email changes never works for the old address, even after the new owner accepts', async () => {
+      const staff = await activeStaff();
+      const newEmail = uniqueEmail('race-reset-');
+
+      await Promise.all([
+        forgot(staff.email),
+        asAdmin(request(server()).patch(`/api/v1/admin/staff/${staff.id}`))
+          .send({ email: newEmail })
+          .expect(200),
+      ]);
+      await setPassword(mail.lastTokenFor(newEmail)).expect(200);
+
+      for (const token of resetTokensMailedTo(staff.email)) await setPassword(token).expect(400);
+      expect(await prisma.authEmailToken.count({ where: { userId: staff.id, type: 'PASSWORD_RESET', usedAt: null, revokedAt: null } })).toBe(0);
+    });
+
+    it('BR-AUTH-06: a reset requested while the account is disabled never works, even after it is enabled again', async () => {
+      const staff = await activeStaff();
+
+      await Promise.all([forgot(staff.email), asAdmin(request(server()).post(`/api/v1/admin/staff/${staff.id}/disable`)).expect(200)]);
+      await asAdmin(request(server()).post(`/api/v1/admin/staff/${staff.id}/enable`)).expect(200);
+
+      for (const token of resetTokensMailedTo(staff.email)) await setPassword(token).expect(400);
+      expect(await prisma.authEmailToken.count({ where: { userId: staff.id, type: 'PASSWORD_RESET', usedAt: null, revokedAt: null } })).toBe(0);
     });
   });
 

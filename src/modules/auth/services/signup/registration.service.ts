@@ -81,7 +81,7 @@ export class RegistrationService {
 
   // Khách hàng có thể vừa được kích hoạt hay bị khoá song song: khi đó không phát link, không gửi gì, vẫn cùng phản hồi.
   private async activationMail(account: Account): Promise<Mail> {
-    const link = await this.emailLinks.issueSetPasswordLinkIfAccepted(account.id, 'ACTIVATION');
+    const link = await this.emailLinks.tryIssueSetPasswordLink(account.id, 'ACTIVATION', account.email);
     if (!link) return () => Promise.resolve();
     return () => this.mailSender.sendActivationLink(account.email, link, mailLocaleOf(account));
   }
