@@ -1,6 +1,6 @@
 ---
 status: done
-pr: 81
+pr: #81
 blocked-by: []
 labels: [ready-for-agent]
 ---

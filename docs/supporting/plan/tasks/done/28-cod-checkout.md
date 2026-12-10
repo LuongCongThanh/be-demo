@@ -1,6 +1,6 @@
 ---
 status: done
-pr: https://github.com/LuongCongThanh/be-demo/pull/120
+pr: #120
 blocked-by: []
 ---
 

@@ -1,6 +1,6 @@
 ---
 status: done
-pr:
+pr: #117
 blocked-by:
   - 08-identity-use-case-services
   - 16-permissions-guard

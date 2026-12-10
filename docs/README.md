@@ -60,6 +60,7 @@ docs/
     ├── plan/           # README, tasks/{todo,done,wontfix}
     ├── guides/         # hướng dẫn từng bước kèm code mẫu
     ├── research/       # pháp lý, GHN, handbook kiểm thử
+    ├── reports/        # báo cáo có ngày: module/, retro/
     └── archive/        # README: chỉ mục tài liệu đã xoá
 ```
 
@@ -69,4 +70,5 @@ docs/
 - `canonical/business/` là nguồn ưu tiên khi mâu thuẫn với `canonical/architecture/`, `canonical/adr/` hoặc `canonical/conventions/`.
 - `canonical/architecture/` đánh số theo chủ đề (`01-`…`12-`) và có `modules/<module>.md` cho từng module.
 - `agents/` có thư mục con `flows/` (flow dùng chung `feature`, `ship`) và `workflows/` (adapter theo nền tảng); xem [ADR 0014](canonical/adr/0014-shared-agent-flow-native-adapters.md).
+- `supporting/reports/` chia theo loại báo cáo: `module/` (báo cáo hiện trạng một module) và `retro/` (retrospective). Tên file vẫn bắt đầu bằng `YYYY-MM-DD-`; báo cáo không sửa sau khi viết.
 - Ticket 29 (đang làm) vẫn là thư mục có `issues/` tới khi được chia thành nhiều Ticket; mọi Ticket khác là một file ([plan/README](supporting/plan/README.md#cấu-trúc)).
