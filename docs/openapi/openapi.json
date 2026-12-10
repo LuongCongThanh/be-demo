@@ -1271,8 +1271,28 @@
       },
       "GoogleLoginDto": {
         "properties": {
+          "consent": {
+            "description": "Data-processing consent, required only after a `consent_required` response (new account, or an awaiting-activation account without consent evidence)",
+            "example": true,
+            "type": "boolean"
+          },
           "idToken": {
             "description": "Google ID token from GIS/Google OAuth",
+            "example": "eyJhbGciOiJSUzI1NiIsImtpZCI6IjEifQ.payload.signature",
+            "type": "string"
+          },
+          "locale": {
+            "description": "Storefront language, used only when a new account is created (default vi)",
+            "enum": [
+              "vi",
+              "en"
+            ],
+            "example": "vi",
+            "type": "string"
+          },
+          "policyVersion": {
+            "description": "Version of the privacy policy the client displayed with the consent checkbox",
+            "example": "2026-12-01",
             "type": "string"
           }
         },
@@ -7893,7 +7913,7 @@
                 }
               }
             },
-            "description": "Invalid input, or X-Client-Surface header missing or unknown"
+            "description": "Invalid input, X-Client-Surface header missing or unknown, or `code: consent_required` (new or awaiting-activation account without valid consent)"
           },
           "401": {
             "content": {
@@ -7903,7 +7923,7 @@
                 }
               }
             },
-            "description": "Invalid or unverified Google credentials, or the backoffice surface (no Google sign-in there)"
+            "description": "Invalid or unverified Google credentials, account not allowed, or the backoffice surface (no Google sign-in there)"
           },
           "429": {
             "content": {
@@ -7916,7 +7936,7 @@
             "description": "Rate limit exceeded — retry after the window resets"
           }
         },
-        "summary": "Sign in or create a Customer using a Google ID token",
+        "summary": "Sign in, create or activate a Customer using a Google ID token; asks for missing data-processing consent with consent_required",
         "tags": [
           "Storefront — Authentication"
         ]

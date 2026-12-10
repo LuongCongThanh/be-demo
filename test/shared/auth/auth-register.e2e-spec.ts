@@ -102,7 +102,7 @@ describe('Auth — POST /auth/register and /auth/resend-activation (e2e)', () =>
     expect(mail.to(staff.email).map((m) => m.kind)).toEqual(['signup-attempt']);
   });
 
-  it('re-registering a PENDING Customer only replaces the link: no profile, language or consent change', async () => {
+  it('BR-AUTH-11: re-registering a PENDING Customer only replaces the link: no profile, language or consent change', async () => {
     const email = uniqueEmail('again');
     await register(payload(email)).expect(202);
     const firstToken = mail.lastTokenFor(email);
@@ -159,7 +159,7 @@ describe('Auth — POST /auth/register and /auth/resend-activation (e2e)', () =>
     expect(mail.sent).toEqual([]);
   });
 
-  it('resend-activation mails a new link only to a PENDING Customer, with the same response for every email', async () => {
+  it('BR-AUTH-11: resend-activation mails a new link only to a PENDING Customer, with the same response for every email', async () => {
     const email = uniqueEmail('resend');
     await register(payload(email)).expect(202);
     const active = await createTestUser(prisma, { emailDomain: TEST_EMAIL_DOMAIN, emailSuffix: 'resend-active' });

@@ -102,9 +102,11 @@ Theo [Contract Version](../../../agents/git-flow.md#contract-version), Breaking 
 
 Ticket 103: đăng ký tạo Khách hàng `PENDING` không mật khẩu, lưu đồng ý đúng phiên bản, tạo Link kích hoạt. Dùng link: kiểm token/trạng thái rồi thu đồng ý còn thiếu (BR-AUTH-11); trong cùng giao dịch ghi bằng chứng, đặt mật khẩu, xác thực email, kích hoạt, dùng token và cấp phiên. Thiếu đồng ý/phiên bản không khớp: `400 consent_required`, giữ link chưa dùng. Không còn điểm gọi gắn đơn vãng lai cho Ticket 30 (ADR 0027); outbox `identity.email-verified` là cơ chế tích hợp mục tiêu, chưa khẳng định đã có code. Chuyển dữ liệu cũ ở 104 giữ mật khẩu Google không rõ nguồn gốc, không suy đoán bằng timestamp (ADR 0026).
 
-### 5.2. Đăng nhập Google (mục tiêu)
+### 5.2. Đăng nhập Google
 
-Sau khi xác minh Google: chưa có Tài khoản hoặc `PENDING` thiếu bằng chứng (BR-AUTH-11) thì thu đồng ý đúng phiên bản; chưa đủ trả `400 consent_required`, không liên kết/kích hoạt/cấp phiên. Đủ thì một giao dịch ghi bằng chứng, tạo mới hoặc kích hoạt, xác thực email, thu hồi Link kích hoạt và cấp phiên. Google mới có `password_hash=null`; không xoá mật khẩu khi liên kết Tài khoản đã có. Subject khác bị từ chối cả ở `ACTIVE` và `PENDING`; nội bộ/`DISABLED` nhận lỗi chung. 98 dùng điểm kích hoạt của 103 để 30 tích hợp gắn đơn.
+Sau khi xác minh Google: chưa có Tài khoản hoặc `PENDING` thiếu bằng chứng (BR-AUTH-11) thì thu đồng ý đúng phiên bản; chưa đủ trả `400 consent_required`, không liên kết/kích hoạt/cấp phiên. Đủ thì một giao dịch ghi bằng chứng, tạo mới hoặc kích hoạt, xác thực email, thu hồi Link kích hoạt và cấp phiên. Google mới có `password_hash=null`; không xoá mật khẩu khi liên kết Tài khoản đã có. Subject khác bị từ chối cả ở `ACTIVE` và `PENDING`; nội bộ/`DISABLED` nhận lỗi chung.
+
+Ticket 98 (`services/login/google-login.service.ts`): lỗi Google, Tài khoản nội bộ/`DISABLED` và subject khác trả `401` không có `code`, luôn trước `consent_required`. Nhánh Tài khoản đã có khoá dòng `users` rồi kiểm lại loại, trạng thái, subject và bằng chứng trước khi ghi; phiên cấp từ bản ghi vừa ghi. Google và đăng ký đồng thời cùng email: request thua đụng unique `email`/`google_subject`, đọc lại và áp quy tắc của Tài khoản đã có. Khách hàng `ACTIVE` chưa xác thực email (dữ liệu cũ chờ 104) vẫn nhận `401 Email is not verified`.
 
 ### 5.3. Đổi Trạng thái Tài khoản (mục tiêu)
 
@@ -170,10 +172,10 @@ Link đặt mật khẩu dùng chung chạy theo Ticket 96: bảng `auth_email_t
 
 Đến khi các Ticket theo [ADR 0022](../../adr/0022-two-fixed-roles-and-link-based-activation.md) xong, code vẫn chạy theo cách cũ. Đừng coi §§1–9, [business/07](../../business/07-identity-access.md) hay [05-auth-security.md](../05-auth-security.md) §3 là hành vi hiện tại ở những điểm sau:
 
-- Chưa chuyển dữ liệu cũ sang `PENDING` theo 104; Google chưa thu đồng ý (Ticket 98). Đăng nhập bằng mật khẩu vẫn cần `email_verified_at`, nên Khách hàng cũ chưa xác thực email chỉ vào được qua quên mật khẩu.
+- Chưa chuyển dữ liệu cũ sang `PENDING` theo 104. Đăng nhập bằng mật khẩu vẫn cần `email_verified_at`, nên Khách hàng cũ chưa xác thực email chỉ vào được qua quên mật khẩu.
 - Admin tạo Staff kèm mật khẩu ban đầu (`CreateStaffDto.password`); chưa có Lời mời, chưa sửa được email Staff (Ticket 97).
 - CMS còn module `src/modules/roles/` và `InternalAccountRoles.vue` gọi 9 route Vai trò đã gỡ, và có thể còn đọc Quyền từ JWT thay vì `GET /auth/me` (CMS Ticket 12).
 - Chưa có `PUT /me/password`; `GET /auth/me` còn thay cho `GET /me` (§4.5; Ticket 100).
 - `logout-all` chỉ thu hồi refresh token, chưa tăng `session_version` để thu hồi access token ngay (Ticket 100).
-- Đăng nhập Google (`POST /auth/google`, `data/google/google-oauth-identity.verifier.ts`, kiểm `audience` = `GOOGLE_CLIENT_ID`, thiếu biến → 401) liên kết qua cột `users.google_subject`, chưa có `user_auth_providers`. Email mới → tạo Customer đã xác thực email, chưa hỏi đồng ý; email của Tài khoản không phải `CUSTOMER` hoặc không `ACTIVE` → 401 lỗi chung; Customer chưa xác thực email → 401 `Email is not verified`, khác §5.2 (Ticket 98).
+- Đăng nhập Google (`POST /auth/google`, `data/google/google-oauth-identity.verifier.ts`, kiểm `audience` = `GOOGLE_CLIENT_ID`, thiếu biến → 401) liên kết qua cột `users.google_subject`, chưa có `user_auth_providers`. Hành vi đồng ý và kích hoạt theo §5.2 (Ticket 98); Storefront chưa gửi `consent`/`policyVersion` và chưa xử lý `consent_required` của route này.
 - Outbox và sự kiện (§6), phiên Khách vãng lai, job dọn token (§7) chưa có. Bảng `users` chia sở hữu theo cột với `user-profile` nhưng chưa có luật lint chặn module khác ghi cột đăng nhập ([Ticket 57](../../../supporting/plan/tasks/todo/57-users-table-ownership.md)).

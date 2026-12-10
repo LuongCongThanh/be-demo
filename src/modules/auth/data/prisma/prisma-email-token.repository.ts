@@ -18,6 +18,10 @@ export class PrismaEmailTokenRepository extends EmailTokenRepository {
     await authEmailToken.create({ data: { userId, type, tokenHash, expiresAt } });
   }
 
+  async revokeUsable(userId: string, type: EmailTokenType): Promise<void> {
+    await this.txHost.tx.authEmailToken.updateMany({ where: { userId, type, usedAt: null, revokedAt: null }, data: { revokedAt: new Date() } });
+  }
+
   findByHash(tokenHash: string): Promise<EmailTokenRecord | null> {
     return this.txHost.tx.authEmailToken.findUnique({ where: { tokenHash }, select: RECORD_SELECT });
   }

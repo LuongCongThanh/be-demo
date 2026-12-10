@@ -7,7 +7,8 @@ import { AccountRepository } from '#src/modules/auth/services/contracts/account.
 import type {
   Account,
   AccountStatus,
-  NewAccount,
+  GoogleLink,
+  NewGoogleCustomer,
   NewPendingCustomer,
   NewStaffAccount,
   PasswordFromLink,
@@ -15,11 +16,13 @@ import type {
 } from '#src/modules/auth/models/account.model.js';
 import { EMAIL_IN_USE_MESSAGE } from '#src/modules/auth/models/auth-rules.js';
 
-/** Chỉ unique `email` mới là "email đã tồn tại" (unique khác, ví dụ googleSubject, giữ nguyên lỗi gốc). */
+function isEmailTaken(err: unknown): boolean {
+  return isUniqueViolation(err, 'email') || violatedUniqueIndex(err) === 'users_email_key';
+}
+
+/** Chỉ unique `email` mới là "email đã tồn tại" (unique khác giữ nguyên lỗi gốc). */
 function rethrowEmailInUse(err: unknown): never {
-  if (isUniqueViolation(err, 'email') || violatedUniqueIndex(err) === 'users_email_key') {
-    throw new ConflictError(EMAIL_IN_USE_MESSAGE);
-  }
+  if (isEmailTaken(err)) throw new ConflictError(EMAIL_IN_USE_MESSAGE);
   throw err;
 }
 
@@ -33,8 +36,10 @@ export class PrismaAccountRepository extends AccountRepository {
     return this.txHost.tx.user.findUnique({ where: { email } });
   }
 
-  findByGoogleSubjectOrEmail(googleSubject: string, email: string): Promise<Account | null> {
-    return this.txHost.tx.user.findFirst({ where: { OR: [{ googleSubject }, { email }] } });
+  // Hai truy vấn, không `OR`: khi subject và email khớp hai Tài khoản khác nhau, luôn chọn Tài khoản của subject.
+  async findByGoogleSubjectOrEmail(googleSubject: string, email: string): Promise<Account | null> {
+    const { user } = this.txHost.tx;
+    return (await user.findUnique({ where: { googleSubject } })) ?? user.findUnique({ where: { email } });
   }
 
   getById(id: string): Promise<Account> {
@@ -51,12 +56,26 @@ export class PrismaAccountRepository extends AccountRepository {
     return this.txHost.tx.user.findUnique({ where: { id }, select: { sessionVersion: true, role: true, status: true } });
   }
 
-  async createCustomer(account: NewAccount): Promise<Account> {
-    // Pre-check findByEmail chỉ chặn phần lớn trường hợp trùng; unique của DB mới là chốt chặn thật.
+  async createGoogleCustomer(account: NewGoogleCustomer): Promise<Account> {
     try {
-      return await this.txHost.tx.user.create({ data: { ...account, role: 'CUSTOMER', status: 'ACTIVE' } });
+      return await this.txHost.tx.user.create({
+        data: {
+          email: account.email,
+          fullName: account.fullName,
+          googleSubject: account.googleSubject,
+          emailVerifiedAt: account.emailVerifiedAt,
+          role: 'CUSTOMER',
+          status: 'ACTIVE',
+          interfaceLocale: account.locale,
+          emailLocale: account.locale,
+        },
+      });
     } catch (err) {
-      rethrowEmailInUse(err);
+      // Hai request đồng thời cùng idToken có thể đụng `google_subject` trước `email`: cả hai là cùng một xung đột.
+      if (isEmailTaken(err) || isUniqueViolation(err, 'googleSubject') || violatedUniqueIndex(err) === 'users_google_subject_key') {
+        throw new ConflictError(EMAIL_IN_USE_MESSAGE);
+      }
+      throw err;
     }
   }
 
@@ -105,8 +124,15 @@ export class PrismaAccountRepository extends AccountRepository {
     });
   }
 
-  linkGoogleSubject(id: string, googleSubject: string): Promise<Account> {
-    return this.txHost.tx.user.update({ where: { id }, data: { googleSubject } });
+  linkGoogle(id: string, link: GoogleLink): Promise<Account> {
+    return this.txHost.tx.user.update({
+      where: { id },
+      data: {
+        googleSubject: link.googleSubject,
+        emailVerifiedAt: link.emailVerifiedAt,
+        ...(link.activate && { status: 'ACTIVE' }),
+      },
+    });
   }
 
   setPasswordFromLink(id: string, change: PasswordFromLink): Promise<Account> {

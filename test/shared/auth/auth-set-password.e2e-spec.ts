@@ -141,21 +141,24 @@ describe('Auth — POST /auth/set-password (e2e)', () => {
     ['no consent', {}],
     ['consent=false', { consent: false, policyVersion: 'x' }],
     ['a policyVersion that is not the accepted one', { consent: true, policyVersion: 'not-the-current-version' }],
-  ])('without consent evidence, %s gives 400 consent_required and leaves everything unchanged; a retry with consent works', async (_label, extra) => {
-    const user = await pendingCustomer();
-    const token = await issue(user.id, 'ACTIVATION');
+  ])(
+    'BR-AUTH-11: without consent evidence, %s gives 400 consent_required and leaves everything unchanged; a retry with consent works',
+    async (_label, extra) => {
+      const user = await pendingCustomer();
+      const token = await issue(user.id, 'ACTIVATION');
 
-    const res = await setPassword(token, NEW_PASSWORD, extra);
+      const res = await setPassword(token, NEW_PASSWORD, extra);
 
-    expect(res.status).toBe(400);
-    expect(res.body).toMatchObject({ code: 'consent_required' });
-    expect(res.headers['set-cookie']).toBeUndefined();
-    expect((await prisma.user.findUniqueOrThrow({ where: { id: user.id } })).status).toBe('PENDING');
-    expect((await prisma.authEmailToken.findFirstOrThrow({ where: { userId: user.id } })).usedAt).toBeNull();
-    expect(await consentsOf(user.id)).toEqual([]);
-    expect(await prisma.refreshToken.count({ where: { userId: user.id } })).toBe(0);
-    await withConsent(token).expect(200);
-  });
+      expect(res.status).toBe(400);
+      expect(res.body).toMatchObject({ code: 'consent_required' });
+      expect(res.headers['set-cookie']).toBeUndefined();
+      expect((await prisma.user.findUniqueOrThrow({ where: { id: user.id } })).status).toBe('PENDING');
+      expect((await prisma.authEmailToken.findFirstOrThrow({ where: { userId: user.id } })).usedAt).toBeNull();
+      expect(await consentsOf(user.id)).toEqual([]);
+      expect(await prisma.refreshToken.count({ where: { userId: user.id } })).toBe(0);
+      await withConsent(token).expect(200);
+    },
+  );
 
   it('activates without consent fields when the account already has consent evidence, and records nothing new', async () => {
     const user = await pendingCustomer();

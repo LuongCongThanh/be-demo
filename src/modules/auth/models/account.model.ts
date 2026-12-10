@@ -21,14 +21,24 @@ export interface Account {
   googleSubject: string | null;
 }
 
-export interface NewAccount {
+/**
+ * Khách hàng mới từ đăng nhập Google (US-502 AC2): Hoạt động, email đã xác thực, liên kết subject. Không có mật
+ * khẩu hay số điện thoại (không tạo mật khẩu ngẫu nhiên hay số giả).
+ */
+export interface NewGoogleCustomer {
   email: string;
-  passwordHash: string;
   fullName: string;
-  phone: string;
-  /** Tài khoản đã xác minh email ngay lúc tạo (đăng nhập Google). */
-  emailVerifiedAt?: Date;
-  googleSubject?: string;
+  googleSubject: string;
+  emailVerifiedAt: Date;
+  /** Ngôn ngữ storefront lúc tạo, dùng cho cả giao diện và thư (BR-AUTH-10). */
+  locale: 'vi' | 'en';
+}
+
+/** Liên kết Google vào Tài khoản đã có; `activate` chuyển Khách hàng Chờ kích hoạt sang Hoạt động (US-502 AC3). */
+export interface GoogleLink {
+  googleSubject: string;
+  activate: boolean;
+  emailVerifiedAt: Date;
 }
 
 /** Khách hàng mới tự đăng ký: Chờ kích hoạt, chưa có mật khẩu và số điện thoại (ADR 0022). */

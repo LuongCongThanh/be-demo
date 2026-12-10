@@ -12,3 +12,17 @@ export function requireConsent(consents: ConsentEvidence, consent: boolean | und
   }
   return policyVersion;
 }
+
+/**
+ * Kích hoạt Tài khoản (link email hoặc Google): đã có Bằng chứng đồng ý còn hiệu lực thì `null` (không ghi thêm thay
+ * chủ Tài khoản); chưa có thì như `requireConsent` và trả phiên bản cần ghi kênh `ACCOUNT`.
+ */
+export async function requireConsentUnlessRecorded(
+  consents: ConsentEvidence,
+  accountId: string,
+  consent: boolean | undefined,
+  policyVersion: string | undefined,
+): Promise<string | null> {
+  if (await consents.hasDataProcessingConsent(accountId)) return null;
+  return requireConsent(consents, consent, policyVersion);
+}
