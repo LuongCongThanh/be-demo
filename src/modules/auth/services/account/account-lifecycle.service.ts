@@ -86,13 +86,14 @@ export class AccountLifecycleService {
     });
   }
 
-  /** Lời mời gần nhất của từng Tài khoản; Tài khoản chưa từng được mời không có trong kết quả. */
+  /** Cách đăng nhập Tài khoản đang có (US-507 AC3); Tài khoản không tồn tại thì 404. */
   async signInMethodsOf(accountId: string): Promise<SignInMethods> {
     const account = await this.accounts.findById(accountId);
     if (!account) throw new NotFoundError('Account not found');
     return { hasPassword: account.passwordHash !== null, googleLinked: account.googleSubject !== null };
   }
 
+  /** Lời mời gần nhất của từng Tài khoản; Tài khoản chưa từng được mời không có trong kết quả. */
   async invitationsOf(accountIds: string[]): Promise<Map<string, InvitationView>> {
     const now = new Date();
     const latest = await this.emailTokens.findLatestOfType(accountIds, EmailTokenType.INVITATION);

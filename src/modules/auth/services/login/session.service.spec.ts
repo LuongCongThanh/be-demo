@@ -274,7 +274,7 @@ describe('SessionService.refreshToken', () => {
     await expect(service.refreshToken('expired-token')).rejects.toThrow(new UnauthenticatedError('Refresh token has expired'));
   });
 
-  it('treats losing the rotation-claim race as reuse: rejects and revokes every other session too', async () => {
+  it('BR-AUTH-05: treats losing the rotation-claim race as reuse: rejects and revokes every other session too', async () => {
     // Simulates 2 concurrent /auth/refresh calls with the same valid token:
     // both pass the revokedAt/expiresAt checks above before either commits,
     // but the conditional updateMany's WHERE re-checks revokedAt: null at

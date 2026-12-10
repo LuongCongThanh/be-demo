@@ -160,7 +160,7 @@ describe('AccountLifecycleService', () => {
       await expect(service.signInMethodsOf(account.id)).resolves.toEqual(expected);
     });
 
-    it('an unknown account is 404', async () => {
+    it('US-507 AC3: an unknown account is 404', async () => {
       const { service } = setup();
 
       await expect(service.signInMethodsOf('missing')).rejects.toBeInstanceOf(NotFoundError);

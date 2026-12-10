@@ -21,7 +21,7 @@ function smtpRecipientRejected(): Error {
 }
 
 describe('sendBestEffort', () => {
-  it('report risk #5: logs a mail failure without the recipient address anywhere in what is logged', async () => {
+  it('logs a mail failure without the recipient address anywhere in what is logged', async () => {
     const logger = new RecordingLogger();
 
     await sendBestEffort(logger, () => Promise.reject(smtpRecipientRejected()), 'Failed to send a password email to account #u1');
