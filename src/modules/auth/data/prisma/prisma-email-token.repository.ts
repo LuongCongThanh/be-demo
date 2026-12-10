@@ -22,6 +22,21 @@ export class PrismaEmailTokenRepository extends EmailTokenRepository {
     await this.txHost.tx.authEmailToken.updateMany({ where: { userId, type, usedAt: null, revokedAt: null }, data: { revokedAt: new Date() } });
   }
 
+  async revokeAllUsable(userId: string): Promise<void> {
+    await this.txHost.tx.authEmailToken.updateMany({ where: { userId, usedAt: null, revokedAt: null }, data: { revokedAt: new Date() } });
+  }
+
+  findLatestOfType(userIds: string[], type: EmailTokenType): Promise<EmailTokenRecord[]> {
+    if (userIds.length === 0) return Promise.resolve([]);
+    // `distinct` giữ dòng đầu theo `orderBy` của mỗi Tài khoản, tức token mới nhất; danh sách chỉ gồm một trang Staff.
+    return this.txHost.tx.authEmailToken.findMany({
+      where: { userId: { in: userIds }, type },
+      distinct: ['userId'],
+      orderBy: [{ userId: 'asc' }, { createdAt: 'desc' }, { id: 'desc' }],
+      select: RECORD_SELECT,
+    });
+  }
+
   findByHash(tokenHash: string): Promise<EmailTokenRecord | null> {
     return this.txHost.tx.authEmailToken.findUnique({ where: { tokenHash }, select: RECORD_SELECT });
   }

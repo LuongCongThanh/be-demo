@@ -10,7 +10,8 @@ export interface Account {
   email: string;
   /** `null` khi Chờ kích hoạt (ADR 0022). */
   passwordHash: string | null;
-  fullName: string;
+  /** `null` khi Quản lý shop được mời chưa điền họ tên (Ticket 97). */
+  fullName: string | null;
   phone: string | null;
   role: AccountType;
   status: AccountStatus;
@@ -66,11 +67,4 @@ export interface PasswordFromLink {
   activate: boolean;
   bumpSessionVersion: boolean;
   emailVerifiedAt: Date;
-}
-
-/** Tài khoản Quản lý shop mới: ACTIVE, đã xác thực email, gán Vai trò hệ thống `Staff`. */
-export interface NewStaffAccount {
-  email: string;
-  passwordHash: string;
-  fullName: string;
 }

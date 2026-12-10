@@ -251,8 +251,11 @@ describe('Auth — POST /auth/set-password (e2e)', () => {
   });
 
   it('rejects an unknown token, and a link whose type does not fit the account, with invalid_link', async () => {
+    // Issuing re-checks the type under the lock, so the account becomes ACTIVE only after its activation link exists.
     const user = await activeCustomer();
+    await prisma.user.update({ where: { id: user.id }, data: { status: 'PENDING' } });
     const activation = await issue(user.id, 'ACTIVATION');
+    await prisma.user.update({ where: { id: user.id }, data: { status: 'ACTIVE' } });
 
     expectInvalidLink(await setPassword('f'.repeat(64)));
     expectInvalidLink(await setPassword(activation));

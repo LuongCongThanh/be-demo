@@ -205,6 +205,32 @@ describe('SetPasswordService.setPassword — consent on activation (Ticket 103)'
     expect(h.consents.hasDataProcessingConsent).not.toHaveBeenCalled();
   });
 
+  it('US-1201: accepts an invitation: activates the PENDING Staff, verifies the email, signs in, asks for no consent', async () => {
+    const h = setup(token({ type: 'INVITATION' }), account({ role: 'STAFF', status: 'PENDING', emailVerifiedAt: null }), false);
+
+    await h.service.setPassword(input);
+
+    expect(h.consents.hasDataProcessingConsent).not.toHaveBeenCalled();
+    expect(h.accounts.setPasswordFromLink).toHaveBeenCalledWith('u1', {
+      passwordHash: 'new-hash',
+      activate: true,
+      bumpSessionVersion: false,
+      emailVerifiedAt: expect.any(Date),
+    });
+    expect(h.refreshTokens.revokeRefreshTokensOf).not.toHaveBeenCalled();
+    expect(h.steps).toEqual(['hash', 'tx', 'consume', 'issue']);
+  });
+
+  it.each([
+    ['a Customer', { role: 'CUSTOMER', status: 'PENDING' }],
+    ['an ACTIVE Staff', { role: 'STAFF', status: 'ACTIVE' }],
+    ['a DISABLED Staff', { role: 'STAFF', status: 'DISABLED' }],
+  ])('rejects an invitation link on %s with invalid_link', async (_label, acc) => {
+    const h = setup(token({ type: 'INVITATION' }), account(acc));
+    await expectInvalidLink(h.service.setPassword(input));
+    expect(h.emailTokens.consume).not.toHaveBeenCalled();
+  });
+
   it('never asks for consent on a password reset link', async () => {
     const h = setup(token(), account(), false);
 

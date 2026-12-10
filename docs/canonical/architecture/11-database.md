@@ -4,11 +4,11 @@
 
 ## 1. Tổng quan
 
-PostgreSQL, 50 bảng chia theo module (xem [`architecture/02-modules.md`](./02-modules.md)). Mỗi bảng chỉ do **một** module ghi. Bảng dưới là nguồn duy nhất cho quyền sở hữu bảng; module khác chỉ đọc/ghi qua service công khai của module sở hữu ([02-modules.md §2](./02-modules.md#2-quyền-sở-hữu-dữ-liệu)). Tên module theo [02-modules.md §1](./02-modules.md#1-danh-sách-module-mục-tiêu); tiêu đề nhóm ở §4 chỉ để chia mục. Ngoại lệ duy nhất: `audit_logs` (chỉ thêm), module khác ghi qua hạ tầng `infrastructure/audit`.
+PostgreSQL, 51 bảng chia theo module (xem [`architecture/02-modules.md`](./02-modules.md)). Mỗi bảng chỉ do **một** module ghi. Bảng dưới là nguồn duy nhất cho quyền sở hữu bảng; module khác chỉ đọc/ghi qua service công khai của module sở hữu ([02-modules.md §2](./02-modules.md#2-quyền-sở-hữu-dữ-liệu)). Tên module theo [02-modules.md §1](./02-modules.md#1-danh-sách-module-mục-tiêu); tiêu đề nhóm ở §4 chỉ để chia mục. Ngoại lệ duy nhất: `audit_logs` (chỉ thêm), module khác ghi qua hạ tầng `infrastructure/audit`.
 
 | Module             | Bảng                                                                                                                                                                                        |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| auth               | `users` (cột đăng nhập), `user_auth_providers`, `refresh_tokens`, `auth_email_tokens`, `guest_order_sessions`                                                                               |
+| auth               | `users` (cột đăng nhập), `user_auth_providers`, `refresh_tokens`, `auth_email_tokens`, `account_disablements`, `guest_order_sessions`                                                       |
 | user-profile       | `users` (cột hồ sơ: họ tên, số điện thoại, ngôn ngữ), `customer_addresses` ([ADR 0023](../adr/0023-split-identity-into-auth-and-user-profile.md))                                           |
 | catalog            | `categories`, `category_translations`, `category_languages`, `products`, `sizes`, `colors`, `product_variants`, `product_images`, `product_sales_stats`; `sale_prices` (feature `pricing/`) |
 | voucher            | `vouchers`, `voucher_usages`                                                                                                                                                                |
@@ -34,8 +34,8 @@ Chỉ vẽ khoá và quan hệ; cột đầy đủ ở mục 4.
 erDiagram
     USERS ||--o{ USER_AUTH_PROVIDERS : "đăng nhập qua"
     USERS ||--o{ REFRESH_TOKENS : ""
-    USERS ||--o{ PASSWORD_RESET_TOKENS : ""
-    USERS ||--o{ EMAIL_VERIFICATION_TOKENS : ""
+    USERS ||--o{ AUTH_EMAIL_TOKENS : ""
+    USERS ||--o{ ACCOUNT_DISABLEMENTS : "bị khoá"
     USERS ||--o{ AUDIT_LOGS : "actor"
     ORDERS ||--o{ GUEST_ORDER_SESSIONS : "quyền tạm"
 ```
@@ -240,6 +240,20 @@ Theo 96/97 và [ADR 0026](../adr/0026-auth-legacy-consent-and-coordinated-releas
 | created_at          | timestamptz                                     | NN                         |                                                    |
 
 Phát hành/thay thế/dùng token khoá theo Tài khoản, kiểm lại điều kiện trong giao dịch; tối đa một token cùng loại còn dùng được, không dùng hai lần. Dùng token cùng giao dịch với đổi mật khẩu/trạng thái, đồng ý nếu thiếu và cấp phiên. Không áp job xoá reset/verification cũ cho lịch sử bảng này: 97 cần Lời mời mới nhất để suy ra trạng thái.
+
+#### `account_disablements`
+
+Lần khoá: một dòng mỗi lần vô hiệu hoá Tài khoản. Auth sở hữu vì Auth sở hữu Trạng thái Tài khoản; có từ Ticket 97 (migration `20261210100000_staff_invitations`). Chỉ thêm, không sửa, không xoá. Ghi cùng giao dịch với việc đặt `DISABLED`, tăng `session_version`, thu hồi refresh token và token email còn dùng được (`AuthService.disableAccount`). Tài khoản đã `DISABLED` thì không ghi thêm dòng.
+
+| Cột         | Kiểu        | Ràng buộc               | Ghi chú                                                 |
+| ----------- | ----------- | ----------------------- | ------------------------------------------------------- |
+| id          | uuid        | PK                      |                                                         |
+| user_id     | uuid        | FK → users CASCADE, NN  | Tài khoản bị khoá                                       |
+| disabled_by | uuid        | FK → users RESTRICT, NN | Admin thực hiện                                         |
+| disabled_at | timestamptz | NN, default now         |                                                         |
+| reason      | text        |                         | Null được với Staff; Ticket 101 bắt buộc với Khách hàng |
+
+IX `(user_id, disabled_at DESC)`, `(disabled_by)`.
 
 #### `guest_order_sessions`
 

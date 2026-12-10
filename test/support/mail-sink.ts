@@ -4,6 +4,7 @@ import { MailSender } from '#src/infrastructure/mail/mail.port.js';
 export type SentMail =
   | { kind: 'activation'; to: string; link: string; locale: MailLocale }
   | { kind: 'password-reset'; to: string; link: string; locale: MailLocale }
+  | { kind: 'staff-invitation'; to: string; link: string; locale: MailLocale }
   | { kind: 'signup-attempt'; to: string; link: string; locale: MailLocale };
 
 /** Hộp thư giả cho e2e: ghi lại mọi thư thay vì gửi SMTP. */
@@ -16,6 +17,10 @@ export class MailSink extends MailSender {
 
   async sendPasswordResetLink(to: string, link: string, locale: MailLocale): Promise<void> {
     this.sent.push({ kind: 'password-reset', to, link, locale });
+  }
+
+  async sendStaffInvitation(to: string, link: string): Promise<void> {
+    this.sent.push({ kind: 'staff-invitation', to, link, locale: 'vi' });
   }
 
   async sendSignupAttempt(to: string, forgotPasswordUrl: string, locale: MailLocale): Promise<void> {

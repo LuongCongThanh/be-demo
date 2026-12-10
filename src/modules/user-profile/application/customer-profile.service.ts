@@ -12,7 +12,7 @@ import type {
 export interface CustomerProfile {
   id: string;
   email: string;
-  fullName: string;
+  fullName: string | null;
   phone: string | null;
   interfaceLocale: 'vi' | 'en';
   emailLocale: 'vi' | 'en';

@@ -21,6 +21,7 @@ function setup(existing: Record<string, unknown> | null = null) {
   };
   const emailLinks = {
     issueSetPasswordLink: vi.fn().mockImplementation(async () => (steps.push('link'), LINK)),
+    tryIssueSetPasswordLink: vi.fn().mockImplementation(async () => (steps.push('link'), LINK)),
     forgotPasswordUrl: vi.fn((role: string) => `https://${role.toLowerCase()}.local/forgot-password`),
   };
   const mailSender = {
@@ -80,6 +81,7 @@ describe('RegistrationService.register', () => {
     await expect(h.service.register(input)).resolves.toEqual({ message: REGISTER_MESSAGE });
 
     expect(h.emailLinks.issueSetPasswordLink).not.toHaveBeenCalled();
+    expect(h.emailLinks.tryIssueSetPasswordLink).not.toHaveBeenCalled();
     expect(h.consents.recordDataProcessingConsent).not.toHaveBeenCalled();
     expect(h.mailSender.sendSignupAttempt).toHaveBeenCalledWith('a@x.local', url, locale);
   });
@@ -117,7 +119,7 @@ describe('RegistrationService.resendActivation', () => {
 
     await expect(h.service.resendActivation('a@x.local')).resolves.toEqual({ message: GENERIC_RESEND_ACTIVATION_MESSAGE });
 
-    expect(h.emailLinks.issueSetPasswordLink).toHaveBeenCalledWith('u1', 'ACTIVATION');
+    expect(h.emailLinks.tryIssueSetPasswordLink).toHaveBeenCalledWith('u1', 'ACTIVATION', 'a@x.local');
     expect(h.mailSender.sendActivationLink).toHaveBeenCalledWith('a@x.local', LINK, 'en');
     expect(h.consents.recordDataProcessingConsent).not.toHaveBeenCalled();
   });
@@ -131,7 +133,7 @@ describe('RegistrationService.resendActivation', () => {
 
     await expect(h.service.resendActivation('a@x.local')).resolves.toEqual({ message: GENERIC_RESEND_ACTIVATION_MESSAGE });
 
-    expect(h.emailLinks.issueSetPasswordLink).not.toHaveBeenCalled();
+    expect(h.emailLinks.tryIssueSetPasswordLink).not.toHaveBeenCalled();
     expect(h.mailSender.sendActivationLink).not.toHaveBeenCalled();
   });
 });

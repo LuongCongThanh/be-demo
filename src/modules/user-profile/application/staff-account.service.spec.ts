@@ -1,128 +1,106 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { NotFoundError } from '#src/common/errors/business-errors.js';
-import { AuditLog } from '#src/infrastructure/audit/audit-log.port.js';
-import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
-import { AuthService } from '#src/modules/auth/services/auth.service.js';
-import { StaffAccountService } from '#src/modules/user-profile/application/staff-account.service.js';
-import { StaffAccountRepository } from '#src/modules/user-profile/application/ports/staff-account.repository.js';
-
-const staff = (over: Record<string, unknown> = {}) => ({
-  id: 's1',
-  email: 's@x.local',
-  fullName: 'Nhan Vien',
-  status: 'ACTIVE',
-  createdAt: new Date(0),
-  updatedAt: new Date(0),
-  ...over,
-});
-
-function setup() {
-  const accounts = { findStaffPage: vi.fn(), findStaff: vi.fn(), updateName: vi.fn() };
-  const auth = { createStaffAccount: vi.fn(), changeStatus: vi.fn() };
-  const audit = { record: vi.fn() };
-  const transactionRunner = { run: vi.fn((work: () => Promise<unknown>) => work()) };
-  const service = new StaffAccountService(
-    accounts as unknown as StaffAccountRepository,
-    auth as unknown as AuthService,
-    audit as unknown as AuditLog,
-    transactionRunner as unknown as TransactionRunner,
-  );
-  return { service, accounts, auth, audit };
-}
+import { describe, expect, it } from 'vitest';
+import { ConflictError, NotFoundError } from '#src/common/errors/business-errors.js';
+import { staffTestWorld } from '#src/modules/user-profile/application/testing/staff-test-fakes.js';
 
 describe('StaffAccountService', () => {
-  let h: ReturnType<typeof setup>;
-  beforeEach(() => {
-    h = setup();
+  it('US-1001 AC3: lists Staff with the latest invitation of each, null when never invited', async () => {
+    const w = staffTestWorld();
+    const legacy = w.staff.add();
+    const invitedId = await w.auth.createInvitedStaff('new@x.local');
+    await w.auth.issueSetPasswordLink(invitedId, 'INVITATION');
+
+    const result = await w.staffAccounts.findAllStaff(1, 10);
+
+    expect(result.data.map((row) => [row.id, row.invitation?.status ?? null])).toEqual([
+      [legacy.id, null],
+      [invitedId, 'PENDING'],
+    ]);
+    expect(result.meta).toEqual({ page: 1, limit: 10, total: 2, totalPages: 1 });
   });
 
-  it('createStaff creates the account through auth and returns the Staff account', async () => {
-    h.auth.createStaffAccount.mockResolvedValue('s1');
-    h.accounts.findStaff.mockResolvedValue(staff());
-
-    const result = await h.service.createStaff({ email: 's@x.local', name: 'Nhan Vien', password: 'Abcde@123456789' }, 'admin-1');
-
-    expect(h.auth.createStaffAccount).toHaveBeenCalledWith({ email: 's@x.local', fullName: 'Nhan Vien', password: 'Abcde@123456789' }, 'admin-1');
-    expect(h.accounts.findStaff).toHaveBeenCalledWith('s1');
-    expect(result).toEqual(staff());
+  it('US-1001: returns 404 for an id that is not a Staff account', async () => {
+    const w = staffTestWorld();
+    await expect(w.staffAccounts.findOneStaff('admin-1')).rejects.toBeInstanceOf(NotFoundError);
+    await expect(w.staffAccounts.updateStaff('admin-1', { fullName: 'X' }, 'admin-1')).rejects.toBeInstanceOf(NotFoundError);
+    expect(w.audit.entries).toEqual([]);
   });
 
-  it('findAll only lists STAFF and returns the pagination envelope', async () => {
-    const page = { data: [staff()], meta: { page: 2, limit: 10, total: 21, totalPages: 3 } };
-    h.accounts.findStaffPage.mockResolvedValue(page);
+  it('US-1001 AC5: renaming audits only the changed name and sends no invitation', async () => {
+    const w = staffTestWorld();
+    const s = w.staff.add({ fullName: 'Nhan Vien' });
 
-    const result = await h.service.findAllStaff(2, 10);
+    const view = await w.staffAccounts.updateStaff(s.id, { fullName: 'Ten Moi' }, 'admin-1');
 
-    expect(h.accounts.findStaffPage).toHaveBeenCalledWith(2, 10);
-    expect(result.meta).toEqual({ page: 2, limit: 10, total: 21, totalPages: 3 });
+    expect(view.fullName).toBe('Ten Moi');
+    expect(w.audit.entries).toEqual([
+      {
+        actorUserId: 'admin-1',
+        action: 'staff.update',
+        entityType: 'user',
+        entityId: s.id,
+        before: { fullName: 'Nhan Vien' },
+        after: { fullName: 'Ten Moi' },
+      },
+    ]);
+    expect(w.auth.delivered).toEqual([]);
   });
 
-  describe('rename', () => {
-    it('updates the name and records staff.rename with before/after', async () => {
-      h.accounts.findStaff.mockResolvedValue(staff());
-      h.accounts.updateName.mockResolvedValue(staff({ fullName: 'Ten Moi' }));
+  it('BR-AUTH-06, US-1001 AC5: changing the email locks the row, issues an invitation in the transaction and mails the new email after commit', async () => {
+    const w = staffTestWorld();
+    const s = w.staff.add({ email: 'old@x.local' });
+    w.auth.withPassword.add(s.id);
 
-      await h.service.renameStaff('s1', 'Ten Moi', 'admin-1');
+    const view = await w.staffAccounts.updateStaff(s.id, { email: 'new@x.local' }, 'admin-1');
 
-      expect(h.audit.record).toHaveBeenCalledWith(
-        expect.objectContaining({
-          action: 'staff.rename',
-          before: { name: 'Nhan Vien' },
-          after: { name: 'Ten Moi' },
-        }),
-      );
+    expect(w.staff.lockedIds).toEqual([s.id]);
+    expect(view).toMatchObject({ email: 'new@x.local', status: 'PENDING', invitation: { status: 'PENDING' } });
+    expect(w.auth.issuedLinks).toEqual([{ accountId: s.id, type: 'INVITATION' }]);
+    expect(w.audit.entries[0]).toMatchObject({
+      before: { email: 'old@x.local', status: 'ACTIVE' },
+      after: { email: 'new@x.local', status: 'PENDING' },
     });
-
-    it('is a no-op without audit when the name is unchanged', async () => {
-      h.accounts.findStaff.mockResolvedValue(staff());
-
-      await h.service.renameStaff('s1', 'Nhan Vien', 'admin-1');
-
-      expect(h.accounts.updateName).not.toHaveBeenCalled();
-      expect(h.audit.record).not.toHaveBeenCalled();
-    });
-
-    it('throws 404 when the target is not a STAFF account', async () => {
-      h.accounts.findStaff.mockResolvedValue(null);
-      await expect(h.service.renameStaff('admin-1', 'X', 'admin-1')).rejects.toThrow(NotFoundError);
-      expect(h.accounts.findStaff).toHaveBeenCalledWith('admin-1');
-    });
+    expect(w.auth.delivered).toEqual([{ email: 'new@x.local', link: 'https://cms/set-password?token=t1' }]);
+    expect(w.events).toEqual(['audit', 'commit', 'mail']);
   });
 
-  describe('disable / enable', () => {
-    it('disabling locks the row, changes the status through auth and audits once', async () => {
-      h.accounts.findStaff.mockResolvedValueOnce(staff()).mockResolvedValueOnce(staff({ status: 'DISABLED' }));
+  it('US-1001 AC5: changing the email of a DISABLED account keeps it DISABLED and sends no invitation', async () => {
+    const w = staffTestWorld();
+    const s = w.staff.add({ status: 'DISABLED' });
 
-      const result = await h.service.disableStaff('s1', 'admin-1');
+    const view = await w.staffAccounts.updateStaff(s.id, { email: 'new@x.local' }, 'admin-1');
 
-      expect(result.status).toBe('DISABLED');
-      expect(h.accounts.findStaff).toHaveBeenNthCalledWith(1, 's1', { lockForUpdate: true });
-      expect(h.auth.changeStatus).toHaveBeenCalledWith('s1', 'DISABLED');
-      expect(h.audit.record).toHaveBeenCalledWith(
-        expect.objectContaining({
-          action: 'staff.disable',
-          before: { status: 'ACTIVE' },
-          after: { status: 'DISABLED' },
-        }),
-      );
-    });
+    expect(view).toMatchObject({ email: 'new@x.local', status: 'DISABLED' });
+    expect(w.auth.issuedLinks).toEqual([]);
+    expect(w.auth.delivered).toEqual([]);
+  });
 
-    it('disabling an already DISABLED staff changes nothing', async () => {
-      h.accounts.findStaff.mockResolvedValue(staff({ status: 'DISABLED' }));
+  it('US-1001 AC5: an email owned by another account is 409 and writes no audit', async () => {
+    const w = staffTestWorld();
+    const s = w.staff.add({ email: 'old@x.local' });
+    w.auth.otherAccountEmails.add('customer@x.local');
 
-      await h.service.disableStaff('s1', 'admin-1');
+    await expect(w.staffAccounts.updateStaff(s.id, { email: 'customer@x.local' }, 'admin-1')).rejects.toBeInstanceOf(ConflictError);
+    expect(w.audit.entries).toEqual([]);
+    expect(w.auth.delivered).toEqual([]);
+  });
 
-      expect(h.auth.changeStatus).not.toHaveBeenCalled();
-      expect(h.audit.record).not.toHaveBeenCalled();
-    });
+  it('US-1001 AC5: writes nothing when neither the name nor the email changes', async () => {
+    const w = staffTestWorld();
+    const s = w.staff.add({ email: 'same@x.local', fullName: 'Nhan Vien' });
 
-    it('enabling restores ACTIVE through auth', async () => {
-      h.accounts.findStaff.mockResolvedValueOnce(staff({ status: 'DISABLED' })).mockResolvedValueOnce(staff());
+    await w.staffAccounts.updateStaff(s.id, { fullName: 'Nhan Vien', email: 'same@x.local' }, 'admin-1');
 
-      await h.service.enableStaff('s1', 'admin-1');
+    expect(w.audit.entries).toEqual([]);
+    expect(w.auth.issuedLinks).toEqual([]);
+  });
 
-      expect(h.auth.changeStatus).toHaveBeenCalledWith('s1', 'ACTIVE');
-      expect(h.audit.record).toHaveBeenCalledWith(expect.objectContaining({ action: 'staff.enable' }));
-    });
+  it('US-1001 AC5: does not mail the invitation when the audit write fails (the transaction rolls back)', async () => {
+    const w = staffTestWorld();
+    const s = w.staff.add();
+    w.audit.failNext = true;
+
+    await expect(w.staffAccounts.updateStaff(s.id, { email: 'new@x.local' }, 'admin-1')).rejects.toThrow('audit down');
+    expect(w.events).not.toContain('commit');
+    expect(w.auth.delivered).toEqual([]);
   });
 });

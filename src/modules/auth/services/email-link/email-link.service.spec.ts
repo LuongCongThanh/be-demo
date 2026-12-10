@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { NotFoundError } from '#src/common/errors/business-errors.js';
 import { EmailLinkService } from '#src/modules/auth/services/email-link/email-link.service.js';
 
-function setup(role: string | null, env: Record<string, string> = {}) {
-  const accounts = { findById: vi.fn().mockResolvedValue(role ? { id: 'u1', role } : null) };
+function setup(role: string | null, env: Record<string, string> = {}, status = 'ACTIVE') {
+  const accounts = { findById: vi.fn().mockResolvedValue(role ? { id: 'u1', email: 'u1@x.local', role, status } : null) };
   const emailTokens = { replace: vi.fn() };
   const tokenService = { generateOpaqueToken: vi.fn().mockReturnValue({ rawToken: 'raw', tokenHash: 'hash' }) };
   const transactionRunner = { run: vi.fn(<T>(work: () => Promise<T>) => work()) };
@@ -27,7 +27,7 @@ describe('EmailLinkService.issueSetPasswordLink', () => {
   });
 
   it('gives an activation link 24 hours', async () => {
-    const h = setup('CUSTOMER');
+    const h = setup('CUSTOMER', {}, 'PENDING');
     const before = Date.now();
 
     await h.service.issueSetPasswordLink('u1', 'ACTIVATION');
@@ -47,5 +47,34 @@ describe('EmailLinkService.issueSetPasswordLink', () => {
 
     await expect(h.service.issueSetPasswordLink('u1', 'PASSWORD_RESET')).rejects.toBeInstanceOf(NotFoundError);
     expect(h.emailTokens.replace).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['PASSWORD_RESET', 'CUSTOMER', 'DISABLED'],
+    ['PASSWORD_RESET', 'STAFF', 'PENDING'],
+    ['ACTIVATION', 'CUSTOMER', 'ACTIVE'],
+    ['INVITATION', 'STAFF', 'DISABLED'],
+  ] as const)(
+    'BR-AUTH-06: re-checks a %s link against the locked %s %s account and issues nothing (a disable or email change won the lock)',
+    async (type, role, status) => {
+      const h = setup(role, {}, status);
+
+      await expect(h.service.tryIssueSetPasswordLink('u1', type, 'u1@x.local')).resolves.toBeNull();
+      await expect(h.service.issueSetPasswordLink('u1', type)).rejects.toThrow('cannot receive');
+      expect(h.emailTokens.replace).not.toHaveBeenCalled();
+    },
+  );
+
+  it('BR-AUTH-06: issues nothing when the email changed after the caller read it, so no link is mailed to the old address', async () => {
+    const h = setup('STAFF');
+
+    await expect(h.service.tryIssueSetPasswordLink('u1', 'PASSWORD_RESET', 'old@x.local')).resolves.toBeNull();
+    expect(h.emailTokens.replace).not.toHaveBeenCalled();
+  });
+
+  it('issues the link when the locked account still has the email the caller read', async () => {
+    const h = setup('STAFF', { CMS_URL: 'https://cms.test' });
+
+    await expect(h.service.tryIssueSetPasswordLink('u1', 'PASSWORD_RESET', 'u1@x.local')).resolves.toBe('https://cms.test/set-password?token=raw');
   });
 });

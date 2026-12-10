@@ -73,6 +73,8 @@
             "type": "boolean"
           },
           "fullName": {
+            "description": "null khi Quản lý shop được mời chưa điền họ tên",
+            "nullable": true,
             "type": "string"
           },
           "id": {
@@ -932,21 +934,10 @@
           "email": {
             "example": "staff@example.com",
             "type": "string"
-          },
-          "name": {
-            "example": "Nguyen Van B",
-            "type": "string"
-          },
-          "password": {
-            "description": "Initial password, same policy as registration",
-            "example": "Abcde@123456789",
-            "type": "string"
           }
         },
         "required": [
-          "email",
-          "name",
-          "password"
+          "email"
         ],
         "type": "object"
       },
@@ -1178,6 +1169,7 @@
             "type": "string"
           },
           "fullName": {
+            "nullable": true,
             "type": "string"
           },
           "id": {
@@ -1203,6 +1195,15 @@
           "interfaceLocale",
           "emailLocale"
         ],
+        "type": "object"
+      },
+      "DisableStaffDto": {
+        "properties": {
+          "reason": {
+            "example": "Đã nghỉ việc",
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "ErrorResponseDto": {
@@ -1389,6 +1390,8 @@
             "type": "boolean"
           },
           "fullName": {
+            "description": "null khi Quản lý shop được mời chưa điền họ tên",
+            "nullable": true,
             "type": "string"
           },
           "id": {
@@ -2296,6 +2299,15 @@
         ],
         "type": "object"
       },
+      "StaffInvitationStatus": {
+        "description": "Status of the latest invitation; null when the account was never invited",
+        "enum": [
+          "PENDING",
+          "ACCEPTED",
+          "EXPIRED"
+        ],
+        "type": "string"
+      },
       "StaffResponseDto": {
         "properties": {
           "createdAt": {
@@ -2305,11 +2317,28 @@
           "email": {
             "type": "string"
           },
+          "fullName": {
+            "description": "null until the invited staff member fills it in; show the email instead",
+            "nullable": true,
+            "type": "string"
+          },
           "id": {
             "type": "string"
           },
-          "name": {
+          "invitationExpiresAt": {
+            "description": "Expiry of the latest invitation; null when never invited",
+            "format": "date-time",
+            "nullable": true,
             "type": "string"
+          },
+          "invitationStatus": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StaffInvitationStatus"
+              }
+            ],
+            "description": "Status of the latest invitation; null when the account was never invited",
+            "nullable": true
           },
           "role": {
             "description": "Fixed role of the account; always STAFF here",
@@ -2334,9 +2363,11 @@
         "required": [
           "id",
           "email",
-          "name",
+          "fullName",
           "status",
           "role",
+          "invitationStatus",
+          "invitationExpiresAt",
           "createdAt",
           "updatedAt"
         ],
@@ -2736,14 +2767,15 @@
       },
       "UpdateStaffDto": {
         "properties": {
-          "name": {
+          "email": {
+            "example": "new-staff@example.com",
+            "type": "string"
+          },
+          "fullName": {
             "example": "Nguyen Van C",
             "type": "string"
           }
         },
-        "required": [
-          "name"
-        ],
         "type": "object"
       },
       "UpdateVariantDto": {
@@ -6899,7 +6931,7 @@
             "bearer": []
           }
         ],
-        "summary": "List staff accounts, newest first (requires ADMINISTRATION_INTERNAL_ACCOUNT_VIEW)",
+        "summary": "List staff accounts with their latest invitation, newest first (requires ADMINISTRATION_INTERNAL_ACCOUNT_VIEW)",
         "tags": [
           "Admin CMS — Staff Management"
         ]
@@ -6984,7 +7016,7 @@
             "bearer": []
           }
         ],
-        "summary": "Create a staff account with an initial password (requires ADMINISTRATION_INTERNAL_ACCOUNT_MANAGE)",
+        "summary": "Invite a staff member by email: creates a pending account without a password and emails a 24-hour invitation link (requires ADMINISTRATION_INTERNAL_ACCOUNT_MANAGE)",
         "tags": [
           "Admin CMS — Staff Management"
         ]
@@ -7070,13 +7102,13 @@
             "bearer": []
           }
         ],
-        "summary": "Get one staff account with its roles (requires ADMINISTRATION_INTERNAL_ACCOUNT_VIEW)",
+        "summary": "Get one staff account with its latest invitation (requires ADMINISTRATION_INTERNAL_ACCOUNT_VIEW)",
         "tags": [
           "Admin CMS — Staff Management"
         ]
       },
       "patch": {
-        "operationId": "AdminStaffController_rename_v1",
+        "operationId": "AdminStaffController_update_v1",
         "parameters": [
           {
             "in": "path",
@@ -7092,6 +7124,112 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/UpdateStaffDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Staff account not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Email is already in use"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change the name and/or email of a staff account; a new email clears the password, ends every session and sends a new invitation (requires ADMINISTRATION_INTERNAL_ACCOUNT_MANAGE)",
+        "tags": [
+          "Admin CMS — Staff Management"
+        ]
+      }
+    },
+    "/api/v1/admin/staff/{id}/disable": {
+      "post": {
+        "operationId": "AdminStaffController_disable_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisableStaffDto"
               }
             }
           },
@@ -7164,93 +7302,7 @@
             "bearer": []
           }
         ],
-        "summary": "Rename a staff account (requires ADMINISTRATION_INTERNAL_ACCOUNT_MANAGE)",
-        "tags": [
-          "Admin CMS — Staff Management"
-        ]
-      }
-    },
-    "/api/v1/admin/staff/{id}/disable": {
-      "post": {
-        "operationId": "AdminStaffController_disable_v1",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/StaffResponseDto"
-                }
-              }
-            },
-            "description": ""
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Invalid input (validation failed or malformed id)"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Missing, invalid, or expired access token"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Authenticated user lacks the required permission or account type"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Staff account not found"
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Rate limit exceeded — retry after the window resets"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Disable a staff account and end all its sessions immediately; idempotent (requires ADMINISTRATION_INTERNAL_ACCOUNT_MANAGE)",
+        "summary": "Disable a staff account: ends all its sessions and pending invitation immediately; idempotent (requires ADMINISTRATION_INTERNAL_ACCOUNT_MANAGE)",
         "tags": [
           "Admin CMS — Staff Management"
         ]
@@ -7336,7 +7388,103 @@
             "bearer": []
           }
         ],
-        "summary": "Re-enable a disabled staff account; idempotent (requires ADMINISTRATION_INTERNAL_ACCOUNT_MANAGE)",
+        "summary": "Re-enable a disabled staff account: ACTIVE when it has a password, otherwise PENDING (send a new invitation); idempotent (requires ADMINISTRATION_INTERNAL_ACCOUNT_MANAGE)",
+        "tags": [
+          "Admin CMS — Staff Management"
+        ]
+      }
+    },
+    "/api/v1/admin/staff/{id}/invitations": {
+      "post": {
+        "operationId": "AdminStaffController_resendInvitation_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Staff account not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Only a pending staff account can be invited again"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Send a new invitation to a pending staff account; the previous link stops working (requires ADMINISTRATION_INTERNAL_ACCOUNT_MANAGE)",
         "tags": [
           "Admin CMS — Staff Management"
         ]
