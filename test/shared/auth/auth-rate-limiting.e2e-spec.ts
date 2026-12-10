@@ -138,12 +138,12 @@ describe('Auth — rate limiting (e2e)', () => {
     expect(statuses.slice(0, -1).every((status) => status === ok)).toBe(true);
   });
 
-  it('applies the default global limit (20/min/IP) to a route with no route-specific @Throttle(), e.g. GET /auth/me', async () => {
+  it('applies the default global limit (20/min/IP) to a route with no route-specific @Throttle(), e.g. GET /me', async () => {
     const statuses: number[] = [];
     for (let i = 0; i < 21; i++) {
       // No Authorization header — each request would 401 on its own merits,
       // but the throttler guard runs first, so the 21st must be 429, not 401.
-      const res = await request(app.getHttpServer()).get('/api/v1/auth/me');
+      const res = await request(app.getHttpServer()).get('/api/v1/me');
       statuses.push(res.status);
     }
 

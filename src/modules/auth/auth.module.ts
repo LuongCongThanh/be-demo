@@ -9,7 +9,7 @@ import { AuthService } from '#src/modules/auth/services/auth.service.js';
 import { AccountLifecycleService } from '#src/modules/auth/services/account/account-lifecycle.service.js';
 import { AccountDisablementRepository } from '#src/modules/auth/services/contracts/account-disablement.repository.js';
 import { PrismaAccountDisablementRepository } from '#src/modules/auth/data/prisma/prisma-account-disablement.repository.js';
-import { CurrentAccountService } from '#src/modules/auth/services/login/current-account.service.js';
+import { ChangePasswordService } from '#src/modules/auth/services/password/change-password.service.js';
 import { GoogleLoginService } from '#src/modules/auth/services/login/google-login.service.js';
 import { PasswordResetService } from '#src/modules/auth/services/password/password-reset.service.js';
 import { PasswordService } from '#src/modules/auth/services/password/password.service.js';
@@ -29,6 +29,7 @@ import { PrismaAccountRepository } from '#src/modules/auth/data/prisma/prisma-ac
 import { PrismaAuthTokenRepository } from '#src/modules/auth/data/prisma/prisma-auth-token.repository.js';
 import { AuthController } from '#src/modules/auth/api/controllers/auth.controller.js';
 import { PasswordController } from '#src/modules/auth/api/controllers/password.controller.js';
+import { AccountPasswordController } from '#src/modules/auth/api/controllers/account-password.controller.js';
 import { JwtStrategy } from '#src/modules/auth/api/guards/jwt.strategy.js';
 import { RefreshTokenCookie } from '#src/modules/auth/utils/refresh-token-cookie.util.js';
 
@@ -58,7 +59,7 @@ import { RefreshTokenCookie } from '#src/modules/auth/utils/refresh-token-cookie
       },
     }),
   ],
-  controllers: [AuthController, PasswordController],
+  controllers: [AuthController, PasswordController, AccountPasswordController],
   providers: [
     AuthService,
     AccountLifecycleService,
@@ -69,7 +70,7 @@ import { RefreshTokenCookie } from '#src/modules/auth/utils/refresh-token-cookie
     PasswordResetService,
     EmailLinkService,
     SetPasswordService,
-    CurrentAccountService,
+    ChangePasswordService,
     PasswordService,
     TokenService,
     RefreshTokenCookie,

@@ -56,7 +56,7 @@ describe('Four actors and the two fixed back-office roles (e2e)', () => {
     return res.body.accessToken;
   }
 
-  it.each(['CUSTOMER', 'STAFF', 'ADMIN'] as const)('login and /auth/me return role "%s" as a single string', async (role) => {
+  it.each(['CUSTOMER', 'STAFF', 'ADMIN'] as const)('login and /me return account type "%s" as a single string', async (role) => {
     const user = await createUser(role);
     const loginRes = await login(user.email, role);
 
@@ -64,8 +64,8 @@ describe('Four actors and the two fixed back-office roles (e2e)', () => {
     expect(loginRes.body.user.role).toBe(role);
     expect(loginRes.body.user).not.toHaveProperty('roles');
 
-    const meRes = await request(app.getHttpServer()).get('/api/v1/auth/me').set('Authorization', `Bearer ${loginRes.body.accessToken}`).expect(200);
-    expect(meRes.body.role).toBe(role);
+    const meRes = await request(app.getHttpServer()).get('/api/v1/me').set('Authorization', `Bearer ${loginRes.body.accessToken}`).expect(200);
+    expect(meRes.body.accountType).toBe(role);
     expect(meRes.body).not.toHaveProperty('roles');
   });
 
@@ -73,14 +73,15 @@ describe('Four actors and the two fixed back-office roles (e2e)', () => {
     ['CUSTOMER', []],
     ['STAFF', STAFF_PERMISSIONS],
     ['ADMIN', ADMIN_PERMISSIONS],
-  ] as const)('/auth/me returns the permissions of %s from the code constants; the token carries none', async (role, expected) => {
+  ] as const)('/me returns the permissions of %s from the code constants; the token carries none', async (role, expected) => {
     const token = await tokenFor(role);
     const claims = new JwtService().decode<Record<string, unknown>>(token);
     expect(claims).not.toHaveProperty('permissions');
     expect(claims).not.toHaveProperty('roles');
 
-    const meRes = await request(app.getHttpServer()).get('/api/v1/auth/me').set('Authorization', `Bearer ${token}`).expect(200);
-    expect(meRes.body.permissions).toEqual([...expected].sort());
+    const meRes = await request(app.getHttpServer()).get('/api/v1/me').set('Authorization', `Bearer ${token}`).expect(200);
+    // Customers have no permissions field at all (user-profile.md §4.2).
+    expect(meRes.body.permissions ?? []).toEqual([...expected].sort());
   });
 
   it('refuses login for a DISABLED account', async () => {
@@ -157,6 +158,6 @@ describe('Four actors and the two fixed back-office roles (e2e)', () => {
     const jwt = new JwtService({ secret: app.get(ConfigService).getOrThrow<string>('JWT_ACCESS_SECRET') });
     const legacy = jwt.sign({ sub: user.id, email: user.email, roles: ['ADMIN'], legacyVersion: 0 });
 
-    await request(app.getHttpServer()).get('/api/v1/auth/me').set('Authorization', `Bearer ${legacy}`).expect(401);
+    await request(app.getHttpServer()).get('/api/v1/me').set('Authorization', `Bearer ${legacy}`).expect(401);
   });
 });

@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { ConflictError } from '#src/common/errors/business-errors.js';
+import { ConflictError, NotFoundError } from '#src/common/errors/business-errors.js';
 import { MailSender } from '#src/infrastructure/mail/mail.port.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import { AccountRepository } from '#src/modules/auth/services/contracts/account.repository.js';
@@ -7,7 +7,7 @@ import { AccountDisablementRepository } from '#src/modules/auth/services/contrac
 import { AuthTokenRepository } from '#src/modules/auth/services/contracts/auth-token.repository.js';
 import { EmailTokenRepository } from '#src/modules/auth/services/contracts/email-token.repository.js';
 import { sendBestEffort } from '#src/modules/auth/utils/send-best-effort.util.js';
-import type { AccountStatus } from '#src/modules/auth/models/account.model.js';
+import type { AccountStatus, SignInMethods } from '#src/modules/auth/models/account.model.js';
 import { EmailTokenType } from '#src/modules/auth/models/email-token.model.js';
 import { invitationViewOf, type InvitationView } from '#src/modules/auth/models/invitation.model.js';
 import { ADMIN_NOT_DISABLED, EMAIL_IN_USE_MESSAGE } from '#src/modules/auth/models/auth-rules.js';
@@ -87,6 +87,12 @@ export class AccountLifecycleService {
   }
 
   /** Lời mời gần nhất của từng Tài khoản; Tài khoản chưa từng được mời không có trong kết quả. */
+  async signInMethodsOf(accountId: string): Promise<SignInMethods> {
+    const account = await this.accounts.findById(accountId);
+    if (!account) throw new NotFoundError('Account not found');
+    return { hasPassword: account.passwordHash !== null, googleLinked: account.googleSubject !== null };
+  }
+
   async invitationsOf(accountIds: string[]): Promise<Map<string, InvitationView>> {
     const now = new Date();
     const latest = await this.emailTokens.findLatestOfType(accountIds, EmailTokenType.INVITATION);

@@ -66,9 +66,9 @@ describe('Me — Customer profile (e2e)', () => {
     expect((await me(customer).expect(200)).body).toEqual(before);
   });
 
-  it('is 401 without a token and 403 for Staff and Admin', async () => {
+  it('is 401 without a token; Staff and Admin edit their own name (internal accounts: me-account.e2e-spec.ts)', async () => {
     await request(server()).patch('/api/v1/me').send({ fullName: 'X' }).expect(401);
-    await patch(staff, { fullName: 'X' }).expect(403);
-    await patch(admin, { fullName: 'X' }).expect(403);
+    await patch(staff, { fullName: 'X' }).expect(200);
+    await patch(admin, { fullName: 'X' }).expect(200);
   });
 });

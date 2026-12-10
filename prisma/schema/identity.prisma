@@ -79,6 +79,9 @@ model RefreshToken {
   tokenHash String    @unique @map("token_hash")
   expiresAt DateTime  @map("expires_at") @db.Timestamptz(6)
   revokedAt DateTime? @map("revoked_at") @db.Timestamptz(6)
+  /// Set together with revokedAt only when the token was rotated. Presenting a rotated token again is reuse
+  /// (BR-AUTH-05); a token revoked by logout, logout-all, a password change or disabling is just invalid.
+  rotatedAt DateTime? @map("rotated_at") @db.Timestamptz(6)
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)

@@ -92,7 +92,7 @@ Các mục 1–8 là thiết kế mục tiêu. Cơ chế dùng chung chưa có h
 - Kiểm chữ ký VNPay/MoMo có code trong `src/modules/payment/infrastructure/` nhưng chưa route IPN/webhook nào gọi tới.
 - `OwnedResource`/`OwnershipGuard` có code và unit spec nhưng chưa route nào gắn.
 - Chỉ Tài khoản `ACTIVE` được đăng nhập, refresh (refresh khoá dòng `users` rồi đọc lại trạng thái và `session_version`) và dùng access token (`JwtStrategy`); `PENDING` là Chờ kích hoạt, chưa có mật khẩu. Đăng ký, gửi lại Link kích hoạt và quên mật khẩu phát link `auth_email_tokens` dùng ở `POST /auth/set-password` (Ticket 96, 103); mã 6 chữ số đã gỡ. Chống dò email ở các route này chỉ dựa trên phản hồi giống nhau và `EmailThrottlerGuard` trong bộ nhớ. Kiểm `session_version` đọc thẳng PostgreSQL, chưa có cache Redis.
-- Luồng xác thực còn chạy theo cách trước [ADR 0022](../adr/0022-two-fixed-roles-and-link-based-activation.md) (`logout-all` chưa tăng `session_version`, Lời mời, chuyển dữ liệu cũ, Google chưa thu đồng ý...): danh sách duy nhất ở [modules/auth.md §10](./modules/auth.md#10-hiện-trạng-triển-khai-as-built).
+- Luồng xác thực còn chạy theo cách trước [ADR 0022](../adr/0022-two-fixed-roles-and-link-based-activation.md) (chuyển dữ liệu cũ, Google chưa thu đồng ý...): danh sách duy nhất ở [modules/auth.md §10](./modules/auth.md#10-hiện-trạng-triển-khai-as-built).
 
 ## 10. Sơ đồ
 

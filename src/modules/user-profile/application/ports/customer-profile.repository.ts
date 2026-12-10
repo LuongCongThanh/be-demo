@@ -5,12 +5,12 @@ import type {
   ProfileChanges,
 } from '#src/modules/user-profile/domain/customer-profile.model.js';
 
-/** Đọc/ghi Hồ sơ Khách hàng (cột hồ sơ của `users`) và sổ địa chỉ `customer_addresses`. */
+/** Đọc/ghi cột hồ sơ của `users` (mọi loại Tài khoản, `/me`) và sổ địa chỉ `customer_addresses` của Khách hàng. */
 export abstract class CustomerProfileRepository {
   /** Ném lỗi "không tìm thấy" của Prisma (bộ lọc đổi thành 404) khi Tài khoản không tồn tại. */
   abstract getById(id: string): Promise<CustomerProfileRecord>;
-  /** Chỉ Tài khoản CUSTOMER; ngược lại ném lỗi "không tìm thấy" của Prisma. */
-  abstract updateCustomerProfile(id: string, changes: ProfileChanges): Promise<CustomerProfileRecord>;
+  /** Mọi loại Tài khoản; service chặn trường chỉ Khách hàng có. Không tồn tại: lỗi "không tìm thấy" của Prisma. */
+  abstract updateProfile(id: string, changes: ProfileChanges): Promise<CustomerProfileRecord>;
 
   /** Địa chỉ mặc định trước, rồi mới nhất trước. */
   abstract listAddresses(userId: string): Promise<CustomerAddress[]>;

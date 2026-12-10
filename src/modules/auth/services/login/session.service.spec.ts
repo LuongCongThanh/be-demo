@@ -10,14 +10,15 @@ function createHarness() {
     findByEmail: vi.fn().mockResolvedValue(null),
     // Tài khoản đọc sau khi khoá dòng `users` trong giao dịch refresh.
     findById: vi.fn().mockResolvedValue({ id: 'user-1', email: 'user@example.com', sessionVersion: 0, role: 'CUSTOMER', status: 'ACTIVE' }),
+    bumpSessionVersion: vi.fn().mockResolvedValue(undefined),
   };
   const transactionRunner = { run: vi.fn(<T>(work: () => Promise<T>) => work()) };
 
   const tokens = {
     findRefreshSession: vi.fn().mockResolvedValue(null),
-    // true by default (the rotation claim succeeds); tests override to
-    // false to simulate losing the race to a concurrent /auth/refresh call.
-    claimRefreshToken: vi.fn().mockResolvedValue(true),
+    // 'claimed' by default; 'rotated' simulates losing the race to a concurrent /auth/refresh call,
+    // 'revoked' a token revoked meanwhile by logout-all, a password change or disabling.
+    claimRefreshToken: vi.fn().mockResolvedValue('claimed'),
     revokeRefreshToken: vi.fn().mockResolvedValue(undefined),
     revokeRefreshTokensOf: vi.fn().mockResolvedValue(undefined),
   };
@@ -212,6 +213,7 @@ describe('SessionService.refreshToken', () => {
       id: 'token-1',
       userId: 'user-1',
       revokedAt: null,
+      rotatedAt: null,
       expiresAt: new Date(Date.now() + 60_000),
       user: { id: 'user-1', email: 'user@example.com', sessionVersion: 0, role: 'CUSTOMER' },
       ...overrides,
@@ -233,16 +235,36 @@ describe('SessionService.refreshToken', () => {
     expect(tokens.findRefreshSession).toHaveBeenCalledWith('hash-of-unknown-token');
   });
 
-  it('detects reuse of an already-revoked token: rejects and revokes every other session of that user', async () => {
-    // A revokedAt != null means this exact token already went through
-    // rotation once — someone else presenting it again means it leaked.
+  it('BR-AUTH-05: detects reuse of an already-rotated token: rejects and revokes every other session of that user', async () => {
+    // rotatedAt != null means this exact token already went through rotation once — someone else presenting it
+    // again means it leaked.
     const { service, tokens } = createHarness();
-    tokens.findRefreshSession.mockResolvedValue(validRefreshTokenRecord({ revokedAt: new Date() }));
+    tokens.findRefreshSession.mockResolvedValue(validRefreshTokenRecord({ revokedAt: new Date(), rotatedAt: new Date() }));
 
     await expect(service.refreshToken('reused-token')).rejects.toThrow(
       new UnauthenticatedError('Refresh token has been revoked — all login sessions have been logged out for security reasons'),
     );
     expect(tokens.revokeRefreshTokensOf).toHaveBeenCalledWith(['user-1']);
+  });
+
+  it('BR-AUTH-06: rejects a token revoked by logout-all or a password change without revoking the sessions issued after it', async () => {
+    // Another device refreshing with its old token after a password change must not log out the browser that
+    // changed the password.
+    const { service, tokens } = createHarness();
+    tokens.findRefreshSession.mockResolvedValue(validRefreshTokenRecord({ revokedAt: new Date() }));
+
+    await expect(service.refreshToken('revoked-token')).rejects.toThrow(new UnauthenticatedError('Invalid refresh token'));
+    expect(tokens.revokeRefreshTokensOf).not.toHaveBeenCalled();
+    expect(tokens.claimRefreshToken).not.toHaveBeenCalled();
+  });
+
+  it('BR-AUTH-06: a token revoked between the read and the claim is rejected without revoking the other sessions', async () => {
+    const { service, tokens } = createHarness();
+    tokens.findRefreshSession.mockResolvedValue(validRefreshTokenRecord());
+    tokens.claimRefreshToken.mockResolvedValue('revoked');
+
+    await expect(service.refreshToken('valid-token')).rejects.toThrow(new UnauthenticatedError('Invalid refresh token'));
+    expect(tokens.revokeRefreshTokensOf).not.toHaveBeenCalled();
   });
 
   it('throws UnauthenticatedError when the token has expired', async () => {
@@ -260,7 +282,7 @@ describe('SessionService.refreshToken', () => {
     // (matches zero rows).
     const { service, tokens } = createHarness();
     tokens.findRefreshSession.mockResolvedValue(validRefreshTokenRecord());
-    tokens.claimRefreshToken.mockResolvedValue(false);
+    tokens.claimRefreshToken.mockResolvedValue('rotated');
 
     await expect(service.refreshToken('valid-token')).rejects.toThrow(
       new UnauthenticatedError('Refresh token has been revoked — all login sessions have been logged out for security reasons'),
@@ -327,11 +349,24 @@ describe('SessionService.logout', () => {
 });
 
 describe('SessionService.logoutAll', () => {
-  it('revokes every not-yet-revoked refresh token belonging to the user', async () => {
-    const { service, tokens } = createHarness();
+  it('BR-AUTH-06: under the account lock, bumps the session version and revokes every refresh token in one transaction', async () => {
+    const { service, tokens, accounts, transactionRunner } = createHarness();
+    const order: string[] = [];
+    accounts.findById.mockImplementation(() => (order.push('lock'), Promise.resolve({ id: 'user-1', status: 'ACTIVE' })));
+    accounts.bumpSessionVersion.mockImplementation(() => (order.push('bump'), Promise.resolve()));
+    tokens.revokeRefreshTokensOf.mockImplementation(() => (order.push('revoke'), Promise.resolve()));
+    transactionRunner.run.mockImplementation(async <T>(work: () => Promise<T>) => {
+      order.push('begin');
+      const result = await work();
+      order.push('commit');
+      return result;
+    });
 
     await service.logoutAll('user-1');
 
+    expect(accounts.findById).toHaveBeenCalledWith('user-1', { lockForUpdate: true });
+    expect(accounts.bumpSessionVersion).toHaveBeenCalledWith('user-1');
     expect(tokens.revokeRefreshTokensOf).toHaveBeenCalledWith(['user-1']);
+    expect(order).toEqual(['begin', 'lock', 'bump', 'revoke', 'commit']);
   });
 });

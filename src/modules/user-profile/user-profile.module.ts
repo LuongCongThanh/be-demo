@@ -10,7 +10,9 @@ import { StaffInvitationService } from '#src/modules/user-profile/application/st
 import { StaffStatusService } from '#src/modules/user-profile/application/staff-status.service.js';
 import { PrismaCustomerProfileRepository } from '#src/modules/user-profile/infrastructure/prisma-customer-profile.repository.js';
 import { PrismaStaffAccountRepository } from '#src/modules/user-profile/infrastructure/prisma-staff-account.repository.js';
-import { MeController } from '#src/modules/user-profile/storefront/controllers/me.controller.js';
+import { MeController } from '#src/modules/user-profile/presentation/controllers/me.controller.js';
+import { MeAddressesController } from '#src/modules/user-profile/storefront/controllers/me-addresses.controller.js';
+import { MyAccountService } from '#src/modules/user-profile/application/my-account.service.js';
 
 /**
  * Thông tin cá nhân của Tài khoản: Hồ sơ và sổ địa chỉ của Khách hàng (`/me*`), Admin quản lý
@@ -19,9 +21,10 @@ import { MeController } from '#src/modules/user-profile/storefront/controllers/m
  */
 @Module({
   imports: [AuthModule, AuditModule],
-  controllers: [MeController, AdminStaffController],
+  controllers: [MeController, MeAddressesController, AdminStaffController],
   providers: [
     CustomerProfileService,
+    MyAccountService,
     StaffAccountService,
     StaffInvitationService,
     StaffStatusService,

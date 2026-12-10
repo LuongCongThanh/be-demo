@@ -6,7 +6,7 @@
  * Mã ổn định cho lỗi mà client phải rẽ nhánh giao diện (ADR 0025). Thuộc API Contract: đổi hoặc bỏ một mã là
  * Breaking Change. Lỗi chống dò tài khoản (BR-AUTH-01, BR-AUTH-08) không bao giờ có mã.
  */
-export const ERROR_CODES = ['invalid_link', 'consent_required'] as const;
+export const ERROR_CODES = ['invalid_link', 'consent_required', 'password_not_set', 'current_password_incorrect'] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 
 export interface BusinessErrorOptions extends ErrorOptions {

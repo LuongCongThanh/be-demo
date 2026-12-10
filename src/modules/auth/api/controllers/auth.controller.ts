@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, Req, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Post, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiAcceptedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Authorize } from '#src/security/authorization/permissions/authorize.decorator.js';
 import type { Request, Response } from 'express';
@@ -8,7 +8,6 @@ import { ResendActivationDto } from '#src/modules/auth/api/dto/resend-activation
 import { LoginDto } from '#src/modules/auth/api/dto/login.dto.js';
 import { LoginResponseDto } from '#src/modules/auth/api/dto/login-response.dto.js';
 import { RefreshResponseDto } from '#src/modules/auth/api/dto/refresh-response.dto.js';
-import { MeResponseDto } from '#src/modules/auth/api/dto/auth-user-response.dto.js';
 import { MessageResponseDto } from '#src/modules/auth/api/dto/message-response.dto.js';
 import { ApiErrorResponses } from '#src/common/swagger/api-error-responses.decorator.js';
 import { API_TAGS } from '#src/common/swagger/api-tags.js';
@@ -16,7 +15,6 @@ import { RegistrationService } from '#src/modules/auth/services/signup/registrat
 import { GoogleLoginService } from '#src/modules/auth/services/login/google-login.service.js';
 import { RefreshTokenCookie } from '#src/modules/auth/utils/refresh-token-cookie.util.js';
 import { SessionService } from '#src/modules/auth/services/login/session.service.js';
-import { CurrentAccountService } from '#src/modules/auth/services/login/current-account.service.js';
 import { RegisterDto } from '#src/modules/auth/api/dto/register.dto.js';
 import { CurrentUser } from '#src/security/authentication/current-user.decorator.js';
 import type { JwtPayload } from '#src/security/contracts/jwt-payload.js';
@@ -36,7 +34,6 @@ export class AuthController {
     private readonly registrationService: RegistrationService,
     private readonly sessionService: SessionService,
     private readonly googleLoginService: GoogleLoginService,
-    private readonly currentAccountService: CurrentAccountService,
     private readonly refreshCookie: RefreshTokenCookie,
   ) {}
 
@@ -128,15 +125,6 @@ export class AuthController {
     return { accessToken };
   }
 
-  @Get('me')
-  @Authorize()
-  @ApiOperation({ summary: 'Get the currently authenticated user' })
-  @ApiOkResponse({ type: MeResponseDto })
-  @ApiErrorResponses(401)
-  getMe(@CurrentUser() user: JwtPayload): Promise<MeResponseDto> {
-    return this.currentAccountService.getMe(user.sub);
-  }
-
   @Authorize()
   @Post('logout')
   @HttpCode(HttpStatus.OK)
@@ -158,7 +146,7 @@ export class AuthController {
   @Authorize()
   @Post('logout-all')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Log out of all sessions (revokes every refresh token of the current user)' })
+  @ApiOperation({ summary: 'Log out of every session: all access tokens and refresh tokens of the current user stop working' })
   @ApiOkResponse({ type: MessageResponseDto })
   @ApiErrorResponses(401)
   async logoutAll(@CurrentUser() user: JwtPayload, @Res({ passthrough: true }) response: Response): Promise<MessageResponseDto> {

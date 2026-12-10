@@ -1,146 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { ConflictError } from '#src/common/errors/business-errors.js';
-import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
-import { MailSender } from '#src/infrastructure/mail/mail.port.js';
+import { ConflictError, NotFoundError } from '#src/common/errors/business-errors.js';
 import { AccountLifecycleService } from '#src/modules/auth/services/account/account-lifecycle.service.js';
-import { AccountRepository } from '#src/modules/auth/services/contracts/account.repository.js';
-import { AccountDisablementRepository, type NewAccountDisablement } from '#src/modules/auth/services/contracts/account-disablement.repository.js';
-import { AuthTokenRepository } from '#src/modules/auth/services/contracts/auth-token.repository.js';
-import { EmailTokenRepository } from '#src/modules/auth/services/contracts/email-token.repository.js';
-import type { Account, AccountStatus, SessionState } from '#src/modules/auth/models/account.model.js';
-import type { EmailTokenRecord, EmailTokenType } from '#src/modules/auth/models/email-token.model.js';
-
-const notUsed = (): never => {
-  throw new Error('not used by AccountLifecycleService');
-};
-
-/** In-memory `users`: enough of the port for the lifecycle use cases; the rest is not reachable from this service. */
-class InMemoryAccounts extends AccountRepository {
-  readonly rows = new Map<string, Account>();
-  private nextId = 1;
-
-  add(over: Partial<Account> = {}): Account {
-    const account: Account = {
-      id: `u${this.nextId++}`,
-      email: `user${this.nextId}@x.local`,
-      passwordHash: 'hash',
-      fullName: null,
-      phone: null,
-      role: 'STAFF',
-      status: 'ACTIVE',
-      sessionVersion: 0,
-      emailVerifiedAt: new Date(0),
-      interfaceLocale: 'vi',
-      emailLocale: 'vi',
-      googleSubject: null,
-      ...over,
-    };
-    this.rows.set(account.id, account);
-    return account;
-  }
-
-  async findByEmail(email: string): Promise<Account | null> {
-    return [...this.rows.values()].find((a) => a.email.toLowerCase() === email.toLowerCase()) ?? null;
-  }
-  async getById(id: string): Promise<Account> {
-    const account = this.rows.get(id);
-    if (!account) throw new Error(`no account ${id}`);
-    return account;
-  }
-  async findById(id: string): Promise<Account | null> {
-    return this.rows.get(id) ?? null;
-  }
-  async findSessionState(id: string): Promise<SessionState | null> {
-    const a = this.rows.get(id);
-    return a ? { sessionVersion: a.sessionVersion, role: a.role, status: a.status } : null;
-  }
-  async createInvitedStaff(email: string): Promise<string> {
-    return this.add({ email, passwordHash: null, status: 'PENDING', emailVerifiedAt: null }).id;
-  }
-  async changeEmail(id: string, email: string, status: AccountStatus): Promise<void> {
-    const a = await this.getById(id);
-    Object.assign(a, { email, status, passwordHash: null, emailVerifiedAt: null, sessionVersion: a.sessionVersion + 1 });
-  }
-  async updateStatus(id: string, status: AccountStatus): Promise<void> {
-    const a = await this.getById(id);
-    Object.assign(a, { status, sessionVersion: status === 'ACTIVE' ? a.sessionVersion : a.sessionVersion + 1 });
-  }
-  findByGoogleSubjectOrEmail = notUsed;
-  createGoogleCustomer = notUsed;
-  createPendingCustomer = notUsed;
-  linkGoogle = notUsed;
-  setPasswordFromLink = notUsed;
-}
-
-class InMemoryDisablements extends AccountDisablementRepository {
-  readonly rows: NewAccountDisablement[] = [];
-  async record(disablement: NewAccountDisablement): Promise<void> {
-    this.rows.push(disablement);
-  }
-}
-
-class InMemoryRefreshTokens extends AuthTokenRepository {
-  readonly revokedFor: string[] = [];
-  async revokeRefreshTokensOf(userIds: string[]): Promise<void> {
-    this.revokedFor.push(...userIds);
-  }
-  createRefreshToken = notUsed;
-  findRefreshSession = notUsed;
-  claimRefreshToken = notUsed;
-  revokeRefreshToken = notUsed;
-}
-
-class InMemoryEmailTokens extends EmailTokenRepository {
-  readonly rows: (EmailTokenRecord & { tokenHash: string; createdAt: number })[] = [];
-  private clock = 0;
-
-  async replace(userId: string, type: EmailTokenType, tokenHash: string, expiresAt: Date): Promise<void> {
-    await this.revokeUsable(userId, type);
-    this.rows.push({ id: tokenHash, userId, type, tokenHash, expiresAt, usedAt: null, revokedAt: null, createdAt: this.clock++ });
-  }
-  async revokeUsable(userId: string, type: EmailTokenType): Promise<void> {
-    for (const t of this.usable(userId)) if (t.type === type) t.revokedAt = new Date();
-  }
-  async revokeAllUsable(userId: string): Promise<void> {
-    for (const t of this.usable(userId)) t.revokedAt = new Date();
-  }
-  async findByHash(tokenHash: string): Promise<EmailTokenRecord | null> {
-    return this.rows.find((t) => t.tokenHash === tokenHash) ?? null;
-  }
-  async findLatestOfType(userIds: string[], type: EmailTokenType): Promise<EmailTokenRecord[]> {
-    return userIds.flatMap((userId) => {
-      const mine = this.rows.filter((t) => t.userId === userId && t.type === type);
-      return mine.length ? [mine.reduce((a, b) => (b.createdAt > a.createdAt ? b : a))] : [];
-    });
-  }
-  async consume(token: Pick<EmailTokenRecord, 'id'>): Promise<boolean> {
-    const row = this.rows.find((t) => t.id === token.id && !t.usedAt && !t.revokedAt);
-    if (row) row.usedAt = new Date();
-    return !!row;
-  }
-  private usable(userId: string) {
-    return this.rows.filter((t) => t.userId === userId && !t.usedAt && !t.revokedAt);
-  }
-}
-
-class RecordingMailer extends MailSender {
-  readonly invitations: { to: string; link: string }[] = [];
-  failNext = false;
-  async sendStaffInvitation(to: string, link: string): Promise<void> {
-    if (this.failNext) throw new Error('smtp down');
-    this.invitations.push({ to, link });
-  }
-  sendActivationLink = notUsed;
-  sendPasswordResetLink = notUsed;
-  sendSignupAttempt = notUsed;
-}
-
-/** Runs the work directly; a thrown error is what the real runner turns into a rollback. */
-class PassThroughTransactionRunner extends TransactionRunner {
-  async run<T>(work: () => Promise<T>): Promise<T> {
-    return work();
-  }
-}
+import {
+  InMemoryAccounts,
+  InMemoryDisablements,
+  InMemoryEmailTokens,
+  InMemoryRefreshTokens,
+  PassThroughTransactionRunner,
+  RecordingMailer,
+} from '#src/modules/auth/testing/auth-test-fakes.js';
 
 function setup() {
   const accounts = new InMemoryAccounts();
@@ -269,5 +137,33 @@ describe('AccountLifecycleService', () => {
     await expect(h.service.deliverInvitation('s@x.local', 'link-2')).resolves.toBeUndefined();
 
     expect(h.mailer.invitations).toEqual([{ to: 's@x.local', link: 'link-1' }]);
+  });
+
+  describe('signInMethodsOf', () => {
+    it.each([
+      [
+        { passwordHash: 'hash', googleSubject: null },
+        { hasPassword: true, googleLinked: false },
+      ],
+      [
+        { passwordHash: null, googleSubject: 'g-1' },
+        { hasPassword: false, googleLinked: true },
+      ],
+      [
+        { passwordHash: 'legacy-hash', googleSubject: 'g-2' },
+        { hasPassword: true, googleLinked: true },
+      ],
+    ])('US-507 AC3: %o reports %o', async (over, expected) => {
+      const { service, accounts } = setup();
+      const account = accounts.add({ role: 'CUSTOMER', ...over });
+
+      await expect(service.signInMethodsOf(account.id)).resolves.toEqual(expected);
+    });
+
+    it('an unknown account is 404', async () => {
+      const { service } = setup();
+
+      await expect(service.signInMethodsOf('missing')).rejects.toBeInstanceOf(NotFoundError);
+    });
   });
 });

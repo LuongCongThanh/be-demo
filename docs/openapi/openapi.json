@@ -479,6 +479,23 @@
         ],
         "type": "object"
       },
+      "ChangePasswordDto": {
+        "properties": {
+          "currentPassword": {
+            "example": "OldAbcde@123456789",
+            "type": "string"
+          },
+          "newPassword": {
+            "example": "NewAbcde@123456789",
+            "type": "string"
+          }
+        },
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ],
+        "type": "object"
+      },
       "CheckoutLineInputDto": {
         "properties": {
           "quantity": {
@@ -1156,47 +1173,6 @@
         ],
         "type": "object"
       },
-      "CustomerProfileResponseDto": {
-        "properties": {
-          "email": {
-            "type": "string"
-          },
-          "emailLocale": {
-            "enum": [
-              "vi",
-              "en"
-            ],
-            "type": "string"
-          },
-          "fullName": {
-            "nullable": true,
-            "type": "string"
-          },
-          "id": {
-            "type": "string"
-          },
-          "interfaceLocale": {
-            "enum": [
-              "vi",
-              "en"
-            ],
-            "type": "string"
-          },
-          "phone": {
-            "nullable": true,
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "email",
-          "fullName",
-          "phone",
-          "interfaceLocale",
-          "emailLocale"
-        ],
-        "type": "object"
-      },
       "DisableStaffDto": {
         "properties": {
           "reason": {
@@ -1212,7 +1188,9 @@
             "description": "Mã ổn định để client rẽ nhánh giao diện; chỉ có ở vài lỗi (ADR 0025). Rẽ nhánh theo trường này, không theo `message`",
             "enum": [
               "invalid_link",
-              "consent_required"
+              "consent_required",
+              "password_not_set",
+              "current_password_incorrect"
             ],
             "example": "invalid_link",
             "type": "string"
@@ -1383,22 +1361,51 @@
       },
       "MeResponseDto": {
         "properties": {
+          "accountType": {
+            "enum": [
+              "CUSTOMER",
+              "STAFF",
+              "ADMIN"
+            ],
+            "type": "string"
+          },
           "email": {
             "type": "string"
           },
-          "emailVerified": {
-            "type": "boolean"
+          "emailLocale": {
+            "description": "Customer accounts only",
+            "enum": [
+              "vi",
+              "en"
+            ],
+            "type": "string"
           },
           "fullName": {
-            "description": "null khi Quản lý shop được mời chưa điền họ tên",
+            "description": "Null for an invited staff account that has not filled it in yet",
             "nullable": true,
             "type": "string"
+          },
+          "googleLinked": {
+            "description": "Customer accounts only. True when a Google account is linked",
+            "type": "boolean"
+          },
+          "hasPassword": {
+            "description": "Customer accounts only. True when the account has a password (forgot password sets one)",
+            "type": "boolean"
           },
           "id": {
             "type": "string"
           },
+          "interfaceLocale": {
+            "description": "Customer accounts only",
+            "enum": [
+              "vi",
+              "en"
+            ],
+            "type": "string"
+          },
           "permissions": {
-            "description": "Permissions of the fixed role given by the account type: every permission for ADMIN, the staff set for STAFF, none for CUSTOMER",
+            "description": "Internal accounts only: every permission for ADMIN, the staff set for STAFF",
             "example": [
               "CATALOG_PRODUCT_VIEW"
             ],
@@ -1407,22 +1414,25 @@
             },
             "type": "array"
           },
+          "phone": {
+            "description": "Customer accounts only",
+            "nullable": true,
+            "type": "string"
+          },
           "role": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/AccountType"
-              }
+            "description": "Internal accounts only: the fixed role",
+            "enum": [
+              "STAFF",
+              "ADMIN"
             ],
-            "example": "CUSTOMER"
+            "type": "string"
           }
         },
         "required": [
           "id",
           "email",
           "fullName",
-          "role",
-          "emailVerified",
-          "permissions"
+          "accountType"
         ],
         "type": "object"
       },
@@ -1594,7 +1604,7 @@
         "type": "string"
       },
       "Permission": {
-        "description": "Permissions of the fixed role given by the account type: every permission for ADMIN, the staff set for STAFF, none for CUSTOMER",
+        "description": "Internal accounts only: every permission for ADMIN, the staff set for STAFF",
         "enum": [
           "CATALOG_PRODUCT_VIEW",
           "CATALOG_PRODUCT_MANAGE",
@@ -2621,35 +2631,6 @@
         },
         "type": "object"
       },
-      "UpdateCustomerProfileDto": {
-        "properties": {
-          "emailLocale": {
-            "enum": [
-              "vi",
-              "en"
-            ],
-            "example": "en",
-            "type": "string"
-          },
-          "fullName": {
-            "example": "Nguyen Van A",
-            "type": "string"
-          },
-          "interfaceLocale": {
-            "enum": [
-              "vi",
-              "en"
-            ],
-            "example": "vi",
-            "type": "string"
-          },
-          "phone": {
-            "example": "0912345678",
-            "type": "string"
-          }
-        },
-        "type": "object"
-      },
       "UpdateImageDto": {
         "properties": {
           "altText": {
@@ -2672,6 +2653,38 @@
           "storageKey": {
             "description": "Object storage key, not an absolute URL",
             "example": "products/tshirt-basic/white-1.jpg",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateMeDto": {
+        "properties": {
+          "emailLocale": {
+            "description": "Customer accounts only",
+            "enum": [
+              "vi",
+              "en"
+            ],
+            "example": "en",
+            "type": "string"
+          },
+          "fullName": {
+            "example": "Nguyen Van A",
+            "type": "string"
+          },
+          "interfaceLocale": {
+            "description": "Customer accounts only",
+            "enum": [
+              "vi",
+              "en"
+            ],
+            "example": "vi",
+            "type": "string"
+          },
+          "phone": {
+            "description": "Customer accounts only",
+            "example": "0912345678",
             "type": "string"
           }
         },
@@ -8254,54 +8267,7 @@
             "bearer": []
           }
         ],
-        "summary": "Log out of all sessions (revokes every refresh token of the current user)",
-        "tags": [
-          "Storefront — Authentication"
-        ]
-      }
-    },
-    "/api/v1/auth/me": {
-      "get": {
-        "operationId": "AuthController_getMe_v1",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MeResponseDto"
-                }
-              }
-            },
-            "description": ""
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Missing, invalid, or expired access token"
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Rate limit exceeded — retry after the window resets"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Get the currently authenticated user",
+        "summary": "Log out of every session: all access tokens and refresh tokens of the current user stop working",
         "tags": [
           "Storefront — Authentication"
         ]
@@ -9489,7 +9455,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CustomerProfileResponseDto"
+                  "$ref": "#/components/schemas/MeResponseDto"
                 }
               }
             },
@@ -9505,16 +9471,6 @@
             },
             "description": "Missing, invalid, or expired access token"
           },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Authenticated user lacks the required permission or account type"
-          },
           "429": {
             "content": {
               "application/json": {
@@ -9531,7 +9487,7 @@
             "bearer": []
           }
         ],
-        "summary": "Get the signed-in customer profile (CUSTOMER only)",
+        "summary": "Get the signed-in account; internal accounts also get their role and permissions",
         "tags": [
           "Storefront — Authentication"
         ]
@@ -9543,7 +9499,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateCustomerProfileDto"
+                "$ref": "#/components/schemas/UpdateMeDto"
               }
             }
           },
@@ -9554,11 +9510,31 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CustomerProfileResponseDto"
+                  "$ref": "#/components/schemas/MeResponseDto"
                 }
               }
             },
             "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input, or a customer-only field sent by an internal account"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
           },
           "429": {
             "content": {
@@ -9576,7 +9552,7 @@
             "bearer": []
           }
         ],
-        "summary": "Update the signed-in customer profile",
+        "summary": "Update the signed-in account: name for everyone; phone and languages for customers only. Email cannot be changed",
         "tags": [
           "Storefront — Authentication"
         ]
@@ -9755,6 +9731,73 @@
           }
         ],
         "summary": "Update a customer delivery address",
+        "tags": [
+          "Storefront — Authentication"
+        ]
+      }
+    },
+    "/api/v1/me/password": {
+      "put": {
+        "operationId": "AccountPasswordController_changePassword_v1",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input; `code: current_password_incorrect` when the current password is wrong; `code: password_not_set` when the account has no password yet (use forgot password)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Not signed in, or the session ended meanwhile (logout-all, password reset, disabled)"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change the password of the signed-in account: every other session ends and this browser gets a new token pair (refresh token as an HttpOnly cookie)",
         "tags": [
           "Storefront — Authentication"
         ]

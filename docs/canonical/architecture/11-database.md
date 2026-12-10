@@ -214,16 +214,17 @@ UK `(provider, provider_subject)`. Tài khoản nội bộ không được liên
 
 Chỉ lưu **hash** token; `refresh_tokens` xoay vòng mỗi lần refresh. Hai bảng token email cũ được giữ trong PR trung gian, gỡ ở 103 sau khi chuyển hết producer/consumer (ADR 0026).
 
-| Cột                 | Kiểu        | Ràng buộc                  | Ghi chú                                                                                 |
-| ------------------- | ----------- | -------------------------- | --------------------------------------------------------------------------------------- |
-| id                  | uuid        | PK                         |                                                                                         |
-| user_id             | uuid        | FK → users CASCADE, NN, IX |                                                                                         |
-| token_hash          | text        | UK, NN                     |                                                                                         |
-| expires_at          | timestamptz | NN                         |                                                                                         |
-| session_version     | int         | NN                         | _(chỉ `refresh_tokens`)_ khác `users.session_version` → token vô hiệu                   |
-| revoked_at          | timestamptz |                            | thời điểm thu hồi refresh token                                                         |
-| user_agent, ip_hmac | text        |                            | _(chỉ `refresh_tokens`)_ IP dạng HMAC ([05-auth-security.md](./05-auth-security.md) §8) |
-| created_at          | timestamptz | NN                         |                                                                                         |
+| Cột                 | Kiểu        | Ràng buộc                  | Ghi chú                                                                                                                                                         |
+| ------------------- | ----------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| id                  | uuid        | PK                         |                                                                                                                                                                 |
+| user_id             | uuid        | FK → users CASCADE, NN, IX |                                                                                                                                                                 |
+| token_hash          | text        | UK, NN                     |                                                                                                                                                                 |
+| expires_at          | timestamptz | NN                         |                                                                                                                                                                 |
+| session_version     | int         | NN                         | _(chỉ `refresh_tokens`)_ khác `users.session_version` → token vô hiệu                                                                                           |
+| revoked_at          | timestamptz |                            | thời điểm thu hồi refresh token                                                                                                                                 |
+| rotated_at          | timestamptz |                            | _(chỉ `refresh_tokens`)_ đặt cùng `revoked_at` khi xoay vòng; gửi lại token đã xoay vòng là reuse (BR-AUTH-05), token chỉ bị thu hồi thì chỉ `401` (Ticket 100) |
+| user_agent, ip_hmac | text        |                            | _(chỉ `refresh_tokens`)_ IP dạng HMAC ([05-auth-security.md](./05-auth-security.md) §8)                                                                         |
+| created_at          | timestamptz | NN                         |                                                                                                                                                                 |
 
 #### `auth_email_tokens`
 
