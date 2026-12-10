@@ -88,7 +88,7 @@ Throttle mặc định toàn app: 20 request/phút/IP (`ThrottlerGuard` là `APP
 | US-1202 đăng nhập back-office                | Xong (Google bị từ chối ở back-office)                                                           |
 | US-1203 quên mật khẩu nội bộ                 | Xong                                                                                             |
 
-- CMP-01 ô Consent: Xong cho register (`policyVersion` phải bằng `PRIVACY_POLICY_VERSION`) và `set-password`; thiếu cho Google.
+- CMP-01 ô Consent: Xong cho register (`consent=true`) và `set-password`; thiếu cho Google.
 - CMP-02 bằng chứng Consent: Xong. Bảng `consents` lưu `policy_version`, `channel`, `purpose`. `ip_hmac` để `null` tới khi có hạ tầng HMAC.
 - ADR 0022: xong vai trò cố định, kích hoạt bằng link, đăng ký; còn lời mời, endpoint đổi mật khẩu, `session_version` ở `logout-all`.
 - ADR 0026: một phần (Google, Ticket 104 và đợt phát hành phối hợp còn treo).
@@ -306,27 +306,26 @@ Bảng unit test theo spec ở mục Kiểm thử đếm thiếu: cộng lại c
 
 `POST /api/v1/auth/register`
 
-| Param           | Kiểu         | Bắt buộc | Ràng buộc, ý nghĩa                                                        |
-| --------------- | ------------ | -------- | ------------------------------------------------------------------------- |
-| `email`         | string       | có       | email hợp lệ                                                              |
-| `fullName`      | string       | có       | không rỗng, tối đa 255 ký tự                                              |
-| `consent`       | boolean      | có       | phải `true`: người dùng đã tick ô đồng ý xử lý dữ liệu (CMP-01)           |
-| `policyVersion` | string       | có       | phải bằng `PRIVACY_POLICY_VERSION` của backend. **Sẽ bỏ**, xem dưới       |
-| `locale`        | `vi` \| `en` | có       | ngôn ngữ storefront lúc đăng ký; dùng cho giao diện và email (BR-AUTH-10) |
+| Param      | Kiểu         | Bắt buộc | Ràng buộc, ý nghĩa                                                        |
+| ---------- | ------------ | -------- | ------------------------------------------------------------------------- |
+| `email`    | string       | có       | email hợp lệ                                                              |
+| `fullName` | string       | có       | không rỗng, tối đa 255 ký tự                                              |
+| `consent`  | boolean      | có       | phải `true`: người dùng đã tick ô đồng ý xử lý dữ liệu (CMP-01)           |
+| `locale`   | `vi` \| `en` | có       | ngôn ngữ storefront lúc đăng ký; dùng cho giao diện và email (BR-AUTH-10) |
 
 ```json
-{ "email": "user@example.com", "fullName": "Nguyen Van A", "consent": true, "policyVersion": "2026-12-01", "locale": "vi" }
+{ "email": "user@example.com", "fullName": "Nguyen Van A", "consent": true, "locale": "vi" }
 ```
 
 - `202`: `{ "message": "Check your email to activate your account." }`. Mọi email hợp lệ đều nhận đúng phản hồi này (BR-AUTH-01). Chỉ thư gửi đi khác nhau:
   - Email mới: tạo Customer `PENDING`, ghi Bằng chứng đồng ý kênh `SIGNUP`, gửi Link kích hoạt (24 giờ, dùng một lần).
   - Customer đang `PENDING`: gửi Link kích hoạt mới, link cũ hết hiệu lực.
   - Tài khoản đã hoạt động, bị vô hiệu hoá hoặc tài khoản nội bộ: không đổi gì, gửi thư báo kèm link quên mật khẩu.
-- `400`: sai định dạng; `code: consent_required` khi `consent` khác `true` hoặc sai `policyVersion`.
+- `400`: sai định dạng; `code: consent_required` khi `consent` khác `true`; gửi `policyVersion` cũng nhận `400` (trường không còn được nhận).
 
 Không có mật khẩu hay số điện thoại: mật khẩu đặt qua Link kích hoạt (ADR 0022). Số điện thoại và địa chỉ thu ở Hồ sơ (`PATCH /me`, `/me/addresses`) và lúc Checkout.
 
-**Đã chốt, chưa triển khai (2026-12-10):** bỏ `policyVersion` khỏi `register`, `set-password` và `google`. Backend tự ghi phiên bản đang hiệu lực lúc ghi vào Bằng chứng đồng ý. Đây là breaking change: sau khi deploy, client còn gửi `policyVersion` sẽ nhận 400, nên FE phải bỏ trường này cùng đợt.
+**Đã triển khai (Ticket 110, ADR 0030):** `register`, `set-password` và `google` không nhận `policyVersion`. Backend ghi `PRIVACY_POLICY_VERSION` đang hiệu lực lúc ghi vào Bằng chứng đồng ý. Breaking change: client còn gửi `policyVersion` nhận 400, nên FE phải bỏ trường này cùng đợt.
 
 ### Gửi lại Link kích hoạt
 
@@ -343,12 +342,11 @@ Không có mật khẩu hay số điện thoại: mật khẩu đặt qua Link k
 
 `POST /api/v1/auth/set-password`. Dùng cho Link kích hoạt và Link đặt lại mật khẩu. Thành công thì đăng nhập luôn.
 
-| Param           | Kiểu    | Bắt buộc | Ràng buộc, ý nghĩa                                         |
-| --------------- | ------- | -------- | ---------------------------------------------------------- |
-| `token`         | string  | có       | token thô lấy từ link trong email                          |
-| `password`      | string  | có       | đúng luật mật khẩu                                         |
-| `consent`       | boolean | không    | chỉ gửi sau khi nhận `consent_required` với Link kích hoạt |
-| `policyVersion` | string  | không    | đi kèm `consent`. **Sẽ bỏ** như ở `register`               |
+| Param      | Kiểu    | Bắt buộc | Ràng buộc, ý nghĩa                                         |
+| ---------- | ------- | -------- | ---------------------------------------------------------- |
+| `token`    | string  | có       | token thô lấy từ link trong email                          |
+| `password` | string  | có       | đúng luật mật khẩu                                         |
+| `consent`  | boolean | không    | chỉ gửi sau khi nhận `consent_required` với Link kích hoạt |
 
 ```json
 { "token": "9f86d081884c7d65...", "password": "NewAbcde@123456789" }
@@ -391,18 +389,17 @@ Không có mật khẩu hay số điện thoại: mật khẩu đặt qua Link k
 
 `POST /api/v1/auth/google`. Header bắt buộc `X-Client-Surface`; `backoffice` luôn trả 401.
 
-| Param           | Kiểu         | Bắt buộc | Ràng buộc, ý nghĩa                                        |
-| --------------- | ------------ | -------- | --------------------------------------------------------- |
-| `idToken`       | string       | có       | Google ID token từ Google Identity Services               |
-| `consent`       | boolean      | không    | chỉ gửi sau khi nhận `consent_required`                   |
-| `policyVersion` | string       | không    | phiên bản chính sách đã hiển thị cùng ô đồng ý. **Sẽ bỏ** |
-| `locale`        | `vi` \| `en` | không    | chỉ dùng khi tạo tài khoản mới; mặc định `vi`             |
+| Param     | Kiểu         | Bắt buộc | Ràng buộc, ý nghĩa                            |
+| --------- | ------------ | -------- | --------------------------------------------- |
+| `idToken` | string       | có       | Google ID token từ Google Identity Services   |
+| `consent` | boolean      | không    | chỉ gửi sau khi nhận `consent_required`       |
+| `locale`  | `vi` \| `en` | không    | chỉ dùng khi tạo tài khoản mới; mặc định `vi` |
 
 - `200`: `LoginResponseDto` + cookie refresh. Tạo Customer mới (đồng ý kênh `SIGNUP`), kích hoạt Customer `PENDING` (kênh `ACCOUNT`), hoặc đăng nhập tài khoản đã liên kết.
 - `400`: sai định dạng, sai Surface; `code: consent_required` khi tài khoản mới hoặc `PENDING` chưa có đồng ý hợp lệ.
 - `401`: token Google sai hoặc email Google chưa xác minh, tài khoản không được phép, lệch Google subject, hoặc Surface `backoffice`.
 
-**Đã chốt, chưa triển khai (2026-12-10):** bỏ `policyVersion` ở endpoint này như ở `register` và `set-password`.
+Không nhận `policyVersion` (xem `register`).
 
 ### Làm mới access token
 

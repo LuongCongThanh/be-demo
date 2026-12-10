@@ -1,7 +1,7 @@
 ---
 status: accepted
 date: 2026-12-10
-implementation: none
+implementation: Ticket 110
 supersedes: [0026]
 superseded-by: []
 ---

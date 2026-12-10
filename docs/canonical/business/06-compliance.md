@@ -73,7 +73,7 @@ Website phải công khai:
 
 **MVP**: các nội dung này là nội dung tĩnh trong repo Frontend, sửa qua Pull Request và deploy lại. Backend **không** lưu và Admin không sửa được trên back-office, vì các nội dung này hiếm khi đổi. Khi cần Admin tự sửa thì đưa vào giai đoạn sau.
 
-Riêng phiên bản chính sách bảo mật mà Người mua đồng ý vẫn được Backend lưu cùng bằng chứng đồng ý (CMP-02). Theo [ADR 0026](../adr/0026-auth-legacy-consent-and-coordinated-release.md), form gửi phiên bản của nội dung đã hiển thị; Backend kiểm phiên bản được chấp nhận rồi lưu đúng bản đó, không tự gán phiên bản hiện tại thay cho bản người dùng đã thấy.
+Riêng phiên bản chính sách bảo mật mà Người mua đồng ý vẫn được Backend lưu cùng bằng chứng đồng ý (CMP-02). Theo [ADR 0030](../adr/0030-backend-records-current-policy-version.md), form chỉ gửi `consent`; Backend lưu phiên bản chính sách đang hiệu lực lúc ghi.
 
 Khách hàng Chờ kích hoạt thiếu Bằng chứng đồng ý bổ sung khi kích hoạt theo [BR-AUTH-11](./04-business-rules.md). Bằng chứng đã có không tự hết hiệu lực chỉ do cấu hình phiên bản mới đổi; phạm vi này không thu lại đồng ý hàng loạt từ Khách hàng Hoạt động.
 

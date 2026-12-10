@@ -26,15 +26,14 @@ Hàm không nhận `tx`: caller bọc lời gọi trong `TransactionRunner.run()
 | `recordConsent({userId?, orderId?}, purpose, granted, policyVersion, channel)`                                                 | `auth` (đăng ký/Google mới: `signup`; bù đồng ý khi kích hoạt Tài khoản cũ: `account`), `ordering` (checkout, `channel = checkout`), chính module (`/me/consents`, `channel = account`) | `purpose` = `data_processing`/`marketing_email`; chỉ thêm dòng, không sửa. Checkbox không tick sẵn là trách nhiệm frontend; backend từ chối đăng ký/đặt đơn nếu thiếu đồng ý `data_processing` (CMP-01) |
 | `logAccess(staff, action, {subjectUserId?, orderId?, queryHmac?})` (`action` = `view_customer`/`view_order`/`search_by_phone`) | decorator/interceptor trên route back-office có PII; không ghi khi chỉ mở danh sách đơn                                                                                                 | Ghi bất đồng bộ được nhưng không mất (qua outbox)                                                                                                                                                       |
 
-Phần bằng chứng đồng ý được triển khai trước ở Ticket 103, không chờ toàn bộ Ticket 36. Backend kiểm `policyVersion` client đã thấy với phiên bản được chấp nhận trước khi ghi; không tự thay phiên bản. Interface đọc bằng chứng chỉ trả thông tin cần xác định đồng ý `data_processing` của đúng Tài khoản; không coi lần đồng ý đã rút là còn hiệu lực.
+Phần bằng chứng đồng ý được triển khai trước ở Ticket 103, không chờ toàn bộ Ticket 36. Client chỉ gửi `consent`; Backend ghi `PRIVACY_POLICY_VERSION` đang hiệu lực lúc ghi (ADR 0030). Interface đọc bằng chứng chỉ trả thông tin cần xác định đồng ý `data_processing` của đúng Tài khoản; không coi lần đồng ý đã rút là còn hiệu lực.
 
 Theo [ADR 0026](../../adr/0026-auth-legacy-consent-and-coordinated-release.md), Auth gọi qua Port, adapter của compliance được ghép ở composition root và nhập vào transaction của Auth; không import ngược Nest module. Đây là ngoại lệ giới hạn cho bằng chứng đồng ý với quy tắc `administration` ở 02-modules §3. Các phần erasure/reporting/settings không thuộc ngoại lệ.
 
 **Hiện trạng (Ticket 103).** Chỉ phần bằng chứng đồng ý `data_processing` có code, ở feature `compliance` của module `administration` (`src/modules/administration/compliance/`). Class công khai `AdministrationService` (`administration/services/administration.service.ts`) có ba hàm, thay cho `recordConsent(...)` tổng quát ở bảng trên:
 
-- `acceptsPolicyVersion(policyVersion)`: đúng khi bằng `PRIVACY_POLICY_VERSION`.
 - `hasDataProcessingConsent(userId)`: dòng `data_processing` mới nhất của Tài khoản (`created_at DESC, id DESC`) có `granted=true`. Đã rút đồng ý về sau thì không tính dòng `granted=true` cũ; đổi cấu hình phiên bản không làm bằng chứng cũ hết hiệu lực.
-- `recordDataProcessingConsent(userId, policyVersion, channel)`: thêm một dòng `granted=true` với phiên bản client gửi; `channel` là `SIGNUP` hoặc `ACCOUNT`. Không có hàm sửa hay xoá.
+- `recordDataProcessingConsent(userId, channel)`: thêm một dòng `granted=true` với `PRIVACY_POLICY_VERSION` đang hiệu lực lúc ghi; `channel` là `SIGNUP` hoặc `ACCOUNT`. Không có hàm sửa hay xoá.
 
 `auth` gọi qua Port `ConsentEvidence`; `src/composition/consent-evidence.module.ts` ghép Port vào `AdministrationService`. Chưa có `marketing_email`, đồng ý lúc checkout, `/me/consents`, `ip_hmac` (luôn `null`), Yêu cầu xoá dữ liệu và `data_access_logs` (Ticket 36).
 

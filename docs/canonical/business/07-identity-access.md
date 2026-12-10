@@ -157,14 +157,14 @@ flowchart TD
     I -- "Có" --> DY{"Có Bằng chứng đồng ý?"}
     DY -- "Có" --> K["Đặt mật khẩu, nhập hai lần (BR-AUTH-03)"]
     DY -- "Thiếu" --> CB["Hiện chính sách, checkbox không tick sẵn"]
-    CB --> YN{"Đồng ý đúng phiên bản?"}
+    CB --> YN{"Đã tick đồng ý?"}
     YN -- "Chưa" --> CB
     YN -- "Có: ghi bằng chứng cùng bước kích hoạt" --> K
     K --> L["Tài khoản Hoạt động, email đã xác thực"]
     L --> N["Đăng nhập luôn"]
 ```
 
-Các nhánh tại bước C đều dẫn tới cùng một thông báo ở bước G (BR-AUTH-01). Đăng ký lại cho Tài khoản đã có chỉ gửi link, không ghi đè hồ sơ hoặc tạo Bằng chứng đồng ý thay chủ Tài khoản. Khi thiếu đồng ý, link chưa bị dùng, Tài khoản chưa kích hoạt và chưa cấp phiên. Phiên bản chính sách phải là bản đã hiển thị và được Backend chấp nhận (ADR 0026).
+Các nhánh tại bước C đều dẫn tới cùng một thông báo ở bước G (BR-AUTH-01). Đăng ký lại cho Tài khoản đã có chỉ gửi link, không ghi đè hồ sơ hoặc tạo Bằng chứng đồng ý thay chủ Tài khoản. Khi thiếu đồng ý, link chưa bị dùng, Tài khoản chưa kích hoạt và chưa cấp phiên. Client chỉ gửi `consent`; Backend ghi phiên bản chính sách đang hiệu lực lúc ghi (ADR 0030).
 
 ### 3.2. Đăng nhập Google trên storefront (US-502)
 
@@ -178,7 +178,7 @@ flowchart TD
     C -- "Khách hàng Chờ kích hoạt" --> P{"Có Bằng chứng đồng ý?"}
     P -- "Có" --> F["Liên kết Google, chuyển Hoạt động, Link kích hoạt cũ hết hiệu lực"]
     P -- "Thiếu" --> PD["Hiện chính sách và checkbox sau khi Google đã xác minh"]
-    PD --> PY{"Đồng ý đúng phiên bản?"}
+    PD --> PY{"Đã tick đồng ý?"}
     PY -- "Chưa" --> PD
     PY -- "Có: ghi bằng chứng cùng giao dịch" --> F
     C -- "Khách hàng Hoạt động" --> G["Liên kết Google"]
