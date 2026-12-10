@@ -81,7 +81,8 @@ describe('AccountLifecycleService', () => {
 
   it.each([
     ['a password', { passwordHash: 'h' }, 'ACTIVE'],
-    ['a Google link', { passwordHash: null, googleSubject: 'g' }, 'ACTIVE'],
+    ['a Google link (Customer)', { role: 'CUSTOMER', passwordHash: null, googleSubject: 'g' }, 'ACTIVE'],
+    ['only a Google link (Staff cannot use it)', { role: 'STAFF', passwordHash: null, googleSubject: 'g' }, 'PENDING'],
     ['no way to sign in', { passwordHash: null, googleSubject: null }, 'PENDING'],
   ])('US-1001 AC6: enabling an account with %s makes it %s', async (_label, account, expected) => {
     const h = setup(account);

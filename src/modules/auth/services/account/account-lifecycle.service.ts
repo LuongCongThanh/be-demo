@@ -72,11 +72,15 @@ export class AccountLifecycleService {
     });
   }
 
-  /** Có cách đăng nhập (mật khẩu hoặc Google) thì về Hoạt động, chưa có thì Chờ kích hoạt. Trả trạng thái mới. */
+  /**
+   * Có cách đăng nhập thì về Hoạt động, chưa có thì Chờ kích hoạt. Trả trạng thái mới. Google chỉ tính cho Khách hàng:
+   * Tài khoản nội bộ không đăng nhập bằng Google được, nên nội bộ chỉ có Google mà về Hoạt động sẽ không vào được.
+   */
   enableAccount(accountId: string): Promise<AccountStatus> {
     return this.transactionRunner.run(async () => {
       const account = await this.accounts.getById(accountId);
-      const status: AccountStatus = account.passwordHash || account.googleSubject ? 'ACTIVE' : 'PENDING';
+      const canSignIn = !!account.passwordHash || (account.role === 'CUSTOMER' && !!account.googleSubject);
+      const status: AccountStatus = canSignIn ? 'ACTIVE' : 'PENDING';
       await this.accounts.updateStatus(accountId, status);
       return status;
     });

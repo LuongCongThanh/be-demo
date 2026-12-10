@@ -20,17 +20,19 @@ export class PasswordResetService {
   /**
    * `ACTIVE` (kể cả Khách hàng Google chưa có mật khẩu) nhận link đặt lại; Khách hàng `PENDING` nhận Link kích hoạt;
    * `DISABLED`, nội bộ `PENDING` và email không tồn tại không nhận gì. Luôn cùng phản hồi (chống dò, quyết định #10).
+   * Trạng thái đọc ở đây chưa khoá: link chỉ được phát nếu trạng thái dưới khoá vẫn hợp lệ, nên khoá hoặc đổi email
+   * chạy song song không để lại link đặt lại cũ.
    */
   async forgotPassword(input: { email: string }): Promise<{ message: string }> {
     const account = await this.accounts.findByEmail(input.email);
     const locale = account ? mailLocaleOf(account) : 'vi';
 
     if (account?.status === 'ACTIVE') {
-      const link = await this.emailLinks.issueSetPasswordLink(account.id, 'PASSWORD_RESET');
-      await this.send(() => this.mailSender.sendPasswordResetLink(account.email, link, locale), account.email);
+      const link = await this.emailLinks.issueSetPasswordLinkIfAccepted(account.id, 'PASSWORD_RESET');
+      if (link) await this.send(() => this.mailSender.sendPasswordResetLink(account.email, link, locale), account.email);
     } else if (account?.role === 'CUSTOMER' && account.status === 'PENDING') {
-      const link = await this.emailLinks.issueSetPasswordLink(account.id, 'ACTIVATION');
-      await this.send(() => this.mailSender.sendActivationLink(account.email, link, locale), account.email);
+      const link = await this.emailLinks.issueSetPasswordLinkIfAccepted(account.id, 'ACTIVATION');
+      if (link) await this.send(() => this.mailSender.sendActivationLink(account.email, link, locale), account.email);
     }
 
     return { message: GENERIC_FORGOT_PASSWORD_MESSAGE };

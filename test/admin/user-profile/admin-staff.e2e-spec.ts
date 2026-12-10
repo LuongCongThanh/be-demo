@@ -92,7 +92,7 @@ describe('Admin — staff management (e2e)', () => {
   }
 
   describe('role separation', () => {
-    it('STAFF and CUSTOMER get 403 on /admin/staff', async () => {
+    it('US-1001: STAFF and CUSTOMER get 403 on /admin/staff', async () => {
       for (const token of [staffToken, customer.token]) {
         await request(server()).get('/api/v1/admin/staff').set('Authorization', `Bearer ${token}`).expect(403);
         await request(server())
@@ -306,6 +306,45 @@ describe('Admin — staff management (e2e)', () => {
       } else {
         expect(accepted.status).toBe(400);
       }
+    });
+
+    it('BR-AUTH-06: changing the email while the invitation is accepted leaves no valid session and invites the new email', async () => {
+      const { id, token } = await invitedStaff();
+      const newEmail = uniqueEmail('race-accept-');
+
+      const [accepted] = await Promise.all([
+        setPassword(token),
+        asAdmin(request(server()).patch(`/api/v1/admin/staff/${id}`))
+          .send({ email: newEmail })
+          .expect(200),
+      ]);
+
+      expect(await prisma.user.findUniqueOrThrow({ where: { id } })).toMatchObject({ email: newEmail, status: 'PENDING', passwordHash: null });
+      if (accepted.status === 200) {
+        await request(server()).get('/api/v1/auth/me').set('Authorization', `Bearer ${accepted.body.accessToken}`).expect(401);
+        await request(server()).post('/api/v1/auth/refresh').set('Cookie', refreshCookieOf(accepted)).expect(401);
+      } else {
+        expect(accepted.status).toBe(400);
+      }
+      await setPassword(token).expect(400);
+      await setPassword(mail.lastTokenFor(newEmail)).expect(200);
+    });
+
+    it('BR-AUTH-06: disabling while the session refreshes leaves no valid session', async () => {
+      const staff = await activeStaff();
+
+      const [refreshed] = await Promise.all([
+        request(server()).post('/api/v1/auth/refresh').set('Cookie', staff.refreshCookie),
+        asAdmin(request(server()).post(`/api/v1/admin/staff/${staff.id}/disable`)).expect(200),
+      ]);
+
+      if (refreshed.status === 200) {
+        await request(server()).get('/api/v1/auth/me').set('Authorization', `Bearer ${refreshed.body.accessToken}`).expect(401);
+        await request(server()).post('/api/v1/auth/refresh').set('Cookie', refreshCookieOf(refreshed)).expect(401);
+      } else {
+        expect(refreshed.status).toBe(401);
+      }
+      await request(server()).get('/api/v1/auth/me').set('Authorization', `Bearer ${staff.accessToken}`).expect(401);
     });
 
     it('BR-AUTH-06: changing the email while the session refreshes leaves no valid old session', async () => {

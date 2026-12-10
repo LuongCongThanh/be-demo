@@ -10,7 +10,7 @@ function account(overrides: Record<string, unknown> = {}) {
 
 function setup(existing: Record<string, unknown> | null) {
   const accounts = { findByEmail: vi.fn().mockResolvedValue(existing) };
-  const emailLinks = { issueSetPasswordLink: vi.fn().mockResolvedValue(LINK) };
+  const emailLinks = { issueSetPasswordLinkIfAccepted: vi.fn().mockResolvedValue(LINK) };
   const mailSender = { sendPasswordResetLink: vi.fn().mockResolvedValue(undefined), sendActivationLink: vi.fn().mockResolvedValue(undefined) };
   const service = new PasswordResetService(accounts as never, emailLinks as never, mailSender as never);
   return { service, emailLinks, mailSender };
@@ -25,7 +25,7 @@ describe('PasswordResetService.forgotPassword', () => {
 
     await expect(h.service.forgotPassword({ email: 'a@x.local' })).resolves.toEqual({ message: GENERIC_FORGOT_PASSWORD_MESSAGE });
 
-    expect(h.emailLinks.issueSetPasswordLink).toHaveBeenCalledWith('u1', 'PASSWORD_RESET');
+    expect(h.emailLinks.issueSetPasswordLinkIfAccepted).toHaveBeenCalledWith('u1', 'PASSWORD_RESET');
     expect(h.mailSender.sendPasswordResetLink).toHaveBeenCalledWith('a@x.local', LINK, locale);
     expect(h.mailSender.sendActivationLink).not.toHaveBeenCalled();
   });
@@ -35,7 +35,7 @@ describe('PasswordResetService.forgotPassword', () => {
 
     await expect(h.service.forgotPassword({ email: 'a@x.local' })).resolves.toEqual({ message: GENERIC_FORGOT_PASSWORD_MESSAGE });
 
-    expect(h.emailLinks.issueSetPasswordLink).toHaveBeenCalledWith('u1', 'ACTIVATION');
+    expect(h.emailLinks.issueSetPasswordLinkIfAccepted).toHaveBeenCalledWith('u1', 'ACTIVATION');
     expect(h.mailSender.sendActivationLink).toHaveBeenCalledWith('a@x.local', LINK, 'en');
   });
 
@@ -48,9 +48,18 @@ describe('PasswordResetService.forgotPassword', () => {
 
     await expect(h.service.forgotPassword({ email: 'a@x.local' })).resolves.toEqual({ message: GENERIC_FORGOT_PASSWORD_MESSAGE });
 
-    expect(h.emailLinks.issueSetPasswordLink).not.toHaveBeenCalled();
+    expect(h.emailLinks.issueSetPasswordLinkIfAccepted).not.toHaveBeenCalled();
     expect(h.mailSender.sendPasswordResetLink).not.toHaveBeenCalled();
     expect(h.mailSender.sendActivationLink).not.toHaveBeenCalled();
+  });
+
+  it('BR-AUTH-06: sends nothing when a disable or email change wins the lock before the link is issued', async () => {
+    const h = setup(account());
+    h.emailLinks.issueSetPasswordLinkIfAccepted.mockResolvedValue(null);
+
+    await expect(h.service.forgotPassword({ email: 'a@x.local' })).resolves.toEqual({ message: GENERIC_FORGOT_PASSWORD_MESSAGE });
+
+    expect(h.mailSender.sendPasswordResetLink).not.toHaveBeenCalled();
   });
 
   it('a mail failure does not fail the request', async () => {

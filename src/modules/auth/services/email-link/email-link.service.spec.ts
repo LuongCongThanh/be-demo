@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { NotFoundError } from '#src/common/errors/business-errors.js';
+import { ConflictError, NotFoundError } from '#src/common/errors/business-errors.js';
 import { EmailLinkService } from '#src/modules/auth/services/email-link/email-link.service.js';
 
-function setup(role: string | null, env: Record<string, string> = {}) {
-  const accounts = { findById: vi.fn().mockResolvedValue(role ? { id: 'u1', role } : null) };
+function setup(role: string | null, env: Record<string, string> = {}, status = 'ACTIVE') {
+  const accounts = { findById: vi.fn().mockResolvedValue(role ? { id: 'u1', role, status } : null) };
   const emailTokens = { replace: vi.fn() };
   const tokenService = { generateOpaqueToken: vi.fn().mockReturnValue({ rawToken: 'raw', tokenHash: 'hash' }) };
   const transactionRunner = { run: vi.fn(<T>(work: () => Promise<T>) => work()) };
@@ -27,7 +27,7 @@ describe('EmailLinkService.issueSetPasswordLink', () => {
   });
 
   it('gives an activation link 24 hours', async () => {
-    const h = setup('CUSTOMER');
+    const h = setup('CUSTOMER', {}, 'PENDING');
     const before = Date.now();
 
     await h.service.issueSetPasswordLink('u1', 'ACTIVATION');
@@ -48,4 +48,20 @@ describe('EmailLinkService.issueSetPasswordLink', () => {
     await expect(h.service.issueSetPasswordLink('u1', 'PASSWORD_RESET')).rejects.toBeInstanceOf(NotFoundError);
     expect(h.emailTokens.replace).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ['PASSWORD_RESET', 'CUSTOMER', 'DISABLED'],
+    ['PASSWORD_RESET', 'STAFF', 'PENDING'],
+    ['ACTIVATION', 'CUSTOMER', 'ACTIVE'],
+    ['INVITATION', 'STAFF', 'DISABLED'],
+  ] as const)(
+    'BR-AUTH-06: re-checks a %s link against the locked %s %s account and issues nothing (a disable or email change won the lock)',
+    async (type, role, status) => {
+      const h = setup(role, {}, status);
+
+      await expect(h.service.issueSetPasswordLinkIfAccepted('u1', type)).resolves.toBeNull();
+      await expect(h.service.issueSetPasswordLink('u1', type)).rejects.toBeInstanceOf(ConflictError);
+      expect(h.emailTokens.replace).not.toHaveBeenCalled();
+    },
+  );
 });

@@ -39,15 +39,15 @@ export class StaffAccountService {
    * xoá mật khẩu và thu hồi mọi phiên/link, rồi phát Lời mời mới tới email mới; thư gửi sau commit (US-1001 AC5).
    */
   async updateStaff(id: string, changes: StaffChanges, actorUserId: string): Promise<StaffAccountView> {
-    const result = await this.transactionRunner.run(async () => {
+    const invitation = await this.transactionRunner.run(async () => {
       const current = this.requireStaff(await this.accounts.findStaff(id, { lockForUpdate: true }));
       const before: Record<string, string | null> = {};
       const after: Record<string, string | null> = {};
-      let invitationLink: string | null = null;
+      let pending: { email: string; link: string } | null = null;
 
       if (changes.email !== undefined && changes.email !== current.email) {
         const status = await this.auth.changeStaffEmail(id, changes.email);
-        if (status === 'PENDING') invitationLink = await this.auth.issueSetPasswordLink(id, 'INVITATION');
+        if (status === 'PENDING') pending = { email: changes.email, link: await this.auth.issueSetPasswordLink(id, 'INVITATION') };
         Object.assign(before, { email: current.email, status: current.status });
         Object.assign(after, { email: changes.email, status });
       }
@@ -60,10 +60,10 @@ export class StaffAccountService {
       if (Object.keys(after).length > 0) {
         await this.auditLog.record({ actorUserId, action: 'staff.update', entityType: 'user', entityId: id, before, after });
       }
-      return { invitationLink };
+      return pending;
     });
 
-    if (result.invitationLink) await this.auth.deliverInvitation(changes.email!, result.invitationLink);
+    if (invitation) await this.auth.deliverInvitation(invitation.email, invitation.link);
     return this.findOneStaff(id);
   }
 
