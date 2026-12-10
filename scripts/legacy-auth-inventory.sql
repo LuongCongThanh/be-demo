@@ -3,7 +3,8 @@
 -- Chạy: psql "$DATABASE_URL" -f scripts/legacy-auth-inventory.sql
 --
 -- Giới hạn phân loại: các nhóm Google chỉ mô tả dấu hiệu. Không dấu hiệu nào (google_subject, phone '0000000000',
--- email_verified_at = created_at) chứng minh hash là ngẫu nhiên, nên migration không xoá mật khẩu của các nhóm này.
+-- timestamp) chứng minh hash là ngẫu nhiên, nên migration không xoá mật khẩu của các nhóm này.
+-- Nhóm `customer_active_unverified_to_convert` dùng đúng điều kiện của migration; sửa một bên thì sửa cả bên kia.
 -- `has_password` nghĩa là có hash lưu, không nghĩa là chủ Tài khoản biết mật khẩu.
 SELECT "group", count(*)::int AS accounts
 FROM (
@@ -12,10 +13,9 @@ FROM (
         WHEN "status" = 'DISABLED' THEN 'customer_disabled'
         WHEN "status" = 'PENDING' THEN 'customer_pending'
         WHEN "email_verified_at" IS NULL THEN 'customer_active_unverified_to_convert'
-        WHEN "google_subject" IS NOT NULL AND "phone" = '0000000000' AND "email_verified_at" = "created_at"
-            THEN 'customer_google_all_legacy_signals_kept'
+        WHEN "google_subject" IS NOT NULL AND "phone" = '0000000000' THEN 'customer_google_placeholder_phone_kept'
         WHEN "google_subject" IS NOT NULL THEN 'customer_google_kept'
-        ELSE 'customer_active_verified_password'
+        ELSE 'customer_active_verified'
     END || CASE WHEN "password_hash" IS NULL THEN ':no_password' ELSE ':has_password' END AS "group"
     FROM "users"
 ) AS classified

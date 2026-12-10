@@ -63,9 +63,8 @@ const ROWS: Record<string, Row> = {
   },
 };
 const CONVERTED = [ROWS.unverifiedCustomer.id, ROWS.unverifiedGoogleCustomer.id];
-const UNCHANGED = Object.values(ROWS)
-  .map((row) => row.id)
-  .filter((id) => !CONVERTED.includes(id));
+const UNCHANGED_ROWS = Object.values(ROWS).filter((row) => !CONVERTED.includes(row.id));
+const UNCHANGED = UNCHANGED_ROWS.map((row) => row.id);
 
 describe('Migration — legacy Auth data conversion (Ticket 104)', () => {
   const db = new Client({ connectionString: process.env.DATABASE_URL });
@@ -143,7 +142,7 @@ describe('Migration — legacy Auth data conversion (Ticket 104)', () => {
     await db.end();
   });
 
-  it('moves ACTIVE unverified Customers to PENDING, drops their unverified password and invalidates their sessions', async () => {
+  it('BR-AUTH-11: moves ACTIVE unverified Customers to PENDING, drops their unverified password and invalidates their sessions', async () => {
     const users = await readUsers();
     for (const id of CONVERTED) {
       expect(users.find((user) => user.id === id)).toMatchObject({
@@ -171,11 +170,10 @@ describe('Migration — legacy Auth data conversion (Ticket 104)', () => {
     });
   });
 
-  it('keeps every password that may be real: Google Customers, verified Customers, internal accounts and DISABLED accounts', async () => {
+  it('BR-AUTH-11: keeps every password that may be real: Google Customers, verified Customers, internal accounts and DISABLED accounts', async () => {
     const users = await readUsers();
-    for (const id of UNCHANGED) {
-      const row = Object.values(ROWS).find((candidate) => candidate.id === id)!;
-      expect(users.find((user) => user.id === id)).toMatchObject({
+    for (const row of UNCHANGED_ROWS) {
+      expect(users.find((user) => user.id === row.id)).toMatchObject({
         status: row.status,
         password_hash: OLD_HASH,
         phone: row.phone ?? '0912345678',
@@ -193,12 +191,12 @@ describe('Migration — legacy Auth data conversion (Ticket 104)', () => {
     expect(liveEmailTokens).toHaveLength(UNCHANGED.length);
   });
 
-  it('creates no consent evidence, so converted Customers must still consent before activation', async () => {
+  it('BR-AUTH-11: creates no consent evidence, so converted Customers must still consent before activation', async () => {
     const { rows } = await db.query(`SELECT count(*)::int AS count FROM consents`);
     expect(rows[0].count).toBe(0);
   });
 
-  it('changes nothing when it runs again', async () => {
+  it('BR-AUTH-11: changes nothing when it runs again', async () => {
     const before = await readUsers();
     const { rows: tokensBefore } = await db.query(`SELECT id, revoked_at FROM auth_email_tokens ORDER BY id`);
 
