@@ -1268,11 +1268,6 @@
             ],
             "example": "vi",
             "type": "string"
-          },
-          "policyVersion": {
-            "description": "Version of the privacy policy the client displayed with the consent checkbox",
-            "example": "2026-12-01",
-            "type": "string"
           }
         },
         "required": [
@@ -2127,18 +2122,12 @@
             ],
             "example": "vi",
             "type": "string"
-          },
-          "policyVersion": {
-            "description": "Version of the privacy policy the form displayed; must match the version the backend accepts",
-            "example": "2026-12-01",
-            "type": "string"
           }
         },
         "required": [
           "email",
           "fullName",
           "consent",
-          "policyVersion",
           "locale"
         ],
         "type": "object"
@@ -2239,11 +2228,6 @@
           },
           "password": {
             "example": "NewAbcde@123456789",
-            "type": "string"
-          },
-          "policyVersion": {
-            "description": "Version of the privacy policy the client displayed with the consent checkbox",
-            "example": "2026-12-01",
             "type": "string"
           },
           "token": {
@@ -8074,7 +8058,7 @@
                 }
               }
             },
-            "description": "Invalid input, X-Client-Surface header missing or unknown, or `code: consent_required` (new or awaiting-activation account without valid consent)"
+            "description": "Invalid input, X-Client-Surface header missing or unknown, or `code: consent_required` (new or awaiting-activation account without `consent=true`)"
           },
           "401": {
             "content": {
@@ -8348,7 +8332,7 @@
                 }
               }
             },
-            "description": "Invalid input; `code: consent_required` when consent is not given or policyVersion is not the accepted version"
+            "description": "Invalid input; `code: consent_required` when `consent` is not true"
           },
           "429": {
             "content": {
@@ -8452,7 +8436,7 @@
                 }
               }
             },
-            "description": "Invalid input; `code: invalid_link` when the link is wrong, used, expired, replaced, or not valid for the account; `code: consent_required` when an activation link needs `consent=true` and the accepted `policyVersion` (link left unused)"
+            "description": "Invalid input; `code: invalid_link` when the link is wrong, used, expired, replaced, or not valid for the account; `code: consent_required` when an activation link needs `consent=true` (link left unused)"
           },
           "429": {
             "content": {

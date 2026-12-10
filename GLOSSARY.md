@@ -389,7 +389,7 @@ Sự chấp thuận của Người mua cho việc xử lý dữ liệu cá nhân
 _Tránh_: accept terms
 
 **Bằng chứng đồng ý** (`ConsentEvidence`):
-Bản ghi một lần **Người mua** đồng ý hoặc rút đồng ý, gắn với mục đích, phiên bản chính sách đã hiển thị, thời điểm và kênh thu thập. Việc nhập email của một **Tài khoản** đã có vào form đăng ký không phải bằng chứng chủ **Tài khoản** đó đã đồng ý.
+Bản ghi một lần **Người mua** đồng ý hoặc rút đồng ý, gắn với mục đích, phiên bản chính sách đang hiệu lực lúc ghi, thời điểm và kênh thu thập. Việc nhập email của một **Tài khoản** đã có vào form đăng ký không phải bằng chứng chủ **Tài khoản** đó đã đồng ý.
 _Tránh_: cờ đã đồng ý, checkbox (khi nói về bằng chứng)
 
 **Yêu cầu xoá dữ liệu** (`ErasureRequest`):

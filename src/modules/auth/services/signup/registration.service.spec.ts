@@ -16,7 +16,6 @@ function setup(existing: Record<string, unknown> | null = null) {
     createPendingCustomer: vi.fn().mockImplementation(async () => (steps.push('create'), account({ emailLocale: 'vi' }))),
   };
   const consents = {
-    acceptsPolicyVersion: vi.fn((version: string | undefined) => version === 'v1'),
     recordDataProcessingConsent: vi.fn().mockImplementation(async () => void steps.push('consent')),
   };
   const emailLinks = {
@@ -33,13 +32,10 @@ function setup(existing: Record<string, unknown> | null = null) {
   return { service, steps, accounts, consents, emailLinks, mailSender };
 }
 
-const input: RegisterInput = { email: 'a@x.local', fullName: 'A', consent: true, policyVersion: 'v1', locale: 'vi' };
+const input: RegisterInput = { email: 'a@x.local', fullName: 'A', consent: true, locale: 'vi' };
 
 describe('RegistrationService.register', () => {
-  it.each([
-    ['consent=false', { consent: false }],
-    ['a policyVersion the backend does not accept', { policyVersion: 'old' }],
-  ])('rejects %s with consent_required before looking up the email', async (_label, extra) => {
+  it.each([['consent=false', { consent: false }]])('rejects %s with consent_required before looking up the email', async (_label, extra) => {
     const h = setup();
 
     const error = await h.service.register({ ...input, ...extra }).catch((e: unknown) => e);
@@ -56,7 +52,7 @@ describe('RegistrationService.register', () => {
 
     expect(h.steps).toEqual(['tx', 'create', 'consent', 'link', 'commit', 'mail']);
     expect(h.accounts.createPendingCustomer).toHaveBeenCalledWith({ email: 'a@x.local', fullName: 'A', locale: 'vi' });
-    expect(h.consents.recordDataProcessingConsent).toHaveBeenCalledWith('u1', 'v1', 'SIGNUP');
+    expect(h.consents.recordDataProcessingConsent).toHaveBeenCalledWith('u1', 'SIGNUP');
     expect(h.emailLinks.issueSetPasswordLink).toHaveBeenCalledWith('u1', 'ACTIVATION');
     expect(h.mailSender.sendActivationLink).toHaveBeenCalledWith('a@x.local', LINK, 'vi');
   });

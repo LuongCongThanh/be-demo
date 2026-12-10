@@ -33,7 +33,6 @@ function setup(found = token(), acc: Record<string, unknown> | null = account(),
   const steps: string[] = [];
   const consents = {
     hasDataProcessingConsent: vi.fn().mockResolvedValue(hasConsent),
-    acceptsPolicyVersion: vi.fn((version: string | undefined) => version === 'v1'),
     recordDataProcessingConsent: vi.fn().mockImplementation(async () => void steps.push('record-consent')),
   };
   const emailTokens = {
@@ -174,9 +173,7 @@ describe('SetPasswordService.setPassword — consent on activation (Ticket 103)'
 
   it.each([
     ['no consent field', {}],
-    ['consent=false', { consent: false, policyVersion: 'v1' }],
-    ['no policyVersion', { consent: true }],
-    ['a policyVersion the backend does not accept', { consent: true, policyVersion: 'old' }],
+    ['consent=false', { consent: false }],
   ])('rejects %s with consent_required and leaves the link unused', async (_label, extra) => {
     const h = setup(activation(), pending(), false);
 
@@ -188,12 +185,12 @@ describe('SetPasswordService.setPassword — consent on activation (Ticket 103)'
     expect(h.issuer.issueLogin).not.toHaveBeenCalled();
   });
 
-  it('records ACCOUNT consent with the client version in the same transaction, before signing in', async () => {
+  it('records ACCOUNT consent in the same transaction, before signing in', async () => {
     const h = setup(activation(), pending(), false);
 
-    await h.service.setPassword({ ...input, consent: true, policyVersion: 'v1' });
+    await h.service.setPassword({ ...input, consent: true });
 
-    expect(h.consents.recordDataProcessingConsent).toHaveBeenCalledWith('u1', 'v1', 'ACCOUNT');
+    expect(h.consents.recordDataProcessingConsent).toHaveBeenCalledWith('u1', 'ACCOUNT');
     expect(h.steps).toEqual(['hash', 'tx', 'consume', 'record-consent', 'issue']);
   });
 

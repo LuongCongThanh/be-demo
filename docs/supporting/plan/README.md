@@ -217,6 +217,7 @@ Nhóm theo module đích ở [02-modules.md §2](../../canonical/architecture/02
 | 99  | [Từ chối sai loại Tài khoản lúc đăng nhập bằng `X-Client-Surface`](./tasks/done/99-client-surface-header.md)                       | #247      |
 | 103 | [Đăng ký, kích hoạt và bằng chứng đồng ý](./tasks/done/103-signup-activation-and-consent.md)                                       | #252      |
 | 108 | [Typecheck không dùng `.d.ts` cũ trong `dist/` khi file nguồn đã xoá](./tasks/done/108-typecheck-ignores-stale-dist.md)            | #263      |
+| 110 | [Bỏ `policyVersion` khỏi request; Backend ghi phiên bản đang hiệu lực](./tasks/done/110-drop-policy-version-from-requests.md)      | #267      |
 
 Ghi chú:
 
@@ -244,7 +245,7 @@ Cập nhật ngày 2026-12-10. Phase là nhóm thứ tự trong repo này. Trạ
 3. Phụ thuộc chức năng: 97 sau 94/96; 98 sau 96/103; 100 sau 94/96/104; 101 sau 94/96/97/104. Ticket 30 không còn chờ 103/98 vì ADR 0027 bỏ gắn đơn vãng lai; 36 dùng lại bằng chứng đồng ý và phần tích hợp Google đã có. `blocked-by` trong từng ticket là nguồn chuẩn; số ticket mới không có nghĩa phải làm sau mọi số nhỏ hơn.
 4. **Thứ tự merge cố định:** 95 → 94 → 99 → 96 → 103 → 98 (đã merge) → **104 → 97 → 100 → 101**. Ngày 2026-12-10 chủ dự án đổi 98 lên trước 104: 98 chỉ chờ 96 và 103 (đã xong) và đã có PR; 104 làm trên `dev` đã có 98. Tài khoản `ACTIVE` chưa xác thực email vẫn bị từ chối Google login (`401 Email is not verified`) tới khi 104 chuyển chúng sang `PENDING`. PR sau cập nhật theo PR trước; migration chưa phát hành được tạo lại khi cần. Không sửa migration đã áp dụng. Các ticket cùng sửa `users`/`session.service.ts` cần đối chiếu lại source khi bắt đầu. 107 (từ báo cáo Auth) không nằm trong chuỗi này và không phá tương thích.
 5. **Merge khác với triển khai.** 94, 99, 103, 98, 97, 100 phá tương thích. CMS và Storefront là client bên ngoài, pin Contract Version; Backend chỉ triển khai khi chủ các client đó báo sẵn sàng với Contract Version cuối của loạt. PR trung gian được giữ handler/bảng cũ để kiểm thử, nhưng không chạy migration hay triển khai riêng. Bản cuối gỡ route cũ, không giữ hai bộ API.
-6. **Điều kiện phát hành:** kiểm Contract Version cuối, header, `/me`, path `/set-password`, checkbox/`consent_required`, `policyVersion` khớp nội dung chính sách, CORS/cookie; thử E2E liên repo. Sao lưu/thử khôi phục trước chuyển đổi; dừng phục vụ Auth cũ khi chạy migration/chuyển ứng dụng; chỉ mở lại sau smoke test các luồng đăng nhập/kích hoạt/Google/đổi mật khẩu và thu hồi phiên. 101 chỉ thêm route nhưng vẫn thuộc bản Auth hoàn chỉnh. Kế hoạch này không tự cho phép chạy migration, deploy hay ghi GitHub.
+6. **Điều kiện phát hành:** kiểm Contract Version cuối, header, `/me`, path `/set-password`, checkbox/`consent_required`, `PRIVACY_POLICY_VERSION` khớp nội dung chính sách đang hiển thị, CORS/cookie; thử E2E liên repo. Sao lưu/thử khôi phục trước chuyển đổi; dừng phục vụ Auth cũ khi chạy migration/chuyển ứng dụng; chỉ mở lại sau smoke test các luồng đăng nhập/kích hoạt/Google/đổi mật khẩu và thu hồi phiên. 101 chỉ thêm route nhưng vẫn thuộc bản Auth hoàn chỉnh. Kế hoạch này không tự cho phép chạy migration, deploy hay ghi GitHub.
 
 **Phase 3–5:** 29, 32–36 và 106 theo `blocked-by`. 25 đóng sau cùng, khi 26–37 đã `done` và kiểm thử end-to-end tổng thể đạt.
 

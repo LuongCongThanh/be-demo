@@ -14,7 +14,6 @@ export interface RegisterInput {
   email: string;
   fullName: string;
   consent: boolean;
-  policyVersion: string;
   locale: 'vi' | 'en';
 }
 
@@ -38,7 +37,7 @@ export class RegistrationService {
 
   async register(input: RegisterInput): Promise<{ message: string }> {
     // Kiểm như nhau cho mọi email, trước khi phân nhánh: phản hồi không lộ email đã có Tài khoản.
-    requireConsent(this.consents, input.consent, input.policyVersion);
+    requireConsent(input.consent);
     const existing = await this.accounts.findByEmail(input.email);
     const mail = existing ? await this.mailForExisting(existing) : await this.createPending(input);
     await this.send(mail, 'sign-up');
@@ -59,7 +58,7 @@ export class RegistrationService {
     try {
       const { account, link } = await this.transactionRunner.run(async () => {
         const created = await this.accounts.createPendingCustomer({ email: input.email, fullName: input.fullName, locale: input.locale });
-        await this.consents.recordDataProcessingConsent(created.id, input.policyVersion, 'SIGNUP');
+        await this.consents.recordDataProcessingConsent(created.id, 'SIGNUP');
         return { account: created, link: await this.emailLinks.issueSetPasswordLink(created.id, 'ACTIVATION') };
       });
       return () => this.mailSender.sendActivationLink(account.email, link, input.locale);

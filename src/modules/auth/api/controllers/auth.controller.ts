@@ -44,7 +44,7 @@ export class AuthController {
   @HttpCode(HttpStatus.ACCEPTED)
   @ApiOperation({ summary: 'Register a Customer: creates a pending account and emails an activation link (same response for every valid email)' })
   @ApiAcceptedResponse({ type: MessageResponseDto, description: 'Check your email to activate your account' })
-  @ApiErrorResponses([400, 'Invalid input; `code: consent_required` when consent is not given or policyVersion is not the accepted version'])
+  @ApiErrorResponses([400, 'Invalid input; `code: consent_required` when `consent` is not true'])
   async register(@Body() dto: RegisterDto): Promise<MessageResponseDto> {
     return this.registrationService.register(dto);
   }
@@ -92,7 +92,7 @@ export class AuthController {
   @ApiErrorResponses(
     [
       400,
-      'Invalid input, X-Client-Surface header missing or unknown, or `code: consent_required` (new or awaiting-activation account without valid consent)',
+      'Invalid input, X-Client-Surface header missing or unknown, or `code: consent_required` (new or awaiting-activation account without `consent=true`)',
     ],
     [401, 'Invalid or unverified Google credentials, account not allowed, or the backoffice surface (no Google sign-in there)'],
   )

@@ -85,7 +85,7 @@ describe('Auth — POST /auth/set-password (e2e)', () => {
   }
 
   function withConsent(token: string) {
-    return setPassword(token, NEW_PASSWORD, { consent: true, policyVersion });
+    return setPassword(token, NEW_PASSWORD, { consent: true });
   }
 
   function consentsOf(userId: string) {
@@ -121,7 +121,17 @@ describe('Auth — POST /auth/set-password (e2e)', () => {
     await login(user.email, OLD_PASSWORD).expect(401);
   });
 
-  it('activates a PENDING Customer with consent: ACTIVE, verified email, signed in, ACCOUNT consent with the client version', async () => {
+  it('rejects a policyVersion in the body with 400 and leaves the link unused (ADR 0030)', async () => {
+    const user = await pendingCustomer();
+    const token = await issue(user.id, 'ACTIVATION');
+
+    await setPassword(token, NEW_PASSWORD, { consent: true, policyVersion }).expect(400);
+
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: user.id } })).status).toBe('PENDING');
+    await withConsent(token).expect(200);
+  });
+
+  it('activates a PENDING Customer with consent: ACTIVE, verified email, signed in, ACCOUNT consent with the configured policy version', async () => {
     const user = await pendingCustomer();
     const token = await issue(user.id, 'ACTIVATION');
 
@@ -139,8 +149,7 @@ describe('Auth — POST /auth/set-password (e2e)', () => {
 
   it.each([
     ['no consent', {}],
-    ['consent=false', { consent: false, policyVersion: 'x' }],
-    ['a policyVersion that is not the accepted one', { consent: true, policyVersion: 'not-the-current-version' }],
+    ['consent=false', { consent: false }],
   ])(
     'BR-AUTH-11: without consent evidence, %s gives 400 consent_required and leaves everything unchanged; a retry with consent works',
     async (_label, extra) => {
