@@ -1,5 +1,5 @@
 ---
-status: todo
+status: in-progress
 pr:
 blocked-by: []
 ---
@@ -23,6 +23,12 @@ blocked-by: []
 
 ### Tiêu chí hoàn tất
 
-- [ ] Có `dist/` cũ chứa file đã xoá khỏi `src/`: `npm run typecheck` báo lỗi import.
-- [ ] `npm run build`, `npm run start:prod`, `npm test`, `npm run test:e2e` vẫn chạy.
-- [ ] Ghi cách làm vào `docs/canonical/conventions/coding-style-conventions.md` (mục alias).
+- [x] Có `dist/` cũ chứa file đã xoá khỏi `src/`: `npm run typecheck` báo lỗi import.
+- [x] `npm run build`, `npm run start:prod`, `npm test`, `npm run test:e2e` vẫn chạy.
+- [x] Ghi cách làm vào `docs/canonical/conventions/coding-style-conventions.md` (mục alias).
+
+## Kế hoạch
+
+- Đổi điều kiện `types` của `#src/*` trong `package.json` thành `["./src/*", null]`: TypeScript thử `./src/*`, không có file thì dừng ở `null` thay vì đi tiếp sang `default` (`./dist/*`). Node bỏ qua điều kiện `types` nên runtime giữ nguyên.
+- Kiểm bằng tay: tạo `dist/zz-stale.{js,d.ts}` và một file trong `src/` import `#src/zz-stale.js` → trước khi sửa `npm run typecheck` đạt, sau khi sửa báo `TS2307`.
+- Ghi cách làm vào mục alias của `coding-style-conventions.md`.

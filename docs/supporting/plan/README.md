@@ -148,7 +148,7 @@ Nhóm theo module đích ở [02-modules.md §2](../../canonical/architecture/02
 | 86  | [Đưa `Clock` port vào cho luật dựa trên thời gian](./tasks/todo/86-clock-port.md)                                       | todo                                                                                      | —                                          |
 | 102 | [Chuyển luật của repo sang kiểm tra bằng máy cho mọi agent](./tasks/todo/102-machine-enforced-agent-rules.md)           | in-progress (tạm dừng theo [map COD](./initiatives/five-day-cod-slice/map.md), giữ nhánh) | —                                          |
 | 105 | [Bỏ giỏ và checkout cho Khách vãng lai theo ADR 0027](./tasks/todo/105-remove-guest-checkout.md)                        | todo                                                                                      | —                                          |
-| 108 | [Typecheck không dùng `.d.ts` cũ trong `dist/` khi file nguồn đã xoá](./tasks/todo/108-typecheck-ignores-stale-dist.md) | todo                                                                                      | —                                          |
+| 108 | [Typecheck không dùng `.d.ts` cũ trong `dist/` khi file nguồn đã xoá](./tasks/todo/108-typecheck-ignores-stale-dist.md) | in-progress                                                                               | —                                          |
 | 109 | [Lint chặn `utils/` import cửa HTTP hoặc `data/` của module](./tasks/todo/109-lint-utils-imports.md)                    | todo                                                                                      | —                                          |
 
 ### Đã hoàn tất (`tasks/done/`)
