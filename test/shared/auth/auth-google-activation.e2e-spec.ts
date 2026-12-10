@@ -68,7 +68,7 @@ describe('Auth — Google login activates a pending Customer (e2e)', () => {
     return new URL(await auth.issueSetPasswordLink(userId, 'ACTIVATION')).searchParams.get('token')!;
   }
 
-  it('with consent evidence: activates, links Google, verifies the email, and the old activation link stops working', async () => {
+  it('BR-AUTH-11: with consent evidence: activates, links Google, verifies the email, and the old activation link stops working', async () => {
     const user = await pendingCustomer({ withConsent: true });
     const link = await activationToken(user.id);
     const subject = `sub-${randomUUID()}`;
@@ -88,27 +88,30 @@ describe('Auth — Google login activates a pending Customer (e2e)', () => {
     ['no consent', {}],
     ['consent=false', { consent: false, policyVersion: 'x' }],
     ['a policy version that is not accepted', { consent: true, policyVersion: 'not-the-current-version' }],
-  ])('without consent evidence, %s is 400 consent_required with no mutation; a retry with consent records ACCOUNT consent', async (_label, extra) => {
-    const user = await pendingCustomer();
-    const link = await activationToken(user.id);
-    const idToken = tokenFor(user.email);
+  ])(
+    'BR-AUTH-11: without consent evidence, %s is 400 consent_required with no mutation; a retry with consent records ACCOUNT consent',
+    async (_label, extra) => {
+      const user = await pendingCustomer();
+      const link = await activationToken(user.id);
+      const idToken = tokenFor(user.email);
 
-    const refused = await login(idToken, extra).expect(400);
+      const refused = await login(idToken, extra).expect(400);
 
-    expect(refused.body).toMatchObject({ code: 'consent_required' });
-    expect(refused.headers['set-cookie']).toBeUndefined();
-    expect(await userOf(user.id)).toMatchObject({ status: 'PENDING', googleSubject: null, emailVerifiedAt: null });
-    expect(await consentsOf(user.id)).toEqual([]);
-    expect(await prisma.authEmailToken.count({ where: { userId: user.id, revokedAt: null, usedAt: null } })).toBe(1);
-    expect(await prisma.refreshToken.count({ where: { userId: user.id } })).toBe(0);
+      expect(refused.body).toMatchObject({ code: 'consent_required' });
+      expect(refused.headers['set-cookie']).toBeUndefined();
+      expect(await userOf(user.id)).toMatchObject({ status: 'PENDING', googleSubject: null, emailVerifiedAt: null });
+      expect(await consentsOf(user.id)).toEqual([]);
+      expect(await prisma.authEmailToken.count({ where: { userId: user.id, revokedAt: null, usedAt: null } })).toBe(1);
+      expect(await prisma.refreshToken.count({ where: { userId: user.id } })).toBe(0);
 
-    await loginWithConsent(idToken).expect(200);
-    expect((await userOf(user.id)).status).toBe('ACTIVE');
-    expect(await consentsOf(user.id)).toEqual([
-      expect.objectContaining({ purpose: 'DATA_PROCESSING', granted: true, policyVersion, channel: 'ACCOUNT' }),
-    ]);
-    expect((await setPassword(link).expect(400)).body).toMatchObject({ code: 'invalid_link' });
-  });
+      await loginWithConsent(idToken).expect(200);
+      expect((await userOf(user.id)).status).toBe('ACTIVE');
+      expect(await consentsOf(user.id)).toEqual([
+        expect.objectContaining({ purpose: 'DATA_PROCESSING', granted: true, policyVersion, channel: 'ACCOUNT' }),
+      ]);
+      expect((await setPassword(link).expect(400)).body).toMatchObject({ code: 'invalid_link' });
+    },
+  );
 
   it('a pending account linked to another subject is 401 without a code, even with consent', async () => {
     const user = await pendingCustomer({ withConsent: true });

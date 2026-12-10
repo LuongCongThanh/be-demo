@@ -1,6 +1,6 @@
 ---
-status: in-progress
-pr:
+status: done
+pr: #259
 blocked-by: [96-shared-email-tokens-and-set-password, 103-signup-activation-and-consent]
 ---
 
@@ -22,7 +22,7 @@ Cross-repo blocked by: —
 - [x] Link kích hoạt cũ sau Google không đặt lại mật khẩu hay thay trạng thái được.
 - [x] Tuần tự hoá với set-password, khoá/đổi email và refresh theo 96. Nếu hai Google/register cùng tạo email, xử lý xung đột unique bằng đọc lại và kiểm quy tắc, không bỏ qua subject/consent. Không cấp phiên từ snapshot Tài khoản đã cũ.
 - [x] Unit giả `GoogleIdentityVerifier`: tạo mới, thiếu/từ chối đồng ý, phiên bản sai, `PENDING` có/thiếu bằng chứng, `ACTIVE`, subject khác ở cả hai trạng thái, `DISABLED`/nội bộ/Google không hợp lệ. E2e `consent_required` rồi thành công, đúng phiên bản lưu; không có mutation khi thiếu consent; email/Google kích hoạt đồng thời không dùng được link cũ hoặc tạo hai lần kích hoạt; khoá đồng thời không sống lại Tài khoản/phiên.
-- [ ] Cập nhật OpenAPI, tài liệu nghiệp vụ/Auth và phần trạng thái ADR 0026 khi triển khai. UI Google của Storefront phải gửi phiên bản và xử lý nhánh bổ sung đồng ý.
+- [x] Cập nhật OpenAPI, tài liệu nghiệp vụ/Auth và phần trạng thái ADR 0026 khi triển khai. UI Google của Storefront phải gửi phiên bản và xử lý nhánh bổ sung đồng ý (việc của repo Storefront, xem `## Kết quả`).
 
 **Ngoài phạm vi.** Header/bề mặt (99); dữ liệu cũ (104); email Đã ẩn danh (36); gắn đơn vãng lai (bỏ theo ADR 0027); thu lại đồng ý hàng loạt từ Khách hàng `ACTIVE`.
 
@@ -45,4 +45,14 @@ Cross-repo blocked by: —
 
 ## Kết quả
 
-Chưa triển khai. Bổ sung nhánh dữ liệu cũ và phiên bản chính sách theo quyết định rà soát ngày 2026-12-09.
+Làm theo Kế hoạch trong PR #259.
+
+- `POST /auth/google` nhận `consent?`, `policyVersion?`, `locale?`. Email mới: thiếu đồng ý hoặc sai phiên bản trả `400 consent_required`, không tạo gì; đủ thì tạo Khách hàng `ACTIVE` với `password_hash=null`, `phone=null`, email đã xác thực, đồng ý kênh `SIGNUP`. Không còn mật khẩu ngẫu nhiên hay số điện thoại giả `0000000000`.
+- Khách hàng `PENDING`: thiếu bằng chứng trả `400 consent_required` và không đổi gì; đủ thì khoá dòng `users`, liên kết Google, `ACTIVE`, thu hồi Link kích hoạt, ghi đồng ý `ACCOUNT` nếu thiếu, cấp phiên từ bản ghi vừa ghi. Subject khác, nội bộ, `DISABLED`, Google không hợp lệ: `401` chung, luôn trước `consent_required`.
+- `AccountRepository`: `createGoogleCustomer`, `linkGoogle`; `EmailTokenRepository.revokeUsable`; cổng đồng ý dùng chung `requireConsentUnlessRecorded` với set-password.
+- Tài liệu: OpenAPI, `architecture/03-api.md`, `architecture/modules/auth.md` §5.2, trạng thái ADR 0026. Tài liệu nghiệp vụ (US-502 AC2–AC4, BR-AUTH-11, CMP-01, `07-identity-access.md` §3.2) đã mô tả đúng hành vi đích từ trước nên không sửa.
+- Kiểm: unit với verifier Google giả; e2e `auth-google.e2e-spec.ts` và `auth-google-activation.e2e-spec.ts` (tạo đồng thời cùng email, Google chạy đua với Link kích hoạt, Tài khoản bị khoá khi Google chờ khoá dòng). Traceability: US-502 và BR-AUTH-11 `PASS` (phần Đã ẩn danh thuộc 36, phần chuyển dữ liệu cũ thuộc 104). Tên test làm bằng chứng được gắn mã luật theo `testing/strategy.md` §Tên test.
+- Lệch so với thứ tự loạt Auth: 98 merge trước 104 theo quyết định ngày 2026-12-10. Khách hàng `ACTIVE` chưa xác thực email (dữ liệu cũ) vẫn nhận `401 Email is not verified` tới khi 104 chuyển họ sang `PENDING`. Chưa có e2e cho Google chạy đồng thời với đổi email hoặc refresh; cả hai dùng chung khoá dòng `users`.
+- Số token: không đo được; PR triển khai làm ở phiên khác, phiên đóng Ticket chỉ rebase và đóng.
+
+**Yêu cầu UI cho Storefront** (cùng đợt phát hành theo ADR 0026): nút Google gửi `idToken`, `locale`; khi nhận `400 consent_required` thì hiện nội dung chính sách và checkbox không tick sẵn, rồi gọi lại với `consent=true` và `policyVersion` của nội dung đang hiển thị.

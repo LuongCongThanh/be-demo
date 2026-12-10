@@ -68,7 +68,7 @@ describe('Auth — Google login (e2e)', () => {
     });
   }
 
-  it('a new identity without consent is 400 consent_required and creates nothing; with consent it creates a verified Customer', async () => {
+  it('US-502: a new identity without consent is 400 consent_required and creates nothing; with consent it creates a verified Customer', async () => {
     const address = email('new');
     const subject = `sub-${randomUUID()}`;
     const token = google.register({ subject, email: address, emailVerified: true, name: 'Lan' });
@@ -103,7 +103,7 @@ describe('Auth — Google login (e2e)', () => {
     expect(await prisma.user.count({ where: { email: address } })).toBe(1);
   });
 
-  it('links a verified password account with the same email; password login keeps working', async () => {
+  it('US-502: links a verified password account with the same email; password login keeps working', async () => {
     const local = await localUser({});
     const subject = `sub-${randomUUID()}`;
     const token = google.register({ subject, email: local.email, emailVerified: true });
@@ -130,7 +130,7 @@ describe('Auth — Google login (e2e)', () => {
     await login('').expect(400);
   });
 
-  it('a Staff or Admin email, a DISABLED Customer and an unverified local account are 401 without a code', async () => {
+  it('US-502: a Staff or Admin email, a DISABLED Customer and an unverified local account are 401 without a code', async () => {
     for (const user of [
       await localUser({ role: 'STAFF' }),
       await localUser({ role: 'ADMIN' }),
