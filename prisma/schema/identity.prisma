@@ -125,5 +125,6 @@ model AccountDisablement {
   actor User @relation("AccountDisablementActor", fields: [disabledBy], references: [id], onDelete: Restrict)
 
   @@index([userId, disabledAt(sort: Desc)])
+  @@index([disabledBy])
   @@map("account_disablements")
 }

@@ -253,7 +253,7 @@ Lần khoá: một dòng mỗi lần vô hiệu hoá Tài khoản. Auth sở h�
 | disabled_at | timestamptz | NN, default now         |                                                         |
 | reason      | text        |                         | Null được với Staff; Ticket 101 bắt buộc với Khách hàng |
 
-IX `(user_id, disabled_at DESC)`.
+IX `(user_id, disabled_at DESC)`, `(disabled_by)`.
 
 #### `guest_order_sessions`
 

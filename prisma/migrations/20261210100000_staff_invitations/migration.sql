@@ -24,6 +24,9 @@ CREATE TABLE "account_disablements" (
 -- CreateIndex
 CREATE INDEX "account_disablements_user_id_disabled_at_idx" ON "account_disablements"("user_id", "disabled_at" DESC);
 
+-- CreateIndex
+CREATE INDEX "account_disablements_disabled_by_idx" ON "account_disablements"("disabled_by");
+
 -- AddForeignKey
 ALTER TABLE "account_disablements" ADD CONSTRAINT "account_disablements_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
