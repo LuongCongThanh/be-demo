@@ -3,7 +3,7 @@ status: accepted
 date: 2026-12-09
 implementation: partial
 supersedes: []
-superseded-by: [0028]
+superseded-by: [0028, 0030]
 ---
 
 # Bảo toàn mật khẩu cũ, bổ sung bằng chứng đồng ý khi kích hoạt và phát hành Auth cùng hai giao diện
@@ -18,7 +18,7 @@ Người dùng xác nhận hai vòng quyết định ngày 2026-12-09: giữ m�
 
 - Không suy đoán mật khẩu Google cũ là hash ngẫu nhiên để xoá. Giữ dữ liệu khi không chứng minh được nguồn gốc. Vẫn xoá mật khẩu của Khách hàng chưa xác thực email khi chuyển sang Chờ kích hoạt theo luồng đã có ở Ticket 96 cũ, tránh mật khẩu do người khác đăng ký trước. Bước đó không đổi Tài khoản nội bộ hoặc bị Vô hiệu hoá.
 - Khách hàng Chờ kích hoạt thiếu Bằng chứng đồng ý phải bổ sung trước khi kích hoạt/cấp phiên. Với email, kiểm link hợp lệ trước; với Google, xác minh danh tính và điều kiện Tài khoản trước. Đăng ký lại/gửi lại link của Tài khoản đã có không tạo bằng chứng thay chủ Tài khoản.
-- Form gửi `policyVersion` đúng nội dung đã hiển thị. Backend kiểm phiên bản được chấp nhận và lưu nguyên phiên bản đó cùng thời điểm/kênh/Tài khoản. Không gán phiên bản hiện tại cho một lần đồng ý không xảy ra. Không ép mọi Tài khoản Hoạt động thu lại đồng ý trong phạm vi này.
+- _Thay bởi [ADR 0030](./0030-backend-records-current-policy-version.md): client không gửi `policyVersion`, Backend ghi phiên bản đang hiệu lực._ Form gửi `policyVersion` đúng nội dung đã hiển thị. Backend kiểm phiên bản được chấp nhận và lưu nguyên phiên bản đó cùng thời điểm/kênh/Tài khoản. Không gán phiên bản hiện tại cho một lần đồng ý không xảy ra. Không ép mọi Tài khoản Hoạt động thu lại đồng ý trong phạm vi này.
 - Bằng chứng hợp lệ cho luồng này là dòng `data_processing`, `granted=true`, gắn đúng Tài khoản, có phiên bản/thời điểm/kênh được thu theo hợp đồng. Xét quyết định đồng ý còn hiệu lực, không lấy dòng đã rút đồng ý về sau. Bằng chứng đã có không tự mất hiệu lực khi cấu hình phiên bản mới đổi; quy trình thu lại đồng ý do đổi chính sách nằm ngoài đợt này.
 - `consents` vẫn do `compliance` trong `administration` sở hữu. Ticket 103 làm phần đọc/ghi đồng ý trước 36. Auth gọi qua Port; adapter do `compliance` sở hữu, composition root ghép nối; ghi đồng ý và kích hoạt cùng transaction. Đây là ngoại lệ có giới hạn với quy tắc không phụ thuộc `administration` trong giao dịch: chỉ interface bằng chứng đồng ý, không import ngược module hoặc chuyển quyền ghi bảng sang Auth; không mở quyền gọi settings/reporting/erasure.
 - Tách 96 (token/đặt mật khẩu chung), 103 (đăng ký–kích hoạt–đồng ý), 104 (dữ liệu cũ). Mỗi PR kiểm thử riêng. PR trung gian chưa triển khai giữ handler/bảng cũ tới khi 103 thay hết; bản triển khai cuối không giữ route cũ song song, phù hợp thiết kế đích.

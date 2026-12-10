@@ -246,3 +246,212 @@ Bảng unit test theo spec ở mục Kiểm thử đếm thiếu: cộng lại c
 | 5   | Thấp, chưa xác minh | Không đổi; Ticket 100 có mục kiểm và che email                                                              |
 | 6   | Thấp                | Một phần: thêm US-502, BR-AUTH-11; các mã khác gắn khi Ticket sửa test đó (`testing/strategy.md` §Tên test) |
 | 7   | Thấp                | Đã xử lý: `google-login.service` 100% lines, 92,5% branches                                                 |
+
+## Tài liệu API
+
+Đối chiếu `dev` @ `e9452b2` (sau #265, #266) và `docs/openapi/openapi.json`. Mục này thay bảng Endpoint ở trên: `GET /auth/me` đã bỏ, thay bằng `GET /me`, và đã có `PUT /me/password`.
+
+### Quy ước chung
+
+- **Base URL**: `/api/v1`. Body gửi và nhận là JSON.
+- **Access token**: header `Authorization: Bearer <accessToken>`, sống 15 phút (`JWT_ACCESS_TTL`). Endpoint ghi "Đăng nhập" ở cột Bảo vệ cần header này.
+- **Refresh token**: cookie `refresh_token` (`REFRESH_TOKEN_COOKIE_NAME`), `HttpOnly`, `Secure`, `SameSite=Strict`, `Path=/api/v1/auth`, sống 7 ngày. Client không đọc được cookie này; trình duyệt tự gửi khi gọi `/api/v1/auth/*`. Gọi từ origin khác phải bật `credentials: 'include'`.
+- **`X-Client-Surface`**: `storefront` hoặc `backoffice`. Chỉ `login` và `google` đọc header này. Thiếu hoặc sai giá trị trả 400. Customer chỉ đăng nhập ở `storefront`; Staff, Admin chỉ ở `backoffice` (BR-AUTH-08).
+- **Mật khẩu hợp lệ** (BR-AUTH-03): tối thiểu 15 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt.
+- **Field lạ** trong body trả 400 (`forbidNonWhitelisted`).
+- **Lỗi** dùng chung `ErrorResponseDto`:
+
+  ```json
+  { "statusCode": 400, "message": "Consent to the current privacy policy is required", "code": "consent_required", "requestId": "7c9e6679-…" }
+  ```
+
+  `message` là mảng khi validate DTO thất bại. `code` chỉ có ở vài lỗi; client rẽ nhánh theo `code`, không theo `message`. Các giá trị: `invalid_link`, `consent_required`, `password_not_set`, `current_password_incorrect`.
+
+- **429** khi vượt rate limit, ở mọi endpoint.
+
+### Tổng quan
+
+| Tính năng                                      | Method, URL                           | Bảo vệ             | Throttle                  | Thành công               |
+| ---------------------------------------------- | ------------------------------------- | ------------------ | ------------------------- | ------------------------ |
+| Đăng ký Customer                               | `POST /api/v1/auth/register`          | công khai          | 20/phút IP + 1/phút email | `202` thông điệp         |
+| Gửi lại Link kích hoạt                         | `POST /api/v1/auth/resend-activation` | công khai          | 20/phút IP + 1/phút email | `200` thông điệp         |
+| Đặt mật khẩu qua link (kích hoạt hoặc đặt lại) | `POST /api/v1/auth/set-password`      | công khai          | 5/phút                    | `200` token + cookie     |
+| Quên mật khẩu                                  | `POST /api/v1/auth/forgot-password`   | công khai          | 20/phút IP + 1/phút email | `200` thông điệp         |
+| Đăng nhập email, mật khẩu                      | `POST /api/v1/auth/login`             | `X-Client-Surface` | 5/phút                    | `200` token + cookie     |
+| Đăng nhập Google                               | `POST /api/v1/auth/google`            | `X-Client-Surface` | 5/phút                    | `200` token + cookie     |
+| Làm mới access token                           | `POST /api/v1/auth/refresh`           | cookie refresh     | 20/phút                   | `200` token + cookie mới |
+| Đăng xuất phiên hiện tại                       | `POST /api/v1/auth/logout`            | Đăng nhập          | 20/phút                   | `200` thông điệp         |
+| Đăng xuất mọi thiết bị                         | `POST /api/v1/auth/logout-all`        | Đăng nhập          | 20/phút                   | `200` thông điệp         |
+| Đổi mật khẩu                                   | `PUT /api/v1/me/password`             | Đăng nhập          | 5/phút                    | `200` token + cookie     |
+| Xem tài khoản đang đăng nhập                   | `GET /api/v1/me`                      | Đăng nhập          | 20/phút                   | `200` `MeResponseDto`    |
+
+`GET /me` nằm ở module `user-profile`; ghi ở đây vì client gọi nó ngay sau đăng nhập.
+
+### Response dùng chung
+
+**`MessageResponseDto`**: `{ "message": "..." }`
+
+**`LoginResponseDto`**, kèm header `Set-Cookie: refresh_token=...`:
+
+```json
+{
+  "accessToken": "eyJhbGciOi...",
+  "user": { "id": "uuid", "email": "user@example.com", "fullName": "Nguyen Van A", "role": "CUSTOMER", "emailVerified": true }
+}
+```
+
+`role` thuộc `CUSTOMER`, `STAFF`, `ADMIN`. `fullName` là `null` khi Staff được mời chưa điền họ tên.
+
+### Đăng ký Customer
+
+`POST /api/v1/auth/register`
+
+| Param           | Kiểu         | Bắt buộc | Ràng buộc, ý nghĩa                                                        |
+| --------------- | ------------ | -------- | ------------------------------------------------------------------------- |
+| `email`         | string       | có       | email hợp lệ                                                              |
+| `fullName`      | string       | có       | không rỗng, tối đa 255 ký tự                                              |
+| `consent`       | boolean      | có       | phải `true`: người dùng đã tick ô đồng ý xử lý dữ liệu (CMP-01)           |
+| `policyVersion` | string       | có       | phải bằng `PRIVACY_POLICY_VERSION` của backend. **Sẽ bỏ**, xem dưới       |
+| `locale`        | `vi` \| `en` | có       | ngôn ngữ storefront lúc đăng ký; dùng cho giao diện và email (BR-AUTH-10) |
+
+```json
+{ "email": "user@example.com", "fullName": "Nguyen Van A", "consent": true, "policyVersion": "2026-12-01", "locale": "vi" }
+```
+
+- `202`: `{ "message": "Check your email to activate your account." }`. Mọi email hợp lệ đều nhận đúng phản hồi này (BR-AUTH-01). Chỉ thư gửi đi khác nhau:
+  - Email mới: tạo Customer `PENDING`, ghi Bằng chứng đồng ý kênh `SIGNUP`, gửi Link kích hoạt (24 giờ, dùng một lần).
+  - Customer đang `PENDING`: gửi Link kích hoạt mới, link cũ hết hiệu lực.
+  - Tài khoản đã hoạt động, bị vô hiệu hoá hoặc tài khoản nội bộ: không đổi gì, gửi thư báo kèm link quên mật khẩu.
+- `400`: sai định dạng; `code: consent_required` khi `consent` khác `true` hoặc sai `policyVersion`.
+
+Không có mật khẩu hay số điện thoại: mật khẩu đặt qua Link kích hoạt (ADR 0022). Số điện thoại và địa chỉ thu ở Hồ sơ (`PATCH /me`, `/me/addresses`) và lúc Checkout.
+
+**Đã chốt, chưa triển khai (2026-12-10):** bỏ `policyVersion` khỏi `register`, `set-password` và `google`. Backend tự ghi phiên bản đang hiệu lực lúc ghi vào Bằng chứng đồng ý. Đây là breaking change: sau khi deploy, client còn gửi `policyVersion` sẽ nhận 400, nên FE phải bỏ trường này cùng đợt.
+
+### Gửi lại Link kích hoạt
+
+`POST /api/v1/auth/resend-activation`
+
+| Param   | Kiểu          | Bắt buộc |
+| ------- | ------------- | -------- |
+| `email` | string, email | có       |
+
+- `200`: `{ "message": "If the email belongs to an account awaiting activation, a new activation link has been sent." }` cho mọi email. Chỉ Customer `PENDING` nhận thư. Không ghi Bằng chứng đồng ý.
+- `400`: email sai định dạng.
+
+### Đặt mật khẩu qua link
+
+`POST /api/v1/auth/set-password`. Dùng cho Link kích hoạt và Link đặt lại mật khẩu. Thành công thì đăng nhập luôn.
+
+| Param           | Kiểu    | Bắt buộc | Ràng buộc, ý nghĩa                                         |
+| --------------- | ------- | -------- | ---------------------------------------------------------- |
+| `token`         | string  | có       | token thô lấy từ link trong email                          |
+| `password`      | string  | có       | đúng luật mật khẩu                                         |
+| `consent`       | boolean | không    | chỉ gửi sau khi nhận `consent_required` với Link kích hoạt |
+| `policyVersion` | string  | không    | đi kèm `consent`. **Sẽ bỏ** như ở `register`               |
+
+```json
+{ "token": "9f86d081884c7d65...", "password": "NewAbcde@123456789" }
+```
+
+- `200`: `LoginResponseDto` + cookie refresh. Đặt lại mật khẩu thu hồi mọi phiên cũ.
+- `400`:
+  - `code: invalid_link`: link sai, đã dùng, hết hạn, bị link mới thay, hoặc không hợp lệ cho tài khoản.
+  - `code: consent_required`: Link kích hoạt của tài khoản chưa có Bằng chứng đồng ý. Link **chưa** bị dùng; client hiện ô đồng ý rồi gửi lại cùng `token` kèm `consent: true`. Đồng ý được ghi kênh `ACCOUNT`.
+
+### Quên mật khẩu
+
+`POST /api/v1/auth/forgot-password`
+
+| Param   | Kiểu          | Bắt buộc |
+| ------- | ------------- | -------- |
+| `email` | string, email | có       |
+
+- `200`: `{ "message": "If the email exists, a password reset link has been sent." }` cho mọi email. Link đặt lại sống 1 giờ, dùng một lần (BR-AUTH-04). Customer `PENDING` nhận Link kích hoạt thay vì link đặt lại. Tài khoản bị vô hiệu hoá, tài khoản nội bộ `PENDING` và email không tồn tại không nhận thư.
+- `400`: email sai định dạng.
+
+### Đăng nhập email, mật khẩu
+
+`POST /api/v1/auth/login`. Header bắt buộc `X-Client-Surface`.
+
+| Param      | Kiểu          | Bắt buộc |
+| ---------- | ------------- | -------- |
+| `email`    | string, email | có       |
+| `password` | string        | có       |
+
+```json
+{ "email": "user@example.com", "password": "Abcde@123456789" }
+```
+
+- `200`: `LoginResponseDto` + cookie refresh.
+- `400`: sai định dạng, thiếu hoặc sai `X-Client-Surface`.
+- `401`: sai thông tin đăng nhập, tài khoản không hoạt động, loại tài khoản không hợp Surface, hoặc email chưa xác minh (chỉ báo sau khi đúng mật khẩu). Không khoá tài khoản khi sai nhiều lần, chỉ rate limit (BR-AUTH-07).
+
+### Đăng nhập Google
+
+`POST /api/v1/auth/google`. Header bắt buộc `X-Client-Surface`; `backoffice` luôn trả 401.
+
+| Param           | Kiểu         | Bắt buộc | Ràng buộc, ý nghĩa                                        |
+| --------------- | ------------ | -------- | --------------------------------------------------------- |
+| `idToken`       | string       | có       | Google ID token từ Google Identity Services               |
+| `consent`       | boolean      | không    | chỉ gửi sau khi nhận `consent_required`                   |
+| `policyVersion` | string       | không    | phiên bản chính sách đã hiển thị cùng ô đồng ý. **Sẽ bỏ** |
+| `locale`        | `vi` \| `en` | không    | chỉ dùng khi tạo tài khoản mới; mặc định `vi`             |
+
+- `200`: `LoginResponseDto` + cookie refresh. Tạo Customer mới (đồng ý kênh `SIGNUP`), kích hoạt Customer `PENDING` (kênh `ACCOUNT`), hoặc đăng nhập tài khoản đã liên kết.
+- `400`: sai định dạng, sai Surface; `code: consent_required` khi tài khoản mới hoặc `PENDING` chưa có đồng ý hợp lệ.
+- `401`: token Google sai hoặc email Google chưa xác minh, tài khoản không được phép, lệch Google subject, hoặc Surface `backoffice`.
+
+**Đã chốt, chưa triển khai (2026-12-10):** bỏ `policyVersion` ở endpoint này như ở `register` và `set-password`.
+
+### Làm mới access token
+
+`POST /api/v1/auth/refresh`. Không body; đọc cookie `refresh_token`.
+
+- `200`: `{ "accessToken": "..." }` + cookie refresh mới. Token cũ bị thu hồi (xoay vòng).
+- `401`: thiếu, sai, hết hạn hoặc dùng lại token. Dùng lại token đã thu hồi sẽ thu hồi mọi refresh token của người dùng.
+
+### Đăng xuất
+
+`POST /api/v1/auth/logout`. Không body. Thu hồi refresh token của phiên này và xoá cookie.
+
+- `200`: `{ "message": "Logged out" }`.
+- `401`: thiếu, sai hoặc hết hạn access token.
+
+`POST /api/v1/auth/logout-all`. Không body. Mọi access token và refresh token của người dùng hết hiệu lực, cookie bị xoá.
+
+- `200`: `{ "message": "Logged out of all devices" }`.
+- `401`: như trên.
+
+### Đổi mật khẩu
+
+`PUT /api/v1/me/password`. Mọi loại tài khoản.
+
+| Param             | Kiểu   | Bắt buộc | Ràng buộc          |
+| ----------------- | ------ | -------- | ------------------ |
+| `currentPassword` | string | có       | không rỗng         |
+| `newPassword`     | string | có       | đúng luật mật khẩu |
+
+```json
+{ "currentPassword": "OldAbcde@123456789", "newPassword": "NewAbcde@123456789" }
+```
+
+- `200`: `LoginResponseDto` + cookie refresh mới. Mọi phiên khác kết thúc; trình duyệt này nhận cặp token mới.
+- `400`: sai định dạng; `code: current_password_incorrect`; `code: password_not_set` khi tài khoản chưa có mật khẩu (dùng quên mật khẩu để đặt).
+- `401`: chưa đăng nhập, hoặc phiên vừa bị kết thúc (logout-all, đặt lại mật khẩu, bị vô hiệu hoá).
+
+### Xem tài khoản đang đăng nhập
+
+`GET /api/v1/me`. Không param.
+
+- `200`: `MeResponseDto`:
+
+  | Trường                                    | Có ở          | Ý nghĩa                                     |
+  | ----------------------------------------- | ------------- | ------------------------------------------- |
+  | `id`, `email`, `fullName`                 | mọi tài khoản | `fullName` có thể `null` với Staff được mời |
+  | `accountType`                             | mọi tài khoản | `CUSTOMER`, `STAFF`, `ADMIN`                |
+  | `phone`, `interfaceLocale`, `emailLocale` | Customer      |                                             |
+  | `hasPassword`, `googleLinked`             | Customer      | đã có mật khẩu; đã liên kết Google          |
+  | `role`, `permissions`                     | Staff, Admin  | vai trò cố định và danh sách quyền          |
+
+- `401`: thiếu, sai hoặc hết hạn access token.
