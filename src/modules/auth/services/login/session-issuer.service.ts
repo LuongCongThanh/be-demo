@@ -6,7 +6,7 @@ import type { Account, AccountType } from '#src/modules/auth/models/account.mode
 export interface LoginResult {
   accessToken: string;
   rawRefreshToken: string;
-  user: { id: string; email: string; fullName: string; role: AccountType; emailVerified: boolean };
+  user: { id: string; email: string; fullName: string | null; role: AccountType; emailVerified: boolean };
 }
 
 /** Cấp access token (JWT) và refresh token cho một Tài khoản — dùng chung cho login, Google login và refresh. */

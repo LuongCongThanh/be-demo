@@ -7,7 +7,7 @@ import type { Account } from '#src/modules/auth/models/account.model.js';
 export interface MeView {
   id: string;
   email: string;
-  fullName: string;
+  fullName: string | null;
   role: Account['role'];
   emailVerified: boolean;
   permissions: Permission[];

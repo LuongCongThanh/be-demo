@@ -4,7 +4,6 @@ import type {
   GoogleLink,
   NewGoogleCustomer,
   NewPendingCustomer,
-  NewStaffAccount,
   PasswordFromLink,
   SessionState,
 } from '#src/modules/auth/models/account.model.js';
@@ -29,8 +28,16 @@ export abstract class AccountRepository {
   abstract createGoogleCustomer(account: NewGoogleCustomer): Promise<Account>;
   /** Khách hàng Chờ kích hoạt. Ném `ConflictError(EMAIL_IN_USE_MESSAGE)` khi đụng unique `email` (đăng ký đồng thời). */
   abstract createPendingCustomer(account: NewPendingCustomer): Promise<Account>;
-  /** Trả id. Ném `ConflictError(EMAIL_IN_USE_MESSAGE)` khi đụng unique `email` (race). */
-  abstract createStaff(account: NewStaffAccount): Promise<string>;
+  /**
+   * Quản lý shop được mời: Chờ kích hoạt, chưa có mật khẩu, họ tên và số điện thoại (Ticket 97). Trả id. Ném
+   * `ConflictError(EMAIL_IN_USE_MESSAGE)` khi đụng unique `email` (race).
+   */
+  abstract createInvitedStaff(email: string): Promise<string>;
+  /**
+   * Admin đổi email Quản lý shop (US-1001 AC5): email mới chưa xác thực, xoá mật khẩu, đặt `status`, tăng
+   * `session_version`. Ném `ConflictError(EMAIL_IN_USE_MESSAGE)` khi đụng unique `email` (race).
+   */
+  abstract changeEmail(id: string, email: string, status: AccountStatus): Promise<void>;
   /** Khi vô hiệu hoá: tăng `session_version` (access token cũ → 401). Refresh token thu hồi riêng. */
   abstract updateStatus(id: string, status: AccountStatus): Promise<void>;
   /** Trả Tài khoản sau khi ghi để cấp phiên trong cùng giao dịch. */

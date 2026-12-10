@@ -1,7 +1,9 @@
 import { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import request from 'supertest';
+import { vi } from 'vitest';
 import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
+import { AuditLog } from '#src/infrastructure/audit/audit-log.port.js';
 import { PasswordService } from '#src/modules/auth/services/password/password.service.js';
 import type { AccountType } from '#src/generated/prisma/enums.js';
 import { createTestUser } from '../../support/create-test-user.js';
@@ -11,43 +13,50 @@ import { MailSink } from '../../support/mail-sink.js';
 
 const TEST_EMAIL_DOMAIN = '@admin-staff.e2e-test.local';
 const VALID_PASSWORD = 'Abcde@123456789';
+const STAFF_PASSWORD = 'Staff@1234567890';
 const MISSING_ID = '00000000-0000-0000-0000-000000000000';
 
+/** Admin quản lý Quản lý shop bằng Lời mời (US-1001, US-1201, Ticket 97). */
 describe('Admin — staff management (e2e)', () => {
   let app: INestApplication;
   let prisma: PrismaService;
   let passwordService: PasswordService;
+  let auditLog: AuditLog;
   let policyVersion: string;
   let adminToken: string;
   let adminId: string;
-  let customerToken: string;
+  let customer: { id: string; email: string; token: string };
   let staffToken: string;
+  const mail = new MailSink();
 
   beforeAll(async () => {
-    const created = await createTestApp({ mailSender: new MailSink() });
+    const created = await createTestApp({ mailSender: mail });
     app = created.app;
     prisma = created.moduleFixture.get(PrismaService);
     passwordService = created.moduleFixture.get(PasswordService);
+    auditLog = created.moduleFixture.get(AuditLog);
     policyVersion = created.moduleFixture.get(ConfigService).getOrThrow<string>('PRIVACY_POLICY_VERSION');
 
     ({ token: adminToken, id: adminId } = await userWithToken('ADMIN'));
-    ({ token: customerToken } = await userWithToken('CUSTOMER'));
+    customer = await userWithToken('CUSTOMER');
     ({ token: staffToken } = await userWithToken('STAFF'));
   });
 
   afterAll(async () => {
-    const users = await prisma.user.findMany({
-      where: { email: { endsWith: TEST_EMAIL_DOMAIN } },
-      select: { id: true },
-    });
+    const users = await prisma.user.findMany({ where: { email: { endsWith: TEST_EMAIL_DOMAIN } }, select: { id: true } });
     const ids = users.map((u) => u.id);
     await prisma.auditLog.deleteMany({ where: { OR: [{ actorUserId: { in: ids } }, { entityId: { in: ids } }] } });
+    await prisma.accountDisablement.deleteMany({ where: { OR: [{ userId: { in: ids } }, { disabledBy: { in: ids } }] } });
     await prisma.user.deleteMany({ where: { id: { in: ids } } });
     await app.close();
   });
 
   const server = () => app.getHttpServer();
+  const asAdmin = (req: request.Test) => req.set('Authorization', `Bearer ${adminToken}`);
   const uniqueEmail = (prefix: string) => `${prefix}${Date.now()}${Math.random().toString(36).slice(2)}${TEST_EMAIL_DOMAIN}`;
+  const auditRows = (entityId: string, action: string) => prisma.auditLog.findMany({ where: { entityId, action } });
+  const refreshCookieOf = (res: request.Response) =>
+    (res.headers['set-cookie'] as unknown as string[]).find((c) => c.startsWith('refresh_token='))!.split(';')[0];
 
   async function userWithToken(role: AccountType) {
     const user = await createTestUser(prisma, {
@@ -57,171 +66,274 @@ describe('Admin — staff management (e2e)', () => {
       role,
       emailVerifiedAt: new Date(),
     });
-    const res = await login(user.email, role).expect(200);
+    const res = await login(user.email, role, VALID_PASSWORD).expect(200);
     return { id: user.id, email: user.email, token: res.body.accessToken as string };
   }
 
-  function login(email: string, role: AccountType = 'STAFF', password = VALID_PASSWORD) {
+  function login(email: string, role: AccountType = 'STAFF', password = STAFF_PASSWORD) {
     return request(server()).post('/api/v1/auth/login').set(CLIENT_SURFACE_HEADER, surfaceFor(role)).send({ email, password });
   }
 
-  async function createStaff(name = 'Nhan Vien A') {
+  const invite = (email: string) => asAdmin(request(server()).post('/api/v1/admin/staff')).send({ email });
+  const setPassword = (token: string) => request(server()).post('/api/v1/auth/set-password').send({ token, password: STAFF_PASSWORD });
+  const getStaff = (id: string) => asAdmin(request(server()).get(`/api/v1/admin/staff/${id}`));
+
+  async function invitedStaff() {
     const email = uniqueEmail('staff-');
-    const res = await request(server())
-      .post('/api/v1/admin/staff')
-      .set('Authorization', `Bearer ${adminToken}`)
-      .send({ email, name, password: VALID_PASSWORD })
-      .expect(201);
-    return { id: res.body.id as string, email, body: res.body };
+    const res = await invite(email).expect(201);
+    return { id: res.body.id as string, email, body: res.body, token: mail.lastTokenFor(email) };
   }
 
-  async function auditRows(entityId: string, action: string) {
-    return prisma.auditLog.findMany({ where: { entityId, action } });
+  /** Mời rồi chấp nhận: Quản lý shop Hoạt động, có phiên back-office. */
+  async function activeStaff() {
+    const staff = await invitedStaff();
+    const accepted = await setPassword(staff.token).expect(200);
+    return { ...staff, accessToken: accepted.body.accessToken as string, refreshCookie: refreshCookieOf(accepted) };
   }
 
   describe('role separation', () => {
-    it('STAFF gets 403 on /admin/staff', async () => {
-      await request(server()).get('/api/v1/admin/staff').set('Authorization', `Bearer ${staffToken}`).expect(403);
-    });
-
-    it('CUSTOMER gets 403 on /admin/staff', async () => {
-      await request(server()).get('/api/v1/admin/staff').set('Authorization', `Bearer ${customerToken}`).expect(403);
+    it('STAFF and CUSTOMER get 403 on /admin/staff', async () => {
+      for (const token of [staffToken, customer.token]) {
+        await request(server()).get('/api/v1/admin/staff').set('Authorization', `Bearer ${token}`).expect(403);
+        await request(server())
+          .post('/api/v1/admin/staff')
+          .set('Authorization', `Bearer ${token}`)
+          .send({ email: uniqueEmail('x-') })
+          .expect(403);
+      }
     });
 
     it('STAFF gets 403 on the customer-only GET /me', async () => {
       await request(server()).get('/api/v1/me').set('Authorization', `Bearer ${staffToken}`).expect(403);
     });
-
-    it('CUSTOMER can call GET /me', async () => {
-      const res = await request(server()).get('/api/v1/me').set('Authorization', `Bearer ${customerToken}`).expect(200);
-      expect(res.body).toMatchObject({ email: expect.stringContaining(TEST_EMAIL_DOMAIN) });
-      expect(res.body).not.toHaveProperty('passwordHash');
-    });
   });
 
-  describe('CRUD', () => {
-    it('ADMIN creates a staff account that can log in with role STAFF', async () => {
-      const { id, email, body } = await createStaff();
+  describe('invitations', () => {
+    it('US-1001 AC1, US-1201, BR-AUTH-10: invite → set password → back-office login, with no name until the staff member fills it in', async () => {
+      const { id, email, body, token } = await invitedStaff();
 
-      expect(body).toMatchObject({ id, email, name: 'Nhan Vien A', status: 'ACTIVE' });
-      expect(body).not.toHaveProperty('passwordHash');
-      const res = await login(email).expect(200);
-      expect(res.body.user.role).toBe('STAFF');
-      expect(await auditRows(id, 'staff.create')).toHaveLength(1);
+      expect(body).toMatchObject({ id, email, fullName: null, status: 'PENDING', role: 'STAFF', invitationStatus: 'PENDING' });
+      expect(new Date(body.invitationExpiresAt).getTime()).toBeGreaterThan(Date.now() + 23 * 60 * 60 * 1000);
+      expect(mail.to(email)).toEqual([{ kind: 'staff-invitation', to: email, link: expect.stringContaining('/set-password?token='), locale: 'vi' }]);
+      expect(await auditRows(id, 'staff.invite')).toHaveLength(1);
+      expect(await prisma.user.findUniqueOrThrow({ where: { id } })).toMatchObject({ passwordHash: null, phone: null, emailVerifiedAt: null });
+
+      const accepted = await setPassword(token).expect(200);
+      expect(accepted.body.user).toMatchObject({ id, fullName: null, role: 'STAFF', emailVerified: true });
+      expect(await prisma.consent.count({ where: { userId: id } })).toBe(0);
+
+      const signedIn = await login(email).expect(200);
+      expect(signedIn.body.user).toMatchObject({ id, fullName: null, role: 'STAFF' });
+      expect((await getStaff(id).expect(200)).body).toMatchObject({ status: 'ACTIVE', invitationStatus: 'ACCEPTED' });
     });
 
-    it('creating staff with an existing email returns 409', async () => {
-      const { email } = await createStaff();
-      await request(server())
-        .post('/api/v1/admin/staff')
-        .set('Authorization', `Bearer ${adminToken}`)
-        .send({ email, name: 'Dup', password: VALID_PASSWORD })
-        .expect(409);
+    it('BR-AUTH-01, US-1001 AC1: inviting an email that already belongs to any account (staff or customer) is 409', async () => {
+      const { email } = await invitedStaff();
+      await invite(email).expect(409);
+      await invite(customer.email).expect(409);
     });
 
-    it('creating staff with a weak password returns 400', async () => {
-      await request(server())
-        .post('/api/v1/admin/staff')
-        .set('Authorization', `Bearer ${adminToken}`)
-        .send({ email: uniqueEmail('weak-'), name: 'Weak', password: 'abc' })
+    it('US-1001 AC1: rejects a body with a password or name (only the email is accepted)', async () => {
+      await asAdmin(request(server()).post('/api/v1/admin/staff'))
+        .send({ email: uniqueEmail('x-'), password: VALID_PASSWORD })
         .expect(400);
     });
 
-    it('lists only STAFF accounts in a paginated envelope', async () => {
-      const { id } = await createStaff();
-      const res = await request(server()).get('/api/v1/admin/staff?limit=100').set('Authorization', `Bearer ${adminToken}`).expect(200);
+    it('BR-AUTH-02, US-1001 AC4: resending makes the previous link invalid and mails a new one', async () => {
+      const { id, email, token: oldToken } = await invitedStaff();
 
-      expect(res.body.meta).toMatchObject({ page: 1, limit: 100 });
-      const ids = res.body.data.map((s: { id: string }) => s.id);
-      expect(ids).toContain(id);
-      expect(ids).not.toContain(adminId);
+      await asAdmin(request(server()).post(`/api/v1/admin/staff/${id}/invitations`)).expect(201);
+
+      const newToken = mail.lastTokenFor(email);
+      expect(newToken).not.toBe(oldToken);
+      expect((await setPassword(oldToken).expect(400)).body).toMatchObject({ code: 'invalid_link' });
+      await setPassword(newToken).expect(200);
+      expect(await auditRows(id, 'staff.invitation.resend')).toHaveLength(1);
     });
 
-    it('GET /admin/staff/:id returns the staff account; an admin or missing id is 404', async () => {
-      const { id } = await createStaff('Chi Tiet');
+    it('US-1001 AC4: resending to an ACTIVE staff account is 409', async () => {
+      const { id } = await activeStaff();
+      await asAdmin(request(server()).post(`/api/v1/admin/staff/${id}/invitations`)).expect(409);
+    });
 
-      const res = await request(server()).get(`/api/v1/admin/staff/${id}`).set('Authorization', `Bearer ${adminToken}`).expect(200);
+    it('US-1001 AC3: a staff account created before invitations has no invitation status', async () => {
+      const legacy = await createTestUser(prisma, {
+        emailDomain: TEST_EMAIL_DOMAIN,
+        emailSuffix: 'legacy-',
+        role: 'STAFF',
+        emailVerifiedAt: new Date(),
+      });
+      expect((await getStaff(legacy.id).expect(200)).body).toMatchObject({ invitationStatus: null, invitationExpiresAt: null });
+    });
 
-      expect(res.body).toMatchObject({ id, name: 'Chi Tiet', status: 'ACTIVE' });
-      for (const other of [adminId, MISSING_ID]) {
-        await request(server()).get(`/api/v1/admin/staff/${other}`).set('Authorization', `Bearer ${adminToken}`).expect(404);
+    it('US-1001 AC1: rolls back the whole invitation when the audit write fails: no account, no email', async () => {
+      const email = uniqueEmail('rollback-');
+      const spy = vi.spyOn(auditLog, 'record').mockRejectedValueOnce(new Error('audit down'));
+      try {
+        await invite(email).expect(500);
+      } finally {
+        spy.mockRestore();
+      }
+      expect(await prisma.user.findUnique({ where: { email } })).toBeNull();
+      expect(mail.to(email)).toEqual([]);
+    });
+  });
+
+  describe('read and update', () => {
+    it('US-1001 AC3: lists only STAFF accounts with their invitation; an admin, customer or missing id is 404', async () => {
+      const { id } = await invitedStaff();
+      const res = await asAdmin(request(server()).get('/api/v1/admin/staff?limit=100')).expect(200);
+
+      const row = res.body.data.find((s: { id: string }) => s.id === id);
+      expect(row).toMatchObject({ invitationStatus: 'PENDING', fullName: null });
+      expect(res.body.data.map((s: { id: string }) => s.id)).not.toContain(adminId);
+      for (const other of [adminId, customer.id, MISSING_ID]) {
+        await getStaff(other).expect(404);
+        await asAdmin(request(server()).patch(`/api/v1/admin/staff/${other}`))
+          .send({ fullName: 'Hijack' })
+          .expect(404);
+        await asAdmin(request(server()).post(`/api/v1/admin/staff/${other}/invitations`)).expect(404);
+        await asAdmin(request(server()).post(`/api/v1/admin/staff/${other}/disable`)).expect(404);
       }
     });
 
-    it('renames a staff account and records staff.rename', async () => {
-      const { id } = await createStaff();
-      const res = await request(server())
-        .patch(`/api/v1/admin/staff/${id}`)
-        .set('Authorization', `Bearer ${adminToken}`)
-        .send({ name: 'Ten Moi' })
+    it('US-1001 AC5: renames a staff account and audits only the changed name; the same name writes nothing', async () => {
+      const { id } = await invitedStaff();
+      const res = await asAdmin(request(server()).patch(`/api/v1/admin/staff/${id}`))
+        .send({ fullName: 'Ten Moi' })
         .expect(200);
+      expect(res.body.fullName).toBe('Ten Moi');
 
-      expect(res.body.name).toBe('Ten Moi');
-      expect(await auditRows(id, 'staff.rename')).toHaveLength(1);
+      await asAdmin(request(server()).patch(`/api/v1/admin/staff/${id}`))
+        .send({ fullName: 'Ten Moi' })
+        .expect(200);
+      const rows = await auditRows(id, 'staff.update');
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({ before: { fullName: null }, after: { fullName: 'Ten Moi' } });
     });
 
-    it('renaming to the current name changes nothing and writes no audit row', async () => {
-      const { id } = await createStaff('Giu Nguyen');
-      await request(server())
-        .patch(`/api/v1/admin/staff/${id}`)
-        .set('Authorization', `Bearer ${adminToken}`)
-        .send({ name: 'Giu Nguyen' })
+    it('BR-AUTH-06, US-1001 AC5: changing the email ends the old session, clears the password and invites the new email', async () => {
+      const staff = await activeStaff();
+      const newEmail = uniqueEmail('moved-');
+
+      const res = await asAdmin(request(server()).patch(`/api/v1/admin/staff/${staff.id}`))
+        .send({ email: newEmail })
         .expect(200);
-      expect(await auditRows(id, 'staff.rename')).toHaveLength(0);
+
+      expect(res.body).toMatchObject({ email: newEmail, status: 'PENDING', invitationStatus: 'PENDING' });
+      await request(server()).get('/api/v1/auth/me').set('Authorization', `Bearer ${staff.accessToken}`).expect(401);
+      await request(server()).post('/api/v1/auth/refresh').set('Cookie', staff.refreshCookie).expect(401);
+      await login(staff.email).expect(401);
+      await login(newEmail).expect(401);
+      expect(mail.to(newEmail).map((m) => m.kind)).toEqual(['staff-invitation']);
+      expect((await auditRows(staff.id, 'staff.update'))[0]).toMatchObject({
+        before: { email: staff.email, status: 'ACTIVE' },
+        after: { email: newEmail, status: 'PENDING' },
+      });
+
+      await setPassword(mail.lastTokenFor(newEmail)).expect(200);
+      await login(newEmail).expect(200);
     });
 
-    it('returns 404 when the target is not a staff account (admin, customer, missing)', async () => {
-      for (const id of [adminId, MISSING_ID]) {
-        await request(server()).post(`/api/v1/admin/staff/${id}/disable`).set('Authorization', `Bearer ${adminToken}`).expect(404);
-      }
-      await request(server())
-        .patch(`/api/v1/admin/staff/${adminId}`)
-        .set('Authorization', `Bearer ${adminToken}`)
-        .send({ name: 'Hijack' })
-        .expect(404);
+    it('US-1001 AC5: changing the email to one already in use is 409 and changes nothing', async () => {
+      const { id, email } = await invitedStaff();
+      await asAdmin(request(server()).patch(`/api/v1/admin/staff/${id}`))
+        .send({ email: customer.email })
+        .expect(409);
+      expect((await getStaff(id).expect(200)).body.email).toBe(email);
     });
   });
 
   describe('disable / enable', () => {
-    it('disabling kills the live session: access token 401, refresh 401, login refused', async () => {
-      const { id, email } = await createStaff();
-      const loginRes = await login(email).expect(200);
-      const staffAccess = loginRes.body.accessToken;
-      const refreshCookie = (loginRes.headers['set-cookie'] as unknown as string[]).find((c) => c.startsWith('refresh_token='))!;
+    it('BR-AUTH-06: disabling ends the live session and records a disablement with the reason', async () => {
+      const staff = await activeStaff();
 
-      await request(server()).post(`/api/v1/admin/staff/${id}/disable`).set('Authorization', `Bearer ${adminToken}`).expect(200);
+      await asAdmin(request(server()).post(`/api/v1/admin/staff/${staff.id}/disable`))
+        .send({ reason: 'Nghỉ việc' })
+        .expect(200);
 
-      await request(server()).get('/api/v1/auth/me').set('Authorization', `Bearer ${staffAccess}`).expect(401);
-      await request(server()).post('/api/v1/auth/refresh').set('Cookie', refreshCookie).expect(401);
-
-      const refused = await login(email).expect(401);
-      expect(refused.body.message).toBe('Invalid email or password');
-      expect(await auditRows(id, 'staff.disable')).toHaveLength(1);
+      await request(server()).get('/api/v1/auth/me').set('Authorization', `Bearer ${staff.accessToken}`).expect(401);
+      await request(server()).post('/api/v1/auth/refresh').set('Cookie', staff.refreshCookie).expect(401);
+      expect((await login(staff.email).expect(401)).body.message).toBe('Invalid email or password');
+      expect(await prisma.accountDisablement.findMany({ where: { userId: staff.id } })).toEqual([
+        expect.objectContaining({ disabledBy: adminId, reason: 'Nghỉ việc' }),
+      ]);
+      expect(await auditRows(staff.id, 'staff.disable')).toEqual([expect.objectContaining({ reason: 'Nghỉ việc' })]);
     });
 
-    it('disable and enable are idempotent and enabling restores login', async () => {
-      const { id, email } = await createStaff();
+    it('US-1001 AC6: disabling a pending account makes its invitation unusable', async () => {
+      const { id, token } = await invitedStaff();
+      const res = await asAdmin(request(server()).post(`/api/v1/admin/staff/${id}/disable`)).expect(200);
+      expect(res.body).toMatchObject({ status: 'DISABLED', invitationStatus: 'EXPIRED' });
+      expect((await setPassword(token).expect(400)).body).toMatchObject({ code: 'invalid_link' });
+    });
+
+    it('US-1001 AC6: enabling restores ACTIVE when the account has a password; disable/enable are idempotent', async () => {
+      const { id, email } = await activeStaff();
+      for (let i = 0; i < 2; i++) await asAdmin(request(server()).post(`/api/v1/admin/staff/${id}/disable`)).expect(200);
       for (let i = 0; i < 2; i++) {
-        const res = await request(server()).post(`/api/v1/admin/staff/${id}/disable`).set('Authorization', `Bearer ${adminToken}`).expect(200);
-        expect(res.body.status).toBe('DISABLED');
-      }
-      for (let i = 0; i < 2; i++) {
-        const res = await request(server()).post(`/api/v1/admin/staff/${id}/enable`).set('Authorization', `Bearer ${adminToken}`).expect(200);
+        const res = await asAdmin(request(server()).post(`/api/v1/admin/staff/${id}/enable`)).expect(200);
         expect(res.body.status).toBe('ACTIVE');
       }
-
       await login(email).expect(200);
+      expect(await prisma.accountDisablement.count({ where: { userId: id } })).toBe(1);
       expect(await auditRows(id, 'staff.enable')).toHaveLength(1);
+    });
+
+    it('US-1001 AC6: enabling an account without a password returns it to PENDING and sends nothing; the admin resends', async () => {
+      const { id, email } = await invitedStaff();
+      await asAdmin(request(server()).post(`/api/v1/admin/staff/${id}/disable`)).expect(200);
+
+      const res = await asAdmin(request(server()).post(`/api/v1/admin/staff/${id}/enable`)).expect(200);
+
+      expect(res.body.status).toBe('PENDING');
+      expect(mail.to(email)).toHaveLength(1);
+      await asAdmin(request(server()).post(`/api/v1/admin/staff/${id}/invitations`)).expect(201);
+      await setPassword(mail.lastTokenFor(email)).expect(200);
     });
   });
 
-  it('register with an internal account email gets the same response as any taken email', async () => {
-    const { email: staffEmail } = await createStaff();
+  describe('concurrency', () => {
+    it('BR-AUTH-06: disabling while the invitation is accepted leaves no valid session once the disable completes', async () => {
+      const { id, token } = await invitedStaff();
+
+      const [accepted] = await Promise.all([setPassword(token), asAdmin(request(server()).post(`/api/v1/admin/staff/${id}/disable`)).expect(200)]);
+
+      expect((await prisma.user.findUniqueOrThrow({ where: { id } })).status).toBe('DISABLED');
+      if (accepted.status === 200) {
+        await request(server()).get('/api/v1/auth/me').set('Authorization', `Bearer ${accepted.body.accessToken}`).expect(401);
+        await request(server()).post('/api/v1/auth/refresh').set('Cookie', refreshCookieOf(accepted)).expect(401);
+      } else {
+        expect(accepted.status).toBe(400);
+      }
+    });
+
+    it('BR-AUTH-06: changing the email while the session refreshes leaves no valid old session', async () => {
+      const staff = await activeStaff();
+      const newEmail = uniqueEmail('race-');
+
+      const [refreshed] = await Promise.all([
+        request(server()).post('/api/v1/auth/refresh').set('Cookie', staff.refreshCookie),
+        asAdmin(request(server()).patch(`/api/v1/admin/staff/${staff.id}`))
+          .send({ email: newEmail })
+          .expect(200),
+      ]);
+
+      if (refreshed.status === 200) {
+        await request(server()).get('/api/v1/auth/me').set('Authorization', `Bearer ${refreshed.body.accessToken}`).expect(401);
+        await request(server()).post('/api/v1/auth/refresh').set('Cookie', refreshCookieOf(refreshed)).expect(401);
+      } else {
+        expect(refreshed.status).toBe(401);
+      }
+    });
+  });
+
+  it('BR-AUTH-01: register with an internal account email gets the same response as any taken email', async () => {
+    const { email: staffEmail } = await invitedStaff();
     const payload = (email: string) => ({ email, fullName: 'Khach', consent: true, policyVersion, locale: 'vi' });
-    const { email: customerEmail } = await userWithToken('CUSTOMER');
 
     const internal = await request(server()).post('/api/v1/auth/register').send(payload(staffEmail));
-    const taken = await request(server()).post('/api/v1/auth/register').send(payload(customerEmail));
+    const taken = await request(server()).post('/api/v1/auth/register').send(payload(customer.email));
 
     expect(internal.status).toBe(202);
     expect(internal.status).toBe(taken.status);

@@ -17,8 +17,13 @@ const staff = (over: Record<string, unknown> = {}) => ({
 });
 
 function setup() {
-  const accounts = { findStaffPage: vi.fn(), findStaff: vi.fn(), updateName: vi.fn() };
-  const auth = { createStaffAccount: vi.fn(), changeStatus: vi.fn() };
+  const accounts = { findStaffPage: vi.fn(), findStaff: vi.fn().mockResolvedValue(staff()), updateName: vi.fn() };
+  const auth = {
+    changeStaffEmail: vi.fn().mockResolvedValue('PENDING'),
+    issueSetPasswordLink: vi.fn().mockResolvedValue('https://cms/set-password?token=t'),
+    deliverInvitation: vi.fn(),
+    invitationsOf: vi.fn().mockResolvedValue(new Map()),
+  };
   const audit = { record: vi.fn() };
   const transactionRunner = { run: vi.fn((work: () => Promise<unknown>) => work()) };
   const service = new StaffAccountService(
@@ -36,93 +41,73 @@ describe('StaffAccountService', () => {
     h = setup();
   });
 
-  it('createStaff creates the account through auth and returns the Staff account', async () => {
-    h.auth.createStaffAccount.mockResolvedValue('s1');
-    h.accounts.findStaff.mockResolvedValue(staff());
-
-    const result = await h.service.createStaff({ email: 's@x.local', name: 'Nhan Vien', password: 'Abcde@123456789' }, 'admin-1');
-
-    expect(h.auth.createStaffAccount).toHaveBeenCalledWith({ email: 's@x.local', fullName: 'Nhan Vien', password: 'Abcde@123456789' }, 'admin-1');
-    expect(h.accounts.findStaff).toHaveBeenCalledWith('s1');
-    expect(result).toEqual(staff());
-  });
-
-  it('findAll only lists STAFF and returns the pagination envelope', async () => {
-    const page = { data: [staff()], meta: { page: 2, limit: 10, total: 21, totalPages: 3 } };
-    h.accounts.findStaffPage.mockResolvedValue(page);
+  it('US-1001: lists Staff with the latest invitation of each, null when never invited', async () => {
+    const expiresAt = new Date(1);
+    h.accounts.findStaffPage.mockResolvedValue({ data: [staff(), staff({ id: 's2' })], meta: { page: 2, limit: 10, total: 21, totalPages: 3 } });
+    h.auth.invitationsOf.mockResolvedValue(new Map([['s2', { status: 'PENDING', expiresAt }]]));
 
     const result = await h.service.findAllStaff(2, 10);
 
-    expect(h.accounts.findStaffPage).toHaveBeenCalledWith(2, 10);
+    expect(h.auth.invitationsOf).toHaveBeenCalledWith(['s1', 's2']);
+    expect(result.data.map((row) => row.invitation)).toEqual([null, { status: 'PENDING', expiresAt }]);
     expect(result.meta).toEqual({ page: 2, limit: 10, total: 21, totalPages: 3 });
   });
 
-  describe('rename', () => {
-    it('updates the name and records staff.rename with before/after', async () => {
-      h.accounts.findStaff.mockResolvedValue(staff());
-      h.accounts.updateName.mockResolvedValue(staff({ fullName: 'Ten Moi' }));
-
-      await h.service.renameStaff('s1', 'Ten Moi', 'admin-1');
-
-      expect(h.audit.record).toHaveBeenCalledWith(
-        expect.objectContaining({
-          action: 'staff.rename',
-          before: { name: 'Nhan Vien' },
-          after: { name: 'Ten Moi' },
-        }),
-      );
-    });
-
-    it('is a no-op without audit when the name is unchanged', async () => {
-      h.accounts.findStaff.mockResolvedValue(staff());
-
-      await h.service.renameStaff('s1', 'Nhan Vien', 'admin-1');
-
-      expect(h.accounts.updateName).not.toHaveBeenCalled();
-      expect(h.audit.record).not.toHaveBeenCalled();
-    });
-
-    it('throws 404 when the target is not a STAFF account', async () => {
-      h.accounts.findStaff.mockResolvedValue(null);
-      await expect(h.service.renameStaff('admin-1', 'X', 'admin-1')).rejects.toThrow(NotFoundError);
-      expect(h.accounts.findStaff).toHaveBeenCalledWith('admin-1');
-    });
+  it('US-1001: returns 404 for an id that is not a Staff account', async () => {
+    h.accounts.findStaff.mockResolvedValue(null);
+    await expect(h.service.findOneStaff('admin-1')).rejects.toBeInstanceOf(NotFoundError);
   });
 
-  describe('disable / enable', () => {
-    it('disabling locks the row, changes the status through auth and audits once', async () => {
-      h.accounts.findStaff.mockResolvedValueOnce(staff()).mockResolvedValueOnce(staff({ status: 'DISABLED' }));
+  it('US-1001: renaming audits only the changed name and sends no invitation', async () => {
+    await h.service.updateStaff('s1', { fullName: 'Ten Moi' }, 'admin-1');
 
-      const result = await h.service.disableStaff('s1', 'admin-1');
-
-      expect(result.status).toBe('DISABLED');
-      expect(h.accounts.findStaff).toHaveBeenNthCalledWith(1, 's1', { lockForUpdate: true });
-      expect(h.auth.changeStatus).toHaveBeenCalledWith('s1', 'DISABLED');
-      expect(h.audit.record).toHaveBeenCalledWith(
-        expect.objectContaining({
-          action: 'staff.disable',
-          before: { status: 'ACTIVE' },
-          after: { status: 'DISABLED' },
-        }),
-      );
+    expect(h.accounts.updateName).toHaveBeenCalledWith('s1', 'Ten Moi');
+    expect(h.auth.changeStaffEmail).not.toHaveBeenCalled();
+    expect(h.audit.record).toHaveBeenCalledWith({
+      actorUserId: 'admin-1',
+      action: 'staff.update',
+      entityType: 'user',
+      entityId: 's1',
+      before: { fullName: 'Nhan Vien' },
+      after: { fullName: 'Ten Moi' },
     });
+    expect(h.auth.deliverInvitation).not.toHaveBeenCalled();
+  });
 
-    it('disabling an already DISABLED staff changes nothing', async () => {
-      h.accounts.findStaff.mockResolvedValue(staff({ status: 'DISABLED' }));
+  it('US-1001 AC5: changing the email issues a new invitation in the transaction and mails it to the new email after commit', async () => {
+    const order: string[] = [];
+    h.audit.record.mockImplementation(async () => void order.push('audit'));
+    h.auth.deliverInvitation.mockImplementation(async () => void order.push('mail'));
 
-      await h.service.disableStaff('s1', 'admin-1');
+    await h.service.updateStaff('s1', { email: 'new@x.local' }, 'admin-1');
 
-      expect(h.auth.changeStatus).not.toHaveBeenCalled();
-      expect(h.audit.record).not.toHaveBeenCalled();
-    });
+    expect(h.accounts.findStaff).toHaveBeenCalledWith('s1', { lockForUpdate: true });
+    expect(h.auth.changeStaffEmail).toHaveBeenCalledWith('s1', 'new@x.local');
+    expect(h.auth.issueSetPasswordLink).toHaveBeenCalledWith('s1', 'INVITATION');
+    expect(h.audit.record).toHaveBeenCalledWith(
+      expect.objectContaining({ before: { email: 's@x.local', status: 'ACTIVE' }, after: { email: 'new@x.local', status: 'PENDING' } }),
+    );
+    expect(h.auth.deliverInvitation).toHaveBeenCalledWith('new@x.local', 'https://cms/set-password?token=t');
+    expect(order).toEqual(['audit', 'mail']);
+  });
 
-    it('enabling restores ACTIVE through auth', async () => {
-      h.accounts.findStaff.mockResolvedValueOnce(staff({ status: 'DISABLED' })).mockResolvedValueOnce(staff());
+  it('US-1001 AC5: changing the email of a DISABLED account sends no invitation', async () => {
+    h.auth.changeStaffEmail.mockResolvedValue('DISABLED');
+    await h.service.updateStaff('s1', { email: 'new@x.local' }, 'admin-1');
+    expect(h.auth.issueSetPasswordLink).not.toHaveBeenCalled();
+    expect(h.auth.deliverInvitation).not.toHaveBeenCalled();
+  });
 
-      await h.service.enableStaff('s1', 'admin-1');
+  it('US-1001 AC5: writes nothing when neither the name nor the email changes', async () => {
+    await h.service.updateStaff('s1', { fullName: 'Nhan Vien', email: 's@x.local' }, 'admin-1');
+    expect(h.accounts.updateName).not.toHaveBeenCalled();
+    expect(h.auth.changeStaffEmail).not.toHaveBeenCalled();
+    expect(h.audit.record).not.toHaveBeenCalled();
+  });
 
-      expect(h.auth.changeStatus).toHaveBeenCalledWith('s1', 'ACTIVE');
-      expect(h.audit.record).toHaveBeenCalledWith(expect.objectContaining({ action: 'staff.enable' }));
-    });
+  it('US-1001 AC5: does not mail the invitation when the audit write fails (the transaction rolls back)', async () => {
+    h.audit.record.mockRejectedValue(new Error('audit down'));
+    await expect(h.service.updateStaff('s1', { email: 'new@x.local' }, 'admin-1')).rejects.toThrow('audit down');
+    expect(h.auth.deliverInvitation).not.toHaveBeenCalled();
   });
 });

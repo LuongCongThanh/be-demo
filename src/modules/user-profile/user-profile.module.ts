@@ -6,6 +6,8 @@ import { CustomerProfileService } from '#src/modules/user-profile/application/cu
 import { CustomerProfileRepository } from '#src/modules/user-profile/application/ports/customer-profile.repository.js';
 import { StaffAccountRepository } from '#src/modules/user-profile/application/ports/staff-account.repository.js';
 import { StaffAccountService } from '#src/modules/user-profile/application/staff-account.service.js';
+import { StaffInvitationService } from '#src/modules/user-profile/application/staff-invitation.service.js';
+import { StaffStatusService } from '#src/modules/user-profile/application/staff-status.service.js';
 import { PrismaCustomerProfileRepository } from '#src/modules/user-profile/infrastructure/prisma-customer-profile.repository.js';
 import { PrismaStaffAccountRepository } from '#src/modules/user-profile/infrastructure/prisma-staff-account.repository.js';
 import { MeController } from '#src/modules/user-profile/storefront/controllers/me.controller.js';
@@ -21,6 +23,8 @@ import { MeController } from '#src/modules/user-profile/storefront/controllers/m
   providers: [
     CustomerProfileService,
     StaffAccountService,
+    StaffInvitationService,
+    StaffStatusService,
     PrismaCustomerProfileRepository,
     PrismaStaffAccountRepository,
     { provide: CustomerProfileRepository, useExisting: PrismaCustomerProfileRepository },

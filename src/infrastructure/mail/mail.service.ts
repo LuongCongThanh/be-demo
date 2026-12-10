@@ -1,7 +1,13 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { MailSender, type MailLocale } from '#src/infrastructure/mail/mail.port.js';
-import { activationMail, passwordResetMail, signupAttemptMail, type MailContent } from '#src/infrastructure/mail/identity-mail-templates.js';
+import {
+  activationMail,
+  passwordResetMail,
+  signupAttemptMail,
+  staffInvitationMail,
+  type MailContent,
+} from '#src/infrastructure/mail/identity-mail-templates.js';
 import nodemailer, { type Transporter } from 'nodemailer';
 
 /**
@@ -47,6 +53,10 @@ export class MailService extends MailSender {
 
   override async sendPasswordResetLink(to: string, link: string, locale: MailLocale): Promise<void> {
     await this.send(to, `[DEV] Would send password reset email to ${to}`, passwordResetMail(link, locale));
+  }
+
+  override async sendStaffInvitation(to: string, link: string): Promise<void> {
+    await this.send(to, `[DEV] Would send staff invitation email to ${to}`, staffInvitationMail(link));
   }
 
   override async sendSignupAttempt(to: string, forgotPasswordUrl: string, locale: MailLocale): Promise<void> {

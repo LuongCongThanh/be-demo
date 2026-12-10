@@ -9,8 +9,8 @@ export class AuthUserResponseDto {
   @ApiProperty()
   email: string;
 
-  @ApiProperty()
-  fullName: string;
+  @ApiProperty({ type: String, nullable: true, description: 'null khi Quản lý shop được mời chưa điền họ tên' })
+  fullName: string | null;
 
   @ApiProperty({ enum: AccountType, enumName: 'AccountType', example: AccountType.CUSTOMER })
   role: AccountType;

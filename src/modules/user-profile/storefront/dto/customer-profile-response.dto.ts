@@ -7,8 +7,8 @@ export class CustomerProfileResponseDto {
   @ApiProperty()
   email: string;
 
-  @ApiProperty()
-  fullName: string;
+  @ApiProperty({ type: String, nullable: true })
+  fullName: string | null;
 
   @ApiProperty({ type: String, nullable: true })
   phone: string | null;

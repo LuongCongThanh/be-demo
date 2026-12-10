@@ -2,7 +2,8 @@
 export interface CustomerProfileRecord {
   id: string;
   email: string;
-  fullName: string;
+  /** Khách hàng luôn được tạo kèm họ tên; cột cho phép null vì Quản lý shop được mời (Ticket 97). */
+  fullName: string | null;
   /** `null` khi Tài khoản chưa nhập số điện thoại (Chờ kích hoạt, ADR 0022). */
   phone: string | null;
   interfaceLocale: string;

@@ -23,7 +23,7 @@ export interface SetPasswordInput {
   policyVersion?: string;
 }
 
-/** Đặt mật khẩu bằng link email (`POST /auth/set-password`): kích hoạt hoặc đặt lại, rồi cấp phiên mới. */
+/** Đặt mật khẩu bằng link email (`POST /auth/set-password`): kích hoạt, chấp nhận Lời mời hoặc đặt lại, rồi cấp phiên mới. */
 @Injectable()
 export class SetPasswordService {
   constructor(
@@ -54,7 +54,11 @@ export class SetPasswordService {
       if (!account || !token || !isUsable(token, new Date()) || !accountAcceptsToken(token.type, account)) throw invalidLink();
       const resetting = token.type === EmailTokenType.PASSWORD_RESET;
       // Link đã hợp lệ mới xét đồng ý: link sai luôn trả `invalid_link`. Thiếu đồng ý thì dừng trước khi dùng token.
-      const consentToRecord = resetting ? null : await requireConsentUnlessRecorded(this.consents, account.id, input.consent, input.policyVersion);
+      // Chỉ Khách hàng kích hoạt cần Bằng chứng đồng ý; Lời mời Quản lý shop không (Ticket 97).
+      const consentToRecord =
+        token.type === EmailTokenType.ACTIVATION
+          ? await requireConsentUnlessRecorded(this.consents, account.id, input.consent, input.policyVersion)
+          : null;
       if (!(await this.emailTokens.consume(token))) throw invalidLink();
 
       const updated = await this.accounts.setPasswordFromLink(account.id, {

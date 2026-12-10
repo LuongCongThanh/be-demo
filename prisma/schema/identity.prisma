@@ -19,7 +19,8 @@ model User {
   email           String      @unique @db.VarChar(255)
   // Null khi Chờ kích hoạt: mật khẩu đặt qua link gửi tới email (ADR 0022).
   passwordHash    String?     @map("password_hash")
-  fullName        String      @map("full_name") @db.VarChar(255)
+  // Null với Quản lý shop được mời chưa điền họ tên (Ticket 97); Khách hàng mới vẫn bắt buộc ở tầng ứng dụng.
+  fullName        String?     @map("full_name") @db.VarChar(255)
   phone           String?     @db.VarChar(30)
   // Loại tài khoản (CUSTOMER / STAFF / ADMIN), đồng thời là Vai trò của Tài khoản nội bộ. Quyền tính từ cột
   // này trong code, không lưu trong DB (ADR 0022).
@@ -39,6 +40,8 @@ model User {
   voucherUsages        VoucherUsage[]
   refreshTokens        RefreshToken[]
   authEmailTokens      AuthEmailToken[]
+  disablements         AccountDisablement[]  @relation("AccountDisablementTarget")
+  disablementsMade     AccountDisablement[]  @relation("AccountDisablementActor")
   consents             Consent[]
   auditLogs            AuditLog[]
   salePrices           SalePrice[]
@@ -83,10 +86,11 @@ model RefreshToken {
   @@map("refresh_tokens")
 }
 
-// Loại link đặt mật khẩu gửi qua email. Ticket 97 thêm INVITATION.
+// Loại link đặt mật khẩu gửi qua email. INVITATION: Lời mời Quản lý shop (Ticket 97).
 enum AuthEmailTokenType {
   ACTIVATION
   PASSWORD_RESET
+  INVITATION
 }
 
 // Token dùng một lần trong link đặt mật khẩu (ADR 0022); chỉ lưu hash SHA-256. Tối đa một token cùng loại còn
@@ -106,4 +110,20 @@ model AuthEmailToken {
 
   @@index([userId])
   @@map("auth_email_tokens")
+}
+
+// Lần khoá: mỗi lần vô hiệu hoá Tài khoản ghi một dòng, chỉ thêm, không sửa (Ticket 97). `auth` sở hữu vì `auth` sở hữu
+// Trạng thái Tài khoản; lần khoá gần nhất đọc qua `AuthService`, không đọc ngược từ audit log.
+model AccountDisablement {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  disabledBy String   @map("disabled_by") @db.Uuid
+  disabledAt DateTime @default(now()) @map("disabled_at") @db.Timestamptz(6)
+  reason     String?
+
+  user  User @relation("AccountDisablementTarget", fields: [userId], references: [id], onDelete: Cascade)
+  actor User @relation("AccountDisablementActor", fields: [disabledBy], references: [id], onDelete: Restrict)
+
+  @@index([userId, disabledAt(sort: Desc)])
+  @@map("account_disablements")
 }

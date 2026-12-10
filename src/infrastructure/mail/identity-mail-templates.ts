@@ -47,6 +47,14 @@ const PASSWORD_RESET: Record<MailLocale, Copy> = {
   },
 };
 
+// Lời mời chỉ gửi Quản lý shop (Tài khoản nội bộ), luôn tiếng Việt (business/07 §5).
+const STAFF_INVITATION: Copy = {
+  subject: 'Lời mời quản lý shop',
+  intro: 'Bạn được mời làm Quản lý shop. Mở link dưới đây để đặt mật khẩu và đăng nhập trang quản trị.',
+  action: 'Chấp nhận lời mời',
+  expiry: 'Link chỉ dùng được một lần và hết hạn sau 24 giờ. Nếu bạn không mong đợi lời mời này, hãy bỏ qua thư này.',
+};
+
 const SIGNUP_ATTEMPT: Record<MailLocale, Copy> = {
   vi: {
     subject: 'Có người vừa thử đăng ký bằng email của bạn',
@@ -64,4 +72,5 @@ const SIGNUP_ATTEMPT: Record<MailLocale, Copy> = {
 
 export const activationMail = (link: string, locale: MailLocale): MailContent => render(ACTIVATION[locale], link);
 export const passwordResetMail = (link: string, locale: MailLocale): MailContent => render(PASSWORD_RESET[locale], link);
+export const staffInvitationMail = (link: string): MailContent => render(STAFF_INVITATION, link);
 export const signupAttemptMail = (forgotPasswordUrl: string, locale: MailLocale): MailContent => render(SIGNUP_ATTEMPT[locale], forgotPasswordUrl);

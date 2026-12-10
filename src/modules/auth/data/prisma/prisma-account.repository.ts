@@ -10,7 +10,6 @@ import type {
   GoogleLink,
   NewGoogleCustomer,
   NewPendingCustomer,
-  NewStaffAccount,
   PasswordFromLink,
   SessionState,
 } from '#src/modules/auth/models/account.model.js';
@@ -96,21 +95,22 @@ export class PrismaAccountRepository extends AccountRepository {
     }
   }
 
-  async createStaff(account: NewStaffAccount): Promise<string> {
+  async createInvitedStaff(email: string): Promise<string> {
     try {
-      const user = await this.txHost.tx.user.create({
-        data: {
-          ...account,
-          // Tài khoản nội bộ không có số điện thoại (cột NN dành cho khách) — placeholder cố định giống seed Admin.
-          phone: '0000000000',
-          role: 'STAFF',
-          status: 'ACTIVE',
-          // Tài khoản do Admin tạo, không qua bước xác thực email.
-          emailVerifiedAt: new Date(),
-        },
-        select: { id: true },
-      });
+      // Không mật khẩu, họ tên hay số điện thoại: người được mời tự đặt mật khẩu qua Lời mời và tự điền họ tên.
+      const user = await this.txHost.tx.user.create({ data: { email, role: 'STAFF', status: 'PENDING' }, select: { id: true } });
       return user.id;
+    } catch (err) {
+      rethrowEmailInUse(err);
+    }
+  }
+
+  async changeEmail(id: string, email: string, status: AccountStatus): Promise<void> {
+    try {
+      await this.txHost.tx.user.update({
+        where: { id },
+        data: { email, passwordHash: null, emailVerifiedAt: null, status, sessionVersion: { increment: 1 } },
+      });
     } catch (err) {
       rethrowEmailInUse(err);
     }

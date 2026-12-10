@@ -6,6 +6,9 @@ import type ms from 'ms';
 import { MailModule } from '#src/infrastructure/mail/mail.module.js';
 import { AuditModule } from '#src/infrastructure/audit/audit.module.js';
 import { AuthService } from '#src/modules/auth/services/auth.service.js';
+import { AccountLifecycleService } from '#src/modules/auth/services/account/account-lifecycle.service.js';
+import { AccountDisablementRepository } from '#src/modules/auth/services/contracts/account-disablement.repository.js';
+import { PrismaAccountDisablementRepository } from '#src/modules/auth/data/prisma/prisma-account-disablement.repository.js';
 import { CurrentAccountService } from '#src/modules/auth/services/login/current-account.service.js';
 import { GoogleLoginService } from '#src/modules/auth/services/login/google-login.service.js';
 import { PasswordResetService } from '#src/modules/auth/services/password/password-reset.service.js';
@@ -58,6 +61,7 @@ import { RefreshTokenCookie } from '#src/modules/auth/utils/refresh-token-cookie
   controllers: [AuthController, PasswordController],
   providers: [
     AuthService,
+    AccountLifecycleService,
     RegistrationService,
     SessionService,
     SessionIssuerService,
@@ -73,10 +77,12 @@ import { RefreshTokenCookie } from '#src/modules/auth/utils/refresh-token-cookie
     PrismaAccountRepository,
     PrismaAuthTokenRepository,
     PrismaEmailTokenRepository,
+    PrismaAccountDisablementRepository,
     GoogleOAuthIdentityVerifier,
     { provide: AccountRepository, useExisting: PrismaAccountRepository },
     { provide: AuthTokenRepository, useExisting: PrismaAuthTokenRepository },
     { provide: EmailTokenRepository, useExisting: PrismaEmailTokenRepository },
+    { provide: AccountDisablementRepository, useExisting: PrismaAccountDisablementRepository },
     { provide: GoogleIdentityVerifier, useExisting: GoogleOAuthIdentityVerifier },
   ],
   // PassportModule: module khác dùng guard JWT (`@Authorize`) qua strategy 'jwt' đăng ký ở đây.

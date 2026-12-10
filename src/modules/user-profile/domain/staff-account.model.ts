@@ -6,8 +6,26 @@ export type AccountStatus = (typeof AccountStatus)[keyof typeof AccountStatus];
 export interface StaffAccount {
   id: string;
   email: string;
-  fullName: string;
+  /** `null` khi người được mời chưa điền họ tên; back-office hiện email thay thế (business/07 §3.3). */
+  fullName: string | null;
   status: AccountStatus;
   createdAt: Date;
   updatedAt: Date;
+}
+
+/** Lời mời gần nhất (business/07 §2.3); suy ra trong `auth` từ link Lời mời mới nhất. */
+export interface StaffInvitation {
+  status: 'PENDING' | 'ACCEPTED' | 'EXPIRED';
+  expiresAt: Date;
+}
+
+/** Quản lý shop kèm Lời mời gần nhất; `null` khi chưa từng được mời (Staff tạo trước Ticket 97). */
+export interface StaffAccountView extends StaffAccount {
+  invitation: StaffInvitation | null;
+}
+
+/** Thay đổi Admin gửi qua `PATCH /admin/staff/:id`; trường vắng mặt thì giữ nguyên. */
+export interface StaffChanges {
+  fullName?: string;
+  email?: string;
 }

@@ -6,14 +6,14 @@ import { TransactionRunner } from '#src/infrastructure/database/transaction-runn
 import { AuthService } from '#src/modules/auth/services/auth.service.js';
 import { StaffAccountRepository } from '#src/modules/user-profile/application/ports/staff-account.repository.js';
 import { STAFF_NOT_FOUND } from '#src/modules/user-profile/domain/staff-account-rules.js';
-import type { AccountStatus, StaffAccount } from '#src/modules/user-profile/domain/staff-account.model.js';
+import type { StaffAccount, StaffAccountView, StaffChanges } from '#src/modules/user-profile/domain/staff-account.model.js';
 
 /**
- * Admin quản lý Tài khoản Quản lý shop (US-1001). Mọi truy vấn lọc `role: STAFF`, nên `:id` của
+ * Admin xem và sửa Tài khoản Quản lý shop (US-1001). Mọi truy vấn lọc `role: STAFF`, nên `:id` của
  * Admin/Khách hàng → 404: không đường nào ở đây chạm được Tài khoản không phải Staff.
  *
- * Tạo Tài khoản, đổi Trạng thái và thu hồi phiên là việc của `auth` (`AuthService`); module này
- * chỉ ghi cột hồ sơ và audit của thao tác back-office.
+ * Email, mật khẩu, Trạng thái và Phiên đăng nhập là việc của `auth` (`AuthService`); module này
+ * chỉ ghi cột hồ sơ và audit của thao tác back-office, trong cùng giao dịch với thay đổi của `auth`.
  */
 @Injectable()
 export class StaffAccountService {
@@ -24,67 +24,57 @@ export class StaffAccountService {
     private readonly transactionRunner: TransactionRunner,
   ) {}
 
-  async createStaff(dto: { email: string; name: string; password: string }, actorUserId: string): Promise<StaffAccount> {
-    const id = await this.auth.createStaffAccount({ email: dto.email, fullName: dto.name, password: dto.password }, actorUserId);
-    return this.requireStaff(await this.accounts.findStaff(id));
+  async findOneStaff(id: string): Promise<StaffAccountView> {
+    const [view] = await this.withInvitations([this.requireStaff(await this.accounts.findStaff(id))]);
+    return view;
   }
 
-  async findOneStaff(id: string): Promise<StaffAccount> {
-    return this.requireStaff(await this.accounts.findStaff(id));
-  }
-
-  findAllStaff(page: number, limit: number): Promise<Paginated<StaffAccount>> {
-    return this.accounts.findStaffPage(page, limit);
-  }
-
-  async renameStaff(id: string, name: string, actorUserId: string): Promise<StaffAccount> {
-    return this.transactionRunner.run(async () => {
-      const before = this.requireStaff(await this.accounts.findStaff(id));
-      // Tên không đổi → không ghi gì, không có dòng audit rỗng nghĩa.
-      if (before.fullName === name) return before;
-      const user = await this.accounts.updateName(id, name);
-      await this.auditLog.record({
-        actorUserId,
-        action: 'staff.rename',
-        entityType: 'user',
-        entityId: id,
-        before: { name: before.fullName },
-        after: { name: user.fullName },
-      });
-      return user;
-    });
+  async findAllStaff(page: number, limit: number): Promise<Paginated<StaffAccountView>> {
+    const result = await this.accounts.findStaffPage(page, limit);
+    return { ...result, data: await this.withInvitations(result.data) };
   }
 
   /**
-   * Idempotent: Staff đã DISABLED thì trả nguyên trạng, không ghi audit lần hai. Lần đầu, `auth`
-   * tăng `session_version` (access token cũ → 401 ngay) và thu hồi mọi refresh token, cùng giao dịch.
+   * Đổi họ tên và/hoặc email trong một giao dịch, ghi một dòng audit `staff.update` chỉ gồm trường đổi. Đổi email: `auth`
+   * xoá mật khẩu và thu hồi mọi phiên/link, rồi phát Lời mời mới tới email mới; thư gửi sau commit (US-1001 AC5).
    */
-  disableStaff(id: string, actorUserId: string): Promise<StaffAccount> {
-    return this.setStaffStatus(id, 'DISABLED', actorUserId);
-  }
-
-  enableStaff(id: string, actorUserId: string): Promise<StaffAccount> {
-    return this.setStaffStatus(id, 'ACTIVE', actorUserId);
-  }
-
-  private async setStaffStatus(id: string, status: AccountStatus, actorUserId: string): Promise<StaffAccount> {
-    return this.transactionRunner.run(async () => {
-      // Khoá dòng để 2 request disable/enable đồng thời không cùng thấy trạng thái cũ rồi cùng ghi audit.
+  async updateStaff(id: string, changes: StaffChanges, actorUserId: string): Promise<StaffAccountView> {
+    const result = await this.transactionRunner.run(async () => {
       const current = this.requireStaff(await this.accounts.findStaff(id, { lockForUpdate: true }));
-      if (current.status === status) return current;
+      const before: Record<string, string | null> = {};
+      const after: Record<string, string | null> = {};
+      let invitationLink: string | null = null;
 
-      await this.auth.changeStatus(id, status);
-      const user = this.requireStaff(await this.accounts.findStaff(id));
-      await this.auditLog.record({
-        actorUserId,
-        action: status === 'DISABLED' ? 'staff.disable' : 'staff.enable',
-        entityType: 'user',
-        entityId: id,
-        before: { status: current.status },
-        after: { status: user.status },
-      });
-      return user;
+      if (changes.email !== undefined && changes.email !== current.email) {
+        const status = await this.auth.changeStaffEmail(id, changes.email);
+        if (status === 'PENDING') invitationLink = await this.auth.issueSetPasswordLink(id, 'INVITATION');
+        Object.assign(before, { email: current.email, status: current.status });
+        Object.assign(after, { email: changes.email, status });
+      }
+      if (changes.fullName !== undefined && changes.fullName !== current.fullName) {
+        await this.accounts.updateName(id, changes.fullName);
+        Object.assign(before, { fullName: current.fullName });
+        Object.assign(after, { fullName: changes.fullName });
+      }
+      // Không có gì đổi → không ghi audit rỗng nghĩa.
+      if (Object.keys(after).length > 0) {
+        await this.auditLog.record({ actorUserId, action: 'staff.update', entityType: 'user', entityId: id, before, after });
+      }
+      return { invitationLink };
     });
+
+    if (result.invitationLink) await this.auth.deliverInvitation(changes.email!, result.invitationLink);
+    return this.findOneStaff(id);
+  }
+
+  /** Khoá dòng `users` và trả Staff; Admin/Khách hàng/không tồn tại → 404. Gọi trong giao dịch. */
+  async lockStaff(id: string): Promise<StaffAccount> {
+    return this.requireStaff(await this.accounts.findStaff(id, { lockForUpdate: true }));
+  }
+
+  private async withInvitations(staff: StaffAccount[]): Promise<StaffAccountView[]> {
+    const invitations = await this.auth.invitationsOf(staff.map((account) => account.id));
+    return staff.map((account) => ({ ...account, invitation: invitations.get(account.id) ?? null }));
   }
 
   private requireStaff(staff: StaffAccount | null): StaffAccount {
