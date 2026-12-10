@@ -32,3 +32,5 @@ blocked-by: []
 - Đổi điều kiện `types` của `#src/*` trong `package.json` thành `["./src/*", null]`: TypeScript thử `./src/*`, không có file thì dừng ở `null` thay vì đi tiếp sang `default` (`./dist/*`). Node bỏ qua điều kiện `types` nên runtime giữ nguyên.
 - Kiểm bằng tay: tạo `dist/zz-stale.{js,d.ts}` và một file trong `src/` import `#src/zz-stale.js` → trước khi sửa `npm run typecheck` đạt, sau khi sửa báo `TS2307`.
 - Ghi cách làm vào mục alias của `coding-style-conventions.md`.
+- Branch: `chore/108-typecheck-ignores-stale-dist`. File trong phạm vi: `package.json`, `docs/canonical/conventions/coding-style-conventions.md`, file Ticket này và bảng `docs/supporting/plan/README.md`.
+- Rủi ro: công cụ khác đọc khối `imports` có thể xử lý mảng có `null` khác TypeScript. Đã xét: Node bỏ qua điều kiện `types`; Vitest resolve `#src` qua `resolve.alias`; oxlint so khớp tên import, không resolve; `tsx` vẫn nạp được `#src/...`.
