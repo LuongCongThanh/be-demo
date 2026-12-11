@@ -16,5 +16,5 @@ RUN npm ci --omit=dev --omit=optional
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/src/generated ./src/generated
 COPY --from=build /app/prisma ./prisma
-EXPOSE 3000
+EXPOSE 8080
 CMD ["node", "dist/main.js"]
