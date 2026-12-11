@@ -35,7 +35,8 @@ const IPN_FIELDS = [
 ] as const;
 const QUERY_FIELDS = ['accessKey', 'orderId', 'partnerCode', 'requestId'] as const;
 
-export type MomoFields = Record<string, string>;
+/** Payload MoMo gửi về có thể thiếu trường bất kỳ, nên mọi trường đều có thể là `undefined`. */
+export type MomoFields = Partial<Record<string, string>>;
 
 function sign(fields: readonly string[], values: MomoFields, secret: string): string {
   return hmacHex('sha256', secret, fields.map((field) => `${field}=${values[field] ?? ''}`).join('&'));

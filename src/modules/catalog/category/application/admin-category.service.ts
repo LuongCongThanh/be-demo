@@ -113,26 +113,13 @@ export class AdminCategoryService {
       const nextSourceVersion = current.sourceVersion + (renamed ? 1 : 0);
       updates.push(
         ...current.translations.flatMap((translation): CategoryTranslationContentChange[] => {
-          const translationData =
-            translation.locale === 'en' && nameEn !== undefined
-              ? {
-                  name: nameEn,
-                  status: nameEn === null ? ('PENDING' as const) : ('MANUAL' as const),
-                  sourceVersion: nextSourceVersion,
-                }
-              : renamed
-                ? translation.status === 'MANUAL' || translation.status === 'REVIEW'
-                  ? { status: 'REVIEW' as const, sourceVersion: nextSourceVersion }
-                  : { name: null, status: 'PENDING' as const, sourceVersion: nextSourceVersion }
-                : null;
-          if (!translationData) return [];
-          return [
-            {
-              locale: translation.locale,
-              expectedRevision: translation.revision,
-              ...translationData,
-            },
-          ];
+          const target = { locale: translation.locale, expectedRevision: translation.revision, sourceVersion: nextSourceVersion };
+          if (translation.locale === 'en' && nameEn !== undefined) {
+            return [{ ...target, name: nameEn, status: nameEn === null ? 'PENDING' : 'MANUAL' }];
+          }
+          if (!renamed) return [];
+          if (translation.status === 'MANUAL' || translation.status === 'REVIEW') return [{ ...target, status: 'REVIEW' }];
+          return [{ ...target, name: null, status: 'PENDING' }];
         }),
       );
     }

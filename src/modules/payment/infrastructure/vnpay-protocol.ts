@@ -10,7 +10,7 @@ export function signVnpayParams(params: VnpayParams, secret: string): string {
   const data = new URLSearchParams(
     Object.entries(params)
       .filter(([key, value]) => key !== 'vnp_SecureHash' && key !== 'vnp_SecureHashType' && value !== '')
-      .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0)),
+      .sort(([left], [right]) => Number(left > right) - Number(left < right)),
   ).toString();
   return hmacHex('sha512', secret, data);
 }

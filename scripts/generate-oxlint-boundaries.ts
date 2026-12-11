@@ -261,6 +261,10 @@ export function buildOxlintConfig(input: GeneratorInput) {
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/no-floating-promises': 'error',
+      // Readability guard rails, kept because they cost almost nothing (not bug catchers).
+      'no-nested-ternary': 'error',
+      complexity: ['error', { max: 20 }],
+      'max-depth': ['error', { max: 4 }],
       'no-restricted-imports': noRestrictedImports({ paths: PERMISSIONS_PATHS, patterns: [] }),
     },
     env: { node: true },
