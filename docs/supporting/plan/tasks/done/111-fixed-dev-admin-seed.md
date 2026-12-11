@@ -1,6 +1,6 @@
 ---
-status: in-progress
-pr:
+status: done
+pr: #269
 blocked-by: []
 ---
 
@@ -31,3 +31,11 @@ Cross-repo blocked by: —
 - Code: `prisma/seed-admin.ts` (các nhánh seed Admin), `prisma/seed.ts` (`allowTakeover` theo `NODE_ENV`, log), script `db:sync` trong `package.json`.
 - Kiểm: unit `prisma/seed-admin*.spec.ts` cho từng nhánh; e2e `test/system/seed-admin-concurrency.e2e-spec.ts` đổi Admin trên DB thật và kiểm refresh token bị thu hồi.
 - Rủi ro: chạy seed trên DB production mà không đặt `NODE_ENV=production` sẽ đổi Admin thật (ghi ở ADR 0031).
+
+## Kết quả
+
+- `ensureSingleAdminInTransaction` nhận `{ email, passwordHash, allowTakeover }`; `seed.ts` đặt `allowTakeover` khi `NODE_ENV` khác `production`. Đổi Admin thì tăng `sessionVersion` và thu hồi refresh token.
+- Email bootstrap thuộc Tài khoản không phải Admin: seed dừng với lỗi ở mọi nhánh, không còn nâng Tài khoản đó lên Admin.
+- `npm run db:sync` = `prisma migrate deploy` → `prisma:generate` → `db:seed`; `.env.example` khai Admin dev dùng chung.
+- ADR 0031 (thay một phần ADR 0023) và tài liệu chuẩn đã đồng bộ.
+- Kiểm: lint, typecheck, 755 unit test, e2e `test/system/seed-admin-concurrency.e2e-spec.ts` (3 test) trên `be_demo_test`; CI PR #269 pass toàn bộ. Đã chạy `db:sync` trên DB dev của chủ dự án: Admin `admin@example.com` chuyển sang email cố định.
