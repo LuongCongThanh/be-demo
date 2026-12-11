@@ -16,10 +16,18 @@ Cross-repo blocked by: —
 
 - [x] `.env.example` khai Admin dev dùng chung: `thanh.luong.admin@yopmail.com` / `Thanh@123456789` (qua được `@IsStrongPassword()`). CI và `.env.test.example` giữ nguyên.
 - [x] Seed Admin ngoài production (`NODE_ENV` khác `production`): đã có Admin khác email thì đổi email Admin đó sang email bootstrap, đặt lại mật khẩu, tăng `sessionVersion`.
-- [x] Email bootstrap đã thuộc Tài khoản khác: seed dừng với lỗi nêu loại Tài khoản, không sửa gì.
+- [x] Đổi Admin thì thu hồi luôn refresh token, như đổi mật khẩu.
+- [x] Email bootstrap đã thuộc Tài khoản không phải Admin: seed dừng với lỗi nêu loại Tài khoản, không sửa gì, kể cả khi chưa có Admin (trước đây seed nâng Tài khoản đó lên Admin).
 - [x] Production giữ hành vi cũ: bỏ qua và in cảnh báo. Admin đã đúng email không bị ghi đè mật khẩu.
 - [x] `npm run db:sync`: `prisma migrate deploy` → `prisma generate` → `db:seed`. Chạy tay sau khi pull, không có git hook.
 - [x] Test: unit cho từng nhánh seed Admin; e2e chuyển Admin trên DB thật.
-- [x] Tài liệu: ADR 0031, `architecture/modules/auth.md`, `architecture/12-configuration.md`, `business/02-actors-permissions.md`, README.
+- [x] Tài liệu: ADR 0031 (ghi chú tại câu bị thay trong ADR 0023), `architecture/modules/auth.md`, `architecture/05-auth-security.md`, `architecture/12-configuration.md`, `business/02-actors-permissions.md`, ngoại lệ giá trị dev dùng chung trong `conventions/config-environment-conventions.md`, README, `.github/copilot-instructions.md`.
 
 **Ngoài phạm vi.** Git hook tự migrate/seed khi pull; seed thêm dữ liệu cố định khác (Quản lý shop, Khách hàng, Voucher); thay đổi seed catalog.
+
+## Kế hoạch
+
+- Branch `feature/111-fixed-dev-admin-seed` từ `dev`.
+- Code: `prisma/seed-admin.ts` (các nhánh seed Admin), `prisma/seed.ts` (`allowTakeover` theo `NODE_ENV`, log), script `db:sync` trong `package.json`.
+- Kiểm: unit `prisma/seed-admin*.spec.ts` cho từng nhánh; e2e `test/system/seed-admin-concurrency.e2e-spec.ts` đổi Admin trên DB thật và kiểm refresh token bị thu hồi.
+- Rủi ro: chạy seed trên DB production mà không đặt `NODE_ENV=production` sẽ đổi Admin thật (ghi ở ADR 0031).

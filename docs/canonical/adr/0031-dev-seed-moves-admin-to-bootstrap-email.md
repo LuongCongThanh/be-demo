@@ -18,8 +18,8 @@ Chủ dự án quyết định ngày 2026-12-11.
 
 Thay câu "seed bỏ qua khi đã có Admin khác" của ADR 0023, chỉ cho môi trường không phải production:
 
-- Khi `NODE_ENV` khác `production` và đã có Admin khác email, `npm run db:seed` đổi email của Admin đó thành `ADMIN_BOOTSTRAP_EMAIL`, đặt lại mật khẩu theo `ADMIN_BOOTSTRAP_PASSWORD` và tăng `sessionVersion` để phiên cũ hết hiệu lực. Hệ thống vẫn có đúng một Admin.
-- Khi email bootstrap đã thuộc về một Tài khoản khác, seed dừng với lỗi và không sửa gì; người chạy xử lý tay.
+- Khi `NODE_ENV` khác `production` và đã có Admin khác email, `npm run db:seed` đổi email của Admin đó thành `ADMIN_BOOTSTRAP_EMAIL`, đặt lại mật khẩu theo `ADMIN_BOOTSTRAP_PASSWORD`, tăng `sessionVersion` và thu hồi refresh token để phiên cũ hết hiệu lực, như khi đổi mật khẩu. Hệ thống vẫn có đúng một Admin.
+- Khi email bootstrap đã thuộc về một Tài khoản không phải Admin, seed dừng với lỗi và không sửa gì; người chạy xử lý tay. Quy tắc này áp dụng ở mọi môi trường, kể cả khi chưa có Admin: seed không còn nâng Tài khoản đó lên Admin.
 - Production giữ nguyên hành vi của ADR 0023: đã có Admin khác email thì bỏ qua và in cảnh báo.
 - Admin đã đúng email bootstrap thì vẫn không bị ghi đè mật khẩu.
 - `.env.example` chứa email và mật khẩu Admin dev dùng chung. Đây là giá trị local, không dùng cho production.

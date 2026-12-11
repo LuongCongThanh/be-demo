@@ -46,16 +46,19 @@ describe('admin seed concurrency', () => {
                 }
                 return admins.find((admin) => admin.email !== where.email.not) ?? null;
               },
-              findUnique: async () => null,
+              findUnique: async ({ where }) => (admins.some((admin) => admin.email === where.email) ? { role: 'ADMIN' } : null),
               update: async () => {
                 throw new Error('takeover is off in this test');
               },
-              upsert: async ({ where, create }) => {
-                const existing = admins.find((admin) => admin.email === where.email);
-                if (existing) return existing;
-                const admin = { id: String(++nextId), email: create.email };
+              create: async ({ data }) => {
+                const admin = { id: String(++nextId), email: data.email };
                 admins.push(admin);
                 return admin;
+              },
+            },
+            refreshToken: {
+              updateMany: async () => {
+                throw new Error('takeover is off in this test');
               },
             },
           });

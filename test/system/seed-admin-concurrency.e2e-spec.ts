@@ -56,6 +56,9 @@ describe('Admin seed concurrency (e2e)', () => {
       select: { id: true, email: true, passwordHash: true, sessionVersion: true },
     });
     const email = `seed-takeover-${randomUUID()}@example.test`;
+    const refreshToken = await prisma.refreshToken.create({
+      data: { userId: admin.id, tokenHash: `seed-takeover-${randomUUID()}`, expiresAt: new Date(Date.now() + 60_000) },
+    });
 
     try {
       const result = await ensureSingleAdmin(prisma, { email, passwordHash: 'takeover-test-hash', allowTakeover: true });
@@ -63,7 +66,10 @@ describe('Admin seed concurrency (e2e)', () => {
       expect(result).toEqual({ status: 'renamed', previousEmail: admin.email, email });
       const moved = await prisma.user.findUniqueOrThrow({ where: { id: admin.id } });
       expect(moved).toMatchObject({ email, role: 'ADMIN', passwordHash: 'takeover-test-hash', sessionVersion: admin.sessionVersion + 1 });
+      const revoked = await prisma.refreshToken.findUniqueOrThrow({ where: { id: refreshToken.id } });
+      expect(revoked.revokedAt).not.toBeNull();
     } finally {
+      await prisma.refreshToken.delete({ where: { id: refreshToken.id } });
       await prisma.user.update({
         where: { id: admin.id },
         data: { email: admin.email, passwordHash: admin.passwordHash, sessionVersion: admin.sessionVersion },

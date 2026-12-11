@@ -20,9 +20,7 @@ Use Node 24 (`nvm use`; see `.nvmrc`) and npm.
 npm install
 cp .env.example .env
 docker compose up -d redis mailpit
-npm run prisma:generate
-npx prisma migrate dev --config prisma7.config.ts
-npm run db:seed
+npm run db:sync   # migrate deploy + prisma generate + seed; rerun after pulling dev
 npm run start:dev
 ```
 

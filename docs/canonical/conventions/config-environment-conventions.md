@@ -48,7 +48,7 @@ Khi thêm biến mới, tự hỏi: "Thiếu biến này thì app có chạy sai
 
 ## 5. `../../.env.example` luôn phải đồng bộ
 
-Mọi biến môi trường mới **phải** có 1 dòng tương ứng trong `../../.env.example` (để trống giá trị, kèm comment giải thích nếu không tự nói lên ý nghĩa) — trong **cùng PR** thêm biến đó vào code. `.env.example` là nguồn duy nhất để biết "project cần những biến gì" khi setup máy mới hoặc CI — không suy luận ngược từ code.
+Mọi biến môi trường mới **phải** có 1 dòng tương ứng trong `../../.env.example` (để trống giá trị, kèm comment giải thích nếu không tự nói lên ý nghĩa) — trong **cùng PR** thêm biến đó vào code. Ngoại lệ: giá trị local giả dùng chung cho mọi máy dev được điền sẵn, như `DATABASE_URL` và Admin dev `ADMIN_BOOTSTRAP_*` ([ADR 0031](../adr/0031-dev-seed-moves-admin-to-bootstrap-email.md)); không bao giờ là secret thật. `.env.example` là nguồn duy nhất để biết "project cần những biến gì" khi setup máy mới hoặc CI — không suy luận ngược từ code.
 
 ```bash
 # .env.example — mẫu 1 biến optional có giải thích
