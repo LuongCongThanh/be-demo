@@ -46,12 +46,19 @@ describe('admin seed concurrency', () => {
                 }
                 return admins.find((admin) => admin.email !== where.email.not) ?? null;
               },
-              upsert: async ({ where, create }) => {
-                const existing = admins.find((admin) => admin.email === where.email);
-                if (existing) return existing;
-                const admin = { id: String(++nextId), email: create.email };
+              findUnique: async ({ where }) => (admins.some((admin) => admin.email === where.email) ? { role: 'ADMIN' } : null),
+              update: async () => {
+                throw new Error('takeover is off in this test');
+              },
+              create: async ({ data }) => {
+                const admin = { id: String(++nextId), email: data.email };
                 admins.push(admin);
                 return admin;
+              },
+            },
+            refreshToken: {
+              updateMany: async () => {
+                throw new Error('takeover is off in this test');
               },
             },
           });
@@ -61,7 +68,10 @@ describe('admin seed concurrency', () => {
       },
     };
 
-    await Promise.all([ensureSingleAdmin(database, 'first@example.test', 'hash'), ensureSingleAdmin(database, 'second@example.test', 'hash')]);
+    await Promise.all([
+      ensureSingleAdmin(database, { email: 'first@example.test', passwordHash: 'hash', allowTakeover: false }),
+      ensureSingleAdmin(database, { email: 'second@example.test', passwordHash: 'hash', allowTakeover: false }),
+    ]);
 
     expect(admins).toHaveLength(1);
   });

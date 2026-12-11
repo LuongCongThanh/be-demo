@@ -3,7 +3,7 @@ status: accepted
 date: 2026-12-08
 implementation: done
 supersedes: []
-superseded-by: []
+superseded-by: [0031]
 ---
 
 # Tách `identity` thành `auth` và `user-profile`, chia bảng `users` theo cột
@@ -19,7 +19,7 @@ Module `identity` gộp ba feature (`auth`, `access`, `internal-account`) trong 
 - Phụ thuộc chỉ một chiều `user-profile → auth`. Tạo Tài khoản, đổi Trạng thái và thu hồi phiên đi qua `AuthService` (class công khai duy nhất của `auth`); audit của thao tác back-office do `user-profile` ghi.
 - Module khác dùng guard JWT bằng cách import `AuthModule` (export `PassportModule`).
 - Route dùng chung cho hai bề mặt đặt controller ở `presentation/controllers/` ([ADR 0015](./0015-one-layered-architecture-for-every-module.md)), không tách API riêng cho CMS và storefront.
-- Bỏ CLI `create-admin`. Admin được tạo bằng `npm run db:seed` từ `ADMIN_BOOTSTRAP_EMAIL` và `ADMIN_BOOTSTRAP_PASSWORD`; seed bỏ qua khi đã có Admin khác. Điều này thay cách tạo Admin bằng CLI ghi ở [ADR 0022](./0022-two-fixed-roles-and-link-based-activation.md); phần còn lại của ADR 0022 giữ nguyên.
+- Bỏ CLI `create-admin`. Admin được tạo bằng `npm run db:seed` từ `ADMIN_BOOTSTRAP_EMAIL` và `ADMIN_BOOTSTRAP_PASSWORD`; seed bỏ qua khi đã có Admin khác (ngoài production, [ADR 0031](./0031-dev-seed-moves-admin-to-bootstrap-email.md) thay câu này: seed chuyển Admin đó sang email bootstrap). Điều này thay cách tạo Admin bằng CLI ghi ở [ADR 0022](./0022-two-fixed-roles-and-link-based-activation.md); phần còn lại của ADR 0022 giữ nguyên.
 - Tên module là `user-profile` theo lựa chọn của chủ dự án, dù glossary tránh từ "user"; văn bản nghiệp vụ vẫn gọi là Tài khoản.
 
 ## Các phương án đã cân nhắc

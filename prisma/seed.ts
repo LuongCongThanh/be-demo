@@ -3,7 +3,7 @@ import { PrismaClient, type Prisma } from '../src/generated/prisma/client.js';
 import { PrismaPg } from '@prisma/adapter-pg';
 import * as argon2 from 'argon2';
 import slugify from 'slugify';
-import { ensureSingleAdminInTransaction } from './seed-admin.js';
+import { ensureSingleAdminInTransaction, type AdminSeedResult } from './seed-admin.js';
 import { withSeedLock } from './seed-lock.js';
 
 const prisma = new PrismaClient({
@@ -31,24 +31,36 @@ async function main() {
       skipDuplicates: true,
     });
 
-    // Upsert theo email: user đã tồn tại chỉ được đảm bảo role = ADMIN, KHÔNG
-    // ghi đè mật khẩu (người dùng có thể đã đổi mật khẩu sau lần seed đầu).
-    // Đây là cách duy nhất tạo Admin (không có endpoint HTTP hay CLI).
-    // Quyền của Admin là hằng số theo loại Tài khoản (ADR 0022): không seed Vai trò.
-    const adminResult = await ensureSingleAdminInTransaction(transaction, email, passwordHash);
+    // Cách duy nhất tạo Admin (không có endpoint HTTP hay CLI). Ngoài production,
+    // Admin khác email được chuyển sang email/mật khẩu bootstrap để mọi máy dev
+    // dùng cùng một Admin (ADR 0031).
+    const adminResult = await ensureSingleAdminInTransaction(transaction, {
+      email,
+      passwordHash,
+      allowTakeover: process.env.NODE_ENV !== 'production',
+    });
     // Luôn chạy dù admin đã tồn tại hay chưa — catalog tự idempotent qua
     // upsert riêng, không phụ thuộc vào nhánh admin ở trên.
     const catalogCounts = await seedCatalog(transaction);
     return { adminResult, catalogCounts };
   });
-  if (result.adminResult.status === 'skipped') {
-    console.log(`Admin ${result.adminResult.existingEmail} already exists; skipped creating ${email}.`);
-  } else {
-    console.log(`Ensured admin ${email}.`);
-  }
+  logAdminResult(result.adminResult, email);
   console.log(
     `Seeded catalog: ${result.catalogCounts.categories} categories, ${result.catalogCounts.products} products, ${result.catalogCounts.variants} variants.`,
   );
+}
+
+function logAdminResult(adminResult: AdminSeedResult, email: string): void {
+  switch (adminResult.status) {
+    case 'skipped':
+      console.warn(`Admin ${adminResult.existingEmail} already exists; production keeps it, so ${email} was not created.`);
+      return;
+    case 'renamed':
+      console.log(`Moved admin ${adminResult.previousEmail} to ${adminResult.email} with the bootstrap password.`);
+      return;
+    case 'ensured':
+      console.log(`Ensured admin ${adminResult.email}.`);
+  }
 }
 
 // Dữ liệu mẫu để test tay qua Swagger/Postman (categories/products chưa có

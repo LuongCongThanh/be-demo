@@ -120,11 +120,11 @@ Theo [ADR 0022](../../adr/0022-two-fixed-roles-and-link-based-activation.md): ha
 - Access token chỉ mang `sub`, `email`, `role`, `sessionVersion`; không có claim `permissions` hay `roles`. Token kiểu cũ còn claim `permissions` vẫn dùng được tới khi hết hạn, nhưng claim đó bị bỏ qua.
 - Client đọc Quyền từ `GET /me` (`user-profile`, Ticket 100), không decode JWT: Tài khoản nội bộ nhận `role` (`ADMIN`/`STAFF`) và `permissions` tính từ cùng hằng số; Khách hàng không có hai trường này. Không còn mảng `roles`.
 - Không có route tạo, sửa, xoá hay gán Vai trò. Thêm Quyền mới: thêm giá trị enum (Admin tự có) và thêm vào `STAFF_PERMISSIONS` nếu ma trận cho Quản lý shop; test `role-permissions.spec.ts` kiểm từng dòng "—" của Quản lý shop.
-- Admin duy nhất dựa trên `AccountType`: `AuthService.changeStatus` từ chối vô hiệu hoá Tài khoản `ADMIN` (`409`); seed bỏ qua khi đã có Tài khoản `ADMIN` khác email.
+- Admin duy nhất dựa trên `AccountType`: `AuthService.changeStatus` từ chối vô hiệu hoá Tài khoản `ADMIN` (`409`); khi đã có Tài khoản `ADMIN` khác email, seed bỏ qua ở production và chuyển Admin đó sang email bootstrap ở môi trường khác ([ADR 0031](../../adr/0031-dev-seed-moves-admin-to-bootstrap-email.md)).
 
 ### 5.5. Tạo Admin (mục tiêu)
 
-Không có endpoint HTTP hay CLI. Admin được tạo một lần bằng seed: `npm run db:seed` đọc `ADMIN_BOOTSTRAP_EMAIL` và `ADMIN_BOOTSTRAP_PASSWORD`, băm mật khẩu bằng argon2, tạo Tài khoản `ADMIN` đã xác thực email; Vai trò/Quyền suy ra từ `AccountType`, seed không tạo Vai trò nào (Ticket 94). Chạy lại an toàn: email đã có thì chỉ đảm bảo loại `ADMIN`, không ghi đè mật khẩu; đã có Admin khác email thì bỏ qua (hệ thống luôn có đúng một Admin).
+Không có endpoint HTTP hay CLI. Admin được tạo một lần bằng seed: `npm run db:seed` đọc `ADMIN_BOOTSTRAP_EMAIL` và `ADMIN_BOOTSTRAP_PASSWORD`, băm mật khẩu bằng argon2, tạo Tài khoản `ADMIN` đã xác thực email; Vai trò/Quyền suy ra từ `AccountType`, seed không tạo Vai trò nào (Ticket 94). Chạy lại an toàn: Admin đã đúng email thì giữ nguyên, không ghi đè mật khẩu. Đã có Admin khác email: production bỏ qua; môi trường khác (`NODE_ENV` khác `production`) đổi email Admin đó sang `ADMIN_BOOTSTRAP_EMAIL`, đặt lại mật khẩu, tăng `sessionVersion` và thu hồi refresh token. Email bootstrap đã thuộc Tài khoản không phải Admin thì seed dừng với lỗi, không nâng Tài khoản đó lên Admin ([ADR 0031](../../adr/0031-dev-seed-moves-admin-to-bootstrap-email.md)). Hệ thống luôn có đúng một Admin.
 
 ## 6. Sự kiện mục tiêu
 

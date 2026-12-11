@@ -39,3 +39,4 @@ Mỗi ADR theo khuôn ở [docs-structure.md](../../agents/docs-structure.md) m�
 | [0028](./0028-standalone-repository.md)                            | be-demo là repo độc lập; tự sở hữu luật kiểm thử, git policy và quy trình Ticket; CMS, Storefront là client theo Contract Version   | `done`           |
 | [0029](./0029-module-helper-files-grouped-by-kind.md)              | File phụ trợ gom theo loại: một `utils/` ở gốc module; `decorators/`, `mappers/` trong lớp dùng chúng. Thay một phần 0024           | `partial`        |
 | [0030](./0030-backend-records-current-policy-version.md)           | Client chỉ gửi `consent`; Backend ghi `PRIVACY_POLICY_VERSION` đang hiệu lực vào Bằng chứng đồng ý. Thay một phần 0026              | `done`           |
+| [0031](./0031-dev-seed-moves-admin-to-bootstrap-email.md)          | Ngoài production, seed chuyển Admin có email khác sang email và mật khẩu bootstrap. Thay một phần 0023                              | `done`           |

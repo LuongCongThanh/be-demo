@@ -11,11 +11,11 @@ nvm use                      # Node theo .nvmrc
 npm install                  # cài dependency + git hooks (husky)
 cp .env.example .env         # điền giá trị (xem bảng bên dưới); DATABASE_URL trỏ PostgreSQL cài trên máy
 docker compose up -d redis mailpit
-npm run prisma:generate
-npx prisma migrate dev --config prisma7.config.ts
-npm run db:seed
+npm run db:sync              # migrate deploy + prisma generate + seed
 npm run start:dev
 ```
+
+Sau mỗi lần pull `dev`, chạy lại `npm run db:sync` để DB local khớp migration và seed mới. Lệnh chạy lại an toàn. Admin dev dùng chung mọi máy là `thanh.luong.admin@yopmail.com` / `Thanh@123456789` (lấy từ `.env.example`). Máy đã có Admin khác email thì seed chuyển Admin đó sang email và mật khẩu này ([ADR 0031](docs/canonical/adr/0031-dev-seed-moves-admin-to-bootstrap-email.md)).
 
 - API: <http://localhost:8080/api>
 - Swagger: <http://localhost:8080/docs>
@@ -27,15 +27,15 @@ Chạy e2e cần DB riêng `be_demo_test` và file `.env.test`: xem [Chạy ở 
 
 ### Biến môi trường
 
-| Biến                                                                       | Bắt buộc | Ghi chú                           |
-| -------------------------------------------------------------------------- | -------- | --------------------------------- |
-| `DATABASE_URL`                                                             | ✓        | PostgreSQL connection string      |
-| `JWT_ACCESS_SECRET`                                                        | ✓        | ≥ 32 ký tự                        |
-| `ADMIN_BOOTSTRAP_EMAIL`, `ADMIN_BOOTSTRAP_PASSWORD`                        | ✓        | Tài khoản admin đầu tiên khi seed |
-| `PORT`, `JWT_ACCESS_TTL`, `REFRESH_TOKEN_TTL`, `REFRESH_TOKEN_COOKIE_NAME` |          | Có giá trị mặc định               |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`            |          | Gửi email                         |
-| `FRONTEND_URL`                                                             |          | CORS, link trong email            |
-| `POSTMAN_API_KEY`, `POSTMAN_COLLECTION_ID`                                 |          | Chỉ cho `npm run postman:sync`    |
+| Biến                                                                       | Bắt buộc | Ghi chú                                                     |
+| -------------------------------------------------------------------------- | -------- | ----------------------------------------------------------- |
+| `DATABASE_URL`                                                             | ✓        | PostgreSQL connection string                                |
+| `JWT_ACCESS_SECRET`                                                        | ✓        | ≥ 32 ký tự                                                  |
+| `ADMIN_BOOTSTRAP_EMAIL`, `ADMIN_BOOTSTRAP_PASSWORD`                        | ✓        | Admin khi seed; dev dùng giá trị chung trong `.env.example` |
+| `PORT`, `JWT_ACCESS_TTL`, `REFRESH_TOKEN_TTL`, `REFRESH_TOKEN_COOKIE_NAME` |          | Có giá trị mặc định                                         |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`            |          | Gửi email                                                   |
+| `FRONTEND_URL`                                                             |          | CORS, link trong email                                      |
+| `POSTMAN_API_KEY`, `POSTMAN_COLLECTION_ID`                                 |          | Chỉ cho `npm run postman:sync`                              |
 
 Bảng trên chỉ gồm biến hay dùng. Đủ mọi biến (Swagger, Google, Cloudinary, VNPay, MoMo), mặc định, cách kiểm và biến có trong `.env.example` nhưng app không đọc (`REDIS_URL`, `S3_*`, `GHN_*`): [docs/canonical/architecture/12-configuration.md](docs/canonical/architecture/12-configuration.md).
 
@@ -53,6 +53,7 @@ Bảng trên chỉ gồm biến hay dùng. Đủ mọi biến (Swagger, Google, 
 | `npm run test:e2e`                     | E2E, cần Postgres đang chạy và đã seed  |
 | `npm run prisma:generate`              | Sinh Prisma Client vào `src/generated/` |
 | `npm run db:seed`                      | Seed dữ liệu                            |
+| `npm run db:sync`                      | Migrate deploy, generate, seed          |
 | `npm run postman:sync`                 | Đồng bộ Swagger sang Postman            |
 
 ## Cấu trúc thư mục

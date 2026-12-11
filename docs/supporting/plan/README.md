@@ -20,7 +20,7 @@ docs/supporting/plan/
 | Thư mục                           | Số nhiệm vụ | Ý nghĩa                                           |
 | --------------------------------- | ----------- | ------------------------------------------------- |
 | [tasks/todo/](./tasks/todo)       | 39          | Chưa hoàn tất: 36 `todo`, 3 `in-progress`.        |
-| [tasks/done/](./tasks/done)       | 64          | Đã hợp nhất.                                      |
+| [tasks/done/](./tasks/done)       | 65          | Đã hợp nhất.                                      |
 | [tasks/wontfix/](./tasks/wontfix) | 6           | Đã quyết định không làm, lý do trong file Ticket. |
 
 Quy ước:
@@ -218,6 +218,7 @@ Nhóm theo module đích ở [02-modules.md §2](../../canonical/architecture/02
 | 103 | [Đăng ký, kích hoạt và bằng chứng đồng ý](./tasks/done/103-signup-activation-and-consent.md)                                       | #252      |
 | 108 | [Typecheck không dùng `.d.ts` cũ trong `dist/` khi file nguồn đã xoá](./tasks/done/108-typecheck-ignores-stale-dist.md)            | #263      |
 | 110 | [Bỏ `policyVersion` khỏi request; Backend ghi phiên bản đang hiệu lực](./tasks/done/110-drop-policy-version-from-requests.md)      | #267      |
+| 111 | [Admin dev cố định trên mọi máy và lệnh `db:sync`](./tasks/done/111-fixed-dev-admin-seed.md)                                       | #269      |
 
 Ghi chú:
 

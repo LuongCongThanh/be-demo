@@ -33,7 +33,7 @@ describe('Admin seed concurrency (e2e)', () => {
         data: { role: 'CUSTOMER' },
       });
 
-      await Promise.all(emails.map((email) => ensureSingleAdmin(prisma, email, 'unused-test-hash')));
+      await Promise.all(emails.map((email) => ensureSingleAdmin(prisma, { email, passwordHash: 'unused-test-hash', allowTakeover: false })));
 
       const admins = await prisma.user.findMany({
         where: { role: 'ADMIN' },
@@ -46,6 +46,33 @@ describe('Admin seed concurrency (e2e)', () => {
       await prisma.user.updateMany({
         where: { id: { in: existingAdmins.map((admin) => admin.id) } },
         data: { role: 'ADMIN' },
+      });
+    }
+  });
+
+  it('moves the existing Admin to a new bootstrap email and password outside production', async () => {
+    const admin = await prisma.user.findFirstOrThrow({
+      where: { role: 'ADMIN' },
+      select: { id: true, email: true, passwordHash: true, sessionVersion: true },
+    });
+    const email = `seed-takeover-${randomUUID()}@example.test`;
+    const refreshToken = await prisma.refreshToken.create({
+      data: { userId: admin.id, tokenHash: `seed-takeover-${randomUUID()}`, expiresAt: new Date(Date.now() + 60_000) },
+    });
+
+    try {
+      const result = await ensureSingleAdmin(prisma, { email, passwordHash: 'takeover-test-hash', allowTakeover: true });
+
+      expect(result).toEqual({ status: 'renamed', previousEmail: admin.email, email });
+      const moved = await prisma.user.findUniqueOrThrow({ where: { id: admin.id } });
+      expect(moved).toMatchObject({ email, role: 'ADMIN', passwordHash: 'takeover-test-hash', sessionVersion: admin.sessionVersion + 1 });
+      const revoked = await prisma.refreshToken.findUniqueOrThrow({ where: { id: refreshToken.id } });
+      expect(revoked.revokedAt).not.toBeNull();
+    } finally {
+      await prisma.refreshToken.delete({ where: { id: refreshToken.id } });
+      await prisma.user.update({
+        where: { id: admin.id },
+        data: { email: admin.email, passwordHash: admin.passwordHash, sessionVersion: admin.sessionVersion },
       });
     }
   });
