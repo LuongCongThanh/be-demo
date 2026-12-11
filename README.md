@@ -74,7 +74,7 @@ Bảng trên chỉ gồm biến hay dùng. Đủ mọi biến (Swagger, Cloudina
 | `npm run start:dev`                    | Chạy dev, tự reload                               |
 | `npm run build` / `npm run start:prod` | Build và chạy bản production                      |
 | `npm run test` / `npm run test:cov`    | Unit test / kèm coverage (ngưỡng 50%)             |
-| `npm run test:e2e`                     | E2E, cần Postgres đang chạy và đã seed            |
+| `npm run test:e2e`                     | E2E ở máy (CI không chạy), cần Postgres đã seed   |
 | `npm run db:sync`                      | Migrate deploy, generate, seed                    |
 | `npm run db:seed`                      | Chỉ seed dữ liệu                                  |
 | `npm run prisma:generate`              | Sinh Prisma Client vào `src/generated/`           |
@@ -112,7 +112,7 @@ Image chạy `node dist/main.js` trên Node 24 Alpine. Trong container, `localho
 be-demo/
 ├── .claude/               # cấu hình Claude Code: rules, hooks, commands, skills
 ├── .github/
-│   ├── workflows/         # ci.yml (lint, typecheck, test, e2e, docs-links, build); openapi-*; pr-title*, pr-body*, pr-metadata
+│   ├── workflows/         # ci.yml (lint, typecheck, unit test, openapi, docs-links, build); openapi-*; pr-title*, pr-body*, pr-metadata
 │   ├── pull_request_template.md
 │   └── CODEOWNERS
 ├── .husky/                # pre-commit, commit-msg, pre-push

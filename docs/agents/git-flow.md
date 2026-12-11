@@ -182,7 +182,6 @@ Required status checks trên cả hai branch:
 - `lint`
 - `typecheck`
 - `unit-test`
-- `e2e-test`
 - `openapi-contract`
 - `contract-guard` (Pull Request)
 - `docs-links`

@@ -76,15 +76,15 @@ Mẫu để chép khi viết API test mới: `test/admin/voucher/vouchers.e2e-sp
 
 ## Lệnh và CI
 
-| Lệnh                          | Chạy                                                                                     | CI                                      |
-| ----------------------------- | ---------------------------------------------------------------------------------------- | --------------------------------------- |
-| `npm test`                    | Unit (`**/*.spec.ts`)                                                                    | PR                                      |
-| `npm run test:cov`            | Unit kèm coverage; đỏ khi dưới ngưỡng ở [quality-gates.md](quality-gates.md#metric)      | PR                                      |
-| `npm run test:e2e`            | API, integration, đồng thời trên Postgres và Redis thật                                  | PR                                      |
-| `npm run e2e:contract-report` | Operation của contract chưa có e2e, hoặc chỉ có status ≥ 400; đọc file do `test:e2e` ghi | PR (step summary, chặn bằng `--strict`) |
-| `npm run test:debug`          | Unit với Node inspector, không song song                                                 | —                                       |
+| Lệnh                          | Chạy                                                                                     | CI                    |
+| ----------------------------- | ---------------------------------------------------------------------------------------- | --------------------- |
+| `npm test`                    | Unit (`**/*.spec.ts`)                                                                    | PR                    |
+| `npm run test:cov`            | Unit kèm coverage; đỏ khi dưới ngưỡng ở [quality-gates.md](quality-gates.md#metric)      | PR                    |
+| `npm run test:e2e`            | API, integration, đồng thời trên Postgres thật                                           | Ở máy (CI không chạy) |
+| `npm run e2e:contract-report` | Operation của contract chưa có e2e, hoặc chỉ có status ≥ 400; đọc file do `test:e2e` ghi | Ở máy (CI không chạy) |
+| `npm run test:debug`          | Unit với Node inspector, không song song                                                 | —                     |
 
-Job `e2e-test` dùng service PostgreSQL (DB `be_demo_test`) và Redis, chạy `prisma migrate deploy`, kiểm drift schema/migration, `db:seed`, `test:e2e`, rồi in báo cáo operation vào step summary. CI chạy báo cáo với `--strict`: còn operation chưa có happy path thì job đỏ.
+CI không chạy e2e. Trước khi mở PR có thay đổi API hoặc schema, chạy `npm run test:e2e` và `npm run e2e:contract-report -- --strict` ở máy (mục dưới): còn operation chưa có happy path thì báo cáo đỏ.
 
 ### Chạy ở máy
 
