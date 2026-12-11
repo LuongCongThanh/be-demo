@@ -19,7 +19,7 @@ docs/supporting/plan/
 
 | Thư mục                           | Số nhiệm vụ | Ý nghĩa                                           |
 | --------------------------------- | ----------- | ------------------------------------------------- |
-| [tasks/todo/](./tasks/todo)       | 39          | Chưa hoàn tất: 36 `todo`, 3 `in-progress`.        |
+| [tasks/todo/](./tasks/todo)       | 40          | Chưa hoàn tất: 36 `todo`, 4 `in-progress`.        |
 | [tasks/done/](./tasks/done)       | 64          | Đã hợp nhất.                                      |
 | [tasks/wontfix/](./tasks/wontfix) | 6           | Đã quyết định không làm, lý do trong file Ticket. |
 
@@ -57,6 +57,7 @@ Nhóm theo module đích ở [02-modules.md §2](../../canonical/architecture/02
 | 57  | [Chặn bằng lint truy cập `users` ngoài `auth` và `user-profile`](./tasks/todo/57-users-table-ownership.md)     | todo        | —                                                                          |
 | 104 | [Chuyển dữ liệu Auth cũ, bảo toàn mật khẩu chưa rõ nguồn gốc](./tasks/todo/104-legacy-auth-data-conversion.md) | in-progress | 96-shared-email-tokens-and-set-password, 103-signup-activation-and-consent |
 | 107 | [Rate limit dùng store Redis chung cho mọi instance](./tasks/todo/107-shared-rate-limit-store.md)              | todo        | —                                                                          |
+| 111 | [Admin dev cố định trên mọi máy và lệnh `db:sync`](./tasks/todo/111-fixed-dev-admin-seed.md)                   | in-progress | —                                                                          |
 
 #### `user-profile`
 

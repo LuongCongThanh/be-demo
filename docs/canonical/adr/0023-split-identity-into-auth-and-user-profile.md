@@ -3,7 +3,7 @@ status: accepted
 date: 2026-12-08
 implementation: done
 supersedes: []
-superseded-by: []
+superseded-by: [0031]
 ---
 
 # Tách `identity` thành `auth` và `user-profile`, chia bảng `users` theo cột

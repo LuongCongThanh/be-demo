@@ -37,6 +37,7 @@
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "e2e:contract-report": "tsx scripts/e2e-contract-coverage.ts",
     "db:seed": "tsx prisma/seed.ts",
+    "db:sync": "prisma migrate deploy --config prisma7.config.ts && npm run prisma:generate && npm run db:seed",
     "openapi:write": "nest build && node scripts/write-openapi.ts",
     "postman:sync": "tsx scripts/sync-postman-collection.ts",
     "tokens": "tsx scripts/token-usage.ts",
