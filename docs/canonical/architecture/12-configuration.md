@@ -85,7 +85,6 @@ Không file nào trong `src/`, `prisma/`, `scripts/`, `test/` đọc các biến
 
 - `ADMIN_BOOTSTRAP_EMAIL` và `ADMIN_BOOTSTRAP_PASSWORD` bắt buộc khi khởi động app dù chỉ `prisma/seed.ts` đọc.
 - `.env.example` ghi `FRONTEND_URL` để trống thì mặc định `http://localhost:3000`. Theo §1, giá trị rỗng không rơi về mặc định: link đặt mật khẩu của Khách hàng thành `/set-password?token=…`. Mặc định chỉ áp khi xoá hẳn dòng.
-- `.env.example` ghi `OPENAPI_URL` mặc định `http://localhost:3000/docs-json`; script dùng `http://localhost:8080/docs-json`.
 - Các biến ở §4 nằm trong `.env.example` mà không có code đọc.
 
 ## 6. Ghi chú bằng chứng đồng ý

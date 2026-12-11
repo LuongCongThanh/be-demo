@@ -21,7 +21,7 @@ Template: `.github/pull_request_template.md`. Task theo dõi ở `docs/supportin
 
 ## Check bắt buộc trên `main` và `dev`
 
-Branch protection không được kiểm chứng từ file trong repository. Trong GitHub settings, xác nhận `main`/`dev` yêu cầu Pull Request, block force push và require các check thích hợp từ `ci.yml`, `pr-title.yml`, `pr-body.yml` (bao gồm `agent-config`, `commit-message-policy`, `lint`, `typecheck`, `unit-test`, `e2e-test`, `openapi-contract`, `contract-guard`, `docs-links`, `build`, `conventional-title`, `template-sections`).
+Branch protection không được kiểm chứng từ file trong repository. Trong GitHub settings, xác nhận `main`/`dev` yêu cầu Pull Request, block force push và require các check thích hợp từ `ci.yml`, `pr-title.yml`, `pr-body.yml` (bao gồm `agent-config`, `commit-message-policy`, `lint`, `typecheck`, `unit-test`, `openapi-contract`, `contract-guard`, `docs-links`, `build`, `conventional-title`, `template-sections`).
 
 Hook local có thể bị bỏ qua bằng `--no-verify`; branch protection là lớp chặn phía remote nếu đã bật.
 

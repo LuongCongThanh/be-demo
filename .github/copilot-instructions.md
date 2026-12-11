@@ -19,7 +19,7 @@ Use Node 24 (`nvm use`; see `.nvmrc`) and npm.
 ```bash
 npm install
 cp .env.example .env
-docker compose up -d redis mailpit
+docker compose up -d mailpit
 npm run db:sync   # migrate deploy + prisma generate + seed; rerun after pulling dev
 npm run start:dev
 ```
