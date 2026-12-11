@@ -10,6 +10,7 @@ export function signVnpayParams(params: VnpayParams, secret: string): string {
   const data = new URLSearchParams(
     Object.entries(params)
       .filter(([key, value]) => key !== 'vnp_SecureHash' && key !== 'vnp_SecureHashType' && value !== '')
+      // So theo code unit (-1/0/1), không dùng localeCompare: chữ ký VNPay cần thứ tự byte cố định.
       .sort(([left], [right]) => Number(left > right) - Number(left < right)),
   ).toString();
   return hmacHex('sha512', secret, data);

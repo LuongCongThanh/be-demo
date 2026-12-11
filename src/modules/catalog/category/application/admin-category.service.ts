@@ -113,13 +113,13 @@ export class AdminCategoryService {
       const nextSourceVersion = current.sourceVersion + (renamed ? 1 : 0);
       updates.push(
         ...current.translations.flatMap((translation): CategoryTranslationContentChange[] => {
-          const target = { locale: translation.locale, expectedRevision: translation.revision, sourceVersion: nextSourceVersion };
+          const base = { locale: translation.locale, expectedRevision: translation.revision, sourceVersion: nextSourceVersion };
           if (translation.locale === 'en' && nameEn !== undefined) {
-            return [{ ...target, name: nameEn, status: nameEn === null ? 'PENDING' : 'MANUAL' }];
+            return [{ ...base, name: nameEn, status: nameEn === null ? 'PENDING' : 'MANUAL' }];
           }
           if (!renamed) return [];
-          if (translation.status === 'MANUAL' || translation.status === 'REVIEW') return [{ ...target, status: 'REVIEW' }];
-          return [{ ...target, name: null, status: 'PENDING' }];
+          if (translation.status === 'MANUAL' || translation.status === 'REVIEW') return [{ ...base, status: 'REVIEW' }];
+          return [{ ...base, name: null, status: 'PENDING' }];
         }),
       );
     }

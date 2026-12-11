@@ -114,7 +114,7 @@ Giới hạn dòng mỗi file và các trường hợp miễn: [module-architect
 
 ## 8. Luật lint về độ dễ đọc
 
-oxlint chặn ba thứ, áp cho cả `src/` và `test/` (sinh từ `scripts/generate-oxlint-boundaries.ts`):
+oxlint bật ba luật ở mức error, áp cho cả `src/` và `test/` (sinh từ `scripts/generate-oxlint-boundaries.ts`):
 
 - `no-nested-ternary`: không lồng ternary. Thay bằng `if`/`return` sớm, `switch` hoặc bảng tra (`Map`).
 - `complexity` tối đa 20 và `max-depth` tối đa 4 mỗi hàm: quá ngưỡng thì tách hàm.
