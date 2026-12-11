@@ -47,6 +47,8 @@ function lint(files: Record<string, string>): Record<string, string[]> {
     else if (d.help?.startsWith('R6:')) tags[d.filename]?.push('R6');
     else if (d.code === 'eslint(max-lines)') tags[d.filename]?.push('max-lines');
     else if (d.code?.includes('no-explicit-any')) tags[d.filename]?.push('R9');
+    else if (d.code === 'eslint(no-nested-ternary)') tags[d.filename]?.push('nested-ternary');
+    else if (d.code === 'eslint(max-depth)') tags[d.filename]?.push('max-depth');
     else if (d.help?.startsWith('Dùng @Authorize')) tags[d.filename]?.push('permissions');
   }
   for (const [file, list] of Object.entries(tags)) tags[file] = [...new Set(list)].sort(); // oxlint prints each restricted import twice
@@ -155,6 +157,26 @@ describe('R1/R6/R9: convention lint rules', () => {
 
   it('R9 is an error in the generated config', () => {
     expect(config.rules['@typescript-eslint/no-explicit-any']).toBe('error');
+  });
+});
+
+describe('readability guard rails', () => {
+  it('rejects a nested ternary', () => {
+    expect(one('src/modules/gamma/a.ts', 'export const f = (n: number) => (n > 0 ? 1 : n < 0 ? -1 : 0);\n')).toContain('nested-ternary');
+  });
+
+  it('allows a single ternary', () => {
+    expect(one('src/modules/gamma/a.ts', 'export const f = (n: number) => (n > 0 ? 1 : 0);\n')).toEqual([]);
+  });
+
+  it('rejects blocks nested deeper than 4', () => {
+    const deep = 'export function f(a: boolean) {\n  if (a) { if (a) { if (a) { if (a) { if (a) { return 1; } } } } }\n  return 0;\n}\n';
+    expect(one('src/modules/gamma/a.ts', deep)).toContain('max-depth');
+  });
+
+  it('limits complexity and nesting depth in the generated config', () => {
+    expect(config.rules['complexity']).toEqual(['error', { max: 20 }]);
+    expect(config.rules['max-depth']).toEqual(['error', { max: 4 }]);
   });
 });
 

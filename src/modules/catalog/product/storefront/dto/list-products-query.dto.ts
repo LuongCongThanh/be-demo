@@ -5,6 +5,12 @@ import { Gender } from '#src/modules/catalog/product/domain/product.model.js';
 import { PRODUCT_SORTS, type ProductSort } from '#src/modules/catalog/product/domain/product-search.js';
 import { PaginationDto } from '#src/common/pagination/pagination.dto.js';
 
+// Query string chỉ có chữ: 'true'/'false' thành boolean, giá trị khác để nguyên cho @IsBoolean() báo 400.
+const QUERY_BOOLEANS = new Map<unknown, boolean>([
+  ['true', true],
+  ['false', false],
+]);
+
 /**
  * Storefront listing. Không có `status` — storefront luôn chỉ thấy ACTIVE;
  * client gửi `status` sẽ bị 400 (forbidNonWhitelisted) thay vì bị bỏ qua.
@@ -91,7 +97,7 @@ export class ListProductsQueryDto extends PaginationDto {
     example: true,
   })
   @IsOptional()
-  @Transform(({ value }) => (value === 'true' ? true : value === 'false' ? false : value))
+  @Transform(({ value }) => QUERY_BOOLEANS.get(value) ?? value)
   @IsBoolean()
   onSale?: boolean;
 

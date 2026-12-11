@@ -112,6 +112,15 @@ Package ngoài (`@nestjs/*`, thư viện npm khác) đứng trước import nộ
 
 Giới hạn dòng mỗi file và các trường hợp miễn: [module-architecture-conventions.md §8](module-architecture-conventions.md#8-giới-hạn-kích-thước-file).
 
+## 8. Luật lint về độ dễ đọc
+
+oxlint bật ba luật ở mức error, áp cho cả `src/` và `test/` (sinh từ `scripts/generate-oxlint-boundaries.ts`):
+
+- `no-nested-ternary`: không lồng ternary. Thay bằng `if`/`return` sớm, `switch` hoặc bảng tra (`Map`).
+- `complexity` tối đa 20 và `max-depth` tối đa 4 mỗi hàm: quá ngưỡng thì tách hàm.
+
+Đây là hàng rào chi phí thấp, không nhằm bắt bug. Không thêm luật kiểu gu viết code chỉ vì một công cụ khác (ví dụ SonarQube for IDE) cảnh báo. SonarQube for IDE chỉ là gợi ý cá nhân: khi nó trái với tài liệu này, tài liệu thắng.
+
 ## Checklist khi thêm file mới
 
 - [ ] Tên file kebab-case, đúng hậu tố theo vai trò ([§1](#1-đặt-tên-file))
