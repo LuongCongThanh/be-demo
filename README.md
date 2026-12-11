@@ -1,6 +1,6 @@
 # be-demo — Ecommerce backend (NestJS + Prisma)
 
-Backend cho cửa hàng thời trang bán online tại Việt Nam, phục vụ Storefront (khách mua hàng) và CMS (back-office cho Staff/Admin).
+Backend cho cửa hàng thời trang bán online tại Việt Nam, phục vụ Storefront (Người mua) và Back-office (Quản lý shop, Admin).
 
 **Stack:** Node 24 · NestJS 12 · Prisma 7 · PostgreSQL 17+ · Vitest · oxlint · Docker · GitHub Actions
 
@@ -8,19 +8,19 @@ Backend cho cửa hàng thời trang bán online tại Việt Nam, phục vụ S
 
 **Đã có** (mỗi dòng một module trong `src/modules/`):
 
-| Module           | Việc                                                                              |
-| ---------------- | --------------------------------------------------------------------------------- |
-| `auth`           | Đăng ký, đăng nhập (mật khẩu, Google), refresh token, `/me`, đổi và đặt mật khẩu  |
-| `user-profile`   | Hồ sơ khách hàng, tài khoản của tôi, mời Staff qua email, khoá/mở tài khoản Staff |
-| `administration` | Bằng chứng đồng ý chính sách bảo mật (compliance)                                 |
-| `catalog`        | Danh mục, Sản phẩm, biến thể, kích cỡ/màu, giá khuyến mãi                         |
-| `inventory`      | Tồn kho theo biến thể, điều chỉnh tồn kho ở CMS                                   |
-| `cart`           | Giỏ hàng của Storefront                                                           |
-| `voucher`        | Voucher: quản lý ở CMS, áp vào đơn                                                |
-| `checkout`       | Báo giá đơn và đặt đơn COD                                                        |
-| `payment`        | Thanh toán qua VNPay và MoMo, nhận IPN                                            |
+| Module           | Việc                                                                                  |
+| ---------------- | ------------------------------------------------------------------------------------- |
+| `auth`           | Đăng ký, đăng nhập (mật khẩu, Google), refresh token, `/me`, đổi và đặt mật khẩu      |
+| `user-profile`   | Hồ sơ Khách hàng, địa chỉ, mời Quản lý shop qua email, khoá/mở Tài khoản Quản lý shop |
+| `administration` | Bằng chứng đồng ý chính sách quyền riêng tư (compliance)                              |
+| `catalog`        | Danh mục (cây, bản dịch, ảnh), Sản phẩm, Biến thể, kích cỡ/màu, giá khuyến mãi        |
+| `inventory`      | Tồn kho theo Biến thể, điều chỉnh và kiểm kê tồn kho ở Back-office                    |
+| `cart`           | Giỏ hàng của Storefront                                                               |
+| `voucher`        | Voucher: quản lý ở Back-office, áp vào đơn                                            |
+| `checkout`       | Báo giá đơn và đặt đơn COD                                                            |
+| `payment`        | Adapter VNPay và MoMo ở tầng service; chưa có route HTTP                              |
 
-**Dự kiến** (chưa có code): Vận chuyển (GHN), Đổi trả & Hoàn tiền, Redis cho queue/rate limit/cache.
+**Dự kiến** (chưa có code hoặc chưa mở route): Thanh toán online (VNPay, MoMo, IPN), Vận chuyển (GHN), Đổi trả & Hoàn tiền, Redis cho queue/rate limit/cache.
 
 Phạm vi nghiệp vụ đầy đủ: [`docs/canonical/business/01-vision-scope.md`](docs/canonical/business/01-vision-scope.md). Cấu trúc bên trong từng module: [`docs/canonical/architecture/02-modules.md`](docs/canonical/architecture/02-modules.md).
 
@@ -44,26 +44,26 @@ Sau mỗi lần pull `dev`, chạy lại `npm run db:sync` để DB local khớp
 - Metrics: <http://localhost:8080/metrics>
 - Mailpit (xem email): <http://localhost:8025>
 
-PostgreSQL không chạy trong Docker. Docker Compose có Redis và Mailpit; app hiện chưa dùng Redis nên không cần khởi động nó.
+PostgreSQL không chạy trong Docker. Docker Compose có Redis và Mailpit; app và test hiện chưa dùng Redis nên không cần khởi động nó.
 
 Chạy e2e cần DB riêng `be_demo_test` và file `.env.test`: xem [Chạy ở máy](docs/canonical/testing/strategy.md#chạy-ở-máy).
 
 ### Biến môi trường
 
-| Biến                                                                       | Bắt buộc | Ghi chú                                                            |
-| -------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------ |
-| `DATABASE_URL`                                                             | ✓        | PostgreSQL connection string                                       |
-| `JWT_ACCESS_SECRET`                                                        | ✓        | ≥ 32 ký tự                                                         |
-| `ADMIN_BOOTSTRAP_EMAIL`, `ADMIN_BOOTSTRAP_PASSWORD`                        | ✓        | Admin khi seed; dev dùng giá trị chung trong `.env.example`        |
-| `PRIVACY_POLICY_VERSION`                                                   | ✓        | Phiên bản chính sách bảo mật ghi vào Bằng chứng đồng ý             |
-| `PORT`, `JWT_ACCESS_TTL`, `REFRESH_TOKEN_TTL`, `REFRESH_TOKEN_COOKIE_NAME` |          | Có giá trị mặc định (`PORT` = 8080)                                |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`            |          | Gửi email; để trống thì chỉ ghi log                                |
-| `FRONTEND_URL`, `CMS_URL`                                                  |          | CORS, link trong email (CMS: link đặt mật khẩu cho Staff/Admin)    |
-| `GOOGLE_CLIENT_ID`                                                         |          | Đăng nhập Google; thiếu thì `POST /auth/google` trả 401            |
-| `VNPAY_*`, `MOMO_*`, `PUBLIC_API_URL`                                      |          | Cổng thanh toán; `PUBLIC_API_URL` là gốc URL IPN, phải là `https:` |
-| `POSTMAN_API_KEY`, `POSTMAN_COLLECTION_ID`                                 |          | Chỉ cho `npm run postman:sync`                                     |
+| Biến                                                                       | Bắt buộc | Ghi chú                                                       |
+| -------------------------------------------------------------------------- | -------- | ------------------------------------------------------------- |
+| `DATABASE_URL`                                                             | ✓        | PostgreSQL connection string                                  |
+| `JWT_ACCESS_SECRET`                                                        | ✓        | ≥ 32 ký tự                                                    |
+| `ADMIN_BOOTSTRAP_EMAIL`, `ADMIN_BOOTSTRAP_PASSWORD`                        | ✓        | Admin khi seed; dev dùng giá trị chung trong `.env.example`   |
+| `PRIVACY_POLICY_VERSION`                                                   | ✓        | Phiên bản chính sách quyền riêng tư ghi vào Bằng chứng đồng ý |
+| `PORT`, `JWT_ACCESS_TTL`, `REFRESH_TOKEN_TTL`, `REFRESH_TOKEN_COOKIE_NAME` |          | Có giá trị mặc định (`PORT` = 8080)                           |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`            |          | Gửi email; để trống thì chỉ ghi log                           |
+| `FRONTEND_URL`, `CMS_URL`                                                  |          | CORS và gốc link trong email (Storefront, Back-office)        |
+| `GOOGLE_CLIENT_ID`                                                         |          | Đăng nhập Google                                              |
+| `VNPAY_*`, `MOMO_*`, `PUBLIC_API_URL`                                      |          | Cổng thanh toán                                               |
+| `POSTMAN_API_KEY`, `POSTMAN_COLLECTION_ID`                                 |          | Chỉ cho `npm run postman:sync`                                |
 
-Bảng trên chỉ gồm biến hay dùng. Đủ mọi biến (Swagger, Cloudinary, mặc định, cách kiểm) và các biến có trong `.env.example` nhưng app không đọc (`REDIS_URL`, `GHN_*`): [docs/canonical/architecture/12-configuration.md](docs/canonical/architecture/12-configuration.md).
+Bảng trên chỉ gồm biến hay dùng. Đủ mọi biến (Swagger, Cloudinary, mặc định, cách kiểm) và các biến có trong `.env.example` nhưng app không đọc (`REDIS_URL`, `S3_*`, `GHN_*`): [docs/canonical/architecture/12-configuration.md](docs/canonical/architecture/12-configuration.md).
 
 Ứng dụng validate env lúc khởi động và dừng ngay nếu thiếu biến bắt buộc (`src/config/env.validation.ts`).
 
@@ -83,7 +83,7 @@ Bảng trên chỉ gồm biến hay dùng. Đủ mọi biến (Swagger, Cloudina
 
 ### Kiểm chất lượng
 
-CI và git hook chạy các lệnh này; chạy trước khi push để bắt lỗi sớm.
+CI chạy các lệnh này; chạy ở máy trước khi push để bắt lỗi sớm. Git hook chỉ chạy một phần (lint và format trên file đã stage, typecheck, unit test).
 
 | Lệnh                            | Việc                                                       |
 | ------------------------------- | ---------------------------------------------------------- |
@@ -95,7 +95,7 @@ CI và git hook chạy các lệnh này; chạy trước khi push để bắt l�
 | `npm run swagger:check`         | Kiểm endpoint có đủ mô tả Swagger                          |
 | `npm run secrets:check`         | Tìm secret lỡ đưa vào repo                                 |
 
-Lệnh cho agent (`agents:*`, `tokens`, `pr-policy:check`): xem [`AGENTS.md`](AGENTS.md).
+Lệnh đồng bộ cấu hình agent (`agents:*`): xem [`AGENTS.md`](AGENTS.md).
 
 ## Build image Docker
 
