@@ -53,4 +53,4 @@ US-1002; business/02 §4; BR-PAY-06; [Ticket 113](../../../supporting/plan/tasks
 
 ## 9. Câu hỏi mở
 
-Không còn câu hỏi mở cho MVP. Quản lý shop không xem `/admin/settings` (chốt 2026-12-02, Ticket 36).
+Không còn câu hỏi mở cho MVP. Quản lý shop không xem `/admin/settings` (chốt 2026-12-02, Ticket 36; triển khai ở Ticket 113).

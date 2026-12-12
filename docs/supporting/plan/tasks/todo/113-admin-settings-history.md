@@ -4,6 +4,7 @@ pr:
 blocked-by:
   - 94-two-fixed-roles
   - 28-cod-checkout
+  - 89-back-office-audit-logs
 ---
 
 # Cấu hình vận hành và lịch sử thay đổi
