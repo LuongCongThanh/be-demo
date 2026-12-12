@@ -77,8 +77,16 @@ _Tránh_: token (khi nói về nghiệp vụ), login
 ## Danh mục hàng hoá
 
 **Danh mục** (`Category`):
-Nhóm phân loại Sản phẩm, xếp thành cây nhiều cấp.
+Nhóm phân loại **Sản phẩm** theo loại hàng, xếp thành cây nhiều cấp; mỗi **Sản phẩm** thuộc một **Danh mục lá**.
 _Tránh_: collection, nhóm hàng
+
+**Danh mục lá** (`LeafCategory`):
+**Danh mục** không có **Danh mục** con, nơi **Sản phẩm** được gán trực tiếp.
+_Tránh_: nhánh cuối (khi nói về nơi gán Sản phẩm)
+
+**Nhóm giới thiệu** (`ProductCollection`):
+Tập hợp **Sản phẩm** được giới thiệu chung, như Luxury hoặc Hàng mới, độc lập với **Danh mục** phân loại chính. Một **Sản phẩm** có thể thuộc nhiều **Nhóm giới thiệu**.
+_Tránh_: Danh mục (khi nói về nhóm giới thiệu)
 
 **Tên gốc Danh mục** (`CategorySourceName`):
 Tên tiếng Việt do người quản trị nhập, làm nguồn để dịch tên Danh mục sang các ngôn ngữ cửa hàng hỗ trợ.
