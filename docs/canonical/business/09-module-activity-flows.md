@@ -74,7 +74,7 @@ Google không dùng cho back-office. Thiếu đồng ý xử lý dữ liệu th�
 
 ### 1.3. Tài khoản nội bộ và đăng nhập bằng mật khẩu
 
-[Mở ảnh SVG](./assets/module-activity/auth-internal-login.svg). Nguồn: US-1001, US-1201/1202, BR-AUTH-08, [07 §3.3–3.4](./07-identity-access.md#33-mời-và-kích-hoạt-quản-lý-shop-us-1001-us-1201).
+Nguồn: US-1001, US-1201/1202, BR-AUTH-08, [07 §3.3–3.4](./07-identity-access.md#33-mời-và-kích-hoạt-quản-lý-shop-us-1001-us-1201).
 
 ```mermaid
 flowchart TD
@@ -104,7 +104,7 @@ Admin tạo Category/Product; Quản lý shop không có quyền ghi hai nhóm n
 
 ### 1.4. Quên mật khẩu
 
-[Mở ảnh SVG](./assets/module-activity/auth-password-reset.svg). Nguồn: US-503/1203, BR-AUTH-04/06, [07 §3.5](./07-identity-access.md#35-quên-mật-khẩu-us-503-us-1203).
+Nguồn: US-503/1203, BR-AUTH-04/06, [07 §3.5](./07-identity-access.md#35-quên-mật-khẩu-us-503-us-1203).
 
 ```mermaid
 flowchart TD
@@ -124,7 +124,7 @@ Khách hàng chỉ đăng nhập Google cũng dùng luồng này để đặt m�
 
 ## 2. Category: tạo Danh mục
 
-[Mở ảnh SVG](./assets/module-activity/category-create.svg). Nguồn: US-801, BR-CAT-10/16/17/18/19/30/32 và [Category content](../architecture/modules/catalog.md#10-bản-dịch-và-ảnh-danh-mục-đã-triển-khai).
+Nguồn: US-801, BR-CAT-10/16/17/18/19/30/32 và [Category content](../architecture/modules/catalog.md#10-bản-dịch-và-ảnh-danh-mục-đã-triển-khai).
 
 ```mermaid
 flowchart TD
@@ -162,7 +162,7 @@ flowchart TD
 
 ### 3.1. Tạo Nháp và bổ sung dữ liệu
 
-[Mở ảnh SVG](./assets/module-activity/product-create.svg). Nguồn: US-802/808, BR-CAT-02/05/06/14/20/21/22/25/26/28/32.
+Nguồn: US-802/808, BR-CAT-02/05/06/14/20/21/22/25/26/28/32.
 
 ```mermaid
 flowchart TD
@@ -206,7 +206,7 @@ May đo không lưu size × màu dưới dạng Biến thể. Người mua chọ
 
 ### 3.2. Đăng bán, ngừng bán và bán lại mẫu
 
-[Mở ảnh SVG](./assets/module-activity/product-publish.svg). Nguồn: US-803, BR-CAT-08/20/28/29.
+Nguồn: US-803, BR-CAT-08/20/28/29.
 
 ```mermaid
 flowchart TD
@@ -242,4 +242,4 @@ Trước khi áp dụng quy tắc mới, rà soát Sản phẩm cũ và bổ sun
 | Category | US-801, BR-CAT-10/16/17/18/19               | [Module Catalog](../architecture/modules/catalog.md); [Ticket 24](../../supporting/plan/tasks/done/24-category-content.md)                                                                                                                                                           |
 | Product  | US-802/803/808, BR-CAT-20/28/29             | [Ticket 79](../../supporting/plan/tasks/todo/79-garment-type-fit-gender.md), [80](../../supporting/plan/tasks/todo/80-product-offerings-publish-rule.md), [81](../../supporting/plan/tasks/todo/81-fabrics-and-style-options.md), [83](../../supporting/plan/tasks/todo/83-suits.md) |
 
-Sơ đồ Mermaid là bản nguồn để chỉnh sửa; SVG đi kèm được render từ các khối đó. Khi sửa sơ đồ phải render lại SVG tương ứng. Đây là cập nhật tài liệu; không thay code, migration hoặc dữ liệu thật.
+Sơ đồ Mermaid là bản nguồn duy nhất; GitHub render trực tiếp, không lưu ảnh xuất riêng. Đây là cập nhật tài liệu; không thay code, migration hoặc dữ liệu thật.

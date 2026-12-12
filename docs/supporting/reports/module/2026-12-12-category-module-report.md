@@ -30,7 +30,7 @@ Nguồn: [GLOSSARY](../../../../GLOSSARY.md), [schema Category/Product](../../..
 5. Nếu cấu hình dịch đã bật, worker xử lý tên ở nền. Chưa có bản dịch thì storefront dùng tên Việt.
 6. Admin có thể tải và gắn thumbnail/banner sau. Không có ảnh vẫn tạo và đọc Danh mục được.
 
-[Xem sơ đồ hoạt động Category](../../../canonical/business/assets/module-activity/category-create.svg).
+[Xem sơ đồ hoạt động Category](../../../canonical/business/09-module-activity-flows.md#2-category-tạo-danh-mục).
 
 ### 3.2. Các trường của request tạo hiện tại
 
@@ -380,7 +380,7 @@ Cập nhật này thay trạng thái “đang chờ xác nhận” của ba câu
 
 Các quyết định còn mở ở vòng tiếp: có để việc triển khai Nhóm giới thiệu sau luồng Auth/Category/tạo Product cốt lõi không; nếu dữ liệu cũ có Sản phẩm gán vào cha, có rà soát và gán lại thủ công trước khi bật ràng buộc lá không. Đề xuất có cho cả hai; chưa xem đây là quyết định đã được chấp thuận.
 
-Đã đồng bộ hai sơ đồ tạo Category và tạo Product với quy tắc đích BR-CAT-32, kèm SVG tương ứng. Sơ đồ thể hiện hành vi mục tiêu, không phải bằng chứng code đã có ràng buộc lá.
+Đã đồng bộ hai sơ đồ tạo Category và tạo Product với quy tắc đích BR-CAT-32. Sơ đồ thể hiện hành vi mục tiêu, không phải bằng chứng code đã có ràng buộc lá.
 
 Bổ sung điểm còn mở: có cho Admin gán Sản phẩm vào Danh mục lá đang ẩn không? Đề xuất có, để chuẩn bị hàng trước khi mở nhánh; việc ẩn Category không tự ẩn Sản phẩm khỏi toàn bộ storefront theo BR-CAT-18. Đây chưa là quyết định đã chốt.
 
@@ -392,6 +392,6 @@ Chủ dự án trả lời “đồng ý” cho cả ba câu của vòng tiếp 
 2. **Rà soát dữ liệu cũ trước khi bật ràng buộc lá.** Nếu có Sản phẩm gán trực tiếp vào cha, Admin gán lại thủ công vào các lá phù hợp. Chỉ bật sau khi kiểm tra không còn vi phạm; không tự suy phân loại hoặc tự chuyển. Đây là quy trình đã chốt, không phải kết quả đã kiểm tra dữ liệu thật (BR-CAT-32.2).
 3. **Cho phép chọn lá đang ẩn.** Admin được gán Sản phẩm vào lá ẩn trực tiếp hoặc do tổ tiên bị ẩn. Điều này không tự đổi trạng thái Sản phẩm; Sản phẩm active vẫn có thể xuất hiện trong danh sách/tìm kiếm chung theo BR-CAT-07/18 (BR-CAT-32.1).
 
-Đã đồng bộ quy tắc nghiệp vụ, US-801, traceability, map Product Offerings và ghi chú sơ đồ hoạt động. Không cần đổi cấu trúc hai sơ đồ: bước kiểm tra lá không yêu cầu nhánh phải hiển thị. Các SVG giữ nguyên trong vòng này.
+Đã đồng bộ quy tắc nghiệp vụ, US-801, traceability, map Product Offerings và ghi chú sơ đồ hoạt động. Không cần đổi cấu trúc hai sơ đồ: bước kiểm tra lá không yêu cầu nhánh phải hiển thị.
 
 Vòng quyết định về ba cải thiện này đã hoàn tất. Danh sách seed cụ thể vẫn cần đối chiếu hàng thực tế trước khi khởi tạo; tiêu chí Nhóm giới thiệu được hoãn cùng giai đoạn đó. Code, schema, seed và dữ liệu chưa thay đổi; chưa thực hiện rà soát/chuyển dữ liệu thật. Kiểm thử hành vi mới vẫn `Not assessed`.
