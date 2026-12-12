@@ -200,7 +200,7 @@ sequenceDiagram
     participant HT as Hệ thống
 
     KH->>QL: Gửi yêu cầu và mã từng Đơn hàng lịch sử
-    QL->>HT: Tạo Yêu cầu hỗ trợ (user_id = null)
+    QL->>HT: Tạo Yêu cầu hỗ trợ (subject = legacy_orders)
     loop Từng Đơn hàng được yêu cầu
         QL->>HT: PUT mã đơn, SĐT lúc đặt và giá trị một chi tiết không công khai
         HT->>HT: Tự đối chiếu trong bộ nhớ với dữ liệu Đơn hàng
@@ -224,7 +224,7 @@ sequenceDiagram
     end
 ```
 
-Không nhận cờ kết quả do client tự khai. Không lưu hoặc ghi giá trị thô của thông tin đối chiếu vào cơ sở dữ liệu, audit, log, trace hay thông báo lỗi; chỉ lưu kết quả kiểm tra, loại chi tiết, người xác minh và thời điểm. Đơn đã gắn Tài khoản của cùng người yêu cầu thuộc một yêu cầu riêng trong Tài khoản (CMP-05.7).
+Đối chiếu và lưu kết quả theo [CMP-05.9](./06-compliance.md); hợp đồng API ở [compliance §4.2](../architecture/modules/compliance.md#42-yêu-cầu-xoá-dữ-liệu). Đơn đã gắn Tài khoản của cùng người yêu cầu thuộc một yêu cầu riêng trong Tài khoản (CMP-05.7).
 
 ## 5. Truy vết
 

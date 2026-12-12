@@ -885,37 +885,38 @@ CHECK ít nhất một trong `user_id`/`order_id`. Dòng mới gắn với Tài 
 
 CMP-05, CMP-06, US-1101.
 
-| Cột              | Kiểu                                                           | Ràng buộc               | Ghi chú                                                         |
-| ---------------- | -------------------------------------------------------------- | ----------------------- | --------------------------------------------------------------- |
-| id               | uuid                                                           | PK                      |                                                                 |
-| user_id          | uuid                                                           | FK → users RESTRICT, IX | null với yêu cầu chỉ áp vào Đơn hàng lịch sử chưa gắn Tài khoản |
-| channel          | text                                                           |                         | kênh tiếp nhận yêu cầu                                          |
-| status           | enum `received`/`verified`/`processing`/`completed`/`rejected` | NN                      |                                                                 |
-| steps            | jsonb                                                          | NN                      | trạng thái từng bước ẩn danh theo module, lỗi cuối              |
-| verified_by      | uuid                                                           | FK → users, IX          |                                                                 |
-| rejection_reason | text                                                           |                         | lý do bắt buộc khi từ chối; audit cùng sự kiện                  |
-| received_at      | timestamptz                                                    | NN                      |                                                                 |
-| completed_at     | timestamptz                                                    |                         | chỉ khi mọi bước thành công                                     |
+| Cột              | Kiểu                                                           | Ràng buộc               | Ghi chú                                            |
+| ---------------- | -------------------------------------------------------------- | ----------------------- | -------------------------------------------------- |
+| id               | uuid                                                           | PK                      |                                                    |
+| subject          | enum `account`/`legacy_orders`                                 | NN                      | chủ thể của yêu cầu                                |
+| user_id          | uuid                                                           | FK → users RESTRICT, IX | chỉ có khi `subject = account`                     |
+| channel          | text                                                           |                         | kênh tiếp nhận yêu cầu                             |
+| status           | enum `received`/`verified`/`processing`/`completed`/`rejected` | NN                      |                                                    |
+| steps            | jsonb                                                          | NN                      | trạng thái từng bước ẩn danh theo module, lỗi cuối |
+| verified_by      | uuid                                                           | FK → users, IX          |                                                    |
+| rejection_reason | text                                                           |                         | lý do bắt buộc khi từ chối; audit cùng sự kiện     |
+| received_at      | timestamptz                                                    | NN                      |                                                    |
+| completed_at     | timestamptz                                                    |                         | chỉ khi mọi bước thành công                        |
 
-`user_id` chỉ có giá trị khi yêu cầu áp vào Tài khoản. Với hồ sơ lịch sử chưa gắn, Staff ghi nhận từng Đơn hàng đã xác minh trong bảng nối dưới; không gom theo số điện thoại và không gán chủ Tài khoản.
+`user_id` chỉ có giá trị khi `subject = account`. Với `subject = legacy_orders`, Staff ghi nhận từng Đơn hàng đã xác minh trong bảng nối dưới; không gom theo số điện thoại và không gán chủ Tài khoản.
 
-CHECK `(status <> 'rejected' OR rejection_reason IS NOT NULL)`.
+CHECK `(status <> 'rejected' OR rejection_reason IS NOT NULL)`; CHECK `((subject = 'account') = (user_id IS NOT NULL))`.
 
 #### `data_erasure_request_orders`
 
 Liên kết một yêu cầu hỗ trợ đã xác minh với từng Đơn hàng lịch sử chưa gắn Tài khoản (CMP-05.9). Bảng thuộc `administration`.
 
-| Cột                          | Kiểu        | Ràng buộc                               | Ghi chú                                        |
-| ---------------------------- | ----------- | --------------------------------------- | ---------------------------------------------- |
-| request_id                   | uuid        | FK → data_erasure_requests RESTRICT, NN |                                                |
-| order_id                     | uuid        | FK → orders RESTRICT, NN, IX            | không xoá Đơn hàng kế toán                     |
-| order_code_matched           | boolean     | NN, CHECK = true                        | mã đơn khớp                                    |
-| order_phone_matched          | boolean     | NN, CHECK = true                        | số điện thoại lúc đặt khớp                     |
-| corroborating_detail_type    | text        | NN                                      | loại chi tiết không công khai đã đối chiếu     |
-| corroborating_detail_matched | boolean     | NN, CHECK = true                        | chi tiết đối chiếu khớp; không lưu giá trị thô |
-| verified_by                  | uuid        | FK → users RESTRICT, NN, IX             | Staff xác minh hồ sơ này                       |
-| verified_at                  | timestamptz | NN                                      | thời điểm xác minh                             |
-| created_at                   | timestamptz | NN                                      |                                                |
+| Cột                    | Kiểu        | Ràng buộc                               | Ghi chú                                        |
+| ---------------------- | ----------- | --------------------------------------- | ---------------------------------------------- |
+| request_id             | uuid        | FK → data_erasure_requests RESTRICT, NN |                                                |
+| order_id               | uuid        | FK → orders RESTRICT, NN, IX            | không xoá Đơn hàng kế toán                     |
+| order_code_matched     | boolean     | NN, CHECK = true                        | mã đơn khớp                                    |
+| order_phone_matched    | boolean     | NN, CHECK = true                        | số điện thoại lúc đặt khớp                     |
+| private_detail_type    | text        | NN                                      | loại chi tiết không công khai đã đối chiếu     |
+| private_detail_matched | boolean     | NN, CHECK = true                        | chi tiết đối chiếu khớp; không lưu giá trị thô |
+| verified_by            | uuid        | FK → users RESTRICT, NN, IX             | Staff xác minh hồ sơ này                       |
+| verified_at            | timestamptz | NN                                      | thời điểm xác minh                             |
+| created_at             | timestamptz | NN                                      |                                                |
 
 PK `(request_id, order_id)`. Một yêu cầu có thể bao phủ nhiều Đơn hàng sau khi xác minh từng hồ sơ; không suy luận phạm vi chỉ từ số điện thoại.
 
