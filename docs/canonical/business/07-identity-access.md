@@ -23,6 +23,7 @@ flowchart LR
         uc502b(["Đăng nhập Google · US-502"])
         uc503(["Quên mật khẩu · US-503"])
         uc506(["Cập nhật hồ sơ · US-506"])
+        uc509(["Lựa chọn email marketing · US-509"])
         uc507(["Đổi mật khẩu · US-507"])
         uc508(["Đăng xuất · US-508"])
     end
@@ -44,6 +45,7 @@ flowchart LR
     customer --> uc502b
     customer --> uc503
     customer --> uc506
+    customer --> uc509
     customer --> uc507
     customer --> uc508
     uc502b -.-> google
@@ -141,9 +143,9 @@ stateDiagram-v2
 
 ```mermaid
 flowchart TD
-    A["Người mua mở form đăng ký"] --> B["Nhập email, họ tên, tick đồng ý (CMP-01)"]
+    A["Người mua mở form đăng ký"] --> B["Nhập email, họ tên, đồng ý xử lý dữ liệu và chọn riêng email marketing nếu muốn (CMP-01/03)"]
     B --> C{"Email đã thuộc Tài khoản nào?"}
-    C -- "Chưa" --> D["Tạo Tài khoản Chờ kích hoạt, lưu bằng chứng đồng ý (CMP-02)"]
+    C -- "Chưa" --> D["Tạo Tài khoản Chờ kích hoạt, lưu riêng hai lựa chọn (CMP-02/03)"]
     D --> E["Gửi Link kích hoạt"]
     C -- "Khách hàng Chờ kích hoạt" --> E
     C -- "Khách hàng Hoạt động hoặc Vô hiệu hoá, Tài khoản nội bộ" --> F["Gửi thư báo có người thử đăng ký bằng email này"]
@@ -173,22 +175,26 @@ flowchart TD
     A["Người mua chọn Đăng nhập Google"] --> B["Google xác nhận email"]
     B --> C{"Email thuộc Tài khoản nào?"}
     C -- "Tài khoản nội bộ" --> X["Lỗi chung (BR-AUTH-08)"]
-    C -- "Chưa có" --> D["Hỏi đồng ý xử lý dữ liệu (CMP-01)"]
-    D --> E["Tạo Tài khoản Khách hàng Hoạt động"]
-    C -- "Khách hàng Chờ kích hoạt" --> P{"Có Bằng chứng đồng ý?"}
+    C -- "Chưa có" --> D["Xin đồng ý xử lý dữ liệu; thu riêng câu trả lời tự nguyện về email marketing (CMP-01/03)"]
+    D --> E["Tạo Tài khoản Khách hàng Hoạt động, lưu riêng lựa chọn (CMP-02/03)"]
+    C -- "Khách hàng Chờ kích hoạt" --> P{"Có Bằng chứng đồng ý xử lý dữ liệu?"}
     P -- "Có" --> F["Liên kết Google, chuyển Hoạt động, Link kích hoạt cũ hết hiệu lực"]
     P -- "Thiếu" --> PD["Hiện chính sách và checkbox sau khi Google đã xác minh"]
     PD --> PY{"Đã tick đồng ý?"}
     PY -- "Chưa" --> PD
     PY -- "Có: ghi bằng chứng cùng giao dịch" --> F
     C -- "Khách hàng Hoạt động" --> G["Liên kết Google"]
+    G --> M{"Đã có lựa chọn email marketing?"}
+    M -- "Chưa" --> N["Hỏi lựa chọn riêng, không bắt buộc; lưu câu trả lời (US-509)"]
+    M -- "Rồi" --> I
+    N --> I
     C -- "Khách hàng Vô hiệu hoá, hoặc email của Tài khoản Đã ẩn danh" --> X
     E --> I["Đăng nhập"]
-    F --> I
-    G --> I
+    F --> M
+    G --> M
 ```
 
-Thiếu đồng ý thì không liên kết Google, đổi Trạng thái, thu hồi Link kích hoạt hoặc cấp Phiên. Tài khoản Hoạt động không bị bắt đồng ý lại hàng loạt trong đợt chuyển đổi này (ADR 0026).
+Thiếu đồng ý xử lý dữ liệu thì không liên kết Google, đổi Trạng thái, thu hồi Link kích hoạt hoặc cấp Phiên. Tài khoản Hoạt động không bị bắt đồng ý xử lý dữ liệu lại hàng loạt; nếu lần liên kết Google đầu tiên chưa có lựa chọn marketing thì hỏi riêng theo US-509 (ADR 0026).
 
 ### 3.3. Mời và kích hoạt Quản lý shop (US-1001, US-1201)
 
@@ -326,18 +332,19 @@ Không có thư nào khi: khoá hoặc mở khoá Tài khoản, đổi mật kh�
 
 ## 6. Truy vết
 
-| Story   | Quy tắc                                    | Sơ đồ         |
-| ------- | ------------------------------------------ | ------------- |
-| US-501  | BR-AUTH-01, 02, 03, 09, 10, 11; CMP-01, 02 | 2.1, 3.1, 5   |
-| US-502  | BR-AUTH-01, 05, 07, 08, 09, 11; CMP-01     | 2.1, 3.2, 3.4 |
-| US-503  | BR-AUTH-01, 04, 06                         | 3.5           |
-| US-507  | BR-AUTH-03, 06                             | 3.6           |
-| US-508  | BR-AUTH-06                                 | 3.6           |
-| US-1001 | BR-AUTH-02, 06                             | 2.2, 2.3, 3.3 |
-| US-1201 | BR-AUTH-02, 03                             | 2.2, 2.3, 3.3 |
-| US-1202 | BR-AUTH-01, 05, 07, 08                     | 3.4           |
-| US-1203 | BR-AUTH-01, 04, 06                         | 3.5           |
-| US-1204 | BR-AUTH-03, 06                             | 3.6           |
-| US-1205 | BR-AUTH-06                                 | 3.6           |
-| US-1101 | BR-AUTH-09                                 | 2.1           |
-| US-1302 | BR-AUTH-01, 06                             | 2.1           |
+| Story   | Quy tắc                                        | Sơ đồ         |
+| ------- | ---------------------------------------------- | ------------- |
+| US-501  | BR-AUTH-01, 02, 03, 09, 10, 11; CMP-01, 02, 03 | 2.1, 3.1, 5   |
+| US-502  | BR-AUTH-01, 05, 07, 08, 09, 11; CMP-01, 02, 03 | 2.1, 3.2, 3.4 |
+| US-509  | CMP-02, CMP-03                                 | 1, 3.1, 3.2   |
+| US-503  | BR-AUTH-01, 04, 06                             | 3.5           |
+| US-507  | BR-AUTH-03, 06                                 | 3.6           |
+| US-508  | BR-AUTH-06                                     | 3.6           |
+| US-1001 | BR-AUTH-02, 06                                 | 2.2, 2.3, 3.3 |
+| US-1201 | BR-AUTH-02, 03                                 | 2.2, 2.3, 3.3 |
+| US-1202 | BR-AUTH-01, 05, 07, 08                         | 3.4           |
+| US-1203 | BR-AUTH-01, 04, 06                             | 3.5           |
+| US-1204 | BR-AUTH-03, 06                                 | 3.6           |
+| US-1205 | BR-AUTH-06                                     | 3.6           |
+| US-1101 | BR-AUTH-09                                     | 2.1           |
+| US-1302 | BR-AUTH-01, 06                                 | 2.1           |

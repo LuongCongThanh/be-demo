@@ -31,7 +31,7 @@ blocked-by:
 
 Chỉ đánh dấu nhiệm vụ này hoàn tất khi các nhiệm vụ con 26–37, 53, 105 và 106 đã hoàn tất, các kiểm thử end-to-end tổng thể nêu trong phần Testing Decisions đã đạt, và mọi khoảng trống trong phạm vi MVP đã được xử lý bằng nhiệm vụ con có tiêu chí nghiệm thu và phụ thuộc rõ ràng.
 
-> Ghi chú 2026-12-09: [ADR 0027](../../../../canonical/adr/0027-customer-account-required-to-buy.md) bắt buộc có Tài khoản Khách hàng để mua. Các user story về Khách vãng lai (1, 5, 7, 31, 32, 33, 39) được giữ số để không vỡ tham chiếu nhưng đánh dấu bỏ; "Guest or Customer" đọc là Khách hàng. [Ticket 105](105-remove-guest-checkout.md) gỡ phần vãng lai trong code. Phần huỷ đơn online của Ticket 31 tách sang [Ticket 106](106-buyer-cancellation-online.md). Lịch lát cắt COD: [map](../../initiatives/five-day-cod-slice/map.md).
+> Ghi chú 2026-12-12: [ADR 0027](../../../../canonical/adr/0027-customer-account-required-to-buy.md) bắt buộc có Tài khoản Khách hàng cho đơn mới. Các user story về Khách vãng lai (1, 5, 7, 31, 32, 33, 39) được giữ số để không vỡ tham chiếu nhưng đánh dấu bỏ; "Guest or Customer" đọc là Khách hàng. [Ticket 105](105-remove-guest-checkout.md) gỡ phần vãng lai trong code; Đơn hàng lịch sử chưa gắn Tài khoản được giữ nguyên và yêu cầu hỗ trợ ẩn danh theo CMP-05.9 / [Ticket 115](115-legacy-order-erasure-support.md). Phần huỷ đơn online của Ticket 31 tách sang [Ticket 106](106-buyer-cancellation-online.md). Trạng thái lát cắt COD hiện tại: [map](../../initiatives/five-day-cod-slice/map.md).
 
 ### Problem Statement
 
@@ -118,8 +118,8 @@ Tài sản giao nộp là một chuỗi module/backend có thể chạy thử en
 71. As a Buyer, I want TransactionalEmail for relevant Order, payment, shipping and refund changes, so that I receive accurate updates without marketing noise.
 72. As a Buyer, I want Email language and content to follow my saved or checkout-selected locale while Product names remain Vietnamese, so that notifications are understandable and stable.
 73. As a Buyer, I want email-marketing consent stored separately from operational Consent, so that the company does not infer marketing permission from purchase consent.
-74. As a Buyer, I want checkout registration to present unchecked, separate operational and marketing consent choices, so that consent evidence is explicit.
-75. As a Buyer, I want consent evidence to include policy version, timestamp and channel, so that compliance audits can be supported.
+74. As a Buyer, I want optional, unchecked marketing consent at email signup or first Google login and settings to change or revoke it, so that the choice stays separate from operational Consent (US-509, CMP-03); Checkout does not ask again and MVP sends no marketing email.
+75. As a Buyer, I want processing-consent evidence to include policy version, timestamp and channel, so that compliance audits can be supported; marketing choices and later changes are separately recorded (CMP-02/03).
 76. As a Customer or Staff, I want personal-data erasure requests handled only after eligible Orders are final and no refunds are pending, so that accountability and legal records are preserved.
 77. As a Staff or Admin, I want personal-data views and searches recorded without logging routine list access, so that access auditing is proportional.
 78. As an implementation agent, I want the public API and state changes to return stable domain errors, so that frontend, workers and retries do not guess behavior.
@@ -143,7 +143,7 @@ Tài sản giao nộp là một chuỗi module/backend có thể chạy thử en
 - Preserve outbox delivery semantics, stable idempotency keys and domain event exchange. External email, GHN and gateway effects happen after database commit and are retried through idempotent workers.
 - Treat Order state transitions as the central commercial state machine. Apply only valid transitions, serialize competing payment/expiration/job actions on the Order, and route unexpected money to explicit Refund Requests and Flags.
 - Track AwaitingDispatch separately and remove it when Shipment succeeds. Cancellation before dispatch returns it to Stock; cancellation during delivery follows the documented loss/restock and refund branches.
-- Record every Staff mutation and access-sensitive personal-data view according to audit and compliance rules. Mask or anonymize requested personal data while retaining records required for accounting and audit.
+- Record every Staff mutation and access-sensitive personal-data view according to audit and compliance rules. Mask or anonymize requested personal data while retaining records required for accounting and audit; preserve legacy unlinked orders and do not infer ownership by phone.
 - Keep public and internal policies in configuration only where already specified. Do not add a second Warehouse, multi-currency, electronic-invoice integration, e-invoice providers, native mobile apps, SMS/Zalo notifications or marketing automation.
 - Use the existing API conventions, module export boundaries, pagination, Swagger/OpenAPI, audit infrastructure, SMTP transport and error handling. No module may write another module's owned tables or bypass public module services.
 
@@ -163,7 +163,7 @@ Tài sản giao nộp là một chuỗi module/backend có thể chạy thử en
   - Staff confirmation, packing, handover and delivery completion.
   - Refund, unexpected payment, cancellation and Return with restock/no-restock choices.
   - Stock adjustment, StockCount discrepancy and concurrent reconciliation.
-  - Locale, consent evidence, personal-data erasure and audit access.
+  - Locale, signup/Google consent evidence, marketing preference changes, verified erasure of linked and legacy unlinked orders, and audit access.
 - Test the exact race boundaries rather than timing sleep: overlap Checkout and cancellation, IPN and expiration, Quote and price/stock changes, payment and shipment status callbacks, and retry/reconciliation duplicates.
 - Each implementation slice must run the smallest relevant test command before integration. Before final completion, run Prisma generate, lint, typecheck, unit tests, targeted e2e tests and build; report explicitly if database-backed or external-gateway conditions prevent a check.
 

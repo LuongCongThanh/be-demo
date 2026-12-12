@@ -19,7 +19,7 @@ docs/supporting/plan/
 
 | Thư mục                           | Số nhiệm vụ | Ý nghĩa                                           |
 | --------------------------------- | ----------- | ------------------------------------------------- |
-| [tasks/todo/](./tasks/todo)       | 39          | Chưa hoàn tất: 36 `todo`, 3 `in-progress`.        |
+| [tasks/todo/](./tasks/todo)       | 43          | Chưa hoàn tất: 41 `todo`, 2 `in-progress`.        |
 | [tasks/done/](./tasks/done)       | 65          | Đã hợp nhất.                                      |
 | [tasks/wontfix/](./tasks/wontfix) | 6           | Đã quyết định không làm, lý do trong file Ticket. |
 
@@ -82,7 +82,7 @@ Nhóm theo module đích ở [02-modules.md §2](../../canonical/architecture/02
 
 | #   | Nhiệm vụ                                                                                                  | Trạng thái | Phụ thuộc                 |
 | --- | --------------------------------------------------------------------------------------------------------- | ---------- | ------------------------- |
-| 70  | [Giỏ từ chối Biến thể của Sản phẩm không đang bán](./tasks/todo/70-cart-rejects-inactive-product.md)      | todo       | —                         |
+| 70  | [Giỏ từ chối Biến thể của Sản phẩm không đang bán](./tasks/todo/70-cart-rejects-inactive-product.md)      | todo       | 105-remove-guest-checkout |
 | 72  | [`itemId` của giỏ không phải UUID trả 404 hoặc 400, không phải 500](./tasks/todo/72-cart-item-id-uuid.md) | todo       | 105-remove-guest-checkout |
 
 #### `inventory`
@@ -133,10 +133,16 @@ Nhóm theo module đích ở [02-modules.md §2](../../canonical/architecture/02
 
 #### `administration`
 
-| #   | Nhiệm vụ                                                                                  | Trạng thái | Phụ thuộc                                                                                                                                                                               |
-| --- | ----------------------------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 36  | [Đồng ý dữ liệu, vận hành và báo cáo](./tasks/todo/36-compliance-operations-reporting.md) | todo       | 94-two-fixed-roles, 28-cod-checkout, 33-staff-order-operations, 34-returns-refunds, 103-signup-activation-and-consent, 98-google-login-links-pending-account, 101-back-office-customers |
-| 89  | [Ghi audit cho mọi thao tác ghi ở back-office](./tasks/todo/89-back-office-audit-logs.md) | todo       | —                                                                                                                                                                                       |
+| #   | Nhiệm vụ                                                                                                 | Trạng thái | Phụ thuộc                                                                                                                        |
+| --- | -------------------------------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 36  | [Đồng ý dữ liệu, vận hành và báo cáo (nhiệm vụ cha)](./tasks/todo/36-compliance-operations-reporting.md) | todo       | —                                                                                                                                |
+| 89  | [Ghi audit cho mọi thao tác ghi ở back-office](./tasks/todo/89-back-office-audit-logs.md)                | todo       | —                                                                                                                                |
+| 112 | [Hoàn thiện lựa chọn email marketing](./tasks/todo/112-marketing-consent-management.md)                  | todo       | 103-signup-activation-and-consent, 98-google-login-links-pending-account                                                         |
+| 113 | [Cấu hình vận hành và lịch sử thay đổi](./tasks/todo/113-admin-settings-history.md)                      | todo       | 94-two-fixed-roles, 28-cod-checkout, 89-back-office-audit-logs                                                                   |
+| 114 | [Xử lý yêu cầu xoá dữ liệu Tài khoản](./tasks/todo/114-account-data-erasure.md)                          | todo       | 98-google-login-links-pending-account, 28-cod-checkout, 33-staff-order-operations, 34-returns-refunds, 101-back-office-customers |
+| 115 | [Xác minh và ẩn danh đơn lịch sử chưa gắn Tài khoản](./tasks/todo/115-legacy-order-erasure-support.md)   | todo       | 28-cod-checkout, 33-staff-order-operations, 34-returns-refunds, 105-remove-guest-checkout, 114-account-data-erasure              |
+| 116 | [Ghi lịch sử truy cập dữ liệu cá nhân](./tasks/todo/116-personal-data-access-logs.md)                    | todo       | 53-staff-cod-order-operations, 101-back-office-customers                                                                         |
+| 117 | [Báo cáo doanh thu và xuất dữ liệu kế toán](./tasks/todo/117-accounting-reports-exports.md)              | todo       | 28-cod-checkout, 29-online-payment, 33-staff-order-operations, 34-returns-refunds                                                |
 
 #### Xuyên module
 
@@ -242,8 +248,8 @@ Cập nhật ngày 2026-12-10. Phase là nhóm thứ tự trong repo này. Trạ
 **Phase 2, Định danh theo ADR 0022 và ADR 0026** ([ADR 0022](../../canonical/adr/0022-two-fixed-roles-and-link-based-activation.md), [rà soát 2026-12-09](../../canonical/adr/0026-auth-legacy-consent-and-coordinated-release.md)):
 
 1. **Đã merge (7/10):** [95](./tasks/done/95-drop-login-lockout.md), [94](./tasks/done/94-two-fixed-roles.md), [99](./tasks/done/99-client-surface-header.md), [96](./tasks/done/96-shared-email-tokens-and-set-password.md), [103](./tasks/done/103-signup-activation-and-consent.md), [98](./tasks/done/98-google-login-links-pending-account.md), [97](./tasks/done/97-staff-invitations.md). Hiện trạng module: [báo cáo Auth 2026-12-10](../reports/module/2026-12-10-auth-module-report.md).
-2. **Còn lại:** [104](./tasks/todo/104-legacy-auth-data-conversion.md) chuyển dữ liệu, rồi 100, 101. 103 sở hữu phần bằng chứng đồng ý của compliance để 98 và 36 dùng lại; không đổi quyền sở hữu bảng sang Auth.
-3. Phụ thuộc chức năng: 97 sau 94/96; 98 sau 96/103; 100 sau 94/96/104; 101 sau 94/96/97/104. Ticket 30 không còn chờ 103/98 vì ADR 0027 bỏ gắn đơn vãng lai; 36 dùng lại bằng chứng đồng ý và phần tích hợp Google đã có. `blocked-by` trong từng ticket là nguồn chuẩn; số ticket mới không có nghĩa phải làm sau mọi số nhỏ hơn.
+2. **Còn lại:** [104](./tasks/todo/104-legacy-auth-data-conversion.md) chuyển dữ liệu, rồi 100, 101. 103 sở hữu phần bằng chứng đồng ý của compliance để 98 và 112 dùng lại; không đổi quyền sở hữu bảng sang Auth.
+3. Phụ thuộc chức năng: 97 sau 94/96; 98 sau 96/103; 100 sau 94/96/104; 101 sau 94/96/97/104. Ticket 30 không còn chờ 103/98 vì ADR 0027 bỏ gắn đơn vãng lai; các lát cắt 112–117 dùng lại nền tảng tương ứng theo `blocked-by`. `blocked-by` trong từng ticket là nguồn chuẩn; số ticket mới không có nghĩa phải làm sau mọi số nhỏ hơn.
 4. **Thứ tự merge cố định:** 95 → 94 → 99 → 96 → 103 → 98 (đã merge) → **104 → 97 → 100 → 101**. Ngày 2026-12-10 chủ dự án đổi 98 lên trước 104: 98 chỉ chờ 96 và 103 (đã xong) và đã có PR; 104 làm trên `dev` đã có 98. Tài khoản `ACTIVE` chưa xác thực email vẫn bị từ chối Google login (`401 Email is not verified`) tới khi 104 chuyển chúng sang `PENDING`. PR sau cập nhật theo PR trước; migration chưa phát hành được tạo lại khi cần. Không sửa migration đã áp dụng. Các ticket cùng sửa `users`/`session.service.ts` cần đối chiếu lại source khi bắt đầu. 107 (từ báo cáo Auth) không nằm trong chuỗi này và không phá tương thích.
 5. **Merge khác với triển khai.** 94, 99, 103, 98, 97, 100 phá tương thích. CMS và Storefront là client bên ngoài, pin Contract Version; Backend chỉ triển khai khi chủ các client đó báo sẵn sàng với Contract Version cuối của loạt. PR trung gian được giữ handler/bảng cũ để kiểm thử, nhưng không chạy migration hay triển khai riêng. Bản cuối gỡ route cũ, không giữ hai bộ API.
 6. **Điều kiện phát hành:** kiểm Contract Version cuối, header, `/me`, path `/set-password`, checkbox/`consent_required`, `PRIVACY_POLICY_VERSION` khớp nội dung chính sách đang hiển thị, CORS/cookie; thử E2E liên repo. Sao lưu/thử khôi phục trước chuyển đổi; dừng phục vụ Auth cũ khi chạy migration/chuyển ứng dụng; chỉ mở lại sau smoke test các luồng đăng nhập/kích hoạt/Google/đổi mật khẩu và thu hồi phiên. 101 chỉ thêm route nhưng vẫn thuộc bản Auth hoàn chỉnh. Kế hoạch này không tự cho phép chạy migration, deploy hay ghi GitHub.

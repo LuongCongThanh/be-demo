@@ -4,7 +4,7 @@
 
 ## 1. Trách nhiệm
 
-- Lắng nghe domain event và gửi email giao dịch đúng danh sách BR-NTF-01, đúng ngôn ngữ (BR-NTF-02), bỏ qua Khách vãng lai không có email (BR-NTF-03).
+- Lắng nghe domain event và gửi email giao dịch đúng danh sách BR-NTF-01, đúng ngôn ngữ (BR-NTF-02); MVP không gửi email marketing (CMP-03).
 - Ghi `email_logs`, chống gửi trùng, ẩn PII sau 90 ngày.
 - Không module nghiệp vụ nào phụ thuộc vào `notifications` để hoàn thành transaction ([`../02-modules.md`](../02-modules.md) §3). Gửi email thất bại không làm hỏng đơn.
 - Hạ tầng outbox (`outbox_events`, dispatcher, quét kẹt) là của `outbox` dùng chung; tài liệu này mô tả nó vì `notifications` là consumer chính.
@@ -29,7 +29,7 @@ Chi tiết cột, ràng buộc, enum: [`../11-database.md` §4.10](../11-databas
 | `ordering.unexpected-payment-received`                                       | Tiền sẽ được hoàn (kèm "đơn đã hết hạn" nếu đã huỷ) | Ngoại lệ BR-NTF-01, business/05 §4.1                         |
 | `identity.email-verification-requested`, `identity.password-reset-requested` | Email tài khoản                                     | US-501, US-503                                               |
 
-Ngôn ngữ: `users.locale` của Khách hàng; Khách vãng lai dùng `orders.locale` lúc đặt. Tên Sản phẩm luôn tiếng Việt (bản chụp trên Dòng đơn hàng).
+Ngôn ngữ: `users.locale` của Khách hàng. Tên Sản phẩm luôn tiếng Việt (bản chụp trên Dòng đơn hàng).
 
 ## 4. Luồng
 

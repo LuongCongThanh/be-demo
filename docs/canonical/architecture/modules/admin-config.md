@@ -26,11 +26,14 @@ Hàm không nhận `tx`: caller bọc lời gọi trong `TransactionRunner.run()
 
 ## 4. API
 
-| Method  | Path                   | Actor        | Ghi chú                                       |
-| ------- | ---------------------- | ------------ | --------------------------------------------- |
-| `GET`   | `/admin/settings`      | staff, admin |                                               |
-| `PATCH` | `/admin/settings/:key` | admin        | Ghi audit với giá trị trước/sau (US-1002 AC1) |
-| `GET`   | `/admin/audit-logs`    | admin        | Lọc theo actor, đối tượng, thời gian          |
+| Method  | Path                      | Actor | Ghi chú                                       |
+| ------- | ------------------------- | ----- | --------------------------------------------- |
+| `GET`   | `/admin/settings`         | admin | Xem giá trị cấu hình (US-1002 AC3)            |
+| `PATCH` | `/admin/settings/:key`    | admin | Ghi audit với giá trị trước/sau (US-1002 AC1) |
+| `GET`   | `/admin/settings/history` | admin | Xem lịch sử thay đổi cấu hình                 |
+| `GET`   | `/admin/audit-logs`       | admin | Lọc theo actor, đối tượng, thời gian          |
+
+Xem cấu hình và lịch sử cần Quyền `ADMINISTRATION_SETTINGS_VIEW`; sửa cần `ADMINISTRATION_SETTINGS_MANAGE` (tên chốt 2026-12-02). Chỉ Vai trò Admin có hai Quyền này.
 
 ## 5. Luồng
 
@@ -46,8 +49,8 @@ Không có. Thời hạn lưu audit log theo [business/06](../../business/06-com
 
 ## 8. Bao phủ
 
-US-1002; business/02 §4; BR-PAY-06.
+US-1002; business/02 §4; BR-PAY-06; [Ticket 113](../../../supporting/plan/tasks/todo/113-admin-settings-history.md).
 
 ## 9. Câu hỏi mở
 
-- Staff có được xem `/admin/settings` không? Business chỉ nói Admin sửa — đề xuất: Staff xem, Admin sửa.
+Không còn câu hỏi mở cho MVP. Quản lý shop không xem `/admin/settings` (chốt 2026-12-02, Ticket 36; triển khai ở Ticket 113).

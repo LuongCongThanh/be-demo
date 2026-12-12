@@ -44,13 +44,13 @@ Bảng dưới là thiết kế ban đầu; phần COD và hoàn tiền làm ở
 
 Prefix `/api/v1`, quy ước ở [`../03-api.md`](../03-api.md).
 
-| Method | Path                            | Actor                  | Ghi chú                                                                                                                                                                                                         |
-| ------ | ------------------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST` | `/orders/:code/payments`        | owner / guest có phiên | Body `{ gateway }`. Tạo `payments` (`status = pending`, `gateway_txn_ref`, `payment_url_expires_at`) + link. Từ chối nếu đơn không `PENDING_PAYMENT` hoặc đã qua phút 7 (BR-INV-05). Bắt buộc `Idempotency-Key` |
-| `GET`  | `/orders/:code/payments/latest` | owner / guest có phiên | Trang Return URL hỏi trạng thái; chỉ đọc, không xác nhận (BR-PAY-02)                                                                                                                                            |
-| `POST` | `/webhooks/vnpay/ipn`           | VNPay                  | Xác minh chữ ký, lưu inbox, trả đúng định dạng VNPay                                                                                                                                                            |
-| `POST` | `/webhooks/momo/ipn`            | MoMo                   | Như trên                                                                                                                                                                                                        |
-| `GET`  | `/admin/payments?orderId=`      | staff                  | Lịch sử thử thanh toán của đơn                                                                                                                                                                                  |
+| Method | Path                            | Actor | Ghi chú                                                                                                                                                                                                         |
+| ------ | ------------------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST` | `/orders/:code/payments`        | owner | Body `{ gateway }`. Tạo `payments` (`status = pending`, `gateway_txn_ref`, `payment_url_expires_at`) + link. Từ chối nếu đơn không `PENDING_PAYMENT` hoặc đã qua phút 7 (BR-INV-05). Bắt buộc `Idempotency-Key` |
+| `GET`  | `/orders/:code/payments/latest` | owner | Trang Return URL hỏi trạng thái; chỉ đọc, không xác nhận (BR-PAY-02)                                                                                                                                            |
+| `POST` | `/webhooks/vnpay/ipn`           | VNPay | Xác minh chữ ký, lưu inbox, trả đúng định dạng VNPay                                                                                                                                                            |
+| `POST` | `/webhooks/momo/ipn`            | MoMo  | Như trên                                                                                                                                                                                                        |
+| `GET`  | `/admin/payments?orderId=`      | staff | Lịch sử thử thanh toán của đơn                                                                                                                                                                                  |
 
 ## 5. Luồng
 

@@ -175,20 +175,20 @@ Luồng và sơ đồ của epic này: [07-identity-access.md](./07-identity-acc
 
 **Là** người chưa có Tài khoản, **tôi muốn** tạo Tài khoản bằng email **để** mua hàng, lưu sổ địa chỉ và xem lịch sử đơn.
 
-- AC1: Form đăng ký chỉ gồm email, họ tên và một checkbox đồng ý xử lý dữ liệu cá nhân, không tick sẵn, có liên kết tới chính sách bảo mật (CMP-01). Không có ô mật khẩu, không có ô số điện thoại. Chưa tick đồng ý thì không gửi được.
-- AC2: Cho trước email chưa thuộc Tài khoản nào, khi gửi form hợp lệ, thì hệ thống tạo Tài khoản Khách hàng ở trạng thái Chờ kích hoạt, lưu bằng chứng đồng ý (CMP-02) và gửi Link kích hoạt (BR-AUTH-02) theo ngôn ngữ storefront đang dùng (BR-AUTH-10).
+- AC1: Form đăng ký có email, họ tên, checkbox đồng ý xử lý dữ liệu cá nhân không tick sẵn và liên kết tới chính sách bảo mật (CMP-01), cùng lựa chọn email marketing riêng, tự nguyện và không tick sẵn (CMP-03). Không có ô mật khẩu hoặc số điện thoại. Chỉ thiếu đồng ý xử lý dữ liệu mới chặn đăng ký.
+- AC2: Cho trước email chưa thuộc Tài khoản nào, khi gửi form hợp lệ, thì hệ thống tạo Tài khoản Khách hàng ở trạng thái Chờ kích hoạt, lưu riêng bằng chứng xử lý dữ liệu và lựa chọn email marketing (CMP-02, CMP-03), rồi gửi Link kích hoạt (BR-AUTH-02) theo ngôn ngữ storefront đang dùng (BR-AUTH-10).
 - AC3: Mọi lần đăng ký hợp lệ về định dạng nhận cùng một phản hồi "Kiểm tra email để kích hoạt tài khoản", dù email đã có Tài khoản hay chưa (BR-AUTH-01). Email thuộc Tài khoản Khách hàng Chờ kích hoạt thì gửi Link kích hoạt mới; email thuộc Tài khoản Hoạt động, Vô hiệu hoá hoặc Tài khoản nội bộ thì gửi cho chủ email thư báo "có người vừa thử đăng ký bằng email của bạn"; email của Tài khoản Đã ẩn danh thì không gửi gì (BR-AUTH-09). Không tạo Tài khoản mới và không đổi gì ở Tài khoản đã có.
 - AC4: Mở Link kích hoạt còn hiệu lực thì vào trang đặt mật khẩu: nhập mật khẩu và nhập lại (BR-AUTH-03). Khách hàng Chờ kích hoạt thiếu Bằng chứng đồng ý phải xem chính sách và tick checkbox không tick sẵn ở bước này; chưa đồng ý thì link chưa bị dùng và Tài khoản chưa kích hoạt (BR-AUTH-11, ADR 0026). Đặt xong thì Tài khoản chuyển sang Hoạt động, email được coi là đã xác thực, và Khách hàng được đăng nhập luôn, không phải nhập lại.
 - AC5: Link đã dùng, đã bị thay bằng link mới hoặc quá hạn thì báo "Link không còn hiệu lực", kèm nút gửi lại Link kích hoạt.
 - AC6: Tài khoản Chờ kích hoạt đăng nhập bằng email + mật khẩu thì nhận lỗi chung như sai mật khẩu. Hệ thống không tự xoá Tài khoản Chờ kích hoạt.
-- AC7: Bỏ ([ADR 0027](../adr/0027-customer-account-required-to-buy.md)): không còn đơn vãng lai để gắn vào Tài khoản.
+- AC7: ([ADR 0027](../adr/0027-customer-account-required-to-buy.md)): Không tạo đơn mới khi chưa đăng nhập và không gắn Đơn hàng lịch sử chưa gắn vào Tài khoản; yêu cầu hỗ trợ với hồ sơ lịch sử xử lý theo CMP-05.9.
 - AC8: Bỏ ([ADR 0027](../adr/0027-customer-account-required-to-buy.md)).
 
 ### US-502 · Đăng nhập bằng email hoặc Google · P1
 
 - AC1: Tài khoản Khách hàng Hoạt động đăng nhập bằng email và mật khẩu đúng thì vào được. Sai email, sai mật khẩu, Tài khoản Chờ kích hoạt, Vô hiệu hoá hay Đã ẩn danh đều nhận cùng một lỗi "Email hoặc mật khẩu không đúng".
-- AC2: Đăng nhập Google lần đầu bằng email chưa có Tài khoản thì tạo Tài khoản Khách hàng Hoạt động, email coi như đã xác thực, không cần đặt mật khẩu. Trước khi tạo, Người mua phải tick đồng ý xử lý dữ liệu cá nhân như ở US-501 (CMP-01, CMP-02).
-- AC3: Đăng nhập Google bằng email của một Tài khoản Khách hàng đã có thì liên kết vào Tài khoản đó. Tài khoản Chờ kích hoạt thiếu Bằng chứng đồng ý phải bổ sung sau khi Google xác minh danh tính; chưa đồng ý thì chưa liên kết/kích hoạt hay đăng nhập. Đủ điều kiện thì chuyển Hoạt động, email đã xác thực, Link kích hoạt cũ hết hiệu lực (BR-AUTH-11, ADR 0026).
+- AC2: Đăng nhập Google lần đầu bằng email chưa có Tài khoản thì tạo Tài khoản Khách hàng Hoạt động, email coi như đã xác thực, không cần đặt mật khẩu. Trước khi tạo, Người mua phải đồng ý xử lý dữ liệu cá nhân và có thể chọn riêng email marketing; lựa chọn marketing là tự nguyện, không tick sẵn và không ảnh hưởng việc đăng nhập (CMP-01, CMP-02, CMP-03).
+- AC3: Đăng nhập Google bằng email của một Tài khoản Khách hàng đã có thì liên kết vào Tài khoản đó. Lần đăng nhập Google đầu tiên cho Tài khoản chưa có lựa chọn email marketing phải hỏi lựa chọn riêng, tự nguyện; câu trả lời không ảnh hưởng đăng nhập (US-509, CMP-03). Tài khoản Chờ kích hoạt thiếu Bằng chứng đồng ý phải bổ sung sau khi Google xác minh danh tính; chưa đồng ý thì chưa liên kết/kích hoạt hay đăng nhập. Đủ điều kiện thì chuyển Hoạt động, email đã xác thực, Link kích hoạt cũ hết hiệu lực (BR-AUTH-11, ADR 0026).
 - AC4: Email thuộc Tài khoản nội bộ, Tài khoản Khách hàng Vô hiệu hoá, hoặc email của Tài khoản Đã ẩn danh (BR-AUTH-09) thì không đăng nhập storefront được, kể cả bằng Google; báo lỗi chung như AC1 (xem [02-actors-permissions.md](./02-actors-permissions.md) mục 1).
 - AC5: Không khoá Tài khoản sau nhiều lần đăng nhập sai; hệ thống chỉ giới hạn số lần thử theo mạng (BR-AUTH-07).
 
@@ -225,6 +225,12 @@ Luồng và sơ đồ của epic này: [07-identity-access.md](./07-identity-acc
 
 - AC1: Đăng xuất thì Phiên đăng nhập trên thiết bị đang dùng kết thúc. Giỏ hàng của Tài khoản vẫn giữ ở server.
 - AC2: "Đăng xuất khỏi mọi thiết bị" thì mọi Phiên đăng nhập của Tài khoản kết thúc, kể cả thiết bị đang dùng.
+
+### US-509 · Quản lý lựa chọn email marketing · P2
+
+- AC1: Khi tạo Tài khoản bằng email hoặc lần đầu đăng nhập Google, Khách hàng có thể chọn riêng việc nhận email marketing; lựa chọn không tick sẵn, không bắt buộc và câu trả lời được lưu riêng (CMP-03).
+- AC2: Khách hàng xem, thay đổi hoặc rút lựa chọn này trong cài đặt Tài khoản; mỗi thay đổi được lưu thành Bằng chứng đồng ý riêng (CMP-02, CMP-03).
+- AC3: Checkout không hỏi lại và MVP không gửi email marketing.
 
 ---
 
@@ -398,6 +404,7 @@ Luồng và sơ đồ của epic này: [07-identity-access.md](./07-identity-acc
 
 - AC1: Sửa được Phí ship dự phòng, ngưỡng miễn phí ship, hạn mức COD; mọi lần sửa được ghi lịch sử.
 - AC2: Thời gian Giữ hàng và hạn link thanh toán là cố định, không sửa được (BR-INV-05). Thông tin doanh nghiệp và các chính sách là nội dung tĩnh của Frontend ở MVP (xem [06-compliance.md](./06-compliance.md) mục 4).
+- AC3: Chỉ Admin xem và sửa được ba giá trị cấu hình cùng lịch sử thay đổi, qua Quyền `ADMINISTRATION_SETTINGS_VIEW` và `ADMINISTRATION_SETTINGS_MANAGE`; Quản lý shop không có hai Quyền này (business/02 §3.2).
 
 ### US-1003 · Báo cáo doanh thu cơ bản · P2
 
@@ -424,6 +431,7 @@ Luồng và sơ đồ của epic này: [07-identity-access.md](./07-identity-acc
 - AC4: Yêu cầu chỉ được hoàn thành khi mọi Đơn hàng của người đó đã ở trạng thái cuối (Hoàn tất, Đã huỷ, Hoàn hàng) và không còn Hoàn tiền nào chờ xử lý; trước đó yêu cầu ở trạng thái chờ.
 - AC5: Yêu cầu của Khách hàng áp cho mọi Đơn hàng của Tài khoản đó (CMP-05.7).
 - AC6: Quản lý shop không xác minh được người yêu cầu qua kênh hỗ trợ thì chuyển yêu cầu sang Từ chối, bắt buộc nhập lý do; thao tác được ghi lịch sử. Người yêu cầu được gửi yêu cầu mới (CMP-05.8).
+- AC7: Với Đơn hàng lịch sử chưa gắn Tài khoản, Quản lý shop tiếp nhận yêu cầu qua hỗ trợ và xác minh từng đơn theo CMP-05.9; hồ sơ không đạt bị loại riêng, hồ sơ đạt vẫn được xử lý. Nếu không có hồ sơ nào đạt thì từ chối yêu cầu, bắt buộc nhập lý do. Không gom đơn chỉ dựa trên số điện thoại và không gán đơn vào Tài khoản. Nếu người yêu cầu cũng có đơn đã gắn Tài khoản, gửi yêu cầu riêng trong Tài khoản (CMP-05.7, CMP-05.9).
 
 ### US-1102 · Lịch sử truy cập dữ liệu Người mua · P2
 

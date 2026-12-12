@@ -77,7 +77,7 @@ Job huỷ đơn quá hạn (T4) cũng khoá dòng Order và chỉ huỷ khi vẫ
 
 - Checkout và mọi thao tác sửa giỏ đều `SELECT ... FOR UPDATE` dòng `carts` và yêu cầu `status='active'` ([ADR 0009](../adr/0009-cart-row-lock-over-optimistic-version.md)). Checkout chuyển `active → checked_out` trong cùng transaction tạo Order, nên checkout thứ hai trên cùng giỏ (khác Idempotency-Key) thua.
   - Hiện tại: chỉ thao tác sửa giỏ khoá `carts`. Checkout chỉ khoá dòng `checkout_quotes`, không đọc giỏ và không đặt `CHECKED_OUT` ([Ticket 87](../../supporting/plan/tasks/todo/87-checkout-locks-and-closes-cart.md)). Lần đặt thứ hai trên cùng Tính thử (khác Idempotency-Key) thua nhờ unique `orders.quote_id`.
-- Gộp giỏ khi đăng nhập (BR-CRT-03): khoá **cả hai** giỏ theo `id` tăng dần, cộng dồn số lượng, cắt theo `min(Số lượng bán được, 10)` (BR-CRT-05), đóng giỏ vãng lai (`merged`).
+- Một Khách hàng chỉ có một giỏ `active`; không có luồng gộp giỏ theo ADR 0027. Giỏ của Khách hàng không có TTL được quy định trong business; chưa thêm cơ chế hết hạn tự động.
 - Ràng buộc unique `(cart_id, variant_id)`; số lượng 1..10.
 
 ## 5. Hoàn tiền
@@ -97,7 +97,7 @@ Job huỷ đơn quá hạn (T4) cũng khoá dòng Order và chỉ huỷ khi vẫ
 
 - Định dạng `FS<YYMM>-` + 6 ký tự ngẫu nhiên từ bảng chữ không dễ nhầm, sinh bằng CSPRNG (BR-ORD-03). Không dùng sequence (lộ thứ tự/số lượng).
 - Unique index trên `orders.order_number`; trùng (xác suất rất thấp) → sinh lại và thử lại trong cùng request, tối đa vài lần. Hiện tại chưa thử lại: trùng làm request lỗi.
-- Khoá nội bộ vẫn là UUID; Mã đơn chỉ dùng hiển thị và tra cứu ([ADR 0011](../adr/0011-guest-identity-by-order-code-and-phone.md)).
+- Khoá nội bộ vẫn là UUID; Mã đơn chỉ dùng hiển thị. Đơn hàng lịch sử chưa gắn Tài khoản không được gán chủ mới; việc xác minh hồ sơ và yêu cầu ẩn danh theo CMP-05.9.
 
 ## 8. Idempotency
 

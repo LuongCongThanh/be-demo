@@ -51,7 +51,7 @@ flowchart TD
 | Decorator / guard                                                                        | Guard chạy                                                 | Lỗi                                                                                                                       |
 | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | `@Authorize(...Permission)` (back-office, `GET`/`PATCH /me`, `PUT /me/password`, logout) | `JwtAuthGuard` → `PermissionsGuard`                        | Token thiếu/sai/hết hạn → 401; thiếu một Quyền đã khai → 403 `Forbidden resource`. Không truyền Quyền = chỉ cần đăng nhập |
-| `@AuthorizeAccountType('CUSTOMER')` (`/me/addresses*`, `/cart/me*`, `/cart/merge`)       | `JwtAuthGuard` → `AccountTypeGuard`                        | 401; sai loại tài khoản → 403 `Forbidden resource`                                                                        |
+| `@AuthorizeAccountType('CUSTOMER')` (`/me/addresses*`, `/cart/me*`)                      | `JwtAuthGuard` → `AccountTypeGuard`                        | 401; sai loại tài khoản → 403 `Forbidden resource`                                                                        |
 | `OptionalCustomerAuthGuard` (cả `CheckoutController`)                                    | Không có header `Authorization` → cho qua; có thì kiểm JWT | Token sai → 401; tài khoản không phải `CUSTOMER` → 403                                                                    |
 | `EmailThrottlerGuard`                                                                    | Xem bảng rate limit                                        | 429                                                                                                                       |
 
@@ -60,7 +60,7 @@ Quyền tính từ loại Tài khoản (`accountType`, claim `role` của access
 **Khác thiết kế mục tiêu:**
 
 - Rate limit chưa dùng Redis, nên chưa có hành vi fail closed `503` của [ADR 0008](../adr/0008-redis-outage-degrades-not-unready.md) và chưa có khoá giới hạn IP + email cho đăng nhập ([05-auth-security.md](./05-auth-security.md)).
-- Chưa có phiên Khách vãng lai; giỏ vãng lai nhận diện bằng header `X-Cart-Session` ([modules/cart.md §4](./modules/cart.md#4-api)).
+- Code hiện tại vẫn cho phép một số route giỏ/checkout chưa đăng nhập; đây là khoảng cách triển khai cần đóng theo [Ticket 105](../../supporting/plan/tasks/todo/105-remove-guest-checkout.md). Thiết kế mục tiêu chỉ cho Khách hàng Hoạt động đã đăng nhập dùng giỏ và checkout.
 - Chưa có route IPN VNPay/MoMo và webhook GHN. Khi có, chúng xác thực bằng chữ ký riêng ([06-integrations.md](./06-integrations.md)).
 - Chi tiết xác thực và phiên: [05-auth-security.md](./05-auth-security.md).
 
@@ -72,15 +72,15 @@ Mọi route dưới `/api/v1`, Swagger ở `/docs` (ADR 0002).
 
 Bảng dưới là phân nhóm mục tiêu. Route đang có: [`../../openapi/openapi.json`](../../openapi/openapi.json).
 
-| Nhóm                 | Prefix              | Người gọi                                      | Ví dụ                                                                                                                                                           |
-| -------------------- | ------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Storefront public    | `/api/v1/`          | Mọi người                                      | `GET /products`, `GET /products/slug/:slug`, `GET /categories`, `POST /checkout/quote`                                                                          |
-| Storefront Người mua | `/api/v1/`          | `guest` (header/phiên tra cứu) hoặc `customer` | `/cart`, `POST /checkout/orders/COD`, `POST /orders/{code}/payments`, `POST /orders/{code}/cancel`, `POST /order-lookups`                                       |
-| Xác thực             | `/api/v1/auth/`     | Mọi loại Tài khoản, chưa đăng nhập             | `POST /auth/login` (header `X-Client-Surface`), `/auth/set-password`, `/auth/refresh`; chi tiết [modules/auth.md §4](./modules/auth.md#4-api-thiết-kế-mục-tiêu) |
-| Tài khoản            | `/api/v1/me`        | Mọi loại Tài khoản đã đăng nhập                | hồ sơ, đổi mật khẩu; chỉ `customer`: sổ địa chỉ, lịch sử đơn, ngôn ngữ                                                                                          |
-| Back-office          | `/api/v1/admin/`    | `staff`, `admin`                               | đơn, tồn kho, Kiểm kê, Sản phẩm, Voucher, Đổi trả, Hoàn tiền                                                                                                    |
-| Chỉ Admin            | `/api/v1/admin/`    | `admin`                                        | Tài khoản Quản lý shop (`/admin/staff`), cấu hình, báo cáo                                                                                                      |
-| Callback             | `/api/v1/webhooks/` | VNPay, MoMo, GHN                               | `/webhooks/vnpay`, `/webhooks/momo`, `/webhooks/ghn`                                                                                                            |
+| Nhóm                 | Prefix              | Người gọi                          | Ví dụ                                                                                                                                                           |
+| -------------------- | ------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Storefront public    | `/api/v1/`          | Mọi người                          | `GET /products`, `GET /products/slug/:slug`, `GET /categories`, `POST /checkout/quote`                                                                          |
+| Storefront Người mua | `/api/v1/`          | `customer`                         | `/cart/me`, `POST /checkout/orders/COD`, `POST /orders/{code}/payments`, `POST /orders/{code}/cancel`, `GET /me/orders`                                         |
+| Xác thực             | `/api/v1/auth/`     | Mọi loại Tài khoản, chưa đăng nhập | `POST /auth/login` (header `X-Client-Surface`), `/auth/set-password`, `/auth/refresh`; chi tiết [modules/auth.md §4](./modules/auth.md#4-api-thiết-kế-mục-tiêu) |
+| Tài khoản            | `/api/v1/me`        | Mọi loại Tài khoản đã đăng nhập    | hồ sơ, đổi mật khẩu; chỉ `customer`: sổ địa chỉ, lịch sử đơn, ngôn ngữ                                                                                          |
+| Back-office          | `/api/v1/admin/`    | `staff`, `admin`                   | đơn, tồn kho, Kiểm kê, Sản phẩm, Voucher, Đổi trả, Hoàn tiền                                                                                                    |
+| Chỉ Admin            | `/api/v1/admin/`    | `admin`                            | Tài khoản Quản lý shop (`/admin/staff`), cấu hình, báo cáo                                                                                                      |
+| Callback             | `/api/v1/webhooks/` | VNPay, MoMo, GHN                   | `/webhooks/vnpay`, `/webhooks/momo`, `/webhooks/ghn`                                                                                                            |
 
 Ma trận quyền đầy đủ: [02-actors-permissions.md](../business/02-actors-permissions.md) §3. Đơn được tham chiếu bằng Mã đơn (BR-ORD-03) ở storefront, không lộ `id` nội bộ.
 

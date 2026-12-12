@@ -1,6 +1,6 @@
 # 05. Xác thực, phân quyền và bảo mật
 
-> Trạng thái: **Đã chốt cho MVP**. Nguồn nghiệp vụ: [business/02](../business/02-actors-permissions.md), [business/03](../business/03-user-stories.md) E5 và E12, [business/04](../business/04-business-rules.md) `BR-AUTH-*`, [business/06](../business/06-compliance.md), [business/07](../business/07-identity-access.md). Quyết định: [ADR 0005](../adr/0005-four-actor-authorization-model.md), [ADR 0011](../adr/0011-guest-identity-by-order-code-and-phone.md), [ADR 0021](../adr/0021-rbac-permissions-per-route.md), [ADR 0022](../adr/0022-two-fixed-roles-and-link-based-activation.md). Code hiện tại còn khác ở nhiều điểm: xem mục 9.
+> Trạng thái: **Đã chốt cho MVP**. Nguồn nghiệp vụ: [business/02](../business/02-actors-permissions.md), [business/03](../business/03-user-stories.md) E5 và E12, [business/04](../business/04-business-rules.md) `BR-AUTH-*`, [business/06](../business/06-compliance.md), [business/07](../business/07-identity-access.md). Quyết định: [ADR 0005](../adr/0005-four-actor-authorization-model.md), [ADR 0021](../adr/0021-rbac-permissions-per-route.md), [ADR 0022](../adr/0022-two-fixed-roles-and-link-based-activation.md), [ADR 0027](../adr/0027-customer-account-required-to-buy.md) (supersedes ADR 0011). Code hiện tại còn khác ở nhiều điểm: xem mục 9.
 
 ## 1. Các lớp bảo mật
 
@@ -33,14 +33,9 @@ Theo [ADR 0022](../adr/0022-two-fixed-roles-and-link-based-activation.md): back-
 - Guard thứ tự: `AuthGuard` (401) → `PermissionsGuard` (403) → kiểm tra sở hữu tài nguyên trong service (đơn của chính mình).
 - Ma trận quyền chi tiết: [business/02 §3](../business/02-actors-permissions.md).
 
-## 4. Phiên truy cập đơn của Khách vãng lai
+## 4. Đơn hàng lịch sử chưa gắn Tài khoản
 
-Theo ADR 0011:
-
-- Giỏ vãng lai gắn cookie ngẫu nhiên (chỉ lưu hash ở server), hết hạn sau 30 ngày không hoạt động.
-- Đặt đơn xong, server cấp một **phiên truy cập đơn** 30 phút gắn với đúng Mã đơn đó (cookie `HttpOnly`).
-- Tra cứu bằng **Mã đơn + số điện thoại** khớp nhau cấp một phiên mới 30 phút. Sai bất kỳ trường nào → "Không tìm thấy đơn", không phân biệt nguyên nhân (US-401 AC2).
-- Phiên vãng lai chỉ cho phép xem, thanh toán và huỷ đúng đơn đó.
+Đơn hàng lịch sử chưa gắn Tài khoản được giữ nguyên, không cấp phiên truy cập và không cho tra cứu storefront bằng Mã đơn + số điện thoại. Staff chỉ xử lý yêu cầu liên quan qua kênh hỗ trợ sau khi xác minh theo CMP-05.9; không gán các đơn vào Tài khoản và không gom hồ sơ chỉ dựa trên số điện thoại.
 
 ## 5. Vô hiệu hoá Tài khoản và thu hồi phiên
 
@@ -61,12 +56,11 @@ Các sự kiện ở BR-AUTH-06 (đặt lại mật khẩu, đăng xuất mọi 
 
 **Rate limiting** (Redis, fail closed `503` khi Redis lỗi — [ADR 0008](../adr/0008-redis-outage-degrades-not-unready.md)):
 
-| Endpoint                                 | Khoá giới hạn                         |
-| ---------------------------------------- | ------------------------------------- |
-| Đăng nhập                                | IP + email                            |
-| Đăng ký, quên mật khẩu, gửi lại xác thực | IP + email                            |
-| Tra cứu đơn vãng lai                     | **IP** — chống dò mã đơn (US-401 AC3) |
-| Tính thử, đặt đơn                        | IP + giỏ                              |
+| Endpoint                                 | Khoá giới hạn |
+| ---------------------------------------- | ------------- |
+| Đăng nhập                                | IP + email    |
+| Đăng ký, quên mật khẩu, gửi lại xác thực | IP + email    |
+| Tính thử, đặt đơn                        | IP + giỏ      |
 
 Webhook (VNPay, MoMo, GHN) **không** bị rate limit chung và không cần Redis.
 
@@ -74,7 +68,7 @@ Webhook (VNPay, MoMo, GHN) **không** bị rate limit chung và không cần Red
 
 **Secret:** chỉ đọc qua biến môi trường được validate lúc khởi động; production lấy từ secret manager; không commit `.env`. Khoá webhook, khoá JWT, khoá HMAC log tách riêng và xoay vòng được.
 
-**Dữ liệu cá nhân** ([business/06](../business/06-compliance.md)): không lưu thông tin thẻ/ví; lưu bằng chứng đồng ý (CMP-02); Yêu cầu xoá dữ liệu **ẩn danh** tên, SĐT, email, địa chỉ nhưng giữ dữ liệu kế toán (CMP-05), chạy như job nhiều bước có trạng thái `processing → completed`.
+**Dữ liệu cá nhân** ([business/06](../business/06-compliance.md)): không lưu thông tin thẻ/ví; lưu bằng chứng đồng ý (CMP-02); Yêu cầu xoá dữ liệu **ẩn danh** tên, SĐT, email, địa chỉ nhưng giữ dữ liệu kế toán (CMP-05), chạy như job nhiều bước có trạng thái `processing → completed`. Với Đơn hàng lịch sử chưa gắn Tài khoản, Staff xác minh phạm vi từng hồ sơ theo CMP-05.9.
 
 ## 8. Logging và dữ liệu cá nhân
 
@@ -88,11 +82,12 @@ Webhook (VNPay, MoMo, GHN) **không** bị rate limit chung và không cần Red
 
 Các mục 1–8 là thiết kế mục tiêu. Cơ chế dùng chung chưa có hoặc khác trong code:
 
-- Redis fail-closed, cache `session_version`, IP HMAC, che PII tập trung và phiên truy cập đơn của Khách vãng lai chưa có. Rate limit chạy trong bộ nhớ process, chưa khoá theo IP + email ([03-api.md §1](./03-api.md#1-request-pipeline)).
+- Redis fail-closed, cache `session_version`, IP HMAC và che PII tập trung chưa có. Rate limit chạy trong bộ nhớ process, chưa khoá theo IP + email ([03-api.md §1](./03-api.md#1-request-pipeline)).
 - Kiểm chữ ký VNPay/MoMo có code trong `src/modules/payment/infrastructure/` nhưng chưa route IPN/webhook nào gọi tới.
 - `OwnedResource`/`OwnershipGuard` có code và unit spec nhưng chưa route nào gắn.
 - Chỉ Tài khoản `ACTIVE` được đăng nhập, refresh (refresh khoá dòng `users` rồi đọc lại trạng thái và `session_version`) và dùng access token (`JwtStrategy`); `PENDING` là Chờ kích hoạt, chưa có mật khẩu. Đăng ký, gửi lại Link kích hoạt và quên mật khẩu phát link `auth_email_tokens` dùng ở `POST /auth/set-password` (Ticket 96, 103); mã 6 chữ số đã gỡ. Chống dò email ở các route này chỉ dựa trên phản hồi giống nhau và `EmailThrottlerGuard` trong bộ nhớ. Kiểm `session_version` đọc thẳng PostgreSQL, chưa có cache Redis.
 - Luồng xác thực còn chạy theo cách trước [ADR 0022](../adr/0022-two-fixed-roles-and-link-based-activation.md) (chuyển dữ liệu cũ, Google chưa thu đồng ý...): danh sách duy nhất ở [modules/auth.md §10](./modules/auth.md#10-hiện-trạng-triển-khai-as-built).
+- Source hiện tại còn cho phép luồng giỏ/checkout chưa đăng nhập; [Ticket 105](../../supporting/plan/tasks/todo/105-remove-guest-checkout.md) đóng khoảng cách này. Việc xoá luồng mới không gán Tài khoản cho Đơn hàng lịch sử chưa gắn.
 
 ## 10. Sơ đồ
 

@@ -6,7 +6,7 @@
 
 Backend cho một cửa hàng thời trang bán lẻ trong nước: một người bán, chỉ VND, nội dung tiếng Việt, giao diện vi/en (`01-vision-scope` §5). Hai kênh dùng chung một backend:
 
-- **Storefront** — Khách vãng lai và Khách hàng duyệt, mua, tra cứu đơn.
+- **Storefront** — Người mua duyệt sản phẩm; Khách hàng đăng nhập mua hàng và xem đơn của mình.
 - **Back-office** — Staff và Admin xử lý đơn, tồn kho, sản phẩm, voucher, cấu hình.
 
 Quy mô MVP giả định 500–5.000 đơn/ngày ([10-nfr.md](./10-nfr.md)).
@@ -34,7 +34,7 @@ Quy mô MVP giả định 500–5.000 đơn/ngày ([10-nfr.md](./10-nfr.md)).
 
 ```mermaid
 flowchart LR
-    SF["Storefront web<br/>(Khách vãng lai, Khách hàng)"]
+    SF["Storefront web<br/>(Người mua, Khách hàng đăng nhập để mua)"]
     BO["Back-office web<br/>(Staff, Admin)"]
     LB["Load balancer / TLS"]
     API["NestJS API<br/>(nhiều replica)"]
