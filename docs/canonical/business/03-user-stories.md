@@ -323,21 +323,34 @@ Luồng và sơ đồ của epic này: [07-identity-access.md](./07-identity-acc
 
 ### US-801 · Quản lý Danh mục · P1
 
-- AC1: Tạo Danh mục nhiều cấp, sắp xếp thứ tự hiển thị.
+- AC1: Tạo Danh mục nhiều cấp theo nhóm hàng, sắp xếp thứ tự hiển thị; chỉ đưa các nhóm cửa hàng thực sự bán vào bộ mặc định hiển thị. Cây do Admin quản lý, không hard-code theo Loại trang phục (BR-CAT-19, BR-CAT-30).
+- AC2: Đổi tên hoặc cha không đổi slug; đổi cha không tạo vòng trong cây (BR-CAT-16).
+- AC3: Ẩn Danh mục làm ẩn cả nhánh; đọc/lọc nhánh ẩn trả 404; lọc cha chỉ lấy nhánh con đang hiển thị. Việc này không đổi trạng thái Sản phẩm (BR-CAT-18).
+- AC4: Tên tiếng Việt là nguồn dịch; thiếu bản dịch thì dùng tiếng Việt; giữ bản sửa tay và đánh dấu rà soát khi tên gốc đổi (BR-CAT-10.2–10.4).
+- AC5: Thumbnail và banner đều tuỳ chọn, thay đổi độc lập; Category không có yêu cầu tối thiểu 3 ảnh của Sản phẩm (BR-CAT-17, BR-CAT-29).
+- AC6: Chỉ gán Sản phẩm vào Danh mục lá; gán vào Danh mục cha bị từ chối, cả khi tạo hoặc cập nhật Sản phẩm. Admin được chọn lá đang ẩn, kể cả do tổ tiên bị ẩn; việc này không tự đổi trạng thái Sản phẩm hoặc ẩn Sản phẩm khỏi danh sách/tìm kiếm chung (BR-CAT-18, BR-CAT-32, BR-CAT-32.1).
+- AC7: Thêm/chuyển con vào Danh mục có Sản phẩm gán trực tiếp bị từ chối, kể cả chỉ có Nháp hoặc Ngừng bán; Admin gán lại Sản phẩm vào các lá đích trước, hệ thống không tự chuyển. Thao tác đồng thời không để lại Sản phẩm gán trực tiếp vào cha (BR-CAT-32).
+- AC8: Luxury/Hàng mới là Nhóm giới thiệu riêng, không bắt Sản phẩm chọn chúng thay Category chính. Chức năng quản lý nhóm thuộc giai đoạn sau; giai đoạn hiện tại ưu tiên Auth, Category và tạo Sản phẩm (BR-CAT-31).
+- AC9: Trước khi bật ràng buộc lá, rà soát dữ liệu cũ và gán lại thủ công mọi Sản phẩm đang gán vào cha nếu có; chỉ bật sau khi xác nhận không còn vi phạm, không tự phân loại hoặc tự chuyển (BR-CAT-32.2).
 
 ### US-802 · Tạo Sản phẩm và Biến thể · P1
 
-- AC1: Nhập tên, mô tả (tiếng Việt), danh mục, Giới tính; cân nặng bắt buộc khi bật Hàng có sẵn (BR-CAT-06, BR-CAT-14).
-- AC2: Chọn size và màu từ danh sách size và bảng màu dùng chung (BR-CAT-11) thì hệ thống sinh ma trận Biến thể; Admin nhập SKU và giá cho từng Biến thể. Chỉ áp dụng khi bật Hàng có sẵn. Sản phẩm không có size dùng size `FREESIZE` (BR-CAT-02).
+- AC1: Nhập tên, mô tả (tiếng Việt), danh mục, Giới tính. Cân nặng cần cho Hàng có sẵn hợp lệ, trừ Bộ vest; bản Nháp được bổ sung sau (BR-CAT-06, BR-CAT-14, BR-CAT-28).
+- AC2: Chọn size và màu từ danh sách size và bảng màu dùng chung (BR-CAT-11) thì hệ thống sinh ma trận Biến thể; Admin nhập SKU và giá cho từng Biến thể. Chỉ áp dụng với Hàng có sẵn, trừ Bộ vest liên kết các món (BR-CAT-26). Sản phẩm không có size dùng size `FREESIZE` (BR-CAT-02).
 - AC3: SKU trùng thì báo lỗi (BR-CAT-03).
 - AC4: Upload ảnh theo màu hoặc ảnh chung không gắn màu (BR-CAT-05).
-- AC5: Chọn Loại trang phục và Phom; Sản phẩm có Loại trang phục chỉ nhận Giới tính Nam hoặc Nữ (BR-CAT-14, BR-CAT-22).
-- AC6: Bật hoặc tắt Hàng có sẵn và May đo; bật May đo thì nhập Giá từ và chọn danh sách Vải (BR-CAT-20, BR-CAT-21, BR-CAT-25).
+- AC5: Chọn Loại trang phục; Sản phẩm có Loại trang phục chỉ nhận Giới tính Nam hoặc Nữ. Hàng có sẵn của Sản phẩm có Loại trang phục (trừ Bộ vest) cần Phom để hợp lệ; bản Nháp được bổ sung sau (BR-CAT-14, BR-CAT-22, BR-CAT-28).
+- AC6: Bật hoặc tắt Hàng có sẵn và May đo; hoàn thiện Giá từ và danh sách Vải để May đo hợp lệ. Bản Nháp được bổ sung sau (BR-CAT-20, BR-CAT-21, BR-CAT-25, BR-CAT-28).
+- AC7: Cho trước tên, Danh mục, Giới tính, Loại trang phục nếu có và ít nhất một Phương thức bán được chọn, khi Admin lưu Nháp dù chưa có cân nặng, Phom, Giá từ, Vải, Biến thể, ảnh hoặc đủ liên kết Bộ vest, thì lưu thành công ở `draft` và không hiện trên storefront (BR-CAT-28).
+- AC8: Giá trị đã nhập vẫn phải hợp lệ: cân nặng âm, Phom ngoài danh sách, Giá từ không dương hoặc liên kết không đúng loại/Giới tính đều bị từ chối, dù đang lưu Nháp (BR-CAT-28.3).
 
 ### US-803 · Đăng bán và ngừng bán · P1
 
 - AC1: Chuyển Sản phẩm `draft` → `active` → `archived`. Sản phẩm đã có đơn không xoá được (BR-CAT-09).
 - AC2: Đăng hoặc giữ `active` khi không còn Phương thức bán nào bật và hợp lệ thì báo lỗi, kể cả khi gọi API trực tiếp (BR-CAT-20).
+- AC3: Chuyển `draft` hoặc `archived` sang `active` khi có dưới 3 ảnh Sản phẩm khác nhau thì bị từ chối, dù đã có Phương thức bán hợp lệ; có ít nhất 3 ảnh chung hoặc theo màu thì đạt điều kiện ảnh. Áp dụng cho Sản phẩm mới và cũ; không bắt riêng 3 ảnh cho mỗi màu, ảnh Vải hoặc món thành phần không thay thế ảnh Sản phẩm (BR-CAT-29.1, BR-CAT-29.2).
+- AC4: Ngừng bán rồi mở bán lại giữ ảnh cũ gắn với mẫu, không gỡ/xoá hay yêu cầu tải lại; các ảnh này được dùng lại và tính vào mức tối thiểu (BR-CAT-29.3).
+- AC5: Trước khi áp dụng quy tắc mới, rà soát và bổ sung ảnh cho Sản phẩm cũ chưa đủ 3 ảnh; giữ trạng thái trong lúc rà soát, không tự ngừng bán hàng loạt trong migration (BR-CAT-29.4).
 
 ### US-804 · Đặt Giá khuyến mãi · P1
 
