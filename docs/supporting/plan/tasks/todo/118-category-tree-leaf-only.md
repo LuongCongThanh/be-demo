@@ -8,7 +8,7 @@ blocked-by: []
 
 ## Yêu cầu
 
-**Nguồn:** BR-CAT-30, BR-CAT-32, BR-CAT-32.1, BR-CAT-32.2 (`docs/canonical/business/04-business-rules.md`); US-801 AC1, AC6, AC7, AC9; [sơ đồ tạo Danh mục](../../../canonical/business/09-module-activity-flows.md#2-category-tạo-danh-mục).
+**Nguồn:** BR-CAT-30, BR-CAT-32, BR-CAT-32.1, BR-CAT-32.2 (`docs/canonical/business/04-business-rules.md`); US-801 AC1, AC6, AC7, AC9; [sơ đồ tạo Danh mục](../../../../canonical/business/09-module-activity-flows.md#2-category-tạo-danh-mục).
 
 **Ngoài phạm vi:** Nhóm giới thiệu (BR-CAT-31, US-801 AC8) thuộc giai đoạn sau.
 
