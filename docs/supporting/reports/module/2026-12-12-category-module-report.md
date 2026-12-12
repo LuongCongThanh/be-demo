@@ -206,7 +206,7 @@ Nguồn: [GLOSSARY](../../../../GLOSSARY.md), [BR-CAT-14/20/22/25/26](../../../c
 └── Sơ mi
 ```
 
-Đây là cây khởi điểm để thảo luận, không hard-code trong Backend. Admin vẫn dùng chức năng thêm/sửa/chuyển cha đang có. Các nhánh Phụ kiện, blazer, tuxedo hoặc nhóm hàng khác cần xác nhận phạm vi bán trước khi bổ sung; chưa tự tạo dữ liệu cho chúng.
+Đây là cây khởi điểm để thảo luận, không hard-code trong Backend. Admin vẫn dùng chức năng thêm/sửa/chuyển cha đang có. Các nhánh Phụ kiện, blazer, tuxedo hoặc loại hàng khác cần xác nhận phạm vi bán trước khi bổ sung; chưa tự tạo dữ liệu cho chúng.
 
 Không nhân bản cây theo Nam/Nữ hoặc Hàng có sẵn/May đo. Những mục điều hướng đó có thể biểu diễn tập Sản phẩm theo thuộc tính; việc triển khai filter mới phải theo API/ticket tương ứng, không mặc định đã có.
 
@@ -214,12 +214,12 @@ Không nhân bản cây theo Nam/Nữ hoặc Hàng có sẵn/May đo. Những m�
 
 | Thông tin        | Vai trò với cửa hàng âu phục                                              |
 | ---------------- | ------------------------------------------------------------------------- |
-| Tên Việt         | Nhãn nhóm hàng rõ ràng như Bộ vest, Quần âu                               |
+| Tên Việt         | Tên Danh mục rõ ràng như Bộ vest, Quần âu                                 |
 | Tên dịch         | Hiển thị cùng Danh mục trong các ngôn ngữ bật, qua luồng bản dịch hiện có |
 | Slug             | Hệ thống sinh và giữ ổn định khi Admin đổi tên/cha                        |
-| Mô tả            | Giới thiệu nhóm hàng; không thay mô tả hay thông số từng Sản phẩm         |
+| Mô tả            | Giới thiệu Danh mục; không thay mô tả hay thông số từng Sản phẩm          |
 | Danh mục cha     | Tổ chức cây và cho phép duyệt cả nhóm con/cháu                            |
-| Thứ tự           | Điều khiển thứ tự các nhóm hàng                                           |
+| Thứ tự           | Điều khiển thứ tự các Danh mục                                            |
 | Hiển thị         | Điều khiển nhánh trên storefront                                          |
 | Thumbnail/banner | Ảnh đại diện và ảnh đầu nhóm; độc lập, đều tuỳ chọn                       |
 
@@ -229,7 +229,7 @@ Ví dụ một mẫu “Classic” có Category Bộ vest, Giới tính Nam, Lo�
 
 ### D. Những điểm cần chốt trong vòng này
 
-1. **Cây khởi điểm:** dùng nhánh Âu phục với năm nhóm Bộ vest, Áo vest, Quần âu, Gile, Sơ mi trước; các nhóm hàng khác xác nhận riêng. Đề xuất đồng ý.
+1. **Cây khởi điểm:** dùng nhánh Âu phục với năm nhóm Bộ vest, Áo vest, Quần âu, Gile, Sơ mi trước; các loại hàng khác xác nhận riêng. Đề xuất đồng ý.
 2. **Gán Sản phẩm:** chỉ gán trực tiếp vào Category lá; Category cha tổng hợp Sản phẩm từ con/cháu. Đề xuất đồng ý, nhưng đây là thay đổi so với code hiện tại chỉ kiểm Category tồn tại. Cách xử lý khi Category lá đã có Sản phẩm được thêm con là quyết định phụ thuộc, chỉ làm rõ nếu chọn phương án này.
 3. **Phân loại theo dịp:** giai đoạn này chưa tạo Category chính riêng như Vest cưới/Công sở; giữ phân loại chính theo món. Cách duyệt theo dịp, nếu cần, sẽ được đặc tả riêng để không buộc một Sản phẩm chọn giữa hai nhu cầu sử dụng. Đề xuất đồng ý.
 
@@ -340,7 +340,7 @@ Nguồn đầu vào mới là [nghiên cứu menu từ ảnh](../../research/for
 
 ### A. Điều chỉnh đề xuất trước
 
-Cây 20 Category theo kiểu dáng là phương án đã đưa ra để thảo luận, chưa được duyệt. Sau nghiên cứu menu thực tế, đề xuất ưu tiên **nhóm hàng** làm cây Category chính, còn kiểu cài áo, ve, Phom và số món là các trục mô tả/lọc riêng. Điều này tiếp nối quyết định một Sản phẩm có một Category chính và tránh nhân các nhánh tổ hợp.
+Cây 20 Category theo kiểu dáng là phương án đã đưa ra để thảo luận, chưa được duyệt. Sau nghiên cứu menu thực tế, đề xuất ưu tiên **loại hàng** làm cây Category chính, còn kiểu cài áo, ve, Phom và số món là các trục mô tả/lọc riêng. Điều này tiếp nối quyết định một Sản phẩm có một Category chính và tránh nhân các nhánh tổ hợp.
 
 Ví dụ một Áo vest có Category Áo vest, kiểu hai hàng khuy, ve nhọn và thuộc nhóm giới thiệu Luxury. Các đặc điểm và nhóm giới thiệu này không cần cạnh tranh với nhau để lấy một `categoryId`.
 
@@ -374,7 +374,7 @@ Chủ dự án trả lời “đồng ý” cho cả Q1–Q3 của vòng cải t
 2. Nhóm giới thiệu như Luxury/Hàng mới tách khỏi Category chính. Một Sản phẩm vẫn có một Category chính và có thể thuộc nhiều Nhóm giới thiệu. Chưa chốt tiêu chí Luxury, cách chọn thành viên, vòng đời hoặc lịch triển khai (BR-CAT-31).
 3. Từ chối thêm/chuyển con vào Danh mục có Sản phẩm gán trực tiếp, kể cả Nháp/Ngừng bán; Admin phải gán lại trước. Không tự chuyển hoặc suy phân loại. Giữ quy tắc gán lá cả khi có thao tác đồng thời (BR-CAT-32).
 
-Cập nhật này thay trạng thái “đang chờ xác nhận” của ba câu ở phần trước. Cây 20 mục theo kiểu dáng tiếp tục là phương án cũ chưa áp dụng; hướng mới ưu tiên nhóm hàng và tách các trục kiểu dáng. Không viết lại các phần lịch sử của báo cáo.
+Cập nhật này thay trạng thái “đang chờ xác nhận” của ba câu ở phần trước. Cây 20 mục theo kiểu dáng tiếp tục là phương án cũ chưa áp dụng; hướng mới ưu tiên loại hàng và tách các trục kiểu dáng. Không viết lại các phần lịch sử của báo cáo.
 
 Đã đồng bộ GLOSSARY, BR-CAT-30–32, US-801, map Product Offerings và traceability. Những mục mới có trạng thái kiểm thử `Not assessed`, không kế thừa kết quả 81 test của code hiện có. Chưa sửa code, schema, seed hoặc dữ liệu; chưa thêm tính năng Nhóm giới thiệu.
 

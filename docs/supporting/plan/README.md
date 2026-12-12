@@ -77,6 +77,7 @@ Nhóm theo module đích ở [02-modules.md §2](../../canonical/architecture/02
 | 82  | [Bảng số đo](./tasks/todo/82-size-charts.md)                                                                                        | todo       | 79-garment-type-fit-gender        |
 | 83  | [Bộ vest](./tasks/todo/83-suits.md)                                                                                                 | todo       | 80-product-offerings-publish-rule |
 | 84  | [Danh sách Storefront cho Phương thức bán](./tasks/todo/84-storefront-offering-listing.md)                                          | todo       | 80-product-offerings-publish-rule |
+| 118 | [Cây Danh mục mặc định và chỉ gán Sản phẩm vào Danh mục lá](./tasks/todo/118-category-tree-leaf-only.md)                            | todo       | —                                 |
 
 #### `cart`
 

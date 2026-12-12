@@ -29,7 +29,7 @@ Mọi quyết định đã ghi vào nguồn sự thật: `GLOSSARY.md`, [ADR 001
 
 Bổ sung ngày 2026-12-12: lưu Nháp chỉ cần dữ liệu chung và ít nhất một Phương thức bán được chọn; dữ liệu riêng được bổ sung sau nhưng giá trị đã nhập vẫn phải hợp lệ (BR-CAT-28). Khi đăng bán hoặc mở bán lại, Sản phẩm mới và cũ đều phải có ít nhất 3 ảnh khác nhau của chính nó; MVP chưa bắt 3 ảnh riêng cho mỗi màu (BR-CAT-29). Giữ ảnh cũ khi ngừng bán để dùng lại lúc bán lại mẫu; không gỡ/xoá hay bắt upload lại. Sản phẩm cũ chưa đủ ảnh được giữ trạng thái khi rà soát và bổ sung đủ trước khi áp dụng quy tắc, không tự ngừng bán hàng loạt trong migration. Đã cập nhật US-802/803, Ticket 79–81/83 và traceability; chưa triển khai code.
 
-Chốt cập nhật Category ngày 2026-12-12 sau nghiên cứu menu: phạm vi cây tham khảo mở thành Bộ vest, Áo, Quần, Giày và Phụ kiện, chỉ đưa nhóm cửa hàng thực sự bán vào bộ mặc định hiển thị (BR-CAT-30). Năm nhóm Bộ vest, Áo vest, Quần âu, Gile, Sơ mi là nền âu phục; cách gom Áo/Quần và danh sách mở rộng cụ thể cần phản ánh hàng thực tế. Cây 20 mục theo kiểu dáng trong báo cáo là phương án cũ chưa áp dụng; hướng đã chọn là nhóm hàng làm Category chính, kiểu dáng là thông tin riêng. Chưa tạo Category chính theo dịp Cưới/Công sở; Gender và Phương thức bán vẫn tách khỏi Category.
+Chốt cập nhật Category ngày 2026-12-12 sau nghiên cứu menu: phạm vi cây tham khảo mở thành Bộ vest, Áo, Quần, Giày và Phụ kiện, chỉ đưa nhóm cửa hàng thực sự bán vào bộ mặc định hiển thị (BR-CAT-30). Năm nhóm Bộ vest, Áo vest, Quần âu, Gile, Sơ mi là nền âu phục; cách gom Áo/Quần và danh sách mở rộng cụ thể cần phản ánh hàng thực tế. Cây 20 mục theo kiểu dáng trong báo cáo là phương án cũ chưa áp dụng; hướng đã chọn là phân Category chính theo loại hàng, kiểu dáng là thông tin riêng. Chưa tạo Category chính theo dịp Cưới/Công sở; Gender và Phương thức bán vẫn tách khỏi Category.
 
 Mỗi Sản phẩm gán vào một Danh mục lá. Từ chối thêm/chuyển con vào một lá đang có Sản phẩm gán trực tiếp, ở mọi trạng thái; Admin phải gán lại trước, không tự chuyển Sản phẩm (BR-CAT-32). Có thể chuẩn bị lá đích ở nơi khác, gán lại Sản phẩm rồi mới chuyển nhánh. Luxury/Hàng mới là Nhóm giới thiệu riêng; một Sản phẩm có thể được giới thiệu trong nhiều nhóm mà vẫn có một Category chính (BR-CAT-31). Chức năng Nhóm giới thiệu đã chốt để giai đoạn sau; tiêu chí Luxury và cách chọn thành viên được bàn khi bắt đầu giai đoạn đó. Giai đoạn hiện tại ưu tiên Auth, Category và tạo Sản phẩm cốt lõi.
 
@@ -39,7 +39,7 @@ Chốt vòng tiếp ngày 2026-12-12: Admin được gán Sản phẩm vào lá 
 
 ## Still open
 
-- Category: cần danh sách mặc định chi tiết đối chiếu hàng thực tế trước khi seed. Phạm vi nhóm hàng, gán lá, xử lý khi đổi cây, lá ẩn và nguyên tắc chuyển tiếp dữ liệu cũ đã chốt ở BR-CAT-30–32.2; chưa triển khai.
+- Category: cần danh sách mặc định chi tiết đối chiếu hàng thực tế trước khi seed. Phạm vi Danh mục, gán lá, xử lý khi đổi cây, lá ẩn và nguyên tắc chuyển tiếp dữ liệu cũ đã chốt ở BR-CAT-30–32.2; chưa triển khai.
 
 - [08. Yêu cầu tư vấn gắn mẫu và tuỳ chọn thế nào](issues/08-consultation-request.md): chờ map `consultation-request` của workspace đóng.
 - [10. Đối chiếu luật dữ liệu cá nhân](issues/10-personal-data-law-check.md): việc tuân thủ chung, không chặn map này; nền ở [nghiên cứu nghĩa vụ dữ liệu cá nhân](../../../research/vietnam-data-protection-obligations.md).

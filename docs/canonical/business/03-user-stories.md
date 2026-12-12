@@ -323,7 +323,7 @@ Luồng và sơ đồ của epic này: [07-identity-access.md](./07-identity-acc
 
 ### US-801 · Quản lý Danh mục · P1
 
-- AC1: Tạo Danh mục nhiều cấp theo nhóm hàng, sắp xếp thứ tự hiển thị; chỉ đưa các nhóm cửa hàng thực sự bán vào bộ mặc định hiển thị. Cây do Admin quản lý, không hard-code theo Loại trang phục (BR-CAT-19, BR-CAT-30).
+- AC1: Tạo Danh mục nhiều cấp, sắp xếp thứ tự hiển thị; chỉ đưa các nhóm cửa hàng thực sự bán vào bộ mặc định hiển thị. Cây do Admin quản lý, không hard-code theo Loại trang phục (BR-CAT-19, BR-CAT-30).
 - AC2: Đổi tên hoặc cha không đổi slug; đổi cha không tạo vòng trong cây (BR-CAT-16).
 - AC3: Ẩn Danh mục làm ẩn cả nhánh; đọc/lọc nhánh ẩn trả 404; lọc cha chỉ lấy nhánh con đang hiển thị. Việc này không đổi trạng thái Sản phẩm (BR-CAT-18).
 - AC4: Tên tiếng Việt là nguồn dịch; thiếu bản dịch thì dùng tiếng Việt; giữ bản sửa tay và đánh dấu rà soát khi tên gốc đổi (BR-CAT-10.2–10.4).
