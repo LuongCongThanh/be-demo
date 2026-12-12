@@ -7,7 +7,7 @@ Mỗi file mô tả thiết kế đích của một module: trách nhiệm, bả
 | Tài liệu                                   | Phạm vi                                                | Code hiện tại                                          |
 | ------------------------------------------ | ------------------------------------------------------ | ------------------------------------------------------ |
 | [admin-config.md](./admin-config.md)       | `settings`, cấu hình vận hành                          | chưa có                                                |
-| [cart.md](./cart.md)                       | Giỏ Khách hàng và Khách vãng lai, gộp giỏ              | `src/modules/cart/`                                    |
+| [cart.md](./cart.md)                       | Giỏ hàng server-side của Khách hàng                    | `src/modules/cart/`                                    |
 | [catalog.md](./catalog.md)                 | Danh mục, Sản phẩm, Biến thể, Size, Màu, ảnh, tìm kiếm | `src/modules/catalog/`                                 |
 | [compliance.md](./compliance.md)           | Đồng ý xử lý dữ liệu, yêu cầu xoá, lịch sử truy cập    | chưa có                                                |
 | [fulfillment.md](./fulfillment.md)         | Phí ship, Vận đơn GHN, webhook, địa chỉ                | chưa có                                                |

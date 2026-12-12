@@ -21,3 +21,6 @@ blocked-by:
 - [ ] Webhook và polling áp dụng chỉ chuyển trạng thái hợp lệ, deduplicate theo sự kiện và bỏ qua mâu thuẫn/lặp.
 - [ ] Polling GHN chạy mỗi 15 phút làm cơ chế dự phòng, retry có backoff và cảnh báo kỹ thuật sau lỗi kéo dài.
 - [ ] Sự kiện mất/hư/sự cố/tự huỷ được gắn Cờ; trạng thái đơn không kẹt ở ĐANG GIAO.
+- [ ] Theo US-1004, Admin xem được phường/xã chưa ánh xạ sang GHN cùng số đơn có Cờ do thiếu ánh xạ, và cập nhật ánh xạ GHN cho một phường/xã.
+- [ ] Ghi người xác nhận ánh xạ; đơn có Cờ do thiếu ánh xạ tiếp tục xử lý được sau khi ánh xạ hợp lệ.
+- [ ] Kiểm thử quyền Admin-only, danh sách phường chưa ánh xạ, cập nhật ánh xạ và xử lý Cờ liên quan.

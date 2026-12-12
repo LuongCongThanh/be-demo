@@ -47,6 +47,7 @@ Ghi chú:
 - Khách hàng Chờ kích hoạt hoặc bị Vô hiệu hoá không đăng nhập được, nên gửi Yêu cầu xoá dữ liệu qua kênh hỗ trợ (US-1101 AC1).
 - Đổi mật khẩu và đăng xuất của Khách hàng ở [07 §3.6](./07-identity-access.md#36-đổi-mật-khẩu-và-đăng-xuất-us-507-us-508-us-1204-us-1205).
 - MVP không cho Khách hàng tự đổi email (US-506 AC2) và không có chặn theo số điện thoại.
+- Yêu cầu xoá của Tài khoản bao phủ các Đơn hàng đã gắn với Tài khoản đó. Đơn hàng lịch sử chưa gắn Tài khoản không được tự gán; Quản lý shop xử lý qua hỗ trợ theo CMP-05.9, chỉ gom các hồ sơ đã xác minh thuộc cùng người yêu cầu.
 
 ## 2. Trạng thái
 
@@ -105,24 +106,36 @@ classDiagram
         thời điểm nhận
         thời điểm hoàn tất
     }
+    class HoSoDonDaXacMinh["Hồ sơ Đơn hàng lịch sử đã xác minh"] {
+        mã đơn khớp
+        số điện thoại lúc đặt khớp
+        loại chi tiết đối chiếu
+        chi tiết đối chiếu khớp
+        người xác minh
+        thời điểm xác minh
+    }
     class LichSuTruyCap["Lịch sử truy cập"] {
         người xem: Quản lý shop | Admin
         thời điểm
         loại: chi tiết Khách hàng | chi tiết Đơn hàng | tìm theo số điện thoại
-        số điện thoại đã tìm (khi tìm theo số điện thoại)
+        HMAC số điện thoại đã tìm
     }
     class DonHang["Đơn hàng"]
     class Khoa["Lần khoá"]
 
     TaiKhoan "1" --> "0..*" DiaChi
-    TaiKhoan "1" --> "0..*" DonHang : đặt (BR-ORD-12)
-    TaiKhoan "1" --> "0..*" YeuCauXoa
+    TaiKhoan "0..1" --> "0..*" DonHang : đặt (BR-ORD-12; null chỉ ở đơn lịch sử)
+    TaiKhoan "0..1" --> "0..*" YeuCauXoa : Tài khoản chủ thể (null với hồ sơ lịch sử)
+    YeuCauXoa "1" --> "0..*" HoSoDonDaXacMinh : phạm vi hỗ trợ
+    DonHang "1" --> "0..*" HoSoDonDaXacMinh : hồ sơ đã xác minh
     TaiKhoan "1" --> "0..*" Khoa
     LichSuTruyCap "0..*" --> "0..1" TaiKhoan : dữ liệu của ai
     LichSuTruyCap "0..*" --> "0..1" DonHang : đơn được xem
 ```
 
-- Lịch sử truy cập ghi dữ liệu của Người mua, không chỉ của Khách hàng, và luôn cho biết đã xem dữ liệu của ai (US-1102 AC1, CMP-07): mở chi tiết Khách hàng thì trỏ tới Tài khoản; mở chi tiết Đơn hàng thì trỏ tới Đơn hàng và Tài khoản đã đặt đơn; tìm theo số điện thoại thì lưu số đã tìm.
+- Lịch sử truy cập ghi dữ liệu của Người mua, không chỉ của Khách hàng, và luôn cho biết đã xem dữ liệu của ai (US-1102 AC1, CMP-07): mở chi tiết Khách hàng thì trỏ tới Tài khoản; mở chi tiết Đơn hàng thì trỏ tới Đơn hàng và Tài khoản đã đặt đơn; tìm theo số điện thoại thì lưu HMAC của số đã tìm, không lưu số thô.
+- Đơn hàng lịch sử chưa gắn Tài khoản được giữ nguyên; yêu cầu hỗ trợ ẩn danh hồ sơ đã xác minh theo CMP-05.9, không gán chủ và không suy rộng từ số điện thoại.
+- Nếu cùng một người có đơn đã gắn Tài khoản và đơn lịch sử chưa gắn, gửi hai yêu cầu riêng: yêu cầu trong Tài khoản cho đơn đã gắn, yêu cầu hỗ trợ cho các đơn lịch sử. Chỉ đơn vượt qua từng bước xác minh được đưa vào phạm vi; nếu một số đơn không đạt, loại riêng và tiếp tục với các đơn đạt. Nếu không có đơn nào đạt, từ chối yêu cầu với lý do.
 - Yêu cầu xoá dữ liệu ghi thời điểm nhận và thời điểm hoàn tất (CMP-06).
 - Mỗi Tài khoản có nhiều nhất một Địa chỉ mặc định; chọn mặc định mới thì địa chỉ cũ thôi là mặc định (US-504).
 - Sau khi ẩn danh, Tài khoản chỉ còn hash của email (BR-AUTH-09); họ tên, số điện thoại và sổ địa chỉ bị ẩn danh hoặc xoá (CMP-05).
@@ -177,6 +190,41 @@ sequenceDiagram
     HT->>HT: Tài khoản Đã ẩn danh, chỉ giữ hash email (BR-AUTH-09), thu hồi mọi Phiên (BR-AUTH-06)
     HT-->>QL: Hoàn tất, ghi thời điểm
 ```
+
+### 4.3. Yêu cầu hỗ trợ ẩn danh Đơn hàng lịch sử chưa gắn Tài khoản (CMP-05.9)
+
+```mermaid
+sequenceDiagram
+    actor KH as Người yêu cầu
+    actor QL as Quản lý shop
+    participant HT as Hệ thống
+
+    KH->>QL: Gửi yêu cầu và mã từng Đơn hàng lịch sử
+    QL->>HT: Tạo Yêu cầu hỗ trợ (subject = legacy_orders)
+    loop Từng Đơn hàng được yêu cầu
+        QL->>HT: PUT mã đơn, SĐT lúc đặt và giá trị một chi tiết không công khai
+        HT->>HT: Tự đối chiếu trong bộ nhớ với dữ liệu Đơn hàng
+        alt Cả ba kiểm tra đều khớp
+            HT->>HT: Ghi hồ sơ đã xác minh, người và thời điểm
+        else Có kiểm tra không khớp
+            HT->>HT: Không thêm đơn vào phạm vi; chỉ ghi audit tổng quát
+        end
+    end
+    alt Có ít nhất một Đơn hàng đã xác minh
+        HT->>HT: Yêu cầu áp dụng riêng cho tập đơn đã xác minh
+        loop Tới khi mọi đơn trong tập ở trạng thái cuối và không còn Hoàn tiền chờ
+            HT->>HT: Giữ Chờ
+        end
+        QL->>HT: Bắt đầu xử lý
+        HT->>HT: Ẩn danh dữ liệu cá nhân của các đơn đã xác minh; giữ dữ liệu kế toán
+        HT-->>QL: Hoàn tất, ghi thời điểm
+    else Không có Đơn hàng nào xác minh được
+        QL->>HT: Từ chối, nhập lý do
+        HT->>HT: Lưu lý do trên yêu cầu và ghi audit
+    end
+```
+
+Đối chiếu và lưu kết quả theo [CMP-05.9](./06-compliance.md); hợp đồng API ở [compliance §4.2](../architecture/modules/compliance.md#42-yêu-cầu-xoá-dữ-liệu). Đơn đã gắn Tài khoản của cùng người yêu cầu thuộc một yêu cầu riêng trong Tài khoản (CMP-05.7).
 
 ## 5. Truy vết
 

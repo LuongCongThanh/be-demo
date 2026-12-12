@@ -8,7 +8,7 @@ PostgreSQL, 51 bảng chia theo module (xem [`architecture/02-modules.md`](./02-
 
 | Module             | Bảng                                                                                                                                                                                        |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| auth               | `users` (cột đăng nhập), `user_auth_providers`, `refresh_tokens`, `auth_email_tokens`, `account_disablements`, `guest_order_sessions`                                                       |
+| auth               | `users` (cột đăng nhập), `user_auth_providers`, `refresh_tokens`, `auth_email_tokens`, `account_disablements`                                                                               |
 | user-profile       | `users` (cột hồ sơ: họ tên, số điện thoại, ngôn ngữ), `customer_addresses` ([ADR 0023](../adr/0023-split-identity-into-auth-and-user-profile.md))                                           |
 | catalog            | `categories`, `category_translations`, `category_languages`, `products`, `sizes`, `colors`, `product_variants`, `product_images`, `product_sales_stats`; `sale_prices` (feature `pricing/`) |
 | voucher            | `vouchers`, `voucher_usages`                                                                                                                                                                |
@@ -19,7 +19,7 @@ PostgreSQL, 51 bảng chia theo module (xem [`architecture/02-modules.md`](./02-
 | returns-refunds    | `refunds`, `returns`, `return_items`                                                                                                                                                        |
 | fulfillment        | `provinces`, `wards`, `ghn_ward_mappings`, `shipments`, `shipment_events`                                                                                                                   |
 | notification       | `email_logs`                                                                                                                                                                                |
-| administration     | `settings`, `audit_logs`, `consents`, `data_erasure_requests`, `data_access_logs`                                                                                                           |
+| administration     | `settings`, `audit_logs`, `consents`, `data_erasure_requests`, `data_erasure_request_orders`, `data_access_logs`                                                                            |
 | hạ tầng dùng chung | `outbox_events` (`infrastructure/outbox`), `idempotency_keys` (`infrastructure/idempotency`)                                                                                                |
 
 ---
@@ -37,7 +37,6 @@ erDiagram
     USERS ||--o{ AUTH_EMAIL_TOKENS : ""
     USERS ||--o{ ACCOUNT_DISABLEMENTS : "bị khoá"
     USERS ||--o{ AUDIT_LOGS : "actor"
-    ORDERS ||--o{ GUEST_ORDER_SESSIONS : "quyền tạm"
 ```
 
 ### 2.1a. Customer (target-only)
@@ -86,7 +85,7 @@ erDiagram
 
 ```mermaid
 erDiagram
-    USERS |o--o{ ORDERS : "nullable (Khách vãng lai)"
+    USERS |o--o{ ORDERS : "null chỉ ở đơn lịch sử chưa gắn"
     CHECKOUT_QUOTES ||--o| ORDERS : "khớp Tính thử"
     ORDERS ||--o{ ORDER_ITEMS : ""
     PRODUCT_VARIANTS ||--o{ ORDER_ITEMS : ""
@@ -114,8 +113,10 @@ erDiagram
     OUTBOX_EVENTS }o--|| ORDERS : "aggregate_id (không FK)"
     EMAIL_LOGS }o--o| ORDERS : ""
     USERS ||--o{ CONSENTS : ""
-    ORDERS ||--o{ CONSENTS : "checkout"
+    ORDERS ||--o{ CONSENTS : "bằng chứng checkout lịch sử"
     DATA_ERASURE_REQUESTS }o--o| USERS : ""
+    DATA_ERASURE_REQUESTS ||--o{ DATA_ERASURE_REQUEST_ORDERS : ""
+    ORDERS ||--o{ DATA_ERASURE_REQUEST_ORDERS : "đơn lịch sử đã xác minh"
     USERS ||--o{ DATA_ACCESS_LOGS : "staff"
 ```
 
@@ -171,13 +172,13 @@ Một dòng cho mỗi Tài khoản: Khách hàng, Staff hoặc Admin (`business/
 | ---------------------- | ---------------------------------- | ----------------- | -------------------------------------------------------------------------------------------- |
 | id                     | uuid                               | PK                |                                                                                              |
 | role                   | enum `CUSTOMER`/`STAFF`/`ADMIN`    | NN                | ADR 0005. `GUEST` không có dòng                                                              |
-| email                  | citext                             | UK, NN            | so khớp không phân biệt hoa thường (BR-ORD-08)                                               |
+| email                  | citext                             | UK, NN            | so khớp không phân biệt hoa thường                                                           |
 | email_verified_at      | timestamptz                        |                   |                                                                                              |
 | password_hash          | text                               |                   | null khi chưa đặt mật khẩu/Google mới; Google cũ giữ theo 104 nếu không rõ nguồn gốc hash    |
 | full_name              | text                               |                   | Khách hàng mới bắt buộc; Staff chưa đặt tên cho phép null (97)                               |
 | phone                  | text                               |                   |                                                                                              |
 | locale                 | enum `vi`/`en`                     | NN, default `vi`  | BR-NTF-02, US-505                                                                            |
-| status                 | enum `PENDING`/`ACTIVE`/`DISABLED` | NN                | PENDING ở 96/104; Đã ẩn danh bổ sung bởi 36                                                  |
+| status                 | enum `PENDING`/`ACTIVE`/`DISABLED` | NN                | PENDING ở 96/104; Đã ẩn danh bổ sung bởi 114                                                 |
 | session_version        | int                                | NN, default 0     | tăng khi vô hiệu hoá/đổi mật khẩu → mọi phiên mất hiệu lực ngay (`business/02` §4, ADR 0005) |
 | marketing_opt_in       | boolean                            | NN, default false | CMP-03 (bằng chứng ở `consents`)                                                             |
 | anonymized_at          | timestamptz                        |                   | CMP-05                                                                                       |
@@ -255,19 +256,6 @@ Lần khoá: một dòng mỗi lần vô hiệu hoá Tài khoản. Auth sở h�
 | reason      | text        |                         | Null được với Staff; Ticket 101 bắt buộc với Khách hàng |
 
 IX `(user_id, disabled_at DESC)`, `(disabled_by)`.
-
-#### `guest_order_sessions`
-
-Quyền thao tác 30 phút của Khách vãng lai với **một** đơn (`business/02` §2, ADR 0011). Thuộc `auth`; `ordering` tạo phiên qua interface của `auth`.
-
-| Cột        | Kiểu                     | Ràng buộc                   | Ghi chú                                             |
-| ---------- | ------------------------ | --------------------------- | --------------------------------------------------- |
-| id         | uuid                     | PK                          |                                                     |
-| order_id   | uuid                     | FK → orders CASCADE, NN, IX |                                                     |
-| token_hash | text                     | UK, NN                      |                                                     |
-| origin     | enum `checkout`/`lookup` | NN                          | tạo ngay sau đặt đơn hoặc sau tra cứu đúng (US-401) |
-| expires_at | timestamptz              | NN                          | +30 phút                                            |
-| created_at | timestamptz              | NN                          |                                                     |
 
 #### `audit_logs`
 
@@ -445,16 +433,15 @@ IX `(voucher_id, user_id) WHERE released_at IS NULL`, `(voucher_id, phone) WHERE
 
 #### `carts`
 
-| Cột                    | Kiểu                                           | Ràng buộc          | Ghi chú                                       |
-| ---------------------- | ---------------------------------------------- | ------------------ | --------------------------------------------- |
-| id                     | uuid                                           | PK                 |                                               |
-| user_id                | uuid                                           | FK → users CASCADE | null với Khách vãng lai (BR-CRT-01, ADR 0011) |
-| guest_token_hash       | text                                           | UK                 | cookie Khách vãng lai                         |
-| status                 | enum `active`/`merged`/`checked_out`/`expired` | NN                 |                                               |
-| last_activity_at       | timestamptz                                    | NN, IX             | hết hạn 30 ngày (BR-CRT-02)                   |
-| created_at, updated_at | timestamptz                                    | NN                 |                                               |
+| Cột                    | Kiểu                        | Ràng buộc                  | Ghi chú                                            |
+| ---------------------- | --------------------------- | -------------------------- | -------------------------------------------------- |
+| id                     | uuid                        | PK                         |                                                    |
+| user_id                | uuid                        | FK → users CASCADE, NN, IX | mỗi Giỏ thuộc một Khách hàng (BR-CRT-01, ADR 0027) |
+| status                 | enum `active`/`checked_out` | NN                         |                                                    |
+| last_activity_at       | timestamptz                 | NN, IX                     | không có TTL được quy định trong business          |
+| created_at, updated_at | timestamptz                 | NN                         |                                                    |
 
-CHECK `(user_id IS NOT NULL) <> (guest_token_hash IS NOT NULL)`. Partial UK `(user_id) WHERE status = 'active'`. Khoá dòng khi checkout và gộp giỏ (ADR 0009).
+Partial UK `(user_id) WHERE status = 'active'`. Khoá dòng khi checkout (ADR 0009). Giỏ của Khách hàng không tự hết hạn; chính sách lưu trữ chưa được quy định và không thêm TTL/job trước khi có quyết định nghiệp vụ.
 
 #### `cart_items`
 
@@ -582,34 +569,34 @@ Source checkout hiện tại (task 28) nhận dòng hàng trực tiếp nên tha
 
 #### `orders`
 
-| Cột                                                               | Kiểu                                                                                                                      | Ràng buộc                  | Ghi chú                                             |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | -------------------------- | --------------------------------------------------- |
-| id                                                                | uuid                                                                                                                      | PK                         |                                                     |
-| code                                                              | text                                                                                                                      | UK, NN                     | `FS<YYMM>-XXXXXX` ngẫu nhiên (BR-ORD-03)            |
-| user_id                                                           | uuid                                                                                                                      | FK → users RESTRICT, IX    | null với Khách vãng lai; gắn sau theo BR-ORD-08     |
-| quote_id                                                          | uuid                                                                                                                      | FK → checkout_quotes, UK   |                                                     |
-| status                                                            | enum `PENDING_PAYMENT`/`PLACED`/`CONFIRMED`/`PACKING`/`SHIPPING`/`DELIVERED`/`COMPLETED`/`CANCELLED`/`RETURNED_TO_SENDER` | NN                         | `business/05` §1                                    |
-| payment_method                                                    | enum `cod`/`online`                                                                                                       | NN                         | BR-PAY-01                                           |
-| contact_name, contact_phone                                       | text                                                                                                                      | NN                         | IX `contact_phone` (tra cứu US-401)                 |
-| contact_email                                                     | citext                                                                                                                    | IX                         | tuỳ chọn với Khách vãng lai                         |
-| locale                                                            | enum `vi`/`en`                                                                                                            | NN                         | BR-NTF-02                                           |
-| shipping_province_code, shipping_ward_code                        | text                                                                                                                      | FK → provinces / wards, NN | BR-ORD-04                                           |
-| shipping_street, shipping_recipient, shipping_phone               | text                                                                                                                      | NN                         | snapshot, không tham chiếu sổ địa chỉ               |
-| subtotal                                                          | bigint                                                                                                                    | NN                         |                                                     |
-| discount_amount                                                   | bigint                                                                                                                    | NN, default 0              |                                                     |
-| shipping_fee                                                      | bigint                                                                                                                    | NN                         | 0 nếu miễn phí ship (BR-SHP-03)                     |
-| total                                                             | bigint                                                                                                                    | NN, CHECK > 0              | BR-ORD-01, BR-ORD-09                                |
-| total_weight_grams                                                | int                                                                                                                       | NN                         |                                                     |
-| invoice_info                                                      | jsonb                                                                                                                     |                            | tên công ty, MST, địa chỉ, email (`business/06` §3) |
-| placed_at, confirmed_at, delivered_at, completed_at, cancelled_at | timestamptz                                                                                                               |                            |                                                     |
-| cancel_reason                                                     | text                                                                                                                      |                            | bắt buộc nếu Staff huỷ                              |
-| cancelled_by                                                      | enum `buyer`/`staff`/`system`                                                                                             |                            |                                                     |
-| anonymized_at                                                     | timestamptz                                                                                                               |                            | CMP-05                                              |
-| created_at, updated_at                                            | timestamptz                                                                                                               | NN                         |                                                     |
+| Cột                                                               | Kiểu                                                                                                                      | Ràng buộc                  | Ghi chú                                                                                     |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------- |
+| id                                                                | uuid                                                                                                                      | PK                         |                                                                                             |
+| code                                                              | text                                                                                                                      | UK, NN                     | `FS<YYMM>-XXXXXX` ngẫu nhiên (BR-ORD-03)                                                    |
+| user_id                                                           | uuid                                                                                                                      | FK → users RESTRICT, IX    | null chỉ với Đơn hàng lịch sử chưa gắn; đơn mới bắt buộc có Tài khoản (ADR 0027, BR-ORD-12) |
+| quote_id                                                          | uuid                                                                                                                      | FK → checkout_quotes, UK   |                                                                                             |
+| status                                                            | enum `PENDING_PAYMENT`/`PLACED`/`CONFIRMED`/`PACKING`/`SHIPPING`/`DELIVERED`/`COMPLETED`/`CANCELLED`/`RETURNED_TO_SENDER` | NN                         | `business/05` §1                                                                            |
+| payment_method                                                    | enum `cod`/`online`                                                                                                       | NN                         | BR-PAY-01                                                                                   |
+| contact_name, contact_phone                                       | text                                                                                                                      | NN                         | IX `contact_phone` (tra cứu US-401)                                                         |
+| contact_email                                                     | citext                                                                                                                    | IX                         | có thể null ở dữ liệu lịch sử; đơn mới dùng email Tài khoản                                 |
+| locale                                                            | enum `vi`/`en`                                                                                                            | NN                         | BR-NTF-02                                                                                   |
+| shipping_province_code, shipping_ward_code                        | text                                                                                                                      | FK → provinces / wards, NN | BR-ORD-04                                                                                   |
+| shipping_street, shipping_recipient, shipping_phone               | text                                                                                                                      | NN                         | snapshot, không tham chiếu sổ địa chỉ                                                       |
+| subtotal                                                          | bigint                                                                                                                    | NN                         |                                                                                             |
+| discount_amount                                                   | bigint                                                                                                                    | NN, default 0              |                                                                                             |
+| shipping_fee                                                      | bigint                                                                                                                    | NN                         | 0 nếu miễn phí ship (BR-SHP-03)                                                             |
+| total                                                             | bigint                                                                                                                    | NN, CHECK > 0              | BR-ORD-01, BR-ORD-09                                                                        |
+| total_weight_grams                                                | int                                                                                                                       | NN                         |                                                                                             |
+| invoice_info                                                      | jsonb                                                                                                                     |                            | tên công ty, MST, địa chỉ, email (`business/06` §3)                                         |
+| placed_at, confirmed_at, delivered_at, completed_at, cancelled_at | timestamptz                                                                                                               |                            |                                                                                             |
+| cancel_reason                                                     | text                                                                                                                      |                            | bắt buộc nếu Staff huỷ                                                                      |
+| cancelled_by                                                      | enum `buyer`/`staff`/`system`                                                                                             |                            |                                                                                             |
+| anonymized_at                                                     | timestamptz                                                                                                               |                            | CMP-05                                                                                      |
+| created_at, updated_at                                            | timestamptz                                                                                                               | NN                         |                                                                                             |
 
 CHECK `total = subtotal - discount_amount + shipping_fee`. IX `(status, created_at DESC)`, `(user_id, created_at DESC)`, `(status, delivered_at)` cho job T13, `(status, created_at) WHERE status = 'PENDING_PAYMENT'` cho job T4.
 
-Sửa thông tin giao hàng (BR-ORD-10): Staff sửa được `contact_name`, `contact_phone`, `shipping_recipient`, `shipping_phone`, `shipping_street` trước Bàn giao; `shipping_province_code`, `shipping_ward_code`, Dòng đơn hàng và tiền không đổi. Không có cột lịch sử riêng: mỗi lần sửa ghi một dòng `audit_logs` (`action = order.contact-update`, `before`/`after` chỉ gồm trường đổi). `contact_phone` luôn là số hiện tại: tra cứu của Khách vãng lai dùng nó, còn lượt dùng Voucher đếm theo `voucher_usages.phone` chụp lúc đặt (BR-VCH-07).
+Sửa thông tin giao hàng (BR-ORD-10): Staff sửa được `contact_name`, `contact_phone`, `shipping_recipient`, `shipping_phone`, `shipping_street` trước Bàn giao; `shipping_province_code`, `shipping_ward_code`, Dòng đơn hàng và tiền không đổi. Không có cột lịch sử riêng: mỗi lần sửa ghi một dòng `audit_logs` (`action = order.contact-update`, `before`/`after` chỉ gồm trường đổi). `contact_phone` luôn là số hiện tại; lượt dùng Voucher đếm theo `voucher_usages.phone` chụp lúc đặt (BR-VCH-07).
 
 Lịch sử Hoàn hàng COD (BR-ORD-11): chi tiết đơn back-office đếm `COUNT(*) FROM orders WHERE contact_phone = $phone AND status = 'RETURNED_TO_SENDER' AND id <> $orderId`, theo số liên hệ hiện tại của các đơn. Partial IX `(contact_phone) WHERE status = 'RETURNED_TO_SENDER'` cho phép đếm này.
 
@@ -878,19 +865,19 @@ UK `(outbox_event_id, template)` → một sự kiện chỉ sinh một email m�
 
 CMP-01..03.
 
-| Cột            | Kiểu                                     | Ràng buộc            | Ghi chú                                |
-| -------------- | ---------------------------------------- | -------------------- | -------------------------------------- |
-| id             | uuid                                     | PK                   |                                        |
-| user_id        | uuid                                     | FK → users RESTRICT  |                                        |
-| order_id       | uuid                                     | FK → orders RESTRICT | đồng ý lúc checkout của Khách vãng lai |
-| purpose        | enum `data_processing`/`marketing_email` | NN                   |                                        |
-| granted        | boolean                                  | NN                   |                                        |
-| policy_version | text                                     | NN                   |                                        |
-| channel        | enum `signup`/`checkout`/`account`       | NN                   |                                        |
-| ip_hmac        | text                                     |                      |                                        |
-| created_at     | timestamptz                              | NN                   |                                        |
+| Cột            | Kiểu                                     | Ràng buộc            | Ghi chú                                                       |
+| -------------- | ---------------------------------------- | -------------------- | ------------------------------------------------------------- |
+| id             | uuid                                     | PK                   |                                                               |
+| user_id        | uuid                                     | FK → users RESTRICT  |                                                               |
+| order_id       | uuid                                     | FK → orders RESTRICT | chỉ giữ bằng chứng checkout lịch sử; không ghi mới ở checkout |
+| purpose        | enum `data_processing`/`marketing_email` | NN                   |                                                               |
+| granted        | boolean                                  | NN                   |                                                               |
+| policy_version | text                                     | NN                   |                                                               |
+| channel        | enum `signup`/`checkout`/`account`       | NN                   | `checkout` chỉ để bảo toàn bằng chứng lịch sử                 |
+| ip_hmac        | text                                     |                      |                                                               |
+| created_at     | timestamptz                              | NN                   |                                                               |
 
-CHECK ít nhất một trong `user_id`/`order_id`. Chỉ thêm, không sửa — đổi ý là một dòng mới (CMP-02, CMP-03). `policy_version` là `PRIVACY_POLICY_VERSION` đang hiệu lực lúc Backend ghi (ADR 0030), không tự gán lại sau đó. 103 triển khai bảng/interface do compliance sở hữu; 98/36 dùng lại. Bù đồng ý sau khi kiểm link/Google dùng `channel=account`, đăng ký mới dùng `signup` (ADR 0026).
+CHECK ít nhất một trong `user_id`/`order_id`. Dòng mới gắn với Tài khoản và chỉ ghi qua `signup` hoặc `account`; không xin đồng ý ở checkout (CMP-01, ADR 0027). `order_id`/`checkout` chỉ giữ bằng chứng lịch sử, không dùng cho luồng mới. Chỉ thêm, không sửa — đổi ý là một dòng mới (CMP-02, CMP-03). `policy_version` là `PRIVACY_POLICY_VERSION` đang hiệu lực lúc Backend ghi (ADR 0030), không tự gán lại sau đó. 103 triển khai bảng/interface do compliance sở hữu; 98/112 dùng lại. Bù đồng ý sau khi kiểm link/Google dùng `channel=account`, đăng ký mới dùng `signup` (ADR 0026).
 
 Đã có từ Ticket 103 (migration `20261209130000_consents`): enum Prisma `ConsentPurpose` (`DATA_PROCESSING`, `MARKETING_EMAIL`) và `ConsentChannel` (`SIGNUP`, `CHECKOUT`, `ACCOUNT`) viết hoa như các enum khác; CHECK `consents_subject_check`; index `(user_id, purpose, created_at DESC)` để đọc quyết định mới nhất và `(order_id)`. Chưa ghi `ip_hmac` (luôn `null`, chưa có secret HMAC). Bằng chứng còn hiệu lực là dòng mới nhất của mục đích đó (`created_at DESC, id DESC`) có `granted=true`.
 
@@ -898,32 +885,55 @@ CHECK ít nhất một trong `user_id`/`order_id`. Chỉ thêm, không sửa —
 
 CMP-05, CMP-06, US-1101.
 
-| Cột                           | Kiểu                                                           | Ràng buộc           | Ghi chú                                                                |
-| ----------------------------- | -------------------------------------------------------------- | ------------------- | ---------------------------------------------------------------------- |
-| id                            | uuid                                                           | PK                  |                                                                        |
-| user_id                       | uuid                                                           | FK → users RESTRICT | null với đơn vãng lai                                                  |
-| guest_phone, guest_order_code | text                                                           |                     | yêu cầu riêng cho đơn vãng lai chưa gắn Tài khoản — cần Staff xác minh |
-| channel                       | text                                                           |                     | kênh tiếp nhận yêu cầu                                                 |
-| status                        | enum `received`/`verified`/`processing`/`completed`/`rejected` | NN                  |                                                                        |
-| steps                         | jsonb                                                          | NN                  | trạng thái từng bước ẩn danh theo module, lỗi cuối                     |
-| verified_by                   | uuid                                                           | FK → users          |                                                                        |
-| received_at                   | timestamptz                                                    | NN                  |                                                                        |
-| completed_at                  | timestamptz                                                    |                     | chỉ khi mọi bước thành công                                            |
+| Cột              | Kiểu                                                           | Ràng buộc               | Ghi chú                                            |
+| ---------------- | -------------------------------------------------------------- | ----------------------- | -------------------------------------------------- |
+| id               | uuid                                                           | PK                      |                                                    |
+| subject          | enum `account`/`legacy_orders`                                 | NN                      | chủ thể của yêu cầu                                |
+| user_id          | uuid                                                           | FK → users RESTRICT, IX | chỉ có khi `subject = account`                     |
+| channel          | text                                                           |                         | kênh tiếp nhận yêu cầu                             |
+| status           | enum `received`/`verified`/`processing`/`completed`/`rejected` | NN                      |                                                    |
+| steps            | jsonb                                                          | NN                      | trạng thái từng bước ẩn danh theo module, lỗi cuối |
+| verified_by      | uuid                                                           | FK → users, IX          |                                                    |
+| rejection_reason | text                                                           |                         | lý do bắt buộc khi từ chối; audit cùng sự kiện     |
+| received_at      | timestamptz                                                    | NN                      |                                                    |
+| completed_at     | timestamptz                                                    |                         | chỉ khi mọi bước thành công                        |
+
+`user_id` chỉ có giá trị khi `subject = account`. Với `subject = legacy_orders`, Staff ghi nhận từng Đơn hàng đã xác minh trong bảng nối dưới; không gom theo số điện thoại và không gán chủ Tài khoản.
+
+CHECK `(status <> 'rejected' OR rejection_reason IS NOT NULL)`; CHECK `((subject = 'account') = (user_id IS NOT NULL))`.
+
+#### `data_erasure_request_orders`
+
+Liên kết một yêu cầu hỗ trợ đã xác minh với từng Đơn hàng lịch sử chưa gắn Tài khoản (CMP-05.9). Bảng thuộc `administration`.
+
+| Cột                    | Kiểu        | Ràng buộc                               | Ghi chú                                        |
+| ---------------------- | ----------- | --------------------------------------- | ---------------------------------------------- |
+| request_id             | uuid        | FK → data_erasure_requests RESTRICT, NN |                                                |
+| order_id               | uuid        | FK → orders RESTRICT, NN, IX            | không xoá Đơn hàng kế toán                     |
+| order_code_matched     | boolean     | NN, CHECK = true                        | mã đơn khớp                                    |
+| order_phone_matched    | boolean     | NN, CHECK = true                        | số điện thoại lúc đặt khớp                     |
+| private_detail_type    | text        | NN                                      | loại chi tiết không công khai đã đối chiếu     |
+| private_detail_matched | boolean     | NN, CHECK = true                        | chi tiết đối chiếu khớp; không lưu giá trị thô |
+| verified_by            | uuid        | FK → users RESTRICT, NN, IX             | Staff xác minh hồ sơ này                       |
+| verified_at            | timestamptz | NN                                      | thời điểm xác minh                             |
+| created_at             | timestamptz | NN                                      |                                                |
+
+PK `(request_id, order_id)`. Một yêu cầu có thể bao phủ nhiều Đơn hàng sau khi xác minh từng hồ sơ; không suy luận phạm vi chỉ từ số điện thoại.
 
 #### `data_access_logs`
 
 CMP-07, US-1102. Không ghi khi chỉ mở danh sách đơn.
 
-| Cột             | Kiểu                                                | Ràng buộc               | Ghi chú                     |
-| --------------- | --------------------------------------------------- | ----------------------- | --------------------------- |
-| id              | uuid                                                | PK                      |                             |
-| staff_user_id   | uuid                                                | FK → users RESTRICT, NN |                             |
-| action          | enum `view_customer`/`view_order`/`search_by_phone` | NN                      |                             |
-| subject_user_id | uuid                                                | FK → users              |                             |
-| order_id        | uuid                                                | FK → orders             |                             |
-| query_hmac      | text                                                |                         | SĐT tìm kiếm, không lưu thô |
-| ip_hmac         | text                                                |                         |                             |
-| created_at      | timestamptz                                         | NN, IX                  |                             |
+| Cột             | Kiểu                                                | Ràng buộc                   | Ghi chú                     |
+| --------------- | --------------------------------------------------- | --------------------------- | --------------------------- |
+| id              | uuid                                                | PK                          |                             |
+| staff_user_id   | uuid                                                | FK → users RESTRICT, NN, IX |                             |
+| action          | enum `view_customer`/`view_order`/`search_by_phone` | NN                          |                             |
+| subject_user_id | uuid                                                | FK → users, IX              |                             |
+| order_id        | uuid                                                | FK → orders, IX             |                             |
+| query_hmac      | text                                                |                             | SĐT tìm kiếm, không lưu thô |
+| ip_hmac         | text                                                |                             |                             |
+| created_at      | timestamptz                                         | NN, IX                      |                             |
 
 ### 4.12. Admin-config
 
@@ -931,12 +941,12 @@ CMP-07, US-1102. Không ghi khi chỉ mở danh sách đơn.
 
 US-1002. Giá trị cấu hình được: hạn mức COD (BR-PAY-06), Phí ship dự phòng, ngưỡng miễn phí ship (BR-SHP-04), kích thước gói mặc định (BR-SHP-01). Các thời hạn cố định (15/10/7 phút, 7 ngày) **không** nằm ở đây (BR-INV-05).
 
-| Cột        | Kiểu        | Ràng buộc  | Ghi chú                     |
-| ---------- | ----------- | ---------- | --------------------------- |
-| key        | text        | PK         | ví dụ `cod.max_order_total` |
-| value      | jsonb       | NN         |                             |
-| updated_by | uuid        | FK → users |                             |
-| updated_at | timestamptz | NN         | thay đổi ghi `audit_logs`   |
+| Cột        | Kiểu        | Ràng buộc      | Ghi chú                     |
+| ---------- | ----------- | -------------- | --------------------------- |
+| key        | text        | PK             | ví dụ `cod.max_order_total` |
+| value      | jsonb       | NN             |                             |
+| updated_by | uuid        | FK → users, IX |                             |
+| updated_at | timestamptz | NN             | thay đổi ghi `audit_logs`   |
 
 ---
 
@@ -969,7 +979,7 @@ Chi tiết cơ chế (transaction, khoá, thứ tự khoá, cuộc đua thanh to
 - `cart_items.quantity BETWEEN 1 AND 10`; số lượng ở mọi bảng dòng `> 0`.
 - `orders.total > 0` và `total = subtotal - discount_amount + shipping_fee`.
 - `order_items.voucher_discount BETWEEN 0 AND line_total`.
-- `carts`: đúng một trong `user_id`/`guest_token_hash`; `refunds`: đúng một nguồn tiền.
+- `carts.user_id` luôn có giá trị; `refunds`: đúng một nguồn tiền.
 
 ### 5.2. Unique một phần và exclusion
 
@@ -998,10 +1008,10 @@ Thời hạn theo [`business/06-compliance.md`](../business/06-compliance.md) §
 | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | `outbox_events`                                                                        | xoá dòng `done` sau 90 ngày                                                                    |
 | `email_logs`                                                                           | sau 90 ngày đặt `recipient`, `amount` = null, giữ dòng                                         |
-| `refresh_tokens`, `guest_order_sessions`                                               | xoá dòng hết hạn/đã dùng (job định kỳ); không áp dụng cho lịch sử `auth_email_tokens` (103/97) |
+| `refresh_tokens`                                                                       | xoá dòng hết hạn/đã dùng (job định kỳ); không áp dụng cho lịch sử `auth_email_tokens` (103/97) |
 | `checkout_quotes`                                                                      | xoá dòng hết hạn không gắn đơn                                                                 |
 | `idempotency_keys`                                                                     | xoá sau `expires_at`                                                                           |
-| `carts`                                                                                | `expired` sau 30 ngày không hoạt động (BR-CRT-02), xoá sau đó                                  |
+| `carts`                                                                                | TTL chưa được business quy định; không tự hết hạn/xoá cho tới khi có quyết định                |
 | `payment_notifications.raw_payload`, `shipments.creation_input`, địa chỉ trên `orders` | **[Cần xác minh trước go-live]**, chỉ ẩn danh khi có Yêu cầu xoá dữ liệu                       |
 | `users`, `orders`, `customer_addresses`, `consents`                                    | ẩn danh theo CMP-05, không xoá dòng                                                            |
 
@@ -1011,7 +1021,7 @@ Các mục §1–§6 là schema mục tiêu. Nguồn schema hiện tại: `prism
 
 - `inventories` một dòng mỗi Biến thể (`quantity`, `reserved_quantity`), chưa có Kho và `inventory_reservations` ([ADR 0003](../adr/0003-inventory-reservations-and-transactional-outbox.md) mục Trạng thái triển khai, [Ticket 88](../../supporting/plan/tasks/todo/88-inventory-reservation-rows.md)). Kiểm kê là `inventory_stock_counts`.
 - Mọi số tiền (`ProductVariant.price`, `SalePrice.price`, `Voucher.value`, `Order.*`, `OrderItem.*`, `CheckoutQuote.*`, `Payment.amount_*`) là `BigInt` VND.
-- `Cart.userId`, `Order.userId` nullable. Giỏ vãng lai dùng `carts.session_id` (`varchar(64)`, unique, lưu nguyên văn header `X-Cart-Session`; Backend chỉ sinh UUID khi client không gửi header, không kiểm định dạng — [modules/cart.md §4](./modules/cart.md#4-api)) và `expires_at`, chưa có `guest_token_hash` ([Ticket 90](../../supporting/plan/tasks/wontfix/90-hash-guest-cart-session.md)).
+- `Cart.userId` và `Order.userId` hiện nullable. Code Cart hiện tại còn `session_id` (`varchar(64)`, unique, lưu nguyên văn `X-Cart-Session`) và TTL cho luồng vãng lai; Ticket 105 gỡ giỏ đó và yêu cầu mọi Giỏ mới thuộc Tài khoản. `Order.userId` vẫn nullable để giữ Đơn hàng lịch sử chưa gắn; các Đơn hàng mới phải gắn Tài khoản. Không gán chủ cho dữ liệu cũ.
 - Mã đơn là `orders.order_number`, không phải `orders.code`.
-- Auth: không còn `Role`, `RolePermission`, `UserRole` (bảng `roles`, `role_permissions`, `user_roles` đã xoá ở migration `20261209100000_drop_custom_roles`, Ticket 94); Vai trò của Tài khoản nội bộ là `users.role`. `auth_email_tokens` đã có (Ticket 96); `password_reset_tokens`/`email_verification_tokens` cũ đã xoá ở migration `20261209140000_drop_legacy_auth_tokens` (Ticket 103); `users.password_hash`, `users.phone` đã nullable và có `UserStatus.PENDING`. Liên kết Google còn theo cách cũ, chưa có `user_auth_providers`, `guest_order_sessions` (chi tiết: [modules/auth.md §10](modules/auth.md#10-hiện-trạng-triển-khai-as-built)). `User.email` là `varchar(255)` unique, không phải `citext`. `users` không có cột khoá đăng nhập, khớp mục tiêu (đã xoá `failed_login_count`, `failed_login_started_at`, `locked_until`, `lock_cycles_24h`, `lock_cycles_started_at` ở migration `20261209090000_drop_login_lockout`).
-- Chưa có bảng: `warehouses`, `product_sales_stats`, `order_status_history`, `order_flags`, `cod_collections`, bảng của `fulfillment` (`provinces`, `wards`, `ghn_ward_mappings`, `shipments`, `shipment_events`), `refunds`, `returns`, `return_items`, `data_erasure_requests`, `data_access_logs`, `outbox_events`, `email_logs`, `settings`.
+- Auth: không còn `Role`, `RolePermission`, `UserRole` (bảng `roles`, `role_permissions`, `user_roles` đã xoá ở migration `20261209100000_drop_custom_roles`, Ticket 94); Vai trò của Tài khoản nội bộ là `users.role`. `auth_email_tokens` đã có (Ticket 96); `password_reset_tokens`/`email_verification_tokens` cũ đã xoá ở migration `20261209140000_drop_legacy_auth_tokens` (Ticket 103); `users.password_hash`, `users.phone` đã nullable và có `UserStatus.PENDING`. Liên kết Google còn theo cách cũ, chưa có `user_auth_providers` (chi tiết: [modules/auth.md §10](modules/auth.md#10-hiện-trạng-triển-khai-as-built)). `User.email` là `varchar(255)` unique, không phải `citext`. `users` không có cột khoá đăng nhập, khớp mục tiêu (đã xoá `failed_login_count`, `failed_login_started_at`, `locked_until`, `lock_cycles_24h`, `lock_cycles_started_at` ở migration `20261209090000_drop_login_lockout`).
+- Chưa có bảng: `warehouses`, `product_sales_stats`, `order_status_history`, `order_flags`, `cod_collections`, bảng của `fulfillment` (`provinces`, `wards`, `ghn_ward_mappings`, `shipments`, `shipment_events`), `refunds`, `returns`, `return_items`, `data_erasure_requests`, `data_erasure_request_orders`, `data_access_logs`, `outbox_events`, `email_logs`, `settings`.
