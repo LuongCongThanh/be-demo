@@ -12,6 +12,8 @@ blocked-by:
 
 **Nguồn:** US-1102, CMP-07, Ticket 36.
 
+**Vì sao chặn bởi 53, không phải 33:** chi tiết Đơn hàng back-office, nơi ghi log truy cập, do Ticket [53](53-staff-cod-order-operations.md) làm; Ticket [33](33-staff-order-operations.md) chỉ thêm Bàn giao GHN và các bước sau. Chi tiết và tìm Khách hàng theo số điện thoại do Ticket [101](101-back-office-customers.md) làm.
+
 - [ ] Ghi Staff, thời điểm và đối tượng dữ liệu khi mở chi tiết Khách hàng, mở chi tiết Đơn hàng hoặc tìm theo số điện thoại.
 - [ ] Không ghi khi chỉ mở danh sách đơn hoặc tìm theo email.
 - [ ] Tìm theo số điện thoại chỉ lưu HMAC, không lưu số điện thoại thô.

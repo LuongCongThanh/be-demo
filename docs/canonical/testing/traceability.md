@@ -168,7 +168,7 @@ Cột:
 
 | Mã      | Kịch bản                                                                                                                                             | Tầng | Mức | Task | Test         |
 | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | --- | ---- | ------------ |
-| US-1002 | Staff và Admin xem cấu hình; chỉ Admin sửa; lịch sử ghi giá trị trước/sau, người thực hiện và thời điểm                                              | A, I | P1  | 113  | Not assessed |
+| US-1002 | Chỉ Admin xem và sửa cấu hình; lịch sử ghi giá trị trước/sau, người thực hiện và thời điểm                                                           | A, I | P1  | 113  | Not assessed |
 | US-1003 | Doanh thu chỉ tính đơn Hoàn tất sau hoàn tiền; tách tiền hàng/phí ship; số liệu Đã giao riêng; Admin xuất đơn đã thu tiền cùng invoice info tùy chọn | A, I | P1  | 117  | Not assessed |
 | US-1004 | Admin xem phường/xã chưa ánh xạ sang GHN và số đơn bị ảnh hưởng; cập nhật ánh xạ hợp lệ để tiếp tục xử lý                                            | A, I | P1  | 32   | Not assessed |
 

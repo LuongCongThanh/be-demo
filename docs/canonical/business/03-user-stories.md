@@ -404,7 +404,7 @@ Luồng và sơ đồ của epic này: [07-identity-access.md](./07-identity-acc
 
 - AC1: Sửa được Phí ship dự phòng, ngưỡng miễn phí ship, hạn mức COD; mọi lần sửa được ghi lịch sử.
 - AC2: Thời gian Giữ hàng và hạn link thanh toán là cố định, không sửa được (BR-INV-05). Thông tin doanh nghiệp và các chính sách là nội dung tĩnh của Frontend ở MVP (xem [06-compliance.md](./06-compliance.md) mục 4).
-- AC3: Quản lý shop và Admin xem được ba giá trị cấu hình; chỉ Admin sửa được (business/02 §3.2).
+- AC3: Chỉ Admin xem và sửa được ba giá trị cấu hình cùng lịch sử thay đổi, qua Quyền `ADMINISTRATION_SETTINGS_VIEW` và `ADMINISTRATION_SETTINGS_MANAGE`; Quản lý shop không có hai Quyền này (business/02 §3.2).
 
 ### US-1003 · Báo cáo doanh thu cơ bản · P2
 
