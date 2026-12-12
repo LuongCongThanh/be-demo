@@ -5,7 +5,7 @@
 ## 1. Trách nhiệm
 
 - Sở hữu: Tính thử (`checkout_quotes`), Đơn hàng (`orders`), Dòng đơn hàng bản chụp (`order_items`), lịch sử trạng thái, Cờ cần xử lý trên đơn (`order_flags`).
-- Không sở hữu nhưng điều phối: lượt dùng Voucher (`voucher_usages`, thuộc `pricing` — gọi `pricing.recordUsage`/`releaseUsage`), phiên truy cập đơn của Khách vãng lai (`guest_order_sessions`, thuộc `identity` — gọi `identity.issueGuestOrderSession`/`verifyGuestOrderSession`).
+- Không sở hữu nhưng điều phối: lượt dùng Voucher (`voucher_usages`, thuộc `pricing` — gọi `pricing.recordUsage`/`releaseUsage`).
 - Điều phối checkout: gọi `catalog` (giá áp dụng), `cart`, `inventory` (giữ/trừ), `pricing` (Voucher), `fulfillment` (phí GHN), `payments` (tạo Thanh toán) — **qua interface của module đó, trong cùng transaction DB** (`ordering` mở `TransactionRunner.run()` một lần; adapter của module chủ bảng tự nhập vào giao dịch đó, không truyền `tx`), không truy cập bảng của module khác trực tiếp ([../02-modules.md](../02-modules.md)).
 - Không sở hữu: Thanh toán (`payments`), Hoàn tiền (`refunds-returns`), Vận đơn (`fulfillment`), Đổi trả (`refunds-returns`), Tồn kho (`inventory`). Các module đó báo kết quả về bằng lệnh chuyển trạng thái của `ordering`.
 
@@ -21,15 +21,13 @@ Chi tiết cột, ràng buộc, enum: [`../11-database.md` §4.6](../11-database
 
 `idempotency_keys` (chống tạo trùng khi retry) là hạ tầng dùng chung ([`../02-modules.md`](../02-modules.md) §2), `ordering` chỉ dùng với scope `checkout.place-order`.
 
-Phiên 30 phút của Khách vãng lai (`guest_order_sessions`) thuộc `identity`; `ordering` tạo qua interface của `identity`.
-
 ## 3. State machine
 
 Trạng thái và chuyển T1–T14 theo [`05-order-lifecycle.md`](../../business/05-order-lifecycle.md) §1–3. Cài đặt:
 
 - Một bảng chuyển trạng thái khai báo duy nhất trong code: `(from, to, transitionId, allowedActors, guard)`. **Mọi cặp không có trong bảng bị từ chối** (`409 INVALID_TRANSITION`).
 - Mỗi chuyển chạy trong một transaction: khoá dòng Order `FOR UPDATE` → kiểm tra `status` hiện tại và guard → `UPDATE orders SET status=:to WHERE id=:id AND status=:from` → tác động kèm theo (Tồn kho, Voucher, Hoàn tiền, khoản thu COD) → ghi history + outbox event `ordering.<transition>`.
-- Actor: `customer`/`guest` (T5, T7 trước `PACKING`), `staff` (T6–T9, T14; lý do bắt buộc với T7-bởi-Staff, T9, T14), `system` (T3, T4, T10–T13).
+- Actor: `customer` (T5, T7 trước `PACKING`), `staff` (T6–T9, T14; lý do bắt buộc với T7-bởi-Staff, T9, T14), `system` (T3, T4, T10–T13).
 - Trạng thái cuối `COMPLETED`, `CANCELLED`, `RETURNED_TO_SENDER` không có chuyển ra.
 
 | T      | Tác động kèm theo (module được gọi)                                                                                                                             |
@@ -51,19 +49,18 @@ Prefix `/api/v1` ([ADR 0002](../../adr/0002-uri-versioned-api-contract.md)). Chi
 
 Hiện chỉ có hai route `POST /checkout/quote` và `POST /checkout/orders/COD` (`checkout/storefront/controllers/checkout.controller.ts`). Các route còn lại chưa triển khai: tra cứu và xem đơn ([Ticket 30](../../../supporting/plan/tasks/todo/30-buyer-order-access.md)), huỷ ([Ticket 31](../../../supporting/plan/tasks/todo/31-buyer-cancellation.md)), back-office ([Ticket 33](../../../supporting/plan/tasks/todo/33-staff-order-operations.md), [Ticket 53](../../../supporting/plan/tasks/todo/53-staff-cod-order-operations.md)).
 
-| Method  | Path                                                                      | Actor                  | Ghi chú                                                                                                               |
-| ------- | ------------------------------------------------------------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `POST`  | `/checkout/quote`                                                         | guest, customer        | Tạo Tính thử có hạn từ các dòng hàng + địa chỉ + Voucher; không giữ hàng                                              |
-| `POST`  | `/checkout/orders/COD`                                                    | guest, customer        | Đặt đơn COD từ `quoteId`; bắt buộc `Idempotency-Key`                                                                  |
-| `GET`   | `/orders/:code`                                                           | owner / guest có phiên |                                                                                                                       |
-| `POST`  | `/orders/lookup`                                                          | guest                  | Mã đơn + SĐT → phiên 30 phút (`guest_order_sessions`, `origin = lookup`, qua `identity`); rate-limit theo IP (US-401) |
-| `POST`  | `/orders/:code/cancel`                                                    | owner / guest có phiên | T5, T7                                                                                                                |
-| `GET`   | `/me/orders`                                                              | customer               | US-402                                                                                                                |
-| `GET`   | `/admin/orders`                                                           | staff                  | Lọc theo trạng thái, Cờ (US-601)                                                                                      |
-| `POST`  | `/admin/orders/:id/confirm` · `/start-packing` · `/hand-over` · `/cancel` | staff                  | T6, T8, bàn giao (kích hoạt tạo Vận đơn), T7/T9/T14                                                                   |
-| `POST`  | `/admin/orders/:id/flags/:flagId/resolve`                                 | staff                  | Gỡ Cờ: ghi `resolved_at`, `resolved_by` (không xoá dòng)                                                              |
-| `GET`   | `/admin/orders/:id`                                                       | staff                  | Chi tiết đơn; đơn COD có `previousReturnedToSenderCount` (BR-ORD-11, mục 5.5)                                         |
-| `PATCH` | `/admin/orders/:id/contact`                                               | staff                  | Sửa họ tên, SĐT, địa chỉ chi tiết trước Bàn giao (BR-ORD-10, mục 5.4)                                                 |
+| Method  | Path                                                                      | Actor    | Ghi chú                                                                       |
+| ------- | ------------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------- |
+| `POST`  | `/checkout/quote`                                                         | customer | Tạo Tính thử có hạn từ Giỏ hàng, địa chỉ + Voucher; không giữ hàng            |
+| `POST`  | `/checkout/orders/COD`                                                    | customer | Đặt đơn COD từ `quoteId`; bắt buộc `Idempotency-Key`                          |
+| `GET`   | `/orders/:code`                                                           | owner    | Chỉ chủ Tài khoản của Đơn hàng                                                |
+| `POST`  | `/orders/:code/cancel`                                                    | owner    | T5, T7                                                                        |
+| `GET`   | `/me/orders`                                                              | customer | US-402                                                                        |
+| `GET`   | `/admin/orders`                                                           | staff    | Lọc theo trạng thái, Cờ (US-601)                                              |
+| `POST`  | `/admin/orders/:id/confirm` · `/start-packing` · `/hand-over` · `/cancel` | staff    | T6, T8, bàn giao (kích hoạt tạo Vận đơn), T7/T9/T14                           |
+| `POST`  | `/admin/orders/:id/flags/:flagId/resolve`                                 | staff    | Gỡ Cờ: ghi `resolved_at`, `resolved_by` (không xoá dòng)                      |
+| `GET`   | `/admin/orders/:id`                                                       | staff    | Chi tiết đơn; đơn COD có `previousReturnedToSenderCount` (BR-ORD-11, mục 5.5) |
+| `PATCH` | `/admin/orders/:id/contact`                                               | staff    | Sửa họ tên, SĐT, địa chỉ chi tiết trước Bàn giao (BR-ORD-10, mục 5.4)         |
 
 ## 5. Luồng
 
@@ -80,7 +77,7 @@ Hai bước theo BR-ORD-07 và [ADR 0013](../../adr/0013-checkout-must-match-con
    5. Sinh `orders.order_number`; tạo `orders` + `order_items` bản chụp, phân bổ Voucher (§6 dưới).
    6. Giữ hàng (online, T1) hoặc trừ Tồn kho → Hàng chờ xuất (COD, T2), khoá Biến thể theo `variant_id` tăng dần; thiếu → rollback, `409 OUT_OF_STOCK` + danh sách (BR-INV-06).
    7. Gọi `payments.createPending` (online) / `payments.createCodReceivable` (`cod_collections` `pending`).
-   8. Giỏ `active → checked_out` qua `cart.markCheckedOut` (chưa triển khai: [Ticket 87](../../../supporting/plan/tasks/todo/87-checkout-locks-and-closes-cart.md)); ghi history + outbox; với guest gọi `identity.issueGuestOrderSession(orderId)` → `guest_order_sessions` 30 phút (`origin = checkout`).
+   8. Giỏ `active → checked_out` qua `cart.markCheckedOut` (chưa triển khai: [Ticket 87](../../../supporting/plan/tasks/todo/87-checkout-locks-and-closes-cart.md)); ghi history + outbox.
    9. Commit; lưu response vào bản ghi idempotency.
 3. Online: client gọi `payments` để lấy link VNPay/MoMo (hạn phút 10, không cấp mới từ phút 7 — BR-INV-05).
 
@@ -90,7 +87,7 @@ Hai bước theo BR-ORD-07 và [ADR 0013](../../adr/0013-checkout-must-match-con
 - Giá khuyến mãi đang hiệu lực, tồn kho bán được (`quantity - reserved_quantity`), Voucher, miễn phí ship sau giảm và hạn mức COD được tính ở backend. GHN chưa tích hợp trong source; hiện dùng Phí ship dự phòng 30.000đ và đánh dấu trên quote/đơn.
 - `POST /api/v1/checkout/orders/COD` khoá quote, Biến thể, tồn kho và Voucher; đối chiếu fingerprint trong 15 phút; trong một transaction tạo Order + snapshot dòng, trừ tồn và ghi `awaiting_dispatch_items`, ghi Voucher usage và lưu response idempotency. Chỉ phương thức COD được đặt trong slice này.
 - Code nằm ở module `checkout` (kiến trúc chung, task 46): `CheckoutQuoteService` (Tính thử) và `PlaceCodOrderService` (đặt đơn trong `TransactionRunner.run()`) dùng chung `CheckoutCalculatorService`. Checkout chỉ ghi bảng của mình (`checkout_quotes`, `orders`, `order_items`); dữ liệu và thao tác của module khác đi qua `CatalogService.getPurchasableVariants`, `InventoryService.getAvailability` / `commitStockForOrder`, `VoucherService.evaluate` / `recordUsage` và port `IdempotencyStore`.
-- `quote_id` nullable trong source để giữ tương thích với các Order legacy chưa có quote; mọi Order mới qua checkout có quote duy nhất. Xác thực địa chỉ theo danh mục hành chính và gắn đơn Guest theo email sẽ được nối khi các module fulfillment/customer tương ứng được triển khai.
+- `quote_id` nullable trong source để giữ tương thích với các Order legacy chưa có quote; mọi Order mới qua checkout có quote duy nhất. Xác thực địa chỉ theo danh mục hành chính sẽ được nối khi module fulfillment được triển khai. [Ticket 105](../../../supporting/plan/tasks/todo/105-remove-guest-checkout.md) gỡ checkout chưa đăng nhập; mọi Order mới phải có Tài khoản, còn Order lịch sử chưa gắn vẫn giữ `user_id = null`.
 
 ```mermaid
 sequenceDiagram
@@ -133,15 +130,13 @@ sequenceDiagram
 
 ### 5.2. Huỷ đơn
 
-- Người mua (customer hoặc guest có phiên): T5 từ `PENDING_PAYMENT`, T7 từ `PLACED`/`CONFIRMED`; không cần lý do. Từ `PACKING` trở đi bị từ chối (T8).
+- Khách hàng là chủ đơn: T5 từ `PENDING_PAYMENT`, T7 từ `PLACED`/`CONFIRMED`; không cần lý do. Từ `PACKING` trở đi bị từ chối (T8).
 - Staff: T7, T9, T14 với lý do bắt buộc. T9 bị từ chối khi Vận đơn đang `creating`/`creation_unknown` (business/05 §4.5) — `ordering` hỏi `fulfillment.hasPendingCreation`.
 - Chỉ huỷ cả đơn (BR-ORD-05).
 
-### 5.3. Truy cập của Khách vãng lai
+### 5.3. Đơn hàng lịch sử chưa gắn Tài khoản
 
-- Sau khi đặt: phiên 30 phút do `identity` tạo (`guest_order_sessions`, token ngắn hạn gắn `order_id`, chỉ lưu hash) trả về cho client.
-- Tra cứu: `orders.order_number` + SĐT chuẩn hoá khớp → `identity.issueGuestOrderSession` tạo phiên mới 30 phút; sai → luôn `404` chung, đếm sai theo IP (US-401).
-- Gắn đơn vào Tài khoản (BR-ORD-08): khi email được xác thực (kể cả Google), một handler của event `identity.email-verified` gán `user_id` cho các đơn có email trùng (không phân biệt hoa thường) và `user_id IS NULL`; lúc đặt đơn, nếu email đã thuộc Tài khoản xác thực thì gán ngay. Không bao giờ gán theo SĐT.
+Đơn hàng cũ có `user_id IS NULL` được giữ nguyên và không có route tra cứu storefront hoặc liên kết tự động. Staff chỉ dùng mã đơn, số điện thoại cùng thông tin phù hợp để xác minh yêu cầu hỗ trợ theo CMP-05.9; ghi nhận từng đơn đã xác minh vào phạm vi yêu cầu. Không gán đơn vào Tài khoản và không gom hồ sơ chỉ theo số điện thoại.
 
 ### 5.4. Sửa thông tin giao hàng (BR-ORD-10)
 
@@ -150,7 +145,7 @@ sequenceDiagram
 1. Khoá dòng Order (`SELECT … FOR UPDATE`). Cho phép khi `status IN ('PLACED','CONFIRMED','PACKING')` và Vận đơn chưa ở `creating`, `creation_unknown` hay đã tạo: cùng điều kiện với T9 (`fulfillment.hasShipmentInProgress`, [business/05 §4.8](../../business/05-order-lifecycle.md)). Không thoả → 409, không đổi gì.
 2. Chuẩn hoá SĐT như lúc đặt; cập nhật các trường được gửi.
 3. Ghi `audit_logs` (`action = order.contact-update`, `before`/`after` chỉ gồm trường đổi, `actor_user_id`).
-4. SĐT liên hệ đổi: thu hồi các `guest_order_sessions` `origin = lookup` của đơn qua `identity`, để số cũ hết tác dụng ngay; tra cứu sau đó (`POST /orders/lookup`) so với `orders.contact_phone` hiện tại.
+4. Việc đổi số điện thoại liên hệ không thay đổi chủ Tài khoản và không mở quyền truy cập đơn cho người khác; yêu cầu hỗ trợ đối với hồ sơ lịch sử được xác minh riêng theo CMP-05.9.
 
 Lượt dùng Voucher không đổi: `voucher_usages.phone` là số lúc đặt và là cột BR-VCH-07 đếm ([`pricing-promotions` repository](../../../../src/modules/voucher/infrastructure/prisma-voucher.repository.ts) lọc theo `phone` của lượt dùng). Sau Bàn giao, sửa địa chỉ làm ở phía GHN, ngoài hệ thống.
 
@@ -180,6 +175,6 @@ Thuật toán ở `business/04-business-rules.md` §5 ("Phân bổ Voucher về 
 | --------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------- |
 | Huỷ đơn `PENDING_PAYMENT` quá hạn | Mỗi phút | Chọn đơn có Giữ hàng hết hạn, mỗi đơn T4 trong transaction riêng có khoá; tạm dừng khi hàng đợi IPN dồn ứ (§4.1) |
 | `DELIVERED` → `COMPLETED`         | Mỗi giờ  | T13 cho đơn đủ 7×24h và không có Đổi trả mở                                                                      |
-| Dọn Tính thử hết hạn              | Mỗi ngày | Xoá `checkout_quotes` hết hạn không gắn đơn (`guest_order_sessions` do job của `identity` dọn)                   |
+| Dọn Tính thử hết hạn              | Mỗi ngày | Xoá `checkout_quotes` hết hạn không gắn đơn                                                                      |
 
 Lịch và cơ chế chạy job: [../07-async-events-jobs.md](../07-async-events-jobs.md).

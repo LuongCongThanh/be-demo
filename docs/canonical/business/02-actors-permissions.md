@@ -76,7 +76,8 @@ Cột Khách hàng là Khách hàng Hoạt động đang đăng nhập.
 | Đặt giá bán và Giá khuyến mãi                                                                                               | —            | ✅    |
 | Tạo, sửa, vô hiệu Voucher                                                                                                   | —            | ✅    |
 | Mời, gửi lại Lời mời, sửa họ tên và email, vô hiệu hoá và bật lại Tài khoản Quản lý shop                                    | —            | ✅    |
-| Cấu hình vận hành: Phí ship dự phòng, Ngưỡng miễn phí ship, Hạn mức COD (thời gian Giữ hàng là cố định, không cấu hình)     | —            | ✅    |
+| Xem cấu hình vận hành: Phí ship dự phòng, Ngưỡng miễn phí ship, Hạn mức COD                                                 | ✅           | ✅    |
+| Sửa cấu hình vận hành: Phí ship dự phòng, Ngưỡng miễn phí ship, Hạn mức COD (thời gian Giữ hàng là cố định, không cấu hình) | —            | ✅    |
 | Sửa ánh xạ phường/xã sang GHN                                                                                               | —            | ✅    |
 | Xem báo cáo Doanh thu, xuất danh sách đơn đã thu tiền cho kế toán                                                           | —            | ✅    |
 

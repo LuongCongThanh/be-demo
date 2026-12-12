@@ -60,7 +60,7 @@ MVP không gọi API hoàn tiền: Staff hoàn trên trang quản trị của C�
 ## 3. Email
 
 - Adapter `MailSender` (SMTP/API); gửi qua worker, không gửi trong request.
-- Template theo ngôn ngữ Khách hàng chọn (vi/en); tên Sản phẩm luôn tiếng Việt (BR-NTF-02). Khách vãng lai không có email thì không gửi (BR-NTF-03).
+- Template theo ngôn ngữ Khách hàng chọn (vi/en); tên Sản phẩm luôn tiếng Việt (BR-NTF-02). Chỉ gửi email giao dịch; MVP không gửi email marketing (CMP-03).
 - Mỗi lần gửi ghi `email_logs` (`sent`/`failed`/`cancelled`); thời hạn lưu theo [business/06 §5](../business/06-compliance.md) — xem [07-async-events-jobs.md](./07-async-events-jobs.md) §3.2.
 
 ## 4. Vận chuyển: GHN

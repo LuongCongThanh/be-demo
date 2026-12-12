@@ -25,8 +25,8 @@ Cross-repo blocked by: —
 
 **Ngoài phạm vi.**
 
-- Ghi lịch sử truy cập khi mở chi tiết và khi tìm theo số điện thoại (CMP-07, US-1301 AC4): Ticket [36](./36-compliance-operations-reporting.md). Ticket này để lại một điểm gọi rõ ràng trong handler chi tiết và handler danh sách.
-- Trạng thái Đã ẩn danh và `409` tương ứng: Ticket 36.
+- Ghi lịch sử truy cập khi mở chi tiết và khi tìm theo số điện thoại (CMP-07, US-1301 AC4): Ticket [116](./116-personal-data-access-logs.md). Ticket này để lại một điểm gọi rõ ràng trong handler chi tiết và handler danh sách.
+- Trạng thái Đã ẩn danh và `409` tương ứng: Ticket [114](./114-account-data-erasure.md).
 - Danh sách đơn đã gắn với Khách hàng: CMS gọi `GET /admin/orders?customerId=…` của Ticket [53](./53-staff-cod-order-operations.md). `user-profile` không gọi `ordering`/`checkout`, vì sơ đồ đích đã có chiều `ordering → user-profile` ([02-modules.md §3](../../../../canonical/architecture/02-modules.md#3-quy-tắc-phụ-thuộc)); gọi ngược sẽ tạo vòng.
 - Màn hình CMS (CMS Ticket 16).
 

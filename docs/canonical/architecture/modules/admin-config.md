@@ -26,11 +26,12 @@ Hàm không nhận `tx`: caller bọc lời gọi trong `TransactionRunner.run()
 
 ## 4. API
 
-| Method  | Path                   | Actor        | Ghi chú                                       |
-| ------- | ---------------------- | ------------ | --------------------------------------------- |
-| `GET`   | `/admin/settings`      | staff, admin |                                               |
-| `PATCH` | `/admin/settings/:key` | admin        | Ghi audit với giá trị trước/sau (US-1002 AC1) |
-| `GET`   | `/admin/audit-logs`    | admin        | Lọc theo actor, đối tượng, thời gian          |
+| Method  | Path                      | Actor        | Ghi chú                                       |
+| ------- | ------------------------- | ------------ | --------------------------------------------- |
+| `GET`   | `/admin/settings`         | staff, admin | Xem giá trị cấu hình (US-1002 AC3)            |
+| `PATCH` | `/admin/settings/:key`    | admin        | Ghi audit với giá trị trước/sau (US-1002 AC1) |
+| `GET`   | `/admin/settings/history` | staff, admin | Xem lịch sử thay đổi cấu hình                 |
+| `GET`   | `/admin/audit-logs`       | admin        | Lọc theo actor, đối tượng, thời gian          |
 
 ## 5. Luồng
 
@@ -46,8 +47,8 @@ Không có. Thời hạn lưu audit log theo [business/06](../../business/06-com
 
 ## 8. Bao phủ
 
-US-1002; business/02 §4; BR-PAY-06.
+US-1002; business/02 §4; BR-PAY-06; [Ticket 113](../../../supporting/plan/tasks/todo/113-admin-settings-history.md).
 
 ## 9. Câu hỏi mở
 
-- Staff có được xem `/admin/settings` không? Business chỉ nói Admin sửa — đề xuất: Staff xem, Admin sửa.
+Không còn câu hỏi mở cho MVP.

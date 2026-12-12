@@ -12,7 +12,7 @@
 - Sở hữu: các cột đăng nhập của `users` (email, mật khẩu, `google_subject`, Trạng thái Tài khoản, `session_version`, loại Tài khoản), Phiên đăng nhập (refresh token), token gửi qua email (Link kích hoạt, Lời mời, đặt lại mật khẩu), Vai trò và Quyền.
 - Không sở hữu: Hồ sơ (họ tên, số điện thoại, ngôn ngữ), sổ địa chỉ và việc Admin quản lý Tài khoản. Các phần đó thuộc [`user-profile`](./user-profile.md), module này gọi sang `auth` qua `AuthService` mỗi khi cần tạo Tài khoản, đổi Trạng thái hay thu hồi phiên ([ADR 0023](../../adr/0023-split-identity-into-auth-and-user-profile.md)).
 - Quy tắc: mỗi email thuộc **một** Tài khoản (không phân biệt hoa thường); Tài khoản nội bộ có đúng một Vai trò `staff` hoặc `admin` và không dùng được storefront ([ADR 0005](../../adr/0005-four-actor-authorization-model.md)).
-- Không sở hữu: đơn của Khách vãng lai, audit log (`admin-config`).
+- Không sở hữu dữ liệu Đơn hàng hoặc audit log (`admin-config`).
 
 ## 2. Mô hình (thiết kế mục tiêu)
 
@@ -22,7 +22,6 @@ Chi tiết cột, ràng buộc, enum: [`../11-database.md` §4.1](../11-database
 - `refresh_tokens` — Phiên đăng nhập, xoay vòng
 - `auth_email_tokens` — token một lần gửi qua email, loại activation/password_reset/invitation (96/97); `password_reset_tokens` và `email_verification_tokens` cũ đã gỡ ở Ticket 103
 - Không có bảng Vai trò: `roles`, `role_permissions`, `user_roles` đã bỏ theo [ADR 0022](../../adr/0022-two-fixed-roles-and-link-based-activation.md) (migration `20261209100000_drop_custom_roles`, Ticket 94); Vai trò là `users.role`
-- `guest_order_sessions` — phiên 30 phút của Khách vãng lai với một đơn
 
 `audit_logs` thuộc `admin-config`; `auth` ghi vào qua port `AuditLog`.
 
@@ -30,16 +29,13 @@ Chi tiết cột, ràng buộc, enum: [`../11-database.md` §4.1](../11-database
 
 Hàm không nhận `tx`: caller bọc lời gọi trong `TransactionRunner.run()` và adapter của module này tự nhập vào giao dịch đang mở ([module-architecture-conventions.md §6](../../conventions/module-architecture-conventions.md#6-transaction)).
 
-| Hàm                                                                           | Dùng bởi                                |
-| ----------------------------------------------------------------------------- | --------------------------------------- |
-| `AuthModule` export `PassportModule` (strategy `jwt`)                         | Guard `@Authorize` của mọi module       |
-| `AuthService.createStaffAccount`, `AuthService.changeStatus`                  | `user-profile` (§10)                    |
-| `findVerifiedUserByEmail(email)`                                              | `ordering` (gắn đơn lúc đặt, BR-ORD-08) |
-| `issueGuestOrderSession(orderId)` / `verifyGuestOrderSession(token, orderId)` | `ordering`                              |
+| Hàm                                                                   | Dùng bởi                          |
+| --------------------------------------------------------------------- | --------------------------------- |
+| `AuthModule` export `PassportModule` (strategy `jwt`)                 | Guard `@Authorize` của mọi module |
+| `AuthService.createStaffAccount`, `AuthService.changeStatus`          | `user-profile` (§10)              |
+| Các hàm ngoài `AuthService` là hợp đồng mục tiêu, chưa có trong code. |
 
-Các hàm ngoài `AuthService` là hợp đồng mục tiêu, chưa có trong code.
-
-Bằng chứng đồng ý thuộc `compliance`, không thuộc Auth. Auth dùng Port đọc/ghi bằng chứng; adapter do compliance sở hữu được ghép tại composition root, nhập vào transaction đang mở. Đây là ngoại lệ phụ thuộc có giới hạn ở [ADR 0026](../../adr/0026-auth-legacy-consent-and-coordinated-release.md), không import ngược Nest module. 103 triển khai trước khi 36 tích hợp checkout.
+Bằng chứng đồng ý thuộc `compliance`, không thuộc Auth. Auth dùng Port đọc/ghi bằng chứng; adapter do compliance sở hữu được ghép tại composition root, nhập vào transaction đang mở. Đây là ngoại lệ phụ thuộc có giới hạn ở [ADR 0026](../../adr/0026-auth-legacy-consent-and-coordinated-release.md), không import ngược Nest module. 103 triển khai đăng ký/kích hoạt; 98 dùng lại cho Google. Checkout không xin đồng ý mới (ADR 0027); Ticket 112 dùng cơ chế này cho lựa chọn marketing trong tài khoản.
 
 ## 4. API (thiết kế mục tiêu)
 
@@ -134,13 +130,13 @@ Không có endpoint HTTP hay CLI. Admin được tạo một lần bằng seed: 
 
 ## 7. Job mục tiêu
 
-| Job               | Tần suất | Hành vi                                                                                                                                   |
-| ----------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Dọn token hết hạn | Mỗi ngày | Dọn refresh token và `guest_order_sessions` quá hạn; không xoá lịch sử `auth_email_tokens` theo job cũ vì cần trạng thái Lời mời (103/97) |
+| Job               | Tần suất | Hành vi                                                                                                                 |
+| ----------------- | -------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Dọn token hết hạn | Mỗi ngày | Dọn refresh token hết hạn/đã dùng; không xoá lịch sử `auth_email_tokens` theo job cũ vì cần trạng thái Lời mời (103/97) |
 
 ## 8. Bao phủ mục tiêu
 
-US-501–503, US-507, US-508, US-1201–1205; business/02 §1–2, §4; ADR 0005, ADR 0011, ADR 0022.
+US-501–503, US-507, US-508, US-1201–1205; business/02 §1–2, §4; ADR 0005, ADR 0022, ADR 0027.
 
 ## 9. Câu hỏi mở của thiết kế mục tiêu
 
@@ -183,4 +179,4 @@ Link đặt mật khẩu dùng chung chạy theo Ticket 96: bảng `auth_email_t
 - Chưa chuyển dữ liệu cũ sang `PENDING` theo 104. Đăng nhập bằng mật khẩu vẫn cần `email_verified_at`, nên Khách hàng cũ chưa xác thực email chỉ vào được qua quên mật khẩu.
 - CMS còn module `src/modules/roles/` và `InternalAccountRoles.vue` gọi 9 route Vai trò đã gỡ, và có thể còn đọc Quyền từ JWT thay vì `GET /me` (CMS Ticket 12).
 - Đăng nhập Google (`POST /auth/google`, `data/google/google-oauth-identity.verifier.ts`, kiểm `audience` = `GOOGLE_CLIENT_ID`, thiếu biến → 401) liên kết qua cột `users.google_subject`, chưa có `user_auth_providers`. Hành vi đồng ý và kích hoạt theo §5.2 (Ticket 98); Storefront chưa gửi `consent` và chưa xử lý `consent_required` của route này.
-- Outbox và sự kiện (§6), phiên Khách vãng lai, job dọn token (§7) chưa có. Bảng `users` chia sở hữu theo cột với `user-profile` nhưng chưa có luật lint chặn module khác ghi cột đăng nhập ([Ticket 57](../../../supporting/plan/tasks/todo/57-users-table-ownership.md)).
+- Outbox và sự kiện (§6), job dọn token (§7) chưa có. `guest_order_sessions` không thuộc thiết kế mục tiêu theo ADR 0027. Bảng `users` chia sở hữu theo cột với `user-profile` nhưng chưa có luật lint chặn module khác ghi cột đăng nhập ([Ticket 57](../../../supporting/plan/tasks/todo/57-users-table-ownership.md)).

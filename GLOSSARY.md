@@ -260,6 +260,10 @@ _Tránh_: preview, cart summary, báo giá
 Cam kết mua của một Người mua, có Mã đơn, Dòng đơn hàng, địa chỉ giao và một phương thức thanh toán.
 _Tránh_: purchase, transaction, giao dịch
 
+**Đơn hàng lịch sử chưa gắn Tài khoản** (`LegacyUnlinkedOrder`):
+Đơn hàng được tạo trước khi hệ thống bắt buộc đăng nhập để mua; đơn được giữ nguyên chủ thể chưa xác định và không tự gắn vào Tài khoản nào.
+_Tránh_: Đơn hàng vãng lai mới
+
 **Mã đơn** (`OrderCode`):
 Mã công khai, ngẫu nhiên, không đoán được của Đơn hàng, dạng `FS<YYMM>-XXXXXX`.
 _Tránh_: order id, số đơn
@@ -391,6 +395,10 @@ _Tránh_: accept terms
 **Bằng chứng đồng ý** (`ConsentEvidence`):
 Bản ghi một lần **Người mua** đồng ý hoặc rút đồng ý, gắn với mục đích, phiên bản chính sách đang hiệu lực lúc ghi, thời điểm và kênh thu thập. Việc nhập email của một **Tài khoản** đã có vào form đăng ký không phải bằng chứng chủ **Tài khoản** đó đã đồng ý.
 _Tránh_: cờ đã đồng ý, checkbox (khi nói về bằng chứng)
+
+**Đồng ý email marketing** (`MarketingConsent`):
+Lựa chọn riêng, tự nguyện của **Người mua** về email tiếp thị; không phải đồng ý xử lý dữ liệu để thực hiện đơn hàng và có thể thay đổi hoặc rút lại trong cài đặt Tài khoản.
+_Tránh_: đồng ý giao dịch, gộp với đồng ý xử lý dữ liệu
 
 **Yêu cầu xoá dữ liệu** (`ErasureRequest`):
 Yêu cầu của Người mua xoá hoặc ẩn danh dữ liệu cá nhân, trong giới hạn nghĩa vụ lưu trữ pháp lý. Trạng thái: Chờ xác minh (chỉ yêu cầu qua kênh hỗ trợ), Chờ, Đang xử lý, Hoàn tất, Từ chối (xác minh thất bại, CMP-05.8).
