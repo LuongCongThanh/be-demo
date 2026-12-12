@@ -202,7 +202,8 @@ sequenceDiagram
     KH->>QL: Gửi yêu cầu và mã từng Đơn hàng lịch sử
     QL->>HT: Tạo Yêu cầu hỗ trợ (user_id = null)
     loop Từng Đơn hàng được yêu cầu
-        QL->>HT: Đối chiếu mã đơn, SĐT lúc đặt và một chi tiết không công khai
+        QL->>HT: PUT mã đơn, SĐT lúc đặt và giá trị một chi tiết không công khai
+        HT->>HT: Tự đối chiếu trong bộ nhớ với dữ liệu Đơn hàng
         alt Cả ba kiểm tra đều khớp
             HT->>HT: Ghi hồ sơ đã xác minh, người và thời điểm
         else Có kiểm tra không khớp
@@ -223,7 +224,7 @@ sequenceDiagram
     end
 ```
 
-Không lưu giá trị thô của thông tin đối chiếu. Đơn đã gắn Tài khoản của cùng người yêu cầu thuộc một yêu cầu riêng trong Tài khoản (CMP-05.7).
+Không nhận cờ kết quả do client tự khai. Không lưu hoặc ghi giá trị thô của thông tin đối chiếu vào cơ sở dữ liệu, audit, log, trace hay thông báo lỗi; chỉ lưu kết quả kiểm tra, loại chi tiết, người xác minh và thời điểm. Đơn đã gắn Tài khoản của cùng người yêu cầu thuộc một yêu cầu riêng trong Tài khoản (CMP-05.7).
 
 ## 5. Truy vết
 

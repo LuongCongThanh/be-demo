@@ -46,14 +46,14 @@ Theo [ADR 0026](../../adr/0026-auth-legacy-consent-and-coordinated-release.md), 
 | `GET`   | `/admin/data-erasure-requests`                                  | staff, admin |                                                                                     |
 | `POST`  | `/admin/data-erasure-requests`                                  | staff, admin | Tạo yêu cầu hỗ trợ tài khoản (`userId` bắt buộc) hoặc đơn lịch sử (`userId: null`)  |
 | `POST`  | `/admin/data-erasure-requests/:id/verify`                       | staff, admin | Xác minh người yêu cầu của yêu cầu hỗ trợ tài khoản (`verified`, ghi `verified_by`) |
-| `PUT`   | `/admin/data-erasure-requests/:id/orders/:orderId/verification` | staff, admin | Ghi nhận kết quả ba kiểm tra; chỉ hồ sơ đạt được lưu và đưa vào phạm vi             |
+| `PUT`   | `/admin/data-erasure-requests/:id/orders/:orderId/verification` | staff, admin | Backend tự đối chiếu dữ liệu; chỉ hồ sơ đạt được lưu và đưa vào phạm vi             |
 | `POST`  | `/admin/data-erasure-requests/:id/reject`                       | staff, admin | Body `{ reason }`, bắt buộc không rỗng sau trim; lưu lý do và audit                 |
 | `POST`  | `/admin/data-erasure-requests/:id/process`                      | staff, admin | Bắt đầu xử lý (`processing`)                                                        |
 | `GET`   | `/admin/data-access-logs?subjectUserId=&orderId=`               | admin        | US-1102                                                                             |
 
 Body chọn một chủ thể: `{ userId }` cho yêu cầu hỗ trợ Tài khoản; `{ userId: null }` cho yêu cầu đơn lịch sử. Cả hai dùng `channel = support`. Không nhận mã đơn, số điện thoại hoặc giá trị đối chiếu khi tạo yêu cầu. Yêu cầu Tài khoản phải qua `POST .../:id/verify`; yêu cầu lịch sử chỉ thêm từng đơn qua `PUT .../:id/orders/:orderId/verification`.
 
-`PUT .../verification` nhận `{ orderCodeMatched, orderPhoneMatched, corroboratingDetailType, corroboratingDetailMatched }` và trả `{ orderId, included }`. Chỉ khi cả ba kết quả đều đạt mới tạo liên kết bất biến; gọi lại với cùng kết quả trả lại cùng kết quả, còn payload khác cho liên kết đã tạo trả `409`. Kết quả không đạt trả `included: false`, không lưu mã đơn hay dữ liệu đối chiếu; audit chỉ ghi nhận tổng quát hồ sơ bị loại. Yêu cầu lịch sử có ít nhất một liên kết đạt mới được xử lý; nếu không có liên kết đạt, Staff từ chối yêu cầu với lý do.
+`PUT .../verification` nhận `{ orderCode, phoneAtOrder, corroboratingDetail: { type, value } }` và trả `{ orderId, included }`. Backend tự so khớp mã đơn, số điện thoại lúc đặt và một chi tiết không công khai với dữ liệu của `:orderId`; không nhận cờ kết quả do client tự khai. `type` phải là loại chi tiết không công khai được hỗ trợ. Backend chỉ giữ các kết quả khớp, loại chi tiết, người và thời điểm của hồ sơ đạt; chỉ dùng giá trị nhận được trong bộ nhớ để đối chiếu, không lưu hoặc ghi chúng vào audit, log, trace hay thông báo lỗi. Chỉ khi cả ba kết quả đều đạt mới tạo liên kết bất biến; lần gọi lại cho cùng kết quả trả lại cùng kết quả, còn kết quả khác cho liên kết đã tạo trả `409`. Kết quả không đạt trả `included: false`; audit chỉ ghi nhận tổng quát hồ sơ bị loại. Yêu cầu lịch sử có ít nhất một liên kết đạt mới được xử lý; nếu không có liên kết đạt, Staff từ chối yêu cầu với lý do.
 
 ## 5. Luồng xoá dữ liệu
 
