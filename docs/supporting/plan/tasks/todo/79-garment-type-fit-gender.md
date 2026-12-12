@@ -16,7 +16,7 @@ blocked-by: []
 
 - Thêm vào Sản phẩm Loại trang phục (Áo vest, Quần âu, Gile, Sơ mi, Bộ vest, hoặc trống) và Phom (Ôm, Vừa, Rộng, hoặc trống). Hai cột nullable; migration không điền giá trị cho Sản phẩm cũ và không suy đoán từ tên.
 - API Admin tạo và sửa Sản phẩm nhận và trả hai trường này.
-- Kiểm ở Backend: Sản phẩm có Loại trang phục chỉ nhận Giới tính Nam hoặc Nữ. Bản Nháp được thiếu Phom để bổ sung sau (BR-CAT-28); Hàng có sẵn của Sản phẩm có Loại trang phục (trừ Bộ vest) cần Phom để hợp lệ khi đăng bán (BR-CAT-22). Ở ticket này mọi Sản phẩm đều là Hàng có sẵn; ticket 80 bổ sung hai Phương thức bán.
+- Kiểm ở Backend: Sản phẩm có Loại trang phục chỉ nhận Giới tính Nam hoặc Nữ. Bản Nháp được thiếu Phom để bổ sung sau (BR-CAT-28); Hàng có sẵn của Sản phẩm có Loại trang phục (trừ Bộ vest) cần Phom để hợp lệ khi đăng bán (BR-CAT-22). Ở ticket này mọi Sản phẩm đều là Hàng có sẵn và "đăng bán" là mọi thao tác làm Sản phẩm `active` qua API hiện có (tạo, `unarchive`); ticket 80 thêm `publish`, hai Phương thức bán và gom kiểm này vào điều kiện đăng bán chung.
 - Response Sản phẩm công khai trả Loại trang phục và Phom.
 - Cập nhật OpenAPI Contract (thêm trường, không phá).
 

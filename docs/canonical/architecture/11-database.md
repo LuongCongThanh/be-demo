@@ -345,6 +345,8 @@ IX `(category_id, status, published_at DESC)`.
 
 `weight_grams` nullable là schema mục tiêu của [Ticket 80](../../supporting/plan/tasks/todo/80-product-offerings-publish-rule.md): Nháp được bổ sung sau, Sản phẩm chỉ May đo và Bộ vest không cần cân nặng. Điều kiện Hàng có sẵn hợp lệ khi đăng bán được kiểm theo BR-CAT-20. Schema và DTO hiện tại vẫn bắt buộc cân nặng; chưa áp thay đổi này vào code hoặc migration.
 
+Chỉ gán Danh mục lá (BR-CAT-32) và tối thiểu 3 ảnh khi đăng bán (BR-CAT-29) không có ràng buộc DB riêng: Backend kiểm khi ghi, giữ đúng khi thao tác đồng thời bằng khoá hàng trong transaction ([Ticket 118](../../supporting/plan/tasks/todo/118-category-tree-leaf-only.md), [Ticket 80](../../supporting/plan/tasks/todo/80-product-offerings-publish-rule.md)).
+
 #### `sizes`, `colors`
 
 Danh sách dùng chung do Admin quản lý (BR-CAT-11, US-805).

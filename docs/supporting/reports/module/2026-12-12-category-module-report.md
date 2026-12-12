@@ -1,7 +1,7 @@
 # Báo cáo module Category — 2026-12-12
 
 > **Tài liệu bổ trợ:** ảnh chụp hiện trạng, không thay quy tắc nghiệp vụ hoặc API Contract.
-> Phạm vi: Category trong Backend `be-demo`, nhánh `dev`, HEAD `895e83a6`. Source Category không có thay đổi cục bộ trong lần khảo sát; workspace đang có các thay đổi tài liệu và `package-lock.json` từ trước.
+> Phạm vi: Category trong Backend `be-demo`, nhánh `dev` ngày 2026-12-12. Source Category không có thay đổi cục bộ trong lần khảo sát.
 
 ## 1. Kết luận
 

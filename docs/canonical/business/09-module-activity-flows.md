@@ -151,7 +151,7 @@ flowchart TD
     O -- "Chưa hoặc dịch lỗi" --> Q["Dùng tên Việt<br/>Admin có thể sửa hoặc thử dịch lại"]
 ```
 
-- Thứ tự mặc định là 0, cờ hiển thị mặc định bật. Không phải đợi ảnh hoặc bản dịch để lưu Danh mục.
+- Thứ tự mặc định là 0, cờ hiển thị mặc định bật (giá trị mặc định của schema hiện tại, [`categories`](../architecture/11-database.md)). Không phải đợi ảnh hoặc bản dịch để lưu Danh mục.
 - Slug cố định sau khi tạo; đổi tên hoặc đổi cha không đổi slug. Trùng slug lúc tạo bị từ chối.
 - Cha bị ẩn làm cả nhánh không hiện; điều đó không tự ngừng bán Sản phẩm thuộc nhánh. Danh mục không mang Giới tính; Giới tính là thuộc tính của Sản phẩm.
 - Quy tắc đích đã chốt: chỉ gán Sản phẩm vào Danh mục lá. Không thêm/chuyển con vào Danh mục đang có Sản phẩm gán trực tiếp ở bất kỳ trạng thái; Admin phải gán lại trước (BR-CAT-32). Code hiện tại chưa áp dụng hai ràng buộc này.
