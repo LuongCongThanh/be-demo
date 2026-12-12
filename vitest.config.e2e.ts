@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 
 // Local runs read .env.test (copy of .env.test.example) so e2e never picks up the dev DATABASE_URL
 // from .env. Variables already set (CI) win: loadEnvFile does not override them.
@@ -17,6 +17,7 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['**/*.e2e-spec.ts'],
+    exclude: [...configDefaults.exclude, '.claude/worktrees/**'],
     // Xoá file ghi nhận operation của lần chạy trước (`npm run e2e:contract-report`).
     globalSetup: ['./test/support/e2e-global-setup.ts'],
     // E2E specs share one PostgreSQL database and mutate global locale state.
