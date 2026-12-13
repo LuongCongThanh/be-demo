@@ -30,6 +30,8 @@ Trước khi kết luận:
 
 Nếu tài liệu được tham chiếu không tồn tại, ghi rõ trong verification gap. Không giả định nội dung thiếu.
 
+Khi review chạy qua một skill (ví dụ `/code-review` với hai trục Standards/Spec), dùng workflow và format của skill, nhưng tài liệu này thắng ở chỗ hai bên khác nhau.
+
 ## 4. Review Workflow
 
 ### A. Understand the change

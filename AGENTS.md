@@ -6,11 +6,8 @@ Before `git commit`, `git push`, `git worktree`, or `gh pr create`, read:
 
 - `CONTRIBUTING.md`
 - `.github/pull_request_template.md`
-- Run `npm run git-policy:test`
 
-### Matt Pocock skill artifacts
-
-For Matt Pocock planning/spec/report/retro/handoff skills, follow the output format defined by the invoked skill. This repository does not maintain a shared Matt Pocock artifact template.
+### Execution workflow
 
 For repository analysis, planning, implementation, documentation, Git, or GitHub tasks, follow [`docs/agents/execution-workflow.md`](docs/agents/execution-workflow.md). It is the source of truth for scope, preserving existing work, verification, and completion reports.
 
@@ -29,17 +26,12 @@ Apply this routing to ordinary prompts; the user does not need to type a slash c
 - A code review is requested → `code-review`, subject to the read-only policy below.
 - Implementing a feature, behavior change, or fix → the `feature` skill, which runs [`docs/agents/flows/feature.md`](docs/agents/flows/feature.md).
 - An explicitly requested PR → the `ship` skill, which runs [`docs/agents/flows/ship.md`](docs/agents/flows/ship.md). “Continue” alone never authorizes GitHub writes.
-- NestJS modules, controllers, providers, dependency injection, guards, security, or performance → `nestjs-best-practices`.
-- Prisma CLI, schema validation/formatting, client generation, migration commands, or migration status → `prisma-cli`. Treat `prisma-database-setup` as a legacy compatibility pointer; use current CLI guidance for actual commands.
-- Prisma Client CRUD, filters, relations, transactions, or raw SQL → `prisma-client-api`.
-- Vitest tests, mocks, coverage, configuration, or test selection → `vitest`.
-- Docker Compose services, health checks, dependency order, volumes, networks, environment, or overrides → `docker-compose-patterns`.
 - API authentication/authorization or OWASP API security review → `api-security-review` for read-only code/spec review. Active testing requires explicit authorization and a scoped, controlled test environment.
 - Ambiguous domain terms, entity boundaries, or relationships → `domain-modeling`, with `docs/agents/domain.md` for this repository's layout.
-- Postgres-level design or performance — column types, constraints, indexes, migration SQL, slow queries, `EXPLAIN`, locking, connection pooling → `supabase-postgres-best-practices`. Apply its rules through Prisma schema and migrations; its Supabase-specific notes (RLS via `auth.uid()`, Supabase dashboard) do not apply here.
 - Designing or changing an HTTP endpoint contract, DTO shape, error format, pagination, or idempotency → `api-and-interface-design`. The repository's `api-rules.md` convention (see `docs/canonical/conventions`) wins where they differ.
-- Writing, reviewing, or hardening `.github/workflows/*.yml` → `github-actions-hardening`. It reports findings; apply fixes only after the user approves them.
-- For fork-originated `pull_request` workflows, verify the repository's Actions fork-PR settings and effective token permissions; read-only tokens and withheld secrets are defaults, not guarantees.
+- `prisma-database-setup` is a legacy pointer: use `prisma-cli` for commands.
+- Apply `supabase-postgres-best-practices` through Prisma schema and migrations; its Supabase-only notes (RLS via `auth.uid()`, the dashboard) do not apply.
+- `github-actions-hardening` reports findings; fixes wait for the user's approval. For fork-originated `pull_request` workflows, verify the repository's Actions fork-PR settings and effective token permissions.
 
 Continue the current skill if its phase is still unresolved; otherwise select the next unfinished phase. Skip phases already completed, and skip the full pipeline for quick, well-specified work. If there is no active request, or multiple plausible requests to continue, ask one focused question. Invoke a named skill only if the active agent actually has it; otherwise follow the equivalent repository workflow and do not claim the skill was invoked.
 
@@ -94,16 +86,7 @@ Shared repository policy lives in this file and `docs/agents/` / `docs/canonical
 
 ## Shared AI Code Review
 
-Whenever any agent is asked to review code, including by a slash skill such as `/code-review`, or by phrases such as "review code", "review this PR", "review this branch", "review since X", or "review the current diff":
-
-1. Perform a read-only review.
-2. Follow this section as the repository review policy; use the invoked review skill's report format unless it conflicts with this policy.
-3. If a code-review skill or sub-agent is used, apply this section alongside its Standards/Spec workflow. Repository policy overrides the skill where they conflict.
-4. Read the relevant Task/User Story and acceptance criteria under `docs/supporting/plan/`, applicable business rules, architecture docs, ADRs and conventions.
-5. Prioritize correctness, security, data integrity, module boundaries, regressions and compatibility.
-6. Report only actionable findings backed by exact code and diff evidence.
-7. Separate confirmed defects from verification gaps.
-8. Do not edit, create, delete, commit, push, merge or rebase during review.
+Every code review, whether started by `/code-review` or by a request such as "review this PR", is read-only and follows [`docs/agents/code-review.md`](docs/agents/code-review.md): context to read, priorities, finding evidence and report format. That policy overrides a review skill where they conflict.
 
 ## Git Worktree Policy
 
@@ -111,20 +94,7 @@ Agents MUST NOT create, add, remove, or switch to a new Git worktree unless the 
 
 ## Git Commit Identity & AI Attribution Policy
 
-All AI agents MUST NOT identify themselves in Git commit metadata or commit messages.
-
-Prohibited:
-
-- AI/tool/agent names in subjects, bodies, footers or tags.
-- AI attribution trailers such as `Co-authored-by`, `Generated-by`, `Assisted-by`, `Reviewed-by` or equivalents.
-- AI-specific author/committer metadata or changing the authorized human identity.
-
-Required:
-
-- Follow Conventional Commits.
-- Describe the actual code change, not the tool used.
-- Preserve the authorized human Git identity.
-- Ask before committing if the authorized identity is unclear.
+Commits, PR titles and PR bodies credit the human contributor only: describe the change, keep the authorized human Git identity, and ask before committing when it is unclear. `scripts/git-policy.mjs` (commit-msg hook and CI) rejects AI tool names and attribution trailers.
 
 # `src/` conventions
 
