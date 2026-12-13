@@ -36,7 +36,7 @@ Ticket 03 "Xử lý chỗ thiếu của Tier 1":
 
 ### Việc cần làm
 
-1. **Chọn chỗ ghép dữ liệu, trước khi viết code.** Trình bày phương án cho người dùng chọn, rồi ghi quyết định (ADR nếu thêm chiều gọi mới; nếu không thì cập nhật `docs/canonical/architecture/modules/inventory.md` và `docs/canonical/architecture/02-modules.md`). Phương án gợi ý:
+1. **Chọn chỗ ghép dữ liệu, trước khi viết code.** Trình bày phương án cho người dùng chọn, rồi ghi quyết định (ADR nếu thêm chiều gọi mới; nếu không thì cập nhật `docs/canonical/architecture/modules/inventory.md` và `docs/canonical/architecture/01-system.md`). Phương án gợi ý:
    - (a) `catalog` phục vụ danh sách: lọc, tìm, sắp, phân trang Biến thể, gọi `InventoryService` lấy mức tồn của trang. Lọc dưới ngưỡng: `InventoryService` trả tập `variantId` có Số lượng bán được dưới ngưỡng, `catalog` lọc giao.
    - (b) `inventory` trả số liệu theo `variantId`, CMS tự ghép với `GET /admin/products` (đẩy việc ghép sang client).
    - Không chọn cách đọc thẳng bảng của module khác bằng SQL: trái quy tắc sở hữu bảng (ADR 0015).

@@ -50,7 +50,7 @@ API cập nhật phải xác định rõ: field không xuất hiện = giữ ngu
 - Không bỏ quên Promise; chỉ dùng `async` khi cần `await` hoặc hợp đồng trả Promise. Chỉ chuyển tiếp một Promise thì có thể return trực tiếp.
 - Dùng `Promise.all()` cho thao tác độc lập; không chạy song song các thao tác có thứ tự phụ thuộc hoặc cùng ghi dữ liệu có thể xung đột.
 - Không fire-and-forget khi chưa có chiến lược theo dõi lỗi, retry và quan sát trạng thái; không bắt lỗi bất đồng bộ rồi bỏ qua.
-- Tác vụ nền phải xác định cơ chế lưu trạng thái, retry, idempotency và xử lý khi tiến trình dừng giữa chừng (outbox: [07-async-events-jobs.md](../architecture/07-async-events-jobs.md)).
+- Tác vụ nền phải xác định cơ chế lưu trạng thái, retry, idempotency và xử lý khi tiến trình dừng giữa chừng (outbox: [04-data-flows.md](../architecture/04-data-flows.md)).
 
 ## 6. Lỗi, validation và nghiệp vụ
 

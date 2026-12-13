@@ -51,7 +51,7 @@ docs/
 ├── agents/             # execution workflow, flows/, workflows/, issue tracker, code review
 ├── canonical/          # TÀI LIỆU CHÍNH THỐNG
 │   ├── adr/            # quyết định đã chấp nhận
-│   ├── architecture/   # 01-…12- theo chủ đề, modules/<module>.md
+│   ├── architecture/   # 7 tài liệu hệ thống, 12 tài liệu module, README chung
 │   ├── business/       # tầm nhìn, actor, user story, BR-*, vòng đời Đơn hàng, tuân thủ
 │   ├── conventions/    # README + quy ước viết code theo chủ đề
 │   └── testing/        # README, strategy, traceability, quality-gates, audit, handbook-mapping
@@ -68,7 +68,7 @@ docs/
 
 - [`openapi/openapi.json`](openapi/openapi.json) là API Contract, nằm ngoài hai nhóm. Workflow tag Contract Version (`openapi-version.yml`) và client bên ngoài (CMS, Storefront, pin theo tag `openapi-vX.Y.Z`) đọc đúng đường dẫn này; không di chuyển. Repo là độc lập: [ADR 0028](canonical/adr/0028-standalone-repository.md).
 - `canonical/business/` là nguồn ưu tiên khi mâu thuẫn với `canonical/architecture/`, `canonical/adr/` hoặc `canonical/conventions/`.
-- `canonical/architecture/` đánh số theo chủ đề (`01-`…`12-`) và có `modules/<module>.md` cho từng module.
+- `canonical/architecture/` gồm 7 tài liệu hệ thống và 12 tài liệu module trong `modules/`; một [mục lục chung](canonical/architecture/README.md) hướng dẫn đọc. Số đầu tên file là mã chủ đề, không đánh lại số khi gộp.
 - `agents/` có thư mục con `flows/` (flow dùng chung `feature`, `ship`) và `workflows/` (adapter theo nền tảng); xem [ADR 0014](canonical/adr/0014-shared-agent-flow-native-adapters.md).
 - `supporting/reports/` chia theo loại báo cáo: `module/` (báo cáo hiện trạng một module) và `retro/` (retrospective). Vòng đời báo cáo theo [docs-structure](agents/docs-structure.md#loại-tài-liệu).
 - Ticket 29 (đang làm) vẫn là thư mục có `issues/` tới khi được chia thành nhiều Ticket; mọi Ticket khác là một file ([plan/README](supporting/plan/README.md#cấu-trúc)).

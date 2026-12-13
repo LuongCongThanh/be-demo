@@ -14,7 +14,7 @@ blocked-by: []
 
 ### Vấn đề
 
-ADR 0009, `architecture/04-data-consistency.md` và `architecture/modules/ordering.md` viết rằng checkout khoá dòng `carts` rồi đặt giỏ sang `CHECKED_OUT`. Code làm khác:
+ADR 0009, `architecture/04-data-flows.md` và `architecture/modules/ordering.md` viết rằng checkout khoá dòng `carts` rồi đặt giỏ sang `CHECKED_OUT`. Code làm khác:
 
 - `checkout/application/place-cod-order.service.ts:57` chỉ khoá quote.
 - `lockActiveCart` là hàm private của `CartService`, chỉ dùng khi sửa giỏ. `CartModule` không export gì cho checkout.

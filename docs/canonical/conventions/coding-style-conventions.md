@@ -38,7 +38,7 @@ Thứ tự ưu tiên khi phân vân hậu tố: có decorator Nest (`@Injectable
 
 ## 2. Cấu trúc thư mục và test
 
-Bộ khung thư mục trong module, vị trí file theo tầng/bề mặt và ranh giới module: [module-architecture-conventions.md §2](module-architecture-conventions.md#2-bộ-khung-thư-mục), [§7](module-architecture-conventions.md#7-ranh-giới-module-và-feature). Cây `src/`, thư mục dùng chung cấp ứng dụng (`common/`, `http/`, `security/`, `infrastructure/`) và quy tắc phụ thuộc giữa chúng: [02-modules.md §3–4](../architecture/02-modules.md#4-cấu-trúc-thư-mục). Không nhắc lại ở đây.
+Bộ khung thư mục trong module, vị trí file theo tầng/bề mặt và ranh giới module: [module-architecture-conventions.md §2](module-architecture-conventions.md#2-bộ-khung-thư-mục), [§7](module-architecture-conventions.md#7-ranh-giới-module-và-feature). Cây `src/`, thư mục dùng chung cấp ứng dụng (`common/`, `http/`, `security/`, `infrastructure/`) và quy tắc phụ thuộc giữa chúng: [01-system.md §8–9](../architecture/01-system.md#9-cấu-trúc-thư-mục). Không nhắc lại ở đây.
 
 ### 2.1 Test
 

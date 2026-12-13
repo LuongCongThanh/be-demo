@@ -4,7 +4,7 @@
 
 ## 1. Tổng quan
 
-PostgreSQL, 51 bảng chia theo module (xem [`architecture/02-modules.md`](./02-modules.md)). Mỗi bảng chỉ do **một** module ghi. Bảng dưới là nguồn duy nhất cho quyền sở hữu bảng; module khác chỉ đọc/ghi qua service công khai của module sở hữu ([02-modules.md §2](./02-modules.md#2-quyền-sở-hữu-dữ-liệu)). Tên module theo [02-modules.md §1](./02-modules.md#1-danh-sách-module-mục-tiêu); tiêu đề nhóm ở §4 chỉ để chia mục. Ngoại lệ duy nhất: `audit_logs` (chỉ thêm), module khác ghi qua hạ tầng `infrastructure/audit`.
+PostgreSQL, 51 bảng chia theo module (xem [`architecture/01-system.md`](01-system.md)). Mỗi bảng chỉ do **một** module ghi. Bảng dưới là nguồn duy nhất cho quyền sở hữu bảng; module khác chỉ đọc/ghi qua service công khai của module sở hữu ([01-system.md §7](01-system.md#7-quyền-sở-hữu-dữ-liệu)). Tên module theo [01-system.md §6](01-system.md#6-danh-sách-module-mục-tiêu); tiêu đề nhóm ở §4 chỉ để chia mục. Ngoại lệ duy nhất: `audit_logs` (chỉ thêm), module khác ghi qua hạ tầng `infrastructure/audit`.
 
 | Module             | Bảng                                                                                                                                                                                        |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -153,7 +153,7 @@ PostgreSQL **không** tự tạo index cho FK. Mọi FK đều có index, riêng
 
 - **Composite index cho listing**: đặt theo đúng cột filter + sort, ví dụ `orders(status, created_at DESC)`, `orders(user_id, created_at DESC)`, `products(category_id, status, created_at DESC)`.
 - **Partial unique**: viết bằng migration SQL tay nếu Prisma đang dùng chưa hỗ trợ `where` (Preview `partialIndexes` từ v7.4.0). Danh sách ở mục 5.2.
-- **CHECK** cho bất biến cục bộ một dòng (số lượng > 0, tồn kho ≥ 0, giá KM < giá bán…). Bất biến **liên dòng** nằm ở service trong transaction có khoá ([04-data-consistency.md](./04-data-consistency.md)).
+- **CHECK** cho bất biến cục bộ một dòng (số lượng > 0, tồn kho ≥ 0, giá KM < giá bán…). Bất biến **liên dòng** nằm ở service trong transaction có khoá ([04-data-flows.md](04-data-flows.md)).
 - **Tìm kiếm tên không dấu** (BR-CAT-13): cột sinh `products.search_name` = `lower(unaccent(name))` + index `pg_trgm` GIN.
 
 ---
@@ -402,21 +402,21 @@ Tối đa một Giá khuyến mãi hiệu lực mỗi thời điểm (BR-PRC-02)
 
 #### `vouchers`
 
-| Cột                    | Kiểu                   | Ràng buộc                            | Ghi chú                                                               |
-| ---------------------- | ---------------------- | ------------------------------------ | --------------------------------------------------------------------- |
-| id                     | uuid                   | PK                                   |                                                                       |
-| code                   | varchar(32)            | UK, NN, CHECK = upper(code)          | BR-VCH-09; không đổi sau khi tạo (BR-VCH-11)                          |
-| type                   | enum `PERCENT`/`FIXED` | NN                                   | BR-VCH-03                                                             |
-| value                  | bigint                 | NN, CHECK > 0 và ≤ 100 khi `PERCENT` | % hoặc số tiền                                                        |
-| max_discount           | bigint                 | CHECK null hoặc (`PERCENT` và > 0)   | chỉ `PERCENT`                                                         |
-| min_subtotal           | bigint                 | NN, default 0, CHECK ≥ 0             | BR-VCH-04                                                             |
-| total_limit            | int                    | CHECK null hoặc > 0                  | null = không giới hạn                                                 |
-| per_buyer_limit        | int                    | CHECK null hoặc > 0                  | BR-VCH-07                                                             |
-| used_count             | int                    | NN, default 0, CHECK ≥ 0             | đếm có khoá dòng ([04-data-consistency.md](./04-data-consistency.md)) |
-| starts_at, ends_at     | timestamptz            | NN, CHECK ends_at > starts_at        |                                                                       |
-| is_active              | boolean                | NN, default true                     |                                                                       |
-| created_by             | uuid                   | FK → users RESTRICT, NN              |                                                                       |
-| created_at, updated_at | timestamptz            | NN                                   |                                                                       |
+| Cột                    | Kiểu                   | Ràng buộc                            | Ghi chú                                                 |
+| ---------------------- | ---------------------- | ------------------------------------ | ------------------------------------------------------- |
+| id                     | uuid                   | PK                                   |                                                         |
+| code                   | varchar(32)            | UK, NN, CHECK = upper(code)          | BR-VCH-09; không đổi sau khi tạo (BR-VCH-11)            |
+| type                   | enum `PERCENT`/`FIXED` | NN                                   | BR-VCH-03                                               |
+| value                  | bigint                 | NN, CHECK > 0 và ≤ 100 khi `PERCENT` | % hoặc số tiền                                          |
+| max_discount           | bigint                 | CHECK null hoặc (`PERCENT` và > 0)   | chỉ `PERCENT`                                           |
+| min_subtotal           | bigint                 | NN, default 0, CHECK ≥ 0             | BR-VCH-04                                               |
+| total_limit            | int                    | CHECK null hoặc > 0                  | null = không giới hạn                                   |
+| per_buyer_limit        | int                    | CHECK null hoặc > 0                  | BR-VCH-07                                               |
+| used_count             | int                    | NN, default 0, CHECK ≥ 0             | đếm có khoá dòng ([04-data-flows.md](04-data-flows.md)) |
+| starts_at, ends_at     | timestamptz            | NN, CHECK ends_at > starts_at        |                                                         |
+| is_active              | boolean                | NN, default true                     |                                                         |
+| created_by             | uuid                   | FK → users RESTRICT, NN              |                                                         |
+| created_at, updated_at | timestamptz            | NN                                   |                                                         |
 
 #### `voucher_usages`
 
@@ -723,7 +723,7 @@ ADR 0006. Gắn với đúng **một** nguồn tiền đã nhận (BR-REF-01).
 | refunded_at             | timestamptz                                                                                          |                               |                                                                                                    |
 | created_at              | timestamptz                                                                                          | NN                            |                                                                                                    |
 
-CHECK đúng một trong `payment_id`/`cod_collection_id`. CHECK khi `status = 'refunded'`: có `payment_id` thì `gateway_refund_ref` NN; có `cod_collection_id` thì `bank_transfer_ref` và `receiving_account_last4` NN. **Không có cột số tài khoản ngân hàng đầy đủ** và không lưu tên chủ tài khoản (ADR 0018). UK `(payment_id, reason, return_id)` (NULLS NOT DISTINCT) → một thao tác một yêu cầu (BR-REF-06); đơn COD dùng UK `(cod_collection_id, reason, return_id)` (NULLS NOT DISTINCT) tương tự. Tổng ≤ số thực nhận: kiểm tra ở service ([04-data-consistency.md](./04-data-consistency.md)).
+CHECK đúng một trong `payment_id`/`cod_collection_id`. CHECK khi `status = 'refunded'`: có `payment_id` thì `gateway_refund_ref` NN; có `cod_collection_id` thì `bank_transfer_ref` và `receiving_account_last4` NN. **Không có cột số tài khoản ngân hàng đầy đủ** và không lưu tên chủ tài khoản (ADR 0018). UK `(payment_id, reason, return_id)` (NULLS NOT DISTINCT) → một thao tác một yêu cầu (BR-REF-06); đơn COD dùng UK `(cod_collection_id, reason, return_id)` (NULLS NOT DISTINCT) tương tự. Tổng ≤ số thực nhận: kiểm tra ở service ([04-data-flows.md](04-data-flows.md)).
 
 #### `returns`
 
@@ -776,7 +776,7 @@ UK `(return_id, order_item_id)`. Tổng `quantity_accepted` qua mọi lần Đ�
 
 #### `ghn_ward_mappings`
 
-US-1004, [06-integrations.md](./06-integrations.md) §4.2. Bỏ bảng này nếu GHN nhận địa chỉ 2 cấp.
+US-1004, [fulfillment.md](modules/fulfillment.md#102-địa-chỉ-2-cấp-và-ánh-xạ-sang-ghn) §10.2. Bỏ bảng này nếu GHN nhận địa chỉ 2 cấp.
 
 | Cột                              | Kiểu        | Ràng buộc      | Ghi chú |
 | -------------------------------- | ----------- | -------------- | ------- |
@@ -798,7 +798,7 @@ US-1004, [06-integrations.md](./06-integrations.md) §4.2. Bỏ bảng này nế
 | carrier_fee            | bigint                                                                                                                                          |                              | Cước vận chuyển cửa hàng trả (BR-SHP-03)                                                           |
 | creation_input         | jsonb                                                                                                                                           |                              | payload gửi GHN; thời hạn lưu chờ chốt (`business/06` §5)                                          |
 | last_error             | text                                                                                                                                            |                              | lỗi tạo/huỷ gần nhất                                                                               |
-| last_event_at          | timestamptz                                                                                                                                     |                              | sắp thứ tự sự kiện ([07-async-events-jobs.md](./07-async-events-jobs.md) §1.3)                     |
+| last_event_at          | timestamptz                                                                                                                                     |                              | sắp thứ tự sự kiện ([04-data-flows.md](04-data-flows.md#93-thông-báo-tới-không-theo-thứ-tự) §9.3)  |
 | handed_over_by         | uuid                                                                                                                                            | FK → users                   |                                                                                                    |
 | created_at, updated_at | timestamptz                                                                                                                                     | NN                           |                                                                                                    |
 
@@ -825,7 +825,7 @@ Inbox thô sự kiện GHN.
 
 #### `outbox_events`
 
-ADR 0003, ADR 0007, [07-async-events-jobs.md](./07-async-events-jobs.md) §2.
+ADR 0003, ADR 0007, [04-data-flows.md](04-data-flows.md#10-transactional-outbox-và-danh-mục-sự-kiện) §10.
 
 | Cột                          | Kiểu                                      | Ràng buộc | Ghi chú                                      |
 | ---------------------------- | ----------------------------------------- | --------- | -------------------------------------------- |
@@ -843,7 +843,7 @@ Partial IX `(next_attempt_at) WHERE status IN ('pending','enqueued')`.
 
 #### `email_logs`
 
-[07-async-events-jobs.md](./07-async-events-jobs.md) §3.2.
+[notifications.md](modules/notifications.md#102-nhật-ký-email-email_logs) §10.2.
 
 | Cột                 | Kiểu                             | Ràng buộc          | Ghi chú         |
 | ------------------- | -------------------------------- | ------------------ | --------------- |
@@ -958,7 +958,7 @@ US-1002. Giá trị cấu hình được: hạn mức COD (BR-PAY-06), Phí ship
 
 #### `idempotency_keys`
 
-Hạ tầng dùng chung ([02-modules.md](./02-modules.md) §2), không thuộc riêng module nào.
+Hạ tầng dùng chung ([01-system.md](01-system.md#7-quyền-sở-hữu-dữ-liệu) §7), không thuộc riêng module nào.
 
 | Cột             | Kiểu        | Ràng buộc | Ghi chú                                              |
 | --------------- | ----------- | --------- | ---------------------------------------------------- |
@@ -975,7 +975,7 @@ UK `(scope, key)`.
 
 ## 5. Ràng buộc toàn vẹn & concurrency
 
-Chi tiết cơ chế (transaction, khoá, thứ tự khoá, cuộc đua thanh toán–hết hạn) ở [`architecture/04-data-consistency.md`](./04-data-consistency.md). Tóm tắt những gì database tự đảm bảo:
+Chi tiết cơ chế (transaction, khoá, thứ tự khoá, cuộc đua thanh toán–hết hạn) ở [`architecture/04-data-flows.md`](04-data-flows.md). Tóm tắt những gì database tự đảm bảo:
 
 ### 5.1. CHECK
 
@@ -1006,7 +1006,7 @@ Tổng Hoàn tiền ≤ số thực nhận (BR-REF-06); lượt Voucher (BR-VCH-
 
 ## 6. Retention & cleanup
 
-Thời hạn theo [`business/06-compliance.md`](../business/06-compliance.md) §5; job ở [`architecture/07-async-events-jobs.md`](./07-async-events-jobs.md) §4.
+Thời hạn theo [`business/06-compliance.md`](../business/06-compliance.md) §5; job ở [`architecture/04-data-flows.md`](04-data-flows.md#12-job-định-kỳ) §12.
 
 | Bảng                                                                                   | Xử lý                                                                                          |
 | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |

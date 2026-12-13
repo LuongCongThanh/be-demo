@@ -22,6 +22,6 @@ blocked-by:
 - [ ] Đăng ký, gửi lại Link kích hoạt, quên mật khẩu và Google bằng email trùng hash: trả phản hồi chung như BR-AUTH-01, không tạo Tài khoản, không gửi thư. `disable`/`enable` của Ticket 101 với Tài khoản đã ẩn danh trả `409`.
 - [ ] Từ chối yêu cầu hỗ trợ không xác minh được người yêu cầu; bắt buộc lưu lý do trên yêu cầu và audit sự kiện.
 - [ ] Các bước ẩn danh có thể retry idempotent; lỗi giữ trạng thái Đang xử lý và phát cảnh báo.
-- [ ] API theo [modules/compliance.md](../../../../canonical/architecture/modules/compliance.md) mục 4: `POST /me/data-erasure-requests`; `GET`, `POST /admin/data-erasure-requests` với `{ userId }`; `POST /admin/data-erasure-requests/:id/verify`, `/reject`, `/process`.
+- [ ] API theo [modules/administration.md](../../../../canonical/architecture/modules/administration.md#24-api) mục 2.4: `POST /me/data-erasure-requests`; `GET`, `POST /admin/data-erasure-requests` với `{ userId }`; `POST /admin/data-erasure-requests/:id/verify`, `/reject`, `/process`.
 - [ ] Sửa [architecture/11-database.md](../../../../canonical/architecture/11-database.md) cho trạng thái `ANONYMIZED` và cột hash email.
 - [ ] Cập nhật schema, test và traceability cho trạng thái, lý do từ chối, retry và điều kiện hoàn tất.

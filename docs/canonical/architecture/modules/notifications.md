@@ -1,19 +1,19 @@
 # Module `notifications`
 
-> Trạng thái: **Đã chốt cho MVP**. Nguồn nghiệp vụ: [`../../business/04-business-rules.md`](../../business/04-business-rules.md) §10, [`../../business/06-compliance.md`](../../business/06-compliance.md) §5. Kỹ thuật: [`../07-async-events-jobs.md`](../07-async-events-jobs.md) §2–3, [ADR 0007](../../adr/0007-outbox-done-means-downstream-ack.md). Bảng: [`../11-database.md`](../11-database.md).
+> Trạng thái: **Đã chốt cho MVP**. Nguồn nghiệp vụ: [`../../business/04-business-rules.md`](../../business/04-business-rules.md) §10, [`../../business/06-compliance.md`](../../business/06-compliance.md) §5. Kỹ thuật: [outbox](../04-data-flows.md#10-transactional-outbox-và-danh-mục-sự-kiện), [ADR 0007](../../adr/0007-outbox-done-means-downstream-ack.md). Bảng: [`../11-database.md`](../11-database.md).
 
 ## 1. Trách nhiệm
 
 - Lắng nghe domain event và gửi email giao dịch đúng danh sách BR-NTF-01, đúng ngôn ngữ (BR-NTF-02); MVP không gửi email marketing (CMP-03).
 - Ghi `email_logs`, chống gửi trùng, ẩn PII sau 90 ngày.
-- Không module nghiệp vụ nào phụ thuộc vào `notifications` để hoàn thành transaction ([`../02-modules.md`](../02-modules.md) §3). Gửi email thất bại không làm hỏng đơn.
-- Hạ tầng outbox (`outbox_events`, dispatcher, quét kẹt) là của `outbox` dùng chung; tài liệu này mô tả nó vì `notifications` là consumer chính.
+- Không module nghiệp vụ nào phụ thuộc vào `notifications` để hoàn thành transaction ([`../01-system.md`](../01-system.md#8-quy-tắc-phụ-thuộc) §8). Gửi email thất bại không làm hỏng đơn.
+- Hạ tầng outbox (`outbox_events`, dispatcher, quét kẹt) là dùng chung; hợp đồng giao nhận và lịch chạy ở [luồng dữ liệu §10–12](../04-data-flows.md#10-transactional-outbox-và-danh-mục-sự-kiện). Module này chỉ sở hữu việc gửi và nhật ký email.
 
 ## 2. Mô hình
 
 Chi tiết cột, ràng buộc, enum: [`../11-database.md` §4.10](../11-database.md#410-notifications).
 
-- `outbox_events` — transactional outbox
+- `outbox_events` — nguồn sự kiện dùng chung, notifications tiêu thụ nhưng không sở hữu
 - `email_logs` — nhật ký gửi email, chống gửi trùng
 
 ## 3. Email theo sự kiện
@@ -72,11 +72,7 @@ Lắng nghe: bảng §3. Phát: không.
 
 ## 7. Job
 
-| Job                                                                              | Tần suất   |
-| -------------------------------------------------------------------------------- | ---------- |
-| Outbox dispatcher                                                                | Liên tục   |
-| Quét outbox kẹt `enqueued`                                                       | Mỗi 5 phút |
-| Xoá outbox `done` > 90 ngày; `email_logs.recipient`, `amount` = null sau 90 ngày | Mỗi ngày   |
+Worker gửi email theo outbox; job mỗi ngày ẩn `email_logs.recipient`, `amount` sau 90 ngày (§10.2). Dispatcher, quét kẹt và dọn outbox là hạ tầng dùng chung, theo [lịch job](../04-data-flows.md#12-job-định-kỳ).
 
 ## 8. Bao phủ nghiệp vụ
 
@@ -86,3 +82,17 @@ BR-NTF-01..03, business/06 §5 (EmailLog, outbox), US-605 AC1; ADR 0003, 0007, 0
 
 - Chọn email provider (SMTP hay API) và cách nhận bounce để đánh dấu lỗi vĩnh viễn.
 - Email marketing (CMP-03) ngoài MVP — chỉ lưu lựa chọn, không gửi.
+
+## 10. Adapter email và nhật ký gửi
+
+### 10.1. Gửi email
+
+- Chỉ các sự kiện ở BR-NTF-01 sinh email. Ngôn ngữ theo Khách hàng đã chọn; tên Sản phẩm luôn tiếng Việt (BR-NTF-02). MVP không gửi email marketing (CMP-03).
+- Provider email (SMTP/API) đứng sau adapter email (`Mailer` trong thiết kế), chạy trong worker. Retry với backoff; lỗi vĩnh viễn (địa chỉ không hợp lệ) không retry. Trạng thái `sent`/`failed`/`cancelled` ghi vào nhật ký bên dưới. Đây là luồng mục tiêu; email xác thực hiện gửi đồng bộ qua `infrastructure/mail`, outbox/worker chưa triển khai ([Ticket 35](../../../supporting/plan/tasks/todo/35-order-notifications.md)).
+
+### 10.2. Nhật ký email (`email_logs`)
+
+Mỗi email có một bản ghi `email_logs`: `outbox_event_id`, `order_id`, `template`, `locale`, `recipient`, `amount`, `status` (`sent`, `failed`, `cancelled`), `attempts`, `last_error`, `sent_at`. Chống gửi trùng: BullMQ `jobId = event_id` + UK `(outbox_event_id, template)` trên `email_logs`.
+
+- `cancelled`: email không còn đúng lúc gửi (vd. đơn đã đổi trạng thái trước khi worker chạy).
+- Sau **90 ngày** kể từ trạng thái cuối, job dọn dẹp **đặt `recipient`, `amount` = null**, giữ phần còn lại để thống kê (business/06 mục 5).

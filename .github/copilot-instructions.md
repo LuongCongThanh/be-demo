@@ -51,7 +51,7 @@ E2E tests require a running PostgreSQL database and normally use the seeded data
 
 - This is a NestJS 12 application using Prisma 7/PostgreSQL, with Redis and Mailpit for local supporting services.
 - `src/main.ts` bootstraps `AppModule`; global validation, Swagger, CORS, throttling, exception mapping, request IDs, metrics, health, and middleware are composed in `src/bootstrap/`, `src/app.module.ts`, `src/http/`, and `src/security/`.
-- `src/modules/` contains business modules. Implemented modules include `auth`, `user-profile`, `catalog`, `voucher`, `cart`, `inventory`, `checkout`, and `payment`; consult `docs/canonical/architecture/02-modules.md` before assuming another module exists.
+- `src/modules/` contains business modules. Implemented modules include `auth`, `user-profile`, `catalog`, `voucher`, `cart`, `inventory`, `checkout`, and `payment`; consult `docs/canonical/architecture/01-system.md` before assuming another module exists.
 - Every module uses a Hexagonal/Ports-and-Adapters layout. Domain models and business rules stay in `domain/` (or `models/` in migrated modules); use cases and ports are in `application/` (or `services/`); Prisma/SDK adapters are in `infrastructure/` (or `data/`); HTTP is in `admin/`, `storefront/`, or `presentation/` (`api/` for migrated shared routes).
 - Each module owns its tables. Module A imports module B only through `BModule` and B's single public application service. Do not import a feature's internal ports, adapters, DTOs, or services.
 - Database access is through Persistence Ports, declared as `abstract class` tokens and bound to Prisma adapters in the owning module. Services must not use `PrismaService` or `#src/generated/**`.

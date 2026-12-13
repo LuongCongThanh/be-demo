@@ -80,12 +80,12 @@ Khách hàng Chờ kích hoạt thiếu Bằng chứng đồng ý bổ sung khi 
 
 ## 5. Thời hạn lưu dữ liệu
 
-| Dữ liệu                                       | Thời hạn                   | Khi hết hạn                                                                                                                              |
-| --------------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Log ứng dụng                                  | 30 ngày                    | Tự xoá. Log đã che PII và chỉ ghi IP dạng HMAC ([05-auth-security.md](../architecture/05-auth-security.md) mục 8)                        |
-| Lỗi gửi về Sentry                             | Theo gói Sentry đang dùng  | Bắt buộc bật data scrubbing để không gửi PII lên Sentry                                                                                  |
-| Email đã gửi, thất bại hoặc đã huỷ (EmailLog) | 90 ngày                    | Xoá địa chỉ nhận và số tiền đã lưu, giữ bản ghi để thống kê ([07-async-events-jobs.md](../architecture/07-async-events-jobs.md) mục 3.2) |
-| Sự kiện trong outbox                          | 90 ngày, khi đã xử lý xong | Xoá. Payload không chứa PII ([07-async-events-jobs.md](../architecture/07-async-events-jobs.md) mục 2)                                   |
+| Dữ liệu                                       | Thời hạn                   | Khi hết hạn                                                                                                                                                      |
+| --------------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Log ứng dụng                                  | 30 ngày                    | Tự xoá. Log đã che PII và chỉ ghi IP dạng HMAC ([05-auth-security.md](../architecture/05-auth-security.md) mục 8)                                                |
+| Lỗi gửi về Sentry                             | Theo gói Sentry đang dùng  | Bắt buộc bật data scrubbing để không gửi PII lên Sentry                                                                                                          |
+| Email đã gửi, thất bại hoặc đã huỷ (EmailLog) | 90 ngày                    | Xoá địa chỉ nhận và số tiền đã lưu, giữ bản ghi để thống kê ([notifications.md](../architecture/modules/notifications.md#102-nhật-ký-email-email_logs) mục 10.2) |
+| Sự kiện trong outbox                          | 90 ngày, khi đã xử lý xong | Xoá. Payload không chứa PII ([04-data-flows.md](../architecture/04-data-flows.md#10-transactional-outbox-và-danh-mục-sự-kiện) mục 10)                            |
 
 **Việc còn mở [Cần xác minh trước go-live]**: thông báo thô của Cổng thanh toán và hãng vận chuyển (`raw_payload`), dữ liệu gửi GHN khi tạo Vận đơn (`creation_input`) và địa chỉ trên Đơn hàng hiện chỉ bị ẩn danh khi có Yêu cầu xoá dữ liệu. Thời hạn lưu của chúng phụ thuộc yêu cầu kế toán và thuế, nên phải do pháp chế hoặc kế toán chốt, không do kỹ sư tự chọn.
 

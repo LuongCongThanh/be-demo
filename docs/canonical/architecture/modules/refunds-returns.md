@@ -27,7 +27,7 @@ Hàm không nhận `tx`: caller bọc lời gọi trong `TransactionRunner.run()
 | `requestRefund(paymentId, amount, reason, returnId?)`                                    | `payments` (BR-PAY-04/05, `reason` = `amount_mismatch`/`unexpected_payment`), chính module khi Đổi trả (`return_accepted`) | Đúng số tiền đã nhận                                                                                                                                  |
 | `hasOpen(orderId)`                                                                       | `ordering` (guard T13)                                                                                                     | Đổi trả **đang mở** = `returns.status IN ('recorded','received')`, hoặc `accepted` mà còn `refunds` `requested` gắn `return_id` đó (business/05 §4.4) |
 
-Ràng buộc tổng (BR-REF-06) kiểm tra trong transaction có khoá dòng `payments` (hoặc `cod_collections`): `SUM(refunds.amount WHERE status IN ('requested','refunded')) + amount <= amount_captured` (COD: `cod_collections.amount`); UK `(payment_id, reason, return_id)` (NULLS NOT DISTINCT) làm việc xử lý lại idempotent — insert trùng → coi như đã tạo ([`../04-data-consistency.md`](../04-data-consistency.md)).
+Ràng buộc tổng (BR-REF-06) kiểm tra trong transaction có khoá dòng `payments` (hoặc `cod_collections`): `SUM(refunds.amount WHERE status IN ('requested','refunded')) + amount <= amount_captured` (COD: `cod_collections.amount`); UK `(payment_id, reason, return_id)` (NULLS NOT DISTINCT) làm việc xử lý lại idempotent — insert trùng → coi như đã tạo ([`../04-data-flows.md`](../04-data-flows.md)).
 
 ## 4. API
 

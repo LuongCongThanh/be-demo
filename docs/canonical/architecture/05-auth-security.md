@@ -64,7 +64,7 @@ Các sự kiện ở BR-AUTH-06 (đặt lại mật khẩu, đăng xuất mọi 
 
 Webhook (VNPay, MoMo, GHN) **không** bị rate limit chung và không cần Redis.
 
-**Webhook:** xác minh chữ ký/HMAC của từng Cổng trước khi đọc nội dung; sai chữ ký → từ chối và ghi cảnh báo. Không bao giờ tin Return URL (BR-PAY-02). Chi tiết: [06-integrations.md](./06-integrations.md).
+**Webhook:** xác minh chữ ký/HMAC của từng Cổng trước khi đọc nội dung; sai chữ ký → từ chối và ghi cảnh báo. Không bao giờ tin Return URL (BR-PAY-02). Chi tiết: [04-data-flows.md](04-data-flows.md#14-nguyên-tắc-tích-hợp-bên-ngoài).
 
 **Secret:** chỉ đọc qua biến môi trường được validate lúc khởi động; production lấy từ secret manager; không commit `.env`. Khoá webhook, khoá JWT, khoá HMAC log tách riêng và xoay vòng được.
 
@@ -72,7 +72,7 @@ Webhook (VNPay, MoMo, GHN) **không** bị rate limit chung và không cần Red
 
 ## 8. Logging và dữ liệu cá nhân
 
-- Log có cấu trúc (JSON), kèm `requestId`. Chi tiết logger: [08-observability.md](./08-observability.md).
+- Log có cấu trúc (JSON), kèm `requestId`. Chi tiết logger: [08-operations.md](08-operations.md).
 - **Che PII** trước khi ghi: email, số điện thoại, tên, địa chỉ, token, mật khẩu, header `Authorization`/`Cookie` và payload webhook thanh toán bị mask hoặc loại bỏ bằng một danh sách field tập trung.
 - **IP chỉ ghi dạng HMAC** (khoá bí mật riêng) — vẫn so khớp được để điều tra gian lận/rate limit, nhưng không đọc ngược ra IP.
 - Log ứng dụng **tự xoá sau 30 ngày** ([business/06 §5](../business/06-compliance.md)). Audit log và bằng chứng đồng ý không phải log ứng dụng và theo thời hạn lưu riêng.

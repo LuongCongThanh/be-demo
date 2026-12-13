@@ -71,7 +71,7 @@ Mẫu để chép khi viết API test mới: `test/admin/voucher/vouchers.e2e-sp
 ## Phi chức năng
 
 - **Bảo mật**: kiểm thử âm tính (IDOR/ownership, mass assignment, upload, cookie flag, log không chứa dữ liệu cá nhân hay secret) là dòng P0 trong [traceability.md](traceability.md), làm ở tầng API như mọi luật khác.
-- **Migration**: migration chỉ tiến, theo expand → migrate → contract ([09-deployment](../architecture/09-deployment.md)); không có rollback tự động. CI chạy `prisma migrate deploy` trên DB trống và kiểm schema khớp migration. Migration xoá hoặc đổi tên cột chỉ được merge khi code đang chạy đã không còn dùng cột đó.
+- **Migration**: migration chỉ tiến, theo expand → migrate → contract ([08-operations](../architecture/08-operations.md)); không có rollback tự động. CI chạy `prisma migrate deploy` trên DB trống và kiểm schema khớp migration. Migration xoá hoặc đổi tên cột chỉ được merge khi code đang chạy đã không còn dùng cột đó.
 - **Tải, diễn tập migration trên dữ liệu thật, backup/restore**: N/A cho tới khi có staging ([quality-gates.md](quality-gates.md#na-và-lý-do)).
 
 ## Lệnh và CI

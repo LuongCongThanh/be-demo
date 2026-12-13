@@ -80,20 +80,20 @@ Mã kịch bản (`ACCOUNTS-01`, `CMS-03`...) là mã của handbook. Kịch b�
 
 ## Tồn kho
 
-| Handbook     | Ánh xạ                                                                                                              |
-| ------------ | ------------------------------------------------------------------------------------------------------------------- |
-| INVENTORY-01 | BR-INV-02, BR-INV-06 (đồng thời)                                                                                    |
-| INVENTORY-02 | BR-INV-05, T4                                                                                                       |
-| INVENTORY-03 | BR-INV-07                                                                                                           |
-| INVENTORY-04 | BR-INV-10, BR-SHP-05                                                                                                |
-| INVENTORY-05 | BR-INV-11 (đồng thời)                                                                                               |
-| INVENTORY-06 | BR-INV-04, dòng Rollback                                                                                            |
-| INVENTORY-07 | BR-INV-02                                                                                                           |
-| INVENTORY-08 | BR-INV-09                                                                                                           |
-| INVENTORY-09 | N/A: Tồn kho đọc thẳng từ PostgreSQL, Redis không giữ số liệu thương mại (`architecture/04-data-consistency` mục 1) |
-| INVENTORY-10 | BR-INV-08                                                                                                           |
-| INVENTORY-11 | T4 (job huỷ đơn chạy lại), dòng Outbox                                                                              |
-| INVENTORY-12 | Dòng Rollback (retry P2034 do caller của `TransactionRunner` làm)                                                   |
+| Handbook     | Ánh xạ                                                                                                        |
+| ------------ | ------------------------------------------------------------------------------------------------------------- |
+| INVENTORY-01 | BR-INV-02, BR-INV-06 (đồng thời)                                                                              |
+| INVENTORY-02 | BR-INV-05, T4                                                                                                 |
+| INVENTORY-03 | BR-INV-07                                                                                                     |
+| INVENTORY-04 | BR-INV-10, BR-SHP-05                                                                                          |
+| INVENTORY-05 | BR-INV-11 (đồng thời)                                                                                         |
+| INVENTORY-06 | BR-INV-04, dòng Rollback                                                                                      |
+| INVENTORY-07 | BR-INV-02                                                                                                     |
+| INVENTORY-08 | BR-INV-09                                                                                                     |
+| INVENTORY-09 | N/A: Tồn kho đọc thẳng từ PostgreSQL, Redis không giữ số liệu thương mại (`architecture/04-data-flows` mục 1) |
+| INVENTORY-10 | BR-INV-08                                                                                                     |
+| INVENTORY-11 | T4 (job huỷ đơn chạy lại), dòng Outbox                                                                        |
+| INVENTORY-12 | Dòng Rollback (retry P2034 do caller của `TransactionRunner` làm)                                             |
 
 ## Checkout và Đơn hàng
 

@@ -1,6 +1,6 @@
 # Module `auth`
 
-> Trạng thái: **Đã chốt cho MVP** ([quy ước](../../../README.md#trạng-thái-tài-liệu)). Bảng: [`../11-database.md`](../11-database.md). Ranh giới: [`../02-modules.md`](../02-modules.md). Nguồn nghiệp vụ: [business/02](../../business/02-actors-permissions.md), [business/07](../../business/07-identity-access.md), [business/03](../../business/03-user-stories.md) E5. Bảo mật: [../05-auth-security.md](../05-auth-security.md). Tách từ module `identity` cũ cùng với [`user-profile`](./user-profile.md): [ADR 0023](../../adr/0023-split-identity-into-auth-and-user-profile.md).
+> Trạng thái: **Đã chốt cho MVP** ([quy ước](../../../README.md#trạng-thái-tài-liệu)). Bảng: [`../11-database.md`](../11-database.md). Ranh giới: [`../01-system.md`](../01-system.md). Nguồn nghiệp vụ: [business/02](../../business/02-actors-permissions.md), [business/07](../../business/07-identity-access.md), [business/03](../../business/03-user-stories.md) E5. Bảo mật: [../05-auth-security.md](../05-auth-security.md). Tách từ module `identity` cũ cùng với [`user-profile`](./user-profile.md): [ADR 0023](../../adr/0023-split-identity-into-auth-and-user-profile.md).
 
 > **Phân biệt thiết kế mục tiêu và hiện trạng:** §§1–9 ghi thiết kế mục tiêu; chúng không khẳng định các luồng đã được triển khai. Chỗ code hiện tại còn khác nằm ở §10 (danh sách duy nhất cho phần xác thực và Vai trò).
 
@@ -100,6 +100,8 @@ Ticket 103: đăng ký tạo Khách hàng `PENDING` không mật khẩu, lưu đ
 
 ### 5.2. Đăng nhập Google
 
+Adapter Google dùng Authorization Code + PKCE; server đổi code lấy ID token và xác minh `aud`, `iss`, chữ ký, `email_verified`. Liên kết theo email theo US-502; email của Tài khoản nội bộ bị từ chối. Google xác thực email cho Tài khoản; không gắn Đơn hàng lịch sử chưa gắn Tài khoản theo BR-ORD-08 và ADR 0027.
+
 Sau khi xác minh Google: chưa có Tài khoản hoặc `PENDING` thiếu bằng chứng (BR-AUTH-11) thì thu `consent=true`; chưa đủ trả `400 consent_required`, không liên kết/kích hoạt/cấp phiên. Đủ thì một giao dịch ghi bằng chứng, tạo mới hoặc kích hoạt, xác thực email, thu hồi Link kích hoạt và cấp phiên. Google mới có `password_hash=null`; không xoá mật khẩu khi liên kết Tài khoản đã có. Subject khác bị từ chối cả ở `ACTIVE` và `PENDING`; nội bộ/`DISABLED` nhận lỗi chung.
 
 Ticket 98 (`services/login/google-login.service.ts`): lỗi Google, Tài khoản nội bộ/`DISABLED` và subject khác trả `401` không có `code`, luôn trước `consent_required`. Nhánh Tài khoản đã có khoá dòng `users` rồi kiểm lại loại, trạng thái, subject và bằng chứng trước khi ghi; phiên cấp từ bản ghi vừa ghi. Google và đăng ký đồng thời cùng email: request thua đụng unique `email`/`google_subject`, đọc lại và áp quy tắc của Tài khoản đã có. Khách hàng `ACTIVE` chưa xác thực email (dữ liệu cũ chờ 104) vẫn nhận `401 Email is not verified`.
@@ -170,7 +172,7 @@ Link đặt mật khẩu dùng chung chạy theo Ticket 96: bảng `auth_email_t
 - `POST /auth/set-password` nhận thêm `consent?`. Sau khi link hợp lệ (link sai luôn `invalid_link` trước), Link kích hoạt của Tài khoản thiếu bằng chứng còn hiệu lực cần `consent=true`; thiếu → `400 code: consent_required`, link chưa dùng, không đổi gì. Đủ thì ghi đồng ý `ACCOUNT` trong cùng giao dịch dùng link và cấp phiên. Tài khoản đã có bằng chứng (kể cả bản chính sách cũ) không bị hỏi lại.
 - `POST /auth/forgot-password`: `ACTIVE` (cả Khách hàng Google chưa có mật khẩu) nhận link đặt lại; Khách hàng `PENDING` nhận Link kích hoạt; `DISABLED`, nội bộ `PENDING`, email không tồn tại không nhận thư. Luôn cùng phản hồi.
 - Thư (`infrastructure/mail/identity-mail-templates.ts`): Khách hàng theo `emailLocale` (vi/en), Tài khoản nội bộ tiếng Việt. Gửi sau commit, lỗi gửi chỉ log, không rollback; người dùng lấy link mới bằng gửi lại hoặc quên mật khẩu.
-- Bằng chứng đồng ý qua Port `ConsentEvidence` (`services/contracts/consent-evidence.port.ts`), ghép với `AdministrationService` ở `src/composition/consent-evidence.module.ts` ([ADR 0026](../../adr/0026-auth-legacy-consent-and-coordinated-release.md), [compliance.md §3](./compliance.md#3-interface-public)).
+- Bằng chứng đồng ý qua Port `ConsentEvidence` (`services/contracts/consent-evidence.port.ts`), ghép với `AdministrationService` ở `src/composition/consent-evidence.module.ts` ([ADR 0026](../../adr/0026-auth-legacy-consent-and-coordinated-release.md), [administration.md §2.3](administration.md#23-interface-public)).
 - Rate limit: `register`, `resend-activation`, `forgot-password` có `EmailThrottlerGuard` (1 request/phút cho mỗi cặp route + email, `Map` trong bộ nhớ một process, không dùng Redis) cộng mức chung theo IP.
 - Đã gỡ `verify-email`, `resend-verification`, `reset-password`, mã 6 chữ số, `MAX_VERIFY_ATTEMPTS` và hai bảng token cũ (migration `20261209140000_drop_legacy_auth_tokens`). Token cũ không được chuyển.
 

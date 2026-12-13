@@ -17,7 +17,7 @@
 
 ## 2. Bộ khung thư mục
 
-Bảng dưới là quy tắc đặt file, không phải cây của một module cụ thể. Ví dụ thật: [`src/modules/catalog/category/`](../../../src/modules/catalog/category/); cây as-built của toàn `src` ở [02-modules.md §4](../architecture/02-modules.md#4-cấu-trúc-thư-mục) và `../architecture/modules/*.md`.
+Bảng dưới là quy tắc đặt file, không phải cây của một module cụ thể. Ví dụ thật: [`src/modules/catalog/category/`](../../../src/modules/catalog/category/); cây as-built của toàn `src` ở [01-system.md §9](../architecture/01-system.md#9-cấu-trúc-thư-mục) và `../architecture/modules/*.md`.
 
 | Thư mục / file       | Vai trò                                                                                                                                                                                              |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -97,7 +97,7 @@ constructor(private readonly carts: CartRepository) {}
 - **Port riêng của module:** I/O chỉ một module dùng (Google `OAuth2Client` của identity, Translation của Category) có port trong `application/ports/` của module đó. Đặt tên theo khả năng, không gắn tên nhà cung cấp.
 - **Không port** cho thư viện thuần, deterministic, không I/O (`JwtService` ký token) và cho logic nội bộ không có outbound I/O.
 - Binding Port → adapter nằm ở file module sở hữu Port; không bind cùng Port ở hai nơi. Với `useExisting`, adapter phải được đăng ký và export từ module được import.
-- Thành phần dùng chung toàn `src` (xem [02-modules.md §3](../architecture/02-modules.md#3-quy-tắc-phụ-thuộc)): tiện ích thuần ở `common/`, hạ tầng ở `infrastructure/`, bảo mật ở `security/`. Ba thư mục này không import `modules/`.
+- Thành phần dùng chung toàn `src` (xem [01-system.md §8](../architecture/01-system.md#8-quy-tắc-phụ-thuộc)): tiện ích thuần ở `common/`, hạ tầng ở `infrastructure/`, bảo mật ở `security/`. Ba thư mục này không import `modules/`.
 
 ## 5. Xử lý lỗi
 
@@ -119,11 +119,11 @@ Một cách duy nhất cho toàn app: "hộp giao dịch" dựa trên `AsyncLoca
 - Giao dịch lồng nhau nhập vào giao dịch ngoài (propagation Required): một service công khai dùng được cả khi gọi riêng lẫn bên trong giao dịch của checkout. Không dùng `Nested`/`RequiresNew` khi chưa có quyết định riêng.
 - **Không gọi ra ngoài trong `run()`:** không gửi mail, upload, gọi Google/provider. Làm sau khi giao dịch xong hoặc qua outbox ([ADR 0003](../adr/0003-inventory-reservations-and-transactional-outbox.md)). Giữ giao dịch ngắn (Prisma hủy sau 5 s mặc định).
 - **Transaction xuyên module** chạy qua service công khai của từng module; không module nào ghi bảng của module khác.
-- **Khoá dòng** (`SELECT ... FOR UPDATE`) nằm ở adapter của module chủ bảng; caller yêu cầu bằng `{ lockForUpdate: true }`. Thứ tự khoá và quy tắc từng luồng: [04-data-consistency.md](../architecture/04-data-consistency.md). Cú pháp Prisma: [prisma-conventions.md §4](prisma-conventions.md#4-prisma-client-trong-nestjs).
+- **Khoá dòng** (`SELECT ... FOR UPDATE`) nằm ở adapter của module chủ bảng; caller yêu cầu bằng `{ lockForUpdate: true }`. Thứ tự khoá và quy tắc từng luồng: [04-data-flows.md](../architecture/04-data-flows.md). Cú pháp Prisma: [prisma-conventions.md §4](prisma-conventions.md#4-prisma-client-trong-nestjs).
 
 ## 7. Ranh giới module và feature
 
-- Chỉ module chủ sở hữu ghi/đọc bảng của nó (ma trận ở [02-modules.md §2](../architecture/02-modules.md#2-quyền-sở-hữu-dữ-liệu)).
+- Chỉ module chủ sở hữu ghi/đọc bảng của nó (ma trận ở [01-system.md §7](../architecture/01-system.md#7-quyền-sở-hữu-dữ-liệu)).
 - **Class công khai duy nhất:** mỗi module export đúng một class trong `application/<module>.service.ts` (`CatalogService`, `InventoryService`, `VoucherService`), chỉ chứa hàm module khác cần. Service cho bề mặt đặt tên riêng (ví dụ `admin-inventory.service.ts`) và không export. `AuthModule` export thêm `PassportModule` cho guard JWT của mọi module.
 - Module A chỉ import của module B đúng hai file: `#src/modules/<b>/<b>.module.js` và `#src/modules/<b>/application/<b>.service.js`.
 - Hàm công khai đặt tên theo việc nghiệp vụ, chỉ đụng bảng của module chủ, trả `type` thuần (không Prisma, không DTO), ném lỗi từ bộ lỗi chung. Không thêm hàm khi chưa có module nào cần.
@@ -137,7 +137,7 @@ Một cách duy nhất cho toàn app: "hộp giao dịch" dựa trên `AsyncLoca
   inventory, voucher ──> không gọi module nghiệp vụ nào
   ```
 
-  Consumer hỏi thẳng module sở hữu dữ liệu, không nhờ module trung gian hỏi hộ. Khi module dưới cần báo ngược lên, dùng domain event qua outbox ([07-async-events-jobs.md](../architecture/07-async-events-jobs.md)).
+  Consumer hỏi thẳng module sở hữu dữ liệu, không nhờ module trung gian hỏi hộ. Khi module dưới cần báo ngược lên, dùng domain event qua outbox ([04-data-flows.md](../architecture/04-data-flows.md)).
 
 - **Giữa các feature cùng module:** feature X chỉ được import `domain/`, `presentation/` và **đúng một file** `application/<y>.service.ts` của feature Y (service công khai của Y); không import `ports/`, `infrastructure/` hay file `application/` nào khác của Y. Cần dữ liệu của Y thì gọi service đó.
 - Checkout tạm sở hữu `checkout_quotes`, `orders`, `order_items` đến khi có module `ordering`.
@@ -165,4 +165,4 @@ Cấu hình bằng `no-restricted-imports` và `max-lines` của oxlint, sinh b�
 
 ## 10. Ví dụ: Category
 
-[`src/modules/catalog/category/`](../../../src/modules/catalog/category/) là ví dụ cấu trúc nhiều tầng đầy đủ nhất: `domain/`, `application/ports/`, `infrastructure/`, `admin/`, `storefront/`, `presentation/` và Core/Admin/Storefront Nest module (một trong số ít module đủ điều kiện tách). Khi code và tài liệu khác nhau, code là sự thật; cập nhật cây ở `02-modules.md` trong cùng PR đổi cấu trúc.
+[`src/modules/catalog/category/`](../../../src/modules/catalog/category/) là ví dụ cấu trúc nhiều tầng đầy đủ nhất: `domain/`, `application/ports/`, `infrastructure/`, `admin/`, `storefront/`, `presentation/` và Core/Admin/Storefront Nest module (một trong số ít module đủ điều kiện tách). Khi code và tài liệu khác nhau, code là sự thật; cập nhật cây ở `01-system.md` trong cùng PR đổi cấu trúc.
