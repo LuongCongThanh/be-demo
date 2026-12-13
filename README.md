@@ -69,17 +69,17 @@ Bảng trên chỉ gồm biến hay dùng. Đủ mọi biến (Swagger, Cloudina
 
 ## Lệnh thường dùng
 
-| Lệnh                                   | Việc                                              |
-| -------------------------------------- | ------------------------------------------------- |
-| `npm run start:dev`                    | Chạy dev, tự reload                               |
-| `npm run build` / `npm run start:prod` | Build và chạy bản production                      |
-| `npm run test` / `npm run test:cov`    | Unit test / kèm coverage (ngưỡng 50%)             |
-| `npm run test:e2e`                     | E2E ở máy (CI không chạy), cần Postgres đã seed   |
-| `npm run db:sync`                      | Migrate deploy, generate, seed                    |
-| `npm run db:seed`                      | Chỉ seed dữ liệu                                  |
-| `npm run prisma:generate`              | Sinh Prisma Client vào `src/generated/`           |
-| `npm run openapi:write`                | Build rồi ghi spec ra `docs/openapi/openapi.json` |
-| `npm run postman:sync`                 | Đồng bộ Swagger sang Postman                      |
+| Lệnh                                   | Việc                                                |
+| -------------------------------------- | --------------------------------------------------- |
+| `npm run start:dev`                    | Chạy dev, tự reload                                 |
+| `npm run build` / `npm run start:prod` | Build và chạy bản production                        |
+| `npm run test` / `npm run test:cov`    | Unit test / kèm coverage (ngưỡng 50%)               |
+| `npm run test:e2e`                     | E2E, cần Postgres đã seed; CI chạy khi PR đụng code |
+| `npm run db:sync`                      | Migrate deploy, generate, seed                      |
+| `npm run db:seed`                      | Chỉ seed dữ liệu                                    |
+| `npm run prisma:generate`              | Sinh Prisma Client vào `src/generated/`             |
+| `npm run openapi:write`                | Build rồi ghi spec ra `docs/openapi/openapi.json`   |
+| `npm run postman:sync`                 | Đồng bộ Swagger sang Postman                        |
 
 ### Kiểm chất lượng
 
