@@ -32,8 +32,8 @@ export class EnvironmentVariables {
   @IsStrongPassword()
   ADMIN_BOOTSTRAP_PASSWORD: string;
 
-  // Phiên bản Chính sách quyền riêng tư Backend chấp nhận khi thu đồng ý mới (Ticket 103, ADR 0026). Bắt buộc,
-  // không có mặc định: client gửi bản đã hiển thị, Backend kiểm khớp rồi lưu nguyên bản đó.
+  // Phiên bản Chính sách quyền riêng tư Backend ghi kèm đồng ý mới (Ticket 103, ADR 0026). Bắt buộc, không có
+  // mặc định; client không gửi phiên bản, Backend ghi phiên bản đang hiệu lực.
   @IsString()
   @Matches(/\S/, { message: 'PRIVACY_POLICY_VERSION không được rỗng hoặc chỉ có khoảng trắng' })
   PRIVACY_POLICY_VERSION: string;

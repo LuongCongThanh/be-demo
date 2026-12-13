@@ -48,7 +48,7 @@ Khi thêm biến mới, tự hỏi: "Thiếu biến này thì app có chạy sai
 
 ## 5. `../../.env.example` luôn phải đồng bộ
 
-Mọi biến môi trường mới **phải** có 1 dòng tương ứng trong `../../.env.example` (để trống giá trị, kèm comment giải thích nếu không tự nói lên ý nghĩa) — trong **cùng PR** thêm biến đó vào code. Ngoại lệ: giá trị local giả dùng chung cho mọi máy dev được điền sẵn, như `DATABASE_URL` và Admin dev `ADMIN_BOOTSTRAP_*` ([ADR 0031](../adr/0031-dev-seed-moves-admin-to-bootstrap-email.md)); không bao giờ là secret thật. `.env.example` là nguồn duy nhất để biết "project cần những biến gì" khi setup máy mới hoặc CI — không suy luận ngược từ code.
+Mọi biến môi trường mới **phải** có 1 dòng tương ứng trong `../../.env.example` (để trống giá trị, kèm comment giải thích nếu không tự nói lên ý nghĩa) — trong **cùng PR** thêm biến đó vào code. Biến bắt buộc không phải secret phải có giá trị chạy được ở máy (ví dụ `PRIVACY_POLICY_VERSION`), để bản copy mới của `.env.example` chỉ còn thiếu secret (mỗi dev tự tạo, như `JWT_ACCESS_SECRET`) là khởi động được app; `npm run conventions:check` (R2) chặn biến bắt buộc để trống, trừ tên kết thúc bằng `SECRET`, `PASSWORD`, `TOKEN`, `_KEY`. Ngoại lệ khác: giá trị local giả dùng chung cho mọi máy dev được điền sẵn, như `DATABASE_URL` và Admin dev `ADMIN_BOOTSTRAP_*` ([ADR 0031](../adr/0031-dev-seed-moves-admin-to-bootstrap-email.md)); không bao giờ là secret thật. `.env.example` là nguồn duy nhất để biết "project cần những biến gì" khi setup máy mới hoặc CI — không suy luận ngược từ code.
 
 ```bash
 # .env.example — mẫu 1 biến optional có giải thích
@@ -67,7 +67,7 @@ FRONTEND_URL=
 
 - [ ] Đặt tên `UPPER_SNAKE_CASE`, đúng prefix nhóm chức năng (nếu có nhóm liên quan)
 - [ ] Thêm field vào `../../src/config/env.validation.ts` — bắt buộc (không `@IsOptional()`) hay optional (`@IsOptional()` + default ở nơi `config.get()`)
-- [ ] Thêm dòng tương ứng vào `../../.env.example` (để trống giá trị, kèm comment nếu cần) — cùng PR
+- [ ] Thêm dòng tương ứng vào `../../.env.example` (để trống giá trị trừ biến bắt buộc không phải secret, kèm comment nếu cần) — cùng PR
 - [ ] Thêm dòng vào [bảng biến môi trường](../architecture/12-configuration.md) (danh sách đầy đủ theo code) — cùng PR. Biến optional để trống mà muốn rơi về default thì cần transform rỗng → `undefined` (xem §1 của bảng đó)
 - [ ] Đọc biến qua `ConfigService.get()`/`getOrThrow()`, không đọc thẳng `process.env` — kể cả khi extend 1 class khác cần giá trị trước `super()`, vẫn dùng `ConfigService` qua tham số constructor (xem [§1](#1-nguyên-tắc-cốt-lõi-không-đọc-thẳng-processenv))
 - [ ] Nếu là secret: xác nhận không hardcode giá trị thật ở đâu trong code/test/comment

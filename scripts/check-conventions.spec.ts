@@ -39,6 +39,15 @@ describe('R2 environment consistency', () => {
     ]);
   });
 
+  it('rejects a required variable that is empty in .env.example, except a secret', () => {
+    const root = fixture({
+      'src/config/env.validation.ts':
+        'export class EnvironmentVariables {\n  POLICY_VERSION: string;\n  JWT_SECRET: string;\n  OPTIONAL_URL?: string;\n}\n',
+      '.env.example': 'POLICY_VERSION=\nJWT_SECRET=\nOPTIONAL_URL=\n',
+    });
+    expect(checkEnv(root)).toEqual(['R2: required POLICY_VERSION is empty in .env.example; give it a working local value']);
+  });
+
   it('allows matching used, declared, and example variables', () => {
     const root = fixture({
       'src/config/env.validation.ts': 'export class EnvironmentVariables {\n  JWT_SECRET?: string;\n}\n',
