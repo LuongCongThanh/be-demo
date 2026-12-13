@@ -10,6 +10,9 @@ export function filesUnder(root: string, predicate: (path: string) => boolean = 
   });
 }
 
+// Variables that hold a secret: .env.example leaves them empty even when they are required.
+const SECRET_NAME = /(SECRET|PASSWORD|TOKEN|_KEY)$/;
+
 export function checkEnv(root: string): string[] {
   const src = join(root, 'src');
   const used = new Set<string>();
@@ -37,6 +40,15 @@ export function checkEnv(root: string): string[] {
   }
   for (const key of [...declared].sort()) {
     if (!inExample.has(key)) errors.push(`R2: EnvironmentVariables declares ${key}, missing from .env.example`);
+  }
+  // A required variable left empty in .env.example makes a fresh copy fail at startup. Secrets stay
+  // empty on purpose: each developer generates their own instead of sharing a committed value.
+  const required = [...validation.matchAll(/^\s*([A-Z][A-Z0-9_]*):/gm)].map((match) => match[1]!);
+  const emptyInExample = new Set([...example.matchAll(/^([A-Z][A-Z0-9_]*)=[ \t]*$/gm)].map((match) => match[1]!));
+  for (const key of required.sort()) {
+    if (emptyInExample.has(key) && !SECRET_NAME.test(key)) {
+      errors.push(`R2: required ${key} is empty in .env.example; give it a working local value`);
+    }
   }
   return errors;
 }
