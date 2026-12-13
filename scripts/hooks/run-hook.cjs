@@ -65,6 +65,12 @@ function runHook(scriptPath) {
     process.stderr.write(`Blocked: could not start ${bash}: ${result.error.message}\n`);
     process.exit(2);
   }
+  // 0 allows and 2 blocks with the script's own message. Any other end is a crash,
+  // which some harnesses report only as "hook errored": name the script and how it ended.
+  if (result.status !== 0 && result.status !== 2) {
+    const how = result.signal ? `signal ${result.signal}` : `exit code ${result.status}`;
+    process.stderr.write(`Hook ${scriptPath} failed with ${how} (bash: ${bash}); its stderr, if any, is above.\n`);
+  }
   process.exit(result.status ?? 1);
 }
 
