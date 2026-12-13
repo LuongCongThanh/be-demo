@@ -45,7 +45,7 @@ Demo dừng ở **Đang đóng gói**. Bàn giao, giao hàng và các bước sa
 
 1. `docs/openapi/openapi.json` không sửa tay. Khi conflict thì rebase rồi chạy `npm run openapi:write`.
 2. Migration Prisma chỉ tạo sau lần rebase cuối trước khi mở PR, để timestamp luôn mới nhất. Không sửa migration đã merge.
-3. Bảng ở `plan/README.md` và tài liệu kiến trúc dùng chung (`modules/auth.md`, `modules/compliance.md`, `05-auth-security.md`, `11-database.md`): PR merge sau rebase và giải conflict. Các Ticket Auth 94/103 đã hoàn tất; Ticket 105 vẫn chưa bắt đầu.
+3. Bảng ở `plan/README.md` và tài liệu kiến trúc dùng chung (`modules/auth.md`, `modules/administration.md`, `05-auth-security.md`, `11-database.md`): PR merge sau rebase và giải conflict. Các Ticket Auth 94/103 đã hoàn tất; Ticket 105 vẫn chưa bắt đầu.
 4. Track B không sửa code trong `src/security/` hay `src/modules/auth/`. Nếu cần, phần đó chuyển sang Track A.
 5. Ticket 51 chỉ sửa `src/modules/inventory/` và `modules/inventory.md`. Nếu cần chạm `src/modules/checkout/`, phối hợp theo phụ thuộc của Ticket 87 + 91 + 92; không xem Ticket 51 là một Track đã hoàn tất.
 

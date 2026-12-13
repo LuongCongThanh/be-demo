@@ -8,7 +8,6 @@
 - Checkout khoá và đóng giỏ (§4): [Ticket 87](../../supporting/plan/tasks/todo/87-checkout-locks-and-closes-cart.md).
 - Cuộc đua thanh toán ↔ hết hạn (§3) và Hoàn tiền (§5): chưa có IPN, `refunds` ([Ticket 29](../../supporting/plan/tasks/todo/29-online-payment/spec.md), [Ticket 34](../../supporting/plan/tasks/todo/34-returns-refunds.md)).
 - Sổ biến động khi trừ kho cho đơn (§2.1): [Ticket 51](../../supporting/plan/tasks/todo/51-order-stock-movements.md).
-
 - Outbox, dispatcher, BullMQ và worker (§1, §8, §10–13): chưa có bảng outbox, chưa có thư viện queue, `src/worker.ts` chưa có ([ADR 0007](../adr/0007-outbox-done-means-downstream-ack.md), [Ticket 35](../../supporting/plan/tasks/todo/35-order-notifications.md)). Backend chưa dùng Redis; rate limit chạy trong bộ nhớ (`ThrottlerModule`).
 - Nhận IPN (§9): bảng `payment_notifications` đã có, endpoint và xử lý chưa có ([Ticket 29](../../supporting/plan/tasks/todo/29-online-payment/spec.md)). Webhook GHN và `shipment_events`: [Ticket 32](../../supporting/plan/tasks/todo/32-ghn-fulfillment.md).
 - Job định kỳ (§12): chưa job nào chạy. Riêng hàng đợi dịch tên Danh mục chạy bằng `setInterval` trong process API (`CategoryTranslationService`), không qua BullMQ.
@@ -215,7 +214,7 @@ PostgreSQL là nguồn dữ liệu duy nhất; Redis chỉ chứa hàng đợi, 
 ## 14. Nguyên tắc tích hợp bên ngoài
 
 - Mỗi bên ngoài là một **adapter** sau một interface trong module sở hữu; domain không import SDK của nhà cung cấp.
-- Gọi ra ngoài **không** nằm trong transaction DB. Kết quả ghi lại bằng transaction riêng; việc gọi chạy qua outbox/worker khi không cần trả lời đồng bộ ([04-data-flows.md](04-data-flows.md)).
+- Gọi ra ngoài **không** nằm trong transaction DB. Kết quả ghi lại bằng transaction riêng; việc gọi chạy qua outbox/worker khi không cần trả lời đồng bộ (§10).
 - Mọi call có timeout, retry có backoff cho lỗi tạm thời, và idempotency key khi nhà cung cấp hỗ trợ.
 - Callback/webhook: xác minh chữ ký → lưu bản ghi sự kiện thô (khử trùng theo mã giao dịch của nhà cung cấp) → trả `200` nhanh → xử lý.
 - Sandbox của từng nhà cung cấp dùng cho môi trường dev/staging; go-live cần nghiệm thu sandbox.

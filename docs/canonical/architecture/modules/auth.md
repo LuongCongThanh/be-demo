@@ -12,7 +12,7 @@
 - Sở hữu: các cột đăng nhập của `users` (email, mật khẩu, `google_subject`, Trạng thái Tài khoản, `session_version`, loại Tài khoản), Phiên đăng nhập (refresh token), token gửi qua email (Link kích hoạt, Lời mời, đặt lại mật khẩu), Vai trò và Quyền.
 - Không sở hữu: Hồ sơ (họ tên, số điện thoại, ngôn ngữ), sổ địa chỉ và việc Admin quản lý Tài khoản. Các phần đó thuộc [`user-profile`](./user-profile.md), module này gọi sang `auth` qua `AuthService` mỗi khi cần tạo Tài khoản, đổi Trạng thái hay thu hồi phiên ([ADR 0023](../../adr/0023-split-identity-into-auth-and-user-profile.md)).
 - Quy tắc: mỗi email thuộc **một** Tài khoản (không phân biệt hoa thường); Tài khoản nội bộ có đúng một Vai trò `staff` hoặc `admin` và không dùng được storefront ([ADR 0005](../../adr/0005-four-actor-authorization-model.md)).
-- Không sở hữu dữ liệu Đơn hàng hoặc audit log (`admin-config`).
+- Không sở hữu dữ liệu Đơn hàng hoặc audit log (`administration`).
 
 ## 2. Mô hình (thiết kế mục tiêu)
 
@@ -23,7 +23,7 @@ Chi tiết cột, ràng buộc, enum: [`../11-database.md` §4.1](../11-database
 - `auth_email_tokens` — token một lần gửi qua email, loại activation/password_reset/invitation (96/97); `password_reset_tokens` và `email_verification_tokens` cũ đã gỡ ở Ticket 103
 - Không có bảng Vai trò: `roles`, `role_permissions`, `user_roles` đã bỏ theo [ADR 0022](../../adr/0022-two-fixed-roles-and-link-based-activation.md) (migration `20261209100000_drop_custom_roles`, Ticket 94); Vai trò là `users.role`
 
-`audit_logs` thuộc `admin-config`; `auth` ghi vào qua port `AuditLog`.
+`audit_logs` thuộc `administration`; `auth` ghi vào qua port `AuditLog`.
 
 ## 3. Interface cho module khác (thiết kế mục tiêu)
 

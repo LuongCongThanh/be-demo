@@ -40,7 +40,7 @@ OpenTelemetry trace cho HTTP, Prisma và lời gọi ra ngoài (VNPay, MoMo, GHN
 - Outbox `enqueued` quá 15 phút, hoặc backlog `pending` tăng liên tục.
 - Inbox đã ngừng thử mà chưa áp dụng ([luồng dữ liệu §9.3](04-data-flows.md#93-thông-báo-tới-không-theo-thứ-tự)); IPN lỗi chữ ký tăng đột biến.
 - Job định kỳ không chạy đúng lịch (đặc biệt job huỷ đơn và đối soát).
-- Tỷ lệ 5xx, P95 latency vượt ngưỡng ở [08-operations.md](08-operations.md); pool kết nối DB cạn.
+- Tỷ lệ 5xx, P95 latency vượt ngưỡng ở §15; pool kết nối DB cạn.
 - Readiness thất bại.
 
 **Cho Staff (Cờ cần xử lý trên back-office, kèm thông báo):** `amount_mismatch` (BR-PAY-04), tiền về cho đơn không còn chờ thanh toán (BR-PAY-05), yêu cầu Hoàn tiền mới, tạo Vận đơn thất bại (T10), `shipment_exception` (BR-SHP-08), Vận đơn bị tạo cho đơn đã huỷ (business/05 mục 4.5), đơn Hoàn hàng chờ nhận về Kho.
@@ -83,11 +83,11 @@ Cổng thanh toán và GHN dùng **sandbox** ở local/staging; test tự độn
 
 ## 8. Môi trường
 
-| Môi trường    | Mục đích                                                                      | Dữ liệu                     | Tích hợp ngoài    |
-| ------------- | ----------------------------------------------------------------------------- | --------------------------- | ----------------- |
-| `dev` (local) | Phát triển                                                                    | Seed                        | Sandbox / giả lập |
-| `staging`     | UAT, test tải k6 ([NFR](08-operations.md)), nghiệm thu sandbox VNPay/MoMo/GHN | Dữ liệu giả, không PII thật | Sandbox           |
-| `production`  | Bán thật                                                                      | Thật                        | Production        |
+| Môi trường    | Mục đích                                                     | Dữ liệu                     | Tích hợp ngoài    |
+| ------------- | ------------------------------------------------------------ | --------------------------- | ----------------- |
+| `dev` (local) | Phát triển                                                   | Seed                        | Sandbox / giả lập |
+| `staging`     | UAT, test tải k6 (§14–15), nghiệm thu sandbox VNPay/MoMo/GHN | Dữ liệu giả, không PII thật | Sandbox           |
+| `production`  | Bán thật                                                     | Thật                        | Production        |
 
 Cấu hình qua biến môi trường, kiểm tra fail-fast khi khởi động; secret lấy từ secret manager, không commit vào repo.
 
