@@ -32,15 +32,15 @@ Review the diff against `dev` read-only, following the [repository review policy
 
 ## Step 5 — Push
 
-First push: `git push -u origin <branch>`. Rewritten branch: `git push --force-with-lease`, never `--force`.
+First push: `git push -u origin <branch>`. Rewritten branch: `git push --force-with-lease`, never `--force`. A fix after the branch is pushed goes in a new commit; rewrite history (amend, `commit-tree`, reset) only as part of the Step 4 rebase.
 
 ## Step 6 — Create the PR
 
-Read `.github/pull_request_template.md`, `.github/workflows/pr-title-check.yml`, and `.github/workflows/pr-body-check.yml`. Copy the template to a scratch file, keep the required sections, remove inapplicable optional ones, select exactly one type, and record the Step 3 outcome under `## 5. Verification`. Then `gh pr create --base dev --title <conventional title> --body-file <file>`; never `--fill`.
+Read `.github/pull_request_template.md`, `.github/workflows/pr-title-check.yml`, and `.github/workflows/pr-body-check.yml`. Copy the template to a scratch file, keep the required sections, remove inapplicable optional ones, select exactly one type, and record the Step 3 outcome under `## 5. Verification`. Then `gh pr create --base dev --title <conventional title> --body-file <file>`; never `--fill`. Write `<file>` as a literal absolute path, not a shell variable: the PR-template hook reads the command text and cannot expand `$VAR`.
 
 ## Step 7 — Watch the checks
 
-Confirm GitHub returned a PR number, run `gh pr checks <number> --watch`, and report the real results. Investigate a failure only within the authorized scope.
+Confirm GitHub returned a PR number, run `gh pr checks <number> --watch`, and report the real results. If GitHub reports no checks yet, wait with Monitor and an `until gh pr checks <number> ...; do sleep 10; done` loop, then watch them. Investigate a failure only within the authorized scope.
 
 ## Step 8 — After merge
 
