@@ -146,8 +146,16 @@ export function changeGroup(files) {
   }, 'docs');
 }
 
+// E2E runs when any changed file is a test or app code, even when a tooling file makes the
+// change group heavier (`test/a.e2e-spec.ts` plus `scripts/x.ts` is `tooling` but needs e2e).
+export function needsE2e(files) {
+  return files.some((file) => ['test', 'code'].includes(changeGroupOf(file)));
+}
+
 // The PR types whose title promises which files change: a `docs` PR changes docs only, a `test` PR tests (and docs).
 const TYPE_ALLOWED_GROUPS = { docs: ['docs'], test: ['docs', 'test'] };
+// The only PR types that may change .github/workflows/ (a revert restores a workflow as it was).
+const WORKFLOW_TYPES = ['ci', 'revert'];
 
 export function validateTypeMatchesChanges(title, files) {
   const type = commitTypeOf(title);
@@ -161,6 +169,12 @@ export function validateTypeMatchesChanges(title, files) {
       errors.push(`A "${type}" PR may change only ${allowed.join(' and ')} files; pick another type for: ${outside.slice(0, 5).join(', ')}`);
     }
   }
+  // A workflow change is a CI decision: a title of another type would hide it in the squash commit,
+  // as when PR #270 "chore(readme)" dropped the e2e job.
+  const workflows = files.filter((file) => file.replace(/\\/g, '/').startsWith('.github/workflows/'));
+  if (workflows.length > 0 && !WORKFLOW_TYPES.includes(type)) {
+    errors.push(`A PR that changes ${workflows.slice(0, 3).join(', ')} must have the type ci; use the ci type for this PR`);
+  }
   return { valid: errors.length === 0, errors };
 }
 
@@ -173,8 +187,8 @@ const fileList = (text) =>
 async function main() {
   const [kind, file, title] = process.argv.slice(2);
   if (!kind || !file) {
-    console.error('Usage: node scripts/git-policy.mjs <pr|commit|group|changes> <file|-> [PR title]');
-    console.error('  group: print the change group of a file list; changes: check the title type against it');
+    console.error('Usage: node scripts/git-policy.mjs <pr|commit|group|needs-e2e|changes> <file|-> [PR title]');
+    console.error('  group: print the change group of a file list; needs-e2e: print true or false; changes: check the title type against it');
     process.exit(2);
   }
 
@@ -189,6 +203,10 @@ async function main() {
 
   if (kind === 'group') {
     console.log(changeGroup(fileList(content)));
+    return;
+  }
+  if (kind === 'needs-e2e') {
+    console.log(needsE2e(fileList(content)));
     return;
   }
 

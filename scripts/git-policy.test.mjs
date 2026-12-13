@@ -10,6 +10,7 @@ import {
   COMMIT_TYPES,
   SHORT_BODY_TYPES,
   changeGroup,
+  needsE2e,
   changeGroupOf,
   validateTypeMatchesChanges,
   commitTypeOf,
@@ -181,6 +182,22 @@ test('a docs PR changes only docs and a test PR only tests and docs', () => {
   assert.equal(validateTypeMatchesChanges('test(tooling): x', ['scripts/hooks/run.ts']).valid, false);
   assert.equal(validateTypeMatchesChanges('docs(x): x', ['scripts/a.spec.ts']).valid, false);
   assert.equal(validateTypeMatchesChanges('chore(config): x', ['src/a.ts']).valid, true);
+});
+
+test('e2e runs when any file is a test or app code', () => {
+  assert.equal(needsE2e(['test/a.e2e-spec.ts', 'scripts/x.ts']), true);
+  assert.equal(needsE2e(['prisma/schema/a.prisma']), true);
+  assert.equal(needsE2e(['src/a.ts', 'README.md']), true);
+  assert.equal(needsE2e(['scripts/x.ts', '.github/workflows/ci.yml', 'docs/a.md']), false);
+  assert.equal(needsE2e([]), false);
+});
+
+test('only a ci or revert PR changes a workflow', () => {
+  assert.equal(validateTypeMatchesChanges('ci: x', ['.github/workflows/ci.yml', 'scripts/a.ts']).valid, true);
+  assert.equal(validateTypeMatchesChanges('revert: x', ['.github/workflows/ci.yml']).valid, true);
+  assert.equal(validateTypeMatchesChanges('chore(readme): x', ['README.md', '.github/workflows/ci.yml']).valid, false);
+  assert.equal(validateTypeMatchesChanges('fix(ci): x', ['.github/workflows\\ci.yml']).valid, false);
+  assert.equal(validateTypeMatchesChanges('chore: x', ['.github/dependabot.yml']).valid, true);
 });
 
 test('accepts the template without an optional section 6', () => {
