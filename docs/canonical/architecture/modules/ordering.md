@@ -73,7 +73,7 @@ Hai bước theo BR-ORD-07 và [ADR 0013](../../adr/0013-checkout-must-match-con
    1. Khoá giỏ qua `cart.lockActiveCart` (`FOR UPDATE`, `status='active'`, ADR 0009); `checkout_quotes` chưa hết hạn và thuộc đúng giỏ/người. Hiện tại: chỉ khoá dòng `checkout_quotes` và kiểm người đặt; chưa khoá giỏ ([Ticket 87](../../../supporting/plan/tasks/todo/87-checkout-locks-and-closes-cart.md)).
    2. Tính lại toàn bộ như bước 1 từ dữ liệu hiện tại; so `fingerprint`. **Khác bất kỳ điểm nào → rollback, `409 QUOTE_CHANGED`** kèm Tính thử mới để Người mua xác nhận — kể cả khi tổng không đổi.
    3. Tổng ≤ 0 → `422`, không tạo gì (BR-ORD-09).
-   4. Gọi `pricing.recordUsage` (khoá Voucher, ghi `voucher_usages` — §6 của [04](../04-data-flows.md)).
+   4. Gọi `pricing.recordUsage` (khoá Voucher, ghi `voucher_usages` — §6 của [04-data-flows](../04-data-flows.md)).
    5. Sinh `orders.order_number`; tạo `orders` + `order_items` bản chụp, phân bổ Voucher (§6 dưới).
    6. Giữ hàng (online, T1) hoặc trừ Tồn kho → Hàng chờ xuất (COD, T2), khoá Biến thể theo `variant_id` tăng dần; thiếu → rollback, `409 OUT_OF_STOCK` + danh sách (BR-INV-06).
    7. Gọi `payments.createPending` (online) / `payments.createCodReceivable` (`cod_collections` `pending`).

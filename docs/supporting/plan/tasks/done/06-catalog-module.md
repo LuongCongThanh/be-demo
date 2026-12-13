@@ -12,7 +12,7 @@ Branch: `chore/catalog-module`
 
 ### Problem Statement
 
-[02-modules](../../../../canonical/architecture/01-system.md) định nghĩa một module `catalog` sở hữu categories, products, sizes, colors, product_variants, product_images. Code đang tách thành 3 Nest module nông (`src/categories/`, `src/products/`, `src/product-options/`), mỗi cái tự import `AuthModule` và tự khai controller storefront + admin. Hiểu một Sản phẩm được bán thế nào phải nhảy qua 3 folder; `cart`/`pricing`/`inventory` sau này sẽ phải phụ thuộc 3 chỗ.
+[01-system](../../../../canonical/architecture/01-system.md) (trước là `02-modules`) định nghĩa một module `catalog` sở hữu categories, products, sizes, colors, product_variants, product_images. Code đang tách thành 3 Nest module nông (`src/categories/`, `src/products/`, `src/product-options/`), mỗi cái tự import `AuthModule` và tự khai controller storefront + admin. Hiểu một Sản phẩm được bán thế nào phải nhảy qua 3 folder; `cart`/`pricing`/`inventory` sau này sẽ phải phụ thuộc 3 chỗ.
 
 ### Solution
 
