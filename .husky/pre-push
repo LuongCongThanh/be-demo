@@ -9,8 +9,11 @@ while read -r local_ref local_sha remote_ref remote_sha; do
       echo "✖ Không push thẳng vào '$remote_ref' — mở Pull Request."
       exit 1
       ;;
-    refs/heads/*) pushes_branch=1 ;;
   esac
+  # `git push origin --delete <branch>` sends an all-zero local sha: nothing is pushed,
+  # so the branch-name check below does not apply (deleting a merged branch from dev works).
+  case "$local_sha" in *[!0]*) ;; *) continue ;; esac
+  case "$remote_ref" in refs/heads/*) pushes_branch=1 ;; esac
 done
 
 # A push of tags only needs no branch check and no build.

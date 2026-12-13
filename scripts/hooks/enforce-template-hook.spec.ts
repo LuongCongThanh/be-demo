@@ -1,10 +1,10 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 
 const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
 // The bash the registered hooks use: Git Bash on Windows, never WSL's bash.exe.
@@ -201,6 +201,103 @@ describe('Copilot-compatible command hooks', () => {
       expect(result.stderr).toContain('--force-with-lease');
     },
   );
+
+  describe('git workflow hook on the dev branch', () => {
+    // Pin the branch the hook sees: GIT_DIR points at a throwaway repo on `dev`.
+    const gitEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
+    const devRepo = mkdtempSync(join(tmpdir(), 'hook-dev-branch-'));
+    afterAll(() => rmSync(devRepo, { recursive: true, force: true }));
+    spawnSync('git', ['init', '-q', '-b', 'dev', devRepo], { env: gitEnv });
+    // An unborn branch has no name for `rev-parse --abbrev-ref HEAD`, so give it a commit.
+    spawnSync(
+      'git',
+      [
+        '-C',
+        devRepo,
+        '-c',
+        'user.name=t',
+        '-c',
+        'user.email=t@example.com',
+        '-c',
+        'commit.gpgsign=false',
+        'commit',
+        '-q',
+        '--allow-empty',
+        '-m',
+        'init',
+      ],
+      {
+        env: gitEnv,
+      },
+    );
+    const onDev = (command: string) =>
+      spawnSync(bash, [resolve(repoRoot, '.claude/hooks/enforce-git-workflow.sh')], {
+        cwd: repoRoot,
+        encoding: 'utf8',
+        env: { ...gitEnv, GIT_DIR: join(devRepo, '.git'), GIT_WORK_TREE: repoRoot },
+        input: JSON.stringify({ tool_input: { command } }),
+      });
+
+    it.each(['git push origin --delete feature/1-merged', 'git push origin v1.2.3', 'git status --short && git worktree list'])(
+      'allows %s',
+      (command) => {
+        expect(onDev(command)).toMatchObject({ status: 0 });
+      },
+    );
+
+    it.each([
+      'git commit -m "x"',
+      'git push origin HEAD:dev',
+      'git push --no-verify',
+      'git worktree add ../x',
+      'git worktree list && git worktree remove ../x',
+      'git worktree list & git worktree add ../x',
+    ])('blocks %s', (command) => {
+      expect(onDev(command)).toMatchObject({ status: 2 });
+    });
+  });
+
+  describe('husky pre-push', () => {
+    const zero = '0'.repeat(40);
+    const sha = 'a'.repeat(40);
+    const prePush = (line: string) =>
+      spawnSync(bash, [resolve(repoRoot, '.husky/pre-push')], { cwd: repoRoot, encoding: 'utf8', input: `${line}\n` });
+
+    it('allows deleting a merged remote branch', () => {
+      expect(prePush(`(delete) ${zero} refs/heads/feature/1-merged ${sha}`)).toMatchObject({ status: 0 });
+    });
+
+    it('blocks deleting a protected branch', () => {
+      expect(prePush(`(delete) ${zero} refs/heads/dev ${sha}`)).toMatchObject({ status: 1 });
+    });
+
+    it('allows pushing a tag', () => {
+      expect(prePush(`refs/tags/v1.2.3 ${sha} refs/tags/v1.2.3 ${zero}`)).toMatchObject({ status: 0 });
+    });
+  });
+
+  it('names a crashed hook script and its exit code', () => {
+    const tempDir = mkdtempSync(join(tmpdir(), 'hook-crash-'));
+    try {
+      const script = join(tempDir, 'crash.sh');
+      writeFileSync(script, 'echo boom >&2\nexit 7\n');
+      const scriptPath = relative(repoRoot, script);
+      const result = spawnSync(
+        process.execPath,
+        ['-e', `require(${JSON.stringify(resolve(repoRoot, 'scripts/hooks/run-hook.cjs'))})(${JSON.stringify(scriptPath)})`],
+        {
+          cwd: repoRoot,
+          encoding: 'utf8',
+        },
+      );
+
+      expect(result.status).toBe(7);
+      expect(result.stderr).toContain('boom');
+      expect(result.stderr).toContain(`Hook ${scriptPath} failed with exit code 7`);
+    } finally {
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
 
   it('detects PR creation in the Copilot post-tool hook', () => {
     const result = runHook(
