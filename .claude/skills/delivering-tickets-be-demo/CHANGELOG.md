@@ -1,0 +1,37 @@
+# Changelog
+
+All changes to this skill. Versions follow semver; the `version` in `SKILL.md` frontmatter matches the latest entry.
+
+## Unreleased
+
+### Added
+
+- `README.md`: global install, update and uninstall for Claude Code, Codex and Copilot.
+- `install.sh` (macOS, Linux, Git Bash) and `install.ps1` (Windows): one-command install, global or `--project` / `-Project`; rerunning updates the clone.
+- `scripts/install.mjs --project [--dir <root>]`: links under the project and installs missing companions there (no `-g`); notes skill folders that are not git-ignored.
+- `GLOSSARY.md`: the flow's fixed terms.
+- ADRs 0001–0006: core flow plus capabilities, one source folder for three agents, guards as git hooks, agent-neutral text with adapters, committed ticket state, lessons split between project and skill.
+- `docs/DESIGN.md`: the agreed design and build order.
+- `SKILL.md`; phases `1-spec`, `1-bug`, `respec`, `2-plan`, `3-code`, `4-verify`, `5-review`, `6-ship`, `7-done`.
+- `reference/`: rules, state, resume, source-check, sub-agent, blocker, test-design, companion-skills, retro, capabilities, onboarding, onboarding-checklist, agent adapters for Claude Code, Codex and Copilot.
+- `templates/`: spec, plan, report, commit-msg, gap, external-request, retro, onboarding, agent-block.
+- `scripts/` (Node ≥ 18, no dependencies): `start-run`, `state-machine`, `transition-state`, `set-state`, `check-state`, `spec-decision`, `slice-gate`, `check-scope`, `check-ac-trace`, `test-rule-engine`, `check-test-design`, `test-design-trace`, `tc-ids`, `ac-types`, `ac-coverage`, `test-titles`, `check-report`, `report-quality`, `check-ship`, `check-staged`, `source-fingerprint`, `check-source-fingerprint`, `collect-evidence`, `evidence-prune`; shared helpers in `scripts/lib/` (config, git, markdown, state I/O, agent detection, companion-skill check, test fixtures).
+- `capabilities/`: `CAPABILITY.md` for all 12 capabilities, `real-api/PHASE.md` (phase test-real), and generic scripts: `check-i18n-keys`, `check-boundaries`, `scoped-typecheck`, `related-tests`, `api` + `check-schedule` (real-api), `check-contract`, `save-snapshot` (doc-source), `sample-px` + `match-icon` with a dependency-free PNG decoder (design-assets); Playwright `evidence.helpers.ts` template (e2e).
+- `scripts/lib/imports.mjs` (import specifiers for JS / TS / Python), `ticketBase()` in `scripts/lib/git.mjs`; `slice-gate.mjs` fills `{skill}` in config commands.
+- `config/delivery.config.schema.json` and `scripts/lib/schema.mjs` (dependency-free validator); `start-run` prints `CONFIG INVALID` lines. New config fields: `git.keyPattern`, `git.exemptSubjectPattern`, `guards.attributionPatterns`, `guards.gitHooks`, `paths.hooks`, `paths.onboarding`, `devUrl`.
+- `hook-templates/` (+ `HOOKS.md`): self-contained git hooks `commit-msg`, `pre-commit`, `pre-push` reading `delivery.config.json`; Claude Code hooks `track-edits`, `verify-on-stop`.
+- `scripts/install-hooks.mjs`: plan by default, `--write`, `--merge`; wires husky or plain git hooks, prints snippets for lefthook / pre-commit, adds Claude Code hooks to `.claude/settings.json`; never overwrites a project-owned copy.
+- `scripts/install.mjs`: `--check`, plan, `--apply`, `--companions`; links the skill for Claude Code, installs / updates the companion collection with `npx skills`, reports plugin duplicates and collection skills not yet reviewed.
+- `scripts/onboard.mjs`: `--scan` (checklist, package scripts, capability signals, git conventions, hooks, `.gitignore`, instruction blocks), `--write-blocks [--create]`, `--verify`.
+- `reference/companion-skills.md`: `setup-matt-pocock-skills` (onboarding), `retro` (retro gate; read, since it is user-invoked only; approved 2026-12-14) and a *Reviewed, not used* list.
+- Script tests: `npm test` (`node --test`, scripts and capabilities), 149 tests.
+
+### Changed
+
+- Companion skills are installed with `npx skills` for every agent; agent adapters invoke them by their bare name. Codex gets no agent hooks.
+- `templates/agent-block.md` uses `{placeholders}` filled by `onboard.mjs --write-blocks`.
+
+### Fixed
+
+- `check-report.mjs`: the header's `Results` row was never found (blank column titles), and a section 7 code block holding only its language tag passed.
+- `api.mjs` (real-api): a role's own token source now wins over the default `auth.tokenEnv`.

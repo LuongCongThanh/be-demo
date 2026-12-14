@@ -1,0 +1,11 @@
+{
+  "name": "delivering-tickets",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Deliver one ticket end to end with Claude Code, Codex or GitHub Copilot.",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=18.17" },
+  "scripts": {
+    "test": "node --test \"scripts/**/*.test.mjs\" \"capabilities/**/*.test.mjs\""
+  }
+}
