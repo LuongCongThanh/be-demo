@@ -1,5 +1,5 @@
 import type { ImageStorage } from '#src/infrastructure/storage/storage.port.js';
-import type { CategoryWithTranslations } from '#src/modules/catalog/category/domain/models/category.model.js';
+import type { CategoryWithTranslations } from '#src/modules/catalog/category/models/category.model.js';
 
 export function adminCategory(category: CategoryWithTranslations, storage: ImageStorage) {
   return {

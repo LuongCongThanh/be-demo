@@ -1,5 +1,5 @@
 import type { Paginated } from '#src/common/pagination/paginate.js';
-import type { StaffAccountView } from '#src/modules/user-profile/domain/staff-account.model.js';
+import type { StaffAccountView } from '#src/modules/user-profile/models/staff-account.model.js';
 import type { PaginatedStaffResponseDto } from '#src/modules/user-profile/admin/dto/paginated-staff-response.dto.js';
 import type { StaffResponseDto } from '#src/modules/user-profile/admin/dto/staff-response.dto.js';
 

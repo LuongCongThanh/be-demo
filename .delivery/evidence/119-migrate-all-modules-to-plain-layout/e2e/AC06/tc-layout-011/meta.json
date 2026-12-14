@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "TC-LAYOUT-011",
+  "title": "TC-LAYOUT-011: old module paths remain only in historical docs; agents:check passes",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.2,
+  "files": [],
+  "collectedAt": "2026-12-14T16:29:31.162Z"
+}

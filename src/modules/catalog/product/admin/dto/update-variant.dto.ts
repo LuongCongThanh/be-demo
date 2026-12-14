@@ -1,6 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsEnum, IsInt, IsOptional, Max, Min } from 'class-validator';
-import { VariantStatus } from '#src/modules/catalog/product/domain/product.model.js';
+import { VariantStatus } from '#src/modules/catalog/product/models/product.model.js';
 
 /**
  * Chỉ giá và trạng thái đổi được. `sku` bất biến (chặt hơn BR-CAT-03 cho tới

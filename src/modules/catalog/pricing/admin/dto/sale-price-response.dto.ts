@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { SALE_PRICE_STATUSES, type SalePriceStatus } from '#src/modules/catalog/pricing/domain/sale-price-status.js';
+import { SALE_PRICE_STATUSES, type SalePriceStatus } from '#src/modules/catalog/pricing/models/sale-price-status.js';
 
 export class SalePriceResponseDto {
   @ApiProperty()

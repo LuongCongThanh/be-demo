@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { ImageResponseDto } from '#src/modules/catalog/product/presentation/image-response.dto.js';
-import { ProductResponseDto } from '#src/modules/catalog/product/presentation/product-response.dto.js';
-import { VariantResponseDto } from '#src/modules/catalog/product/presentation/variant-response.dto.js';
+import { ImageResponseDto } from '#src/modules/catalog/product/api/dto/image-response.dto.js';
+import { ProductResponseDto } from '#src/modules/catalog/product/api/dto/product-response.dto.js';
+import { VariantResponseDto } from '#src/modules/catalog/product/api/dto/variant-response.dto.js';
 
 /** Giá khuyến mãi đang hiệu lực của một Biến thể. */
 export class ActiveSalePriceDto {

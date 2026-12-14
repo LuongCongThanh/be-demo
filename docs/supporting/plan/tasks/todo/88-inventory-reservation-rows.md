@@ -21,18 +21,18 @@ ADR 0003 quyết định Giữ hàng là bản ghi `inventory_reservations` có 
 
 Chỗ đọc hoặc ghi bộ đếm (không tính `src/generated`):
 
-| File                                                                          | Dòng                            | Dùng làm gì                                                                           |
-| ----------------------------------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------- |
-| `src/modules/inventory/domain/inventory.model.ts`                             | 5, 45-46                        | Kiểu `InventoryLevel.reservedQuantity`, `NewInventoryMovement.before/afterReserved`   |
-| `src/modules/inventory/application/ports/inventory.repository.ts`             | 17-18                           | `decrementIfSufficient(variantId, quantity, reservedQuantity)`                        |
-| `src/modules/inventory/infrastructure/prisma-inventory.repository.ts`         | 35, 39, 46-48                   | Đọc mức tồn, tạo dòng 0, điều kiện trừ `quantity >= qty + reserved`                   |
-| `src/modules/inventory/application/inventory.service.ts`                      | 10, 24-25, 34-35, 40, 66        | `getAvailability` (`available = quantity − reserved`), `commitStockForOrder`          |
-| `src/modules/inventory/application/admin-inventory.service.ts`                | 25, 40-41, 78, 105-106, 118-123 | Điều chỉnh, Kiểm kê, response `GET /admin/inventory/:variantId` có `reservedQuantity` |
-| `src/modules/checkout/domain/checkout.model.ts`                               | 41                              | `CheckoutLine.reservedQuantity`                                                       |
-| `src/modules/checkout/application/checkout-calculator.service.ts`             | 55, 74, 124                     | Chép số giữ vào dòng Tính thử, bỏ khỏi fingerprint                                    |
-| `src/modules/checkout/storefront/mappers/checkout-response.mapper.ts`         | 14                              | Bỏ trường khỏi response                                                               |
-| `src/modules/catalog/product/infrastructure/testing/product-test-services.ts` | 34                              | Fixture test                                                                          |
-| `prisma/seed.ts`                                                              | 255                             | Seed                                                                                  |
+| File                                                                  | Dòng                            | Dùng làm gì                                                                           |
+| --------------------------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------- |
+| `src/modules/inventory/models/inventory.model.ts`                     | 5, 45-46                        | Kiểu `InventoryLevel.reservedQuantity`, `NewInventoryMovement.before/afterReserved`   |
+| `src/modules/inventory/services/contracts/inventory.repository.ts`    | 17-18                           | `decrementIfSufficient(variantId, quantity, reservedQuantity)`                        |
+| `src/modules/inventory/data/prisma-inventory.repository.ts`           | 35, 39, 46-48                   | Đọc mức tồn, tạo dòng 0, điều kiện trừ `quantity >= qty + reserved`                   |
+| `src/modules/inventory/services/inventory.service.ts`                 | 10, 24-25, 34-35, 40, 66        | `getAvailability` (`available = quantity − reserved`), `commitStockForOrder`          |
+| `src/modules/inventory/services/admin-inventory.service.ts`           | 25, 40-41, 78, 105-106, 118-123 | Điều chỉnh, Kiểm kê, response `GET /admin/inventory/:variantId` có `reservedQuantity` |
+| `src/modules/checkout/models/checkout.model.ts`                       | 41                              | `CheckoutLine.reservedQuantity`                                                       |
+| `src/modules/checkout/services/checkout-calculator.service.ts`        | 55, 74, 124                     | Chép số giữ vào dòng Tính thử, bỏ khỏi fingerprint                                    |
+| `src/modules/checkout/storefront/mappers/checkout-response.mapper.ts` | 14                              | Bỏ trường khỏi response                                                               |
+| `src/modules/catalog/product/testing/product-test-services.ts`        | 34                              | Fixture test                                                                          |
+| `prisma/seed.ts`                                                      | 255                             | Seed                                                                                  |
 
 Test chạm bộ đếm: `inventory/application/admin-inventory.service.spec.ts`, `checkout/application/checkout.spec.ts`, `catalog/product/infrastructure/admin-product.service-lifecycle.spec.ts`, `test/admin/inventory/inventory.e2e-spec.ts`, `test/admin/catalog/products.e2e-spec.ts`, `test/storefront/cart/cart.e2e-spec.ts`, `test/system/stock-count-confirm-race.e2e-spec.ts`. API Contract không khai `reservedQuantity` (`docs/openapi/openapi.json`); CMS và Storefront không đọc trường này.
 

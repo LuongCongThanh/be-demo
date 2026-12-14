@@ -6,7 +6,7 @@ import { EmailThrottlerGuard } from '#src/modules/auth/api/guards/email-throttle
 import { configureApp } from '#src/bootstrap/configure-app.js';
 import { MailSender } from '#src/infrastructure/mail/mail.port.js';
 import { CloudinaryClient } from '#src/infrastructure/storage/cloudinary.client.js';
-import { CategoryTranslationClient } from '#src/modules/catalog/category/infrastructure/category-translation.client.js';
+import { CategoryTranslationClient } from '#src/modules/catalog/category/data/translation/category-translation.client.js';
 import { GoogleIdentityVerifier } from '#src/modules/auth/services/contracts/google-identity.verifier.js';
 import { recordContractOperations } from './contract-operation-recorder.js';
 import { FakeImageStorage } from './fake-image-storage.js';

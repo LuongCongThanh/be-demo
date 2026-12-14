@@ -2,7 +2,8 @@
 paths:
   - 'prisma/**/*.prisma'
   - 'prisma/seed.ts'
-  - 'src/**/infrastructure/**/*.ts'
+  - 'src/infrastructure/**/*.ts'
+  - 'src/modules/**/data/**/*.ts'
 ---
 
 # Prisma schema and client — agent-condensed (full conventions: docs/canonical/conventions/prisma-conventions.md; target schema: docs/canonical/architecture/11-database.md)
@@ -26,7 +27,7 @@ This condensed guide lists rules for agents creating or editing schemas and Pris
 
 ## Prisma Client trong NestJS
 
-- Inject the shared global `PrismaService`; do not create a separate one. Only Prisma adapters in `infrastructure/` use `PrismaService` or `#src/generated/**`; services reach the database through Persistence Ports, and transactions use the `TransactionRunner` port ([module architecture](module-architecture.md)).
+- Inject the shared global `PrismaService`; do not create a separate one. Only Prisma adapters in `data/` use `PrismaService` or `#src/generated/**`; services reach the database through Persistence Ports, and transactions use the `TransactionRunner` port ([module architecture](module-architecture.md)).
 - For atomic business operations (for example, checkout), the service wraps the work in `TransactionRunner.run()`. Adapters join the active transaction automatically, so do not pass `tx` through ports. Errors inside the transaction roll back all changes.
 - Update quantities with atomic operators (for example, `{ decrement: n }`) instead of manual read-then-write logic to avoid race conditions.
 - Avoid N+1 queries: use `include`/`select` to fetch related data in one query instead of looping over database calls. Temporarily enable `log: ['query']` to investigate suspected N+1 queries.

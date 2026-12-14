@@ -9,7 +9,7 @@
 - Quyết định một thông báo có phải **bằng chứng đã thu tiền** (chỉ khi Cổng báo đã thu — `captured`) và số tiền có khớp không (BR-PAY-04).
 - Không sở hữu: trạng thái Đơn (`ordering`), Hoàn tiền (`refunds-returns`).
 - **Ai điều phối (chốt 2026-11-29, task 29):** module code `checkout` (phần `ordering` đã có) điều phối thanh toán online; chỉ có chiều `checkout → payment`, `payment` không gọi module nghiệp vụ nào. Endpoint tạo link, webhook IPN, bước xác nhận thanh toán (dùng chung cho IPN và Đối soát) và job hết hạn nằm trong `checkout`; trong một `TransactionRunner.run()` checkout khoá Đơn, gọi `PaymentService` để ghi kết quả lần thử, gọi `InventoryService` để chuyển Giữ hàng, rồi đổi trạng thái Đơn. Lý do: phụ thuộc một chiều kiểu NestJS thường, không cần port gọi ngược hay `forwardRef`. Mô tả cũ "`payments` gọi `ordering.onPaymentSucceeded`" thay bằng cách này.
-- Code: `src/modules/payment/` (adapter VNPay/MoMo ở `infrastructure/`, port `PaymentGatewayClient` ở `application/ports/`).
+- Code: `src/modules/payment/` (adapter VNPay/MoMo ở `data/gateways/`, port `PaymentGatewayClient` ở `services/contracts/`).
 
 ## 2. Mô hình
 

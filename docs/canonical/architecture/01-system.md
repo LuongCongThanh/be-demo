@@ -98,7 +98,7 @@ Danh sách dưới đây mô tả module nghiệp vụ của kiến trúc mục 
 | Operations     | `cart`            | Giỏ hàng server-side của Khách hàng đã đăng nhập                                                                                                                     | BR-CRT-01, BR-CRT-04–06, E2, ADR 0009, ADR 0027 — [modules/cart.md](modules/cart.md)                                                  |
 | Operations     | `inventory`       | Tồn kho theo Biến thể × Kho, Giữ hàng, Hàng chờ xuất, nhập/điều chỉnh, Kiểm kê, sổ biến động                                                                         | BR-INV-*, E7, ADR 0003, ADR 0010 — [modules/inventory.md](modules/inventory.md)                                                       |
 | Operations     | `ordering`        | Tính thử, checkout của Khách hàng, phân bổ Voucher vào dòng đơn, Đơn hàng, state machine, huỷ, Cờ cần xử lý                                                          | BR-ORD-*, E3, E4, E6, ADR 0012–0013, ADR 0027 — [modules/ordering.md](modules/ordering.md)                                            |
-| Operations     | `payment`         | Thanh toán COD/online, IPN inbox, Đối soát; adapter VNPay/MoMo ở `modules/payment/infrastructure`; `checkout` điều phối                                              | BR-PAY-*, ADR 0004 — [modules/payments.md](modules/payments.md)                                                                       |
+| Operations     | `payment`         | Thanh toán COD/online, IPN inbox, Đối soát; adapter VNPay/MoMo ở `modules/payment/data/gateways`; `checkout` điều phối                                               | BR-PAY-*, ADR 0004 — [modules/payments.md](modules/payments.md)                                                                       |
 | Operations     | `fulfillment`     | Phí ship, Vận đơn GHN, webhook và đối soát trạng thái giao, ánh xạ địa chỉ                                                                                           | BR-SHP-*, US-1004 — [modules/fulfillment.md](modules/fulfillment.md)                                                                  |
 | Operations     | `returns-refunds` | Đổi trả, Yêu cầu Hoàn tiền, ghi nhận Hoàn tiền thủ công                                                                                                              | BR-REF-_, BR-RET-_, ADR 0006 — [modules/refunds-returns.md](modules/refunds-returns.md)                                               |
 | Operations     | `notification`    | Email giao dịch theo ngôn ngữ người nhận, EmailLog; consumer của outbox; transport ở `infrastructure/mail`                                                           | BR-NTF-* — [modules/notifications.md](modules/notifications.md)                                                                       |
@@ -150,7 +150,7 @@ Chỉ xem xét tách Nest feature module khi có nhu cầu độc lập thực t
 
 ## 9. Cấu trúc thư mục
 
-Đây là nơi duy nhất mô tả cây `src/` của repo này. Cây dưới gồm cả source đang có và các nhánh dự kiến; nhánh ghi **(chưa có)** chỉ là định hướng, **không tạo trước thư mục hoặc module rỗng**. Chỉ thêm nhánh khi bắt đầu có implementation thực tế. Quy tắc đặt tên, thư mục con, barrel file và alias: [coding-style-conventions.md](../conventions/coding-style-conventions.md). Tên thư mục lớp trong module đang chuyển dần theo [ADR 0024](../adr/0024-plain-names-for-module-layer-folders.md): hiện chỉ `auth` dùng tên mới (`api/`, `services/`, `models/`, `data/`); module khác còn `domain/`, `application/`, `infrastructure/`, `presentation/` ([module-architecture-conventions.md §2.1](../conventions/module-architecture-conventions.md#21-tên-thư-mục-theo-adr-0024-đang-chuyển-dần)).
+Đây là nơi duy nhất mô tả cây `src/` của repo này. Cây dưới gồm cả source đang có và các nhánh dự kiến; nhánh ghi **(chưa có)** chỉ là định hướng, **không tạo trước thư mục hoặc module rỗng**. Chỉ thêm nhánh khi bắt đầu có implementation thực tế. Quy tắc đặt tên, thư mục con, barrel file và alias: [coding-style-conventions.md](../conventions/coding-style-conventions.md). Tên thư mục lớp trong module theo [ADR 0024](../adr/0024-plain-names-for-module-layer-folders.md): mọi module dùng `api/`, `services/`, `services/contracts/`, `models/`, `data/` ([module-architecture-conventions.md §2](../conventions/module-architecture-conventions.md#2-bộ-khung-thư-mục)).
 
 ```text
 src/
@@ -198,27 +198,29 @@ Trong một module, giữ các thư mục theo **thực thể**; bên trong mỗ
 ```text
 modules/catalog/                           # đã chuyển sang kiến trúc chung (task 43, 44)
 ├── catalog.module.ts                      # gốc composition cho product, product-option và pricing; export CatalogService
-├── application/catalog.service.ts         # CatalogService (công khai) + ports/; domain/ và infrastructure/ của nó
+├── services/catalog.service.ts            # CatalogService (công khai) + contracts/; models/ và data/ của nó
 ├── product/
-│   ├── domain/                            # model, const enum, bộ lọc tìm kiếm
-│   ├── application/                       # ProductService, AdminProduct*Service + ports/
-│   ├── infrastructure/                    # adapter Prisma, product-search.query.ts, testing/
-│   ├── presentation/                      # DTO + mapper dùng chung hai bề mặt
+│   ├── models/                            # model, const enum, bộ lọc tìm kiếm
+│   ├── services/                          # ProductService, AdminProduct*Service + contracts/
+│   ├── data/                              # adapter Prisma, product-search.query.ts
+│   ├── api/{dto,mappers}/                 # DTO + mapper dùng chung hai bề mặt
 │   ├── admin/{controllers,dto}/
-│   └── storefront/{controllers,dto}/
+│   ├── storefront/{controllers,dto}/
+│   └── testing/
 ├── category/                              # tách Core/Admin/Storefront Nest module
 │   ├── category.module.ts  category-core.module.ts
-│   ├── domain/{models,tree,localization,image,errors}/
-│   ├── application/                       # service + ports/ (abstract class)
-│   ├── infrastructure/                    # adapter Prisma, translation client, testing/
+│   ├── models/{image,tree}/
+│   ├── services/                          # service + contracts/ (abstract class)
+│   ├── data/{prisma,translation}/
 │   ├── admin/{controllers,dto,mappers}/  admin-category.module.ts
-│   └── storefront/{controllers,dto,mappers}/  storefront-category.module.ts
+│   ├── storefront/{controllers,dto,mappers}/  storefront-category.module.ts
+│   └── testing/
 ├── product-option/
-│   ├── domain/  application/  infrastructure/  presentation/
-│   ├── admin/{controllers,dto}/
+│   ├── models/  services/  data/  api/dto/
+│   ├── admin/{controllers,decorators,dto}/
 │   └── storefront/controllers/
 └── pricing/
-    ├── domain/  application/  infrastructure/   # PricingService công khai trong catalog
+    ├── models/  services/  data/          # PricingService công khai trong catalog
     └── admin/{controllers,dto}/
 
 modules/auth/             # tách từ identity (ADR 0023), tên thư mục theo ADR 0024
@@ -231,21 +233,28 @@ modules/auth/             # tách từ identity (ADR 0023), tên thư mục theo
 
 modules/user-profile/     # tách từ identity (ADR 0023)
 ├── user-profile.module.ts
-├── domain/  application/  infrastructure/
-├── storefront/{controllers,dto}/
-└── admin/{controllers,dto,mappers}/
+├── api/{controllers,dto}/   # /me dùng chung hai bề mặt
+├── models/  services/  data/
+├── storefront/{controllers,dto,mappers}/
+├── admin/{controllers,dto,mappers}/
+└── testing/
+
+modules/payment/
+├── payment.module.ts
+├── models/  services/    # + contracts/
+└── data/{prisma,gateways/{momo,vnpay}}/
 
 modules/voucher/          # đã chuyển đổi (task 42)
 ├── voucher.module.ts
-├── domain/
-├── application/          # + ports/
-├── infrastructure/
+├── models/
+├── services/             # + contracts/
+├── data/
 └── admin/                # controllers/ + dto/
 ```
 
-Trong module có API cho cả Storefront và Admin CMS, nhóm controller và DTO theo `storefront/` hoặc `admin/`; service/mapper riêng cho một phía cũng theo nhóm tương ứng. Controller, DTO và thành phần HTTP dùng chung cho hai bề mặt nằm trong `presentation/` (tên mới `api/`, ví dụ `/auth/*`, ADR 0023); domain thuần nằm trong `domain/`. Chỉ tạo nhóm thực sự có file, không để thư mục rỗng. Swagger dùng tag riêng có tiền tố `Storefront —` hoặc `Admin CMS —`. Test `*.spec.ts` đặt cạnh file được test trong nhóm tương ứng.
+Trong module có API cho cả Storefront và Admin CMS, nhóm controller và DTO theo `storefront/` hoặc `admin/`; service/mapper riêng cho một phía cũng theo nhóm tương ứng. Controller, DTO và thành phần HTTP dùng chung cho hai bề mặt nằm trong `api/` (ví dụ `/auth/*`, ADR 0023); domain thuần nằm trong `models/`. Chỉ tạo nhóm thực sự có file, không để thư mục rỗng. Swagger dùng tag riêng có tiền tố `Storefront —` hoặc `Admin CMS —`. Test `*.spec.ts` đặt cạnh file được test trong nhóm tương ứng.
 
-Mọi module tuân thủ [module-architecture-conventions.md](../conventions/module-architecture-conventions.md) (bộ khung `domain/`, `application/`, `infrastructure/`, `presentation/`, `admin/`, `storefront/`); `category/` là ví dụ cấu trúc đầy đủ và được `CatalogModule` import qua `CategoryModule`. Các port outbound thuộc Application, adapter công nghệ thuộc Infrastructure. Tách file theo trách nhiệm, giới hạn dòng theo [module-architecture-conventions.md §8](../conventions/module-architecture-conventions.md#8-giới-hạn-kích-thước-file). Mỗi PR đổi cấu trúc phải cập nhật cây ở §9 trong cùng PR.
+Mọi module tuân thủ [module-architecture-conventions.md](../conventions/module-architecture-conventions.md) (bộ khung `models/`, `services/`, `data/`, `api/`, `admin/`, `storefront/`); `category/` là ví dụ cấu trúc đầy đủ và được `CatalogModule` import qua `CategoryModule`. Các port outbound nằm ở `services/contracts/`, adapter công nghệ ở `data/`. Tách file theo trách nhiệm, giới hạn dòng theo [module-architecture-conventions.md §8](../conventions/module-architecture-conventions.md#8-giới-hạn-kích-thước-file). Mỗi PR đổi cấu trúc phải cập nhật cây ở §9 trong cùng PR.
 
 ## 10. Code còn khác mục tiêu (phần dùng chung)
 

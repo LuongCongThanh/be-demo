@@ -1,4 +1,4 @@
-import type { CustomerAddress } from '#src/modules/user-profile/domain/customer-profile.model.js';
+import type { CustomerAddress } from '#src/modules/user-profile/models/customer-profile.model.js';
 import type { CustomerAddressResponseDto } from '#src/modules/user-profile/storefront/dto/customer-address-response.dto.js';
 
 export function toCustomerAddressResponse(address: CustomerAddress): CustomerAddressResponseDto {

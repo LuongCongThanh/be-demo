@@ -6,7 +6,7 @@ import type { JwtPayload } from '#src/security/contracts/jwt-payload.js';
 import { Permission } from '#src/security/contracts/permission.enum.js';
 import { ApiErrorResponses } from '#src/common/swagger/api-error-responses.decorator.js';
 import { API_TAGS } from '#src/common/swagger/api-tags.js';
-import { AdminSalePriceService } from '#src/modules/catalog/pricing/application/admin-sale-price.service.js';
+import { AdminSalePriceService } from '#src/modules/catalog/pricing/services/admin-sale-price.service.js';
 import { CreateSalePriceDto } from '#src/modules/catalog/pricing/admin/dto/create-sale-price.dto.js';
 import { SalePriceResponseDto } from '#src/modules/catalog/pricing/admin/dto/sale-price-response.dto.js';
 import { UpdateSalePriceDto } from '#src/modules/catalog/pricing/admin/dto/update-sale-price.dto.js';

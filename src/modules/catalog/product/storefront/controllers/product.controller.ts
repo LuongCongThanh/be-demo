@@ -2,12 +2,12 @@ import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ApiErrorResponses } from '#src/common/swagger/api-error-responses.decorator.js';
 import { API_TAGS } from '#src/common/swagger/api-tags.js';
-import { ProductService } from '#src/modules/catalog/product/application/product.service.js';
+import { ProductService } from '#src/modules/catalog/product/services/product.service.js';
 import { ListProductsQueryDto } from '#src/modules/catalog/product/storefront/dto/list-products-query.dto.js';
 import { PaginationDto } from '#src/common/pagination/pagination.dto.js';
 import { StorefrontProductDetailResponseDto } from '#src/modules/catalog/product/storefront/dto/storefront-product-detail-response.dto.js';
 import { PaginatedProductListResponseDto } from '#src/modules/catalog/product/storefront/dto/paginated-product-list-response.dto.js';
-import { VariantResponseDto } from '#src/modules/catalog/product/presentation/variant-response.dto.js';
+import { VariantResponseDto } from '#src/modules/catalog/product/api/dto/variant-response.dto.js';
 import { PaginatedVariantResponseDto } from '#src/modules/catalog/product/storefront/dto/paginated-variant-response.dto.js';
 
 /** Storefront — công khai, chỉ đọc, chỉ thấy sản phẩm/biến thể ACTIVE. */

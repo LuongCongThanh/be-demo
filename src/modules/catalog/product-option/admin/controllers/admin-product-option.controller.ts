@@ -4,13 +4,13 @@ import { Authorize } from '#src/security/authorization/permissions/authorize.dec
 import { Permission } from '#src/security/contracts/permission.enum.js';
 import { ApiErrorResponses } from '#src/common/swagger/api-error-responses.decorator.js';
 import { API_TAGS } from '#src/common/swagger/api-tags.js';
-import { ProductOptionService } from '#src/modules/catalog/product-option/application/product-option.service.js';
+import { ProductOptionService } from '#src/modules/catalog/product-option/services/product-option.service.js';
 import { CreateSizeDto } from '#src/modules/catalog/product-option/admin/dto/create-size.dto.js';
 import { UpdateSizeDto } from '#src/modules/catalog/product-option/admin/dto/update-size.dto.js';
 import { CreateColorDto } from '#src/modules/catalog/product-option/admin/dto/create-color.dto.js';
 import { UpdateColorDto } from '#src/modules/catalog/product-option/admin/dto/update-color.dto.js';
-import { SizeResponseDto } from '#src/modules/catalog/product-option/presentation/size-response.dto.js';
-import { ColorResponseDto } from '#src/modules/catalog/product-option/presentation/color-response.dto.js';
+import { SizeResponseDto } from '#src/modules/catalog/product-option/api/dto/size-response.dto.js';
+import { ColorResponseDto } from '#src/modules/catalog/product-option/api/dto/color-response.dto.js';
 
 /** Back-office: đọc cho STAFF + ADMIN (kể cả mục ẩn), ghi chỉ ADMIN. Không có DELETE. */
 @ApiTags(API_TAGS.ADMIN_PRODUCT_OPTIONS.name)

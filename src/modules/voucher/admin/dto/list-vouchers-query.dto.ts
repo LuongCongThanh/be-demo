@@ -2,7 +2,7 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
 import { PaginationDto } from '#src/common/pagination/pagination.dto.js';
-import { VOUCHER_STATUSES, type VoucherStatus } from '#src/modules/voucher/domain/voucher-status.js';
+import { VOUCHER_STATUSES, type VoucherStatus } from '#src/modules/voucher/models/voucher-status.js';
 
 export class ListVouchersQueryDto extends PaginationDto {
   @ApiPropertyOptional({ description: 'Part of the code, case-insensitive', example: 'SALE' })

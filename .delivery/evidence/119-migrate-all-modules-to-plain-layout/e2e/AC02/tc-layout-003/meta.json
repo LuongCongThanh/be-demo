@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "TC-LAYOUT-003",
+  "title": "TC-LAYOUT-003: decorators in decorators/, mappers in mappers/, test fakes in testing/",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-14T16:29:31.162Z"
+}

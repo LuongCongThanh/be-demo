@@ -68,7 +68,7 @@ Biên Port/adapter và kiểu dữ liệu qua Port: [module-architecture-convent
 
 - Không trả Prisma Model hoặc Persistence Record từ controller; query chỉ lấy field cần cho use case.
 - Với client bên ngoài, cân nhắc timeout, retry có giới hạn, idempotency và cách xử lý provider unavailable; không retry vô hạn hoặc retry thao tác không an toàn khi chưa có idempotency.
-- Projection/read model cho một truy vấn cụ thể do Application sở hữu; không import kiểu từ `infrastructure/`.
+- Projection/read model cho một truy vấn cụ thể do Application sở hữu; không import kiểu từ `data/`.
 
 ## 8. Transaction và concurrency
 
@@ -138,9 +138,9 @@ Chỉ áp dụng nhóm liên quan đến phạm vi thay đổi. PR thêm/sửa A
 **Architecture**
 
 - [ ] File nằm đúng tầng và thư mục theo [module-architecture-conventions.md](module-architecture-conventions.md); không có dependency ngược.
-- [ ] Mọi truy cập DB đi qua Persistence Port; không Prisma/`nestjs-cls` ngoài `infrastructure/`.
+- [ ] Mọi truy cập DB đi qua Persistence Port; không Prisma ngoài `data/`, không `nestjs-cls` ngoài `src/infrastructure/`.
 - [ ] Use case cần atomicity dùng `TransactionRunner.run()`; không `tx` qua port, không gọi ra ngoài trong giao dịch.
-- [ ] Lỗi ném từ `src/common/errors/` ở `domain/`/`application/`; module khác chỉ được gọi qua class công khai.
+- [ ] Lỗi ném từ `src/common/errors/` ở `models/`/`services/`; module khác chỉ được gọi qua class công khai.
 - [ ] Không tạo abstraction/thư mục không cần thiết; file không vượt 200 dòng.
 
 **Clean code**

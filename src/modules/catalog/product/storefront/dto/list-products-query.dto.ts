@@ -1,8 +1,8 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import { ArrayMaxSize, IsBoolean, IsEnum, IsIn, IsInt, IsOptional, IsString, IsUUID, MaxLength, Min } from 'class-validator';
-import { Gender } from '#src/modules/catalog/product/domain/product.model.js';
-import { PRODUCT_SORTS, type ProductSort } from '#src/modules/catalog/product/domain/product-search.js';
+import { Gender } from '#src/modules/catalog/product/models/product.model.js';
+import { PRODUCT_SORTS, type ProductSort } from '#src/modules/catalog/product/models/product-search.js';
 import { PaginationDto } from '#src/common/pagination/pagination.dto.js';
 
 // Query string chỉ có chữ: 'true'/'false' thành boolean, giá trị khác để nguyên cho @IsBoolean() báo 400.

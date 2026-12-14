@@ -2,8 +2,8 @@ import { INestApplication } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { ConflictError, InvalidInputError } from '#src/common/errors/business-errors.js';
 import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
-import { AdminCategoryService } from '#src/modules/catalog/category/application/admin-category.service.js';
-import { AdminProductService } from '#src/modules/catalog/product/application/admin-product.service.js';
+import { AdminCategoryService } from '#src/modules/catalog/category/services/admin-category.service.js';
+import { AdminProductService } from '#src/modules/catalog/product/services/admin-product.service.js';
 import { createCategoryFixture, deleteCategoriesByNamePrefix } from '../support/catalog-fixtures.js';
 import { createTestApp } from '../support/create-test-app.js';
 

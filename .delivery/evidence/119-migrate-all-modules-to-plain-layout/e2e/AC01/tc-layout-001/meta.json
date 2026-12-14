@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "TC-LAYOUT-001",
+  "title": "TC-LAYOUT-001: no application/, domain/, infrastructure/ or presentation/ folder under src/modules",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-14T16:29:31.162Z"
+}

@@ -1,7 +1,7 @@
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { describe, expect, it } from 'vitest';
-import { ProductStatus } from '#src/modules/catalog/product/domain/product.model.js';
+import { ProductStatus } from '#src/modules/catalog/product/models/product.model.js';
 import { UpdateProductDto } from '#src/modules/catalog/product/admin/dto/update-product.dto.js';
 
 describe('UpdateProductDto', () => {

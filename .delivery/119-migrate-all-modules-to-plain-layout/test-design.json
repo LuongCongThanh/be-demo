@@ -1,0 +1,24 @@
+{
+  "acs": [
+    { "id": "AC01", "traits": ["business-rule"], "layers": ["unit"], "techniques": [],
+      "techniqueChecks": {},
+      "cases": ["No application/, domain/, infrastructure/ or presentation/ folder exists under src/modules", "Each module's file list equals the ticket's target tree", "All moved specs and the e2e suite still pass"] },
+    { "id": "AC02", "traits": ["business-rule"], "layers": ["unit"], "techniques": [],
+      "techniqueChecks": {},
+      "cases": ["Every *.decorator.ts sits in a decorators/ folder", "Every *.mapper.ts sits in a mappers/ folder", "Every test fake sits in <module>/testing/ or <feature>/testing/"] },
+    { "id": "AC03", "traits": ["business-rule"], "layers": ["unit"], "techniques": [],
+      "techniqueChecks": {},
+      "cases": ["payment/data has prisma/ and gateways/{momo,vnpay}/", "catalog/category/data has prisma/ and translation/", "catalog/category/models has no nested models/, errors/ or localization/"] },
+    { "id": "AC04", "traits": ["validation"], "layers": ["unit"], "techniques": ["equivalence-partition"],
+      "techniqueChecks": { "equivalence-partition": {
+        "valid": ["scope with only api/, services/, models/, data/, utils/, testing/ folders"],
+        "invalid": ["scope with application/", "scope with domain/", "scope with infrastructure/", "scope with presentation/", "catalog feature scope with an old folder"] } },
+      "cases": ["Generator reports each old-named folder by path and exits non-zero, also in --check", "A tree without old folders passes", "The seven boundary rules still block and allow the same imports on the new names"] },
+    { "id": "AC05", "traits": ["business-rule"], "layers": ["unit"], "techniques": [],
+      "techniqueChecks": {},
+      "cases": ["typecheck, build, lint, lint:boundaries:check and npm test pass", "npm test runs 789 tests plus only the new AC04 probes", "openapi:write leaves docs/openapi/openapi.json unchanged"] },
+    { "id": "AC06", "traits": ["business-rule"], "layers": ["unit"], "techniques": [],
+      "techniqueChecks": {},
+      "cases": ["Old module paths appear in docs, .claude, .github and AGENTS.md only under the historical folders", "agents:check passes after agents:sync"] }
+  ]
+}

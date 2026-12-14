@@ -1,13 +1,13 @@
 import { BadRequestException, Body, Controller, Delete, Get, Param, Patch, Post, Req } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
-import { CartMergeService } from '#src/modules/cart/application/cart-merge.service.js';
-import { CartService } from '#src/modules/cart/application/cart.service.js';
+import { CartMergeService } from '#src/modules/cart/services/cart-merge.service.js';
+import { CartService } from '#src/modules/cart/services/cart.service.js';
 import {
   ApiOptionalCartSession,
   ApiRequiredCartSession,
   CART_SESSION_HEADER,
-} from '#src/modules/cart/storefront/controllers/cart-session.decorator.js';
+} from '#src/modules/cart/storefront/decorators/cart-session.decorator.js';
 import { CartMergeResponseDto, CartResponseDto } from '#src/modules/cart/storefront/dto/cart-response.dto.js';
 import { AddCartItemDto, UpdateCartItemDto } from '#src/modules/cart/storefront/dto/cart.dto.js';
 import { AuthorizeAccountType } from '#src/security/authorization/account-type/authorize-account-type.decorator.js';

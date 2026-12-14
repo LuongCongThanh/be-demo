@@ -1,0 +1,11 @@
+{
+  "ac": "AC04",
+  "test": "TC-LAYOUT-005",
+  "title": "TC-LAYOUT-005: the generator reports old-named folders (probe suite)",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.6,
+  "files": [],
+  "collectedAt": "2026-12-14T16:29:31.162Z"
+}

@@ -1,7 +1,7 @@
 import { ApiPropertyOptional, PartialType } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsEnum, IsNotEmpty, IsOptional, IsString, MaxLength, ValidateIf } from 'class-validator';
-import { Gender, ProductStatus } from '#src/modules/catalog/product/domain/product.model.js';
+import { Gender, ProductStatus } from '#src/modules/catalog/product/models/product.model.js';
 import { CreateProductDto } from '#src/modules/catalog/product/admin/dto/create-product.dto.js';
 
 export class UpdateProductDto extends PartialType(CreateProductDto) {

@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
 import { PassportModule } from '@nestjs/passport';
 import { AdminVoucherController } from '#src/modules/voucher/admin/controllers/admin-voucher.controller.js';
-import { AdminVoucherService } from '#src/modules/voucher/application/admin-voucher.service.js';
-import { VoucherRepository } from '#src/modules/voucher/application/ports/voucher.repository.js';
-import { VoucherService } from '#src/modules/voucher/application/voucher.service.js';
-import { PrismaVoucherRepository } from '#src/modules/voucher/infrastructure/prisma-voucher.repository.js';
+import { AdminVoucherService } from '#src/modules/voucher/services/admin-voucher.service.js';
+import { VoucherRepository } from '#src/modules/voucher/services/contracts/voucher.repository.js';
+import { VoucherService } from '#src/modules/voucher/services/voucher.service.js';
+import { PrismaVoucherRepository } from '#src/modules/voucher/data/prisma-voucher.repository.js';
 
 /** Voucher và lượt dùng (BR-VCH-*). Back-office CRUD; `VoucherService` (public) cho checkout áp mã. */
 @Module({

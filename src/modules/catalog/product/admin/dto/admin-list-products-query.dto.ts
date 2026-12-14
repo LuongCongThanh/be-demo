@@ -2,7 +2,7 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsEnum, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 import { PaginationDto } from '#src/common/pagination/pagination.dto.js';
-import { ProductStatus } from '#src/modules/catalog/product/domain/product.model.js';
+import { ProductStatus } from '#src/modules/catalog/product/models/product.model.js';
 
 /** Back-office listing: mọi trạng thái, mới nhất trước. */
 export class AdminListProductsQueryDto extends PaginationDto {

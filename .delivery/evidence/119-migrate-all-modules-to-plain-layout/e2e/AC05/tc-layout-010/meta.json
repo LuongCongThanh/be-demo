@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "TC-LAYOUT-010",
+  "title": "TC-LAYOUT-010: openapi.json is unchanged after openapi:write",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 5.3,
+  "files": [],
+  "collectedAt": "2026-12-14T16:29:31.162Z"
+}

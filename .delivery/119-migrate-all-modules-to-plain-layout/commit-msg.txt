@@ -1,0 +1,20 @@
+refactor(modules): move every module to the ADR 0024 folder layout (#119)
+
+- Move inventory, voucher, cart, checkout, user-profile, payment and catalog
+  (root, product-option, pricing, product, category) from application/,
+  domain/, infrastructure/, presentation/ to services/, services/contracts/,
+  models/, data/, api/ with git mv; only import paths change [AC01]
+- Group decorators, mappers and test fakes per ADR 0029 [AC02]
+- Split payment/data into prisma/ and gateways/{momo,vnpay}/, category/data
+  into prisma/ and translation/; flatten category/models [AC03]
+- Rename payment-gateway.client.ts to payment-gateway.port.ts (class kept)
+  for the contracts file-name rule
+- Lint generator: drop the legacy layer names, fail lint:boundaries and
+  --check when an old-named folder exists; service specs may import their own
+  data/ adapters [AC04]
+- Coverage thresholds follow models/ and services/; npm test 796 (789 + 7
+  probes), e2e green, OpenAPI unchanged [AC05]
+- Update conventions, agent rules, architecture docs, ADR 0015/0024/0029
+  status and open tickets to the new paths [AC06]
+- Tests added: 7 boundary probes (old-folder check, service-spec rule)
+- Docs: ticket 119, spec, plan, report, state, evidence under .delivery/

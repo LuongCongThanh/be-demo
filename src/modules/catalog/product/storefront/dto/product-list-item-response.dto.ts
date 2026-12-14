@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { ProductResponseDto } from '#src/modules/catalog/product/presentation/product-response.dto.js';
+import { ProductResponseDto } from '#src/modules/catalog/product/api/dto/product-response.dto.js';
 
 /** Một dòng trong danh sách storefront: khoảng Giá áp dụng của các Biến thể ACTIVE (BR-PRC-03). */
 export class ProductListItemResponseDto extends ProductResponseDto {

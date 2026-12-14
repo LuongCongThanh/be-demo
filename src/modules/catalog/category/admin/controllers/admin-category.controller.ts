@@ -6,8 +6,8 @@ import { Authorize } from '#src/security/authorization/permissions/authorize.dec
 import { Permission } from '#src/security/contracts/permission.enum.js';
 import { ApiErrorResponses } from '#src/common/swagger/api-error-responses.decorator.js';
 import { API_TAGS } from '#src/common/swagger/api-tags.js';
-import { AdminCategoryService } from '#src/modules/catalog/category/application/admin-category.service.js';
-import { AdminCategoryTranslationService } from '#src/modules/catalog/category/application/admin-category-translation.service.js';
+import { AdminCategoryService } from '#src/modules/catalog/category/services/admin-category.service.js';
+import { AdminCategoryTranslationService } from '#src/modules/catalog/category/services/admin-category-translation.service.js';
 import { CreateCategoryDto } from '#src/modules/catalog/category/admin/dto/category/create-category.dto.js';
 import { UpdateCategoryDto } from '#src/modules/catalog/category/admin/dto/category/update-category.dto.js';
 import { PaginationDto } from '#src/common/pagination/pagination.dto.js';
