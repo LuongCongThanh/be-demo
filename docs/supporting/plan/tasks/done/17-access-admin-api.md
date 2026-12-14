@@ -30,8 +30,8 @@ Branch dự kiến: `feature/access-admin-api` · Slice A (RBAC) của tái cấ
 
 #### Điểm sửa
 
-- [StaffAccountService](../../../../../src/modules/user-profile/application/staff-account.service.ts): quản lý tài khoản nhân viên.
-- [StaffAccountService test](../../../../../src/modules/user-profile/application/staff-account.service.spec.ts): kiểm tra tạo và quản lý nhân viên.
+- [StaffAccountService](../../../../../src/modules/user-profile/services/staff-account.service.ts): quản lý tài khoản nhân viên.
+- [StaffAccountService test](../../../../../src/modules/user-profile/services/staff-account.service.spec.ts): kiểm tra tạo và quản lý nhân viên.
 
 #### Luồng bất biến
 

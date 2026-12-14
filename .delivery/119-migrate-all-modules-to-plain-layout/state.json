@@ -3,7 +3,7 @@
   "title": "Chuyển mọi module còn lại sang bố cục thư mục của auth trong một lần",
   "type": "story",
   "branch": "docs/119-module-layout-migration-plan",
-  "phase": "ship",
+  "phase": "done",
   "gates": {
     "g1": "2026-12-14",
     "g2": "2026-12-14"
@@ -305,7 +305,12 @@
     "Q5": "Quyết định 7 đặt spec chạy service + adapter thật trong services/; 10 spec import adapter, 6 import Prisma (lỗi Prisma). Không sửa spec (quyết định 2: chỉ dời file). Probe mới khoá phần còn cấm.",
     "preexisting": "User 2026-12-14 chấp nhận 2 lỗi có sẵn ở final gate: (1) oxlint complexity 31 hàm lint() scripts/oxlint-boundaries/boundaries.spec.ts:24, có trên HEAD, ngoài npm run lint (src/ test/); (2) prettier format:check báo .playwright-mcp/*.yml local, gitignore, không trong repo. Ghi report, không sửa."
   },
-  "commits": [],
+  "commits": [
+    {
+      "sha": "b5478966",
+      "date": "2026-12-14"
+    }
+  ],
   "sessions": [
     {
       "id": "0535d90e-9993-4839-8b40-a180726b5929",
@@ -348,16 +353,21 @@
       "from": "g2",
       "to": "ship",
       "at": "2026-12-14T16:57:14.996Z"
+    },
+    {
+      "from": "ship",
+      "to": "done",
+      "at": "2026-12-14T16:57:39.561Z"
     }
   ],
   "lastTransition": {
-    "from": "g2",
-    "to": "ship",
-    "at": "2026-12-14T16:57:14.996Z",
-    "reason": "G2 approved"
+    "from": "ship",
+    "to": "done",
+    "at": "2026-12-14T16:57:39.561Z",
+    "reason": "ticket commit created"
   },
   "mode": "full",
-  "next": "phase 6: source check, then commit",
+  "next": "phase 7: retro note, then push",
   "currentSlice": "S3",
   "pushMode": "one-commit"
 }

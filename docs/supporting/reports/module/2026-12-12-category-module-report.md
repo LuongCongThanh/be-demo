@@ -45,7 +45,7 @@ Nguồn: [GLOSSARY](../../../../GLOSSARY.md), [schema Category/Product](../../..
 
 Client không tự gửi `slug`; trường không được cho phép sẽ bị validation từ chối. ID, slug, timestamps và metadata xử lý bản dịch do hệ thống quản lý. Các ngôn ngữ khác được biên tập qua API bản dịch theo locale, không cần nhập một loạt trường tên khi tạo.
 
-Nguồn: [CreateCategoryDto](../../../../src/modules/catalog/category/admin/dto/category/create-category.dto.ts), [UpdateCategoryDto](../../../../src/modules/catalog/category/admin/dto/category/update-category.dto.ts), [AdminCategoryService](../../../../src/modules/catalog/category/application/admin-category.service.ts).
+Nguồn: [CreateCategoryDto](../../../../src/modules/catalog/category/admin/dto/category/create-category.dto.ts), [UpdateCategoryDto](../../../../src/modules/catalog/category/admin/dto/category/update-category.dto.ts), [AdminCategoryService](../../../../src/modules/catalog/category/services/admin-category.service.ts).
 
 ### 3.3. Sửa, sắp xếp, chuyển cha, ẩn và xoá
 
@@ -57,7 +57,7 @@ Nguồn: [CreateCategoryDto](../../../../src/modules/catalog/category/admin/dto/
 
 Ẩn Danh mục không tự ngừng bán Sản phẩm. Lọc Product theo `categoryId` lấy Danh mục đó và các hậu duệ đang hiển thị; đọc/lọc trực tiếp nhánh ẩn trả `404`. Sản phẩm vẫn có thể xuất hiện trong tìm kiếm hoặc danh sách chung không lọc Danh mục nếu nó đáp ứng quy tắc Product.
 
-Nguồn: [service quản trị](../../../../src/modules/catalog/category/application/admin-category.service.ts), [cây hiển thị](../../../../src/modules/catalog/category/domain/tree/category-tree.ts), [ProductService](../../../../src/modules/catalog/product/application/product.service.ts), [truy vấn lọc Product](../../../../src/modules/catalog/product/infrastructure/product-search.query.ts), [ADR 0001](../../../canonical/adr/0001-category-delete-restrict.md).
+Nguồn: [service quản trị](../../../../src/modules/catalog/category/services/admin-category.service.ts), [cây hiển thị](../../../../src/modules/catalog/category/models/tree/category-tree.ts), [ProductService](../../../../src/modules/catalog/product/services/product.service.ts), [truy vấn lọc Product](../../../../src/modules/catalog/product/data/product-search.query.ts), [ADR 0001](../../../canonical/adr/0001-category-delete-restrict.md).
 
 ### 3.4. Ngôn ngữ và dịch tên
 
@@ -74,7 +74,7 @@ Worker chạy trong tiến trình Backend khi có `GOOGLE_TRANSLATE_API_KEY`: x�
 
 Hai chi tiết vận hành hiện tại: bật locale enqueue các Category trong một transaction, không phải chia batch 10; batch 10 chỉ là phần worker. Bật lại locale giữ bản sửa tay nhưng đưa các bản máy về chờ, kể cả bản đã dịch trước đó.
 
-Nguồn: [allowlist](../../../../src/modules/catalog/category/domain/localization/category-locale.ts), [dịch/ngôn ngữ](../../../../src/modules/catalog/category/application/category-language.service.ts), [biên tập bản dịch](../../../../src/modules/catalog/category/application/admin-category-translation.service.ts), [worker](../../../../src/modules/catalog/category/application/category-translation.service.ts), [adapter Google](../../../../src/modules/catalog/category/infrastructure/category-translation.client.ts).
+Nguồn: [allowlist](../../../../src/modules/catalog/category/models/category-locale.ts), [dịch/ngôn ngữ](../../../../src/modules/catalog/category/services/category-language.service.ts), [biên tập bản dịch](../../../../src/modules/catalog/category/services/admin-category-translation.service.ts), [worker](../../../../src/modules/catalog/category/services/category-translation.service.ts), [adapter Google](../../../../src/modules/catalog/category/data/translation/category-translation.client.ts).
 
 ### 3.5. Ảnh Danh mục
 
@@ -84,7 +84,7 @@ Luồng: tạo Category → xin chữ ký upload cho ID và ô ảnh → client 
 
 Thay/gỡ ảnh hoặc xoá Category không xoá ngay object Cloudinary cũ, nhằm tránh tình huống request khác gắn lại object đó. Chưa có quy trình dọn object mồ côi trong phạm vi module này. Ảnh Category vẫn là tuỳ chọn; không áp quy tắc giữ bộ ảnh vest hoặc tối thiểu 3 ảnh của Product sang Category.
 
-Nguồn: [controller ảnh](../../../../src/modules/catalog/category/admin/controllers/admin-category-image.controller.ts), [service ảnh](../../../../src/modules/catalog/category/application/admin-category-image.service.ts), [ràng buộc ảnh](../../../../src/modules/catalog/category/domain/image/category-image.constants.ts), [Cloudinary adapter](../../../../src/infrastructure/storage/cloudinary.client.ts).
+Nguồn: [controller ảnh](../../../../src/modules/catalog/category/admin/controllers/admin-category-image.controller.ts), [service ảnh](../../../../src/modules/catalog/category/services/admin-category-image.service.ts), [ràng buộc ảnh](../../../../src/modules/catalog/category/models/image/category-image.constants.ts), [Cloudinary adapter](../../../../src/infrastructure/storage/cloudinary.client.ts).
 
 ## 4. Đã làm tới đâu?
 

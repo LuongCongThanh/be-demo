@@ -52,6 +52,7 @@ The only home of ticket decisions; plan and report never copy them. Each cell �
 | Q5 | AC04 | Spec service dời vào services/ import adapter data/, src/infrastructure, Prisma generated: luật 2 chặn | nới cho *.spec.ts / đổi spec | Override services/**/*.spec.ts: bỏ cấm adapter + generated, giữ cấm PrismaService, nestjs-cls | Nới cho services/**/*.spec.ts | default: Ticket quyết định 7 | no |
 | Q6 | AC06 | 7 tài liệu chuẩn ngoài bước 4 còn nhắc tên thư mục cũ dạng chung (không phải đường dẫn) | sửa / để | Sửa: sau Ticket tên cũ không còn trong code | Sửa, thêm vào plan | default: Ticket quyết định 8 | no |
 | Q7 | AC01 | conventions R7: services/contracts/payment-gateway.client.ts thiếu hậu tố (.repository/.verifier/.port) | đổi tên file / nới R7 | Đổi thành payment-gateway.port.ts, giữ class | Đổi tên file, giữ class PaymentGatewayClient | user, 2026-12-14 | no |
+| Q8 | AC06 | CI docs-links: 14 link trong tasks/done/17 và reports/2026-12-12 trỏ file đã dời | sửa đích link / loại khỏi lychee / bỏ link | Chỉ sửa đích link, giữ chữ | Chỉ sửa đích link | user, 2026-12-15 | no |
 
 New glossary terms: none.
 
