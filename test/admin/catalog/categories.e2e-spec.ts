@@ -635,6 +635,62 @@ describe('Categories — Admin CMS (e2e)', () => {
     });
   });
 
+  describe('a category holding products gets no children (BR-CAT-32)', () => {
+    async function categoryHoldingProduct(status: 'DRAFT' | 'ACTIVE' | 'ARCHIVED') {
+      const category = await createCategory();
+      const product = await prisma.product.create({
+        data: {
+          categoryId: category.id,
+          name: unique('Held'),
+          slug: `categories-e2e-held-${Date.now()}-${seq++}`,
+          weightGrams: 100,
+          gender: 'UNISEX',
+          status,
+        },
+      });
+      return { category, product };
+    }
+
+    async function expectProductStays(product: { id: string; categoryId: string }) {
+      expect((await prisma.product.findUniqueOrThrow({ where: { id: product.id } })).categoryId).toBe(product.categoryId);
+    }
+
+    it('BR-CAT-32: adding a child under a category with an ARCHIVED product returns 409 [TC-CATLEAF-004]', async () => {
+      const { category, product } = await categoryHoldingProduct('ARCHIVED');
+      const name = unique('Child');
+
+      const res = await request(server()).post('/api/v1/admin/categories').set(auth(adminToken)).send({ name, parentId: category.id }).expect(409);
+
+      expect(res.body.message).toBe('Category has 1 product(s) — reassign them before adding subcategories');
+      expect(await prisma.category.count({ where: { name } })).toBe(0);
+      await expectProductStays(product);
+    });
+
+    it('BR-CAT-32: moving a category under a category with a DRAFT product returns 409 [TC-CATLEAF-005]', async () => {
+      const { category, product } = await categoryHoldingProduct('DRAFT');
+      const moved = await createCategory();
+
+      await patch(moved.id, { parentId: category.id }).expect(409);
+
+      expect((await prisma.category.findUniqueOrThrow({ where: { id: moved.id } })).parentId).toBeNull();
+      await expectProductStays(product);
+    });
+
+    it('BR-CAT-32: adding or moving a child under a category with an ACTIVE product returns 409 [TC-CATLEAF-006]', async () => {
+      const { category, product } = await categoryHoldingProduct('ACTIVE');
+      const moved = await createCategory();
+
+      await request(server())
+        .post('/api/v1/admin/categories')
+        .set(auth(adminToken))
+        .send({ name: unique('Child'), parentId: category.id })
+        .expect(409);
+      await patch(moved.id, { parentId: category.id }).expect(409);
+
+      await expectProductStays(product);
+    });
+  });
+
   describe('delete (ADR 0001)', () => {
     it('deleting a category with children returns 409', async () => {
       const parent = await createCategory();

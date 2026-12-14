@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { StorageModule } from '#src/infrastructure/storage/storage.module.js';
 import { CategoryLanguageService } from '#src/modules/catalog/category/application/category-language.service.js';
+import { CategoryService } from '#src/modules/catalog/category/application/category.service.js';
 import { CategoryTranslationService } from '#src/modules/catalog/category/application/category-translation.service.js';
 import { CategoryLanguageRepository } from '#src/modules/catalog/category/application/ports/category-language.repository.js';
 import { CategoryTranslationJobRepository } from '#src/modules/catalog/category/application/ports/category-translation-job.repository.js';
@@ -13,10 +14,14 @@ import { PrismaCategoryTranslationJobRepository } from '#src/modules/catalog/cat
 import { PrismaCategoryTranslationRepository } from '#src/modules/catalog/category/infrastructure/prisma-category-translation.repository.js';
 import { PrismaCategoryRepository } from '#src/modules/catalog/category/infrastructure/prisma-category.repository.js';
 
-/** Port → adapter của Category, dùng chung cho AdminCategoryModule và StorefrontCategoryModule. */
+/**
+ * Port → adapter của Category, dùng chung cho AdminCategoryModule và StorefrontCategoryModule.
+ * `CategoryService` là lớp công khai duy nhất feature khác (product) được gọi.
+ */
 @Module({
   imports: [StorageModule],
   providers: [
+    CategoryService,
     CategoryLanguageService,
     CategoryTranslationService,
     PrismaCategoryRepository,
@@ -30,6 +35,6 @@ import { PrismaCategoryRepository } from '#src/modules/catalog/category/infrastr
     { provide: CategoryTranslationJobRepository, useExisting: PrismaCategoryTranslationJobRepository },
     { provide: CategoryTranslator, useExisting: CategoryTranslationClient },
   ],
-  exports: [StorageModule, CategoryRepository, CategoryLanguageRepository, CategoryTranslationRepository, CategoryLanguageService],
+  exports: [StorageModule, CategoryRepository, CategoryLanguageRepository, CategoryTranslationRepository, CategoryLanguageService, CategoryService],
 })
 export class CategoryCoreModule {}

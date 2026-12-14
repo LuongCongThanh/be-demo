@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "TC-CATLEAF-008",
+  "title": "TC-CATLEAF-008: BR-CAT-32.2: reports a parent category holding a product inserted directly, and nothing for a clean tree [TC-CATLEAF-008]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-14T10:07:36.417Z"
+}

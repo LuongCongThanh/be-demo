@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "TC-CATLEAF-009",
+  "title": "TC-CATLEAF-009: BR-CAT-32: concurrent product move and category move onto one leaf never leave a product on a parent [TC-CATLEAF-009]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.2,
+  "files": [],
+  "collectedAt": "2026-12-14T10:07:36.417Z"
+}

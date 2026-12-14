@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "TC-CATLEAF-001",
+  "title": "TC-CATLEAF-001: BR-CAT-32: creating a product in a category with children returns 400 and saves nothing [TC-CATLEAF-001]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-14T10:07:36.417Z"
+}

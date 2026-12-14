@@ -41,3 +41,4 @@ Mỗi ADR theo khuôn ở [docs-structure.md](../../agents/docs-structure.md) m�
 | [0030](./0030-backend-records-current-policy-version.md)            | Client chỉ gửi `consent`; Backend ghi `PRIVACY_POLICY_VERSION` đang hiệu lực vào Bằng chứng đồng ý. Thay một phần 0026              | `done`           |
 | [0031](./0031-dev-seed-moves-admin-to-bootstrap-email.md)           | Ngoài production, seed chuyển Admin có email khác sang email và mật khẩu bootstrap. Thay một phần 0023                              | `done`           |
 | [0032](./0032-legacy-unlinked-orders-kept-and-erased-on-request.md) | Giữ nguyên Đơn hàng lịch sử chưa gắn Tài khoản; chỉ ẩn danh theo yêu cầu đã xác minh từng đơn. Thay một phần 0027                   | `not-started`    |
+| [0033](./0033-category-leaf-only-enforced-with-tree-lock.md)        | Sản phẩm chỉ gán vào Danh mục lá, kiểm trong ứng dụng dưới khoá cây Danh mục; không trigger DB                                      | `done`           |

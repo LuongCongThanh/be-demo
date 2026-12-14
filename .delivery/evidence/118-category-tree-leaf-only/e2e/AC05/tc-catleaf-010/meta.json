@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "TC-CATLEAF-010",
+  "title": "TC-CATLEAF-010: BR-CAT-32: /api/v1/admin/categories/{id} patch documents the leaf-only rule on its 409 response [TC-CATLEAF-010]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-14T10:07:36.417Z"
+}

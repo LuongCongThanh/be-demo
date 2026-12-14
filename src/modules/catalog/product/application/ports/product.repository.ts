@@ -47,7 +47,6 @@ export interface VariantChanges {
  * Trùng slug/SKU/size×màu khi ghi ném `ConflictError` với message hiện có.
  */
 export abstract class ProductRepository {
-  abstract categoryExists(categoryId: string): Promise<boolean>;
   abstract findIdBySlug(slug: string): Promise<string | null>;
   abstract create(input: NewProduct): Promise<Product>;
   abstract findPage(filter: AdminProductFilter, skip: number, take: number): Promise<Product[]>;

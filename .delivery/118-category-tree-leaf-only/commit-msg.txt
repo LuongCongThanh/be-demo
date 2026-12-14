@@ -1,0 +1,18 @@
+feat(catalog): assign products to leaf categories only
+
+- Creating or moving a product to a category with subcategories returns 400;
+  a hidden leaf still accepts it (AC01)
+- Adding or moving a child under a category that holds products, in any
+  status, returns 409 (AC01)
+- Product assignment and tree changes share the category tree advisory lock,
+  so concurrent writes cannot leave a product on a parent (AC02, ADR 0033)
+- Add the read-only audit script scripts/category-leaf-audit.ts: exit 0 when
+  clean, 1 with violations (AC03)
+- OpenAPI error descriptions of the four write routes state the leaf-only
+  rule; no response added (AC05)
+- AC04 (default category seed) moved to a later ticket: the confirmed group
+  list is still pending
+- Tests: unit for CategoryService, AdminCategoryService, AdminProductService,
+  the audit and the contract; e2e TC-CATLEAF-001..010 with two race tests
+- Docs: ADR 0033, ticket spec, plan, report, state and evidence;
+  .prettierignore skips .delivery/

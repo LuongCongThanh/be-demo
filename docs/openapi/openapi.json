@@ -3211,7 +3211,7 @@
                 }
               }
             },
-            "description": "Category name already exists"
+            "description": "Category name already exists, or the parent holds products (reassign them first)"
           },
           "429": {
             "content": {
@@ -3488,7 +3488,7 @@
                 }
               }
             },
-            "description": "Category content changed concurrently; reload and retry"
+            "description": "Category content changed concurrently, or the new parent holds products (reassign them first)"
           },
           "429": {
             "content": {
@@ -4869,7 +4869,7 @@
                 }
               }
             },
-            "description": "Invalid input (validation failed or malformed id)"
+            "description": "Invalid body, or the category has subcategories (products go to leaf categories only)"
           },
           "401": {
             "content": {
@@ -5059,7 +5059,7 @@
                 }
               }
             },
-            "description": "Invalid body or status transition"
+            "description": "Invalid body or status transition, or the new category has subcategories (leaf categories only)"
           },
           "401": {
             "content": {

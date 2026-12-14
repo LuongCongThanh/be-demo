@@ -59,7 +59,13 @@ export class AdminProductController {
   @Authorize(Permission.CATALOG_PRODUCT_MANAGE)
   @ApiOperation({ summary: 'Create a product; it starts as DRAFT (ADMIN only)' })
   @ApiCreatedResponse({ type: ProductResponseDto })
-  @ApiErrorResponses(400, 401, 403, [404, 'Category not found'], [409, 'Product name already exists'])
+  @ApiErrorResponses(
+    [400, 'Invalid body, or the category has subcategories (products go to leaf categories only)'],
+    401,
+    403,
+    [404, 'Category not found'],
+    [409, 'Product name already exists'],
+  )
   create(@Body() dto: CreateProductDto) {
     return this.service.create(dto);
   }
@@ -71,7 +77,7 @@ export class AdminProductController {
   })
   @ApiOkResponse({ type: ProductResponseDto })
   @ApiErrorResponses(
-    [400, 'Invalid body or status transition'],
+    [400, 'Invalid body or status transition, or the new category has subcategories (leaf categories only)'],
     401,
     403,
     [404, 'Product or category not found'],

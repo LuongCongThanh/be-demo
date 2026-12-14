@@ -48,7 +48,13 @@ export class AdminCategoryController {
   @Authorize(Permission.CATALOG_CATEGORY_MANAGE)
   @ApiOperation({ summary: 'Create a category, optionally under a parent (ADMIN only)' })
   @ApiCreatedResponse({ type: CategoryResponseDto })
-  @ApiErrorResponses(400, 401, 403, [404, 'Parent category not found'], [409, 'Category name already exists'])
+  @ApiErrorResponses(
+    400,
+    401,
+    403,
+    [404, 'Parent category not found'],
+    [409, 'Category name already exists, or the parent holds products (reassign them first)'],
+  )
   async create(@Body() dto: CreateCategoryDto) {
     return adminCategory(await this.service.create(dto), this.storage);
   }
@@ -64,7 +70,7 @@ export class AdminCategoryController {
     401,
     403,
     [404, 'Category or parent not found'],
-    [409, 'Category content changed concurrently; reload and retry'],
+    [409, 'Category content changed concurrently, or the new parent holds products (reassign them first)'],
   )
   async update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateCategoryDto) {
     return adminCategory(await this.service.update(id, dto), this.storage);

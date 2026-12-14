@@ -22,11 +22,6 @@ export class PrismaProductRepository extends ProductRepository {
     super();
   }
 
-  async categoryExists(categoryId: string): Promise<boolean> {
-    const category = await this.txHost.tx.category.findUnique({ where: { id: categoryId }, select: { id: true } });
-    return category !== null;
-  }
-
   async findIdBySlug(slug: string): Promise<string | null> {
     const product = await this.txHost.tx.product.findUnique({ where: { slug }, select: { id: true } });
     return product?.id ?? null;
