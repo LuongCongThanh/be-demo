@@ -108,3 +108,14 @@ Codex entrypoint for file-scoped rules; the same rule files are applied by Claud
 | `*.controller.ts`, `*.service.ts`, `*.dto.ts`, `*.module.ts`, `*.guard.ts`, `*.decorator.ts`, `http/`, `security/`, `main.ts` | [API conventions](./.claude/rules/api-conventions.md)           |
 | `*.service.ts` (Prisma Client usage)                                                                                          | [Prisma](./.claude/rules/prisma-schema.md)                      |
 | `src/modules/**`, `src/infrastructure/**/*.port.ts`                                                                           | [module architecture](./.claude/rules/module-architecture.md)   |
+
+<!-- delivering-tickets:start -->
+
+## Ticket delivery
+
+- To deliver or resume a ticket, use the project skill `delivering-tickets-be-demo` (`.agents/skills/delivering-tickets-be-demo/`): `/delivering-tickets-be-demo <KEY>` (Claude Code, Copilot) or `$delivering-tickets-be-demo <KEY>` (Codex).
+- Config: `delivery.config.json`. Ticket state: `.delivery/<key>/state.json`. Ticket docs: `.delivery/tickets/<KEY>/`. Evidence: `.delivery/evidence/<KEY>/`. Project lessons: `.delivery/gotchas/`.
+- Never edit `state.json` by hand: phase changes go through `transition-state.mjs`, fields through `set-state.mjs` (paths in the skill).
+- The skill's adapter for this agent: `reference/agents/<agent>.md` (claude, codex, copilot) inside the skill folder.
+
+<!-- delivering-tickets:end -->

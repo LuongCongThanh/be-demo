@@ -44,3 +44,6 @@ docs/openapi/openapi.json
 .agents/skills/api-security-review/
 .claude/skills/api-security-review/
 .github/skills/api-security-review/
+
+# Delivery state: source snapshots must stay byte-identical (sha256), ticket docs have size caps.
+.delivery/

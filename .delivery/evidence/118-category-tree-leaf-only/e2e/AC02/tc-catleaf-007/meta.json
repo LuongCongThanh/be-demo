@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "TC-CATLEAF-007",
+  "title": "TC-CATLEAF-007: BR-CAT-32: concurrent product assignment and child creation on one leaf never leave a product on a parent [TC-CATLEAF-007]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.3,
+  "files": [],
+  "collectedAt": "2026-12-14T10:07:36.417Z"
+}

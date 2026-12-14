@@ -1,0 +1,148 @@
+{
+  "key": "118-category-tree-leaf-only",
+  "title": "Cây Danh mục mặc định và chỉ gán Sản phẩm vào Danh mục lá",
+  "type": "story",
+  "branch": "feature/118-category-tree-leaf-only",
+  "phase": "done",
+  "gates": {
+    "g1": "2026-12-14",
+    "g2": "2026-12-14"
+  },
+  "bug": null,
+  "slices": [
+    {
+      "id": "S1",
+      "acs": [
+        "AC01",
+        "AC02",
+        "AC05"
+      ],
+      "dependsOn": [],
+      "status": "done",
+      "startedAt": "2026-12-14T08:19:30Z",
+      "handoff": "CategoryService.lockLeafForAssignment(id) (gọi trong TransactionRunner.run): khoá cây → 404 / 400 \"Product must be assigned to a leaf category\". CategoryCoreModule cung cấp+export CategoryService; CategoryModule export CategoryCoreModule.\nAdminProductService(products, storage, categories, transactionRunner): create luôn, update khi body có categoryId; ProductRepository.categoryExists đã bỏ.\nAdminCategoryService: create có parentId / đổi parentId → khoá cây trước khoá ngôn ngữ, cha có Sản phẩm → 409 \"Category has N product(s) — reassign them before adding subcategories\".\nQuery cho S2: Sản phẩm có categoryId mà Danh mục đó có con (mọi status); ADR 0033 đã nhắc script AC03.\nSwagger chỉ đổi mô tả 400/409 (mã đã có); oxlint.json worktree đổi CRLF→LF (git không thấy diff) để lint:boundaries:check qua trên Windows."
+    },
+    {
+      "id": "S2",
+      "acs": [
+        "AC03"
+      ],
+      "dependsOn": [
+        "S1"
+      ],
+      "status": "done",
+      "startedAt": "2026-12-14T08:28:41Z",
+      "handoff": "scripts/category-leaf-audit.ts: findLeafViolations(categories, products) thuần + formatAuditReport → {exitCode, lines} + runCategoryLeafAudit(prisma) chỉ SELECT; main qua tsx, exit 0 sạch / 1 vi phạm / 2 lỗi.\nChạy: npx tsx scripts/category-leaf-audit.ts (DATABASE_URL từ env/.env; không thêm npm script — plan chỉ ghi lệnh tsx).\nUnit config **/*.spec.ts đã bắt scripts/*.spec.ts; không sửa config. TC-CATLEAF-008 gọi runCategoryLeafAudit trực tiếp, lọc theo id Danh mục của test.\nDB dev nestjs_demo (local, chỉ đọc, 2026-12-14): \"category-leaf-audit: clean (0 violations)\" — log .delivery/118-category-tree-leaf-only/logs/s2-audit-dev.log; checkout không có .env, chạy bằng URL của .env.test đổi tên DB.\nslice-gate không chạy --specs: e2e chạy riêng, 1/1 xanh."
+    }
+  ],
+  "approvedMutations": [],
+  "devRecords": [],
+  "blocked": [],
+  "sources": {
+    "ticket": {
+      "kind": "markdown",
+      "ref": "docs/supporting/plan/tasks/todo/118-category-tree-leaf-only.md",
+      "version": "eb1e664662ba3b04656116ad74a5f2a3a731fd1a667f6554c37cbb40810d5602",
+      "snapshot": ".delivery/118-category-tree-leaf-only/sources/ticket-eb1e664662ba.md"
+    },
+    "spec": null,
+    "apiContract": null,
+    "businessRules": {
+      "kind": "markdown",
+      "ref": "docs/canonical/business/04-business-rules.md",
+      "version": "690dab6c0e1f1848873e7d5831665b152b85e96caed5478ac293c97f257831ce",
+      "snapshot": ".delivery/118-category-tree-leaf-only/sources/business-rules-690dab6c0e1f.md"
+    },
+    "userStories": {
+      "kind": "markdown",
+      "ref": "docs/canonical/business/03-user-stories.md",
+      "version": "ff7e1ea947c0c048eaf3a719d020156250daec3e16fe6a9bf36e7bd91979924b",
+      "snapshot": ".delivery/118-category-tree-leaf-only/sources/user-stories-ff7e1ea947c0.md"
+    },
+    "activityFlows": {
+      "kind": "markdown",
+      "ref": "docs/canonical/business/09-module-activity-flows.md",
+      "version": "accf1cde69dd95d01539298842e1036cad572bf98e9bc782c6eb51d4f3916bb2",
+      "snapshot": ".delivery/118-category-tree-leaf-only/sources/activity-flows-accf1cde69dd.md"
+    }
+  },
+  "sinceRef": null,
+  "respecFrom": null,
+  "delta": null,
+  "userRequested": [],
+  "acceptedPreexisting": [],
+  "acceptedRedTests": [],
+  "notes": {
+    "Q4": "Repo đã có pg_advisory_xact_lock cho di chuyển cây; dùng chung cho gán Sản phẩm tránh migration/trigger",
+    "Q7": "report 2026-12-12 dòng 351 và map.md dòng 34: danh sách mặc định đang chờ xác nhận",
+    "envFormat": "format:check RED locally only because core.autocrlf=true gives CRLF working copies (pre-existing, outside ticket); prettier --end-of-line auto is clean except gitignored .claude/settings.local.json. User 2026-12-14: accept as environment, CI on Linux is the real check.",
+    "prettierignore": "User 2026-12-14 approved adding .delivery/ to .prettierignore (sources must stay byte-identical; doc size caps).",
+    "reviewR1": "Round 1: fixed test names (BR-CAT-32/.1/.2 first, TC id in brackets), in-memory CategoryRepository fake, race barrier + loser reason + TC-CATLEAF-009, createCategoryFixture/deleteCategoriesByNamePrefix in test/support/catalog-fixtures.ts, audit isVisible removed + Pick. Gate review-r1 all GREEN except script:format (CRLF env). e2e 58/58, unit 37/37."
+  },
+  "commits": [
+    {
+      "sha": "33cfbcc",
+      "date": "2026-12-14",
+      "note": "amended with retro note"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "541ad848-616e-47f7-823a-c0009e651e8a",
+      "agent": "claude",
+      "since": "2026-12-14T08:14:00.340Z"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "spec",
+      "to": "plan",
+      "at": "2026-12-14T08:14:00.340Z"
+    },
+    {
+      "from": "plan",
+      "to": "g1",
+      "at": "2026-12-14T08:16:30.628Z"
+    },
+    {
+      "from": "g1",
+      "to": "code",
+      "at": "2026-12-14T08:19:21.916Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-14T09:53:30.637Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-14T09:56:18.871Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-14T10:08:18.749Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-14T10:09:43.409Z"
+    },
+    {
+      "from": "ship",
+      "to": "done",
+      "at": "2026-12-14T10:10:57.559Z"
+    }
+  ],
+  "lastTransition": {
+    "from": "ship",
+    "to": "done",
+    "at": "2026-12-14T10:10:57.559Z",
+    "reason": "ticket commit created"
+  },
+  "mode": "full",
+  "next": "phase 7: retro note, then push",
+  "currentSlice": "S2",
+  "pushMode": "one-commit"
+}

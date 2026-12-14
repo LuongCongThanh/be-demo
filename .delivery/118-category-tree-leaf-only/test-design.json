@@ -1,0 +1,119 @@
+{
+  "acs": [
+    {
+      "id": "AC01",
+      "traits": ["business-rule", "validation", "multi-condition", "endpoint-change"],
+      "layers": ["unit", "service-contract", "component"],
+      "techniques": ["decision-table", "equivalence-partition"],
+      "techniqueChecks": {
+        "decision-table": {
+          "conditions": ["operation", "targetHasChildren", "targetHasProducts"],
+          "rules": [
+            {
+              "when": {
+                "operation": "assign product",
+                "targetHasChildren": true,
+                "targetHasProducts": false
+              },
+              "outcome": "400, product not saved"
+            },
+            {
+              "when": {
+                "operation": "assign product",
+                "targetHasChildren": false,
+                "targetHasProducts": false
+              },
+              "outcome": "saved, even if the leaf or an ancestor is hidden"
+            },
+            {
+              "when": {
+                "operation": "add or move child",
+                "targetHasChildren": false,
+                "targetHasProducts": true
+              },
+              "outcome": "409, products not moved"
+            },
+            {
+              "when": {
+                "operation": "add or move child",
+                "targetHasChildren": false,
+                "targetHasProducts": false
+              },
+              "outcome": "child saved under target"
+            }
+          ]
+        },
+        "equivalence-partition": {
+          "valid": ["visible leaf", "hidden leaf under hidden ancestor", "product update without categoryId"],
+          "invalid": [
+            "category with children",
+            "missing category",
+            "parent holding DRAFT product",
+            "parent holding ACTIVE product",
+            "parent holding ARCHIVED product"
+          ]
+        }
+      },
+      "cases": [
+        "Assigning a product to a category with children returns 400",
+        "Assigning a product to a hidden leaf succeeds and keeps the product status",
+        "Changing a product's category to a parent returns 400",
+        "Adding a child under a category holding a product of any status returns 409",
+        "Moving a category under a category holding a product returns 409"
+      ]
+    },
+    {
+      "id": "AC02",
+      "traits": ["business-rule", "workflow"],
+      "layers": ["unit", "component"],
+      "techniques": ["state-transition"],
+      "techniqueChecks": {
+        "state-transition": {
+          "valid": [
+            {
+              "from": "empty leaf",
+              "event": "assign product",
+              "to": "leaf with products",
+              "outcome": "later add-child returns 409"
+            },
+            {
+              "from": "empty leaf",
+              "event": "add child",
+              "to": "parent",
+              "outcome": "later product assign returns 400"
+            }
+          ],
+          "invalid": [
+            {
+              "from": "empty leaf",
+              "event": "assign product and add child concurrently",
+              "outcome": "never both succeed"
+            }
+          ]
+        }
+      },
+      "cases": ["Concurrent product assignment and child creation on one leaf never leave a product on a parent"]
+    },
+    {
+      "id": "AC03",
+      "traits": ["business-rule"],
+      "layers": ["unit", "component"],
+      "techniques": ["equivalence-partition"],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": ["no product on a parent: empty result"],
+          "invalid": ["product on a parent: listed"]
+        }
+      },
+      "cases": ["Audit script lists every product assigned to a category with children and returns nothing on clean data"]
+    },
+    {
+      "id": "AC05",
+      "traits": ["endpoint-change"],
+      "layers": ["service-contract"],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": ["OpenAPI diff only adds 400/409 responses on the four admin endpoints"]
+    }
+  ]
+}

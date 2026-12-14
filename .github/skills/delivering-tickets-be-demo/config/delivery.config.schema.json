@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/LuongCongThanh/delivery-ticket/config/delivery.config.schema.json",
+  "title": "delivering-tickets project config",
+  "description": "delivery.config.json at the project root. Every field is optional: missing fields take the skill's defaults (scripts/lib/config.mjs).",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "language": { "type": "string", "description": "Language of every output and ticket document, e.g. vi, en." },
+    "agents": {
+      "type": "array",
+      "items": { "type": "string", "enum": ["claude", "codex", "copilot"] },
+      "description": "Agents used in this project; each gets an instruction block."
+    },
+    "git": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "baseBranch": { "type": "string", "description": "Integration branch a ticket branch starts from." },
+        "protectedBranches": { "$ref": "#/$defs/strings", "description": "Never pushed to directly." },
+        "branchPattern": { "type": "string", "format": "regex", "description": "New branch names must match." },
+        "keyPattern": { "type": "string", "format": "regex", "description": "A ticket key, used for <KEY> in commitFormat by the commit-msg hook." },
+        "commitFormat": { "type": "string", "description": "Subject format; <KEY> is the ticket key, any other <word> is free text." },
+        "exemptSubjectPattern": { "type": "string", "format": "regex", "description": "Subjects git tools generate, exempt from commitFormat." },
+        "commitLanguage": { "type": "string" },
+        "flow": { "type": "string", "enum": ["push", "pr"] },
+        "environments": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Branch → environment it deploys to." }
+      }
+    },
+    "commands": {
+      "type": "object",
+      "description": "Shell commands. Placeholders: {files}, {specs}, {pattern}, {key}, {skill}.",
+      "properties": {
+        "install": { "type": "string" },
+        "lint": { "type": "string" },
+        "lintFiles": { "type": "string" },
+        "format": { "type": "string" },
+        "typecheck": { "type": "string" },
+        "test": { "type": "string" },
+        "testFiles": { "type": "string" },
+        "e2e": { "type": "string" },
+        "e2eSpecs": { "type": "string" },
+        "e2eExclude": { "type": "string" },
+        "dev": { "type": "string" }
+      },
+      "additionalProperties": { "type": "string" }
+    },
+    "devUrl": { "type": "string" },
+    "testFilePattern": { "type": "string", "format": "regex" },
+    "e2ePaths": { "$ref": "#/$defs/strings" },
+    "sharedPaths": { "$ref": "#/$defs/strings" },
+    "localePaths": { "$ref": "#/$defs/strings" },
+    "capabilities": {
+      "type": "object",
+      "description": "reference/capabilities.md; one entry per capability. Extra fields are the capability's own (see its CAPABILITY.md).",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["enabled"],
+        "properties": {
+          "enabled": { "type": "boolean" },
+          "tool": { "type": "string" },
+          "check": { "type": "string" },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    "projectScripts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "command"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string" },
+          "command": { "type": "string" },
+          "phase": { "type": "string", "enum": ["code", "verify", "always", "reference"] },
+          "required": { "type": "boolean" },
+          "destructive": { "type": "boolean", "description": "Seeds, deploys, resets: never run without per-run permission." },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "paths": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "state": { "type": "string" },
+        "tickets": { "type": "string" },
+        "evidence": { "type": "string" },
+        "gotchas": { "type": "string" },
+        "retro": { "type": "string" },
+        "retroQueue": { "type": "string" },
+        "adr": { "type": "string" },
+        "hooks": { "type": "string", "description": "Where install-hooks copies the hook scripts (project-owned)." },
+        "onboarding": { "type": "string" }
+      }
+    },
+    "glossaryPath": { "type": "string" },
+    "docs": {
+      "type": "object",
+      "description": "The project's own docs found at onboarding: instructions, standards, testing, e2e, domain, prTemplate ...",
+      "additionalProperties": { "type": ["string", "array"], "items": { "type": "string" } }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "media": { "type": "boolean" },
+        "maxFileMB": { "type": "number", "minimum": 0 }
+      }
+    },
+    "retro": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "every": { "type": "integer", "minimum": 1 } }
+    },
+    "docLimits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "spec": { "type": "integer", "minimum": 1 },
+        "plan": { "type": "integer", "minimum": 1 },
+        "report": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "timeoutMs": { "type": "integer", "minimum": 1000 },
+        "typecheckOnSlice": { "type": "boolean" }
+      }
+    },
+    "guards": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "forbiddenTestPatterns": { "$ref": "#/$defs/regexes" },
+        "secretPaths": { "$ref": "#/$defs/strings", "description": "Globs; a staged match is blocked." },
+        "generatedPaths": { "$ref": "#/$defs/strings", "description": "Path prefixes of build output." },
+        "attributionPatterns": { "$ref": "#/$defs/regexes", "description": "Case-insensitive; a commit message matching one is blocked. [] turns the check off." },
+        "gitHooks": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["commit-msg", "pre-commit", "pre-push"] },
+          "description": "The skill's git hooks this project uses; one left out is covered by the project's own hook."
+        }
+      }
+    },
+    "companions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "roots": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/strings" },
+          "description": "Extra skill folders per agent (claude, codex, copilot)."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "strings": { "type": "array", "items": { "type": "string" } },
+    "regexes": { "type": "array", "items": { "type": "string", "format": "regex" } }
+  }
+}

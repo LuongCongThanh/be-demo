@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
 import { PasswordService } from '#src/modules/auth/services/password/password.service.js';
 import type { AccountType } from '#src/generated/prisma/enums.js';
+import { createCategoryFixture } from '../../support/catalog-fixtures.js';
 import { createTestUser } from '../../support/create-test-user.js';
 import { CLIENT_SURFACE_HEADER, surfaceFor } from '../../support/client-surface.js';
 import { createTestApp } from '../../support/create-test-app.js';
@@ -249,6 +250,47 @@ describe('Products — Admin CMS (e2e)', () => {
 
     it('anonymous write returns 401', async () => {
       await request(server()).post('/api/v1/admin/products').send({}).expect(401);
+    });
+  });
+
+  describe('leaf-only assignment (BR-CAT-32)', () => {
+    async function categoryUnder(parentId: string | null, isVisible = true) {
+      return createCategoryFixture(prisma, TEST_NAME_PREFIX, { parentId, isVisible });
+    }
+
+    it('BR-CAT-32: creating a product in a category with children returns 400 and saves nothing [TC-CATLEAF-001]', async () => {
+      const parent = await categoryUnder(null);
+      await categoryUnder(parent.id);
+      const name = unique('OnParent');
+
+      const res = await request(server())
+        .post('/api/v1/admin/products')
+        .set(auth(adminToken))
+        .send({ name, categoryId: parent.id, weightGrams: 250, gender: 'UNISEX' })
+        .expect(400);
+
+      expect(res.body.message).toBe('Product must be assigned to a leaf category');
+      expect(await prisma.product.count({ where: { name } })).toBe(0);
+    });
+
+    it('BR-CAT-32.1: a hidden leaf under a hidden ancestor accepts a product and keeps it DRAFT [TC-CATLEAF-002]', async () => {
+      const hiddenRoot = await categoryUnder(null, false);
+      const hiddenLeaf = await categoryUnder(hiddenRoot.id, false);
+
+      const product = await createProduct({ categoryId: hiddenLeaf.id });
+
+      expect(product.status).toBe('DRAFT');
+      expect((await prisma.product.findUniqueOrThrow({ where: { id: product.id } })).categoryId).toBe(hiddenLeaf.id);
+    });
+
+    it('BR-CAT-32: moving a product to a category with children returns 400 and keeps its category [TC-CATLEAF-003]', async () => {
+      const parent = await categoryUnder(null);
+      await categoryUnder(parent.id);
+      const product = await createProduct();
+
+      await request(server()).patch(`/api/v1/admin/products/${product.id}`).set(auth(adminToken)).send({ categoryId: parent.id }).expect(400);
+
+      expect((await prisma.product.findUniqueOrThrow({ where: { id: product.id } })).categoryId).toBe(categoryId);
     });
   });
 

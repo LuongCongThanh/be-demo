@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "TC-CATLEAF-002",
+  "title": "TC-CATLEAF-002: BR-CAT-32.1: a hidden leaf under a hidden ancestor accepts a product and keeps it DRAFT [TC-CATLEAF-002]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-14T10:07:36.417Z"
+}

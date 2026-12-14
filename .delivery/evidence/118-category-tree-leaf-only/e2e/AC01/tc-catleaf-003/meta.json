@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "TC-CATLEAF-003",
+  "title": "TC-CATLEAF-003: BR-CAT-32: moving a product to a category with children returns 400 and keeps its category [TC-CATLEAF-003]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-14T10:07:36.417Z"
+}

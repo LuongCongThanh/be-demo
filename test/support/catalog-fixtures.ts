@@ -10,6 +10,33 @@ export interface CatalogVariantOptions {
   colorId?: string;
 }
 
+export interface CategoryFixtureOptions {
+  /** Phần sau `prefix` trong tên; mặc định `category`. */
+  label?: string;
+  parentId?: string | null;
+  isVisible?: boolean;
+}
+
+/** Một Danh mục qua Prisma, tên bắt đầu bằng `prefix`, slug duy nhất. */
+export function createCategoryFixture(prisma: PrismaService, prefix: string, options: CategoryFixtureOptions = {}) {
+  return prisma.category.create({
+    data: {
+      name: `${prefix} ${options.label ?? 'category'}`,
+      slug: `${prefix.toLowerCase()}-${randomUUID()}`,
+      parentId: options.parentId ?? null,
+      isVisible: options.isVisible ?? true,
+    },
+  });
+}
+
+/** Xoá mọi Danh mục có tên bắt đầu bằng `prefix`, lá trước vì FK `parent_id` RESTRICT; cây sâu tối đa `maxDepth` tầng. */
+export async function deleteCategoriesByNamePrefix(prisma: PrismaService, prefix: string, maxDepth = 5): Promise<void> {
+  for (let i = 0; i < maxDepth; i++) {
+    const { count } = await prisma.category.deleteMany({ where: { name: { startsWith: prefix }, children: { none: {} } } });
+    if (count === 0) return;
+  }
+}
+
 /**
  * Danh mục, size, màu (Prisma, mã duy nhất) và Sản phẩm `ACTIVE` kèm Biến thể (qua API admin), có đặt tồn kho.
  * Nhớ mọi id đã tạo; `cleanup()` xoá theo thứ tự khoá ngoại. Đơn, quote, giỏ do spec tự dọn trước.
@@ -37,9 +64,7 @@ export class CatalogFixtures {
   }
 
   async category(): Promise<string> {
-    const category = await this.prisma.category.create({
-      data: { name: `${this.prefix} category`, slug: `${this.prefix.toLowerCase()}-${randomUUID()}` },
-    });
+    const category = await createCategoryFixture(this.prisma, this.prefix);
     this.categoryIds.push(category.id);
     return category.id;
   }

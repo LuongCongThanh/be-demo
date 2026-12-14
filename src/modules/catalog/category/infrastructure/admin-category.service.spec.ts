@@ -123,4 +123,40 @@ describe('AdminCategoryService', () => {
       await expect(service.findOne('missing-id')).rejects.toThrow(NotFoundError);
     });
   });
+
+  describe('a parent never holds products (BR-CAT-32)', () => {
+    const existing: Record<string, string | null> = { shop: null, child: null, empty: null };
+    const products: Record<string, number> = { shop: 2, child: 0, empty: 0 };
+
+    beforeEach(() => {
+      prismaMock.category.findUnique.mockImplementation(async ({ where }: { where: { id?: string; slug?: string } }) => {
+        if (!where.id || !(where.id in existing)) return null;
+        return { id: where.id, parentId: existing[where.id], sourceVersion: 0, translations: [{ locale: 'en', revision: 0 }] };
+      });
+      prismaMock.product.count.mockImplementation(async ({ where }: { where: { categoryId: string } }) => products[where.categoryId] ?? 0);
+      prismaMock.category.create.mockResolvedValue({ id: 'new', name: 'Ao', slug: 'ao' });
+      prismaMock.category.update.mockResolvedValue({ id: 'child' });
+    });
+
+    it('BR-CAT-32: creating a child under a category holding products returns 409 under the tree lock and moves nothing', async () => {
+      await expect(service.create({ name: 'Ao', parentId: 'shop' })).rejects.toThrow(ConflictError);
+      await expect(service.create({ name: 'Ao', parentId: 'shop' })).rejects.toThrow(
+        'Category has 2 product(s) — reassign them before adding subcategories',
+      );
+      expect(prismaMock.category.create).not.toHaveBeenCalled();
+      expect(prismaMock.$queryRaw.mock.invocationCallOrder[0]).toBeLessThan(prismaMock.product.count.mock.invocationCallOrder[0]);
+    });
+
+    it('BR-CAT-32: moving a category under a category holding products returns 409', async () => {
+      await expect(service.update('child', { parentId: 'shop' })).rejects.toThrow(ConflictError);
+      expect(prismaMock.category.update).not.toHaveBeenCalled();
+    });
+
+    it('BR-CAT-32: creates or moves a child under an empty category', async () => {
+      await service.create({ name: 'Ao', parentId: 'empty' });
+      await service.update('child', { parentId: 'empty' });
+      expect(prismaMock.category.create).toHaveBeenCalledTimes(1);
+      expect(prismaMock.category.update).toHaveBeenCalledTimes(1);
+    });
+  });
 });

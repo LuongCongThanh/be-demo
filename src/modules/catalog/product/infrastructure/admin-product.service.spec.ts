@@ -6,7 +6,7 @@ import { productTestServices } from '#src/modules/catalog/product/infrastructure
 describe('AdminProductService', () => {
   let service: AdminProductService;
   const prismaMock = {
-    category: { findUnique: vi.fn() },
+    category: { findUnique: vi.fn(), count: vi.fn() },
     product: {
       findUnique: vi.fn(),
       create: vi.fn(),
@@ -25,11 +25,14 @@ describe('AdminProductService', () => {
       delete: vi.fn(),
     },
     $transaction: vi.fn(),
+    $queryRaw: vi.fn(),
   };
 
   beforeEach(() => {
     service = productTestServices(prismaMock).admin;
     vi.clearAllMocks();
+    prismaMock.$transaction.mockImplementation((callback: (tx: unknown) => unknown) => callback(prismaMock));
+    prismaMock.category.count.mockResolvedValue(0);
   });
 
   describe('create', () => {
@@ -73,6 +76,48 @@ describe('AdminProductService', () => {
       await expect(service.create({ name: '!!!', categoryId: 'cat-1', weightGrams: 100, gender: 'UNISEX' })).rejects.toThrow(InvalidInputError);
       expect(prismaMock.product.findUnique).not.toHaveBeenCalled();
       expect(prismaMock.product.create).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('leaf-only assignment (BR-CAT-32, ADR 0033)', () => {
+    it('BR-CAT-32: takes the category tree lock before the leaf check and the write', async () => {
+      prismaMock.category.findUnique.mockResolvedValue({ id: 'leaf' });
+      prismaMock.product.findUnique.mockResolvedValue(null);
+      prismaMock.product.create.mockResolvedValue({ id: 'p1', slug: 'ao-thun', categoryId: 'leaf' });
+
+      await service.create({ name: 'Áo Thun', categoryId: 'leaf', weightGrams: 100, gender: 'UNISEX' });
+
+      const lock = prismaMock.$queryRaw.mock.invocationCallOrder[0];
+      expect(lock).toBeLessThan(prismaMock.category.count.mock.invocationCallOrder[0]);
+      expect(prismaMock.category.count.mock.invocationCallOrder[0]).toBeLessThan(prismaMock.product.create.mock.invocationCallOrder[0]);
+    });
+
+    it('BR-CAT-32: rejects a category with children with 400 and saves nothing', async () => {
+      prismaMock.category.findUnique.mockResolvedValue({ id: 'parent' });
+      prismaMock.category.count.mockResolvedValue(2);
+
+      await expect(service.create({ name: 'Áo Thun', categoryId: 'parent', weightGrams: 100, gender: 'UNISEX' })).rejects.toThrow(InvalidInputError);
+      expect(prismaMock.product.create).not.toHaveBeenCalled();
+    });
+
+    it('BR-CAT-32: rejects moving a product to a category with children with 400', async () => {
+      prismaMock.product.findUnique.mockResolvedValueOnce({ id: 'p1', name: 'Áo', slug: 'ao', categoryId: 'leaf' });
+      prismaMock.category.findUnique.mockResolvedValue({ id: 'parent' });
+      prismaMock.category.count.mockResolvedValue(1);
+
+      await expect(service.update('p1', { categoryId: 'parent' })).rejects.toThrow(InvalidInputError);
+      expect(prismaMock.product.update).not.toHaveBeenCalled();
+    });
+
+    it('BR-CAT-32: an update without categoryId does not check the leaf rule', async () => {
+      prismaMock.product.findUnique.mockResolvedValueOnce({ id: 'p1', name: 'Áo', slug: 'ao', categoryId: 'legacy-parent' });
+      prismaMock.product.update.mockResolvedValue({ id: 'p1' });
+
+      await service.update('p1', { description: 'mới' });
+
+      expect(prismaMock.$queryRaw).not.toHaveBeenCalled();
+      expect(prismaMock.category.count).not.toHaveBeenCalled();
+      expect(prismaMock.product.update).toHaveBeenCalledWith({ where: { id: 'p1' }, data: { description: 'mới' } });
     });
   });
 

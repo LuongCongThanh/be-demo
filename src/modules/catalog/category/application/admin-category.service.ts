@@ -45,12 +45,16 @@ export class AdminCategoryService {
   ) {}
 
   async create(dto: CreateCategoryInput): Promise<CategoryWithTranslations> {
-    if (dto.parentId) await this.assertExists(dto.parentId, 'Parent category');
-    const slug = await this.uniqueSlug(dto.name);
-
     const { nameEn, ...input } = dto;
     try {
       return await this.transactionRunner.run(async () => {
+        // Khoá cây trước khoá ngôn ngữ (ADR 0033): gán Sản phẩm không chen giữa kiểm tra và ghi con.
+        if (dto.parentId) {
+          await this.repository.acquireCategoryTreeWriteLock();
+          await this.assertExists(dto.parentId, 'Parent category');
+          await this.assertHoldsNoProducts(dto.parentId);
+        }
+        const slug = await this.uniqueSlug(dto.name);
         await this.languages.acquireCategoryLanguageWriteLock();
         const enabledLocales = await this.languages.findEnabledCategoryLanguages();
         const locales = new Map<string, number>([['en', 0]]);
@@ -104,6 +108,7 @@ export class AdminCategoryService {
     const current = await this.findOne(id);
 
     if (dto.parentId) await this.assertNoCycle(id, dto.parentId);
+    if (dto.parentId && dto.parentId !== current.parentId) await this.assertHoldsNoProducts(dto.parentId);
 
     const { nameEn, ...input } = dto;
     const english = current.translations.find((translation) => translation.locale === 'en')!;
@@ -179,6 +184,14 @@ export class AdminCategoryService {
       if (seen.has(cursor)) throw new InvalidInputError('The destination category tree contains a cycle');
       seen.add(cursor);
       cursor = await this.repository.findCategoryParentId(cursor);
+    }
+  }
+
+  /** Sản phẩm chỉ gán vào Danh mục lá (BR-CAT-32): cha đích đang có Sản phẩm (mọi trạng thái) → 409, không tự chuyển. */
+  private async assertHoldsNoProducts(parentId: string): Promise<void> {
+    const productCount = await this.repository.countProductsInCategory(parentId);
+    if (productCount > 0) {
+      throw new ConflictError(`Category has ${productCount} product(s) — reassign them before adding subcategories`);
     }
   }
 

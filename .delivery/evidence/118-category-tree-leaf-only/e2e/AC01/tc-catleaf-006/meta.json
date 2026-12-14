@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "TC-CATLEAF-006",
+  "title": "TC-CATLEAF-006: BR-CAT-32: adding or moving a child under a category with an ACTIVE product returns 409 [TC-CATLEAF-006]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-14T10:07:36.417Z"
+}

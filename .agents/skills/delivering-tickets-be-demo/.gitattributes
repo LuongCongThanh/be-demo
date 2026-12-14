@@ -1,0 +1,7 @@
+# Keep LF in the repo and in every working copy, on every OS.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.gif binary
+*.webp binary

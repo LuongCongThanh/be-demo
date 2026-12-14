@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "TC-CATLEAF-004",
+  "title": "TC-CATLEAF-004: BR-CAT-32: adding a child under a category with an ARCHIVED product returns 409 [TC-CATLEAF-004]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-14T10:07:36.417Z"
+}

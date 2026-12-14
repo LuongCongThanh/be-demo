@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "TC-CATLEAF-005",
+  "title": "TC-CATLEAF-005: BR-CAT-32: moving a category under a category with a DRAFT product returns 409 [TC-CATLEAF-005]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-14T10:07:36.417Z"
+}

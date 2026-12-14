@@ -2,7 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { ConflictError, InvalidInputError, NotFoundError } from '#src/common/errors/business-errors.js';
 import { paginate, Paginated } from '#src/common/pagination/paginate.js';
 import { toSlug } from '#src/common/utils/slug.util.js';
+import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import { ImageStorage } from '#src/infrastructure/storage/storage.port.js';
+import { CategoryService } from '#src/modules/catalog/category/application/category.service.js';
 import {
   ProductRepository,
   type AdminProductFilter,
@@ -32,12 +34,17 @@ export class AdminProductService {
   constructor(
     private readonly products: ProductRepository,
     private readonly storage: ImageStorage,
+    private readonly categories: CategoryService,
+    private readonly transactionRunner: TransactionRunner,
   ) {}
 
+  /** Gán Sản phẩm chỉ vào Danh mục lá, dưới khoá cây Danh mục (ADR 0033). */
   async create(dto: CreateProductInput): Promise<Product> {
-    await this.assertCategoryExists(dto.categoryId);
-    const slug = await this.uniqueSlug(dto.name);
-    return this.products.create({ ...dto, slug });
+    return this.transactionRunner.run(async () => {
+      await this.categories.lockLeafForAssignment(dto.categoryId);
+      const slug = await this.uniqueSlug(dto.name);
+      return this.products.create({ ...dto, slug });
+    });
   }
 
   findAll({ page, limit, ...filter }: AdminProductFilter & { page: number; limit: number }): Promise<Paginated<Product>> {
@@ -61,13 +68,19 @@ export class AdminProductService {
     };
   }
 
+  /** Chỉ kiểm Danh mục lá khi body có `categoryId` (dữ liệu cũ do script rà soát dọn). */
   async update(id: string, dto: UpdateProductInput): Promise<Product> {
-    const current = await this.findProductOrThrow(id);
+    const { categoryId } = dto;
+    if (categoryId === undefined) return this.applyUpdate(await this.findProductOrThrow(id), dto);
+    return this.transactionRunner.run(async () => {
+      const current = await this.findProductOrThrow(id);
+      await this.categories.lockLeafForAssignment(categoryId);
+      return this.applyUpdate(current, dto);
+    });
+  }
 
-    if (dto.categoryId && dto.categoryId !== current.categoryId) {
-      await this.assertCategoryExists(dto.categoryId);
-    }
-
+  private async applyUpdate(current: Product, dto: UpdateProductInput): Promise<Product> {
+    const { id } = current;
     const { status, ...fields } = dto;
     const changes: ProductChanges = { ...fields, ...this.statusChange(current, status) };
     if (dto.name) {
@@ -113,12 +126,6 @@ export class AdminProductService {
       throw new NotFoundError(`Product #${id} not found`);
     }
     return product;
-  }
-
-  private async assertCategoryExists(categoryId: string): Promise<void> {
-    if (!(await this.products.categoryExists(categoryId))) {
-      throw new NotFoundError(`Category #${categoryId} not found`);
-    }
   }
 
   /** Pre-check trùng tên cho message rõ ràng; unique constraint vẫn là chốt chặn thật. */
