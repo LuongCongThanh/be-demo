@@ -1,4 +1,4 @@
-import { findLeafViolations, formatAuditReport, type AuditCategory, type AuditProduct } from './category-leaf-audit.js';
+import { findLeafViolations, formatAuditReport, requireDatabaseUrl, type AuditCategory, type AuditProduct } from './category-leaf-audit.js';
 
 const category = (id: string, parentId: string | null = null): AuditCategory => ({
   id,
@@ -74,5 +74,16 @@ describe('formatAuditReport', () => {
       'category root (slug-root, "Name root"): 2 child(ren), 1 product(s)',
       '  product p1 (product-p1) DRAFT',
     ]);
+  });
+});
+
+describe('requireDatabaseUrl', () => {
+  it('BR-CAT-32.2: names the missing DATABASE_URL instead of failing inside the driver', () => {
+    expect(() => requireDatabaseUrl({})).toThrow('DATABASE_URL is not set');
+    expect(() => requireDatabaseUrl({ DATABASE_URL: '   ' })).toThrow('DATABASE_URL is not set');
+  });
+
+  it('BR-CAT-32.2: returns the connection string when it is set', () => {
+    expect(requireDatabaseUrl({ DATABASE_URL: 'postgresql://u:p@localhost:5432/db' })).toBe('postgresql://u:p@localhost:5432/db');
   });
 });

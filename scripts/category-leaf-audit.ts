@@ -81,10 +81,18 @@ export async function runCategoryLeafAudit(prisma: Pick<PrismaClient, 'category'
   return findLeafViolations(categories, products);
 }
 
+/** Without this, a missing URL surfaces from `pg` as "client password must be a string". */
+export function requireDatabaseUrl(env: Record<string, string | undefined>): string {
+  const url = env.DATABASE_URL?.trim();
+  if (!url) throw new Error('DATABASE_URL is not set: export it or add it to .env, then run again');
+  return url;
+}
+
 async function main(): Promise<number> {
   await import('dotenv/config');
+  const connectionString = requireDatabaseUrl(process.env);
   const [{ PrismaClient }, { PrismaPg }] = await Promise.all([import('../src/generated/prisma/client.js'), import('@prisma/adapter-pg')]);
-  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
+  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
   try {
     const report = formatAuditReport(await runCategoryLeafAudit(prisma));
     for (const line of report.lines) console.log(line);
