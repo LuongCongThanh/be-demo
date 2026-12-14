@@ -1,6 +1,6 @@
 # Module `user-profile`
 
-> Trạng thái: **Đã chốt cho MVP** ([quy ước](../../../README.md#trạng-thái-tài-liệu)). Bảng: [`../11-database.md`](../11-database.md). Ranh giới: [`../02-modules.md`](../02-modules.md). Nguồn nghiệp vụ: [business/07](../../business/07-identity-access.md), [business/08](../../business/08-customer-account.md), [business/03](../../business/03-user-stories.md) US-505, US-506, US-1001, US-1301, US-1302. Tách từ module `identity` cũ cùng với [`auth`](./auth.md): [ADR 0023](../../adr/0023-split-identity-into-auth-and-user-profile.md).
+> Trạng thái: **Đã chốt cho MVP** ([quy ước](../../../README.md#trạng-thái-tài-liệu)). Bảng: [`../11-database.md`](../11-database.md). Ranh giới: [`../01-system.md`](../01-system.md). Nguồn nghiệp vụ: [business/07](../../business/07-identity-access.md), [business/08](../../business/08-customer-account.md), [business/03](../../business/03-user-stories.md) US-505, US-506, US-1001, US-1301, US-1302. Tách từ module `identity` cũ cùng với [`auth`](./auth.md): [ADR 0023](../../adr/0023-split-identity-into-auth-and-user-profile.md).
 
 > **Phân biệt thiết kế mục tiêu và hiện trạng:** §§1–5 ghi thiết kế mục tiêu theo [ADR 0022](../../adr/0022-two-fixed-roles-and-link-based-activation.md); §6 ghi chỗ code hiện tại còn khác.
 

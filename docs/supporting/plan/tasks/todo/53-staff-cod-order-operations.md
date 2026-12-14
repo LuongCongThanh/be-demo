@@ -27,7 +27,7 @@ Ticket 03 "Xử lý chỗ thiếu của Tier 1":
 - **Chi tiết đơn:** Order line với snapshot giá và phân bổ Voucher theo dòng (ADR 0012); subtotal, giảm giá, phí ship, tổng; Buyer và địa chỉ giao hàng; phương thức thanh toán; lịch sử trạng thái (từ → đến, thời gian, người thực hiện, lý do); `allowedActions[]`.
 - **Xác nhận hàng loạt:** một request nhận danh sách id đơn, trả kết quả riêng từng đơn; đơn sai trạng thái báo lỗi riêng, không làm fail cả lô.
 - **Quyền:** thêm `OPERATIONS_ORDER_VIEW` (danh sách, chi tiết) và `OPERATIONS_ORDER_MANAGE` (xác nhận, đóng gói, huỷ). Hằng số Quyền của Vai trò Quản lý shop (`STAFF`, Ticket 94) có cả hai, theo `docs/canonical/business/02-actors-permissions.md`.
-- Tên người thực hiện trong lịch sử trạng thái lấy qua service public của `user-profile`, module sở hữu cột họ tên (ADR 0023; chiều `ordering → user-profile` ở `02-modules.md` §3). `UserProfileModule` hiện chưa export service nào; Ticket này thêm `UserProfileService` công khai.
+- Tên người thực hiện trong lịch sử trạng thái lấy qua service public của `user-profile`, module sở hữu cột họ tên (ADR 0023; chiều `ordering → user-profile` ở `01-system.md` §8). `UserProfileModule` hiện chưa export service nào; Ticket này thêm `UserProfileService` công khai.
 
 ### Phạm vi
 

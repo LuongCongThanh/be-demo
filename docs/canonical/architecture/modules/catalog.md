@@ -1,6 +1,6 @@
 # Module `catalog`
 
-> Trạng thái: **Đã chốt cho MVP** ([quy ước](../../../README.md#trạng-thái-tài-liệu)). Bảng: [`../11-database.md`](../11-database.md). Ranh giới: [`../02-modules.md`](../02-modules.md). Nguồn nghiệp vụ: [business/04](../../business/04-business-rules.md) §1 (BR-CAT-*), [business/03](../../business/03-user-stories.md) E1, E8.
+> Trạng thái: **Đã chốt cho MVP** ([quy ước](../../../README.md#trạng-thái-tài-liệu)). Bảng: [`../11-database.md`](../11-database.md). Ranh giới: [`../01-system.md`](../01-system.md). Nguồn nghiệp vụ: [business/04](../../business/04-business-rules.md) §1 (BR-CAT-*), [business/03](../../business/03-user-stories.md) E1, E8.
 
 ## 1. Trách nhiệm
 
@@ -91,3 +91,16 @@ Route đang có: [API Contract `openapi.json`](../../../openapi/openapi.json). C
 - Không có `DELETE` Sản phẩm, Size, Màu: Sản phẩm và Biến thể đổi trạng thái qua `archive`/`unarchive`; chưa có `publish`. Có thêm `GET /products/:id` và route đọc Biến thể riêng ngoài `/products/slug/:slug`.
 - Có thêm phần ngoài thiết kế §4: bản dịch và ngôn ngữ Danh mục (`/languages`, `/admin/languages`, `/admin/categories/:id/translations`), ảnh Danh mục (§10).
 - Chưa có job tính bán chạy và bảng `product_sales_stats`.
+
+## 12. Object storage cho ảnh Sản phẩm
+
+- Ảnh gắn theo **màu** của Sản phẩm (BR-CAT-05).
+- Kho ảnh hiện là **Cloudinary** (adapter `infrastructure/storage/cloudinary.client.ts`, biến `CLOUDINARY_*`). Thiếu biến thì upload/gắn ảnh trả 503 và ảnh không có `url`.
+- Upload hai bước, API không truyền byte ảnh:
+  1. Back-office gọi `POST /admin/products/:id/images/presign` (Quyền `CATALOG_PRODUCT_MANAGE`), nhận `uploadUrl`, `fields` đã ký và `storageKey` (`products/{productId}/{uuid}`).
+  2. Trình duyệt gửi form POST gồm `fields` và file (`file`) thẳng tới `uploadUrl`.
+  3. Back-office gọi `POST /admin/products/:id/images` với `storageKey` và `colorId`. API kiểm key đúng tiền tố của Sản phẩm, hỏi kho file có tồn tại, định dạng JPEG/PNG/WebP và không quá 5 MB; sai thì xoá file và trả 422.
+- Chữ ký có `overwrite=false`: không ghi đè được ảnh đã kiểm. Cloudinary nhận chữ ký trong 1 giờ (`expiresAt`), API không rút ngắn được.
+- Ảnh đọc công khai qua CDN của kho; chỉ ghi qua chữ ký do API cấp. API trả `url` dựng từ `storageKey`, DB chỉ lưu key.
+- Xoá ảnh: xoá bản ghi trước, rồi xoá file (best-effort, lỗi chỉ log). File đã upload mà không gắn vào Sản phẩm nằm lại trong kho, dọn sau.
+- Đổi sang kho chuẩn S3 (R2 khi chạy thật, MinIO trong docker khi dev, presigned POST) chỉ thay adapter: response `uploadUrl + fields` cùng dạng.

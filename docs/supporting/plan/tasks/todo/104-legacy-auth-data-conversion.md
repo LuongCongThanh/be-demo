@@ -35,7 +35,7 @@ Cross-repo blocked by: —
 
 ## Kết quả
 
-Đã có migration, chưa chạy trên database thật nào. Merge vào `dev` không chạy migration; CI chỉ deploy staging/production khi `dev` được merge vào `main` ([09-deployment.md](../../../../canonical/architecture/09-deployment.md)), nên migration chạy ở đợt phát hành Auth phối hợp (ADR 0026). Không merge `dev` vào `main` trước khi Backend và hai giao diện sẵn sàng.
+Đã có migration, chưa chạy trên database thật nào. Merge vào `dev` không chạy migration; CI chỉ deploy staging/production khi `dev` được merge vào `main` ([08-operations.md](../../../../canonical/architecture/08-operations.md)), nên migration chạy ở đợt phát hành Auth phối hợp (ADR 0026). Không merge `dev` vào `main` trước khi Backend và hai giao diện sẵn sàng.
 
 - Migration `prisma/migrations/20261210090000_legacy_auth_conversion/migration.sql`: một câu lệnh chuyển Khách hàng `ACTIVE` có `email_verified_at` null sang `PENDING`, xoá `password_hash`, `session_version += 1`, thu hồi refresh token và token email chưa dùng/chưa thu hồi. Không đổi Khách hàng đã xác thực (kể cả Google, phone `0000000000`, timestamp bằng hoặc khác), `STAFF`, `ADMIN`, `DISABLED`; không tạo Bằng chứng đồng ý, không gửi thư. Chạy lại không đổi gì vì bản ghi đã chuyển không còn `ACTIVE`.
 - Không xoá hash Google nào: không có nguồn bổ sung được chủ dự án duyệt, nên `hasPassword` của Google cũ có thể vẫn `true` (khắc phục bằng quên mật khẩu).

@@ -10,7 +10,7 @@ blocked-by: []
 
 **Blocked by:** —
 
-**Nguồn:** Ticket 85 phát hiện [04-data-consistency.md §7](../../../../canonical/architecture/04-data-consistency.md#7-mã-đơn) yêu cầu "trùng → sinh lại và thử lại trong cùng request, tối đa vài lần", nhưng code không thử lại.
+**Nguồn:** Ticket 85 phát hiện [04-data-flows.md §7](../../../../canonical/architecture/04-data-flows.md#7-mã-đơn) yêu cầu "trùng → sinh lại và thử lại trong cùng request, tối đa vài lần", nhưng code không thử lại.
 
 ### Vấn đề
 
@@ -23,7 +23,7 @@ Lỗi unique trong một transaction PostgreSQL huỷ cả transaction đó. `Pl
 
 ### Hành vi mong đợi
 
-- Trùng `order_number` → sinh Mã đơn mới và thử lại trong cùng request, tối đa 3 lần (số này ghi trong code và 04-data-consistency §7). Hết số lần → lỗi `5xx` có log, không tạo gì.
+- Trùng `order_number` → sinh Mã đơn mới và thử lại trong cùng request, tối đa 3 lần (số này ghi trong code và 04-data-flows §7). Hết số lần → lỗi `5xx` có log, không tạo gì.
 - Lỗi unique khác giữ nguyên hành vi: trùng `quote_id` vẫn `409 Checkout quote has already been used`.
 - Thử lại không làm trùng tác động: một request thành công chỉ có một Order, một lượt Voucher, một lần trừ Tồn kho, một bản ghi Idempotency-Key.
 - Cách làm (chọn trong `plan.md`): `INSERT … ON CONFLICT (order_number) DO NOTHING RETURNING` rồi sinh lại khi không có dòng trả về; hoặc savepoint quanh câu `INSERT`. Không chạy lại cả transaction từ đầu, vì Idempotency-Key và khoá Tính thử đã được giữ trong transaction đó.
@@ -33,7 +33,7 @@ Lỗi unique trong một transaction PostgreSQL huỷ cả transaction đó. `Pl
 - [ ] Cho `PlaceCodOrderService` nhận bộ sinh Mã đơn qua tham số hoặc provider để test thay được; mặc định vẫn `newOrderNumber`.
 - [ ] `OrderRepository.create` báo riêng trường hợp trùng `order_number` (kết quả hoặc lỗi riêng), không gộp với `quote_id`.
 - [ ] Vòng thử lại tối đa 3 lần ở application.
-- [ ] Sửa [04-data-consistency.md](../../../../canonical/architecture/04-data-consistency.md) §7: bỏ câu "Hiện tại chưa thử lại".
+- [ ] Sửa [04-data-flows.md](../../../../canonical/architecture/04-data-flows.md#7-mã-đơn) §7: bỏ câu "Hiện tại chưa thử lại".
 
 ### Tiêu chí hoàn tất
 

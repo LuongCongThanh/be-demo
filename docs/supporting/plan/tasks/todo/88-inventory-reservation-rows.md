@@ -42,7 +42,7 @@ Test chạm bộ đếm: `inventory/application/admin-inventory.service.spec.ts`
 - Số lượng bán được = `inventory.quantity` − tổng `quantity` của Giữ hàng `active` có `expires_at > clock_timestamp()` (BR-INV-02).
 - `InventoryService` (module `inventory` sở hữu bảng) có thêm, đều chạy trong transaction của caller:
   - `reserve(orderId, lines, expiresAt)`: khoá dòng `inventory` theo `variant_id` tăng dần, kiểm Số lượng bán được, tạo Giữ hàng `active`; thiếu hàng → lỗi kèm Biến thể thiếu (BR-INV-06).
-  - `convertReservations(orderId)`: một câu `UPDATE … SET status = 'converted' WHERE order_id = :o AND status = 'active' AND expires_at > clock_timestamp()`, rồi trừ Tồn kho và ghi Hàng chờ xuất như `commitStockForOrder`. Số dòng đổi khác số dòng của đơn → trả kết quả "thua" để caller xử lý theo [04-data-consistency.md §3](../../../../canonical/architecture/04-data-consistency.md#3-cuộc-đua-thanh-toán--hết-hạn-giữ-hàng).
+  - `convertReservations(orderId)`: một câu `UPDATE … SET status = 'converted' WHERE order_id = :o AND status = 'active' AND expires_at > clock_timestamp()`, rồi trừ Tồn kho và ghi Hàng chờ xuất như `commitStockForOrder`. Số dòng đổi khác số dòng của đơn → trả kết quả "thua" để caller xử lý theo [04-data-flows.md §3](../../../../canonical/architecture/04-data-flows.md#3-cuộc-đua-thanh-toán--hết-hạn-giữ-hàng).
   - `releaseReservations(orderId, reason)`: `active → released` hoặc `active → expired`, có điều kiện `status = 'active'`.
   - Hai bên (thanh toán và hết hạn) chỉ một bên thắng nhờ điều kiện `status = 'active'` trên cùng dòng.
 - Bỏ `inventory.reserved_quantity`, `inventory_movements.before_reserved`, `after_reserved` bằng migration. `GET /admin/inventory/:variantId` giữ trường `reservedQuantity`, tính từ tổng Giữ hàng `active` còn hạn.
@@ -55,7 +55,7 @@ Test chạm bộ đếm: `inventory/application/admin-inventory.service.spec.ts`
 - [ ] `InventoryService.reserve`, `convertReservations`, `releaseReservations`; `getAvailability` và `AdminInventoryService` tính từ bản ghi.
 - [ ] Bỏ `reservedQuantity` khỏi `CheckoutLine` hoặc thay bằng số tính từ bản ghi; fingerprint Tính thử không đổi (Ticket 75).
 - [ ] Sửa fixture, seed và các test trong danh sách trên.
-- [ ] Sửa tài liệu: ADR 0003 mục Trạng thái triển khai, [04-data-consistency.md](../../../../canonical/architecture/04-data-consistency.md) §2 (bỏ câu "lưu bộ đếm `reserved` để đọc O(1)" và khối "Chưa triển khai" phần Giữ hàng), [modules/inventory.md](../../../../canonical/architecture/modules/inventory.md) §3, [11-database.md §7](../../../../canonical/architecture/11-database.md#7-schema-hiện-tại-khác-mục-tiêu).
+- [ ] Sửa tài liệu: ADR 0003 mục Trạng thái triển khai, [04-data-flows.md](../../../../canonical/architecture/04-data-flows.md#2-ba-đại-lượng-tồn-kho) §2 (bỏ câu "lưu bộ đếm `reserved` để đọc O(1)" và khối "Chưa triển khai" phần Giữ hàng), [modules/inventory.md](../../../../canonical/architecture/modules/inventory.md) §3, [11-database.md §7](../../../../canonical/architecture/11-database.md#7-schema-hiện-tại-khác-mục-tiêu).
 
 ### Tiêu chí hoàn tất
 

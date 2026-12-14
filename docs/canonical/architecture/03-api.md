@@ -24,7 +24,7 @@ flowchart TD
 
 **Khởi tạo app** (`configureApp`, dùng chung cho `main.ts` và e2e):
 
-- `app.useLogger(new AppLogger())`: logger gắn `[requestId]` vào mỗi dòng ([08-observability.md §1](./08-observability.md#1-log)).
+- `app.useLogger(new AppLogger())`: logger gắn `[requestId]` vào mỗi dòng ([08-operations.md §1](08-operations.md#1-log)).
 - `enableVersioning({ type: VersioningType.URI, defaultVersion: '1' })` và `setGlobalPrefix('api', { exclude: ['metrics'] })`: route nghiệp vụ nằm ở `/api/v1/...`; `/metrics` không có prefix và không version (`VERSION_NEUTRAL`).
 - `ValidationPipe` toàn cục với `whitelist: true`, `forbidNonWhitelisted: true`, `transform: true`: field không khai trong DTO → 400; body và query được chuyển sang class DTO và ép kiểu.
 - `cookie-parser`: để `/auth/refresh` và `/auth/logout` đọc cookie refresh token.
@@ -61,7 +61,7 @@ Quyền tính từ loại Tài khoản (`accountType`, claim `role` của access
 
 - Rate limit chưa dùng Redis, nên chưa có hành vi fail closed `503` của [ADR 0008](../adr/0008-redis-outage-degrades-not-unready.md) và chưa có khoá giới hạn IP + email cho đăng nhập ([05-auth-security.md](./05-auth-security.md)).
 - Code hiện tại vẫn cho phép một số route giỏ/checkout chưa đăng nhập; đây là khoảng cách triển khai cần đóng theo [Ticket 105](../../supporting/plan/tasks/todo/105-remove-guest-checkout.md). Thiết kế mục tiêu chỉ cho Khách hàng Hoạt động đã đăng nhập dùng giỏ và checkout.
-- Chưa có route IPN VNPay/MoMo và webhook GHN. Khi có, chúng xác thực bằng chữ ký riêng ([06-integrations.md](./06-integrations.md)).
+- Chưa có route IPN VNPay/MoMo và webhook GHN. Khi có, chúng xác thực bằng chữ ký riêng ([04-data-flows.md](04-data-flows.md#14-nguyên-tắc-tích-hợp-bên-ngoài)).
 - Chi tiết xác thực và phiên: [05-auth-security.md](./05-auth-security.md).
 
 ## 2. Versioning
@@ -135,7 +135,7 @@ Mức log theo lỗi: [error-logging-conventions.md §3](../conventions/error-lo
 | Đặt đơn COD `POST /checkout/orders/COD` | Đã có. Header `Idempotency-Key` bắt buộc (thiếu hoặc dài quá 255 ký tự → `400`); lưu bảng `idempotency_keys` theo scope `checkout.place-order` + key, cùng hash của body và người gọi, và response (`PlaceCodOrderService`). Gửi lại cùng key, cùng body → trả response đã lưu; cùng key khác body → `409`; key đang xử lý → `409` |
 | Tạo link thanh toán                     | Mục tiêu: `Idempotency-Key` như trên; mã giao dịch gửi Cổng sinh một lần và dùng lại khi retry (ADR 0004)                                                                                                                                                                                                                          |
 | IPN VNPay/MoMo                          | Mục tiêu: khử trùng theo mã giao dịch Cổng (BR-PAY-03)                                                                                                                                                                                                                                                                             |
-| Webhook GHN                             | Mục tiêu: khử trùng theo mã Vận đơn + trạng thái + thời điểm ([07-async-events-jobs.md](./07-async-events-jobs.md) §1.3)                                                                                                                                                                                                           |
+| Webhook GHN                             | Mục tiêu: khử trùng theo mã Vận đơn + trạng thái + thời điểm ([04-data-flows.md](04-data-flows.md#93-thông-báo-tới-không-theo-thứ-tự) §9.3)                                                                                                                                                                                        |
 | Yêu cầu Hoàn tiền                       | Mục tiêu: một yêu cầu mỗi thao tác nghiệp vụ mỗi Thanh toán (BR-REF-06)                                                                                                                                                                                                                                                            |
 
 Bản ghi idempotency đang `processing` quá ngưỡng thời gian thì retry phải đối soát với Cổng trước, không tạo lời gọi mới mù quáng.

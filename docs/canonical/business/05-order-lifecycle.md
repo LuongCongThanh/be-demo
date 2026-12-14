@@ -83,7 +83,7 @@ Cách xử lý chung (BR-PAY-05):
 
 1. Đơn **giữ nguyên** trạng thái hiện tại. Đơn đã huỷ không "sống lại" vì hàng có thể đã được bán cho người khác.
 2. Hệ thống tự tạo **yêu cầu Hoàn tiền** cho khoản tiền đó và gắn Cờ cần xử lý cho Quản lý shop.
-3. Gửi email cho Người mua báo tiền sẽ được hoàn, qua sự kiện `ordering.unexpected-payment-received` ([07-async-events-jobs.md](../architecture/07-async-events-jobs.md) mục 2). Với đơn đã huỷ, email báo thêm đơn đã hết hạn.
+3. Gửi email cho Người mua báo tiền sẽ được hoàn, qua sự kiện `ordering.unexpected-payment-received` ([04-data-flows.md](../architecture/04-data-flows.md#10-transactional-outbox-và-danh-mục-sự-kiện) mục 10). Với đơn đã huỷ, email báo thêm đơn đã hết hạn.
 
 Hoàn tiền gắn đúng Thanh toán từ thông báo, mỗi thao tác được định danh bằng khoá duy nhất `(payment_id, reason, return_id)` nên xử lý lại không tạo thêm yêu cầu (BR-REF-06). Thông báo lặp của chính Thanh toán đã dùng để đưa đơn vào `PLACED` chỉ bị bỏ qua; không coi là khoản trả thêm.
 
@@ -92,7 +92,7 @@ Hoàn tiền gắn đúng Thanh toán từ thông báo, mỗi thao tác được
 Các thông báo từ Cổng thanh toán và GHN có thể tới trễ hoặc lặp lại. Hệ thống **không dựa vào thứ tự tới**: mỗi thông báo được đối chiếu với trạng thái hiện tại của đơn, và chỉ áp dụng nếu chuyển trạng thái đó hợp lệ theo bảng ở mục 3. Cụ thể:
 
 - Thông báo trùng, hoặc báo một bước đơn đã qua: bỏ qua.
-- Thông báo tới sớm hơn bước trước nó, ví dụ GHN báo đã giao khi hệ thống chưa ghi nhận Vận đơn tạo xong: hệ thống giữ lại và thử áp dụng lại sau. Thử lại nhiều lần mà vẫn chưa áp dụng được thì báo cho đội kỹ thuật ([07-async-events-jobs.md](../architecture/07-async-events-jobs.md) mục 1.3).
+- Thông báo tới sớm hơn bước trước nó, ví dụ GHN báo đã giao khi hệ thống chưa ghi nhận Vận đơn tạo xong: hệ thống giữ lại và thử áp dụng lại sau. Thử lại nhiều lần mà vẫn chưa áp dụng được thì báo cho đội kỹ thuật ([04-data-flows.md](../architecture/04-data-flows.md#93-thông-báo-tới-không-theo-thứ-tự) mục 9.3).
 - Thông báo mâu thuẫn với trạng thái đơn, ví dụ GHN báo đã giao khi đơn đã Hoàn hàng: không áp dụng, chỉ ghi log.
 
 ### 4.3. Huỷ khi đơn Đang giao

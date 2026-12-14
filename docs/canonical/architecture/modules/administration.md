@@ -1,15 +1,76 @@
-# Module `compliance`
+# Module `administration`
 
-> Trạng thái: **Đã chốt cho MVP**, trừ các mục **[Cần xác minh trước go-live]**. Nguồn nghiệp vụ: [`../../business/06-compliance.md`](../../business/06-compliance.md), US-1101, US-1102. Bảo mật: [`../05-auth-security.md`](../05-auth-security.md). Bảng: [`../11-database.md`](../11-database.md).
+> Trạng thái: **Nháp** cho cấu hình vận hành/audit (§1); **Đã chốt cho MVP** cho tuân thủ (§2), trừ các mục **[Cần xác minh trước go-live]**. Hai phần là các feature của `administration`, không phải hai module độc lập. Ranh giới: [hệ thống](../01-system.md#6-danh-sách-module-mục-tiêu).
 
-## 1. Trách nhiệm
+## 1. Cấu hình vận hành và audit
+
+> Trạng thái phần này: **Nháp** ([quy ước](../../../README.md#trạng-thái-tài-liệu)). Bảng: [`../11-database.md`](../11-database.md). Ranh giới: [`../01-system.md`](../01-system.md). Nguồn nghiệp vụ: [business/03](../../business/03-user-stories.md) US-1002, [business/02](../../business/02-actors-permissions.md) §4.
+
+### 1.1. Trách nhiệm
+
+- Sở hữu: cấu hình vận hành sửa được (Phí ship dự phòng, ngưỡng miễn phí ship, hạn mức COD — BR-PAY-06) và audit log back-office.
+- Không cấu hình được: thời gian Giữ hàng 15 phút và hạn link 10/7 phút (BR-INV-05) — hằng số trong code. Thông tin doanh nghiệp và chính sách là nội dung tĩnh của Frontend (business/06 §4).
+
+### 1.2. Mô hình
+
+Chi tiết cột, ràng buộc, enum: [`../11-database.md` §4.12](../11-database.md#412-admin-config).
+
+- `settings` — giá trị cấu hình do Admin chỉnh: `key` text tự do (vd. `cod.max_order_total`), `value` jsonb; danh sách key hợp lệ và schema giá trị validate ở service
+
+`audit_logs` (nhật ký thao tác back-office, [§4.1](../11-database.md#41-identity)) cũng thuộc module này.
+
+### 1.3. Interface cho module khác
+
+Hàm không nhận `tx`: caller bọc lời gọi trong `TransactionRunner.run()` và adapter của module này tự nhập vào giao dịch đang mở ([module-architecture-conventions.md §6](../../conventions/module-architecture-conventions.md#6-transaction)).
+
+| Hàm                                              | Dùng bởi                                                                                                                                                               |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `getSetting(key)` (cache ngắn, nguồn PostgreSQL) | `ordering` (hạn mức COD), `fulfillment` (phí dự phòng, ngưỡng miễn phí)                                                                                                |
+| `audit(entry)`                                   | Mọi thao tác **ghi** của module back-office, `identity` (CLI, `actor_user_id = null`). Lượt xem dữ liệu cá nhân không ghi ở đây mà ở `data_access_logs` (`compliance`) |
+
+### 1.4. API
+
+| Method  | Path                      | Actor | Ghi chú                                       |
+| ------- | ------------------------- | ----- | --------------------------------------------- |
+| `GET`   | `/admin/settings`         | admin | Xem giá trị cấu hình (US-1002 AC3)            |
+| `PATCH` | `/admin/settings/:key`    | admin | Ghi audit với giá trị trước/sau (US-1002 AC1) |
+| `GET`   | `/admin/settings/history` | admin | Xem lịch sử thay đổi cấu hình                 |
+| `GET`   | `/admin/audit-logs`       | admin | Lọc theo actor, đối tượng, thời gian          |
+
+Xem cấu hình và lịch sử cần Quyền `ADMINISTRATION_SETTINGS_VIEW`; sửa cần `ADMINISTRATION_SETTINGS_MANAGE` (tên chốt 2026-12-02). Chỉ Vai trò Admin có hai Quyền này.
+
+### 1.5. Luồng
+
+Sửa cấu hình: một transaction cập nhật `settings` + ghi `audit_logs`; xoá cache. Giá trị mới chỉ áp dụng cho Tính thử tạo sau đó; Tính thử cũ lệch sẽ bị `409 QUOTE_CHANGED` (ADR 0013).
+
+### 1.6. Sự kiện
+
+Không phát, không nghe.
+
+### 1.7. Job
+
+Không có. Thời hạn lưu audit log theo [business/06](../../business/06-compliance.md) §5.
+
+### 1.8. Bao phủ
+
+US-1002; business/02 §4; BR-PAY-06; [Ticket 113](../../../supporting/plan/tasks/todo/113-admin-settings-history.md).
+
+### 1.9. Câu hỏi mở
+
+Không còn câu hỏi mở cho MVP. Quản lý shop không xem `/admin/settings` (chốt 2026-12-02, Ticket 36; triển khai ở Ticket 113).
+
+## 2. Tuân thủ và dữ liệu cá nhân
+
+> Trạng thái phần này: **Đã chốt cho MVP**, trừ các mục **[Cần xác minh trước go-live]**. Nguồn nghiệp vụ: [`../../business/06-compliance.md`](../../business/06-compliance.md), US-1101, US-1102. Bảo mật: [`../05-auth-security.md`](../05-auth-security.md). Bảng: [`../11-database.md`](../11-database.md).
+
+### 2.1. Trách nhiệm
 
 - Lưu bằng chứng đồng ý xử lý dữ liệu và lựa chọn email marketing (CMP-01..03).
 - Tiếp nhận và điều phối Yêu cầu xoá dữ liệu: kiểm tra điều kiện, gọi từng module ẩn danh phần dữ liệu của mình (CMP-05, CMP-06).
 - Ghi lịch sử Staff xem dữ liệu cá nhân (CMP-07).
-- Không tự sửa bảng của module khác: mỗi module sở hữu dữ liệu PII cung cấp hàm `anonymizeFor(subject)` idempotent ([`../02-modules.md`](../02-modules.md) §2).
+- Không tự sửa bảng của module khác: mỗi module sở hữu dữ liệu PII cung cấp hàm `anonymizeFor(subject)` idempotent ([`../01-system.md`](../01-system.md#7-quyền-sở-hữu-dữ-liệu) §7).
 
-## 2. Mô hình
+### 2.2. Mô hình
 
 Chi tiết cột, ràng buộc, enum: [`../11-database.md` §4.11](../11-database.md#411-compliance).
 
@@ -17,7 +78,7 @@ Chi tiết cột, ràng buộc, enum: [`../11-database.md` §4.11](../11-databas
 - `data_erasure_requests` — Yêu cầu xoá dữ liệu và tiến độ ẩn danh
 - `data_access_logs` — nhật ký Staff xem dữ liệu cá nhân
 
-## 3. Interface public
+### 2.3. Interface public
 
 Hàm không nhận `tx`: caller bọc lời gọi trong `TransactionRunner.run()` và adapter của module này tự nhập vào giao dịch đang mở ([module-architecture-conventions.md §6](../../conventions/module-architecture-conventions.md#6-transaction)).
 
@@ -28,7 +89,7 @@ Hàm không nhận `tx`: caller bọc lời gọi trong `TransactionRunner.run()
 
 Phần bằng chứng đồng ý được triển khai trước ở Ticket 103, không chờ các task 112–117 của Ticket 36. Client chỉ gửi lựa chọn; Backend ghi `PRIVACY_POLICY_VERSION` đang hiệu lực lúc ghi (ADR 0030). Interface đọc bằng chứng chỉ trả thông tin cần xác định đồng ý `data_processing` của đúng Tài khoản; không coi lần đồng ý đã rút là còn hiệu lực.
 
-Theo [ADR 0026](../../adr/0026-auth-legacy-consent-and-coordinated-release.md), Auth gọi qua Port, adapter của compliance được ghép ở composition root và nhập vào transaction của Auth; không import ngược Nest module. Đây là ngoại lệ giới hạn cho bằng chứng đồng ý với quy tắc `administration` ở 02-modules §3. Các phần erasure/reporting/settings không thuộc ngoại lệ.
+Theo [ADR 0026](../../adr/0026-auth-legacy-consent-and-coordinated-release.md), Auth gọi qua Port, adapter của compliance được ghép ở composition root và nhập vào transaction của Auth; không import ngược Nest module. Đây là ngoại lệ giới hạn cho bằng chứng đồng ý với quy tắc `administration` ở [hệ thống §8](../01-system.md#8-quy-tắc-phụ-thuộc). Các phần erasure/reporting/settings không thuộc ngoại lệ.
 
 **Hiện trạng (Ticket 103).** Chỉ phần bằng chứng đồng ý `data_processing` có code, ở feature `compliance` của module `administration` (`src/modules/administration/compliance/`). Class công khai `AdministrationService` (`administration/services/administration.service.ts`) có ba hàm, thay cho `recordConsent(...)` tổng quát ở bảng trên:
 
@@ -37,15 +98,15 @@ Theo [ADR 0026](../../adr/0026-auth-legacy-consent-and-coordinated-release.md), 
 
 `auth` gọi qua Port `ConsentEvidence`; `src/composition/consent-evidence.module.ts` ghép Port vào `AdministrationService`. Chưa có `marketing_email`, `/me/consents`, `ip_hmac` (luôn `null`), Yêu cầu xoá dữ liệu (`114`, `115`) và `data_access_logs` (`116`). Lựa chọn marketing thuộc Ticket `112`. Không thêm luồng đồng ý checkout; bằng chứng checkout cũ được giữ như dữ liệu lịch sử.
 
-## 4. API
+### 2.4. API
 
-### 4.1. Đồng ý email marketing
+#### 2.4.1. Đồng ý email marketing
 
 | Method  | Path                           | Actor    | Ghi chú                |
 | ------- | ------------------------------ | -------- | ---------------------- |
 | `PATCH` | `/me/consents/marketing-email` | customer | Đổi lựa chọn marketing |
 
-### 4.2. Yêu cầu xoá dữ liệu
+#### 2.4.2. Yêu cầu xoá dữ liệu
 
 | Method | Path                                                            | Actor        | Ghi chú                                                                            |
 | ------ | --------------------------------------------------------------- | ------------ | ---------------------------------------------------------------------------------- |
@@ -61,13 +122,13 @@ Body ghi rõ chủ thể: `{ subject: 'account', userId }` cho yêu cầu hỗ t
 
 `PUT .../verification` nhận `{ orderCode, phoneAtOrder, privateDetail: { type, value } }` và trả `{ orderId, matched }`. Quy tắc đối chiếu theo CMP-05.9; phần dưới là chi tiết hợp đồng. Backend tự so khớp mã đơn, số điện thoại lúc đặt và một chi tiết không công khai với dữ liệu của `:orderId`; không nhận cờ kết quả do client tự khai. `type` phải là loại chi tiết không công khai được hỗ trợ. Backend chỉ giữ các kết quả khớp, loại chi tiết, người và thời điểm của hồ sơ đạt; chỉ dùng `orderCode`, `phoneAtOrder` và `privateDetail.value` trong bộ nhớ để đối chiếu, không lưu hoặc ghi giá trị thô của cả ba vào cơ sở dữ liệu, audit, log, trace hay thông báo lỗi. Chỉ khi cả ba kết quả đều đạt mới tạo liên kết bất biến; lần gọi lại cho cùng kết quả trả lại cùng kết quả, còn kết quả khác cho liên kết đã tạo trả `409`. Kết quả không đạt vẫn trả `200` với `matched: false`, không phải mã lỗi; audit chỉ ghi nhận tổng quát hồ sơ bị loại. Yêu cầu lịch sử có ít nhất một liên kết đạt mới được xử lý; nếu không có liên kết đạt, Staff từ chối yêu cầu với lý do.
 
-### 4.3. Lịch sử truy cập dữ liệu
+#### 2.4.3. Lịch sử truy cập dữ liệu
 
 | Method | Path                                              | Actor | Ghi chú |
 | ------ | ------------------------------------------------- | ----- | ------- |
 | `GET`  | `/admin/data-access-logs?subjectUserId=&orderId=` | admin | US-1102 |
 
-## 5. Luồng xoá dữ liệu
+### 2.5. Luồng xoá dữ liệu
 
 ```mermaid
 stateDiagram-v2
@@ -86,21 +147,21 @@ stateDiagram-v2
 
 Với yêu cầu hỗ trợ lịch sử, không có subject Tài khoản: chỉ lưu liên kết riêng tới từng Đơn hàng đã xác minh đạt trong `data_erasure_request_orders`, không suy rộng từ số điện thoại. Hồ sơ không đạt không được lưu trong bảng này; audit không chứa dữ liệu đối chiếu. Ẩn danh theo cùng điều kiện lưu trữ CMP-05.2–05.5; không tạo hay liên kết Tài khoản. Trạng thái của Yêu cầu chỉ chuyển sang `verified` khi ít nhất một đơn đạt; yêu cầu của Tài khoản được xác minh riêng qua `POST .../:id/verify`.
 
-## 6. Sự kiện
+### 2.6. Sự kiện
 
 Phát: `compliance.erasure-step-requested` (nội bộ, để worker chạy từng bước), `compliance.erasure-completed`. Lắng nghe: không.
 
-## 7. Job
+### 2.7. Job
 
 | Job                                                      | Tần suất                                                     |
 | -------------------------------------------------------- | ------------------------------------------------------------ |
 | Thử lại bước ẩn danh lỗi; cảnh báo yêu cầu quá hạn xử lý | Mỗi giờ (thời hạn: **[Cần xác minh trước go-live]**, CMP-06) |
 
-## 8. Bao phủ nghiệp vụ
+### 2.8. Bao phủ nghiệp vụ
 
 CMP-01..07, US-1101, US-1102, business/06 §2, §5. CMP-08, CMP-09 là quy trình ngoài hệ thống. Hoá đơn (business/06 §3) thuộc `reporting`.
 
-## 9. Câu hỏi mở
+### 2.9. Câu hỏi mở
 
 - Thời hạn xử lý yêu cầu xoá (CMP-06), thời hạn thông báo sự cố (CMP-09) — pháp chế chốt.
 - Thời hạn lưu `raw_payload`, `creation_input`, địa chỉ trên Đơn hàng khi **không** có yêu cầu xoá (business/06 §5).

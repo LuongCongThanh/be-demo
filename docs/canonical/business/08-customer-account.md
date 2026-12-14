@@ -224,7 +224,7 @@ sequenceDiagram
     end
 ```
 
-Đối chiếu và lưu kết quả theo [CMP-05.9](./06-compliance.md); hợp đồng API ở [compliance §4.2](../architecture/modules/compliance.md#42-yêu-cầu-xoá-dữ-liệu). Đơn đã gắn Tài khoản của cùng người yêu cầu thuộc một yêu cầu riêng trong Tài khoản (CMP-05.7).
+Đối chiếu và lưu kết quả theo [CMP-05.9](./06-compliance.md); hợp đồng API ở [compliance §2.4.2](../architecture/modules/administration.md#242-yêu-cầu-xoá-dữ-liệu). Đơn đã gắn Tài khoản của cùng người yêu cầu thuộc một yêu cầu riêng trong Tài khoản (CMP-05.7).
 
 ## 5. Truy vết
 

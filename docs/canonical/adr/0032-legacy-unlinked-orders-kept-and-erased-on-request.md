@@ -21,7 +21,7 @@ Thay câu "Mỗi Đơn hàng thuộc đúng một Tài khoản Khách hàng" và
 - Quy tắc một Đơn hàng thuộc đúng một Tài khoản chỉ áp cho Đơn hàng mới. `orders.user_id` tiếp tục nullable để giữ Đơn hàng lịch sử.
 - Không tạo, gán hoặc suy đoán Tài khoản cho Đơn hàng lịch sử chưa gắn, kể cả theo số điện thoại hay email.
 - Người đặt đơn lịch sử yêu cầu xoá dữ liệu qua kênh hỗ trợ. Quản lý shop tạo yêu cầu riêng, tách khỏi yêu cầu của Tài khoản, rồi xác minh từng đơn theo CMP-05.9.
-- Backend tự đối chiếu từng đơn theo CMP-05.9 ([business/06](../business/06-compliance.md)); hợp đồng API ở [compliance §4.2](../architecture/modules/compliance.md#42-yêu-cầu-xoá-dữ-liệu). Chỉ đơn đạt mới được ẩn danh.
+- Backend tự đối chiếu từng đơn theo CMP-05.9 ([business/06](../business/06-compliance.md)); hợp đồng API ở [compliance §2.4.2](../architecture/modules/administration.md#242-yêu-cầu-xoá-dữ-liệu). Chỉ đơn đạt mới được ẩn danh.
 
 Các quyết định khác của ADR 0027 giữ nguyên.
 
@@ -33,7 +33,7 @@ Các quyết định khác của ADR 0027 giữ nguyên.
 
 ## Hệ quả
 
-- Module `compliance` có thêm luồng yêu cầu hỗ trợ cho đơn lịch sử và endpoint xác minh từng đơn ([modules/compliance.md](../architecture/modules/compliance.md) mục 4).
+- Module `compliance` có thêm luồng yêu cầu hỗ trợ cho đơn lịch sử và endpoint xác minh từng đơn ([modules/administration.md](../architecture/modules/administration.md#24-api) mục 2.4).
 - Một người có cả đơn đã gắn Tài khoản và đơn lịch sử phải gửi hai yêu cầu riêng.
 - Ticket 105 không xoá hoặc gán chủ cho đơn lịch sử.
 

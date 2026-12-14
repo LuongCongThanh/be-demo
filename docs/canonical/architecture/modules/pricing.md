@@ -1,6 +1,6 @@
 # Module `pricing`
 
-> Trạng thái: **Nháp** ([quy ước](../../../README.md#trạng-thái-tài-liệu)). Bảng: [`../11-database.md`](../11-database.md). Ranh giới: [`../02-modules.md`](../02-modules.md). Nguồn nghiệp vụ: [business/04](../../business/04-business-rules.md) §2 (BR-PRC-_, BR-VCH-_), [business/03](../../business/03-user-stories.md) US-804, E9.
+> Trạng thái: **Nháp** ([quy ước](../../../README.md#trạng-thái-tài-liệu)). Bảng: [`../11-database.md`](../11-database.md). Ranh giới: [`../01-system.md`](../01-system.md). Nguồn nghiệp vụ: [business/04](../../business/04-business-rules.md) §2 (BR-PRC-_, BR-VCH-_), [business/03](../../business/03-user-stories.md) US-804, E9.
 
 ## 1. Trách nhiệm
 
@@ -43,7 +43,7 @@ Số nguyên: `percent` → `min((subtotal * value) // 100, max_discount ?? ∞,
 
 ### 5.2. Ghi lượt dùng (BR-VCH-07, BR-VCH-08)
 
-Trong transaction đặt đơn: `SELECT … FOR UPDATE` dòng `vouchers` → kiểm tra hiệu lực, `used_count < total_limit`, số usage chưa `released` có `user_id = :userId OR phone = :phone` < `per_buyer_limit` → insert usage, `used_count += 1`. Trả lượt: set `released_at`, `used_count -= 1`. Chi tiết khoá: [04-data-consistency](../04-data-consistency.md).
+Trong transaction đặt đơn: `SELECT … FOR UPDATE` dòng `vouchers` → kiểm tra hiệu lực, `used_count < total_limit`, số usage chưa `released` có `user_id = :userId OR phone = :phone` < `per_buyer_limit` → insert usage, `used_count += 1`. Trả lượt: set `released_at`, `used_count -= 1`. Chi tiết khoá: [04-data-flows](../04-data-flows.md).
 
 ## 6. Sự kiện
 

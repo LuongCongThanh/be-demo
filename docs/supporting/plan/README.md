@@ -48,7 +48,7 @@ Lát cắt COD trong 5 ngày (lịch, hai track song song, luật chống confli
 
 ### Chưa hoàn tất (`tasks/todo/`)
 
-Nhóm theo module đích ở [02-modules.md §2](../../canonical/architecture/02-modules.md); ticket chạm nhiều module xếp theo module sở hữu bảng chính mà nó ghi vào. Trong mỗi nhóm, `NN` vẫn là thứ tự thực hiện.
+Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-system.md#7-quyền-sở-hữu-dữ-liệu); ticket chạm nhiều module xếp theo module sở hữu bảng chính mà nó ghi vào. Trong mỗi nhóm, `NN` vẫn là thứ tự thực hiện.
 
 #### `auth`
 

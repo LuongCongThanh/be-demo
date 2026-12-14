@@ -79,15 +79,15 @@ Chi tiết xem [02-actors-permissions.md](./02-actors-permissions.md).
 
 ## 6. Giả định và ràng buộc
 
-| Loại      | Nội dung                                                                                                                    |
-| --------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Ràng buộc | Một doanh nghiệp bán, một Kho ở MVP                                                                                         |
-| Ràng buộc | Tiền tệ duy nhất là VND, không có số lẻ                                                                                     |
-| Ràng buộc | Giai đoạn đầu chỉ làm Backend; Frontend (storefront và back-office Next.js) làm sau                                         |
-| Ràng buộc | Phát triển và chạy thử ở local trước, AWS là môi trường mục tiêu sau khi chạy thành công                                    |
-| Giả định  | Quy mô MVP khoảng 500–5.000 đơn/ngày **[Giả định · kiểm chứng: test tải k6 trên staging, [10](../architecture/10-nfr.md)]** |
-| Giả định  | Đổi trả và Hoàn tiền ở MVP được Quản lý shop xử lý thủ công qua hotline hoặc Zalo                                           |
-| Giả định  | Hoá đơn điện tử ở MVP được kế toán xuất thủ công bằng phần mềm hoá đơn bên ngoài                                            |
+| Loại      | Nội dung                                                                                                                                      |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ràng buộc | Một doanh nghiệp bán, một Kho ở MVP                                                                                                           |
+| Ràng buộc | Tiền tệ duy nhất là VND, không có số lẻ                                                                                                       |
+| Ràng buộc | Giai đoạn đầu chỉ làm Backend; Frontend (storefront và back-office Next.js) làm sau                                                           |
+| Ràng buộc | Phát triển và chạy thử ở local trước, AWS là môi trường mục tiêu sau khi chạy thành công                                                      |
+| Giả định  | Quy mô MVP khoảng 500–5.000 đơn/ngày **[Giả định · kiểm chứng: test tải k6 trên staging, [08-operations](../architecture/08-operations.md)]** |
+| Giả định  | Đổi trả và Hoàn tiền ở MVP được Quản lý shop xử lý thủ công qua hotline hoặc Zalo                                                             |
+| Giả định  | Hoá đơn điện tử ở MVP được kế toán xuất thủ công bằng phần mềm hoá đơn bên ngoài                                                              |
 
 ## 7. Rủi ro chính
 

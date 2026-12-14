@@ -1,12 +1,12 @@
 # Module `ordering`
 
-> Trạng thái: **Đã chốt cho MVP**. Nguồn nghiệp vụ: [`../../business/05-order-lifecycle.md`](../../business/05-order-lifecycle.md), [`../../business/04-business-rules.md`](../../business/04-business-rules.md) §5. Nhất quán dữ liệu: [`../04-data-consistency.md`](../04-data-consistency.md). Bảng: [`../11-database.md`](../11-database.md).
+> Trạng thái: **Đã chốt cho MVP**. Nguồn nghiệp vụ: [`../../business/05-order-lifecycle.md`](../../business/05-order-lifecycle.md), [`../../business/04-business-rules.md`](../../business/04-business-rules.md) §5. Nhất quán dữ liệu: [`../04-data-flows.md`](../04-data-flows.md). Bảng: [`../11-database.md`](../11-database.md).
 
 ## 1. Trách nhiệm
 
 - Sở hữu: Tính thử (`checkout_quotes`), Đơn hàng (`orders`), Dòng đơn hàng bản chụp (`order_items`), lịch sử trạng thái, Cờ cần xử lý trên đơn (`order_flags`).
 - Không sở hữu nhưng điều phối: lượt dùng Voucher (`voucher_usages`, thuộc `pricing` — gọi `pricing.recordUsage`/`releaseUsage`).
-- Điều phối checkout: gọi `catalog` (giá áp dụng), `cart`, `inventory` (giữ/trừ), `pricing` (Voucher), `fulfillment` (phí GHN), `payments` (tạo Thanh toán) — **qua interface của module đó, trong cùng transaction DB** (`ordering` mở `TransactionRunner.run()` một lần; adapter của module chủ bảng tự nhập vào giao dịch đó, không truyền `tx`), không truy cập bảng của module khác trực tiếp ([../02-modules.md](../02-modules.md)).
+- Điều phối checkout: gọi `catalog` (giá áp dụng), `cart`, `inventory` (giữ/trừ), `pricing` (Voucher), `fulfillment` (phí GHN), `payments` (tạo Thanh toán) — **qua interface của module đó, trong cùng transaction DB** (`ordering` mở `TransactionRunner.run()` một lần; adapter của module chủ bảng tự nhập vào giao dịch đó, không truyền `tx`), không truy cập bảng của module khác trực tiếp ([../01-system.md](../01-system.md)).
 - Không sở hữu: Thanh toán (`payments`), Hoàn tiền (`refunds-returns`), Vận đơn (`fulfillment`), Đổi trả (`refunds-returns`), Tồn kho (`inventory`). Các module đó báo kết quả về bằng lệnh chuyển trạng thái của `ordering`.
 
 ## 2. Mô hình
@@ -19,7 +19,7 @@ Chi tiết cột, ràng buộc, enum: [`../11-database.md` §4.6](../11-database
 - `order_status_history` — lịch sử chuyển trạng thái Đơn
 - `order_flags` — cờ cần Staff xử lý
 
-`idempotency_keys` (chống tạo trùng khi retry) là hạ tầng dùng chung ([`../02-modules.md`](../02-modules.md) §2), `ordering` chỉ dùng với scope `checkout.place-order`.
+`idempotency_keys` (chống tạo trùng khi retry) là hạ tầng dùng chung ([`../01-system.md`](../01-system.md#7-quyền-sở-hữu-dữ-liệu) §7), `ordering` chỉ dùng với scope `checkout.place-order`.
 
 ## 3. State machine
 
@@ -73,7 +73,7 @@ Hai bước theo BR-ORD-07 và [ADR 0013](../../adr/0013-checkout-must-match-con
    1. Khoá giỏ qua `cart.lockActiveCart` (`FOR UPDATE`, `status='active'`, ADR 0009); `checkout_quotes` chưa hết hạn và thuộc đúng giỏ/người. Hiện tại: chỉ khoá dòng `checkout_quotes` và kiểm người đặt; chưa khoá giỏ ([Ticket 87](../../../supporting/plan/tasks/todo/87-checkout-locks-and-closes-cart.md)).
    2. Tính lại toàn bộ như bước 1 từ dữ liệu hiện tại; so `fingerprint`. **Khác bất kỳ điểm nào → rollback, `409 QUOTE_CHANGED`** kèm Tính thử mới để Người mua xác nhận — kể cả khi tổng không đổi.
    3. Tổng ≤ 0 → `422`, không tạo gì (BR-ORD-09).
-   4. Gọi `pricing.recordUsage` (khoá Voucher, ghi `voucher_usages` — §6 của [04](../04-data-consistency.md)).
+   4. Gọi `pricing.recordUsage` (khoá Voucher, ghi `voucher_usages` — §6 của [04-data-flows](../04-data-flows.md)).
    5. Sinh `orders.order_number`; tạo `orders` + `order_items` bản chụp, phân bổ Voucher (§6 dưới).
    6. Giữ hàng (online, T1) hoặc trừ Tồn kho → Hàng chờ xuất (COD, T2), khoá Biến thể theo `variant_id` tăng dần; thiếu → rollback, `409 OUT_OF_STOCK` + danh sách (BR-INV-06).
    7. Gọi `payments.createPending` (online) / `payments.createCodReceivable` (`cod_collections` `pending`).
@@ -159,15 +159,15 @@ Thuật toán ở `business/04-business-rules.md` §5 ("Phân bổ Voucher về 
 
 ## 7. Tình huống đặc biệt
 
-| `business/05`                                 | Cài đặt                                                                                                                                                                                                              |
-| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| §4.1 Tiền về cho đơn không còn chờ thanh toán | `checkout` xác nhận thanh toán (IPN/Đối soát) qua `PaymentService`, xem [payments.md](./payments.md) §1; xử lý theo [04-data-consistency](../04-data-consistency.md) §3; phát `ordering.unexpected-payment-received` |
-| §4.2 Thông báo không theo thứ tự              | `ordering` chỉ áp dụng chuyển hợp lệ từ trạng thái hiện tại; trùng/đã qua → bỏ qua; tới sớm → `fulfillment` giữ lại và retry ([../07-async-events-jobs.md](../07-async-events-jobs.md) mục 1.3); mâu thuẫn → log     |
-| §4.3 Huỷ khi Đang giao                        | Bảng chuyển chỉ cho T14 từ `SHIPPING`                                                                                                                                                                                |
-| §4.4 Đổi trả                                  | Không đổi `orders.status`; guard T13 hỏi `refunds-returns.hasOpen(orderId)` (đang mở = `recorded`/`received`, hoặc `accepted` còn Hoàn tiền `requested`)                                                             |
-| §4.5 Huỷ khi Vận đơn đang tạo                 | Guard T9; Vận đơn tạo xong cho đơn `CANCELLED` → `fulfillment` tự huỷ Vận đơn + Cờ                                                                                                                                   |
-| §4.6 Sai số tiền                              | `payments` không gọi T3; tạo Hoàn tiền + Cờ `amount_mismatch` trên đơn                                                                                                                                               |
-| §4.7 Vận đơn gặp sự cố                        | Cờ `shipment_exception`; Staff gỡ cờ hoặc T14                                                                                                                                                                        |
+| `business/05`                                 | Cài đặt                                                                                                                                                                                                                                          |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| §4.1 Tiền về cho đơn không còn chờ thanh toán | `checkout` xác nhận thanh toán (IPN/Đối soát) qua `PaymentService`, xem [payments.md](./payments.md) §1; xử lý theo [04-data-flows](../04-data-flows.md#3-cuộc-đua-thanh-toán--hết-hạn-giữ-hàng) §3; phát `ordering.unexpected-payment-received` |
+| §4.2 Thông báo không theo thứ tự              | `ordering` chỉ áp dụng chuyển hợp lệ từ trạng thái hiện tại; trùng/đã qua → bỏ qua; tới sớm → `fulfillment` giữ lại và retry ([../04-data-flows.md](../04-data-flows.md#93-thông-báo-tới-không-theo-thứ-tự) mục 9.3); mâu thuẫn → log            |
+| §4.3 Huỷ khi Đang giao                        | Bảng chuyển chỉ cho T14 từ `SHIPPING`                                                                                                                                                                                                            |
+| §4.4 Đổi trả                                  | Không đổi `orders.status`; guard T13 hỏi `refunds-returns.hasOpen(orderId)` (đang mở = `recorded`/`received`, hoặc `accepted` còn Hoàn tiền `requested`)                                                                                         |
+| §4.5 Huỷ khi Vận đơn đang tạo                 | Guard T9; Vận đơn tạo xong cho đơn `CANCELLED` → `fulfillment` tự huỷ Vận đơn + Cờ                                                                                                                                                               |
+| §4.6 Sai số tiền                              | `payments` không gọi T3; tạo Hoàn tiền + Cờ `amount_mismatch` trên đơn                                                                                                                                                                           |
+| §4.7 Vận đơn gặp sự cố                        | Cờ `shipment_exception`; Staff gỡ cờ hoặc T14                                                                                                                                                                                                    |
 
 ## 8. Job
 
@@ -177,4 +177,4 @@ Thuật toán ở `business/04-business-rules.md` §5 ("Phân bổ Voucher về 
 | `DELIVERED` → `COMPLETED`         | Mỗi giờ  | T13 cho đơn đủ 7×24h và không có Đổi trả mở                                                                      |
 | Dọn Tính thử hết hạn              | Mỗi ngày | Xoá `checkout_quotes` hết hạn không gắn đơn                                                                      |
 
-Lịch và cơ chế chạy job: [../07-async-events-jobs.md](../07-async-events-jobs.md).
+Lịch và cơ chế chạy job: [../04-data-flows.md](../04-data-flows.md).

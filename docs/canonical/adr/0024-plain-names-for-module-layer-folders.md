@@ -162,7 +162,7 @@ Trong `catalog/product/infrastructure/` và `catalog/category/infrastructure/` c
 - `scripts/generate-oxlint-boundaries.ts` áp cùng bảy luật lint cho cả hai bộ tên: một scope có `services/` và không có `application/` được coi là đã chuyển (`listPlainLayout`). Thư mục nhóm trong `services/` không cần luật mới vì cùng một module. Probe ở `scripts/oxlint-boundaries/` kiểm cả hai bộ tên.
 - Đổi tên file không đổi hành vi, API, database hay OpenAPI. Tách controller giữ nguyên `operationId` cũ để client sinh từ OpenAPI không phải đổi.
 - Phần đặt tên thư mục của ADR 0015 được thay bằng ADR này; phần còn lại của ADR 0015 giữ nguyên.
-- Cập nhật cùng PR: quy ước module, `.claude/rules/module-architecture.md`, cây thư mục ở [02-modules.md](../architecture/02-modules.md) §4 và các `modules/*.md`.
+- Cập nhật cùng PR: quy ước module, `.claude/rules/module-architecture.md`, cây thư mục ở [01-system.md](../architecture/01-system.md#9-cấu-trúc-thư-mục) §9 và các `modules/*.md`.
 
 ## Trạng thái triển khai
 

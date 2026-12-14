@@ -22,7 +22,7 @@ Backend cho cửa hàng thời trang bán online tại Việt Nam, phục vụ S
 
 **Dự kiến** (chưa có code hoặc chưa mở route): Thanh toán online (VNPay, MoMo, IPN), Vận chuyển (GHN), Đổi trả & Hoàn tiền, Redis cho queue/rate limit/cache.
 
-Phạm vi nghiệp vụ đầy đủ: [`docs/canonical/business/01-vision-scope.md`](docs/canonical/business/01-vision-scope.md). Cấu trúc bên trong từng module: [`docs/canonical/architecture/02-modules.md`](docs/canonical/architecture/02-modules.md).
+Phạm vi nghiệp vụ đầy đủ: [`docs/canonical/business/01-vision-scope.md`](docs/canonical/business/01-vision-scope.md). Cấu trúc bên trong từng module: [`docs/canonical/architecture/01-system.md`](docs/canonical/architecture/01-system.md).
 
 ## Bắt đầu nhanh
 
@@ -143,7 +143,7 @@ be-demo/
 └── prisma7.config.ts
 ```
 
-Cấu trúc chi tiết bên trong `src/` (hiện tại và mục tiêu): [`docs/canonical/architecture/02-modules.md` §4](docs/canonical/architecture/02-modules.md#4-cấu-trúc-thư-mục).
+Cấu trúc chi tiết bên trong `src/` (hiện tại và mục tiêu): [`docs/canonical/architecture/01-system.md` §9](docs/canonical/architecture/01-system.md#9-cấu-trúc-thư-mục).
 
 ## Tài liệu
 
