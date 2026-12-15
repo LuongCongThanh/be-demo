@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [101](../../../docs/supporting/plan/tasks/todo/101-back-office-customers.md) |
+| Ticket | [101](../../../docs/supporting/plan/tasks/done/101-back-office-customers.md) |
 | Linked docs | [business/08](../../../docs/canonical/business/08-customer-account.md) §4.1; US-1301, US-1302 ([business/03](../../../docs/canonical/business/03-user-stories.md)); [user-profile §4.6](../../../docs/canonical/architecture/modules/user-profile.md#46-back-office-quản-lý-shop-và-admin-khách-hàng-4); [business/02 §3.2](../../../docs/canonical/business/02-actors-permissions.md) |
 | API contract | `docs/openapi/openapi.json`: thêm 4 route |
 | External status | Ticket 94, 96, 97 đã xong; 104 còn việc lúc triển khai, phần code đã merge |

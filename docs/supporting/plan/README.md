@@ -60,10 +60,9 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 
 #### `user-profile`
 
-| #   | Nhiệm vụ                                                                                        | Trạng thái | Phụ thuộc                                                                                                          |
-| --- | ----------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------ |
-| 101 | [Xem và khoá Khách hàng ở back-office](./tasks/todo/101-back-office-customers.md)               | todo       | 94-two-fixed-roles, 96-shared-email-tokens-and-set-password, 97-staff-invitations, 104-legacy-auth-data-conversion |
-| 121 | [Chuyển race test của Staff sang `test/system`](./tasks/todo/121-staff-race-tests-to-system.md) | todo       | —                                                                                                                  |
+| #   | Nhiệm vụ                                                                                        | Trạng thái | Phụ thuộc |
+| --- | ----------------------------------------------------------------------------------------------- | ---------- | --------- |
+| 121 | [Chuyển race test của Staff sang `test/system`](./tasks/todo/121-staff-race-tests-to-system.md) | todo       | —         |
 
 #### `catalog`
 
@@ -210,6 +209,7 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 | 98  | [Google kích hoạt Khách hàng và bổ sung đồng ý còn thiếu](./tasks/done/98-google-login-links-pending-account.md)                   | #259      |
 | 100 | [`/me` dùng chung, đổi mật khẩu và thu hồi phiên](./tasks/done/100-me-for-every-account.md)                                        | #266      |
 | 99  | [Từ chối sai loại Tài khoản lúc đăng nhập bằng `X-Client-Surface`](./tasks/done/99-client-surface-header.md)                       | #247      |
+| 101 | [Xem và khoá Khách hàng ở back-office](./tasks/done/101-back-office-customers.md)                                                  | #285      |
 | 103 | [Đăng ký, kích hoạt và bằng chứng đồng ý](./tasks/done/103-signup-activation-and-consent.md)                                       | #252      |
 | 108 | [Typecheck không dùng `.d.ts` cũ trong `dist/` khi file nguồn đã xoá](./tasks/done/108-typecheck-ignores-stale-dist.md)            | #263      |
 | 110 | [Bỏ `policyVersion` khỏi request; Backend ghi phiên bản đang hiệu lực](./tasks/done/110-drop-policy-version-from-requests.md)      | #267      |
