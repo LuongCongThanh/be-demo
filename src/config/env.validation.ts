@@ -38,6 +38,20 @@ export class EnvironmentVariables {
   @Matches(/\S/, { message: 'PRIVACY_POLICY_VERSION không được rỗng hoặc chỉ có khoảng trắng' })
   PRIVACY_POLICY_VERSION: string;
 
+  // Bộ đếm rate limit dùng chung mọi instance (Ticket 107). Bắt buộc: thiếu thì không có rate limit
+  // chung; Redis chết lúc chạy thì route Auth trả 503 (ADR 0008), app vẫn khởi động.
+  @IsUrl({ protocols: ['redis', 'rediss'], require_protocol: true, require_tld: false })
+  REDIS_URL: string;
+
+  // Số proxy tin cậy đứng trước app (Express `trust proxy`). 0/trống = không tin `X-Forwarded-For`.
+  // Sau load balancer phải đặt đúng số hop, không thì mọi client chung IP proxy trong rate limit.
+  @emptyStringToUndefined()
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(10)
+  TRUST_PROXY?: number;
+
   @emptyStringToUndefined()
   @IsOptional()
   @IsInt()

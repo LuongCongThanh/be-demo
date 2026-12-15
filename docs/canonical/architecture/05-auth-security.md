@@ -54,7 +54,7 @@ Các sự kiện ở BR-AUTH-06 (đặt lại mật khẩu, đăng xuất mọi 
 
 ## 7. Rate limiting, webhook, secret, dữ liệu cá nhân
 
-**Rate limiting** (Redis, fail closed `503` khi Redis lỗi — [ADR 0008](../adr/0008-redis-outage-degrades-not-unready.md)):
+**Rate limiting** (Redis, mọi instance chung bộ đếm; Redis lỗi: route có giới hạn riêng — mọi route Auth — fail closed `503`, route chỉ dùng mức chung fail open — [ADR 0008](../adr/0008-redis-outage-degrades-not-unready.md), Ticket 107). Sau load balancer, IP lấy theo `TRUST_PROXY`. Health không đi qua rate limit. Hiện trạng giới hạn từng route: [03-api.md §1](./03-api.md#1-request-pipeline).
 
 | Endpoint                                 | Khoá giới hạn |
 | ---------------------------------------- | ------------- |
@@ -82,10 +82,10 @@ Webhook (VNPay, MoMo, GHN) **không** bị rate limit chung và không cần Red
 
 Các mục 1–8 là thiết kế mục tiêu. Cơ chế dùng chung chưa có hoặc khác trong code:
 
-- Redis fail-closed, cache `session_version`, IP HMAC và che PII tập trung chưa có. Rate limit chạy trong bộ nhớ process, chưa khoá theo IP + email ([03-api.md §1](./03-api.md#1-request-pipeline)).
+- Cache `session_version`, IP HMAC và che PII tập trung chưa có. Rate limit đã dùng Redis chung (Ticket 107), nhưng đăng nhập vẫn khoá theo IP, chưa theo IP + email ([03-api.md §1](./03-api.md#1-request-pipeline)).
 - Kiểm chữ ký VNPay/MoMo có code trong `src/modules/payment/data/gateways/` nhưng chưa route IPN/webhook nào gọi tới.
 - `OwnedResource`/`OwnershipGuard` có code và unit spec nhưng chưa route nào gắn.
-- Chỉ Tài khoản `ACTIVE` được đăng nhập, refresh (refresh khoá dòng `users` rồi đọc lại trạng thái và `session_version`) và dùng access token (`JwtStrategy`); `PENDING` là Chờ kích hoạt, chưa có mật khẩu. Đăng ký, gửi lại Link kích hoạt và quên mật khẩu phát link `auth_email_tokens` dùng ở `POST /auth/set-password` (Ticket 96, 103); mã 6 chữ số đã gỡ. Chống dò email ở các route này chỉ dựa trên phản hồi giống nhau và `EmailThrottlerGuard` trong bộ nhớ. Kiểm `session_version` đọc thẳng PostgreSQL, chưa có cache Redis.
+- Chỉ Tài khoản `ACTIVE` được đăng nhập, refresh (refresh khoá dòng `users` rồi đọc lại trạng thái và `session_version`) và dùng access token (`JwtStrategy`); `PENDING` là Chờ kích hoạt, chưa có mật khẩu. Đăng ký, gửi lại Link kích hoạt và quên mật khẩu phát link `auth_email_tokens` dùng ở `POST /auth/set-password` (Ticket 96, 103); mã 6 chữ số đã gỡ. Chống dò email ở các route này chỉ dựa trên phản hồi giống nhau và `EmailThrottlerGuard` (Redis). Kiểm `session_version` đọc thẳng PostgreSQL, chưa có cache Redis.
 - Luồng xác thực còn chạy theo cách trước [ADR 0022](../adr/0022-two-fixed-roles-and-link-based-activation.md) (chuyển dữ liệu cũ, Google chưa thu đồng ý...): danh sách duy nhất ở [modules/auth.md §10](./modules/auth.md#10-hiện-trạng-triển-khai-as-built).
 - Source hiện tại còn cho phép luồng giỏ/checkout chưa đăng nhập; [Ticket 105](../../supporting/plan/tasks/todo/105-remove-guest-checkout.md) đóng khoảng cách này. Việc xoá luồng mới không gán Tài khoản cho Đơn hàng lịch sử chưa gắn.
 

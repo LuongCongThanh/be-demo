@@ -1,10 +1,13 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiServiceUnavailableResponse, ApiTags } from '@nestjs/swagger';
 import { HealthCheck, HealthCheckService } from '@nestjs/terminus';
+import { SkipThrottle } from '@nestjs/throttler';
 import { API_TAGS } from '#src/common/swagger/api-tags.js';
 import { ErrorResponseDto } from '#src/common/swagger/error-response.dto.js';
 import { PrismaHealthIndicator } from '#src/infrastructure/observability/health/prisma-health.indicator.js';
 
+// Probe không đi qua rate limit: không chạm Redis và không bị 429 khi load balancer gọi dày (ADR 0008).
+@SkipThrottle()
 @ApiTags(API_TAGS.HEALTH.name)
 @Controller('health')
 export class HealthController {

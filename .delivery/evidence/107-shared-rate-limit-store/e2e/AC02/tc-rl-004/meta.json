@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "TC-RL-004",
+  "title": "TC-RL-004: a route with only the default limit still answers (fail open)",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-15T10:06:53.384Z"
+}

@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "TC-RL-105",
+  "title": "TC-RL-105: store down on a route with only the default limit → request passes",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-15T10:06:53.384Z"
+}

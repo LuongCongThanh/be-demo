@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "TC-RL-108",
+  "title": "TC-RL-108: rejects TRUST_PROXY '1.5'",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-15T10:06:53.384Z"
+}

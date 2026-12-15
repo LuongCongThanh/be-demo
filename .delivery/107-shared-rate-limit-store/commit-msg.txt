@@ -1,0 +1,13 @@
+feat(auth): share rate limit counters across instances through Redis (#107)
+
+- Keep ThrottlerModule and EmailThrottlerGuard counters in Redis behind a RateLimitStore port,
+  with the sliding window of the in-memory storage (AC01)
+- Redis down: routes with their own limit (every Auth route) answer 503, declared in OpenAPI;
+  routes on the default limit pass and log a warning (AC02)
+- EmailThrottlerGuard no longer counts requests without an email; the key hashes the email (AC03)
+- Health skips rate limiting and stays ready when Redis is down (AC04)
+- REDIS_URL is required; TRUST_PROXY sets the Express trust proxy hops; CI e2e runs Redis (AC05)
+- Tests: unit for both guards, env validation and the 503 docs; e2e on real Redis for two
+  instances, Redis down, the sliding window and trust proxy
+- Docs: 01-system, 03-api, 05-auth-security, 12-configuration, modules/auth.md, testing
+  strategy, ADR 0008 status; ticket spec, plan, report, state and evidence

@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "TC-RL-010",
+  "title": "TC-RL-010: clients behind one proxy are counted by their X-Forwarded-For address",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-15T10:06:53.384Z"
+}

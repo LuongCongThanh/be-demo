@@ -1,5 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
+import { Redis } from 'ioredis';
 import request from 'supertest';
 import { AppModule } from '#src/app.module.js';
 import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
@@ -10,6 +11,7 @@ import { createTestUser } from '../../support/create-test-user.js';
 import { CLIENT_SURFACE_HEADER, surfaceFor } from '../../support/client-surface.js';
 import { recordContractOperations } from '../../support/contract-operation-recorder.js';
 import { MailSink } from '../../support/mail-sink.js';
+import { clearRateLimitKeys } from '../../support/rate-limit-keys.js';
 
 const TEST_EMAIL_DOMAIN = '@auth-rate-limiting.e2e-test.local';
 const VALID_PASSWORD = 'Abcde@123456789';
@@ -21,6 +23,7 @@ describe('Auth — rate limiting (e2e)', () => {
   let app: INestApplication;
   let prisma: PrismaService;
   let passwordService: PasswordService;
+  const redis = new Redis(process.env['REDIS_URL'] ?? 'redis://localhost:6379');
 
   beforeAll(async () => {
     // Chỉ thay SMTP bằng hộp thư giả; throttler giữ nguyên.
@@ -42,9 +45,12 @@ describe('Auth — rate limiting (e2e)', () => {
 
   afterAll(async () => {
     await app.close();
+    await redis.quit();
   });
 
   beforeEach(async () => {
+    // Bộ đếm nằm trên Redis (Ticket 107), sống qua các test và các lần chạy: mỗi test bắt đầu từ 0.
+    await clearRateLimitKeys(redis);
     await prisma.consent.deleteMany({ where: { user: { email: { endsWith: TEST_EMAIL_DOMAIN } } } });
     await prisma.user.deleteMany({
       where: { email: { endsWith: TEST_EMAIL_DOMAIN } },

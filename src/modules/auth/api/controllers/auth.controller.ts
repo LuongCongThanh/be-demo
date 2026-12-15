@@ -21,6 +21,7 @@ import type { JwtPayload } from '#src/security/contracts/jwt-payload.js';
 import { GoogleLoginDto } from '#src/modules/auth/api/dto/google-login.dto.js';
 import { ApiRequiredClientSurface, RequiredClientSurface } from '#src/modules/auth/api/decorators/client-surface.decorator.js';
 import type { ClientSurface } from '#src/modules/auth/models/client-surface.js';
+import { ApiRateLimitStoreUnavailable } from '#src/infrastructure/rate-limit/api-rate-limit-store-unavailable.decorator.js';
 
 // Mức throttle mặc định (20 request/phút) cho các route không cần siết chặt
 // hơn mức global — dùng chung để đổi 1 chỗ thay vì lặp lại object này ở từng
@@ -41,6 +42,7 @@ export class AuthController {
   @Throttle(DEFAULT_THROTTLE)
   @UseGuards(EmailThrottlerGuard)
   @Post('register')
+  @ApiRateLimitStoreUnavailable()
   @HttpCode(HttpStatus.ACCEPTED)
   @ApiOperation({ summary: 'Register a Customer: creates a pending account and emails an activation link (same response for every valid email)' })
   @ApiAcceptedResponse({ type: MessageResponseDto, description: 'Check your email to activate your account' })
@@ -51,6 +53,7 @@ export class AuthController {
 
   @UseGuards(EmailThrottlerGuard)
   @Post('resend-activation')
+  @ApiRateLimitStoreUnavailable()
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Email a new activation link to a Customer awaiting activation (same response for every email)' })
   @ApiOkResponse({ type: MessageResponseDto })
@@ -61,6 +64,7 @@ export class AuthController {
 
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post('login')
+  @ApiRateLimitStoreUnavailable()
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Log in and receive an access token (refresh token is set as an HttpOnly cookie)' })
   @ApiRequiredClientSurface()
@@ -83,6 +87,7 @@ export class AuthController {
 
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post('google')
+  @ApiRateLimitStoreUnavailable()
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Sign in, create or activate a Customer using a Google ID token; asks for missing data-processing consent with consent_required',
@@ -111,6 +116,7 @@ export class AuthController {
   // thực bằng refresh token đọc từ cookie, không phụ thuộc access token.
   @Throttle(DEFAULT_THROTTLE)
   @Post('refresh')
+  @ApiRateLimitStoreUnavailable()
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Rotate the refresh token cookie and issue a new access token' })
   @ApiOkResponse({ type: RefreshResponseDto })

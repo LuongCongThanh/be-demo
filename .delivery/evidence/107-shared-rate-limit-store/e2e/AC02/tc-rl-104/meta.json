@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "TC-RL-104",
+  "title": "TC-RL-104: store down on a route with its own @Throttle → store error (503)",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-15T10:06:53.384Z"
+}

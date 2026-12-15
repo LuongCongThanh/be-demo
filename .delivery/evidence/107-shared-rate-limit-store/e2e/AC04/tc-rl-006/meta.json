@@ -1,0 +1,11 @@
+{
+  "ac": "AC04",
+  "test": "TC-RL-006",
+  "title": "TC-RL-006: the app boots and readiness stays 200 (ADR 0008)",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-15T10:06:53.384Z"
+}

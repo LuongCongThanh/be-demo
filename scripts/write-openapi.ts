@@ -21,6 +21,7 @@ const placeholders: Record<string, string> = {
   ADMIN_BOOTSTRAP_EMAIL: 'admin@example.com',
   ADMIN_BOOTSTRAP_PASSWORD: 'ChangeMe123456789!',
   PRIVACY_POLICY_VERSION: 'openapi-contract-placeholder',
+  REDIS_URL: 'redis://localhost:6379',
 };
 for (const [key, value] of Object.entries(placeholders)) process.env[key] ||= value;
 // Hợp đồng không phụ thuộc môi trường chạy script.
@@ -34,7 +35,7 @@ function sortKeys(value: unknown): unknown {
   if (value && typeof value === 'object') {
     return Object.fromEntries(
       Object.entries(value as Record<string, unknown>)
-        .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+        .sort(([a], [b]) => (a < b ? -1 : Number(a > b)))
         .map(([key, item]) => [key, sortKeys(item)]),
     );
   }

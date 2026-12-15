@@ -9,7 +9,7 @@ Nguồn: `src/bootstrap/configure-app.ts`, `src/main.ts`, `src/app.module.ts`.
 ```mermaid
 flowchart TD
     Req(["Request"]) --> MW["Middleware<br/>cookie-parser · CLS (nestjs-cls) · RequestIdMiddleware"]
-    MW --> TH["ThrottlerGuard toàn cục<br/>bộ nhớ process, 20 request/phút"]
+    MW --> TH["RateLimitGuard toàn cục (token ThrottlerGuard)<br/>bộ đếm Redis, 20 request/phút"]
     TH --> G["Guard của controller, rồi của route<br/>OptionalCustomerAuthGuard · @Authorize · @AuthorizeAccountType · EmailThrottlerGuard"]
     G --> MI["MetricsInterceptor"]
     MI --> VP["ValidationPipe<br/>whitelist + forbidNonWhitelisted + transform"]
@@ -34,17 +34,17 @@ flowchart TD
 
 **Rate limit:**
 
-- `ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 20 }])`, `ThrottlerGuard` là `APP_GUARD`: mọi route, 20 request/phút. Bộ đếm dùng storage mặc định của `@nestjs/throttler`, nằm trong bộ nhớ của process; không dùng Redis, nhiều instance đếm riêng. Khoá đếm gồm tên class, tên handler và IP, nên mỗi route có bộ đếm riêng cho mỗi IP. App không bật `trust proxy`: sau reverse proxy, IP là địa chỉ của proxy.
+- `ThrottlerModule.forRootAsync`, mức chung `{ name: 'default', ttl: 60_000, limit: 20 }`, storage là `RateLimitStore` (`src/infrastructure/rate-limit/`, Redis qua `REDIS_URL`): mọi instance chia chung bộ đếm (Ticket 107). `RateLimitGuard` (kế thừa `ThrottlerGuard`, đăng ký dưới token `ThrottlerGuard`) là `APP_GUARD`: mọi route trừ health (`@SkipThrottle`), 20 request/phút. Khoá đếm gồm tên class, tên handler và IP (băm sha256), nên mỗi route có bộ đếm riêng cho mỗi IP. IP lấy theo `TRUST_PROXY` (Express `trust proxy`, số hop; mặc định 0 = không tin `X-Forwarded-For`, sau reverse proxy IP là địa chỉ của proxy).
 - Ghi đè trong `auth.controller.ts`:
 
-| Route                                                        | Giới hạn                                                                                                                               |
-| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /auth/login`, `POST /auth/google`                      | `@Throttle` 5 request/phút                                                                                                             |
-| `POST /auth/set-password`                                    | `@Throttle` 5 request/phút (`password.controller.ts`)                                                                                  |
-| `POST /auth/register`, `POST /auth/refresh`                  | `@Throttle` 20 request/phút (bằng mức chung); `register` cộng `EmailThrottlerGuard` như dòng dưới                                      |
-| `POST /auth/resend-activation`, `POST /auth/forgot-password` | Mức chung, cộng `EmailThrottlerGuard`: 1 request/phút cho mỗi cặp route + email (thiếu email thì theo IP), đếm bằng `Map` trong bộ nhớ |
+| Route                                                        | Giới hạn                                                                                                                                                    |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /auth/login`, `POST /auth/google`                      | `@Throttle` 5 request/phút                                                                                                                                  |
+| `POST /auth/set-password`                                    | `@Throttle` 5 request/phút (`password.controller.ts`)                                                                                                       |
+| `POST /auth/register`, `POST /auth/refresh`                  | `@Throttle` 20 request/phút (bằng mức chung); `register` cộng `EmailThrottlerGuard` như dòng dưới                                                           |
+| `POST /auth/resend-activation`, `POST /auth/forgot-password` | Mức chung, cộng `EmailThrottlerGuard`: 1 request/phút cho mỗi cặp route + email (sha256), đếm trên Redis; thiếu email thì không đếm, ValidationPipe trả 400 |
 
-- Vượt giới hạn → 429. `ThrottlerGuard` trả message `ThrottlerException: Too Many Requests`; `EmailThrottlerGuard` trả `Too many requests`. Swagger khai 429 cho mọi operation (`addTooManyRequestsResponse` trong `src/bootstrap/openapi.ts`).
+- Vượt giới hạn → 429. Redis lỗi (ADR 0008): route có `@Throttle` riêng hoặc `EmailThrottlerGuard` (mọi route Auth ở bảng trên và `PUT /me/password`) fail closed `503` `Rate limit store unavailable`; route chỉ dùng mức chung cho qua (fail open) và log warn tối đa mỗi phút một lần. Route fail closed khai `503` trong Swagger bằng `@ApiRateLimitStoreUnavailable()` (`src/infrastructure/rate-limit/`). `ThrottlerGuard` trả message `ThrottlerException: Too Many Requests`; `EmailThrottlerGuard` trả `Too many requests`. Swagger khai 429 cho mọi operation (`addTooManyRequestsResponse` trong `src/bootstrap/openapi.ts`).
 
 **Guard.** Nest chạy guard toàn cục, rồi guard gắn ở controller, rồi guard gắn ở method. Không có guard xác thực toàn cục: route không gắn guard là route công khai.
 
@@ -59,7 +59,7 @@ Quyền tính từ loại Tài khoản (`accountType`, claim `role` của access
 
 **Khác thiết kế mục tiêu:**
 
-- Rate limit chưa dùng Redis, nên chưa có hành vi fail closed `503` của [ADR 0008](../adr/0008-redis-outage-degrades-not-unready.md) và chưa có khoá giới hạn IP + email cho đăng nhập ([05-auth-security.md](./05-auth-security.md)).
+- Đăng nhập chưa có khoá giới hạn IP + email, chỉ theo IP ([05-auth-security.md](./05-auth-security.md)).
 - Code hiện tại vẫn cho phép một số route giỏ/checkout chưa đăng nhập; đây là khoảng cách triển khai cần đóng theo [Ticket 105](../../supporting/plan/tasks/todo/105-remove-guest-checkout.md). Thiết kế mục tiêu chỉ cho Khách hàng Hoạt động đã đăng nhập dùng giỏ và checkout.
 - Chưa có route IPN VNPay/MoMo và webhook GHN. Khi có, chúng xác thực bằng chữ ký riêng ([04-data-flows.md](04-data-flows.md#14-nguyên-tắc-tích-hợp-bên-ngoài)).
 - Chi tiết xác thực và phiên: [05-auth-security.md](./05-auth-security.md).

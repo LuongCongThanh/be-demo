@@ -1,0 +1,155 @@
+{
+  "key": "107-shared-rate-limit-store",
+  "title": "Rate limit dùng store Redis chung cho mọi instance",
+  "type": "story",
+  "phase": "done",
+  "gates": {
+    "g1": "2026-12-15",
+    "g2": "2026-12-15"
+  },
+  "bug": null,
+  "slices": [
+    {
+      "id": "S1",
+      "acs": [
+        "AC01",
+        "AC02",
+        "AC03",
+        "AC04"
+      ],
+      "dependsOn": [],
+      "status": "done",
+      "startedAt": "2026-12-15T10:00:00Z",
+      "handoff": "Port RateLimitStore (increment + acquireOnce) ở src/infrastructure/rate-limit/, adapter RedisRateLimitStore (ioredis 5, prefix rl:, fail fast). RateLimitGuard dưới token ThrottlerGuard: @Throttle riêng → 503, mức chung → fail open + warn. EmailThrottlerGuard: SET NX, sha256 email, thiếu email không đếm. REDIS_URL bắt buộc, TRUST_PROXY (hop) đã trong env.validation + configure-app. CI chưa có Redis service; docs chưa sửa."
+    },
+    {
+      "id": "S2",
+      "acs": [
+        "AC05"
+      ],
+      "dependsOn": [
+        "S1"
+      ],
+      "status": "done",
+      "startedAt": "2026-12-15T10:50:00Z",
+      "handoff": "REDIS_URL/TRUST_PROXY trong .env.example; CI e2e có service redis; write-openapi có REDIS_URL giả (OpenAPI không đổi). Docs 01/03/05/12, modules/auth.md, ADR 0008 cập nhật. Sửa nested ternary có sẵn trên HEAD ở scripts/write-openapi.ts:38."
+    }
+  ],
+  "approvedMutations": [],
+  "devRecords": [],
+  "blocked": [],
+  "sources": {
+    "ticket": {
+      "kind": "markdown",
+      "ref": "docs/supporting/plan/tasks/todo/107-shared-rate-limit-store.md",
+      "version": "339a7e71d96128074b44d5d09545a195a995cc776178c0cf2c483c86025945ae",
+      "snapshot": ".delivery/107-shared-rate-limit-store/sources/ticket-339a7e71d961.md"
+    },
+    "spec": null,
+    "apiContract": null
+  },
+  "sinceRef": null,
+  "respecFrom": null,
+  "delta": null,
+  "userRequested": [
+    {
+      "date": "2026-12-15",
+      "request": "Q4: thêm TRUST_PROXY (trust proxy theo số hop) vào 107",
+      "files": [
+        "src/bootstrap/configure-app.ts",
+        "src/config/env.validation.ts"
+      ]
+    },
+    {
+      "date": "2026-12-15",
+      "request": "G2: khai 503 Rate limit store unavailable trong OpenAPI cho route có giới hạn riêng",
+      "files": [
+        "src/common/swagger/api-rate-limit-unavailable.decorator.ts",
+        "src/modules/auth/api/controllers/auth.controller.ts",
+        "src/modules/auth/api/controllers/password.controller.ts",
+        "src/modules/auth/api/controllers/account-password.controller.ts",
+        "docs/openapi/openapi.json"
+      ]
+    },
+    {
+      "date": "2026-12-15",
+      "request": "phase 6: guards.secretPaths liệt kê file .env thật, cho phép template .env.example / .env.test.example",
+      "files": [
+        "delivery.config.json"
+      ]
+    }
+  ],
+  "acceptedPreexisting": [],
+  "acceptedRedTests": [],
+  "notes": {
+    "Q1": "04-data-flows §13: Redis lỗi thì thao tác nghiệp vụ vẫn chạy; chỉ route Auth chống dò fail-closed",
+    "Q4": "sau LB không trust proxy thì store chung biến 5 login/phút thành giới hạn toàn hệ thống",
+    "ticketDoc": "ticket file cập nhật status/Kết quả trong chính ticket (không phải thay đổi nguồn từ bên ngoài)"
+  },
+  "commits": [
+    {
+      "sha": "323133c6",
+      "date": "2026-12-15"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "13ad0fee-aeac-46a9-8156-46286f2b595a",
+      "agent": "claude",
+      "since": "2026-12-15T09:38:37.133Z"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "spec",
+      "to": "plan",
+      "at": "2026-12-15T09:38:37.133Z"
+    },
+    {
+      "from": "plan",
+      "to": "g1",
+      "at": "2026-12-15T09:40:42.148Z"
+    },
+    {
+      "from": "g1",
+      "to": "code",
+      "at": "2026-12-15T09:42:04.275Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-15T09:52:21.495Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-15T09:54:02.148Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-15T09:59:23.694Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-15T10:07:15.842Z"
+    },
+    {
+      "from": "ship",
+      "to": "done",
+      "at": "2026-12-15T10:13:02.950Z"
+    }
+  ],
+  "lastTransition": {
+    "from": "ship",
+    "to": "done",
+    "at": "2026-12-15T10:13:02.950Z",
+    "reason": "ticket commit created"
+  },
+  "branch": "feature/107-shared-rate-limit-store",
+  "mode": "full",
+  "next": "phase 7: retro note, then push",
+  "currentSlice": "S2",
+  "pushMode": "one-commit"
+}
