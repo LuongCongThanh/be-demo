@@ -180,7 +180,7 @@ test('scanProject collects the checklist, and the CLI prints JSON with a summary
   const project = makeProject({ config: null, files: { 'AGENTS.md': '# Agents\n', '.husky/pre-commit': 'npx lint-staged\n', 'package.json': { scripts: { test: 'vitest' }, devDependencies: { vitest: '1' } } } });
   const scan = scanProject({ cwd: project.root, agentsOnMachine: ['codex'] });
   assert.equal(scan.configExists, false);
-  assert.equal(scan.skillVersion, '0.1.0');
+  assert.equal(scan.skillVersion, '0.1.1');
   assert.deepEqual(scan.checklist.find(entry => entry.item === 'Hook manager').found, ['.husky/']);
   assert.deepEqual(scan.hooks.gitHooks, ['.husky/pre-commit']);
   assert.deepEqual(scan.instructionBlocks, { claude: 'file missing', codex: 'no block', copilot: 'file missing' });
@@ -189,7 +189,7 @@ test('scanProject collects the checklist, and the CLI prints JSON with a summary
   const cli = runScript(project, 'onboard.mjs', ['--scan']);
   assert.equal(cli.code, 0);
   assert.equal(JSON.parse(cli.stdout).configExists, false);
-  assert.match(cli.stderr, /^SCAN delivering-tickets 0\.1\.0; config missing/);
+  assert.match(cli.stderr, /^SCAN delivering-tickets 0\.1\.1; config missing/);
   assert.match(cli.stderr, /HOOK MANAGER husky/);
   assert.equal(runScript(project, 'onboard.mjs', []).code, 2);
   project.cleanup();

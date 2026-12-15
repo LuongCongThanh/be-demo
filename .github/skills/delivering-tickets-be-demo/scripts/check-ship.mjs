@@ -28,12 +28,15 @@ export function branchProblems({ branch, config, key, title, onOrigin }) {
   return [`branch ${branch} does not match ${config.git.branchPattern}: rename to feat/${key}-${slug(title ?? 'work')}`];
 }
 
+// why: the committed state.json cannot hold the sha of the commit that contains it (phase 7 amends), so the key in the subject also identifies the ticket's commits.
+export const subjectHasKey = (subject, key) => new RegExp(`(^|[^A-Za-z0-9])${escapeRegex(key)}([^A-Za-z0-9]|$)`).test(subject);
+
 export function foreignCommits(log, { key, ticketShas }) {
   return log.split(/\r?\n/).filter(Boolean).map(line => {
     const [sha, ...subject] = line.split(' ');
     return { sha, subject: subject.join(' ') };
   }).filter(commit => !ticketShas.some(known => commit.sha.startsWith(known) || known.startsWith(commit.sha))
-    && !commit.subject.includes(key) && !/^(Merge|Revert) /.test(commit.subject));
+    && !subjectHasKey(commit.subject, key) && !/^(Merge|Revert) /.test(commit.subject));
 }
 
 export function shipCheck({ config, key, state, cwd = process.cwd() }) {
@@ -44,10 +47,12 @@ export function shipCheck({ config, key, state, cwd = process.cwd() }) {
   for (const problem of branchProblems({ branch, config, key, title: state.title, onOrigin })) lines.push(`FAIL branch: ${problem}`);
 
   const ticketShas = (state.commits ?? []).map(commit => commit.sha);
-  const stale = ticketShas.filter(sha => !isAncestor(sha, 'HEAD', cwd));
+  const gone = ticketShas.filter(sha => !isAncestor(sha, 'HEAD', cwd));
+  const onHead = git(['log', '--format=%s', '-n', '200', 'HEAD'], { cwd, allowFail: true }).out.split(/\r?\n/).some(subject => subjectHasKey(subject, key));
+  const stale = onHead ? [] : gone;
   if (stale.length) lines.push(`FAIL commits: not on HEAD (rebased or squashed?): ${stale.join(', ')}`);
   const subjectRegex = commitSubjectRegex(config.git.commitFormat, key);
-  for (const sha of ticketShas.filter(sha => !stale.includes(sha))) {
+  for (const sha of ticketShas.filter(sha => !gone.includes(sha))) {
     const subject = git(['log', '-1', '--format=%s', sha], { cwd, allowFail: true }).out;
     if (!subjectRegex.test(subject)) lines.push(`FAIL commits: ${sha.slice(0, 7)} subject "${subject}" does not match ${config.git.commitFormat}`);
   }

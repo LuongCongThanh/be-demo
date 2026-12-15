@@ -28,7 +28,7 @@ Config `git.flow: "pr"` → after the push, open or update a pull request into `
 4. **Commit** with the message from `templates/commit-msg.md`: `git commit -F .delivery/<key>/commit-msg.txt` (a long pre-commit hook → run it in the background when the agent can, and wait). Hook red:
    - on the ticket's files → read only the failing block, fix, re-stage, commit again;
    - only on files outside the ticket (the case G2 decided) → the bypass is the user's own command: print it alone in a fenced block and wait until the user has run it; record `"note": "hook bypassed by the user: <reason>"` on that commit.
-5. Record the sha in `state.commits` (`{ "sha", "date", "note"? }`). `pushMode = each` → `check-ship.mjs --key <KEY>`, then `git push origin <branch>` (and the PR step when `git.flow` is `pr`). Then `transition-state.mjs --key <KEY> --to done --next "phase 7: retro note, then push" --reason "ticket commit created"`.
+5. Record the sha in `state.commits` (`{ "sha", "date", "note"? }`); it is informational, written once before the phase 7 amend and not re-written after (`check-ship.mjs` finds the ticket's commits by the key in the subject too). `pushMode = each` → `check-ship.mjs --key <KEY>`, then `git push origin <branch>` (and the PR step when `git.flow` is `pr`). Then `transition-state.mjs --key <KEY> --to done --next "phase 7: retro note, then push" --reason "ticket commit created"`.
 
 ## Done when
 

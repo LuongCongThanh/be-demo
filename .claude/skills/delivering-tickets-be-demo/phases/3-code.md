@@ -32,6 +32,8 @@ One command, one call. It runs the config's commands (lint, typecheck when fast,
 node <skill>/scripts/slice-gate.mjs --key <KEY> --label <slice> --files <the slice's files, comma-separated> [--specs <the slice's E2E specs>]
 ```
 
+Specs given with `--specs` always run through `commands.e2eSpecs` (a Vitest + supertest API suite included), whatever capability `e2e` says. A changed spec file that cannot run is `RED`, never `SKIP`.
+
 `GATE RED` → read only the failing rows; open the named log only when that is not enough. Fix, run again.
 
 After the last slice, run it once over every changed file with `--label final --trace-no-real` (adds `check-ac-trace --no-real`).

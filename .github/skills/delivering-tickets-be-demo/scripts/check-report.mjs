@@ -27,8 +27,8 @@ export function hasFencedCommand(md) {
 export function reportProblems({ report, acOwners, state, limit }) {
   const problems = [];
   for (let number = 1; number <= 7; number++) if (!hasSection(report, number)) problems.push(`section ${number} is missing`);
-  const size = Buffer.byteLength(report);
-  if (limit && size > limit) problems.push(`report is ${size} B, over the cap of ${limit} B`);
+  const size = [...report].length;
+  if (limit && size > limit) problems.push(`report is ${size} chars, over the cap of ${limit} chars`);
   for (const { line, text } of placeholders(report)) problems.push(`line ${line}: template placeholder ${text}`);
   for (const heading of emptySections(report)) problems.push(`section "${heading}" is empty`);
 
@@ -69,6 +69,6 @@ if (isMain(import.meta.url)) {
   const { state } = readState(config, args.key);
   const problems = reportProblems({ report: report.text, acOwners: specAcs(spec.text), state, limit: config.docLimits.report });
   for (const problem of problems) console.log(`FAIL report: ${problem}`);
-  console.log(problems.length ? 'REPORT RED' : `REPORT OK (${Buffer.byteLength(report.text)} B)`);
+  console.log(problems.length ? 'REPORT RED' : `REPORT OK (${[...report.text].length} chars)`);
   process.exit(problems.length ? 1 : 0);
 }

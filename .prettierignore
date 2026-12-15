@@ -47,3 +47,6 @@ docs/openapi/openapi.json
 
 # Delivery state: source snapshots must stay byte-identical (sha256), ticket docs have size caps.
 .delivery/
+
+# Playwright MCP session output (local, git-ignored by its own nested .gitignore).
+.playwright-mcp/

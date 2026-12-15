@@ -143,7 +143,7 @@ test('CLIs: check-test-design and spec-decision', () => {
 
     result = runScript(project, 'spec-decision.mjs', ['--key', 'PROJ-1', '--q', 'Q1', '--decision', 'down', '--source', 'user G1']);
     assert.equal(result.code, 0, result.out);
-    assert.match(result.out, /DECISION OK Q1 · spec \d+ B \/ 8192 B/);
+    assert.match(result.out, /DECISION OK Q1 · spec \d+ chars \/ 8192 chars/);
     assert.match(project.read('docs/tickets/PROJ-1/PROJ-1-spec.md'), /\| down \| user G1 \|/);
 
     result = runScript(project, 'spec-decision.mjs', ['--key', 'PROJ-1', '--q', 'Q7', '--decision', 'x', '--source', 'y']);

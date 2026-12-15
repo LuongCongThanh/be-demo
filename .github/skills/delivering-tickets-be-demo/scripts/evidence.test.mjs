@@ -3,7 +3,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { indexPasses } from './check-ac-trace.mjs';
-import { isFileKey, mediaFiles, playwrightTests, renderIndex, slug, testIdOf, unitRows } from './collect-evidence.mjs';
+import { isFileKey, mediaFiles, parseTests, playwrightTests, vitestTests, renderIndex, slug, testIdOf, unitRows } from './collect-evidence.mjs';
 import { acNumbers, foldersToPrune, isMappedRun, liveSpecAcs } from './evidence-prune.mjs';
 import { makeProject, runScript, SPEC } from './lib/test-helpers.mjs';
 
@@ -55,6 +55,25 @@ test('playwrightTests walks nested suites and keeps the last retry', () => {
     { title: 'TC-A-002: second', status: 'FAIL', error: 'Expected 1', seconds: 0.1 },
   ]);
   assert.deepEqual(playwrightTests({}), []);
+});
+
+test('testIdOf accepts an id followed by a space or a parenthesis (K3)', () => {
+  const map = { 'TC-CUST-001': 'AC01' };
+  assert.equal(testIdOf('TC-CUST-001 (AC01): lists customers', map), 'TC-CUST-001');
+  assert.equal(testIdOf('TC-CUST-001(AC01) lists', map), 'TC-CUST-001');
+  assert.equal(testIdOf('TC-CUST-001 lists', map), 'TC-CUST-001');
+});
+
+test('vitestTests reads the Vitest JSON reporter and parseTests auto-detects it (K3)', () => {
+  const report = { testResults: [{ assertionResults: [
+    { title: 'TC-A-001 (AC01): ok', status: 'passed', duration: 1234, failureMessages: [] },
+    { title: 'TC-A-002: bad', status: 'failed', duration: 50, failureMessages: ['\u001b[31mExpected 1\u001b[39m\nReceived 2'] },
+    { title: 'later', status: 'pending', failureMessages: [] },
+  ] }] };
+  const rows = vitestTests(report).map(({ title, status, error, seconds }) => ({ title, status, error, seconds }));
+  assert.deepEqual(rows, [{ title: 'TC-A-001 (AC01): ok', status: 'PASS', error: '', seconds: 1.2 }, { title: 'TC-A-002: bad', status: 'FAIL', error: 'Expected 1', seconds: 0.1 }]);
+  assert.equal(parseTests(report).length, 2);
+  assert.equal(parseTests({ suites: [{ specs: [{ title: 'TC-A-001: x', tests: [{ results: [{ status: 'passed' }] }] }] }] }).length, 1);
 });
 
 test('mediaFiles names each attachment after what it shows', () => {

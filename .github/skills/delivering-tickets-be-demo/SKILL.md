@@ -2,7 +2,7 @@
 name: delivering-tickets-be-demo
 description: Deliver or resume one ticket end to end, spec through push, in any project (Jira, GitHub issue, or a markdown ticket). Use when the user names a ticket key, URL or file to work on ("làm ticket PROJ-260", "làm tiếp #45", "deliver docs/tickets/login.md"). A code review with no ticket to deliver is out of scope.
 argument-hint: <ticket-url-or-key-or-file> [spec|plan|code|test-real|verify|review|ship|done] [--lite|--full] [--onboard]
-version: 0.1.0
+version: 0.1.1
 ---
 
 # delivering-tickets
@@ -97,4 +97,4 @@ Gates, respec, docs, ship and done stay in the main session; done's retro note d
 
 - A sub-agent ends at "write state, return" (`reference/sub-agent.md`); whatever a phase file says after that point, the main session does.
 - **Continue, never respawn**: answers and the next round go to the same sub-agent when the agent can message it.
-- **Prompt = addresses**: key, slice or phase, mode, and the paths to read (`reference/sub-agent.md` first, then `reference/rules.md`, the phase file, the project gotchas it names, `state.json`, the slice's plan and spec rows).
+- **Prompt = addresses**: key, slice or phase, mode, and the paths to read (`reference/sub-agent.md` first, then `reference/rules.md`, the phase file, the project gotchas it names (`start-run.mjs` prints them as `READ` lines in code, verify and review), `state.json`, the slice's plan and spec rows).

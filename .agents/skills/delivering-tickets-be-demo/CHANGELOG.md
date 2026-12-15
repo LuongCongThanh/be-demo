@@ -2,6 +2,18 @@
 
 All changes to this skill. Versions follow semver; the `version` in `SKILL.md` frontmatter matches the latest entry.
 
+## 0.1.1
+
+### Changed
+
+- `slice-gate.mjs`: `--specs` always runs `commands.e2eSpecs` when it is set (capability `e2e` governs only Playwright evidence); a changed spec file that cannot run makes `tests` RED instead of SKIP.
+- `collect-evidence.mjs`: reads Vitest JSON next to Playwright JSON (auto-detected); a test id may be followed by a space or `(`.
+- `check-ship.mjs`: the ticket's commits are also found by the key in the subject, so a sha amended away in phase 7 is no longer FAIL; `state.commits` is informational.
+- `start-run.mjs`: prints `READ <file>` for each project gotchas file in the code, verify and review phases.
+- `check-scope.mjs`: the ticket's markdown source file is plumbing.
+- `templates/commit-msg.md`: body lines wrap at 100 characters.
+- Doc size caps (`docLimits`) count characters, not bytes; messages say `chars`.
+
 ## Unreleased
 
 ### Added

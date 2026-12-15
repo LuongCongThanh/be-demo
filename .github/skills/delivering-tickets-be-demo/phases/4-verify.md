@@ -11,7 +11,7 @@ Who runs it: with capability `real-api`, the sub-agent of test-real goes on here
    ```
 
    It runs lint, typecheck (capability `scoped-typecheck` splits errors into ticket-caused and pre-existing), the ticket's tests, the ticket's E2E specs, and every enabled capability check, and writes a short summary per command to `.delivery/<key>/logs/gate/verify/`. Ticket-caused red → back to phase 3 rules, fix, run again. Pre-existing red → report section 5.
-2. **Record** (capability `e2e`): run the ticket's E2E specs once with the evidence settings of `capabilities/e2e/CAPABILITY.md`. With `evidence.media: false`, record no screenshots or video: the run's text result is the evidence. Real-API evidence is test-real's green run; record nothing again unless its code changed after that run.
+2. **Record**: the gate already ran the ticket's specs through `commands.e2eSpecs`; capability `e2e` (Playwright) only adds the recording run with the evidence settings of `capabilities/e2e/CAPABILITY.md`. Without Playwright, produce the JSON from the project's own runner for `collect-evidence.mjs --results`: `npx vitest run <specs> --reporter=json --outputFile=<file>` (Vitest JSON is auto-detected next to Playwright JSON; a title may read `TC-X-001: …`, `[TC-X-001] …` or `TC-X-001 (AC01): …`). With `evidence.media: false`, record no screenshots or video: the run's text result is the evidence. Real-API evidence is test-real's green run; record nothing again unless its code changed after that run.
 3. **Collect:**
 
    ```bash

@@ -36,6 +36,23 @@ test('buildSteps builds a slice gate from the config', () => {
   assert.equal(steps[3].command, 'i18n-check "src/a.ts"');
 });
 
+test('buildSteps runs --specs through commands.e2eSpecs whenever it is configured (K1)', () => {
+  const api = mergeConfig(config, { capabilities: { e2e: { enabled: false } } });
+  const steps = buildSteps({ config: api, key: 'K', label: 'S1', files: ['src/a.ts'], specs: ['test/a.e2e-spec.ts'], exists: () => true, skillRoot: '/s' });
+  assert.equal(steps.find(step => step.name === 'e2e').command, 'pw "test/a.e2e-spec.ts"');
+  const none = mergeConfig(config, { commands: { e2eSpecs: '' } });
+  assert.ok(!buildSteps({ config: none, key: 'K', label: 'S1', files: ['src/a.ts'], specs: ['x.spec.ts'], exists: () => true, skillRoot: '/s' }).some(step => step.name === 'e2e'));
+});
+
+test('buildSteps turns "no test selected" into RED when a changed file is a spec that cannot run (K2)', () => {
+  const steps = buildSteps({ config, key: 'K', label: 'S1', files: ['test/a.e2e.spec.ts'], exists: () => false, skillRoot: '/s' });
+  const tests = steps.find(step => step.name === 'tests');
+  assert.match(tests.red, /test\/a\.e2e\.spec\.ts/);
+  assert.equal(tests.skip, undefined);
+  const plain = buildSteps({ config, key: 'K', label: 'S1', files: ['src/a.ts'], exists: file => file === 'src/a.ts', skillRoot: '/s' });
+  assert.equal(plain.find(step => step.name === 'tests').skip, 'no test selected for these files');
+});
+
 test('buildSteps widens for final, verify and review rounds', () => {
   const steps = buildSteps({ config, key: 'PROJ-1', label: 'final', files: [], exists: () => false, traceNoReal: true, skillRoot: '/skill' });
   assert.deepEqual(steps.map(step => step.name), ['lint', 'typecheck', 'tests', 'cap:i18n', 'script:audit', 'scope', 'ac-trace']);
@@ -158,7 +175,7 @@ test('reportProblems accepts a complete report and names every gap', () => {
     'section 6 is missing', 'line 6: template placeholder <n>', 'header "Results" needs final test counts (n/n)', 'AC01: a passing AC needs its evidence path',
     'AC02: marked blocked but state.blocked has no item for it', 'AC04: no row in section 2', 'section 7 needs the re-run commands in a code block',
   ]) assert.ok(problems.includes(expected), expected);
-  assert.ok(problems.some(problem => /over the cap of 100 B/.test(problem)));
+  assert.ok(problems.some(problem => /over the cap of 100 chars/.test(problem)));
   const noRequest = reportProblems({ report: REPORT.replace('AC02 waits for the totals API.', 'Nothing.'), acOwners, state: { blocked: [blocker] }, limit: 0 });
   assert.deepEqual(noRequest, ['AC02: blocker needs its request in section 3']);
   const badResult = reportProblems({ report: REPORT.replace('| ✅ |', '| maybe |'), acOwners, state: { blocked: [blocker] } });
@@ -229,6 +246,31 @@ test('CLIs: slice-gate, check-report, check-ship, check-staged', () => {
     project.write('src/y.js', 'fine');
     project.git('add', 'src/y.js');
     assert.match(runScript(project, 'check-staged.mjs', ['--key', 'PROJ-1']).out, /STAGED OK \(1 files\)/);
+  } finally {
+    project.cleanup();
+  }
+});
+
+test('check-ship: a sha amended away is not red while a commit with the key is on the branch (K4)', () => {
+  const project = makeProject({ config: { git: { protectedBranches: ['main'] } }, files: { 'a.txt': '1' } });
+  try {
+    project.git('switch', '-q', '-c', 'feat/PROJ-1-demo');
+    project.write('a.txt', '2');
+    project.commitAll('PROJ-1: add a');
+    const sha = project.git('rev-parse', 'HEAD');
+    project.write('.delivery/proj-1/state.json', baseState({ phase: 'done', branch: 'feat/PROJ-1-demo', commits: [{ sha, date: '2026-01-01' }] }));
+    project.commitAll('PROJ-1: state');
+    project.git('commit', '-q', '--amend', '-m', 'PROJ-1: add a and state');
+    let result = runScript(project, 'check-ship.mjs', ['--key', 'PROJ-1']);
+    assert.equal(result.code, 0, result.out);
+    assert.doesNotMatch(result.out, /not on HEAD/);
+    project.git('reset', '-q', '--hard', 'main');
+    project.write('.delivery/proj-1/state.json', baseState({ phase: 'done', branch: 'feat/PROJ-1-demo', commits: [{ sha, date: '2026-01-01' }] }));
+    project.commitAll('PROJ-1: only state');
+    project.git('commit', '-q', '--amend', '-m', 'chore: renamed');
+    result = runScript(project, 'check-ship.mjs', ['--key', 'PROJ-1']);
+    assert.equal(result.code, 1);
+    assert.match(result.out, /FAIL commits: not on HEAD/);
   } finally {
     project.cleanup();
   }
