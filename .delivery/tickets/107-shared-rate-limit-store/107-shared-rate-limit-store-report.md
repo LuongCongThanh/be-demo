@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [107-shared-rate-limit-store](../../../docs/supporting/plan/tasks/todo/107-shared-rate-limit-store.md) — Rate limit dùng store Redis chung cho mọi instance |
+| Ticket | [107-shared-rate-limit-store](../../../docs/supporting/plan/tasks/done/107-shared-rate-limit-store.md) — Rate limit dùng store Redis chung cho mọi instance |
 | Code | `feature/107-shared-rate-limit-store` — commits: `git log --oneline --grep "107"` |
 | Date | 2026-12-15 |
 | Mode | full (slices S1, S2) |

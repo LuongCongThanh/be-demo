@@ -56,7 +56,6 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------- |
 | 57  | [Lint chặn truy cập `users` ngoài `auth`/`user-profile` và `utils/` import cửa HTTP hoặc `data/` (gộp 109)](./tasks/todo/57-lint-module-boundary-rules.md) | todo        | —                                                                          |
 | 104 | [Chuyển dữ liệu Auth cũ, bảo toàn mật khẩu chưa rõ nguồn gốc](./tasks/todo/104-legacy-auth-data-conversion.md)                                             | in-progress | 96-shared-email-tokens-and-set-password, 103-signup-activation-and-consent |
-| 107 | [Rate limit dùng store Redis chung cho mọi instance](./tasks/todo/107-shared-rate-limit-store.md)                                                          | in-progress | —                                                                          |
 
 #### `user-profile`
 
@@ -211,6 +210,7 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 | 99  | [Từ chối sai loại Tài khoản lúc đăng nhập bằng `X-Client-Surface`](./tasks/done/99-client-surface-header.md)                       | #247      |
 | 101 | [Xem và khoá Khách hàng ở back-office](./tasks/done/101-back-office-customers.md)                                                  | #285      |
 | 103 | [Đăng ký, kích hoạt và bằng chứng đồng ý](./tasks/done/103-signup-activation-and-consent.md)                                       | #252      |
+| 107 | [Rate limit dùng store Redis chung cho mọi instance](./tasks/done/107-shared-rate-limit-store.md)                                  | #283      |
 | 108 | [Typecheck không dùng `.d.ts` cũ trong `dist/` khi file nguồn đã xoá](./tasks/done/108-typecheck-ignores-stale-dist.md)            | #263      |
 | 110 | [Bỏ `policyVersion` khỏi request; Backend ghi phiên bản đang hiệu lực](./tasks/done/110-drop-policy-version-from-requests.md)      | #267      |
 | 111 | [Admin dev cố định trên mọi máy và lệnh `db:sync`](./tasks/done/111-fixed-dev-admin-seed.md)                                       | #269      |

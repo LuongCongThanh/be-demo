@@ -7,7 +7,7 @@ Only after G2 is approved. Read the project gotchas about hooks and git, if any.
 - **`one-commit`** (default): this phase creates the ticket commit; phase 7 amends the retro note and final report edits into it while unpushed, then pushes.
 - **`each`**: push every ticket commit right after it is created; later changes are new ticket commits, pushed the same way.
 
-Config `git.flow: "pr"` → after the push, open or update a pull request into `git.baseBranch` with the `pr` companion skill writing the body (the project's PR template, when onboarding found one). Otherwise the flow ends at the push. A guard bypass is a command the user runs, never the agent.
+Config `git.flow: "pr"` → after the push, open or update a pull request into `git.baseBranch` with the `pr` companion skill writing the body (the project's PR template, when onboarding found one). Otherwise the flow ends at the push. Once the PR has a number, **close the ticket in that same PR** when config `docs.ticketFlow` names the project's closing step (status, PR number, results section, move to the done folder, links, plan table, test traceability): one more commit `docs(plan): close ticket <KEY>` on the same branch, pushed before watching CI. A PR that delivers only part of the ticket leaves it open and says so in the PR body. A guard bypass is a command the user runs, never the agent.
 
 0. **Source check** (SKILL.md → *Source check*). A change since G2 → respec.
 1. **State and branch.** `check-state.mjs --key <KEY> --expect-phase ship` is green and `git branch --show-current` is `state.branch`; otherwise stop and fix the state or ask about the branch.
