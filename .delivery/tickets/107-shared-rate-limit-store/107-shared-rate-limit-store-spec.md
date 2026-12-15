@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [107](../../../docs/supporting/plan/tasks/todo/107-shared-rate-limit-store.md) |
+| Ticket | [107](../../../docs/supporting/plan/tasks/done/107-shared-rate-limit-store.md) |
 | Linked docs | [Báo cáo Auth 2026-12-10](../../../docs/supporting/reports/module/2026-12-10-auth-module-report.md#rủi-ro-và-đề-xuất) rủi ro #1; [05-auth-security §7](../../../docs/canonical/architecture/05-auth-security.md#7-rate-limiting-webhook-secret-dữ-liệu-cá-nhân); [ADR 0008](../../../docs/canonical/adr/0008-redis-outage-degrades-not-unready.md) |
 | API contract | `docs/openapi/openapi.json`: không đổi (429 đã khai cho mọi operation; 503 xem Q1) |
 | External status | — |

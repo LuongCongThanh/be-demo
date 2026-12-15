@@ -2,6 +2,12 @@
 
 All changes to this skill. Versions follow semver; the `version` in `SKILL.md` frontmatter matches the latest entry.
 
+## 0.1.2
+
+### Changed
+
+- `phases/6-ship.md`: with `git.flow: "pr"`, close the ticket in its own PR right after the PR gets a number, following config `docs.ticketFlow` (retro 4: ticket 101 was closed by a separate PR, ticket 107 stayed open after merge).
+
 ## 0.1.1
 
 ### Changed

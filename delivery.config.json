@@ -84,6 +84,7 @@
     "instructions": ["AGENTS.md", "CLAUDE.md", ".claude/rules/"],
     "executionWorkflow": "docs/agents/execution-workflow.md",
     "issueTracker": "docs/agents/issue-tracker.md",
+    "ticketFlow": "docs/agents/ticket-flow.md",
     "tickets": "docs/supporting/plan/tasks/",
     "standards": ["CONTRIBUTING.md", "docs/canonical/conventions/"],
     "testing": "docs/canonical/testing/",

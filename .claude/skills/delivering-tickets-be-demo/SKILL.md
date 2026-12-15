@@ -2,7 +2,7 @@
 name: delivering-tickets-be-demo
 description: Deliver or resume one ticket end to end, spec through push, in any project (Jira, GitHub issue, or a markdown ticket). Use when the user names a ticket key, URL or file to work on ("làm ticket PROJ-260", "làm tiếp #45", "deliver docs/tickets/login.md"). A code review with no ticket to deliver is out of scope.
 argument-hint: <ticket-url-or-key-or-file> [spec|plan|code|test-real|verify|review|ship|done] [--lite|--full] [--onboard]
-version: 0.1.1
+version: 0.1.2
 ---
 
 # delivering-tickets

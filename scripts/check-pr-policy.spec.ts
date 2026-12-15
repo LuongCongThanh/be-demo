@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { BRANCH_NAME_PATTERN, checkBranchName, checkNoMergeCommits, checkTicketLifecycle } from './check-pr-policy.js';
+import { BRANCH_NAME_PATTERN, checkBranchName, checkNoMergeCommits, checkTicketLifecycle, ticketCloseWarnings } from './check-pr-policy.js';
 
 describe('R15 Ticket lifecycle', () => {
   it('rejects a numbered branch whose Ticket is missing', () => {
@@ -60,6 +60,44 @@ describe('R15 Ticket lifecycle', () => {
       expect(checkTicketLifecycle('feature/94-two-fixed-roles', cwd)).toEqual([
         expect.stringMatching(/^R15: Ticket 94-two-fixed-roles\.md has unknown status review;/),
       ]);
+    });
+  });
+});
+
+describe('R16 Ticket closed in its own PR (warning)', () => {
+  function withTicket(folder: string, status: string, run: (cwd: string) => void) {
+    const cwd = mkdtempSync(join(tmpdir(), 'ticket-close-'));
+    try {
+      const directory = join(cwd, 'docs/supporting/plan/tasks', folder);
+      mkdirSync(directory, { recursive: true });
+      writeFileSync(join(directory, '94-two-fixed-roles.md'), `---\nstatus: ${status}\n---\n`);
+      run(cwd);
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
+  }
+
+  it.each(['todo', 'in-progress'])('warns while the Ticket is still %s', (status) => {
+    withTicket('todo', status, (cwd) => {
+      expect(ticketCloseWarnings('feature/94-two-fixed-roles', cwd)).toEqual([
+        `R16: Ticket 94-two-fixed-roles.md is still ${status}; close it in this PR (docs/agents/ticket-flow.md step 9) unless the PR delivers only part of it`,
+      ]);
+    });
+  });
+
+  it.each([
+    ['done', 'done'],
+    ['wontfix', 'wontfix'],
+  ])('stays quiet for a Ticket in %s/ with status %s', (folder, status) => {
+    withTicket(folder, status, (cwd) => {
+      expect(ticketCloseWarnings('feature/94-two-fixed-roles', cwd)).toEqual([]);
+    });
+  });
+
+  it('stays quiet for a branch without a Ticket number, or when R15 already reports the Ticket', () => {
+    withTicket('todo', 'todo', (cwd) => {
+      expect(ticketCloseWarnings('chore/retro-4', cwd)).toEqual([]);
+      expect(ticketCloseWarnings('feature/95-missing-ticket', cwd)).toEqual([]);
     });
   });
 });

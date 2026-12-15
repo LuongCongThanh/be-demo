@@ -27,18 +27,24 @@ function ticketNumberFromBranch(branch: string): { number: string; slug: string 
   return match ? { number: match[1], slug: match[2] } : undefined;
 }
 
-export function checkTicketLifecycle(branch: string, cwd = resolve('.')): string[] {
-  const ticket = ticketNumberFromBranch(branch);
-  if (!ticket) return [];
-
+function ticketFilesFor(number: string, cwd: string): { folder: TicketFolder; path: string }[] {
   const planRoot = resolve(cwd, 'docs/supporting/plan/tasks');
   const candidates: { folder: TicketFolder; path: string }[] = [];
   for (const folder of TICKET_FOLDERS) {
     for (const file of listMarkdownFiles(resolve(planRoot, folder))) {
-      if (file.startsWith(`${ticket.number}-`)) candidates.push({ folder, path: resolve(planRoot, folder, file) });
+      if (file.startsWith(`${number}-`)) candidates.push({ folder, path: resolve(planRoot, folder, file) });
     }
   }
+  return candidates;
+}
 
+const statusOf = (content: string) => /^status:\s*(\S+)\s*$/m.exec(content)?.[1];
+
+export function checkTicketLifecycle(branch: string, cwd = resolve('.')): string[] {
+  const ticket = ticketNumberFromBranch(branch);
+  if (!ticket) return [];
+
+  const candidates = ticketFilesFor(ticket.number, cwd);
   if (candidates.length !== 1) {
     return [`R15: branch ${branch} must match exactly one Ticket numbered ${ticket.number}`];
   }
@@ -46,7 +52,7 @@ export function checkTicketLifecycle(branch: string, cwd = resolve('.')): string
   const { folder, path } = candidates[0];
   const name = basename(path);
   const content = readFileSync(path, 'utf8');
-  const status = /^status:\s*(\S+)\s*$/m.exec(content)?.[1];
+  const status = statusOf(content);
   if (!status || !(TICKET_STATUSES as readonly string[]).includes(status)) {
     return [`R15: Ticket ${name} has unknown status ${status ?? '(missing)'}; use one of ${TICKET_STATUSES.join(', ')}`];
   }
@@ -61,6 +67,19 @@ export function checkTicketLifecycle(branch: string, cwd = resolve('.')): string
     return [`R15: Ticket ${name} has ticked items but status is ${status}; set it to in-progress`];
   }
   return [];
+}
+
+// R16 (warning only): docs/agents/ticket-flow.md step 9 closes the Ticket in its own PR. A PR that delivers only
+// part of a Ticket (e.g. 104) legitimately leaves it open, so this never fails the job.
+export function ticketCloseWarnings(branch: string, cwd = resolve('.')): string[] {
+  const ticket = ticketNumberFromBranch(branch);
+  if (!ticket) return [];
+  const candidates = ticketFilesFor(ticket.number, cwd);
+  if (candidates.length !== 1) return [];
+  const status = statusOf(readFileSync(candidates[0].path, 'utf8'));
+  if (status === 'done' || status === 'wontfix') return [];
+  const name = basename(candidates[0].path);
+  return [`R16: Ticket ${name} is still ${status}; close it in this PR (docs/agents/ticket-flow.md step 9) unless the PR delivers only part of it`];
 }
 
 const TICKET_STATUSES = ['todo', 'ready-for-agent', 'in-progress', 'done', 'wontfix'] as const;
@@ -95,6 +114,7 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
     console.error('Usage: tsx scripts/check-pr-policy.ts <branch> <base-sha> <head-sha>');
     process.exit(2);
   }
+  for (const warning of ticketCloseWarnings(branch)) console.log(`::warning::${warning}`);
   const errors = checkPrPolicy(branch, baseSha, headSha);
   if (errors.length) {
     console.error(errors.join('\n'));
