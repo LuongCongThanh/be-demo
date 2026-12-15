@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "BR-AUTH-06: disabling while the invitation is accepted leaves no valid session once the disable completes",
+  "title": "BR-AUTH-06: disabling while the invitation is accepted leaves no valid session once the disable completes",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-15T16:19:42.884Z"
+}

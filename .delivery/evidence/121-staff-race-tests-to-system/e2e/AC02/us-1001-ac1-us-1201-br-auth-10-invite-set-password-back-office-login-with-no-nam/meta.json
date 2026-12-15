@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "US-1001 AC1, US-1201, BR-AUTH-10: invite → set password → back-office login, with no name until the staff member fills it in",
+  "title": "US-1001 AC1, US-1201, BR-AUTH-10: invite → set password → back-office login, with no name until the staff member fills it in",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.2,
+  "files": [],
+  "collectedAt": "2026-12-15T16:19:42.884Z"
+}

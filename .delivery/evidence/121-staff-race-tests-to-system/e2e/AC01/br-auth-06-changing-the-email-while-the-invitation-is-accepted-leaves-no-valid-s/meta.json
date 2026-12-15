@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "BR-AUTH-06: changing the email while the invitation is accepted leaves no valid session and invites the new email",
+  "title": "BR-AUTH-06: changing the email while the invitation is accepted leaves no valid session and invites the new email",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.2,
+  "files": [],
+  "collectedAt": "2026-12-15T16:19:42.884Z"
+}
