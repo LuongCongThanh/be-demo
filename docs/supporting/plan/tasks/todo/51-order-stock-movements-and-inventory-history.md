@@ -2,27 +2,53 @@
 status: todo
 pr:
 blocked-by:
-  - 51-order-stock-movements
-  - 58-e2e-ci-gate
+  - 46-migrate-checkout
 ---
 
-# Danh sách Tồn kho và lịch sử biến động cho Back-office
+# Movement khi trừ kho cho đơn, danh sách Tồn kho và lịch sử biến động
 
 ## Yêu cầu
 
-**Blocked by:** 51-order-stock-movements, 58-e2e-ci-gate
+> Gộp ngày 2026-12-15: Ticket 65 (cùng module, phạm vi nhỏ). Phần riêng của Ticket 51 giữ nguyên ở đầu mục; phần gộp ở cuối mục.
+
+**Blocked by:** 46-migrate-checkout
+
+**What to build:** Mỗi lần trừ tồn kho cho đơn hàng (`InventoryService.commitStockForOrder`) ghi một dòng `inventory_movements` cho mỗi variant, lý do gắn với mã đơn hàng, để sổ movement khớp với số tồn. Người dùng chốt ngày 2026-11-27; làm sau task 46 vì task 41 và 46 chỉ refactor, không đổi hành vi.
+
+**Nguồn:** [Ticket 41, mục Kết quả](../done/41-migrate-inventory.md#kết-quả), mục "Sửa theo code review".
+
+### Hiện trạng
+
+`adjust` và `confirmCount` ghi movement; checkout (và `commitStockForOrder` chép theo checkout) trừ `inventory.quantity` mà không ghi movement.
+
+### Việc cần làm
+
+1. Trong `commitStockForOrder`, sau mỗi lần trừ thành công, ghi movement (số lượng âm, `quantityBefore`/`quantityAfter` theo cách `adjust` đang ghi) trong cùng giao dịch, qua `InventoryRepository`.
+2. Chọn giá trị `reason`/tham chiếu đơn hàng theo schema `inventory_movements` hiện có. Nếu schema không có chỗ cho mã đơn hàng mà phải thêm cột/migration, dừng lại hỏi người dùng.
+3. Cập nhật `docs/canonical/architecture/modules/inventory.md`.
+
+### Tiêu chí nghiệm thu
+
+- [ ] Đặt hàng thành công tạo đúng một movement mỗi variant; đặt hàng thất bại vì thiếu hàng không tạo movement nào.
+- [ ] Response checkout không đổi; Swagger diff rỗng.
+- [ ] `npm run build`, `typecheck`, `lint`, `test`, `test:e2e` đạt.
+- [ ] `report.md` ghi lựa chọn `reason` và kết quả.
+
+### Phần gộp từ Ticket 65: Danh sách Tồn kho và lịch sử biến động cho Back-office
+
+**Blocked by:** 58-e2e-ci-gate
 
 **What to build:** Hai API đọc cho màn Tồn kho của CMS: danh sách theo Biến thể (Tồn kho, Giữ hàng, Hàng chờ xuất, Số lượng bán được; tìm theo SKU hoặc tên Sản phẩm; lọc Số lượng bán được dưới ngưỡng), và sổ biến động (lọc, phân trang). Đây là Feature, không phải nền móng. Chặn bởi 51 vì sổ biến động phải gồm movement của đơn hàng.
 
 **Nguồn:** US-701, US-702 (`docs/canonical/business/03-user-stories.md`), BR-INV-02, BR-INV-09, BR-INV-10; bảng API ở `docs/canonical/architecture/modules/inventory.md` mục 4.
 
-### Hiện trạng
+#### Hiện trạng
 
 - `src/modules/inventory/` chỉ có `GET /admin/inventory/:variantId` (trả `onShelfQuantity` = `inventory.quantity`, `reservedQuantity`, `availableQuantity`, `maximumDecrease`), adjust, counts, confirm. Controller dùng chuỗi `@ApiTags('Inventory')`, chưa qua `API_TAGS`.
 - `inventory_movements` hiện có `reason` (text tự do), `quantity_delta`, before/after, `actor_user_id`, `created_at`; chưa có `type` hay `order_id` như schema đích (`docs/canonical/architecture/11-database.md` mục 4.5). Task 51 quyết định cách gắn mã đơn.
 - Chiều gọi giữa module (`docs/canonical/conventions/module-architecture-conventions.md` mục 7): `catalog → inventory` được, `inventory` không gọi module nghiệp vụ nào. Danh sách cần SKU, tên Sản phẩm, size, màu (bảng của `catalog`), nên `inventory` không tự lấy được; sổ biến động cần tên người thực hiện (bảng `users`, xem ticket 57).
 
-### Quyết định đã chốt (2026-12-02)
+#### Quyết định đã chốt (2026-12-02)
 
 Ticket 03 "Xử lý chỗ thiếu của Tier 1":
 
@@ -34,7 +60,7 @@ Ticket 03 "Xử lý chỗ thiếu của Tier 1":
 - **Người thực hiện:** sổ biến động trả `actorUserId` và `actorName`; tên lấy qua service public của `identity` (ticket 57), không đọc thẳng `users`.
 - **Quyền (bước 5):** thêm `OPERATIONS_INVENTORY_VIEW` và `OPERATIONS_INVENTORY_MANAGE`, thay `CATALOG_PRODUCT_*` cho mọi endpoint tồn kho (đọc, adjust, counts, confirm).
 
-### Việc cần làm
+#### Việc cần làm
 
 1. **Chọn chỗ ghép dữ liệu, trước khi viết code.** Trình bày phương án cho người dùng chọn, rồi ghi quyết định (ADR nếu thêm chiều gọi mới; nếu không thì cập nhật `docs/canonical/architecture/modules/inventory.md` và `docs/canonical/architecture/01-system.md`). Phương án gợi ý:
    - (a) `catalog` phục vụ danh sách: lọc, tìm, sắp, phân trang Biến thể, gọi `InventoryService` lấy mức tồn của trang. Lọc dưới ngưỡng: `InventoryService` trả tập `variantId` có Số lượng bán được dưới ngưỡng, `catalog` lọc giao.
@@ -48,7 +74,7 @@ Ticket 03 "Xử lý chỗ thiếu của Tier 1":
 7. **Contract:** `npm run openapi:write`, commit `docs/openapi/openapi.json`. Thêm endpoint là thay đổi không phá vỡ (Contract Version tăng patch khi merge vào `dev`). CMS chỉ dùng sau khi Contract Version được phát hành ([git-flow.md](../../../../agents/git-flow.md#contract-version)).
 8. Cập nhật `docs/canonical/architecture/modules/inventory.md` và dòng `BR-INV-09`, US-702 trong `docs/canonical/testing/traceability.md`.
 
-### Tiêu chí nghiệm thu
+#### Tiêu chí nghiệm thu
 
 - [ ] Quyết định ở bước 1 được người dùng chọn và ghi lại trước khi code (bước 2 đã chốt ngày 2026-12-02).
 - [ ] E2e: adjust với lý do ngoài danh sách 400; `OTHER` thiếu `note` 400; Staff adjust được (Quyền `OPERATIONS_INVENTORY_MANAGE`).

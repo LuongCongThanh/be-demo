@@ -4,9 +4,11 @@ pr:
 blocked-by: []
 ---
 
-# Loại trang phục, Phom và luật Giới tính của Sản phẩm
+# Loại trang phục, Phom, luật Giới tính và Bảng số đo
 
 ## Yêu cầu
+
+> Gộp ngày 2026-12-15: Ticket 82 (cùng module, phạm vi nhỏ). Phần riêng của Ticket 79 giữ nguyên ở đầu mục; phần gộp ở cuối mục.
 
 **Blocked by:** —
 
@@ -25,3 +27,21 @@ blocked-by: []
 - [ ] Unit test cho luật Giới tính và Phom; API e2e: tạo/sửa đúng, Unisex hoặc Trẻ em với Loại trang phục trả 400; lưu Nháp thiếu Phom được, Phom đã nhập phải thuộc danh sách, đăng bán Hàng có sẵn của Sản phẩm có Loại trang phục (trừ Bộ vest) thiếu Phom bị từ chối.
 - [ ] Sản phẩm cũ sau migration giữ nguyên dữ liệu, Loại trang phục và Phom trống.
 - [ ] `npm run lint`, `typecheck`, `test`, `test:e2e` đạt; `prisma migrate diff` rỗng; OpenAPI diff chỉ thêm trường.
+
+### Phần gộp từ Ticket 82: Bảng số đo theo Loại trang phục và Giới tính
+
+**Nguồn:** BR-CAT-23; US-806; [map quyết định](../../initiatives/product-offerings/map.md) ticket 06.
+
+**Cần chốt trước khi bắt đầu:** danh sách cột số đo cơ thể của từng Loại trang phục (Áo vest, Quần âu, Gile, Sơ mi). Gợi ý từ phiếu đo nháp của [nghiên cứu may bộ vest](https://github.com/LuongCongThanh/fe-ecommerce-nike-style/blob/dev/docs/supporting/research/suit-tailoring-domain.md); người dùng hoặc thợ của cửa hàng chốt. Ghi danh sách vào BR-CAT-23 trong cùng PR.
+
+**Việc cần làm:**
+
+- Mỗi cặp Loại trang phục × Giới tính (Nam, Nữ) có một Bảng số đo; Bộ vest không có bảng riêng. Hàng là nhãn size trong danh sách size; cột là số đo cơ thể cố định theo Loại trang phục; giá trị cm, bội 0,5.
+- API Admin đọc và sửa bảng; size đã ẩn vẫn giữ dòng cũ.
+- API công khai đọc Bảng số đo theo Loại trang phục và Giới tính của một Sản phẩm.
+- Cập nhật OpenAPI Contract (thêm endpoint).
+
+#### Tiêu chí nghiệm thu
+
+- [ ] Unit test cho kiểm giá trị (dương, bội 0,5, đúng cột); API e2e: Admin sửa, Người mua đọc, Staff không sửa được.
+- [ ] `npm run lint`, `typecheck`, `test`, `test:e2e` đạt; `prisma migrate diff` rỗng; OpenAPI diff được rà.

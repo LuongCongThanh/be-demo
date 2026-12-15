@@ -39,4 +39,4 @@ Các quyết định khác của ADR 0027 giữ nguyên.
 
 ## Trạng thái triển khai
 
-- Chưa có. Theo dõi: [Ticket 115](../../supporting/plan/tasks/todo/115-legacy-order-erasure-support.md), phụ thuộc [Ticket 105](../../supporting/plan/tasks/todo/105-remove-guest-checkout.md).
+- Chưa có. Theo dõi: [Ticket 114 (gộp 115)](../../supporting/plan/tasks/todo/114-data-erasure-requests.md), phụ thuộc [Ticket 105](../../supporting/plan/tasks/todo/105-remove-guest-checkout.md).

@@ -7,7 +7,7 @@
 
 **Backend Category đã triển khai các chức năng chính:** cây danh mục, tạo/sửa/chuyển cha/ẩn/xoá có phân quyền, slug ổn định, bản dịch theo ngôn ngữ và ảnh thumbnail/banner. Phần đa ngôn ngữ đã có code thực tế; không còn chỉ là thiết kế hoặc chỉ hỗ trợ Việt/Anh.
 
-**Chưa hoàn tất toàn bộ yêu cầu MVP:** các thao tác ghi Category, bản dịch, ảnh và ngôn ngữ chưa ghi lịch sử audit ai làm, lúc nào, giá trị trước/sau. Việc này đã nằm trong [Ticket 89](../../plan/tasks/todo/89-back-office-audit-logs.md).
+**Chưa hoàn tất toàn bộ yêu cầu MVP:** các thao tác ghi Category, bản dịch, ảnh và ngôn ngữ chưa ghi lịch sử audit ai làm, lúc nào, giá trị trước/sau. Việc này đã nằm trong [Ticket 89](../../plan/tasks/todo/89-back-office-audit-and-settings.md).
 
 Kiểm chứng mới trong phiên này: `npm test -- --dir src/modules/catalog/category` đạt **12 file, 81 test**. Chưa chạy lại E2E trên PostgreSQL, chưa gọi Google/Cloudinary thật, chưa kiểm tra CMS/storefront hoặc trạng thái deploy. Vì vậy, báo cáo xác nhận mức triển khai Backend và kết quả test nêu trên, không xác nhận đã vận hành production.
 
@@ -140,7 +140,7 @@ Không có API đọc Category theo slug; route chi tiết hiện nhận UUID. A
 
 [Nghiệp vụ phân quyền §4](../../../canonical/business/02-actors-permissions.md#4-quy-tắc-kiểm-soát) yêu cầu mọi thao tác ghi back-office lưu người thực hiện, thời điểm và giá trị trước/sau. Các service ghi Category chưa gọi `AuditLog.record`; không có interceptor audit toàn app tự bổ sung phần này. Ví dụ constructor của `AdminCategoryService` chỉ có repository, languages và transaction runner; service ảnh/bản dịch/ngôn ngữ cũng chưa có audit.
 
-[Ticket 89](../../plan/tasks/todo/89-back-office-audit-logs.md) đã liệt kê các route còn thiếu: tạo/sửa/xoá Category, sửa/retry bản dịch, gắn/gỡ ảnh và bật/tắt locale. Đây là phần thiếu triển khai thực sự, không phải chỉ thiếu tài liệu. Route presign không ghi DB nên ticket không yêu cầu audit cho thao tác này.
+[Ticket 89](../../plan/tasks/todo/89-back-office-audit-and-settings.md) đã liệt kê các route còn thiếu: tạo/sửa/xoá Category, sửa/retry bản dịch, gắn/gỡ ảnh và bật/tắt locale. Đây là phần thiếu triển khai thực sự, không phải chỉ thiếu tài liệu. Route presign không ghi DB nên ticket không yêu cầu audit cho thao tác này.
 
 ### 6.2. Còn phải kiểm chứng để xác nhận vận hành
 
