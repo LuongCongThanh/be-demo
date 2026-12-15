@@ -53,5 +53,5 @@
 - `userRequested`, `acceptedPreexisting`, `acceptedRedTests`, `gates`, `approvedMutations`: user-owned; only the main session writes them, after the user's answer. `acceptedPreexisting` entries ending in `/` keep a whole folder; never staged.
 - `notes`: the reasoning behind each spec section 5 answer, keyed by its id; read only when the answer is challenged.
 - `next`: the one concrete next action, rewritten after every step.
-- `commits[]`: `{ sha, date, note? }`; `note` records a WIP commit or a hook bypass the user ran.
+- `commits[]`: `{ sha, date, note? }`; `note` records a WIP commit or a hook bypass the user ran. Informational: recorded in phase 6, never re-written after the phase 7 amend (a commit's own sha cannot be in the file it contains); `check-ship.mjs` also identifies the ticket's commits by the key in the subject.
 - `sessions[]`: `{ id, agent, since }`, written by `start-run.mjs`. `transitions[]` and `lastTransition`: appended by `transition-state.mjs`. Never edit them by hand.

@@ -20,9 +20,9 @@ const REVIEW_ON = new Set(['review', 'g2', 'ship', 'done']);
 
 export function sizeProblems(docs, limits) {
   return Object.entries(docs).filter(([, doc]) => doc.text !== null)
-    .map(([kind, doc]) => [kind, doc, Buffer.byteLength(doc.text)])
+    .map(([kind, doc]) => [kind, doc, [...doc.text].length])
     .filter(([kind, , size]) => limits[kind] && size > limits[kind])
-    .map(([kind, doc, size]) => `${doc.file} is ${size} B, over the ${kind} cap of ${limits[kind]} B`);
+    .map(([kind, doc, size]) => `${doc.file} is ${size} chars, over the ${kind} cap of ${limits[kind]} chars`);
 }
 
 // Test files named in a cell: backticked paths, `path: case` → path.
@@ -96,7 +96,7 @@ export function checkAcTrace({ config, key, since, noReal = false, cwd = process
     problems.push(...coverage.staleBlockers.map(id => `${id}: real-API PASS exists, resolve its blocker`));
     problems.push(...coverage.orphanEvidence.map(id => `${id}: evidence for an AC the spec does not deliver`));
   }
-  const sizes = Object.entries({ spec, plan, report }).filter(([, doc]) => doc.text !== null).map(([kind, doc]) => `${kind} ${Buffer.byteLength(doc.text)} B`);
+  const sizes = Object.entries({ spec, plan, report }).filter(([, doc]) => doc.text !== null).map(([kind, doc]) => `${kind} ${[...doc.text].length} chars`);
   return { problems, sizes };
 }
 

@@ -2,7 +2,8 @@
 //   node <skill>/scripts/collect-evidence.mjs --key PROJ-260 [--results e2e-results.json ...] [--kind e2e|real]
 // Test → AC map: .delivery/<key>/evidence-map.json, e.g. { "TC-CART-001": "AC01", "src/cart.test.js": "AC02-AC03" }.
 // A key that is a file path is a unit / component test: it passes when the verify gate is green and the file exists.
-// Any other key is an E2E test id: titles start with "<id>:" or "[<id>]", or equal the key. Unmapped tests are listed, not copied.
+// Any other key is an E2E test id: titles start with "<id>:", "[<id>]", "<id> (..." or "<id> ...", or equal the key.
+// --results files are Playwright JSON or Vitest JSON (auto-detected). Unmapped tests are listed, not copied.
 // Screenshots / video / trace are copied only with config evidence.media: true; the run's text result is always kept in meta.json.
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, rmdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -13,7 +14,7 @@ import { readDoc } from './lib/ticket-docs.mjs';
 import { foldersToPrune, isMappedRun, liveSpecAcs } from './evidence-prune.mjs';
 
 const GATE_LOGS = ['verify', 'test-real'];
-const TEST_ID = /^\[?([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+)[\]:]/;
+const TEST_ID = /^\[?([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+)(?=[\]:\s(])/;
 const MEDIA = [
   { match: name => name === 'video', what: 'video', ext: 'webm' },
   { match: name => name === 'trace', what: 'trace', ext: 'zip' },
@@ -52,6 +53,22 @@ export function playwrightTests(report) {
   for (const suite of report.suites ?? []) walk(suite);
   return tests;
 }
+
+// Vitest JSON reporter (`vitest run --reporter=json --outputFile=<file>`): testResults[].assertionResults[]; skipped tests are left out.
+export function vitestTests(report) {
+  return (report.testResults ?? []).flatMap(file => file.assertionResults ?? [])
+    .filter(test => test.status === 'passed' || test.status === 'failed')
+    .map(test => ({
+      title: test.title,
+      status: test.status === 'passed' ? 'PASS' : 'FAIL',
+      error: firstLine(test.failureMessages?.[0]),
+      seconds: Number(((test.duration ?? 0) / 1000).toFixed(1)),
+      attachments: [],
+    }));
+}
+
+// Auto-detect: a Vitest report has testResults, a Playwright report has suites.
+export const parseTests = report => (Array.isArray(report?.testResults) ? vitestTests(report) : playwrightTests(report));
 
 export function testIdOf(title, map) {
   if (map[title]) return title;
@@ -153,7 +170,7 @@ export function collectEvidence({ config, key, results = [], kind = 'e2e', cwd =
 
   const unmapped = [];
   for (const resultsFile of results) {
-    for (const test of playwrightTests(JSON.parse(readFileSync(path.resolve(cwd, resultsFile), 'utf8')))) {
+    for (const test of parseTests(JSON.parse(readFileSync(path.resolve(cwd, resultsFile), 'utf8')))) {
       const id = testIdOf(test.title, map);
       if (!id) {
         unmapped.push(test.title.slice(0, 80));
@@ -193,7 +210,7 @@ export function collectEvidence({ config, key, results = [], kind = 'e2e', cwd =
 
 if (isMain(import.meta.url)) {
   const args = parseArgs(process.argv.slice(2), { repeated: ['results'] });
-  if (!args.key) fail('Usage: collect-evidence.mjs --key <KEY> [--results <playwright json> ...] [--kind e2e|real]');
+  if (!args.key) fail('Usage: collect-evidence.mjs --key <KEY> [--results <playwright or vitest json> ...] [--kind e2e|real]');
   if (args.kind && !['e2e', 'real'].includes(args.kind)) fail('--kind must be e2e or real');
   const { config } = loadConfig();
   const { ok, lines } = collectEvidence({ config, key: args.key, results: args.results ?? [], kind: args.kind ?? 'e2e' });

@@ -21,7 +21,7 @@
 
 ## Docs
 
-- `docs/tickets/<KEY>/<KEY>-{spec,plan,report}.md` from `templates/` (lite: no plan), in the config's `language`, concise, never a translation of the ticket. Size caps: spec ≤ 8 KB, plan ≤ 8 KB, report ≤ 10 KB (`check-report.mjs` and `check-ac-trace.mjs` fail above them).
+- `docs/tickets/<KEY>/<KEY>-{spec,plan,report}.md` from `templates/` (lite: no plan), in the config's `language`, concise, never a translation of the ticket. Size caps, counted in characters (not bytes, so Vietnamese text is not inflated): spec ≤ 8192, plan ≤ 8192, report ≤ 10240 (`check-report.mjs` and `check-ac-trace.mjs` fail above them).
 - When they apply: `<KEY>-gap.md` (questions for the product owner, design or another team; written in the language those readers use), `<KEY>-ui-gap.md` (mockup vs built, capability `design-assets`).
 - Commit messages follow the project's convention (config `git.commitFormat`), in English unless the config says otherwise.
 

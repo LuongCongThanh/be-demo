@@ -16,7 +16,9 @@ const stem = file => path.posix.basename(file).replace(/(\.|_)(test|spec)(?=\.)/
 export function classifyScope({ files, config, key, state, planned, userFiles = [] }) {
   const accepted = state?.acceptedPreexisting ?? [];
   const plumbingPrefixes = [`${ticketDir(config, key)}/`, `${stateDir(config, key)}/`, `${evidenceDir(config, key)}/`, `${config.paths.adr}/`, ...config.localePaths];
-  const plumbingFiles = new Set([config.glossaryPath, config.paths.retroQueue, 'delivery.config.json'].map(posix));
+  const source = state?.sources?.ticket;
+  const sourceFile = source && ['markdown', 'file'].includes(source.kind) && source.ref ? [source.ref] : [];
+  const plumbingFiles = new Set([config.glossaryPath, config.paths.retroQueue, 'delivery.config.json', ...sourceFile].map(posix));
   const plannedNames = new Set(files.filter(file => planned.includes(file) || planned.includes(path.posix.basename(file))));
   const plannedStems = new Set([...plannedNames].map(stem));
   const result = { planned: [], requested: [], plumbing: [], shared: [], unplanned: [], skipped: [] };

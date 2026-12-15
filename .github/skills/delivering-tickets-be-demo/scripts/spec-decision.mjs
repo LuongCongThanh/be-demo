@@ -69,7 +69,7 @@ if (isMain(import.meta.url)) {
     process.exit(1);
   }
   writeFileSync(path.resolve(spec.file), updated);
-  const size = Buffer.byteLength(updated);
+  const size = [...updated].length;
   const limit = config.docLimits.spec;
-  console.log(`DECISION OK ${setting ? args.q : 'row added'} · spec ${size} B / ${limit} B${size > limit ? ' (OVER LIMIT)' : ''}`);
+  console.log(`DECISION OK ${setting ? args.q : 'row added'} · spec ${size} chars / ${limit} chars${size > limit ? ' (OVER LIMIT)' : ''}`);
 }

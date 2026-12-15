@@ -27,6 +27,17 @@ describe('validate() — SWAGGER_ENABLED', () => {
   });
 });
 
+describe('validate() — FRONTEND_URL', () => {
+  it('keeps a set value', () => {
+    expect(validate({ ...base, FRONTEND_URL: 'http://localhost:3000' }).FRONTEND_URL).toBe('http://localhost:3000');
+  });
+
+  // .env.example leaves it blank; a copied blank must fall back to the default link base, not build relative links.
+  it('treats an empty value as unset so the default applies', () => {
+    expect(validate({ ...base, FRONTEND_URL: '' }).FRONTEND_URL).toBeUndefined();
+  });
+});
+
 describe('validate() — CMS_URL', () => {
   it.each(['http://localhost:3001', 'https://cms.example.com/admin'])("accepts '%s'", (raw) => {
     expect(validate({ ...base, CMS_URL: raw }).CMS_URL).toBe(raw);

@@ -30,6 +30,15 @@ test('classifyScope sorts changed files', () => {
   ]);
 });
 
+test('classifyScope treats the ticket source file as plumbing (K6)', () => {
+  const state = { sources: { ticket: { kind: 'markdown', ref: 'docs/plan/tasks/101-x.md' } } };
+  const result = classifyScope({ files: ['docs/plan/tasks/101-x.md', 'docs/plan/tasks/102-y.md'], config, key: '101', state, planned: '' });
+  assert.deepEqual(result.plumbing, ['docs/plan/tasks/101-x.md']);
+  assert.deepEqual(result.unplanned, ['docs/plan/tasks/102-y.md']);
+  const jira = classifyScope({ files: ['PROJ-1'], config, key: 'K', state: { sources: { ticket: { kind: 'jira', ref: 'PROJ-1' } } }, planned: '' });
+  assert.deepEqual(jira.unplanned, ['PROJ-1']);
+});
+
 test('classifyScope keeps a test of an unplanned file out of plumbing', () => {
   const result = classifyScope({ files: ['src/other.test.js'], config, key: 'PROJ-1', state: {}, planned: '`src/discount.js`' });
   assert.deepEqual(result.unplanned, ['src/other.test.js']);
@@ -56,9 +65,14 @@ test('traceProblems checks rows, owners, files and TC ids', () => {
   assert.deepEqual(missing, ['AC1: needs a unit / component test', 'AC1: needs an E2E test']);
 });
 
+test('sizeProblems counts characters, not bytes (K8)', () => {
+  const text = 'ệ'.repeat(8);
+  assert.deepEqual(sizeProblems({ spec: { file: 's.md', text } }, { spec: 10 }), []);
+});
+
 test('trace helpers: named test files, sizes, index passes', () => {
   assert.deepEqual(namedTestFiles('`src/a.test.js`: case and `b_test.py` and `not a file`'), ['src/a.test.js', 'b_test.py']);
-  assert.deepEqual(sizeProblems({ spec: { file: 's.md', text: 'x'.repeat(11) }, plan: { file: 'p.md', text: null } }, { spec: 10 }), ['s.md is 11 B, over the spec cap of 10 B']);
+  assert.deepEqual(sizeProblems({ spec: { file: 's.md', text: 'x'.repeat(11) }, plan: { file: 'p.md', text: null } }, { spec: 10 }), ['s.md is 11 chars, over the spec cap of 10 chars']);
   const index = '| AC | Test | Kind | Result |\n| --- | --- | --- | --- |\n| AC1-AC2 | t | unit | PASS |\n| AC3 | t | real | PASS |\n| AC4 | t | e2e | FAIL |\n';
   assert.deepEqual(indexPasses(index), { all: ['AC1', 'AC2', 'AC3'], real: ['AC3'] });
 });
@@ -116,7 +130,7 @@ test('CLIs: check-scope, check-ac-trace, fingerprint and test-titles', () => {
 
     result = runScript(project, 'check-ac-trace.mjs', ['--key', 'PROJ-1']);
     assert.equal(result.code, 0, result.out);
-    assert.match(result.out, /AC TRACE OK \(spec \d+ B\)/);
+    assert.match(result.out, /AC TRACE OK \(spec \d+ chars\)/);
     project.write('e2e/cart.spec.ts', "test('renamed', () => {})\n");
     result = runScript(project, 'check-ac-trace.mjs', ['--key', 'PROJ-1']);
     assert.equal(result.code, 1);

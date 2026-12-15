@@ -2,7 +2,7 @@
 //   node <skill>/scripts/start-run.mjs --key PROJ-260 [--agent claude|codex|copilot]
 // Checks the config and companion skills, records the session, validates the state, the branch, the commits and the
 // snapshot fingerprints, then prints the phase and the files to read. Its output stands in for reading state.json.
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { stateProblems } from './check-state.mjs';
 import { fingerprint } from './check-source-fingerprint.mjs';
@@ -129,6 +129,12 @@ export function startRun({ key, agent: agentArg, cwd = process.cwd(), env = proc
   if (problems.length || openSlices.length || RESUME_PHASES.has(state.phase)) read('reference/resume.md');
   const file = state.phase === 'done' ? null : phaseFile(state);
   if (file) read(file);
+  // why: the gotchas are the project's recorded pitfalls; a sub-agent or a fresh session reaches them only if they are named here.
+  if (['code', 'verify', 'review'].includes(state.phase)) {
+    const dir = path.join(cwd, config.paths.gotchas);
+    const names = existsSync(dir) ? readdirSync(dir).filter(name => name.endsWith('.md')).sort() : [];
+    out.push(...names.map(name => `READ ${path.posix.join(config.paths.gotchas, name)}`));
+  }
   for (const problem of problems) {
     if (problem === 'companion' || problem === 'config' || problem === branchLine || problem === fingerprintLine) continue;
     out.push(stateCheck.includes(problem) ? `FAIL state: ${problem}` : problem);

@@ -132,6 +132,23 @@ test('start-run on a healthy state records the session once and names the phase 
   }
 });
 
+test('start-run names the project gotchas in code, verify and review (K5)', () => {
+  const files = { 'docs/delivery/gotchas/b.md': 'b', 'docs/delivery/gotchas/a.md': 'a', 'docs/delivery/gotchas/skip.txt': 'x' };
+  const project = makeProject({ files: { ...files, '.delivery/proj-1/state.json': baseState({ phase: 'code' }) } });
+  try {
+    project.git('switch', '-q', '-c', 'feat/PROJ-1-demo');
+    const home = makeHome(project);
+    let result = runScript(project, 'start-run.mjs', ['--key', 'PROJ-1'], { env: env(home, { DT_SESSION_ID: 's-1' }) });
+    assert.match(result.out, /^READ docs\/delivery\/gotchas\/a\.md\nREAD docs\/delivery\/gotchas\/b\.md$/m);
+    assert.doesNotMatch(result.out, /skip\.txt/);
+    project.write('.delivery/proj-1/state.json', baseState({ phase: 'plan' }));
+    result = runScript(project, 'start-run.mjs', ['--key', 'PROJ-1'], { env: env(home, { DT_SESSION_ID: 's-1' }) });
+    assert.doesNotMatch(result.out, /gotchas/);
+  } finally {
+    project.cleanup();
+  }
+});
+
 test('start-run flags problems and sends the agent to resume.md', () => {
   const project = makeProject({ files: { 'src/a.js': 'a' } });
   try {

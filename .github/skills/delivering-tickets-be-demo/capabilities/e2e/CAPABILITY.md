@@ -24,7 +24,7 @@ On when the project has Playwright or Cypress set up and the user approves. Off 
 }
 ```
 
-- `e2eSpecs`: what `slice-gate.mjs` runs for the slice's specs. `e2eExclude`: how a run leaves out the tests the user accepted red (`state.acceptedRedTests`).
+- `e2eSpecs`: what `slice-gate.mjs` runs for the slice's specs, whenever `--specs` is given and the command is set (capability `e2e` is not needed for that; it governs the Playwright recording and evidence only). `e2eExclude`: how a run leaves out the tests the user accepted red (`state.acceptedRedTests`).
 - `evidenceCommand` / `jsonOutputEnv`: the verify recording run; its JSON result is read by `collect-evidence.mjs`.
 
 ## Rules for every E2E test of the ticket
@@ -54,4 +54,4 @@ With `evidence.media: false` neither produces files worth keeping; the JSON resu
 
 ## Cypress
 
-`collect-evidence.mjs` reads the Playwright JSON format. With Cypress, map each spec file in `evidence-map.json` (a file key: PASS when the verify gate ran it green), and keep the Cypress run's console summary in the verify log.
+`collect-evidence.mjs` reads the Playwright JSON format (and Vitest JSON, auto-detected). With Cypress, map each spec file in `evidence-map.json` (a file key: PASS when the verify gate ran it green), and keep the Cypress run's console summary in the verify log.

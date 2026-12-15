@@ -64,11 +64,17 @@ export function buildSteps({ config, key, label, files, specs = [], state, trace
   if (related && codeFiles.length) add('tests', fill(related, { files: codeFiles }));
   else {
     const tests = selectTests({ files: codeFiles, config, exists });
+    // why: a changed spec file is a test to run, never a reason to skip; a spec that cannot run is red, not skipped.
+    const specFiles = tests.length ? [] : files.map(posix).filter(file => isTestFile(config, file));
+    const runnable = specFiles.filter(exists);
     if (tests.length && commands.testFiles) add('tests', fill(commands.testFiles, { files: tests }));
+    else if (runnable.length && commands.testFiles) add('tests', fill(commands.testFiles, { files: runnable }));
+    else if (specFiles.length) steps.push({ name: 'tests', red: `changed spec files cannot run (${runnable.length ? 'commands.testFiles is not configured' : 'not found'}): ${specFiles.join(', ')}` });
     else steps.push({ name: 'tests', skip: tests.length ? 'commands.testFiles is not configured' : 'no test selected for these files' });
   }
 
-  if (specs.length && capabilityOn(config, 'e2e')) {
+  // why: --specs names tests the ticket owns; whether they run depends on the command, not on Playwright (capability e2e only governs its evidence).
+  if (specs.length && commands.e2eSpecs) {
     let command = fill(commands.e2eSpecs ?? '', { specs });
     const accepted = (state?.acceptedRedTests ?? []).map(item => item.id).filter(Boolean);
     if (accepted.length && commands.e2eExclude) command = `${command} ${fill(commands.e2eExclude, { pattern: accepted.join('|') })}`;
@@ -114,6 +120,10 @@ export function runGate({ config, key, label, files, specs, trace, traceNoReal, 
   for (const step of steps) {
     if (step.skip) {
       results.push({ name: step.name, status: 'SKIP', note: step.skip });
+      continue;
+    }
+    if (step.red) {
+      results.push({ name: step.name, status: 'RED', seconds: 0, excerpt: [step.red], note: step.red });
       continue;
     }
     const started = Date.now();

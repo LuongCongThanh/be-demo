@@ -17,7 +17,7 @@
    node <skill>/scripts/check-ship.mjs --key <KEY>
    ```
 
-   `SHIP OK` → `git push origin <branch>` (and the PR step of phase 6 when `git.flow` is `pr`); update the sha in `state.commits`. A `FAIL commits` line → show the user the listed commits and push only after they decide. Push rejected → `git pull --no-rebase origin <branch>`; conflicts → resolve hunk by hunk by the intent of each side, keep both behaviours unless they contradict, ask the user when they do; finish the merge, run the slice check on the conflicted files, push.
+   `SHIP OK` → `git push origin <branch>` (and the PR step of phase 6 when `git.flow` is `pr`); leave `state.commits` as recorded (a stale sha after the amend is fine while a commit with the key in its subject is on the branch). A `FAIL commits` line → show the user the listed commits and push only after they decide. Push rejected → `git pull --no-rebase origin <branch>`; conflicts → resolve hunk by hunk by the intent of each side, keep both behaviours unless they contradict, ask the user when they do; finish the merge, run the slice check on the conflicted files, push.
 5. **Tell the user:** branch, commit sha, report path, evidence index path, per-AC result, open external requests, shared-environment data created, retro due or not. State plainly what was not verified.
 
 ## Done when

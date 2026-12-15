@@ -116,6 +116,7 @@ export class EnvironmentVariables {
   @IsString()
   CLOUDINARY_API_SECRET?: string;
 
+  @emptyStringToUndefined()
   @IsOptional()
   @IsString()
   FRONTEND_URL?: string;
