@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsIn, IsInt, Max, Min } from 'class-validator';
-import { IMAGE_CONTENT_TYPES, IMAGE_MAX_BYTES } from '#src/modules/catalog/product/domain/product-image.constants.js';
+import { IMAGE_CONTENT_TYPES, IMAGE_MAX_BYTES } from '#src/modules/catalog/product/models/product-image.constants.js';
 
 export class PresignImageDto {
   @ApiProperty({ enum: IMAGE_CONTENT_TYPES, example: 'image/webp' })

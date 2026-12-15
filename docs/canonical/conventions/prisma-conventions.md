@@ -2,7 +2,7 @@
 
 Quy tắc chung khi viết `schema.prisma`, tạo migration và gọi Prisma Client trong NestJS. Tài liệu này **không** mô tả schema — nguồn sự thật về bảng, cột, quan hệ, index, CHECK là [`../architecture/11-database.md`](../architecture/11-database.md). Khi hai tài liệu mâu thuẫn, `11-database.md` thắng.
 
-Quy tắc phạm vi module: Prisma chỉ được dùng trong adapter ở `infrastructure/`. `domain/`, `application/`, `admin/`, `storefront/`, `presentation/` không import Prisma Client, Prisma Model, `Prisma.TransactionClient` hoặc Persistence Record; mọi truy cập DB đi qua Persistence Port và transaction đi qua `TransactionRunner` theo [module-architecture-conventions.md](module-architecture-conventions.md).
+Quy tắc phạm vi module: Prisma chỉ được dùng trong adapter ở `data/`. `models/`, `services/`, `admin/`, `storefront/`, `api/` không import Prisma Client, Prisma Model, `Prisma.TransactionClient` hoặc Persistence Record; mọi truy cập DB đi qua Persistence Port và transaction đi qua `TransactionRunner` theo [module-architecture-conventions.md](module-architecture-conventions.md).
 
 ## 1. Vị trí file
 
@@ -83,7 +83,7 @@ Thay đổi an toàn khi đã có dữ liệu thật:
 
 ## 4. Prisma Client trong NestJS
 
-- `PrismaModule` là `@Global()`: chỉ adapter Prisma trong `infrastructure/` inject `PrismaService` (không tạo client riêng); service không inject trực tiếp mà gọi Persistence Port.
+- `PrismaModule` là `@Global()`: chỉ adapter Prisma trong `data/` inject `PrismaService` (không tạo client riêng); service không inject trực tiếp mà gọi Persistence Port.
 - Chỉ lấy đủ cột cần: `select` khi trả response (tránh lộ `passwordHash`...), `include` khi cần cả quan hệ.
 
 ```ts
@@ -100,7 +100,7 @@ return this.prisma.product.findUnique({
 
 > `TransactionRunner` nằm ở `src/infrastructure/database/transaction-runner.port.ts`.
 
-Service mở giao dịch bằng `transactionRunner.run(...)` và gọi port như bình thường; không truyền `tx` qua port ([module-architecture-conventions.md §6](module-architecture-conventions.md#6-transaction)). Ví dụ dưới là cách **adapter/`TransactionRunner` trong `infrastructure/`** biểu diễn một interactive transaction của Prisma (bên trong callback chỉ dùng `tx`, không dùng `this.prisma`); khoá dòng đặt ở adapter của module chủ bảng:
+Service mở giao dịch bằng `transactionRunner.run(...)` và gọi port như bình thường; không truyền `tx` qua port ([module-architecture-conventions.md §6](module-architecture-conventions.md#6-transaction)). Ví dụ dưới là cách **adapter/`TransactionRunner` trong `data/` và `src/infrastructure/`** biểu diễn một interactive transaction của Prisma (bên trong callback chỉ dùng `tx`, không dùng `this.prisma`); khoá dòng đặt ở adapter của module chủ bảng:
 
 ```ts
 await this.prisma.$transaction(async (tx) => {

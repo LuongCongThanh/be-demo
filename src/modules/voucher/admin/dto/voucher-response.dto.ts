@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { VoucherType } from '#src/modules/voucher/domain/voucher.model.js';
-import { VOUCHER_STATUSES, type VoucherStatus } from '#src/modules/voucher/domain/voucher-status.js';
+import { VoucherType } from '#src/modules/voucher/models/voucher.model.js';
+import { VOUCHER_STATUSES, type VoucherStatus } from '#src/modules/voucher/models/voucher-status.js';
 
 export class VoucherResponseDto {
   @ApiProperty()

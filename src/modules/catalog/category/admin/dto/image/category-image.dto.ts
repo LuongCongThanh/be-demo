@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsIn, IsInt, IsString, Max, Min, ValidateIf } from 'class-validator';
-import { CATEGORY_IMAGE_MAX_BYTES } from '#src/modules/catalog/category/domain/image/category-image.constants.js';
+import { CATEGORY_IMAGE_MAX_BYTES } from '#src/modules/catalog/category/models/image/category-image.constants.js';
 
 export class PresignCategoryImageDto {
   @ApiProperty({ enum: ['image/jpeg', 'image/png', 'image/webp'], example: 'image/webp' })

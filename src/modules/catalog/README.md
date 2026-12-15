@@ -8,19 +8,20 @@ Tài liệu này mô tả cây thư mục và trách nhiệm chính của từng
 catalog/
 ├── category/        CategoryModule: Danh mục, cây, locale, ảnh và bản dịch (kiến trúc chung, ADR 0015)
 │   ├── category.module.ts, category-core.module.ts
-│   ├── domain/
-│   ├── application/   service và ports/
-│   ├── infrastructure/
+│   ├── models/        model, tree/, image/
+│   ├── services/      service và contracts/
+│   ├── data/          prisma/, translation/
+│   ├── testing/
 │   ├── admin/         controllers/, dto/, mappers/, admin-category.module.ts
 │   └── storefront/    controllers/, dto/, mappers/, storefront-category.module.ts
-├── product/         Sản phẩm, biến thể, ảnh và truy vấn storefront (domain/ application/ infrastructure/ presentation/ admin/ storefront/)
+├── product/         Sản phẩm, biến thể, ảnh và truy vấn storefront (models/ services/ data/ api/ admin/ storefront/ testing/)
 ├── product-option/  Kích cỡ và màu sắc dùng cho biến thể
 ├── pricing/         Giá khuyến mãi của biến thể
-├── application/     CatalogService (công khai) và port của nó
+├── services/        CatalogService (công khai) và contracts/ (port) của nó; models/, data/ của nó
 └── catalog.module.ts Composition root; import CategoryModule, InventoryModule; export CatalogService
 ```
 
-Với Category: Controller → Application Service → Port (abstract class) → Infrastructure Adapter; Controller chuyển kết quả thành DTO qua mapper của bề mặt (`admin/mappers`, `storefront/mappers`). Các feature khác cùng bộ khung đó.
+Với Category: Controller → service (`services/`) → Port (abstract class, `services/contracts/`) → adapter (`data/`); Controller chuyển kết quả thành DTO qua mapper của bề mặt (`admin/mappers`, `storefront/mappers`). Các feature khác cùng bộ khung đó.
 
 ## Thư mục và file
 
@@ -35,14 +36,14 @@ Với Category: Controller → Application Service → Port (abstract class) →
 #### Domain
 
 - [`category.module.ts`](./category/category.module.ts) — import `AdminCategoryModule` và `StorefrontCategoryModule`; [`category-core.module.ts`](./category/category-core.module.ts) bind port sang adapter (`useExisting`).
-- [`category.model.ts`](./category/domain/models/category.model.ts) — domain model cho danh mục, bản dịch và locale.
-- [`category-tree.ts`](./category/domain/tree/category-tree.ts) — dựng cây hiển thị và kiểm tra visibility thuần, không phụ thuộc DTO/Prisma.
-- `domain/localization/`, `domain/image/`, `domain/errors/` — locale, quy tắc ảnh và lỗi slug trùng (`CategorySlugConflictError extends ConflictError`).
+- [`category.model.ts`](./category/models/category.model.ts) — domain model cho danh mục, bản dịch và locale.
+- [`category-tree.ts`](./category/models/tree/category-tree.ts) — dựng cây hiển thị và kiểm tra visibility thuần, không phụ thuộc DTO/Prisma.
+- `models/category-locale.ts`, `models/image/`, `models/category-errors.ts` — locale, quy tắc ảnh và lỗi slug trùng (`CategorySlugConflictError extends ConflictError`).
 
 #### Application
 
-- `application/ports/` — `CategoryRepository`, `CategoryLanguageRepository`, `CategoryTranslationRepository`, `CategoryTranslationJobRepository` (hàng đợi worker dịch) và `CategoryTranslator`, đều là abstract class. Ảnh dùng port `ImageStorage` dùng chung.
-- `application/*.service.ts` — `AdminCategoryService`, `AdminCategoryImageService`, `AdminCategoryTranslationService`, `CategoryLanguageService`, `CategoryTranslationService` (worker) và `CategoryService` (storefront). Giao dịch mở bằng `TransactionRunner`; lỗi là lỗi nghiệp vụ dùng chung.
+- `services/contracts/` — `CategoryRepository`, `CategoryLanguageRepository`, `CategoryTranslationRepository`, `CategoryTranslationJobRepository` (hàng đợi worker dịch) và `CategoryTranslator`, đều là abstract class. Ảnh dùng port `ImageStorage` dùng chung.
+- `services/*.service.ts` — `AdminCategoryService`, `AdminCategoryImageService`, `AdminCategoryTranslationService`, `CategoryLanguageService`, `CategoryTranslationService` (worker) và `CategoryService` (storefront). Giao dịch mở bằng `TransactionRunner`; lỗi là lỗi nghiệp vụ dùng chung.
 
 #### HTTP
 
@@ -53,44 +54,44 @@ Với Category: Controller → Application Service → Port (abstract class) →
 
 #### Infrastructure và Testing
 
-- `infrastructure/prisma-*.repository.ts` hiện thực các persistence port qua `txHost.tx`; `category-prisma-selects.ts` chứa include dùng chung và kiểm tra giao dịch đang mở.
-- [`category-translation.client.ts`](./category/infrastructure/category-translation.client.ts) hiện thực `CategoryTranslator`.
-- [`category-test-providers.ts`](./category/infrastructure/testing/category-test-providers.ts) là helper unit test (adapter thật trên Prisma giả). Spec chạy service qua adapter Prisma đặt trong `infrastructure/`; các spec khác đặt cạnh thành phần được kiểm thử.
+- `data/prisma/prisma-*.repository.ts` hiện thực các persistence port qua `txHost.tx`; `category-prisma-selects.ts` chứa include dùng chung và kiểm tra giao dịch đang mở.
+- [`category-translation.client.ts`](./category/data/translation/category-translation.client.ts) hiện thực `CategoryTranslator`.
+- [`category-test-providers.ts`](./category/testing/category-test-providers.ts) là helper unit test (adapter thật trên Prisma giả). Spec chạy service qua adapter Prisma đặt trong `services/` cạnh service; các spec khác đặt cạnh thành phần được kiểm thử.
 
-### `application/`, `domain/`, `infrastructure/` (gốc module)
+### `services/`, `models/`, `data/` (gốc module)
 
-- [`catalog.service.ts`](./application/catalog.service.ts) — `CatalogService`, provider duy nhất `CatalogModule` export: `getPurchasableVariants(variantIds, { lockForUpdate?, at? })` cho cart/checkout; `getVariantSummaries(variantIds, { at? })` cho cart (kể cả Biến thể đã ngừng bán).
-- [`purchasable-variant.repository.ts`](./application/ports/purchasable-variant.repository.ts), [`purchasable-variant.model.ts`](./domain/purchasable-variant.model.ts), [`prisma-purchasable-variant.repository.ts`](./infrastructure/prisma-purchasable-variant.repository.ts) — port, model và adapter của hàm trên.
+- [`catalog.service.ts`](./services/catalog.service.ts) — `CatalogService`, provider duy nhất `CatalogModule` export: `getPurchasableVariants(variantIds, { lockForUpdate?, at? })` cho cart/checkout; `getVariantSummaries(variantIds, { at? })` cho cart (kể cả Biến thể đã ngừng bán).
+- [`purchasable-variant.repository.ts`](./services/contracts/purchasable-variant.repository.ts), [`purchasable-variant.model.ts`](./models/purchasable-variant.model.ts), [`prisma-purchasable-variant.repository.ts`](./data/prisma-purchasable-variant.repository.ts) — port, model và adapter của hàm trên.
 
 ### `product/`
 
 Sản phẩm, biến thể và ảnh.
 
-- `domain/` — [`product.model.ts`](./product/domain/product.model.ts) (model và const `ProductStatus`/`VariantStatus`/`Gender`), [`product-search.ts`](./product/domain/product-search.ts) (bộ lọc storefront), hằng số SKU và ảnh.
-- `application/` — `ProductService` (storefront), `AdminProductService`, `AdminProductVariantService` (tạo Biến thể kèm dòng tồn kho qua `InventoryService`, Giá bán qua `PricingService`), `AdminProductImageService`; `ports/` có `ProductRepository`, `ProductStorefrontRepository`, `ProductImageRepository`.
-- `infrastructure/` — adapter Prisma của ba port, [`product-search.query.ts`](./product/infrastructure/product-search.query.ts) (raw SQL lọc/sắp theo Giá áp dụng), `product-prisma.ts` (include chung, kiểm enum), `testing/` (helper unit test).
-- `presentation/` — DTO và mapper dùng chung hai bề mặt, gồm [`presigned-image-upload-response.dto.ts`](./product/presentation/presigned-image-upload-response.dto.ts) mà Category cũng dùng.
+- `models/` — [`product.model.ts`](./product/models/product.model.ts) (model và const `ProductStatus`/`VariantStatus`/`Gender`), [`product-search.ts`](./product/models/product-search.ts) (bộ lọc storefront), hằng số SKU và ảnh.
+- `services/` — `ProductService` (storefront), `AdminProductService`, `AdminProductVariantService` (tạo Biến thể kèm dòng tồn kho qua `InventoryService`, Giá bán qua `PricingService`), `AdminProductImageService`; `contracts/` có `ProductRepository`, `ProductStorefrontRepository`, `ProductImageRepository`.
+- `data/` — adapter Prisma của ba port, [`product-search.query.ts`](./product/data/product-search.query.ts) (raw SQL lọc/sắp theo Giá áp dụng), `product-prisma.ts` (include chung, kiểm enum). `testing/` chứa helper unit test.
+- `api/` — DTO (`api/dto/`) và mapper (`api/mappers/`) dùng chung hai bề mặt, gồm [`presigned-image-upload-response.dto.ts`](./product/api/dto/presigned-image-upload-response.dto.ts) mà Category cũng dùng.
 - `admin/` và `storefront/` — `controllers/` và `dto/`.
 
 ### `product-option/`
 
 Kích cỡ và màu sắc dùng chung cho Biến thể.
 
-- `domain/product-option.model.ts`, `application/product-option.service.ts` (cũng là service công khai cho product: `findSize`, `findColor`), `application/ports/product-option.repository.ts`, `infrastructure/prisma-product-option.repository.ts`.
-- `presentation/` — `SizeResponseDto`, `ColorResponseDto`, `SizeSummaryDto`/`ColorSummaryDto`.
-- `admin/` (`controllers/`, `dto/` kèm decorator `OptionCode`) và `storefront/controllers/`.
+- `models/product-option.model.ts`, `services/product-option.service.ts` (cũng là service công khai cho product: `findSize`, `findColor`), `services/contracts/product-option.repository.ts`, `data/prisma-product-option.repository.ts`.
+- `api/dto/` — `SizeResponseDto`, `ColorResponseDto`, `SizeSummaryDto`/`ColorSummaryDto`.
+- `admin/` (`controllers/`, `dto/`, `decorators/` với decorator `OptionCode`) và `storefront/controllers/`.
 
 ### `pricing/`
 
 Giá khuyến mãi của Biến thể.
 
-- `domain/` — [`sale-price.model.ts`](./pricing/domain/sale-price.model.ts) và [`sale-price-status.ts`](./pricing/domain/sale-price-status.ts).
-- `application/` — `AdminSalePriceService`, [`pricing.service.ts`](./pricing/application/pricing.service.ts) (`PricingService` công khai trong `catalog`), `ports/sale-price.repository.ts`.
-- `infrastructure/` — `prisma-sale-price.repository.ts` và [`active-sale-prices.ts`](./pricing/infrastructure/active-sale-prices.ts) (cart còn gọi thẳng đến task 45).
+- `models/` — [`sale-price.model.ts`](./pricing/models/sale-price.model.ts) và [`sale-price-status.ts`](./pricing/models/sale-price-status.ts).
+- `services/` — `AdminSalePriceService`, [`pricing.service.ts`](./pricing/services/pricing.service.ts) (`PricingService` công khai trong `catalog`), `contracts/sale-price.repository.ts`.
+- `data/` — `prisma-sale-price.repository.ts` và [`active-sale-prices.ts`](./pricing/data/active-sale-prices.ts) (cart còn gọi thẳng đến task 45).
 - `admin/` — `controllers/` và `dto/`.
 
 ## Ghi chú cấu trúc
 
-- Category tách port (`category/application/ports/`) và adapter Prisma (`category/infrastructure/`).
-- Mọi feature (category, product, product-option, pricing) theo kiến trúc chung: chỉ `infrastructure/` dùng Prisma; feature gọi nhau qua `domain/`, `presentation/` và service công khai `application/<feature>.service.ts`.
+- Category tách port (`category/services/contracts/`) và adapter theo công nghệ (`category/data/prisma/`, `category/data/translation/`).
+- Mọi feature (category, product, product-option, pricing) theo kiến trúc chung: chỉ `data/` dùng Prisma; feature gọi nhau qua `models/`, `api/` và service công khai `services/<feature>.service.ts`.
 - Các file `*.spec.ts` là kiểm thử cho domain, DTO, client hoặc service tương ứng; `category-test-providers.ts` là helper phục vụ test.

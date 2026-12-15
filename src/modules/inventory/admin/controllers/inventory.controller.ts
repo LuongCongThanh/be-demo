@@ -4,7 +4,7 @@ import { Authorize } from '#src/security/authorization/permissions/authorize.dec
 import { Permission } from '#src/security/contracts/permission.enum.js';
 import { CurrentUser } from '#src/security/authentication/current-user.decorator.js';
 import type { JwtPayload } from '#src/security/contracts/jwt-payload.js';
-import { AdminInventoryService } from '#src/modules/inventory/application/admin-inventory.service.js';
+import { AdminInventoryService } from '#src/modules/inventory/services/admin-inventory.service.js';
 import { AdjustInventoryDto, CreateStockCountDto } from '#src/modules/inventory/admin/dto/inventory.dto.js';
 
 @ApiTags('Inventory')

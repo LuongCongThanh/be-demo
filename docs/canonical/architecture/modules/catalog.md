@@ -84,7 +84,7 @@ Nguồn: [Ticket 24](../../../supporting/plan/tasks/done/24-category-content.md)
 
 ## 11. Hiện trạng triển khai (as-built)
 
-Route đang có: [API Contract `openapi.json`](../../../openapi/openapi.json). Code dùng tên thư mục cũ (`domain/`, `application/`, `infrastructure/`, `presentation/`), chưa chuyển theo ADR 0024. Chỗ còn khác thiết kế mục tiêu:
+Route đang có: [API Contract `openapi.json`](../../../openapi/openapi.json). Code dùng tên thư mục của ADR 0024 (`models/`, `services/`, `data/`, `api/`). Chỗ còn khác thiết kế mục tiêu:
 
 - `CatalogService` chỉ có `getPurchasableVariants` và `getVariantSummaries`; chưa có `assertVariantSellable` ([Ticket 70](../../../supporting/plan/tasks/todo/70-cart-rejects-inactive-product.md)) và `markSkuLocked`.
 - Danh sách và chi tiết Sản phẩm chưa hỏi `inventory` để hiện "Hết hàng" (BR-CAT-08); tạo Biến thể chỉ gọi `InventoryService.createEmptyLevel` trong cùng giao dịch.

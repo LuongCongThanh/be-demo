@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { INVITATION_STATUSES, type InvitationStatus } from '#src/modules/auth/services/auth.service.js';
-import { AccountStatus } from '#src/modules/user-profile/domain/staff-account.model.js';
+import { AccountStatus } from '#src/modules/user-profile/models/staff-account.model.js';
 
 export class StaffResponseDto {
   @ApiProperty()

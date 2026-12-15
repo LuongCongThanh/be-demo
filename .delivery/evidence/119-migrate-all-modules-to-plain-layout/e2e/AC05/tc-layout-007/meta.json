@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "TC-LAYOUT-007",
+  "title": "TC-LAYOUT-007: typecheck, build, lint, lint:boundaries:check and npm test pass",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 9.5,
+  "files": [],
+  "collectedAt": "2026-12-14T16:29:31.162Z"
+}

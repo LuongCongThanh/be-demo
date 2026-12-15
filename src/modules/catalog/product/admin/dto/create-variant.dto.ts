@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsInt, IsString, IsUUID, Matches, Max, MaxLength, Min } from 'class-validator';
 
-import { SKU_PATTERN } from '#src/modules/catalog/product/domain/product.constants.js';
+import { SKU_PATTERN } from '#src/modules/catalog/product/models/product.constants.js';
 
 export class CreateVariantDto {
   @ApiProperty({

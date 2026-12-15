@@ -78,6 +78,7 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 | 83  | [Bộ vest](./tasks/todo/83-suits.md)                                                                                                 | todo       | 80-product-offerings-publish-rule |
 | 84  | [Danh sách Storefront cho Phương thức bán](./tasks/todo/84-storefront-offering-listing.md)                                          | todo       | 80-product-offerings-publish-rule |
 | 118 | [Cây Danh mục mặc định và chỉ gán Sản phẩm vào Danh mục lá](./tasks/todo/118-category-tree-leaf-only.md)                            | todo       | —                                 |
+| 119 | [Chuyển mọi module còn lại sang bố cục thư mục của `auth` trong một lần](./tasks/todo/119-migrate-all-modules-to-plain-layout.md)   | todo       | —                                 |
 
 #### `cart`
 

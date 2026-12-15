@@ -35,7 +35,7 @@ Hàm không nhận `tx`: module gọi bọc lời gọi trong `TransactionRunner
 
 ### 3.1. Đã triển khai (task 41)
 
-`InventoryModule` export duy nhất `InventoryService` (`src/modules/inventory/application/inventory.service.ts`), hiện gồm:
+`InventoryModule` export duy nhất `InventoryService` (`src/modules/inventory/services/inventory.service.ts`), hiện gồm:
 
 | Hàm                                               | Ý nghĩa                                                                                                                                                                                                                             |
 | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -64,7 +64,7 @@ Thiết kế đích còn thiếu: danh sách Tồn kho lọc dưới ngưỡng (
 
 ### 4.1. Cấu trúc source
 
-`src/modules/inventory/`: `inventory.module.ts`; `domain/inventory.model.ts` (type thuần); `application/` (`admin-inventory.service.ts` cho Back-office, không export; `inventory.service.ts` công khai; `ports/inventory.repository.ts` là `abstract class` cho `inventory`, `inventory_movements`, `inventory_stock_counts`, `awaiting_dispatch_items`); `infrastructure/prisma-inventory.repository.ts` (dùng `TransactionHost`, chứa khoá `FOR UPDATE`); `admin/controllers/inventory.controller.ts` (`/admin/inventory`) và `admin/dto/inventory.dto.ts`. Giao dịch mở bằng `TransactionRunner.run()`, lỗi ném `NotFoundError`/`ConflictError`.
+`src/modules/inventory/`: `inventory.module.ts`; `models/inventory.model.ts` (type thuần); `services/` (`admin-inventory.service.ts` cho Back-office, không export; `inventory.service.ts` công khai; `contracts/inventory.repository.ts` là `abstract class` cho `inventory`, `inventory_movements`, `inventory_stock_counts`, `awaiting_dispatch_items`); `data/prisma-inventory.repository.ts` (dùng `TransactionHost`, chứa khoá `FOR UPDATE`); `admin/controllers/inventory.controller.ts` (`/admin/inventory`) và `admin/dto/inventory.dto.ts`. Giao dịch mở bằng `TransactionRunner.run()`, lỗi ném `NotFoundError`/`ConflictError`.
 
 ## 5. Luồng
 

@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsBoolean, IsNotEmpty, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
-import { IsOptionCode } from '#src/modules/catalog/product-option/admin/dto/option-code.decorator.js';
+import { IsOptionCode } from '#src/modules/catalog/product-option/admin/decorators/option-code.decorator.js';
 
 export class CreateColorDto {
   @IsOptionCode('WHT')

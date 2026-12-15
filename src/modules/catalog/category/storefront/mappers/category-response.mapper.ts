@@ -1,7 +1,7 @@
 import type { ImageStorage } from '#src/infrastructure/storage/storage.port.js';
-import type { CategoryLocale } from '#src/modules/catalog/category/domain/localization/category-locale.js';
-import type { CategoryWithTranslations } from '#src/modules/catalog/category/domain/models/category.model.js';
-import type { CategoryTreeNode } from '#src/modules/catalog/category/domain/tree/category-tree.js';
+import type { CategoryLocale } from '#src/modules/catalog/category/models/category-locale.js';
+import type { CategoryWithTranslations } from '#src/modules/catalog/category/models/category.model.js';
+import type { CategoryTreeNode } from '#src/modules/catalog/category/models/tree/category-tree.js';
 import type { CategoryTreeNodeDto } from '#src/modules/catalog/category/storefront/dto/category/category-tree-node.dto.js';
 
 export function categoryContent(category: CategoryWithTranslations, storage: ImageStorage, locale: CategoryLocale = 'vi') {

@@ -1,7 +1,7 @@
 ---
 status: accepted
 date: 2026-12-08
-implementation: partial
+implementation: done
 supersedes: []
 superseded-by: [0029]
 ---
@@ -46,7 +46,7 @@ Ba loại thư mục con (`services/<nhóm>/`, `data/<công nghệ>/`, thư mụ
 | 4   | File dùng chung cho nhiều nhóm thì đặt ở gốc `services/`, bao gồm `<module>.service.ts` (cửa công khai) và `contracts/`. Util (`*.util.ts`) chuyển sang `utils/` theo ADR 0029                                                    | —                       |
 | 5   | `data/` để phẳng khi module chỉ dùng Prisma. Có từ hai công nghệ trở lên thì chia `data/<công nghệ>/`                                                                                                                             | SpaceDev                |
 | 6   | `models/` để phẳng, không lồng `models/models/`. Chỉ tạo thư mục con khi một chủ đề có từ 2 file trở lên (category đang có `image/`, `tree/`)                                                                                     | cả 3 nguồn              |
-| 7   | Spec đặt cạnh file nó test. Test giả lập dùng chung đặt trong `data/testing/`                                                                                                                                                     | NestJS mặc định         |
+| 7   | Spec đặt cạnh file nó test. Fake và provider dùng chung cho test đặt trong `testing/` ở gốc module (hoặc feature của `catalog`), như `auth/testing/` (sửa ngày 2026-12-14, trước là `data/testing/`)                              | NestJS mặc định         |
 
 ### Module lớn: `auth` (áp dụng luật 3, 4, 5)
 
@@ -146,7 +146,7 @@ cart/
 
 ### Test của service đang nằm sai chỗ
 
-Trong `catalog/product/infrastructure/` và `catalog/category/infrastructure/` có các file `admin-product.service.spec.ts`, `admin-category.service.spec.ts`... Đây là test của service nhưng lại nằm trong thư mục adapter, vì chúng chạy với Prisma thật. Khi đổi tên, chuyển chúng về cạnh service và đổi đuôi thành `*.integration.spec.ts` để biết ngay là test có dùng database.
+Trong `catalog/product/infrastructure/` và `catalog/category/infrastructure/` có các file `admin-product.service.spec.ts`, `admin-category.service.spec.ts`... Đây là test của service nhưng lại nằm trong thư mục adapter, vì chúng chạy service cùng adapter Prisma thật. Prisma client bên dưới là mock, không phải database, nên chúng vẫn là unit test mà `npm test` chạy. Khi đổi tên, chuyển chúng về cạnh service trong `services/` và giữ đuôi `.spec.ts` (sửa ngày 2026-12-14: bản trước ghi nhầm là chúng dùng database và đặt đuôi `*.integration.spec.ts`).
 
 ## Các phương án đã cân nhắc
 
@@ -158,8 +158,8 @@ Trong `catalog/product/infrastructure/` và `catalog/category/infrastructure/` c
 ## Hệ quả
 
 - Người quen Hexagonal/DDD sẽ tìm `domain/` và `infrastructure/`; bảng đối chiếu ở mục Quyết định và trong [module-architecture-conventions.md](../conventions/module-architecture-conventions.md) bù lại.
-- Chuyển dần: mỗi module (hoặc feature của `catalog`) đổi sang tên mới khi tính năng kế tiếp đụng tới nó, không đổi cả repo một lần. Trong thời gian chuyển, repo có hai bộ tên; người đọc nhận ra module đã chuyển nhờ thư mục `services/`.
-- `scripts/generate-oxlint-boundaries.ts` áp cùng bảy luật lint cho cả hai bộ tên: một scope có `services/` và không có `application/` được coi là đã chuyển (`listPlainLayout`). Thư mục nhóm trong `services/` không cần luật mới vì cùng một module. Probe ở `scripts/oxlint-boundaries/` kiểm cả hai bộ tên.
+- Ban đầu chuyển dần: module nào có tính năng đụng tới thì mới đổi. Ngày 2026-12-14 chủ dự án đổi thành chuyển mọi module còn lại trong một PR ([Ticket 119](../../supporting/plan/tasks/todo/119-migrate-all-modules-to-plain-layout.md)), để repo chỉ còn một bộ tên. Sau Ticket đó, lint báo lỗi khi có thư mục tên cũ.
+- `scripts/generate-oxlint-boundaries.ts` áp bảy luật lint cho tên mới, và báo lỗi khi dưới `src/modules/` có thư mục tên cũ (`application/`, `domain/`, `infrastructure/`, `presentation/`). Thư mục nhóm trong `services/` không cần luật mới vì cùng một module. Spec trong `services/` được import adapter `data/` của chính scope để chạy service cùng adapter thật (luật 2 nới cho `*.spec.ts`). Trong thời gian chuyển dần, generator từng áp cùng luật cho cả hai bộ tên.
 - Đổi tên file không đổi hành vi, API, database hay OpenAPI. Tách controller giữ nguyên `operationId` cũ để client sinh từ OpenAPI không phải đổi.
 - Phần đặt tên thư mục của ADR 0015 được thay bằng ADR này; phần còn lại của ADR 0015 giữ nguyên.
 - Cập nhật cùng PR: quy ước module, `.claude/rules/module-architecture.md`, cây thư mục ở [01-system.md](../architecture/01-system.md#9-cấu-trúc-thư-mục) §9 và các `modules/*.md`.
@@ -168,4 +168,6 @@ Trong `catalog/product/infrastructure/` và `catalog/category/infrastructure/` c
 
 Đã chuyển: `src/modules/auth/` (cây như mục Quyết định; `PasswordController` tách khỏi `AuthController`). Từ [ADR 0029](./0029-module-helper-files-grouped-by-kind.md), util của `auth` nằm ở `utils/` và decorator `X-Client-Surface` ở `api/decorators/`, khác cây ở mục Quyết định.
 
-Chưa chuyển, làm khi tính năng liên quan đụng tới: `user-profile`, `cart`, `checkout`, `inventory`, `payment` (kèm chia `data/prisma/` và `data/gateways/`), `voucher`, và các feature của `catalog` (kèm làm phẳng `category/domain/models/`, chia `category/data/{prisma,translation}/`, chuyển các `*.service.spec.ts` trong `infrastructure/` thành `*.integration.spec.ts` cạnh service).
+Đã chuyển thêm: `administration`.
+
+Mọi module còn lại đã chuyển trong [Ticket 119](../../supporting/plan/tasks/todo/119-migrate-all-modules-to-plain-layout.md): `user-profile`, `cart`, `checkout`, `inventory`, `payment` (kèm chia `data/prisma/` và `data/gateways/{momo,vnpay}/`), `voucher`, và phần gốc cùng các feature của `catalog` (kèm làm phẳng `category/models/`, chia `category/data/{prisma,translation}/`, chuyển các `*.service.spec.ts` trong `infrastructure/` về `services/`). Không còn thư mục tên cũ; lint chặn tạo lại.

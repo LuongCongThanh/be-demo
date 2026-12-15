@@ -83,7 +83,7 @@ Webhook (VNPay, MoMo, GHN) **không** bị rate limit chung và không cần Red
 Các mục 1–8 là thiết kế mục tiêu. Cơ chế dùng chung chưa có hoặc khác trong code:
 
 - Redis fail-closed, cache `session_version`, IP HMAC và che PII tập trung chưa có. Rate limit chạy trong bộ nhớ process, chưa khoá theo IP + email ([03-api.md §1](./03-api.md#1-request-pipeline)).
-- Kiểm chữ ký VNPay/MoMo có code trong `src/modules/payment/infrastructure/` nhưng chưa route IPN/webhook nào gọi tới.
+- Kiểm chữ ký VNPay/MoMo có code trong `src/modules/payment/data/gateways/` nhưng chưa route IPN/webhook nào gọi tới.
 - `OwnedResource`/`OwnershipGuard` có code và unit spec nhưng chưa route nào gắn.
 - Chỉ Tài khoản `ACTIVE` được đăng nhập, refresh (refresh khoá dòng `users` rồi đọc lại trạng thái và `session_version`) và dùng access token (`JwtStrategy`); `PENDING` là Chờ kích hoạt, chưa có mật khẩu. Đăng ký, gửi lại Link kích hoạt và quên mật khẩu phát link `auth_email_tokens` dùng ở `POST /auth/set-password` (Ticket 96, 103); mã 6 chữ số đã gỡ. Chống dò email ở các route này chỉ dựa trên phản hồi giống nhau và `EmailThrottlerGuard` trong bộ nhớ. Kiểm `session_version` đọc thẳng PostgreSQL, chưa có cache Redis.
 - Luồng xác thực còn chạy theo cách trước [ADR 0022](../adr/0022-two-fixed-roles-and-link-based-activation.md) (chuyển dữ liệu cũ, Google chưa thu đồng ý...): danh sách duy nhất ở [modules/auth.md §10](./modules/auth.md#10-hiện-trạng-triển-khai-as-built).

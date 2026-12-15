@@ -4,7 +4,7 @@ import { AuthorizeAccountType } from '#src/security/authorization/account-type/a
 import { API_TAGS } from '#src/common/swagger/api-tags.js';
 import { CurrentUser } from '#src/security/authentication/current-user.decorator.js';
 import type { JwtPayload } from '#src/security/contracts/jwt-payload.js';
-import { CustomerProfileService } from '#src/modules/user-profile/application/customer-profile.service.js';
+import { CustomerProfileService } from '#src/modules/user-profile/services/customer-profile.service.js';
 import { CustomerAddressDto } from '#src/modules/user-profile/storefront/dto/customer-address.dto.js';
 import { CustomerAddressResponseDto } from '#src/modules/user-profile/storefront/dto/customer-address-response.dto.js';
 import { toCustomerAddressResponse } from '#src/modules/user-profile/storefront/mappers/customer-address-response.mapper.js';

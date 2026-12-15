@@ -7,7 +7,7 @@ Tài liệu này dành cho **dev trong team tự đọc và tự viết code**. 
 ## 1. Kiến trúc tổng quan
 
 ```
-Lỗi nghiệp vụ đã biết trước → domain/application ném lỗi từ bộ lỗi chung `src/common/errors/`;
+Lỗi nghiệp vụ đã biết trước → `models/`/`services/` ném lỗi từ bộ lỗi chung `src/common/errors/`;
                               AllExceptionsFilter đổi sang HTTP (tầng HTTP vẫn được ném HTTP exception)
 Prisma error được hỗ trợ    → AllExceptionsFilter tự map sang HTTP status tương ứng
 Lỗi không lường trước       → AllExceptionsFilter bắt, trả 500 generic, log stack
@@ -47,7 +47,7 @@ Lỗi nghiệp vụ (`src/common/errors/business-errors.ts`), đổi sang HTTP �
 | `NotFoundError`        | 404  | Tài nguyên không có hoặc không được thấy                                                        | Giỏ, Biến thể, địa chỉ, Tính thử không tồn tại                                                                                                    |
 | `ConflictError`        | 409  | Trạng thái hiện tại không cho phép thao tác: trùng, hết hàng, dữ liệu đã đổi, request song song | Hết hàng khi thêm vào giỏ (`cart.service.ts`); Tính thử hết hạn hoặc lệch fingerprint, vượt hạn mức COD, `Idempotency-Key` dùng lại với body khác |
 | `UnprocessableError`   | 422  | Request đúng dạng nhưng tài nguyên ngoài chưa sẵn sàng                                          | Gắn ảnh khi file chưa upload hoặc sai định dạng/kích thước (`admin-product-image.service.ts`, `admin-category-image.service.ts`)                  |
-| `UnavailableError`     | 503  | Dịch vụ ngoài lỗi hoặc thiếu cấu hình                                                           | Cổng VNPay/MoMo lỗi hoặc thiếu biến `VNPAY_*`/`MOMO_*` (`modules/payment/infrastructure/`)                                                        |
+| `UnavailableError`     | 503  | Dịch vụ ngoài lỗi hoặc thiếu cấu hình                                                           | Cổng VNPay/MoMo lỗi hoặc thiếu biến `VNPAY_*`/`MOMO_*` (`modules/payment/data/gateways/`)                                                         |
 
 Lỗi HTTP ném ở tầng HTTP (không phải `BusinessError`) giữ status của Nest:
 
@@ -87,9 +87,9 @@ Mỗi request HTTP được gắn 1 `requestId` (UUID) ngay từ `RequestIdMiddl
 
 ## 5. Khi nào tự ném lỗi ở service (không dựa vào filter)
 
-Nếu lỗi nghiệp vụ đã biết trước (trùng field unique, còn record con tham chiếu, sai business rule...), ném rõ ràng ở service kèm message cụ thể bằng bộ lỗi chung `src/common/errors/`: `NotFoundError` (404), `ConflictError` (409), `InvalidInputError` (400), `UnprocessableError` (422), `UnauthenticatedError` (401), `ForbiddenError` (403), `UnavailableError` (503), hoặc lớp con của chúng. `domain/` và `application/` không import HTTP exception của `@nestjs/common`; `AllExceptionsFilter` đổi lỗi chung sang HTTP ở **một chỗ duy nhất** (cùng mã, `message` và shape response). Không để rơi xuống filter với message Prisma generic. Pre-check (unique, FK) vẫn không thay thế constraint ở DB — filter là lớp bảo vệ cuối cùng, không phải lớp duy nhất.
+Nếu lỗi nghiệp vụ đã biết trước (trùng field unique, còn record con tham chiếu, sai business rule...), ném rõ ràng ở service kèm message cụ thể bằng bộ lỗi chung `src/common/errors/`: `NotFoundError` (404), `ConflictError` (409), `InvalidInputError` (400), `UnprocessableError` (422), `UnauthenticatedError` (401), `ForbiddenError` (403), `UnavailableError` (503), hoặc lớp con của chúng. `models/` và `services/` không import HTTP exception của `@nestjs/common`; `AllExceptionsFilter` đổi lỗi chung sang HTTP ở **một chỗ duy nhất** (cùng mã, `message` và shape response). Không để rơi xuống filter với message Prisma generic. Pre-check (unique, FK) vẫn không thay thế constraint ở DB — filter là lớp bảo vệ cuối cùng, không phải lớp duy nhất.
 
-Tầng HTTP (controller, guard, strategy trong `admin/`, `storefront/`, `presentation/`) vẫn được ném HTTP exception của NestJS. Chi tiết: [module-architecture-conventions.md §5](module-architecture-conventions.md#5-xử-lý-lỗi).
+Tầng HTTP (controller, guard, strategy trong `admin/`, `storefront/`, `api/`) vẫn được ném HTTP exception của NestJS. Chi tiết: [module-architecture-conventions.md §5](module-architecture-conventions.md#5-xử-lý-lỗi).
 
 ## 6. Khi nào tự `try/catch` trong service
 

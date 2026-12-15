@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "TC-LAYOUT-009",
+  "title": "TC-LAYOUT-009: e2e suite passes on be_demo_test",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 72.4,
+  "files": [],
+  "collectedAt": "2026-12-14T16:29:31.162Z"
+}

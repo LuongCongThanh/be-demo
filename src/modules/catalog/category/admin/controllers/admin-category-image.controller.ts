@@ -4,13 +4,13 @@ import { Authorize } from '#src/security/authorization/permissions/authorize.dec
 import { Permission } from '#src/security/contracts/permission.enum.js';
 import { API_TAGS } from '#src/common/swagger/api-tags.js';
 import { ApiErrorResponses } from '#src/common/swagger/api-error-responses.decorator.js';
-import { AdminCategoryImageService } from '#src/modules/catalog/category/application/admin-category-image.service.js';
+import { AdminCategoryImageService } from '#src/modules/catalog/category/services/admin-category-image.service.js';
 import { ImageStorage } from '#src/infrastructure/storage/storage.port.js';
 import { adminCategory } from '#src/modules/catalog/category/admin/mappers/category-response.mapper.js';
-import { CategoryImageSlot } from '#src/modules/catalog/category/domain/image/category-image-slot.enum.js';
+import { CategoryImageSlot } from '#src/modules/catalog/category/models/image/category-image-slot.enum.js';
 import { PresignCategoryImageDto, SetCategoryImageDto } from '#src/modules/catalog/category/admin/dto/image/category-image.dto.js';
 import { CategoryResponseDto } from '#src/modules/catalog/category/admin/dto/category/category-response.dto.js';
-import { PresignedImageUploadResponseDto } from '#src/modules/catalog/product/presentation/presigned-image-upload-response.dto.js';
+import { PresignedImageUploadResponseDto } from '#src/modules/catalog/product/api/dto/presigned-image-upload-response.dto.js';
 
 @ApiTags(API_TAGS.ADMIN_CATEGORIES.name)
 @Authorize(Permission.CATALOG_CATEGORY_MANAGE)

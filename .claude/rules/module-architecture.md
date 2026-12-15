@@ -12,32 +12,34 @@ Every module in `src/modules` uses one Hexagonal architecture. No module is exem
 
 ## Folder layout (create a folder only when it has a file)
 
-- `domain/`: pure business rules, constants, and Domain Models declared as plain `type`/`interface` (no classes with behavior, no NestJS, no Prisma).
-- `application/`: services/use cases and `ports/`. Do not repeat `application/` inside surface folders.
-- `infrastructure/`: Prisma adapters (`prisma-<name>.repository.ts`) and other technology adapters.
-- `presentation/`: HTTP pieces used by both surfaces (strategy, interceptor, guard, a DTO whose meaning is identical for both), including `controllers/` and `dto/` of routes shared by both surfaces such as `/auth/*` (ADR 0023).
-- `admin/` (the Back-office surface, not the Admin role) and `storefront/`: only `controllers/`, `dto/`, `mappers/`, and surface-specific guards.
+- `models/`: pure business rules, constants, and Domain Models declared as plain `type`/`interface` (no classes with behavior, no NestJS, no Prisma).
+- `services/`: services/use cases and `contracts/` (ports). Do not repeat `services/` inside surface folders.
+- `data/`: Prisma adapters (`prisma-<name>.repository.ts`) and other technology adapters.
+- `api/`: HTTP pieces used by both surfaces (strategy, interceptor, guard, a DTO whose meaning is identical for both), including `controllers/` and `dto/` of routes shared by both surfaces such as `/auth/*` (ADR 0023).
+- `admin/` (the Back-office surface, not the Admin role) and `storefront/`: only `controllers/`, `dto/`, `mappers/`, `decorators/`, and surface-specific guards.
+- `utils/` (every `*.util.ts`) and `testing/` (shared test fakes and providers) at the module root (`catalog`: the feature root).
 - `<module>.module.ts`. A multi-feature module (`catalog`) repeats the layout inside each feature. Only Category splits Core/Admin/Storefront Nest modules.
-- ADR 0024 renames the layer folders, one module at a time when a feature touches it (done: `auth`): `presentation/` → `api/`, `application/` → `services/`, `application/ports/` → `services/contracts/`, `domain/` → `models/`, `infrastructure/` → `data/`. Every rule in this file applies to the new names. A module with `services/` is migrated; use the new names there and when you migrate a module.
-- In a migrated module: keep `services/` flat up to 8 services, else group by use case (`services/login/`), with shared files, `<module>.service.ts` and `contracts/` at the `services/` root; per ADR 0029, put every `*.util.ts` in one `utils/` folder at the module root (it never imports the module's own `api/`, `admin/`, `storefront/` or `data/`) and other helper kinds in a plural folder inside the layer that uses them (`api/decorators/`, `admin/mappers/`), created from the first file; split `data/` by technology (`data/prisma/`, `data/google/`) once it uses two or more; never nest `models/models/`; DB-backed tests are integration tests in `test/` as `*.e2e-spec.ts` (never next to the service: `npm test` runs every `*.spec.ts` without a DB).
+- The folder names are ADR 0024's; never create `application/`, `domain/`, `infrastructure/` or `presentation/` under `src/modules/` (`npm run lint:boundaries:check` fails).
+- Keep `services/` flat up to 8 services, else group by use case (`services/login/`), with shared files, `<module>.service.ts` and `contracts/` at the `services/` root; per ADR 0029, `utils/` never imports the module's own `api/`, `admin/`, `storefront/` or `data/`, and other helper kinds go in a plural folder inside the layer that uses them (`api/decorators/`, `admin/mappers/`), created from the first file; split `data/` by technology (`data/prisma/`, `data/gateways/`) once it uses two or more; never nest `models/models/`.
+- A spec sits next to the file it tests. A service spec that runs the real adapter on a mocked Prisma client sits in `services/` as `*.spec.ts`; an adapter spec stays in `data/`. No spec moves to `test/`: tests that need a real DB are `*.e2e-spec.ts` in `test/` (`npm test` runs every `*.spec.ts` without a DB).
 
 ## Ports and DI
 
 - Services never use `PrismaService` or `#src/generated/**`. All database access goes through a Persistence Port; by default one port per feature, split only when a port serves unrelated use-case groups.
 - Declare a port as an `abstract class` used as both type and DI token: `constructor(private readonly carts: CartRepository) {}`, bound with `{ provide: CartRepository, useExisting: PrismaCartRepository }` in the module. Do not add `Symbol` tokens or `@Inject(TOKEN)`.
 - Ports never expose Prisma types; adapters map Prisma records to Domain Models.
-- Mail, Storage, AuditLog, and Idempotency use one shared port next to their code in `src/infrastructure/` (`*.port.ts`); modules do not wrap them again. I/O owned by one module (for example Google `OAuth2Client`) gets a port in that module's `application/ports/`. Pure in-process libraries (`JwtService` signing) need no port.
+- Mail, Storage, AuditLog, and Idempotency use one shared port next to their code in `src/infrastructure/` (`*.port.ts`); modules do not wrap them again. I/O owned by one module (for example Google `OAuth2Client`) gets a port in that module's `services/contracts/`. Pure in-process libraries (`JwtService` signing) need no port.
 
 ## Errors
 
-- `domain/` and `application/` throw only the shared business errors from `src/common/errors/` (`NotFoundError`, `ConflictError`, `InvalidInputError`, `UnprocessableError`, `UnauthenticatedError`, `ForbiddenError`, `UnavailableError`) or subclasses; `AllExceptionsFilter` maps them to HTTP. Keep the existing status codes and messages.
-- `admin/`, `storefront/`, and `presentation/` (controllers, guards, strategies) may throw NestJS HTTP exceptions.
+- `models/` and `services/` throw only the shared business errors from `src/common/errors/` (`NotFoundError`, `ConflictError`, `InvalidInputError`, `UnprocessableError`, `UnauthenticatedError`, `ForbiddenError`, `UnavailableError`) or subclasses; `AllExceptionsFilter` maps them to HTTP. Keep the existing status codes and messages.
+- `admin/`, `storefront/`, and `api/` (controllers, guards, strategies) may throw NestJS HTTP exceptions.
 - The filter keeps mapping Prisma errors as a safety net; an adapter catches a Prisma error only to raise a specific business message.
 
 ## Transactions
 
-- Services open a transaction with the project's `TransactionRunner` port: `await this.transactionRunner.run(async () => { ... })`. Adapters join the active transaction automatically (implemented with `@nestjs-cls/transactional` inside `infrastructure/` only).
-- Do not pass `tx` through ports, do not use `@Transactional()` in services, and do not import `nestjs-cls` outside `infrastructure/`.
+- Services open a transaction with the project's `TransactionRunner` port: `await this.transactionRunner.run(async () => { ... })`. Adapters join the active transaction automatically (implemented with `@nestjs-cls/transactional` inside `src/infrastructure/` only).
+- Do not pass `tx` through ports, do not use `@Transactional()` in services, and do not import `nestjs-cls` outside `src/infrastructure/`.
 - A nested `run()` joins the outer transaction.
 - Never send mail, upload files, or call external providers inside `run()`; do it after commit or through the outbox (ADR-0003).
 - Row locks (`SELECT ... FOR UPDATE`) live in the adapter of the module that owns the table; callers request them with `{ lockForUpdate: true }`.
@@ -45,9 +47,9 @@ Every module in `src/modules` uses one Hexagonal architecture. No module is exem
 ## Boundaries between modules and features
 
 - Only the owning module writes or reads its tables (ownership matrix: `docs/canonical/architecture/11-database.md` §1).
-- Module A may import from module B only `#src/modules/<b>/<b>.module.js` and B's single public class `#src/modules/<b>/application/<b>.service.js`. Public classes contain only methods other modules need, return plain types, and are the only provider B exports for business use.
+- Module A may import from module B only `#src/modules/<b>/<b>.module.js` and B's single public class `#src/modules/<b>/services/<b>.service.js`. Public classes contain only methods other modules need, return plain types, and are the only provider B exports for business use.
 - Allowed call direction: checkout → catalog, inventory, voucher, payment, auth; cart → catalog, inventory, auth; user-profile → auth; catalog → inventory; inventory, voucher and payment call no business module (checkout orchestrates online payment: IPN, settlement and expiry live in checkout).
-- Inside one module, feature X may import only `domain/`, `presentation/` and `application/<y>.service.ts` (Y's public service) of feature Y; never Y's `ports/`, `infrastructure/` or other `application/` files.
+- Inside one module, feature X may import only `models/`, `api/` and `services/<y>.service.ts` (Y's public service) of feature Y; never Y's `services/contracts/`, `data/` or other `services/` files.
 - `common/`, `infrastructure/`, and `security/` never import `modules/`.
 
 ## File size
@@ -63,5 +65,5 @@ Every module in `src/modules` uses one Hexagonal architecture. No module is exem
 ## Shared pieces
 
 - `src/common/errors/business-errors.ts` (the seven business errors) and `AllExceptionsFilter` mapping them.
-- `TransactionRunner` (`src/infrastructure/database/transaction-runner.port.ts`, `run(work, opts?)` with `isolationLevel`/`timeout`/`maxWait`), implemented with `nestjs-cls` in `infrastructure/database/`.
+- `TransactionRunner` (`src/infrastructure/database/transaction-runner.port.ts`, `run(work, opts?)` with `isolationLevel`/`timeout`/`maxWait`), implemented with `nestjs-cls` in `src/infrastructure/database/`.
 - Shared ports: `MailSender`, `ImageStorage`, `AuditLog`, `IdempotencyStore` (`*.port.ts` next to their adapters).

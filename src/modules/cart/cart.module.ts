@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
-import { CartMergeService } from '#src/modules/cart/application/cart-merge.service.js';
-import { CartViewService } from '#src/modules/cart/application/cart-view.service.js';
-import { CartService } from '#src/modules/cart/application/cart.service.js';
-import { CartRepository } from '#src/modules/cart/application/ports/cart.repository.js';
-import { PrismaCartRepository } from '#src/modules/cart/infrastructure/prisma-cart.repository.js';
+import { CartMergeService } from '#src/modules/cart/services/cart-merge.service.js';
+import { CartViewService } from '#src/modules/cart/services/cart-view.service.js';
+import { CartService } from '#src/modules/cart/services/cart.service.js';
+import { CartRepository } from '#src/modules/cart/services/contracts/cart.repository.js';
+import { PrismaCartRepository } from '#src/modules/cart/data/prisma-cart.repository.js';
 import { CartController } from '#src/modules/cart/storefront/controllers/cart.controller.js';
 import { CatalogModule } from '#src/modules/catalog/catalog.module.js';
 import { AuthModule } from '#src/modules/auth/auth.module.js';

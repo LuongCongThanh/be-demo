@@ -6,18 +6,17 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
-import { buildOxlintConfig } from '../generate-oxlint-boundaries.js';
+import { buildOxlintConfig, findLegacyFolders } from '../generate-oxlint-boundaries.js';
 
 // The package's JS entry run with node: the `.bin` shim is `oxlint.cmd` on Windows, which spawnSync cannot run without a shell.
 const OXLINT = join(dirname(fileURLToPath(import.meta.url)), '../../node_modules/oxlint/bin/oxlint');
 const work = mkdtempSync(join(tmpdir(), 'oxlint-boundary-probe-'));
 afterAll(() => rmSync(work, { recursive: true, force: true }));
 
-// `delta` and feature `shop/tag` use the ADR 0024 folder names (models/, services/, data/, api/); the rest the legacy ones.
+// Every module and feature uses the ADR 0024 folder names (models/, services/, services/contracts/, data/, api/).
 const config = buildOxlintConfig({
   modules: ['alpha', 'beta', 'delta', 'gamma', 'shop'],
   features: { shop: ['cat', 'prod', 'tag'] },
-  plainLayout: ['delta', 'shop/tag'],
 });
 
 let seq = 0;
@@ -58,91 +57,91 @@ function lint(files: Record<string, string>): Record<string, string[]> {
 const imp = (spec: string, names = 'x') => `import { ${names} } from '${spec}';\nvoid ${names.split(',')[0]!.trim()};\n`;
 const one = (path: string, content: string) => lint({ [path]: content })[path];
 
-describe('rule 1: domain/ is pure', () => {
+describe('rule 1: models/ is pure', () => {
   it.each(['@nestjs/common', '#src/infrastructure/database/prisma.service.js', '#src/generated/prisma/client.js'])('rejects %s', (spec) =>
-    expect(one('src/modules/alpha/domain/a.ts', imp(spec))).toContain('L1'),
+    expect(one('src/modules/alpha/models/a.ts', imp(spec))).toContain('L1'),
   );
-  it('allows a sibling domain import and node builtins', () => {
-    expect(one('src/modules/alpha/domain/a.ts', imp('#src/modules/alpha/domain/b.js') + imp('node:fs'))).toEqual([]);
+  it('allows a sibling models import and node builtins', () => {
+    expect(one('src/modules/alpha/models/a.ts', imp('#src/modules/alpha/models/b.js') + imp('node:fs'))).toEqual([]);
   });
 });
 
-describe('rule 2: application/ goes through ports', () => {
+describe('rule 2: services/ goes through contracts', () => {
   it.each([
     '#src/generated/prisma/client.js',
     '#src/infrastructure/database/prisma.service.js',
     'nestjs-cls',
     '@nestjs-cls/transactional',
     '#src/infrastructure/mail/smtp-mail.adapter.js',
-    '#src/modules/alpha/infrastructure/prisma-alpha.repository.js',
-  ])('rejects %s', (spec) => expect(one('src/modules/alpha/application/s.ts', imp(spec))).toContain('L2'));
+    '#src/modules/alpha/data/prisma-alpha.repository.js',
+  ])('rejects %s', (spec) => expect(one('src/modules/alpha/services/s.ts', imp(spec))).toContain('L2'));
   it('does not let a port allowance re-include another module or feature (rules 5 and 6 stay on)', () => {
-    expect(one('src/modules/alpha/application/s.ts', imp('#src/modules/beta/infrastructure/beta.port.js'))).toContain('L5');
-    expect(one('src/modules/shop/cat/application/s.ts', imp('#src/modules/shop/prod/infrastructure/x.port.js'))).toContain('L6');
+    expect(one('src/modules/alpha/services/s.ts', imp('#src/modules/beta/data/beta.port.js'))).toContain('L5');
+    expect(one('src/modules/shop/cat/services/s.ts', imp('#src/modules/shop/prod/data/x.port.js'))).toContain('L6');
   });
   it('allows shared *.port.js and its own ports', () => {
-    const code = imp('#src/infrastructure/database/transaction-runner.port.js') + imp('#src/modules/alpha/application/ports/p.js');
-    expect(one('src/modules/alpha/application/s.ts', code)).toEqual([]);
+    const code = imp('#src/infrastructure/database/transaction-runner.port.js') + imp('#src/modules/alpha/services/contracts/p.js');
+    expect(one('src/modules/alpha/services/s.ts', code)).toEqual([]);
   });
 });
 
-describe('rule 3: no HTTP exceptions in domain/ and application/', () => {
-  it.each(['domain', 'application'])('rejects NotFoundException in %s', (layer) => {
+describe('rule 3: no HTTP exceptions in models/ and services/', () => {
+  it.each(['models', 'services'])('rejects NotFoundException in %s', (layer) => {
     const path = `src/modules/alpha/${layer}/a.ts`;
     expect(one(path, imp('@nestjs/common', 'NotFoundException'))).toContain('L3');
   });
   it.each(['GoneException', 'ServiceUnavailableException', 'MisdirectedException'])('rejects %s', (name) => {
-    expect(one('src/modules/alpha/domain/a.ts', imp('@nestjs/common', name))).toContain('L3');
+    expect(one('src/modules/alpha/models/a.ts', imp('@nestjs/common', name))).toContain('L3');
   });
-  it('allows other @nestjs/common names in application/', () => {
-    expect(one('src/modules/alpha/application/a.ts', imp('@nestjs/common', 'Injectable'))).toEqual([]);
+  it('allows other @nestjs/common names in services/', () => {
+    expect(one('src/modules/alpha/services/a.ts', imp('@nestjs/common', 'Injectable'))).toEqual([]);
   });
 });
 
 describe('rule 4: surfaces do not touch Prisma', () => {
-  it.each(['admin', 'storefront', 'presentation'])('rejects PrismaService and generated in %s', (dir) => {
+  it.each(['admin', 'storefront', 'api'])('rejects PrismaService and generated in %s', (dir) => {
     const path = `src/modules/alpha/${dir}/c.ts`;
     const code = imp('#src/infrastructure/database/prisma.service.js') + imp('#src/generated/prisma/client.js', 'y');
     expect(one(path, code)).toEqual(['L4']);
   });
-  it('allows application services', () => {
-    expect(one('src/modules/alpha/admin/c.ts', imp('#src/modules/alpha/application/alpha.service.js'))).toEqual([]);
+  it('allows services', () => {
+    expect(one('src/modules/alpha/admin/c.ts', imp('#src/modules/alpha/services/alpha.service.js'))).toEqual([]);
   });
 });
 
 describe('rule 5: modules only see each other through two files', () => {
-  const from = 'src/modules/alpha/application/s.ts';
-  it('allows beta.module.js and application/beta.service.js', () => {
-    expect(one(from, imp('#src/modules/beta/beta.module.js') + imp('#src/modules/beta/application/beta.service.js', 'y'))).toEqual([]);
+  const from = 'src/modules/alpha/services/s.ts';
+  it('allows beta.module.js and services/beta.service.js', () => {
+    expect(one(from, imp('#src/modules/beta/beta.module.js') + imp('#src/modules/beta/services/beta.service.js', 'y'))).toEqual([]);
   });
   it.each([
-    '#src/modules/beta/domain/rules.js',
-    '#src/modules/beta/application/other.js',
-    '#src/modules/beta/application/ports/p.js',
+    '#src/modules/beta/models/rules.js',
+    '#src/modules/beta/services/other.js',
+    '#src/modules/beta/services/contracts/p.js',
     '#src/modules/gamma/gamma.service.js',
   ])('rejects %s', (spec) => expect(one(from, imp(spec))).toContain('L5'));
   it('applies to files at the module root too', () => {
-    expect(one('src/modules/alpha/alpha.module.ts', imp('#src/modules/beta/domain/rules.js'))).toContain('L5');
+    expect(one('src/modules/alpha/alpha.module.ts', imp('#src/modules/beta/models/rules.js'))).toContain('L5');
   });
 });
 
 describe('rule 6: features see each other through three things', () => {
-  const from = 'src/modules/shop/cat/application/c.service.ts';
-  it('allows domain/, presentation/ and application/<y>.service.js', () => {
+  const from = 'src/modules/shop/cat/services/c.service.ts';
+  it('allows models/, api/ and services/<y>.service.js', () => {
     const code =
-      imp('#src/modules/shop/prod/domain/d.js') +
-      imp('#src/modules/shop/prod/presentation/p.js', 'y') +
-      imp('#src/modules/shop/prod/application/prod.service.js', 'z');
+      imp('#src/modules/shop/prod/models/d.js') +
+      imp('#src/modules/shop/prod/api/p.js', 'y') +
+      imp('#src/modules/shop/prod/services/prod.service.js', 'z');
     expect(one(from, code)).toEqual([]);
   });
   it.each([
-    '#src/modules/shop/prod/infrastructure/repo.js',
-    '#src/modules/shop/prod/application/ports/p.js',
-    '#src/modules/shop/prod/application/other.service.js',
+    '#src/modules/shop/prod/data/repo.js',
+    '#src/modules/shop/prod/services/contracts/p.js',
+    '#src/modules/shop/prod/services/other.service.js',
     '#src/modules/shop/prod/admin/c.js',
   ])('rejects %s', (spec) => expect(one(from, imp(spec))).toContain('L6'));
   it('allows a feature to import itself', () => {
-    expect(one(from, imp('#src/modules/shop/cat/domain/d.js'))).toEqual([]);
+    expect(one(from, imp('#src/modules/shop/cat/models/d.js'))).toEqual([]);
   });
 });
 
@@ -210,15 +209,15 @@ describe('rule 7: size and relative imports', () => {
 
 describe('overlapping groups keep every rule', () => {
   const guard = '#src/security/authorization/permissions/permissions.guard.js';
-  it('a domain file in a migrated module gets rules 1, 3, 5, 7 and permissions at once', () => {
+  it('a models file gets rules 1, 3, 5, 7 and permissions at once', () => {
     const code =
-      imp('@nestjs/common', 'BadRequestException') + imp('#src/modules/beta/domain/rules.js', 'y') + imp(guard, 'z') + imp('./sibling.js', 'w');
-    expect(one('src/modules/alpha/domain/a.ts', code)).toEqual(['L1', 'L3', 'L5', 'L7', 'permissions']);
+      imp('@nestjs/common', 'BadRequestException') + imp('#src/modules/beta/models/rules.js', 'y') + imp(guard, 'z') + imp('./sibling.js', 'w');
+    expect(one('src/modules/alpha/models/a.ts', code)).toEqual(['L1', 'L3', 'L5', 'L7', 'permissions']);
   });
-  it('a feature application file gets rules 2, 5, 6 and permissions at once', () => {
+  it('a feature services file gets rules 2, 5, 6 and permissions at once', () => {
     const code =
-      imp('nestjs-cls') + imp('#src/modules/beta/domain/rules.js', 'y') + imp('#src/modules/shop/prod/infrastructure/repo.js', 'z') + imp(guard, 'w');
-    expect(one('src/modules/shop/cat/application/c.service.ts', code)).toEqual(['L2', 'L5', 'L6', 'permissions']);
+      imp('nestjs-cls') + imp('#src/modules/beta/models/rules.js', 'y') + imp('#src/modules/shop/prod/data/repo.js', 'z') + imp(guard, 'w');
+    expect(one('src/modules/shop/cat/services/c.service.ts', code)).toEqual(['L2', 'L5', 'L6', 'permissions']);
   });
   it('permissions are enforced in every module and only src/security/authorization may import the guard', () => {
     expect(one('src/modules/gamma/s.ts', imp(guard))).toEqual(['permissions']);
@@ -226,7 +225,7 @@ describe('overlapping groups keep every rule', () => {
   });
 });
 
-describe('ADR 0024 folder names get the same rules', () => {
+describe('group folders in services/ and data/ keep the rules', () => {
   it('rule 1 and 3 apply to models/', () => {
     expect(one('src/modules/delta/models/m.ts', imp('@nestjs/common', 'NotFoundException'))).toEqual(['L1', 'L3']);
   });
@@ -241,13 +240,13 @@ describe('ADR 0024 folder names get the same rules', () => {
   it('rule 4 applies to api/', () => {
     expect(one('src/modules/delta/api/c.ts', imp('#src/infrastructure/database/prisma.service.js'))).toEqual(['L4']);
   });
-  it('rule 5: other modules see services/delta.service.js, not application/', () => {
-    expect(one('src/modules/alpha/application/s.ts', imp('#src/modules/delta/services/delta.service.js'))).toEqual([]);
-    expect(one('src/modules/alpha/application/s.ts', imp('#src/modules/delta/services/login/s.js'))).toContain('L5');
-    expect(one('src/modules/alpha/application/s.ts', imp('#src/modules/delta/application/delta.service.js'))).toContain('L5');
+  it('rule 5: other modules see services/delta.service.js, not the old application/ path', () => {
+    expect(one('src/modules/alpha/services/s.ts', imp('#src/modules/delta/services/delta.service.js'))).toEqual([]);
+    expect(one('src/modules/alpha/services/s.ts', imp('#src/modules/delta/services/login/s.js'))).toContain('L5');
+    expect(one('src/modules/alpha/services/s.ts', imp('#src/modules/delta/application/delta.service.js'))).toContain('L5');
   });
-  it('rule 6: a legacy feature sees models/, api/ and services/<y>.service.js of a migrated feature', () => {
-    const from = 'src/modules/shop/cat/application/c.service.ts';
+  it('rule 6: a feature sees models/, api/ and services/<y>.service.js of another feature', () => {
+    const from = 'src/modules/shop/cat/services/c.service.ts';
     const ok =
       imp('#src/modules/shop/tag/models/t.js') +
       imp('#src/modules/shop/tag/api/p.js', 'y') +
@@ -255,5 +254,35 @@ describe('ADR 0024 folder names get the same rules', () => {
     expect(one(from, ok)).toEqual([]);
     expect(one(from, imp('#src/modules/shop/tag/services/contracts/r.js'))).toContain('L6');
     expect(one(from, imp('#src/modules/shop/tag/data/r.js'))).toContain('L6');
+  });
+});
+
+describe('service specs run the real adapter (ticket 119, decision 7)', () => {
+  it('a services/ spec may import its own data/ adapter, shared infrastructure and Prisma generated types', () => {
+    const code =
+      imp('#src/modules/delta/data/prisma/prisma-delta.repository.js') +
+      imp('#src/infrastructure/database/testing/fake.js', 'y') +
+      imp('#src/generated/prisma/client.js', 'z');
+    expect(one('src/modules/delta/services/delta.service.spec.ts', code)).toEqual([]);
+  });
+  it('a services/ spec still may not import PrismaService, nestjs-cls or another module', () => {
+    const code = imp('#src/infrastructure/database/prisma.service.js') + imp('nestjs-cls', 'w') + imp('#src/modules/beta/data/r.js', 'y');
+    expect(one('src/modules/delta/services/delta.service.spec.ts', code)).toEqual(['L2', 'L5']);
+  });
+});
+
+describe('old layer folder names are rejected', () => {
+  const tree = (dirs: string[]) => {
+    const root = join(work, `tree-${seq++}`);
+    for (const d of dirs) mkdirSync(join(root, d), { recursive: true });
+    return root;
+  };
+  it('finds nothing when every scope uses the new names', () => {
+    expect(
+      findLegacyFolders(tree(['alpha/services/contracts', 'alpha/models', 'alpha/data/prisma', 'shop/cat/api/dto', 'shop/cat/testing'])),
+    ).toEqual([]);
+  });
+  it.each(['application', 'domain', 'infrastructure', 'presentation'])('reports %s in a module and in a feature', (name) => {
+    expect(findLegacyFolders(tree([`alpha/${name}`, `shop/cat/${name}/x`, 'shop/cat/services']))).toEqual([`alpha/${name}`, `shop/cat/${name}`]);
   });
 });

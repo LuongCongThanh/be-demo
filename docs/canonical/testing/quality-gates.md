@@ -29,17 +29,17 @@ Một gate fail thì không merge (PR) hoặc không release, dù điểm audit 
 
 ## Metric
 
-| Metric                        | Ngưỡng                                                                                                                  | Ghi chú                                                        |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| Coverage unit                 | Ngưỡng riêng cho toàn `src/`, cho `domain/` và cho `application/`, đặt ở `coverage.thresholds` trong `vitest.config.ts` | Sàn chống tụt, không phải mục tiêu; `test:cov` đỏ khi dưới sàn |
-| Mutation score                | ≥ 75% trên phạm vi mutation                                                                                             | **Chưa triển khai**; không chặn PR khi có                      |
-| Luật P0 đã build có test PASS | 100%                                                                                                                    | Đo từ traceability                                             |
-| Luật P1 đã build có test PASS | Theo dõi, hướng tới 100%                                                                                                |                                                                |
-| Flaky rate                    | < 1%, hướng tới 0                                                                                                       | Flaky = pass/fail khác nhau khi code và dữ liệu không đổi      |
-| Thời gian CI của PR           | Theo dõi; cảnh báo khi một job vượt 15 phút                                                                             | Không bỏ test P0 để CI nhanh hơn                               |
-| Lỗi lọt                       | Theo dõi                                                                                                                | Mỗi lỗi lọt có regression test khi khả thi                     |
+| Metric                        | Ngưỡng                                                                                                               | Ghi chú                                                        |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Coverage unit                 | Ngưỡng riêng cho toàn `src/`, cho `models/` và cho `services/`, đặt ở `coverage.thresholds` trong `vitest.config.ts` | Sàn chống tụt, không phải mục tiêu; `test:cov` đỏ khi dưới sàn |
+| Mutation score                | ≥ 75% trên phạm vi mutation                                                                                          | **Chưa triển khai**; không chặn PR khi có                      |
+| Luật P0 đã build có test PASS | 100%                                                                                                                 | Đo từ traceability                                             |
+| Luật P1 đã build có test PASS | Theo dõi, hướng tới 100%                                                                                             |                                                                |
+| Flaky rate                    | < 1%, hướng tới 0                                                                                                    | Flaky = pass/fail khác nhau khi code và dữ liệu không đổi      |
+| Thời gian CI của PR           | Theo dõi; cảnh báo khi một job vượt 15 phút                                                                          | Không bỏ test P0 để CI nhanh hơn                               |
+| Lỗi lọt                       | Theo dõi                                                                                                             | Mỗi lỗi lọt có regression test khi khả thi                     |
 
-Ngưỡng coverage chỉ ghi ở `vitest.config.ts`. Coverage chỉ đo unit test; controller, adapter và bootstrap được e2e phủ nên phần ngoài `domain/` và `application/` có sàn thấp hơn. Chỉ tăng ngưỡng khi số thực tế đã vượt ổn định qua nhiều PR; không bao giờ hạ.
+Ngưỡng coverage chỉ ghi ở `vitest.config.ts`. Coverage chỉ đo unit test; controller, adapter và bootstrap được e2e phủ nên phần ngoài `models/` và `services/` có sàn thấp hơn. Chỉ tăng ngưỡng khi số thực tế đã vượt ổn định qua nhiều PR; không bao giờ hạ.
 
 **Phạm vi mutation**, chỉ logic tiền và Tồn kho:
 

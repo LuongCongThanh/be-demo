@@ -1,5 +1,5 @@
-import { DEFAULT_COD_LIMIT } from '#src/modules/checkout/domain/checkout-pricing.js';
-import type { CheckoutQuoteResult, OrderConfirmation } from '#src/modules/checkout/domain/checkout.model.js';
+import { DEFAULT_COD_LIMIT } from '#src/modules/checkout/models/checkout-pricing.js';
+import type { CheckoutQuoteResult, OrderConfirmation } from '#src/modules/checkout/models/checkout.model.js';
 import type { CheckoutQuoteResponseDto } from '#src/modules/checkout/storefront/dto/checkout-quote-response.dto.js';
 import type { PlacedOrderResponseDto } from '#src/modules/checkout/storefront/dto/placed-order-response.dto.js';
 

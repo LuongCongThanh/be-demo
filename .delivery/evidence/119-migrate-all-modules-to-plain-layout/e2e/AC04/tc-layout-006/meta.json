@@ -1,0 +1,11 @@
+{
+  "ac": "AC04",
+  "test": "TC-LAYOUT-006",
+  "title": "TC-LAYOUT-006: the seven boundary rules hold on the new names (probe suite)",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 3.6,
+  "files": [],
+  "collectedAt": "2026-12-14T16:29:31.162Z"
+}

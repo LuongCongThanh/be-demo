@@ -1,7 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
-import { AdminInventoryService } from '#src/modules/inventory/application/admin-inventory.service.js';
+import { AdminInventoryService } from '#src/modules/inventory/services/admin-inventory.service.js';
 import { createTestApp } from '../support/create-test-app.js';
 
 describe('Stock count confirmation on PostgreSQL (e2e)', () => {

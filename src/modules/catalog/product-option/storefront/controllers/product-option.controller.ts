@@ -1,9 +1,9 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { API_TAGS } from '#src/common/swagger/api-tags.js';
-import { ProductOptionService } from '#src/modules/catalog/product-option/application/product-option.service.js';
-import { SizeResponseDto } from '#src/modules/catalog/product-option/presentation/size-response.dto.js';
-import { ColorResponseDto } from '#src/modules/catalog/product-option/presentation/color-response.dto.js';
+import { ProductOptionService } from '#src/modules/catalog/product-option/services/product-option.service.js';
+import { SizeResponseDto } from '#src/modules/catalog/product-option/api/dto/size-response.dto.js';
+import { ColorResponseDto } from '#src/modules/catalog/product-option/api/dto/color-response.dto.js';
 
 /** Storefront filter options — công khai, chỉ mục không ẩn. */
 @ApiTags(API_TAGS.STOREFRONT_PRODUCT_OPTIONS.name)

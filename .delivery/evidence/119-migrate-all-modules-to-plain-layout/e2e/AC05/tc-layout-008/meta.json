@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "TC-LAYOUT-008",
+  "title": "TC-LAYOUT-008: npm test runs 796 tests (789 on HEAD + 7 new probes)",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 15,
+  "files": [],
+  "collectedAt": "2026-12-14T16:29:31.162Z"
+}

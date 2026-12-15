@@ -147,7 +147,7 @@ sequenceDiagram
 3. Ghi `audit_logs` (`action = order.contact-update`, `before`/`after` chỉ gồm trường đổi, `actor_user_id`).
 4. Việc đổi số điện thoại liên hệ không thay đổi chủ Tài khoản và không mở quyền truy cập đơn cho người khác; yêu cầu hỗ trợ đối với hồ sơ lịch sử được xác minh riêng theo CMP-05.9.
 
-Lượt dùng Voucher không đổi: `voucher_usages.phone` là số lúc đặt và là cột BR-VCH-07 đếm ([`pricing-promotions` repository](../../../../src/modules/voucher/infrastructure/prisma-voucher.repository.ts) lọc theo `phone` của lượt dùng). Sau Bàn giao, sửa địa chỉ làm ở phía GHN, ngoài hệ thống.
+Lượt dùng Voucher không đổi: `voucher_usages.phone` là số lúc đặt và là cột BR-VCH-07 đếm ([`pricing-promotions` repository](../../../../src/modules/voucher/data/prisma-voucher.repository.ts) lọc theo `phone` của lượt dùng). Sau Bàn giao, sửa địa chỉ làm ở phía GHN, ngoài hệ thống.
 
 ### 5.5. Lịch sử Hoàn hàng COD (BR-ORD-11)
 

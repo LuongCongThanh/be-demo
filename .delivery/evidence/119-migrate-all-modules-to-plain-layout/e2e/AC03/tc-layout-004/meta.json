@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "TC-LAYOUT-004",
+  "title": "TC-LAYOUT-004: payment and category data/ split by technology, category models/ flattened",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-14T16:29:31.162Z"
+}

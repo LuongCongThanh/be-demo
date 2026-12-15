@@ -1,9 +1,9 @@
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { CategoryTranslationService } from '#src/modules/catalog/category/application/category-translation.service.js';
-import type { CategoryTranslationClient } from '#src/modules/catalog/category/infrastructure/category-translation.client.js';
-import { PrismaCategoryTranslationJobRepository } from '#src/modules/catalog/category/infrastructure/prisma-category-translation-job.repository.js';
+import { CategoryTranslationService } from '#src/modules/catalog/category/services/category-translation.service.js';
+import type { CategoryTranslationClient } from '#src/modules/catalog/category/data/translation/category-translation.client.js';
+import { PrismaCategoryTranslationJobRepository } from '#src/modules/catalog/category/data/prisma/prisma-category-translation-job.repository.js';
 import type { PrismaTransactionHost } from '#src/infrastructure/database/cls-transaction-runner.js';
 import type { Prisma } from '#src/generated/prisma/client.js';
 import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
