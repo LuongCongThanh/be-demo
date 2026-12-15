@@ -1,0 +1,11 @@
+{
+  "ac": "AC04",
+  "test": "TC-CUST-021",
+  "title": "TC-CUST-021: two disables at once give one 200 and one 409, one Lần khoá and one audit",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-15T11:54:33.943Z"
+}

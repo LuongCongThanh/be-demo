@@ -5,7 +5,7 @@ import { ADMIN_PERMISSIONS, STAFF_PERMISSIONS, permissionsOf } from '#src/securi
 /**
  * Ma trận back-office ở docs/canonical/business/02-actors-permissions.md §3.2, ánh xạ sang enum `Permission`
  * đang có. Mỗi dòng "—" của Quản lý shop là một Quyền `STAFF` không có. Dòng ✅ chưa có route/Quyền (đơn
- * hàng, Khách hàng, kiểm kê...) thêm vào đây khi ticket tương ứng thêm Quyền (53, 65, 101).
+ * hàng, kiểm kê...) thêm vào đây khi ticket tương ứng thêm Quyền (53, 65).
  */
 const STAFF_DENIED_BY_MATRIX: ReadonlyArray<[row: string, permission: Permission]> = [
   ['Tạo, sửa, ẩn Sản phẩm và Biến thể', Permission.CATALOG_PRODUCT_MANAGE],
@@ -21,12 +21,26 @@ const STAFF_DENIED_BY_MATRIX: ReadonlyArray<[row: string, permission: Permission
 ];
 
 /** Quản lý shop xem hàng hoá để vận hành (Tồn kho, đơn hàng), không sửa. */
-const STAFF_GRANTED = [Permission.CATALOG_CATEGORY_VIEW, Permission.CATALOG_PRODUCT_OPTION_VIEW, Permission.CATALOG_PRODUCT_VIEW];
+const STAFF_GRANTED = [
+  Permission.CATALOG_CATEGORY_VIEW,
+  Permission.CATALOG_PRODUCT_OPTION_VIEW,
+  Permission.CATALOG_PRODUCT_VIEW,
+  Permission.ADMINISTRATION_CUSTOMER_ACCOUNT_VIEW,
+  Permission.ADMINISTRATION_CUSTOMER_ACCOUNT_MANAGE,
+];
 
 describe('role permissions', () => {
   it.each(STAFF_DENIED_BY_MATRIX)('STAFF lacks the permission of the "—" row "%s" (%s)', (_row, permission) => {
     expect(STAFF_PERMISSIONS).not.toContain(permission);
     expect(ADMIN_PERMISSIONS).toContain(permission);
+  });
+
+  it('TC-CUST-101 (AC01): STAFF and ADMIN hold both customer-account permissions, CUSTOMER holds neither', () => {
+    for (const permission of [Permission.ADMINISTRATION_CUSTOMER_ACCOUNT_VIEW, Permission.ADMINISTRATION_CUSTOMER_ACCOUNT_MANAGE]) {
+      expect(permissionsOf('STAFF')).toContain(permission);
+      expect(permissionsOf('ADMIN')).toContain(permission);
+      expect(permissionsOf('CUSTOMER')).not.toContain(permission);
+    }
   });
 
   it('STAFF holds exactly the read permissions it needs to operate the shop', () => {

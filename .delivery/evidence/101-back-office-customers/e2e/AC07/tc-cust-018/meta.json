@@ -1,0 +1,11 @@
+{
+  "ac": "AC07",
+  "test": "TC-CUST-018",
+  "title": "TC-CUST-018: disabling while Google activates the account leaves no valid session",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-15T11:54:33.943Z"
+}

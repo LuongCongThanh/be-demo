@@ -1,0 +1,11 @@
+{
+  "ac": "AC08",
+  "test": "TC-CUST-020",
+  "title": "TC-CUST-020: the Swagger document lists the four operations under the ADMIN_CUSTOMERS tag",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-15T11:54:33.943Z"
+}

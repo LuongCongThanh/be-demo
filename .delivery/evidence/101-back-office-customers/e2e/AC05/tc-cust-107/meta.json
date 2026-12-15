@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "TC-CUST-107",
+  "title": "TC-CUST-107: enabling returns the status chosen by auth and writes the audit customer.enable",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-15T11:54:33.943Z"
+}

@@ -3,16 +3,16 @@ import { ConflictError, NotFoundError } from '#src/common/errors/business-errors
 import { AccountLifecycleService } from '#src/modules/auth/services/account/account-lifecycle.service.js';
 import {
   InMemoryAccounts,
-  InMemoryDisablements,
   InMemoryEmailTokens,
   InMemoryRefreshTokens,
   PassThroughTransactionRunner,
   RecordingMailer,
 } from '#src/modules/auth/testing/auth-test-fakes.js';
+import { InMemoryDisablements } from '#src/modules/auth/testing/in-memory-disablements.js';
 
 function setup() {
   const accounts = new InMemoryAccounts();
-  const disablements = new InMemoryDisablements();
+  const disablements = new InMemoryDisablements(accounts);
   const refreshTokens = new InMemoryRefreshTokens();
   const emailTokens = new InMemoryEmailTokens();
   const mailer = new RecordingMailer();
@@ -90,7 +90,7 @@ describe('AccountLifecycleService', () => {
     expect(h.accounts.rows.get(staff.id)).toMatchObject({ status: 'DISABLED', sessionVersion: 1 });
     expect(h.refreshTokens.revokedFor).toEqual([staff.id]);
     expect(h.emailTokens.rows[0].revokedAt).not.toBeNull();
-    expect(h.disablements.rows).toEqual([{ userId: staff.id, disabledBy: 'admin-1', reason: 'left' }]);
+    expect(h.disablements.rows).toEqual([{ userId: staff.id, disabledBy: 'admin-1', reason: 'left', disabledAt: expect.any(Date) }]);
   });
 
   it('US-1001 AC6: refuses to disable the Admin account', async () => {
@@ -164,6 +164,23 @@ describe('AccountLifecycleService', () => {
       const { service } = setup();
 
       await expect(service.signInMethodsOf('missing')).rejects.toBeInstanceOf(NotFoundError);
+    });
+  });
+
+  it('TC-CUST-104 (AC03): lastDisablementOf returns the newest disablement with who and why, null when never disabled', async () => {
+    const h = setup();
+    const admin = h.accounts.add({ role: 'ADMIN', email: 'admin@x.local' });
+    const customer = h.accounts.add({ role: 'CUSTOMER' });
+    await expect(h.service.lastDisablementOf(customer.id)).resolves.toBeNull();
+
+    await h.service.disableAccount({ accountId: customer.id, actorId: admin.id, reason: 'first' });
+    await h.service.enableAccount(customer.id);
+    await h.service.disableAccount({ accountId: customer.id, actorId: admin.id, reason: 'second' });
+    await h.service.enableAccount(customer.id);
+
+    await expect(h.service.lastDisablementOf(customer.id)).resolves.toMatchObject({
+      reason: 'second',
+      disabledBy: { id: admin.id, email: 'admin@x.local' },
     });
   });
 });

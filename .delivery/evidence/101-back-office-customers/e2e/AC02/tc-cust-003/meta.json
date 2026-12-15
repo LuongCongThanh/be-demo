@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "TC-CUST-003",
+  "title": "TC-CUST-003: a wildcard in q is matched literally, and an empty page has items []",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-15T11:54:33.943Z"
+}
