@@ -6,7 +6,7 @@ blocked-by:
   - 27-inventory-availability
   - 28-cod-checkout
   - 41-migrate-inventory
-  - 51-order-stock-movements
+  - 51-order-stock-movements-and-inventory-history
 ---
 
 # Staff xử lý đơn COD cơ bản
@@ -15,7 +15,7 @@ blocked-by:
 
 **What to build:** Staff xem, xác nhận, đưa vào Đang đóng gói và huỷ đơn COD qua Back-office, không cần GHN. Đơn COD dừng ở Đang đóng gói cho tới khi [33-staff-order-operations](33-staff-order-operations.md) thêm Bàn giao.
 
-**Blocked by:** 94-two-fixed-roles, 27-inventory-availability, 28-cod-checkout, 41-migrate-inventory, 51-order-stock-movements
+**Blocked by:** 94-two-fixed-roles, 27-inventory-availability, 28-cod-checkout, 41-migrate-inventory, 51-order-stock-movements-and-inventory-history
 
 **Nguồn:** tách từ task 33, vì task 33 bị chặn bởi 32-ghn-fulfillment và 52-after-delivery-rules-design.
 

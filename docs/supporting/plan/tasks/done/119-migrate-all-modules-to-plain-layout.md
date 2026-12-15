@@ -1,6 +1,6 @@
 ---
-status: todo
-pr:
+status: done
+pr: #281
 blocked-by: []
 ---
 
@@ -377,7 +377,7 @@ Mọi bước nằm trong một commit. Thứ tự dưới đây chỉ để d�
    - `docs/canonical/conventions/module-architecture-conventions.md` và `.claude/rules/module-architecture.md`: chỉ giữ tên mới. Bỏ đoạn "ADR 0024 renames… one module at a time". Thay câu "DB-backed tests…" bằng luật 7 của Ticket này. Sửa đường dẫn cửa công khai thành `#src/modules/<b>/services/<b>.service.js`.
    - Chạy `npm run agents:sync` để các bản sao của rule ở `.github/instructions/` khớp lại, rồi `npm run agents:check`.
    - `docs/canonical/architecture/01-system.md` §9, cùng `docs/canonical/architecture/modules/*.md`, `05-auth-security.md`, `12-configuration.md`, `docs/canonical/conventions/error-logging-conventions.md`, `docs/canonical/testing/strategy.md` và `docs/supporting/guides/api-crud-walkthrough.md`: đổi mọi đường dẫn cũ sang đường dẫn mới.
-   - Các Ticket còn mở có nhắc đường dẫn cũ (`todo/55-ordered-variant-locks.md`, `todo/88-inventory-reservation-rows.md`): đổi sang đường dẫn mới.
+   - Các Ticket còn mở có nhắc đường dẫn cũ (`todo/55-checkout-transaction-hardening.md`, `todo/88-inventory-reservation-rows.md`): đổi sang đường dẫn mới.
    - ADR 0015, 0024, 0029, mục Trạng thái triển khai: ghi là mọi module đã chuyển, `implementation: done` (ADR 0015 vẫn `partial` vì còn Ticket 56).
    - Không sửa `docs/supporting/archive/`, `tasks/done/`, `tasks/wontfix/`, `docs/supporting/reports/` và `.delivery/`, vì đó là bản ghi lịch sử.
 
@@ -391,9 +391,17 @@ Mọi bước nằm trong một commit. Thứ tự dưới đây chỉ để d�
 
 ### Tiêu chí hoàn tất
 
-- [ ] Không còn thư mục `application/`, `domain/`, `infrastructure/` hay `presentation/` nào dưới `src/modules/`. Cây thư mục khớp với mục Cây thư mục sau khi chuyển.
-- [ ] Mọi `*.decorator.ts` nằm trong `decorators/`, mọi `*.mapper.ts` nằm trong `mappers/`, mọi fake dùng cho test nằm trong `<module>/testing/` hoặc `<feature>/testing/`.
-- [ ] `payment/data/` chia thành `prisma/` và `gateways/{momo,vnpay}/`. `catalog/category/data/` chia thành `prisma/` và `translation/`. `catalog/category/models/` không còn `models/`, `errors/` hay `localization/` lồng bên trong.
-- [ ] Lint generator không còn tên cũ, và báo lỗi khi có người tạo lại thư mục tên cũ.
-- [ ] Mọi lệnh ở mục Kiểm tra đều đạt. Số test không đổi. OpenAPI không đổi.
-- [ ] Tài liệu ở bước 4 đã cập nhật. Lệnh `grep -rE "modules/[a-z-]+(/[a-z-]+)?/(application|domain|infrastructure|presentation)/" docs .claude .github AGENTS.md` chỉ còn kết quả trong các thư mục lịch sử đã liệt kê ở bước 4.
+- [x] Không còn thư mục `application/`, `domain/`, `infrastructure/` hay `presentation/` nào dưới `src/modules/`. Cây thư mục khớp với mục Cây thư mục sau khi chuyển.
+- [x] Mọi `*.decorator.ts` nằm trong `decorators/`, mọi `*.mapper.ts` nằm trong `mappers/`, mọi fake dùng cho test nằm trong `<module>/testing/` hoặc `<feature>/testing/`.
+- [x] `payment/data/` chia thành `prisma/` và `gateways/{momo,vnpay}/`. `catalog/category/data/` chia thành `prisma/` và `translation/`. `catalog/category/models/` không còn `models/`, `errors/` hay `localization/` lồng bên trong.
+- [x] Lint generator không còn tên cũ, và báo lỗi khi có người tạo lại thư mục tên cũ.
+- [x] Mọi lệnh ở mục Kiểm tra đều đạt. Số test không đổi. OpenAPI không đổi.
+- [x] Tài liệu ở bước 4 đã cập nhật. Lệnh `grep -rE "modules/[a-z-]+(/[a-z-]+)?/(application|domain|infrastructure|presentation)/" docs .claude .github AGENTS.md` chỉ còn kết quả trong các thư mục lịch sử đã liệt kê ở bước 4.
+
+## Kết quả
+
+- 160 file của 7 module dời bằng `git mv` theo cây của Ticket; diff trong `src/` ngoài đổi tên chỉ có dòng import.
+- `scripts/generate-oxlint-boundaries.ts` chỉ còn tên thư mục mới; `lint:boundaries` báo lỗi và thoát `1` khi có thư mục tên cũ.
+- Lệch Ticket đã được duyệt: spec trong `services/` được import adapter thật; `payment-gateway.client.ts` đổi thành `payment-gateway.port.ts`, giữ tên class.
+- ADR 0024 và 0029 sang `implementation: done`; ADR 0015 vẫn `partial`. Tài liệu chuẩn và `.claude/rules/` đã bỏ đường dẫn cũ.
+- Kiểm: unit 796/796 (789 cũ + 7 test mới của lint generator), e2e 375/375 (6 skip có sẵn), OpenAPI không đổi; CI PR #281 pass.

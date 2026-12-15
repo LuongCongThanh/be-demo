@@ -158,7 +158,7 @@ Trong `catalog/product/infrastructure/` và `catalog/category/infrastructure/` c
 ## Hệ quả
 
 - Người quen Hexagonal/DDD sẽ tìm `domain/` và `infrastructure/`; bảng đối chiếu ở mục Quyết định và trong [module-architecture-conventions.md](../conventions/module-architecture-conventions.md) bù lại.
-- Ban đầu chuyển dần: module nào có tính năng đụng tới thì mới đổi. Ngày 2026-12-14 chủ dự án đổi thành chuyển mọi module còn lại trong một PR ([Ticket 119](../../supporting/plan/tasks/todo/119-migrate-all-modules-to-plain-layout.md)), để repo chỉ còn một bộ tên. Sau Ticket đó, lint báo lỗi khi có thư mục tên cũ.
+- Ban đầu chuyển dần: module nào có tính năng đụng tới thì mới đổi. Ngày 2026-12-14 chủ dự án đổi thành chuyển mọi module còn lại trong một PR ([Ticket 119](../../supporting/plan/tasks/done/119-migrate-all-modules-to-plain-layout.md)), để repo chỉ còn một bộ tên. Sau Ticket đó, lint báo lỗi khi có thư mục tên cũ.
 - `scripts/generate-oxlint-boundaries.ts` áp bảy luật lint cho tên mới, và báo lỗi khi dưới `src/modules/` có thư mục tên cũ (`application/`, `domain/`, `infrastructure/`, `presentation/`). Thư mục nhóm trong `services/` không cần luật mới vì cùng một module. Spec trong `services/` được import adapter `data/` của chính scope để chạy service cùng adapter thật (luật 2 nới cho `*.spec.ts`). Trong thời gian chuyển dần, generator từng áp cùng luật cho cả hai bộ tên.
 - Đổi tên file không đổi hành vi, API, database hay OpenAPI. Tách controller giữ nguyên `operationId` cũ để client sinh từ OpenAPI không phải đổi.
 - Phần đặt tên thư mục của ADR 0015 được thay bằng ADR này; phần còn lại của ADR 0015 giữ nguyên.
@@ -170,4 +170,4 @@ Trong `catalog/product/infrastructure/` và `catalog/category/infrastructure/` c
 
 Đã chuyển thêm: `administration`.
 
-Mọi module còn lại đã chuyển trong [Ticket 119](../../supporting/plan/tasks/todo/119-migrate-all-modules-to-plain-layout.md): `user-profile`, `cart`, `checkout`, `inventory`, `payment` (kèm chia `data/prisma/` và `data/gateways/{momo,vnpay}/`), `voucher`, và phần gốc cùng các feature của `catalog` (kèm làm phẳng `category/models/`, chia `category/data/{prisma,translation}/`, chuyển các `*.service.spec.ts` trong `infrastructure/` về `services/`). Không còn thư mục tên cũ; lint chặn tạo lại.
+Mọi module còn lại đã chuyển trong [Ticket 119](../../supporting/plan/tasks/done/119-migrate-all-modules-to-plain-layout.md): `user-profile`, `cart`, `checkout`, `inventory`, `payment` (kèm chia `data/prisma/` và `data/gateways/{momo,vnpay}/`), `voucher`, và phần gốc cùng các feature của `catalog` (kèm làm phẳng `category/models/`, chia `category/data/{prisma,translation}/`, chuyển các `*.service.spec.ts` trong `infrastructure/` về `services/`). Không còn thư mục tên cũ; lint chặn tạo lại.

@@ -17,7 +17,7 @@
 
 ## 2. Bộ khung thư mục
 
-Bảng dưới là quy tắc đặt file, không phải cây của một module cụ thể. Tên thư mục theo [ADR 0024](../adr/0024-plain-names-for-module-layer-folders.md); mọi module đã dùng tên này ([Ticket 119](../../supporting/plan/tasks/todo/119-migrate-all-modules-to-plain-layout.md)). Ví dụ thật: [`src/modules/auth/`](../../../src/modules/auth/), [`src/modules/catalog/category/`](../../../src/modules/catalog/category/); cây as-built của toàn `src` ở [01-system.md §9](../architecture/01-system.md#9-cấu-trúc-thư-mục) và `../architecture/modules/*.md`.
+Bảng dưới là quy tắc đặt file, không phải cây của một module cụ thể. Tên thư mục theo [ADR 0024](../adr/0024-plain-names-for-module-layer-folders.md); mọi module đã dùng tên này ([Ticket 119](../../supporting/plan/tasks/done/119-migrate-all-modules-to-plain-layout.md)). Ví dụ thật: [`src/modules/auth/`](../../../src/modules/auth/), [`src/modules/catalog/category/`](../../../src/modules/catalog/category/); cây as-built của toàn `src` ở [01-system.md §9](../architecture/01-system.md#9-cấu-trúc-thư-mục) và `../architecture/modules/*.md`.
 
 | Thư mục / file        | Vai trò                                                                                                                                                                                              |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

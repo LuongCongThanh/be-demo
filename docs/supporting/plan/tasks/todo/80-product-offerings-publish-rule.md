@@ -2,12 +2,14 @@
 status: todo
 pr:
 blocked-by:
-  - 79-garment-type-fit-gender
+  - 79-garment-type-fit-gender-size-charts
 ---
 
-# Phương thức bán Hàng có sẵn và May đo, điều kiện đăng bán
+# Phương thức bán Hàng có sẵn và May đo: điều kiện đăng bán và danh sách Storefront
 
 ## Yêu cầu
+
+> Gộp ngày 2026-12-15: Ticket 84 (cùng module, phạm vi nhỏ). Phần riêng của Ticket 80 giữ nguyên ở đầu mục; phần gộp ở cuối mục.
 
 **Blocked by:** 79
 
@@ -38,3 +40,21 @@ blocked-by:
 - [ ] API e2e: ngừng bán rồi mở bán lại giữ bộ ảnh cũ; có đủ 3 ảnh cũ thì không yêu cầu upload lại.
 - [ ] Ảnh không màu tạo và đọc được; ảnh chính theo màu vẫn đúng.
 - [ ] `npm run lint`, `typecheck`, `test`, `test:e2e` đạt; `prisma migrate diff` rỗng; OpenAPI diff được rà và ghi là breaking.
+
+### Phần gộp từ Ticket 84: Danh sách, tìm kiếm và bộ lọc Storefront cho Phương thức bán
+
+**Nguồn:** BR-CAT-08, 12, 13, 27; US-101 AC4; US-102 AC6; [map quyết định](../../initiatives/product-offerings/map.md) ticket 09.
+
+**Việc cần làm:**
+
+- Danh sách, tìm kiếm và sắp xếp bán chạy công khai gồm cả Sản phẩm chỉ có May đo.
+- Lọc theo size hoặc màu loại Sản phẩm chỉ có May đo.
+- Lọc và sắp xếp theo giá dùng Giá từ cho Sản phẩm chỉ có May đo, Giá áp dụng cho Sản phẩm có Hàng có sẵn.
+- Mỗi mục trong danh sách có khối `readyToWear` (khoảng Giá áp dụng, còn hàng hay không) và `bespoke` (`priceFrom`), cùng hình dạng với chi tiết ở ticket 80.
+- Cập nhật OpenAPI Contract (đổi response danh sách; rà xem có phá không).
+
+#### Tiêu chí nghiệm thu
+
+- [ ] API e2e: Sản phẩm chỉ May đo xuất hiện trong danh sách và tìm kiếm; biến mất khi lọc size hoặc màu; lọc và sắp xếp giá đúng với cả hai loại.
+- [ ] Không hồi quy US-101, US-102, US-103 hiện có.
+- [ ] `npm run lint`, `typecheck`, `test`, `test:e2e` đạt; OpenAPI diff được rà.

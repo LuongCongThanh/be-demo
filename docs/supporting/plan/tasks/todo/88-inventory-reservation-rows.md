@@ -70,7 +70,7 @@ Test chạm bộ đếm: `inventory/application/admin-inventory.service.spec.ts`
 - Outbox, worker, BullMQ: [Ticket 35](35-order-notifications.md).
 - Đặt đơn online, IPN, Đối soát, job huỷ đơn `PENDING_PAYMENT` quá hạn: [Ticket 29](29-online-payment/spec.md) (phần 02, 03). Ticket này chỉ làm phần Tồn kho mà Ticket 29 gọi.
 - Kho nhiều vị trí (`warehouses`).
-- Ghi movement khi trừ kho cho đơn: [Ticket 51](51-order-stock-movements.md).
+- Ghi movement khi trừ kho cho đơn: [Ticket 51](51-order-stock-movements-and-inventory-history.md).
 
 ### Liên quan tới Ticket khác
 

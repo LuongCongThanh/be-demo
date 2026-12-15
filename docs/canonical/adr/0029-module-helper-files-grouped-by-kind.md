@@ -35,10 +35,10 @@ Các luật khác của ADR 0024 giữ nguyên.
 
 - `utils/` chứa cả util của cửa HTTP (ví dụ cookie refresh token, dùng `express`) lẫn util của use case (ví dụ cổng đồng ý). Người đọc phân biệt bằng nội dung file, không bằng thư mục.
 - Luật 4 trong mục Quyết định chưa có lint kiểm; vi phạm chỉ bắt được khi review.
-- Ban đầu module dời file khi có Ticket chạm vào. Ngày 2026-12-14 chủ dự án đổi thành dời hết cùng lúc với việc đổi tên thư mục ([Ticket 119](../../supporting/plan/tasks/todo/119-migrate-all-modules-to-plain-layout.md)).
+- Ban đầu module dời file khi có Ticket chạm vào. Ngày 2026-12-14 chủ dự án đổi thành dời hết cùng lúc với việc đổi tên thư mục ([Ticket 119](../../supporting/plan/tasks/done/119-migrate-all-modules-to-plain-layout.md)).
 
 ## Trạng thái triển khai
 
 - `auth`: xong (`utils/`, `api/decorators/`).
-- Mọi module khác: xong trong [Ticket 119](../../supporting/plan/tasks/todo/119-migrate-all-modules-to-plain-layout.md) (`cart/storefront/decorators/`, `catalog/product-option/admin/decorators/`, `catalog/product/api/mappers/`). Chưa module nào khác có `*.util.ts`.
-- Lint chưa kiểm luật 4: theo dõi ở [Ticket 109](../../supporting/plan/tasks/todo/109-lint-utils-imports.md).
+- Mọi module khác: xong trong [Ticket 119](../../supporting/plan/tasks/done/119-migrate-all-modules-to-plain-layout.md) (`cart/storefront/decorators/`, `catalog/product-option/admin/decorators/`, `catalog/product/api/mappers/`). Chưa module nào khác có `*.util.ts`.
+- Lint chưa kiểm luật 4: theo dõi ở [Ticket 57 (gộp 109)](../../supporting/plan/tasks/todo/57-lint-module-boundary-rules.md).

@@ -8,13 +8,13 @@ blocked-by: []
 
 ## Yêu cầu
 
-Ticket này điều phối sáu lát cắt độc lập; không có thay đổi code hay dependency riêng. Mỗi lát cắt có task và blocker riêng:
+Ticket này điều phối sáu lát cắt; không có thay đổi code hay dependency riêng. Ngày 2026-12-15 lát cắt 113 gộp vào Ticket 89 và lát cắt 115 gộp vào Ticket 114, nên sáu lát cắt nằm trong năm file Ticket:
 
 - [ ] [112 — Lựa chọn email marketing](112-marketing-consent-management.md)
-- [ ] [113 — Settings và lịch sử thay đổi](113-admin-settings-history.md)
-- [ ] [114 — Xoá dữ liệu Tài khoản](114-account-data-erasure.md)
-- [ ] [115 — Đơn lịch sử chưa gắn Tài khoản](115-legacy-order-erasure-support.md)
+- [ ] [113 — Settings và lịch sử thay đổi, trong Ticket 89](89-back-office-audit-and-settings.md)
+- [ ] [114 — Xoá dữ liệu Tài khoản](114-data-erasure-requests.md)
+- [ ] [115 — Đơn lịch sử chưa gắn Tài khoản, trong Ticket 114](114-data-erasure-requests.md)
 - [ ] [116 — Lịch sử truy cập dữ liệu](116-personal-data-access-logs.md)
 - [ ] [117 — Báo cáo và xuất dữ liệu kế toán](117-accounting-reports-exports.md)
 
-Chỉ chuyển Ticket 36 sang `done` khi cả sáu task hoàn tất. Ticket 105 chỉ chặn task 115; không chặn các lát cắt khác.
+Chỉ chuyển Ticket 36 sang `done` khi cả sáu lát cắt hoàn tất. Ticket 105 chỉ chặn phần 115 của Ticket 114; không chặn các lát cắt khác.

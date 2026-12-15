@@ -53,7 +53,7 @@ Không có. Thời hạn lưu audit log theo [business/06](../../business/06-com
 
 ### 1.8. Bao phủ
 
-US-1002; business/02 §4; BR-PAY-06; [Ticket 113](../../../supporting/plan/tasks/todo/113-admin-settings-history.md).
+US-1002; business/02 §4; BR-PAY-06; [Ticket 89 (gộp 113)](../../../supporting/plan/tasks/todo/89-back-office-audit-and-settings.md).
 
 ### 1.9. Câu hỏi mở
 

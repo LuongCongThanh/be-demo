@@ -68,4 +68,4 @@ Route đang có: [API Contract `openapi.json`](../../../openapi/openapi.json). C
 - Ranh giới: Giá khuyến mãi nằm ở `src/modules/catalog/pricing/`, đăng ký trong `CatalogModule` (`PricingService` chỉ công khai trong `catalog`); Voucher là module riêng `src/modules/voucher/` (export `VoucherService`). Chưa có module `pricing` gom hai phần.
 - Chưa có `getEffectivePrices`: `ProductService` gọi `PricingService.findActiveSalePrices`, `productSearchSql` tự ghép `sale_prices` để lọc/sắp xếp; `cart`, `checkout` lấy Giá khuyến mãi qua `CatalogService`.
 - Chưa có `assertPriceChangeAllowed`: `AdminProductVariantService` gọi `PricingService.assertPriceAboveSalePrices` (BR-PRC-05).
-- Voucher có `VoucherService.evaluate` (checkout gọi khi Tính thử và khi đặt đơn) và `recordUsage` (sau khi tạo đơn COD); chưa có `releaseUsage` ([Ticket 31](../../../supporting/plan/tasks/todo/31-buyer-cancellation.md)).
+- Voucher có `VoucherService.evaluate` (checkout gọi khi Tính thử và khi đặt đơn) và `recordUsage` (sau khi tạo đơn COD); chưa có `releaseUsage` ([Ticket 30 (gộp 31)](../../../supporting/plan/tasks/todo/30-buyer-orders-view-and-cod-cancel.md)).
