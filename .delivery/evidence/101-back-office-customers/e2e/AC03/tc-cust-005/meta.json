@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "TC-CUST-005",
+  "title": "TC-CUST-005: the id of a STAFF, an ADMIN or a missing account is 404; a malformed id is 400",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-15T11:54:33.943Z"
+}

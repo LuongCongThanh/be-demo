@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "TC-CUST-010",
+  "title": "TC-CUST-010: a Google-only customer returns to ACTIVE",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-15T11:54:33.943Z"
+}

@@ -9,12 +9,14 @@ import { Permission } from '#src/security/contracts/permission.enum.js';
 /**
  * Quản lý shop: theo ma trận docs/canonical/business/02-actors-permissions.md §3.2. Chỉ xem hàng hoá để vận
  * hành (Tồn kho, đơn hàng); mọi Quyền sửa hàng hoá, giá, Voucher và Tài khoản nội bộ là của Admin.
- * Quyền vận hành mới (đơn hàng, Tồn kho, Khách hàng) thêm vào đây cùng enum.
+ * Quyền vận hành mới (đơn hàng, Tồn kho) thêm vào đây cùng enum.
  */
 export const STAFF_PERMISSIONS: readonly Permission[] = [
   Permission.CATALOG_PRODUCT_VIEW,
   Permission.CATALOG_CATEGORY_VIEW,
   Permission.CATALOG_PRODUCT_OPTION_VIEW,
+  Permission.ADMINISTRATION_CUSTOMER_ACCOUNT_VIEW,
+  Permission.ADMINISTRATION_CUSTOMER_ACCOUNT_MANAGE,
 ];
 
 /** Admin có toàn bộ enum, nên luôn có mọi Quyền của Quản lý shop. */

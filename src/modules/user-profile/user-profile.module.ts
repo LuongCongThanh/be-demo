@@ -2,6 +2,12 @@ import { Module } from '@nestjs/common';
 import { AuditModule } from '#src/infrastructure/audit/audit.module.js';
 import { AuthModule } from '#src/modules/auth/auth.module.js';
 import { AdminStaffController } from '#src/modules/user-profile/admin/controllers/admin-staff.controller.js';
+import { AdminCustomersController } from '#src/modules/user-profile/admin/controllers/admin-customers.controller.js';
+import { CustomerAccountService } from '#src/modules/user-profile/services/customer-account.service.js';
+import { CustomerAccountRepository } from '#src/modules/user-profile/services/contracts/customer-account.repository.js';
+import { PersonalDataAccessLog } from '#src/modules/user-profile/services/contracts/personal-data-access-log.port.js';
+import { PrismaCustomerAccountRepository } from '#src/modules/user-profile/data/prisma-customer-account.repository.js';
+import { NoopPersonalDataAccessLog } from '#src/modules/user-profile/data/noop-personal-data-access-log.js';
 import { CustomerProfileService } from '#src/modules/user-profile/services/customer-profile.service.js';
 import { CustomerProfileRepository } from '#src/modules/user-profile/services/contracts/customer-profile.repository.js';
 import { StaffAccountRepository } from '#src/modules/user-profile/services/contracts/staff-account.repository.js';
@@ -16,22 +22,28 @@ import { MyAccountService } from '#src/modules/user-profile/services/my-account.
 
 /**
  * Thông tin cá nhân của Tài khoản: Hồ sơ và sổ địa chỉ của Khách hàng (`/me*`), Admin quản lý
- * Tài khoản Quản lý shop (`/admin/staff*`). Sở hữu cột hồ sơ của `users` và `customer_addresses`;
+ * Tài khoản Quản lý shop (`/admin/staff*`), Quản lý shop và Admin xem Tài khoản Khách hàng (`/admin/customers*`). Sở hữu cột hồ sơ của `users` và `customer_addresses`;
  * mọi thay đổi về đăng nhập, Trạng thái hay Phiên đăng nhập đi qua `AuthService`.
  */
 @Module({
   imports: [AuthModule, AuditModule],
-  controllers: [MeController, MeAddressesController, AdminStaffController],
+  controllers: [MeController, MeAddressesController, AdminStaffController, AdminCustomersController],
   providers: [
     CustomerProfileService,
+    CustomerAccountService,
     MyAccountService,
     StaffAccountService,
     StaffInvitationService,
     StaffStatusService,
     PrismaCustomerProfileRepository,
     PrismaStaffAccountRepository,
+    PrismaCustomerAccountRepository,
+    NoopPersonalDataAccessLog,
     { provide: CustomerProfileRepository, useExisting: PrismaCustomerProfileRepository },
     { provide: StaffAccountRepository, useExisting: PrismaStaffAccountRepository },
+    { provide: CustomerAccountRepository, useExisting: PrismaCustomerAccountRepository },
+    // Ticket 116 thay adapter no-op bằng bản ghi lịch sử truy cập thật.
+    { provide: PersonalDataAccessLog, useExisting: NoopPersonalDataAccessLog },
   ],
 })
 export class UserProfileModule {}

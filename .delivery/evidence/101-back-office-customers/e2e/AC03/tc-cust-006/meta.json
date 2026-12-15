@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "TC-CUST-006",
+  "title": "TC-CUST-006: has the profile and sign-in fields only: no orders, addresses or credentials",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-15T11:54:33.943Z"
+}

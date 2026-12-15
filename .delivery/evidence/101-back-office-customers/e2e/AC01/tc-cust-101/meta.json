@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "TC-CUST-101",
+  "title": "TC-CUST-101: STAFF and ADMIN hold both customer-account permissions, CUSTOMER holds neither",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-15T11:54:33.943Z"
+}

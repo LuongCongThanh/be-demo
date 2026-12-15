@@ -1,0 +1,11 @@
+{
+  "ac": "AC04",
+  "test": "TC-CUST-008",
+  "title": "TC-CUST-008: a missing id is 404, a STAFF or ADMIN id is 404 and not disabled",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-15T11:54:33.943Z"
+}

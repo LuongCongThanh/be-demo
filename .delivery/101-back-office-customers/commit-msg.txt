@@ -1,0 +1,17 @@
+feat(user-profile): list, view and lock customer accounts in the back office (#101)
+
+- Add ADMINISTRATION_CUSTOMER_ACCOUNT_VIEW and _MANAGE to the shop manager and Admin (AC01)
+- GET /admin/customers: paged, newest first, status filter; a phone-shaped q searches phone,
+  any other q searches email ignoring case, LIKE wildcards matched literally (AC02)
+- GET /admin/customers/:id: sign-in methods and the latest disablement with reason, time and
+  actor { id, email } read through AuthService; non-customer ids are 404 (AC03)
+- POST /admin/customers/:id/disable and /enable: lock the row, check the source state (409),
+  call AuthService and write the audit in one transaction; no mail (AC04-AC06)
+- Leave a PersonalDataAccessLog port with a no-op adapter at phone search and detail view
+  for ticket 116
+- Tests: unit for permissions, search rules, the service and the latest disablement; e2e for
+  roles, sessions after disable, generic login errors, audit rollback; races in
+  test/system/customer-account-race.e2e-spec.ts (AC07)
+- OpenAPI gains the four routes, non-breaking (AC08)
+- Docs: business/02 permission names, modules/user-profile.md; ticket spec, plan, report,
+  state and evidence

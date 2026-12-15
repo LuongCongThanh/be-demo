@@ -1,7 +1,6 @@
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import { MailSender } from '#src/infrastructure/mail/mail.port.js';
 import { AccountRepository } from '#src/modules/auth/services/contracts/account.repository.js';
-import { AccountDisablementRepository, type NewAccountDisablement } from '#src/modules/auth/services/contracts/account-disablement.repository.js';
 import { AuthTokenRepository } from '#src/modules/auth/services/contracts/auth-token.repository.js';
 import { EmailTokenRepository } from '#src/modules/auth/services/contracts/email-token.repository.js';
 import { PasswordService } from '#src/modules/auth/services/password/password.service.js';
@@ -90,13 +89,6 @@ export class InMemoryAccounts extends AccountRepository {
   createPendingCustomer = notUsed;
   linkGoogle = notUsed;
   setPasswordFromLink = notUsed;
-}
-
-export class InMemoryDisablements extends AccountDisablementRepository {
-  readonly rows: NewAccountDisablement[] = [];
-  async record(disablement: NewAccountDisablement): Promise<void> {
-    this.rows.push(disablement);
-  }
 }
 
 interface StoredRefreshToken {

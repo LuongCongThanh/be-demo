@@ -1,0 +1,155 @@
+{
+  "key": "101-back-office-customers",
+  "title": "Quản lý Khách hàng ở back-office: xem danh sách, chi tiết, khoá và mở khoá",
+  "type": "story",
+  "phase": "done",
+  "gates": {
+    "g1": "2026-12-15",
+    "g2": "2026-12-15"
+  },
+  "bug": null,
+  "slices": [
+    {
+      "id": "S1",
+      "acs": [
+        "AC01",
+        "AC02",
+        "AC03"
+      ],
+      "dependsOn": [],
+      "status": "done",
+      "startedAt": "2026-12-15T12:00:00Z",
+      "handoff": "AuthService.lastDisablementOf + AccountDisablementView re-exported; CustomerAccountService.findAllCustomers(query,page,limit,actorId)/findOneCustomer(id,actorId) + toCustomerDetailResponse/CustomerDetailResponseDto reuse for S2. PersonalDataAccessLog port + noop wired. Prisma contains khong escape LIKE: dung escapeLike local. Test fakes: customer-test-fakes.ts, auth/testing/in-memory-disablements.ts (tach vi max-lines). Cap AuthService fake: FakeCustomerAuth; S2 can them disable/enable vao FakeCustomerAuth."
+    },
+    {
+      "id": "S2",
+      "acs": [
+        "AC04",
+        "AC05",
+        "AC06",
+        "AC07",
+        "AC08"
+      ],
+      "dependsOn": [
+        "S1"
+      ],
+      "status": "done",
+      "startedAt": "2026-12-15T13:00:00Z",
+      "handoff": "CustomerAccountService.disableCustomer(id,reason,actor)/enableCustomer(id,actor) -> detail; rules assertCanDisable/Enable (409); repo findCustomer(id,{lockForUpdate}); e2e TC-CUST-001..020 xanh (76/76 cung roles+admin-staff); openapi.json +4 route khong breaking; user-profile.md da cap nhat. git add -N cho file moi de ac-trace tim thay. Gate khong chay --specs: e2e chay tay, log logs/e2e-S2-summary.log."
+    }
+  ],
+  "approvedMutations": [],
+  "devRecords": [],
+  "blocked": [],
+  "sources": {
+    "ticket": {
+      "kind": "markdown",
+      "ref": "docs/supporting/plan/tasks/todo/101-back-office-customers.md",
+      "version": "905cdde47d7e2852a4ec99fe5fcc51cd30fca4854fca61a1d7b1b079901f7d84",
+      "snapshot": ".delivery/101-back-office-customers/sources/ticket-905cdde47d7e.md"
+    },
+    "spec": null,
+    "apiContract": null,
+    "business08": {
+      "kind": "file",
+      "ref": "docs/canonical/business/08-customer-account.md",
+      "version": "f27ee244fcb93875ec5a46cf505b0b7c8a398695c6fe69ac9ff982f14e51ada0",
+      "snapshot": ".delivery/101-back-office-customers/sources/business-08-f27ee244fcb9.md"
+    },
+    "userProfile46": {
+      "kind": "file",
+      "ref": "docs/canonical/architecture/modules/user-profile.md",
+      "version": "db2d312fd10a2ccf2219a63e6889059de4c886721f2f4241ea87740ced45dbdc",
+      "snapshot": ".delivery/101-back-office-customers/sources/user-profile-4.6-db2d312fd10a.md"
+    },
+    "userStories": {
+      "kind": "file",
+      "ref": "docs/canonical/business/03-user-stories.md",
+      "version": "780773056e5698e8b5532f08fb880a2e80b20a84605d52556ed6ee60d3753c11",
+      "snapshot": ".delivery/101-back-office-customers/sources/user-stories-1301-1302-780773056e56.md"
+    },
+    "actorsPermissions": {
+      "kind": "file",
+      "ref": "docs/canonical/business/02-actors-permissions.md",
+      "version": "abef19ea6eb895ce881adc90126649f190452c5fc2bed49a4460fbc16a791a53",
+      "snapshot": ".delivery/101-back-office-customers/sources/actors-permissions-abef19ea6eb8.md"
+    }
+  },
+  "sinceRef": null,
+  "respecFrom": null,
+  "delta": null,
+  "userRequested": [],
+  "acceptedPreexisting": [],
+  "acceptedRedTests": [],
+  "notes": {
+    "Q1": "Ticket tách nhánh SĐT vì chỉ tìm SĐT mới ghi lịch sử truy cập (116 HMAC SĐT); OR cả hai không biết nhánh nào",
+    "Q6": "Ticket ghi rõ 409; Staff idempotent là quyết định riêng của 97",
+    "finalGate": "RED chi do script:format canh bao .playwright-mcp/page-2026-12-12T04-39-33-004Z.yml (file untracked ngoai ticket, co san); moi row khac GREEN"
+  },
+  "commits": [
+    {
+      "sha": "cf86fb3fe0534ed523b5e936887bd741250c0f5c",
+      "date": "2026-12-15"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "450284c6-602f-4301-9c66-ecca0a38354d",
+      "agent": "claude",
+      "since": "2026-12-15T11:08:38.995Z"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "spec",
+      "to": "plan",
+      "at": "2026-12-15T11:08:38.995Z"
+    },
+    {
+      "from": "plan",
+      "to": "g1",
+      "at": "2026-12-15T11:10:10.576Z"
+    },
+    {
+      "from": "g1",
+      "to": "code",
+      "at": "2026-12-15T11:32:28.380Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-15T11:44:17.897Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-15T11:47:34.719Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-15T11:55:01.396Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-15T13:11:48.052Z"
+    },
+    {
+      "from": "ship",
+      "to": "done",
+      "at": "2026-12-15T13:12:44.378Z"
+    }
+  ],
+  "lastTransition": {
+    "from": "ship",
+    "to": "done",
+    "at": "2026-12-15T13:12:44.378Z",
+    "reason": "ticket commit created"
+  },
+  "branch": "feature/101-back-office-customers",
+  "mode": "full",
+  "next": "phase 7: retro note, then push",
+  "currentSlice": "S2",
+  "pushMode": "one-commit"
+}

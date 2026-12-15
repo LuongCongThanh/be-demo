@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "TC-CUST-102",
+  "title": "TC-CUST-102: \" - \" does not filter",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-15T11:54:33.943Z"
+}

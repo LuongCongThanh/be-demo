@@ -1,0 +1,11 @@
+{
+  "ac": "AC07",
+  "test": "TC-CUST-019",
+  "title": "TC-CUST-019: disabling while the session refreshes leaves no valid session",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.2,
+  "files": [],
+  "collectedAt": "2026-12-15T11:54:33.943Z"
+}

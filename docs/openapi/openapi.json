@@ -1173,6 +1173,118 @@
         ],
         "type": "object"
       },
+      "CustomerDetailResponseDto": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "fullName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "googleLinked": {
+            "description": "A Google account is linked",
+            "type": "boolean"
+          },
+          "hasPassword": {
+            "description": "The account has a password hash",
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "lastDisablement": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LastDisablementResponseDto"
+              }
+            ],
+            "description": "Latest disablement, kept after the account is enabled again; null when never disabled",
+            "nullable": true,
+            "type": "object"
+          },
+          "phone": {
+            "description": "null until the customer enters a phone number",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserStatus"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "fullName",
+          "phone",
+          "status",
+          "createdAt",
+          "hasPassword",
+          "googleLinked",
+          "lastDisablement"
+        ],
+        "type": "object"
+      },
+      "CustomerSummaryResponseDto": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "fullName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "phone": {
+            "description": "null until the customer enters a phone number",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserStatus"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "fullName",
+          "phone",
+          "status",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "DisableCustomerDto": {
+        "properties": {
+          "reason": {
+            "example": "Bom hàng nhiều lần",
+            "maxLength": 500,
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "type": "object"
+      },
       "DisableStaffDto": {
         "properties": {
           "reason": {
@@ -1180,6 +1292,21 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "DisabledByResponseDto": {
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email"
+        ],
         "type": "object"
       },
       "ErrorResponseDto": {
@@ -1319,6 +1446,27 @@
           "sortOrder",
           "isPrimary",
           "createdAt"
+        ],
+        "type": "object"
+      },
+      "LastDisablementResponseDto": {
+        "properties": {
+          "disabledAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "disabledBy": {
+            "$ref": "#/components/schemas/DisabledByResponseDto"
+          },
+          "reason": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "disabledAt",
+          "disabledBy"
         ],
         "type": "object"
       },
@@ -1474,6 +1622,24 @@
         ],
         "type": "object"
       },
+      "PaginatedCustomerResponseDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/CustomerSummaryResponseDto"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
       "PaginatedProductListResponseDto": {
         "properties": {
           "data": {
@@ -1612,7 +1778,9 @@
           "PRICING_VOUCHER_VIEW",
           "PRICING_VOUCHER_MANAGE",
           "ADMINISTRATION_INTERNAL_ACCOUNT_VIEW",
-          "ADMINISTRATION_INTERNAL_ACCOUNT_MANAGE"
+          "ADMINISTRATION_INTERNAL_ACCOUNT_MANAGE",
+          "ADMINISTRATION_CUSTOMER_ACCOUNT_VIEW",
+          "ADMINISTRATION_CUSTOMER_ACCOUNT_MANAGE"
         ],
         "type": "string"
       },
@@ -4361,6 +4529,404 @@
         "summary": "Rename, recolor or hide a color; the code is immutable (ADMIN only)",
         "tags": [
           "Admin CMS — Sizes & Colors"
+        ]
+      }
+    },
+    "/api/v1/admin/customers": {
+      "get": {
+        "operationId": "AdminCustomersController_findAll_v1",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "example": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "example": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Digits, +, spaces and - only: phone contains (spaces and - ignored). Anything else: email contains, case-insensitive",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "example": "an@",
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/UserStatus"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedCustomerResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List customer accounts, newest first; q matches a phone number (digits only) or an email (case-insensitive), status filters (requires ADMINISTRATION_CUSTOMER_ACCOUNT_VIEW)",
+        "tags": [
+          "Admin CMS — Customer Accounts"
+        ]
+      }
+    },
+    "/api/v1/admin/customers/{id}": {
+      "get": {
+        "operationId": "AdminCustomersController_findOne_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerDetailResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Customer not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get one customer account with its sign-in methods and latest disablement; no orders or addresses (requires ADMINISTRATION_CUSTOMER_ACCOUNT_VIEW)",
+        "tags": [
+          "Admin CMS — Customer Accounts"
+        ]
+      }
+    },
+    "/api/v1/admin/customers/{id}/disable": {
+      "post": {
+        "operationId": "AdminCustomersController_disable_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisableCustomerDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerDetailResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Customer not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Customer account is already disabled"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Disable a PENDING or ACTIVE customer account with a required reason: sessions end at once and no email is sent (requires ADMINISTRATION_CUSTOMER_ACCOUNT_MANAGE)",
+        "tags": [
+          "Admin CMS — Customer Accounts"
+        ]
+      }
+    },
+    "/api/v1/admin/customers/{id}/enable": {
+      "post": {
+        "operationId": "AdminCustomersController_enable_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerDetailResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Customer not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Customer account is not disabled"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Enable a DISABLED customer account: ACTIVE when it has a password or a linked Google account, otherwise PENDING (requires ADMINISTRATION_CUSTOMER_ACCOUNT_MANAGE)",
+        "tags": [
+          "Admin CMS — Customer Accounts"
         ]
       }
     },
@@ -10402,6 +10968,10 @@
     {
       "description": "Back-office staff accounts — create, rename, disable/enable (needs ADMINISTRATION_INTERNAL_ACCOUNT_* permissions, every change audited)",
       "name": "Admin CMS — Staff Management"
+    },
+    {
+      "description": "Back-office customer accounts — list, search, view (needs ADMINISTRATION_CUSTOMER_ACCOUNT_VIEW), disable and enable (needs ADMINISTRATION_CUSTOMER_ACCOUNT_MANAGE)",
+      "name": "Admin CMS — Customer Accounts"
     },
     {
       "description": "Liveness/readiness probes — public, readiness depends on Postgres only",

@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "TC-CUST-108",
+  "title": "TC-CUST-108: a wrong source state is a 409 with no disablement and no audit",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-15T11:54:33.943Z"
+}

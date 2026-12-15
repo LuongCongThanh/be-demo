@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "TC-CUST-105",
+  "title": "TC-CUST-105: the detail adds sign-in methods and the last disablement, and records the view",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-15T11:54:33.943Z"
+}

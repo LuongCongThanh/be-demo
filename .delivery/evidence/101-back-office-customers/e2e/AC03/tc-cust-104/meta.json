@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "TC-CUST-104",
+  "title": "TC-CUST-104: lastDisablementOf returns the newest disablement with who and why, null when never disabled",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-15T11:54:33.943Z"
+}

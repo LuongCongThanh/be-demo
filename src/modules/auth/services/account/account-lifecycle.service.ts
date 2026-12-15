@@ -7,6 +7,7 @@ import { AccountDisablementRepository } from '#src/modules/auth/services/contrac
 import { AuthTokenRepository } from '#src/modules/auth/services/contracts/auth-token.repository.js';
 import { EmailTokenRepository } from '#src/modules/auth/services/contracts/email-token.repository.js';
 import { sendBestEffort } from '#src/modules/auth/utils/send-best-effort.util.js';
+import type { AccountDisablementView } from '#src/modules/auth/models/account-disablement.model.js';
 import type { AccountStatus, SignInMethods } from '#src/modules/auth/models/account.model.js';
 import { EmailTokenType } from '#src/modules/auth/models/email-token.model.js';
 import { invitationViewOf, type InvitationView } from '#src/modules/auth/models/invitation.model.js';
@@ -91,6 +92,11 @@ export class AccountLifecycleService {
     const account = await this.accounts.findById(accountId);
     if (!account) throw new NotFoundError('Account not found');
     return { hasPassword: account.passwordHash !== null, googleLinked: account.googleSubject !== null };
+  }
+
+  /** Lần khoá gần nhất (kể cả đã mở khoá sau đó); `null` khi chưa từng bị khoá (Ticket 101, Q7). */
+  lastDisablementOf(accountId: string): Promise<AccountDisablementView | null> {
+    return this.disablements.findLatest(accountId);
   }
 
   /** Lời mời gần nhất của từng Tài khoản; Tài khoản chưa từng được mời không có trong kết quả. */

@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "TC-CUST-012",
+  "title": "TC-CUST-012: disabling a DISABLED customer, or enabling an ACTIVE or PENDING one, is 409 with no new record",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.2,
+  "files": [],
+  "collectedAt": "2026-12-15T11:54:33.943Z"
+}

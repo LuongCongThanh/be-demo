@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "TC-CUST-103",
+  "title": "TC-CUST-103: a phone search records the access, an email search or no search does not",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-15T11:54:33.943Z"
+}

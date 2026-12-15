@@ -1,0 +1,132 @@
+{
+  "acs": [
+    {
+      "id": "AC01",
+      "traits": ["business-rule"],
+      "layers": ["unit"],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "STAFF and ADMIN hold both customer account permissions; CUSTOMER holds neither",
+        "Shop manager and Admin reach the four routes; a customer gets 403"
+      ]
+    },
+    {
+      "id": "AC02",
+      "traits": ["endpoint-change", "validation"],
+      "layers": ["unit", "service-contract"],
+      "techniques": ["equivalence-partition"],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": ["digits, +, spaces or dashes → phone search", "anything else → case-insensitive email search", "absent q → no search filter"],
+          "invalid": ["q over 100 characters", "unknown status value"]
+        }
+      },
+      "cases": [
+        "Phone-shaped q searches phone and calls the access-log point; email q does not call it",
+        "Email search ignores case and matches part of the address",
+        "status filter, paging and newest-first order; only CUSTOMER accounts; rows carry the six fields"
+      ]
+    },
+    {
+      "id": "AC03",
+      "traits": ["endpoint-change", "business-rule"],
+      "layers": ["unit", "service-contract"],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "Detail shows hasPassword, googleLinked and the latest disablement with reason, actor and time",
+        "Latest disablement stays after re-enable; null when never disabled",
+        "A staff id or an unknown id returns 404",
+        "No order or address fields in the detail"
+      ]
+    },
+    {
+      "id": "AC04",
+      "traits": ["endpoint-change", "validation"],
+      "layers": ["unit", "service-contract"],
+      "techniques": ["equivalence-partition"],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": ["reason with text (trimmed)"],
+          "invalid": ["reason missing", "reason only spaces", "reason over 500 characters"]
+        }
+      },
+      "cases": [
+        "Disabling an ACTIVE or PENDING customer sets DISABLED, records a disablement and a customer.disable audit with the reason",
+        "No mail is sent on disable",
+        "Missing or blank reason returns 400"
+      ]
+    },
+    {
+      "id": "AC05",
+      "traits": ["endpoint-change", "multi-condition"],
+      "layers": ["unit", "service-contract"],
+      "techniques": ["decision-table"],
+      "techniqueChecks": {
+        "decision-table": {
+          "conditions": ["hasPassword", "googleLinked"],
+          "rules": [
+            { "when": { "hasPassword": true, "googleLinked": false }, "outcome": "ACTIVE" },
+            { "when": { "hasPassword": false, "googleLinked": true }, "outcome": "ACTIVE" },
+            { "when": { "hasPassword": true, "googleLinked": true }, "outcome": "ACTIVE" },
+            { "when": { "hasPassword": false, "googleLinked": false }, "outcome": "PENDING" }
+          ]
+        }
+      },
+      "cases": [
+        "Enable with a password returns ACTIVE",
+        "Enable with Google only returns ACTIVE",
+        "Enable with neither returns PENDING",
+        "Enable writes a customer.enable audit"
+      ]
+    },
+    {
+      "id": "AC06",
+      "traits": ["business-rule"],
+      "layers": ["unit"],
+      "techniques": ["state-transition"],
+      "techniqueChecks": {
+        "state-transition": {
+          "valid": [
+            { "from": "ACTIVE", "event": "disable", "to": "DISABLED", "outcome": "200" },
+            { "from": "PENDING", "event": "disable", "to": "DISABLED", "outcome": "200" },
+            { "from": "DISABLED", "event": "enable", "to": "ACTIVE or PENDING", "outcome": "200" }
+          ],
+          "invalid": [
+            { "from": "DISABLED", "event": "disable", "outcome": "409" },
+            { "from": "ACTIVE", "event": "enable", "outcome": "409" },
+            { "from": "PENDING", "event": "enable", "outcome": "409" }
+          ]
+        }
+      },
+      "cases": [
+        "Disabling a DISABLED customer returns 409",
+        "Enabling an ACTIVE or PENDING customer returns 409"
+      ]
+    },
+    {
+      "id": "AC07",
+      "traits": ["business-rule"],
+      "layers": ["unit"],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "After disable the old access token and the refresh token get 401",
+        "Password and Google login get the generic error; forgot password sends no mail",
+        "An audit failure rolls the disable back: still ACTIVE, no disablement row",
+        "Disable racing activation link, Google sign-in or refresh leaves no valid session"
+      ]
+    },
+    {
+      "id": "AC08",
+      "traits": ["endpoint-change"],
+      "layers": ["service-contract"],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "The Swagger document lists the four customer operations with their error codes"
+      ]
+    }
+  ]
+}

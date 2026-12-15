@@ -1,10 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { AccountLifecycleService, type DisableAccountInput } from '#src/modules/auth/services/account/account-lifecycle.service.js';
 import { EmailLinkService } from '#src/modules/auth/services/email-link/email-link.service.js';
+import type { AccountDisablementView } from '#src/modules/auth/models/account-disablement.model.js';
 import type { AccountStatus, SignInMethods } from '#src/modules/auth/models/account.model.js';
 import type { EmailTokenType } from '#src/modules/auth/models/email-token.model.js';
 import type { InvitationView } from '#src/modules/auth/models/invitation.model.js';
 
+export type { AccountDisablementView } from '#src/modules/auth/models/account-disablement.model.js';
 export type { AccountStatus, SignInMethods } from '#src/modules/auth/models/account.model.js';
 export type { EmailTokenType } from '#src/modules/auth/models/email-token.model.js';
 export { INVITATION_STATUSES } from '#src/modules/auth/models/invitation.model.js';
@@ -60,6 +62,11 @@ export class AuthService {
   /** Có mật khẩu và có liên kết Google hay không. Tài khoản không tồn tại: `404`. */
   signInMethodsOf(accountId: string): Promise<SignInMethods> {
     return this.lifecycle.signInMethodsOf(accountId);
+  }
+
+  /** Lần khoá gần nhất (lý do, lúc nào, ai khoá); `null` khi chưa từng bị khoá. */
+  lastDisablementOf(accountId: string): Promise<AccountDisablementView | null> {
+    return this.lifecycle.lastDisablementOf(accountId);
   }
 
   /** Gửi thư Lời mời; gọi sau khi giao dịch phát hành link đã commit. Lỗi gửi chỉ log. */
