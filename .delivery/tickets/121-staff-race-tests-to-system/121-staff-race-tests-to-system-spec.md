@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Ticket | [121-staff-race-tests-to-system](../../../docs/supporting/plan/tasks/todo/121-staff-race-tests-to-system.md) |
+| Ticket | [121-staff-race-tests-to-system](../../../docs/supporting/plan/tasks/done/121-staff-race-tests-to-system.md) |
 | Linked docs | [testing/strategy.md](../../../docs/canonical/testing/strategy.md) (dòng "Đồng thời": `test/system/*-race.e2e-spec.ts`) |
 | API contract | — (không đổi) |
 | External status | — |

@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Ticket | [121-staff-race-tests-to-system](../../../docs/supporting/plan/tasks/todo/121-staff-race-tests-to-system.md) — Chuyển race test của Staff sang test/system |
+| Ticket | [121-staff-race-tests-to-system](../../../docs/supporting/plan/tasks/done/121-staff-race-tests-to-system.md) — Chuyển race test của Staff sang test/system |
 | Code | `chore/121-staff-race-tests-to-system` — commits: `git log --oneline --grep "121"` |
 | Date | 2026-12-15 |
 | Mode | lite |

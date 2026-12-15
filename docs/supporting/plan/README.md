@@ -19,8 +19,8 @@ docs/supporting/plan/
 
 | Thư mục                           | Số nhiệm vụ | Ý nghĩa                                                         |
 | --------------------------------- | ----------- | --------------------------------------------------------------- |
-| [tasks/todo/](./tasks/todo)       | 32          | Chưa hoàn tất: 28 `todo`, 4 `in-progress` (29, 102, 104, 107).  |
-| [tasks/done/](./tasks/done)       | 69          | Đã hợp nhất.                                                    |
+| [tasks/todo/](./tasks/todo)       | 31          | Chưa hoàn tất: 27 `todo`, 4 `in-progress` (29, 102, 104, 107).  |
+| [tasks/done/](./tasks/done)       | 70          | Đã hợp nhất.                                                    |
 | [tasks/wontfix/](./tasks/wontfix) | 19          | Không làm hoặc đã gộp vào Ticket khác; lý do trong file Ticket. |
 
 Quy ước:
@@ -56,12 +56,6 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------- |
 | 57  | [Lint chặn truy cập `users` ngoài `auth`/`user-profile` và `utils/` import cửa HTTP hoặc `data/` (gộp 109)](./tasks/todo/57-lint-module-boundary-rules.md) | todo        | —                                                                          |
 | 104 | [Chuyển dữ liệu Auth cũ, bảo toàn mật khẩu chưa rõ nguồn gốc](./tasks/todo/104-legacy-auth-data-conversion.md)                                             | in-progress | 96-shared-email-tokens-and-set-password, 103-signup-activation-and-consent |
-
-#### `user-profile`
-
-| #   | Nhiệm vụ                                                                                        | Trạng thái | Phụ thuộc |
-| --- | ----------------------------------------------------------------------------------------------- | ---------- | --------- |
-| 121 | [Chuyển race test của Staff sang `test/system`](./tasks/todo/121-staff-race-tests-to-system.md) | todo       | —         |
 
 #### `catalog`
 
@@ -216,6 +210,7 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 | 111 | [Admin dev cố định trên mọi máy và lệnh `db:sync`](./tasks/done/111-fixed-dev-admin-seed.md)                                       | #269      |
 | 118 | [Chỉ gán Sản phẩm vào Danh mục lá](./tasks/done/118-category-tree-leaf-only.md)                                                    | #280      |
 | 119 | [Chuyển mọi module sang bố cục thư mục của ADR 0024](./tasks/done/119-migrate-all-modules-to-plain-layout.md)                      | #281      |
+| 121 | [Chuyển race test của Staff sang `test/system`](./tasks/done/121-staff-race-tests-to-system.md)                                    | #289      |
 
 Ghi chú:
 
