@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [101-back-office-customers](../../../docs/supporting/plan/tasks/todo/101-back-office-customers.md) — Quản lý Khách hàng ở back-office |
+| Ticket | [101-back-office-customers](../../../docs/supporting/plan/tasks/done/101-back-office-customers.md) — Quản lý Khách hàng ở back-office |
 | Code | `feature/101-back-office-customers` — commits: `git log --oneline --grep "101"` |
 | Date | 2026-12-15 |
 | Mode | full (slices S1, S2) |
