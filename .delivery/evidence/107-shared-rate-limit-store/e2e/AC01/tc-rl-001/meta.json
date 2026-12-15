@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "TC-RL-001",
+  "title": "TC-RL-001: 5 logins on instance A use up the limit, the 6th on instance B gets 429",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-15T10:06:53.384Z"
+}

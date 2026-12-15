@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "TC-RL-005",
+  "title": "TC-RL-005: forgot-password without email is not counted per email: 400 twice, never 429",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-15T10:06:53.384Z"
+}

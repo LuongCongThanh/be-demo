@@ -1,0 +1,144 @@
+{
+  "acs": [
+    {
+      "id": "AC01",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "Two app instances on one Redis share the login counter: the 6th request on the second instance gets 429",
+        "Same email on forgot-password across two instances gets 429 on the second",
+        "Email counter is per route and the Redis key holds no raw email"
+      ]
+    },
+    {
+      "id": "AC02",
+      "traits": [
+        "multi-condition"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [
+        "decision-table"
+      ],
+      "techniqueChecks": {
+        "decision-table": {
+          "conditions": [
+            "storeAvailable",
+            "routeHasOwnLimit"
+          ],
+          "rules": [
+            {
+              "when": {
+                "storeAvailable": false,
+                "routeHasOwnLimit": true
+              },
+              "outcome": "503"
+            },
+            {
+              "when": {
+                "storeAvailable": false,
+                "routeHasOwnLimit": false
+              },
+              "outcome": "request passes, warn logged"
+            },
+            {
+              "when": {
+                "storeAvailable": true,
+                "routeHasOwnLimit": true
+              },
+              "outcome": "normal 429 limit"
+            },
+            {
+              "when": {
+                "storeAvailable": true,
+                "routeHasOwnLimit": false
+              },
+              "outcome": "normal 429 limit"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "Redis down: login, google, set-password, forgot-password return 503",
+        "Redis down: a route with only the default limit is not 503",
+        "Redis down: EmailThrottlerGuard returns 503"
+      ]
+    },
+    {
+      "id": "AC03",
+      "traits": [
+        "validation"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "email present"
+          ],
+          "invalid": [
+            "email missing",
+            "email blank"
+          ]
+        }
+      },
+      "cases": [
+        "Missing email is not counted and does not touch Redis",
+        "Two forgot-password requests without email both get 400, never 429"
+      ]
+    },
+    {
+      "id": "AC04",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "App boots with Redis down and GET /health/ready returns 200"
+      ]
+    },
+    {
+      "id": "AC05",
+      "traits": [
+        "validation"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "redis://host:6379",
+            "rediss://host:6380"
+          ],
+          "invalid": [
+            "missing REDIS_URL",
+            "http://host"
+          ]
+        }
+      },
+      "cases": [
+        "Env validation rejects a missing or non-redis REDIS_URL",
+        "Config docs and 05-auth-security name the Redis store"
+      ]
+    }
+  ]
+}

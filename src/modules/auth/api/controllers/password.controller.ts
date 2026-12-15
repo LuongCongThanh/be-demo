@@ -12,6 +12,7 @@ import { SetPasswordService } from '#src/modules/auth/services/email-link/set-pa
 import { MessageResponseDto } from '#src/modules/auth/api/dto/message-response.dto.js';
 import { EmailThrottlerGuard } from '#src/modules/auth/api/guards/email-throttler.guard.js';
 import { PasswordResetService } from '#src/modules/auth/services/password/password-reset.service.js';
+import { ApiRateLimitStoreUnavailable } from '#src/infrastructure/rate-limit/api-rate-limit-store-unavailable.decorator.js';
 
 /** Quên mật khẩu và đặt mật khẩu bằng link email (`/auth/forgot-password`, `/auth/set-password`), dùng chung cho hai bề mặt. */
 @ApiTags(API_TAGS.STOREFRONT_AUTH.name)
@@ -25,6 +26,7 @@ export class PasswordController {
 
   @UseGuards(EmailThrottlerGuard)
   @Post('forgot-password')
+  @ApiRateLimitStoreUnavailable()
   @HttpCode(HttpStatus.OK)
   // operationId giữ nguyên như khi route còn ở AuthController: client sinh từ OpenAPI không phải đổi tên hàm.
   @ApiOperation({ summary: 'Request a password reset email', operationId: 'AuthController_forgotPassword_v1' })
@@ -37,6 +39,7 @@ export class PasswordController {
   // Cùng mức throttle với login: route này cấp phiên.
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post('set-password')
+  @ApiRateLimitStoreUnavailable()
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Set the password with a one-time email link (activation or reset) and sign in (refresh token is set as an HttpOnly cookie)',

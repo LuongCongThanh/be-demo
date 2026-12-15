@@ -26,5 +26,6 @@ ADR gốc không ghi riêng mục này.
 
 ## Trạng thái triển khai
 
-- Đã có: readiness `GET /api/v1/health/ready` chỉ kiểm PostgreSQL (`src/infrastructure/observability/health/prisma-health.indicator.ts`, `SELECT 1`); Redis không nằm trong readiness.
-- Chưa có: app chưa có Redis client; không file nào trong `src/` đọc `REDIS_URL` ([12-configuration.md §4](../architecture/12-configuration.md#4-biến-có-trong-envexample-nhưng-không-được-đọc)). Vì vậy chưa có tính năng nào phụ thuộc Redis để suy giảm: rate limit (`ThrottlerModule`, `EmailThrottlerGuard`) đếm trong bộ nhớ process nên không có hành vi fail closed `503`, và chưa có cache ([03-api.md §1](../architecture/03-api.md#1-request-pipeline)).
+- Đã có: readiness `GET /api/v1/health/ready` chỉ kiểm PostgreSQL (`src/infrastructure/observability/health/prisma-health.indicator.ts`, `SELECT 1`); Redis không nằm trong readiness. Health mang `@SkipThrottle()` nên không chạm Redis.
+- Đã có (Ticket 107): rate limit đếm trên Redis (`src/infrastructure/rate-limit/`). App khởi động được khi Redis chết; lệnh Redis lỗi ngay, không xếp hàng. "Route bị rate limit fail closed" được hiện thực là: route có giới hạn riêng (`@Throttle` hoặc `EmailThrottlerGuard`, tức mọi route Auth chống dò) trả `503`; route chỉ chịu mức chung 20 request/phút cho qua và log warn, để thao tác nghiệp vụ vẫn chạy như [04-data-flows.md §13](../architecture/04-data-flows.md#13-vai-trò-của-redisbullmq-và-khi-redis-lỗi).
+- Chưa có: cache dùng Redis, metric và cảnh báo khi Redis lỗi.

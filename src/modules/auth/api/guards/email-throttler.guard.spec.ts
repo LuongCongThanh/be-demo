@@ -1,57 +1,82 @@
 import { ExecutionContext, HttpException } from '@nestjs/common';
+import { RateLimitStore, RateLimitStoreUnavailableError } from '#src/infrastructure/rate-limit/rate-limit-store.port.js';
 import { EmailThrottlerGuard } from '#src/modules/auth/api/guards/email-throttler.guard.js';
 
-function createContext(options: { route?: string; body?: Record<string, unknown>; ip?: string }): ExecutionContext {
+class FakeRateLimitStore extends RateLimitStore {
+  readonly keys = new Set<string>();
+  failing = false;
+
+  increment(): never {
+    throw new Error('not used by EmailThrottlerGuard');
+  }
+
+  acquireOnce(key: string): Promise<boolean> {
+    if (this.failing) return Promise.reject(new RateLimitStoreUnavailableError());
+    if (this.keys.has(key)) return Promise.resolve(false);
+    this.keys.add(key);
+    return Promise.resolve(true);
+  }
+}
+
+function createContext(options: { route?: string; body?: Record<string, unknown> }): ExecutionContext {
   return {
     switchToHttp: () => ({
-      getRequest: () => ({
-        route: { path: options.route ?? '/auth/forgot-password' },
-        body: options.body ?? {},
-        ip: options.ip ?? '127.0.0.1',
-      }),
+      getRequest: () => ({ route: { path: options.route ?? '/auth/forgot-password' }, body: options.body ?? {}, ip: '127.0.0.1' }),
     }),
   } as unknown as ExecutionContext;
 }
 
 describe('EmailThrottlerGuard', () => {
-  it('allows the first request for a given email on a given route', () => {
-    const guard = new EmailThrottlerGuard();
+  let store: FakeRateLimitStore;
+  let guard: EmailThrottlerGuard;
 
-    expect(guard.canActivate(createContext({ body: { email: 'user@example.com' } }))).toBe(true);
+  beforeEach(() => {
+    store = new FakeRateLimitStore();
+    guard = new EmailThrottlerGuard(store);
   });
 
-  it('throws 429 on the second request for the same email within the TTL window', () => {
-    const guard = new EmailThrottlerGuard();
-    const context = createContext({ body: { email: 'user@example.com' } });
+  it('TC-RL-101: allows the first request for an email, then 429 for the same route and email', async () => {
+    const context = createContext({ body: { email: 'User@Example.com ' } });
 
-    guard.canActivate(context);
-
-    expect(() => guard.canActivate(context)).toThrow(HttpException);
-    try {
-      guard.canActivate(context);
-    } catch (err) {
-      expect((err as HttpException).getStatus()).toBe(429);
-    }
+    await expect(guard.canActivate(context)).resolves.toBe(true);
+    await expect(guard.canActivate(createContext({ body: { email: 'user@example.com' } }))).rejects.toMatchObject({ status: 429 });
   });
 
-  it('does not count a different email against the same bucket', () => {
-    const guard = new EmailThrottlerGuard();
-    guard.canActivate(createContext({ body: { email: 'first@example.com' } }));
+  it('TC-RL-101: does not count a different email against the same bucket', async () => {
+    await guard.canActivate(createContext({ body: { email: 'first@example.com' } }));
 
-    expect(guard.canActivate(createContext({ body: { email: 'second@example.com' } }))).toBe(true);
+    await expect(guard.canActivate(createContext({ body: { email: 'second@example.com' } }))).resolves.toBe(true);
   });
 
-  it('tracks routes independently: the same email on a different route is not blocked', () => {
-    const guard = new EmailThrottlerGuard();
-    guard.canActivate(createContext({ route: '/auth/forgot-password', body: { email: 'user@example.com' } }));
+  it('TC-RL-102: tracks routes independently for the same email', async () => {
+    await guard.canActivate(createContext({ route: '/auth/forgot-password', body: { email: 'user@example.com' } }));
 
-    expect(guard.canActivate(createContext({ route: '/auth/resend-activation', body: { email: 'user@example.com' } }))).toBe(true);
+    await expect(guard.canActivate(createContext({ route: '/auth/resend-activation', body: { email: 'user@example.com' } }))).resolves.toBe(true);
   });
 
-  it('falls back to IP as the key when the request body has no email', () => {
-    const guard = new EmailThrottlerGuard();
-    guard.canActivate(createContext({ ip: '1.2.3.4', body: {} }));
+  it('TC-RL-103: never puts the raw email into the store key', async () => {
+    await guard.canActivate(createContext({ body: { email: 'user@example.com' } }));
 
-    expect(() => guard.canActivate(createContext({ ip: '1.2.3.4', body: {} }))).toThrow(HttpException);
+    const [key] = [...store.keys];
+    expect(key).toBeDefined();
+    expect(key).not.toContain('user@example.com');
+  });
+
+  it('TC-RL-106: fails closed with the store error (503) when the store is down', async () => {
+    store.failing = true;
+
+    await expect(guard.canActivate(createContext({ body: { email: 'user@example.com' } }))).rejects.toBeInstanceOf(RateLimitStoreUnavailableError);
+  });
+
+  it.each([{}, { email: '' }, { email: '   ' }])('TC-RL-107: lets %j through without counting, so validation answers 400', async (body) => {
+    await expect(guard.canActivate(createContext({ body }))).resolves.toBe(true);
+    await expect(guard.canActivate(createContext({ body }))).resolves.toBe(true);
+    expect(store.keys.size).toBe(0);
+  });
+
+  it('throws an HttpException, not a plain error, on 429', async () => {
+    await guard.canActivate(createContext({ body: { email: 'a@example.com' } }));
+
+    await expect(guard.canActivate(createContext({ body: { email: 'a@example.com' } }))).rejects.toBeInstanceOf(HttpException);
   });
 });

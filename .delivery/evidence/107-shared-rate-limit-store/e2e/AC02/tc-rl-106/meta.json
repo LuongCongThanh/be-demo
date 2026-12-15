@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "TC-RL-106",
+  "title": "TC-RL-106: fails closed with the store error (503) when the store is down",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-15T10:06:53.384Z"
+}

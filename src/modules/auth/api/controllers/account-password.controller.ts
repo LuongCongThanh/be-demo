@@ -11,6 +11,7 @@ import { ChangePasswordDto } from '#src/modules/auth/api/dto/change-password.dto
 import { LoginResponseDto } from '#src/modules/auth/api/dto/login-response.dto.js';
 import { ChangePasswordService } from '#src/modules/auth/services/password/change-password.service.js';
 import { RefreshTokenCookie } from '#src/modules/auth/utils/refresh-token-cookie.util.js';
+import { ApiRateLimitStoreUnavailable } from '#src/infrastructure/rate-limit/api-rate-limit-store-unavailable.decorator.js';
 
 /**
  * Đổi mật khẩu khi đang đăng nhập (`PUT /me/password`), mọi loại Tài khoản. Route thuộc `auth` dù nằm dưới `/me`
@@ -28,6 +29,7 @@ export class AccountPasswordController {
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Authorize()
   @Put('password')
+  @ApiRateLimitStoreUnavailable()
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary:

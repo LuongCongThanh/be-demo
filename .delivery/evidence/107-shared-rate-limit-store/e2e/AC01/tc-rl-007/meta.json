@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "TC-RL-007",
+  "title": "TC-RL-007: over the limit blocks for blockDuration, then counting restarts from zero",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.4,
+  "files": [],
+  "collectedAt": "2026-12-15T10:06:53.384Z"
+}

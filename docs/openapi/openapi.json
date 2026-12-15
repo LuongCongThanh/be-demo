@@ -8003,6 +8003,16 @@
               }
             },
             "description": "Rate limit exceeded — retry after the window resets"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit store unavailable — retry later"
           }
         },
         "summary": "Request a password reset email",
@@ -8079,6 +8089,16 @@
               }
             },
             "description": "Rate limit exceeded — retry after the window resets"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit store unavailable — retry later"
           }
         },
         "summary": "Sign in, create or activate a Customer using a Google ID token; asks for missing data-processing consent with consent_required",
@@ -8155,6 +8175,16 @@
               }
             },
             "description": "Rate limit exceeded — retry after the window resets"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit store unavailable — retry later"
           }
         },
         "summary": "Log in and receive an access token (refresh token is set as an HttpOnly cookie)",
@@ -8291,6 +8321,16 @@
               }
             },
             "description": "Rate limit exceeded — retry after the window resets"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit store unavailable — retry later"
           }
         },
         "summary": "Rotate the refresh token cookie and issue a new access token",
@@ -8343,6 +8383,16 @@
               }
             },
             "description": "Rate limit exceeded — retry after the window resets"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit store unavailable — retry later"
           }
         },
         "summary": "Register a Customer: creates a pending account and emails an activation link (same response for every valid email)",
@@ -8395,6 +8445,16 @@
               }
             },
             "description": "Rate limit exceeded — retry after the window resets"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit store unavailable — retry later"
           }
         },
         "summary": "Email a new activation link to a Customer awaiting activation (same response for every email)",
@@ -8447,6 +8507,16 @@
               }
             },
             "description": "Rate limit exceeded — retry after the window resets"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit store unavailable — retry later"
           }
         },
         "summary": "Set the password with a one-time email link (activation or reset) and sign in (refresh token is set as an HttpOnly cookie)",
@@ -9774,6 +9844,16 @@
               }
             },
             "description": "Rate limit exceeded — retry after the window resets"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit store unavailable — retry later"
           }
         },
         "security": [

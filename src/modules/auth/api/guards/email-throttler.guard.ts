@@ -1,58 +1,32 @@
-import { CanActivate, ExecutionContext, Injectable, HttpException, HttpStatus } from '@nestjs/common';
+import { createHash } from 'node:crypto';
+import { CanActivate, ExecutionContext, HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { RateLimitStore } from '#src/infrastructure/rate-limit/rate-limit-store.port.js';
 
-const LIMIT = 1;
 const TTL_MS = 60_000;
 
 /**
- * Guard độc lập, KHÔNG kế thừa ThrottlerGuard — tự đếm request theo email
- * bằng 1 Map in-memory riêng, không đụng gì tới guard global hay cơ chế
- * throttler/metadata chuẩn của @nestjs/throttler (xem 12-rate-limiting.md,
- * cảnh báo ⚠️ ở Bước 3: kế thừa ThrottlerGuard sẽ khiến 2 guard cộng dồn
- * chung metadata thay vì độc lập).
+ * Guard độc lập, KHÔNG kế thừa ThrottlerGuard (kế thừa sẽ cộng dồn metadata với guard toàn cục):
+ * 1 request mỗi phút cho mỗi cặp route + email, đếm trên `RateLimitStore` (Redis) nên mọi instance
+ * chia chung bộ đếm (Ticket 107).
  *
- * ⚠️ Giới hạn đã biết:
- * - Map chỉ tồn tại trong bộ nhớ của 1 process — nhiều instance (horizontal
- *   scaling) sẽ đếm riêng, limit thực tế lỏng hơn con số khai báo. Chấp
- *   nhận được cho MVP.
- * - Key đếm gồm CẢ route lẫn email (`${route}:${email}`), KHÔNG chỉ email —
- *   guard này dùng chung 1 instance singleton cho mọi route gắn
- *   `@UseGuards(EmailThrottlerGuard)`, nên chỉ dùng email làm key sẽ đếm
- *   CHUNG 1 counter cho register, forgot-password và resend-activation.
- * - `setInterval` dọn định kỳ entry hết hạn để Map không phình to vô hạn.
+ * - Key gồm route và sha256 của email đã chuẩn hoá, không lưu email nguyên văn trong Redis.
+ * - Thiếu email: không đếm, ValidationPipe trả 400; mức chung theo IP của `RateLimitGuard` vẫn áp.
+ *   Không gộp mọi client sau cùng NAT vào một bộ đếm IP (Ticket 107, Q2).
+ * - Store lỗi: `RateLimitStoreUnavailableError` đi tiếp ra `503` (fail closed, ADR 0008).
  */
 @Injectable()
 export class EmailThrottlerGuard implements CanActivate {
-  private readonly hits = new Map<string, { count: number; resetAt: number }>();
+  constructor(private readonly store: RateLimitStore) {}
 
-  constructor() {
-    // unref() để không giữ process sống chỉ vì timer này (không cản graceful shutdown).
-    setInterval(() => {
-      const now = Date.now();
-      for (const [key, entry] of this.hits) {
-        if (entry.resetAt <= now) this.hits.delete(key);
-      }
-    }, TTL_MS).unref();
-  }
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const req = context.switchToHttp().getRequest<{ body?: { email?: unknown }; route?: { path?: string }; url?: string }>();
+    const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    if (!email) return true;
 
-  canActivate(context: ExecutionContext): boolean {
-    const req = context.switchToHttp().getRequest<{ body?: { email?: unknown }; route?: { path?: string }; url?: string; ip?: string }>();
-    const email = (req.body?.email ?? '').toString().trim().toLowerCase();
     const route = req.route?.path ?? req.url;
-    const key = `${route}:${email || req.ip}`; // fallback IP nếu body chưa có email
+    const emailHash = createHash('sha256').update(email).digest('hex');
+    if (await this.store.acquireOnce(`email:${route}:${emailHash}`, TTL_MS)) return true;
 
-    const now = Date.now();
-    const entry = this.hits.get(key);
-
-    if (!entry || entry.resetAt <= now) {
-      this.hits.set(key, { count: 1, resetAt: now + TTL_MS });
-      return true;
-    }
-
-    if (entry.count >= LIMIT) {
-      throw new HttpException('Too many requests', HttpStatus.TOO_MANY_REQUESTS);
-    }
-
-    entry.count += 1;
-    return true;
+    throw new HttpException('Too many requests', HttpStatus.TOO_MANY_REQUESTS);
   }
 }

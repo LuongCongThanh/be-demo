@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "TC-RL-107",
+  "title": "TC-RL-107: lets {\"email\":\"   \"} through without counting, so validation answers 400",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-15T10:06:53.384Z"
+}

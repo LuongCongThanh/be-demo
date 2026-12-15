@@ -19,7 +19,7 @@ docs/supporting/plan/
 
 | Thư mục                           | Số nhiệm vụ | Ý nghĩa                                                         |
 | --------------------------------- | ----------- | --------------------------------------------------------------- |
-| [tasks/todo/](./tasks/todo)       | 32          | Chưa hoàn tất: 29 `todo`, 3 `in-progress` (29, 102, 104).       |
+| [tasks/todo/](./tasks/todo)       | 32          | Chưa hoàn tất: 28 `todo`, 4 `in-progress` (29, 102, 104, 107).  |
 | [tasks/done/](./tasks/done)       | 69          | Đã hợp nhất.                                                    |
 | [tasks/wontfix/](./tasks/wontfix) | 19          | Không làm hoặc đã gộp vào Ticket khác; lý do trong file Ticket. |
 
@@ -56,7 +56,7 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------- |
 | 57  | [Lint chặn truy cập `users` ngoài `auth`/`user-profile` và `utils/` import cửa HTTP hoặc `data/` (gộp 109)](./tasks/todo/57-lint-module-boundary-rules.md) | todo        | —                                                                          |
 | 104 | [Chuyển dữ liệu Auth cũ, bảo toàn mật khẩu chưa rõ nguồn gốc](./tasks/todo/104-legacy-auth-data-conversion.md)                                             | in-progress | 96-shared-email-tokens-and-set-password, 103-signup-activation-and-consent |
-| 107 | [Rate limit dùng store Redis chung cho mọi instance](./tasks/todo/107-shared-rate-limit-store.md)                                                          | todo        | —                                                                          |
+| 107 | [Rate limit dùng store Redis chung cho mọi instance](./tasks/todo/107-shared-rate-limit-store.md)                                                          | in-progress | —                                                                          |
 
 #### `user-profile`
 

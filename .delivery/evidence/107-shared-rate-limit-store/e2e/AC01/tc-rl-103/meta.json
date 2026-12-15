@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "TC-RL-103",
+  "title": "TC-RL-103: never puts the raw email into the store key",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-15T10:06:53.384Z"
+}

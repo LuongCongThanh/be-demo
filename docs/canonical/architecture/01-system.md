@@ -258,7 +258,7 @@ Mọi module tuân thủ [module-architecture-conventions.md](../conventions/mod
 
 ## 10. Code còn khác mục tiêu (phần dùng chung)
 
-- Chưa có `worker`, outbox, queue và Redis; rate limit chạy trong bộ nhớ process ([03-api.md §1](03-api.md#1-request-pipeline)).
+- Chưa có `worker`, outbox và queue. Redis mới dùng cho rate limit ([03-api.md §1](03-api.md#1-request-pipeline), Ticket 107).
 - Log chưa che PII và chưa ghi IP dạng HMAC tập trung; các cơ chế bảo mật khác còn thiếu: [05-auth-security.md §9](05-auth-security.md#9-code-còn-khác-mục-tiêu).
 - Kho ảnh là Cloudinary, chưa phải kho chuẩn S3 ([catalog §12](modules/catalog.md#12-object-storage-cho-ảnh-sản-phẩm)).
 - Schema: [11-database.md §7](11-database.md#7-schema-hiện-tại-khác-mục-tiêu). Module: mục "hiện trạng" trong từng `modules/<module>.md`, ví dụ [modules/auth.md §10](modules/auth.md#10-hiện-trạng-triển-khai-as-built).

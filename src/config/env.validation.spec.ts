@@ -7,6 +7,7 @@ const base = {
   ADMIN_BOOTSTRAP_EMAIL: 'admin@example.com',
   ADMIN_BOOTSTRAP_PASSWORD: 'Abcde@123456789',
   PRIVACY_POLICY_VERSION: '2026-12-01',
+  REDIS_URL: 'redis://localhost:6379',
 };
 
 describe('validate() — SWAGGER_ENABLED', () => {
@@ -43,5 +44,24 @@ describe('validate() — CMS_URL', () => {
 describe('validate() — PRIVACY_POLICY_VERSION', () => {
   it.each([undefined, '', '   '])('refuses to start when it is %j (no default version)', (raw) => {
     expect(() => validate({ ...base, PRIVACY_POLICY_VERSION: raw })).toThrow(/PRIVACY_POLICY_VERSION/);
+  });
+});
+
+describe('validate() — REDIS_URL, TRUST_PROXY (Ticket 107)', () => {
+  it.each(['redis://localhost:6379', 'rediss://user:pass@cache.internal:6380/1'])("TC-RL-108: accepts '%s'", (raw) => {
+    expect(validate({ ...base, REDIS_URL: raw }).REDIS_URL).toBe(raw);
+  });
+
+  it.each([undefined, '', 'http://localhost:6379', 'localhost:6379'])('TC-RL-108: rejects REDIS_URL %j', (raw) => {
+    expect(() => validate({ ...base, REDIS_URL: raw })).toThrow(/REDIS_URL/);
+  });
+
+  it('TC-RL-108: TRUST_PROXY is optional and parses a hop count', () => {
+    expect(validate({ ...base, TRUST_PROXY: '' }).TRUST_PROXY).toBeUndefined();
+    expect(validate({ ...base, TRUST_PROXY: '1' }).TRUST_PROXY).toBe(1);
+  });
+
+  it.each(['-1', 'yes', '1.5'])("TC-RL-108: rejects TRUST_PROXY '%s'", (raw) => {
+    expect(() => validate({ ...base, TRUST_PROXY: raw })).toThrow(/TRUST_PROXY/);
   });
 });

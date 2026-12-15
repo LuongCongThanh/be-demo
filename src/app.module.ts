@@ -2,6 +2,9 @@ import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { RateLimitModule } from '#src/infrastructure/rate-limit/rate-limit.module.js';
+import { RateLimitStore } from '#src/infrastructure/rate-limit/rate-limit-store.port.js';
+import { RateLimitGuard } from '#src/infrastructure/rate-limit/rate-limit.guard.js';
 import { createClsModule } from '#src/infrastructure/database/cls.config.js';
 import { IdempotencyModule } from '#src/infrastructure/idempotency/idempotency.module.js';
 import { PrismaModule } from '#src/infrastructure/database/prisma.module.js';
@@ -23,8 +26,13 @@ import { ConsentEvidenceModule } from '#src/composition/consent-evidence.module.
   imports: [
     ConfigModule.forRoot({ isGlobal: true, validate }),
     // Default cho mọi route không khai @Throttle() riêng — 20 request/phút/IP
-    // (quyết định #11, docs/auth-playbook/00-overview.md).
-    ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 20 }]),
+    // (quyết định #11, docs/auth-playbook/00-overview.md). Bộ đếm nằm trên Redis
+    // (`RateLimitStore`) nên mọi instance chia chung (Ticket 107).
+    RateLimitModule,
+    ThrottlerModule.forRootAsync({
+      inject: [RateLimitStore],
+      useFactory: (storage: RateLimitStore) => ({ throttlers: [{ name: 'default', ttl: 60_000, limit: 20 }], storage }),
+    }),
     // Middleware của Cls mở ngữ cảnh CLS cho mỗi request HTTP (cần cho
     // `TransactionHost`). Không dựa vào thứ tự mount so với RequestIdMiddleware:
     // `RequestContext` dùng AsyncLocalStorage riêng, độc lập với CLS.
@@ -50,7 +58,9 @@ import { ConsentEvidenceModule } from '#src/composition/consent-evidence.module.
     // `ThrottlerGuard` class token directly (what this indirection enables)
     // is what actually disables it in tests that aren't testing rate
     // limiting itself (see test/support/create-test-app.ts).
-    ThrottlerGuard,
+    // `RateLimitGuard` thêm hành vi khi Redis lỗi (fail closed cho route có `@Throttle`
+    // riêng, fail open cho mức chung); vẫn đăng ký dưới token `ThrottlerGuard`.
+    { provide: ThrottlerGuard, useClass: RateLimitGuard },
     { provide: APP_GUARD, useExisting: ThrottlerGuard },
     // Cùng lý do `useExisting` như trên — APP_FILTER cũng là token multi:
     // true (xem docs/canonical/conventions/error-logging-conventions.md).

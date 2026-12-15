@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "TC-RL-102",
+  "title": "TC-RL-102: tracks routes independently for the same email",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-15T10:06:53.384Z"
+}

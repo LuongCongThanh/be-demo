@@ -1,4 +1,6 @@
 import { INestApplication, ValidationPipe, VersioningType } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import type { Express } from 'express';
 import cookieParser from 'cookie-parser';
 import { AppLogger } from '#src/infrastructure/observability/logging/app-logger.js';
 
@@ -11,6 +13,12 @@ export function configureApp(app: INestApplication) {
   // có trong codebase tự động dùng logger này, không cần sửa từng chỗ (xem
   // docs/canonical/conventions/error-logging-conventions.md).
   app.useLogger(new AppLogger());
+
+  // Sau load balancer, `req.ip` (khoá rate limit) chỉ đúng khi tin đúng số proxy ở `TRUST_PROXY`
+  // (Ticket 107, Q4). 0 = không tin `X-Forwarded-For`, giữ hành vi cũ. `Number()`: biến đặt sau bước validate
+  // (ví dụ trong e2e) được `ConfigService` đọc thẳng từ `process.env` dưới dạng chuỗi.
+  const trustedProxyHops = Number(app.get(ConfigService).get<number>('TRUST_PROXY') ?? 0);
+  if (trustedProxyHops > 0) (app.getHttpAdapter().getInstance() as Express).set('trust proxy', trustedProxyHops);
 
   app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
   app.setGlobalPrefix('api', { exclude: ['metrics'] });
