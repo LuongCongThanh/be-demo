@@ -2,7 +2,7 @@
   "key": "57-lint-module-boundary-rules",
   "title": "Lint chặn truy cập users ngoài auth/user-profile và utils/ import cửa HTTP hoặc data/ (gộp 109)",
   "type": "story",
-  "phase": "ship",
+  "phase": "done",
   "gates": {
     "g1": "2026-12-15",
     "g2": "2026-12-16"
@@ -58,7 +58,13 @@
     "Q2": "oxlint chỉ có no-restricted-imports/-properties theo tên object; tx, this.prisma, this.txHost.tx đều khác nhau nên không liệt kê hết được.",
     "Q4": "Quan hệ include/connect đi qua model khác; bắt cần phân tích kiểu, ngoài phạm vi giống lint theo cột."
   },
-  "commits": [],
+  "commits": [
+    {
+      "sha": "89351fb1",
+      "date": "2026-12-16",
+      "note": "sha after phase 7 amend"
+    }
+  ],
   "pushMode": "one-commit",
   "sessions": [
     {
@@ -102,16 +108,21 @@
       "from": "g2",
       "to": "ship",
       "at": "2026-12-16T00:18:39.626Z"
+    },
+    {
+      "from": "ship",
+      "to": "done",
+      "at": "2026-12-16T00:18:59.078Z"
     }
   ],
   "lastTransition": {
-    "from": "g2",
-    "to": "ship",
-    "at": "2026-12-16T00:18:39.626Z",
-    "reason": "G2 approved"
+    "from": "ship",
+    "to": "done",
+    "at": "2026-12-16T00:18:59.078Z",
+    "reason": "ticket commit created"
   },
   "branch": "chore/57-lint-module-boundary-rules",
   "mode": "full",
-  "next": "phase 6: commit",
+  "next": "push, PR, close ticket",
   "currentSlice": "S2"
 }

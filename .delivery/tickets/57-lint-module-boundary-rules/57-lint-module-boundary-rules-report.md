@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Ticket | [57-lint-module-boundary-rules](../../../docs/supporting/plan/tasks/todo/57-lint-module-boundary-rules.md) — Lint chặn truy cập users ngoài auth/user-profile và utils/ import cửa HTTP hoặc data/ (gộp 109) |
+| Ticket | [57-lint-module-boundary-rules](../../../docs/supporting/plan/tasks/done/57-lint-module-boundary-rules.md) — Lint chặn truy cập users ngoài auth/user-profile và utils/ import cửa HTTP hoặc data/ (gộp 109) |
 | Code | `chore/57-lint-module-boundary-rules` — commits: `git log --oneline --grep "57"` |
 | Date | 2026-12-16 |
 | Mode | full (slices S1, S2) |

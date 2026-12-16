@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Ticket | [57-lint-module-boundary-rules](../../../docs/supporting/plan/tasks/todo/57-lint-module-boundary-rules.md) |
+| Ticket | [57-lint-module-boundary-rules](../../../docs/supporting/plan/tasks/done/57-lint-module-boundary-rules.md) |
 | Linked docs | [ADR 0023](../../../docs/canonical/adr/0023-split-identity-into-auth-and-user-profile.md), [ADR 0029](../../../docs/canonical/adr/0029-module-helper-files-grouped-by-kind.md) luật 4 (Ticket sửa chúng, nên không chụp làm nguồn) |
 | API contract | `docs/openapi/openapi.json` (không được đổi) |
 | External status | — |
