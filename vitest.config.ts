@@ -16,7 +16,8 @@ export default defineConfig({
     // Without --project both run, so `npx vitest run <file>` works for any spec.
     projects: [
       { test: { name: 'app', include: ['**/*.spec.ts'], exclude: ['scripts/**'] } },
-      { test: { name: 'scripts', include: ['scripts/**/*.spec.ts'] } },
+      // Mỗi test chạy vài tiến trình bash, git hoặc node: quá hạn mặc định 5 giây khi máy Windows tải nặng.
+      { test: { name: 'scripts', include: ['scripts/**/*.spec.ts'], testTimeout: 30_000, hookTimeout: 30_000 } },
     ],
     coverage: {
       provider: 'v8',

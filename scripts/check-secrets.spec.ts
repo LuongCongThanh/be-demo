@@ -89,6 +89,18 @@ describe('R3 secret checks', () => {
     expect(checkSecrets(dir)).toEqual(['R3: sensitive value logged: a.ts']);
   });
 
+  it.each(['log', 'debug', 'info', 'warn', 'error', 'verbose', 'fatal'])('checks logger.%s', (method) => {
+    const dir = fixture();
+    writeFileSync(join(dir, 'a.ts'), `logger.${method}(accessToken);`);
+    expect(checkSecrets(dir)).toEqual(['R3: sensitive value logged: a.ts']);
+  });
+
+  it.each(['ts', 'tsx', 'js', 'jsx', 'mjs', 'cjs', 'mts', 'cts'])('checks the logs of a .%s file', (extension) => {
+    const dir = fixture();
+    writeFileSync(join(dir, `a.${extension}`), 'logger.info(accessToken);');
+    expect(checkSecrets(dir)).toEqual([`R3: sensitive value logged: a.${extension}`]);
+  });
+
   it.each([
     'logger.info({ page: 1, userId });',
     'client.login({ password });',
@@ -106,7 +118,7 @@ describe('R3 secret checks', () => {
     ['GitHub token', ['gh', 'p_', 'a'.repeat(36)].join('')],
     ['sk- key', ['s', 'k-', 'a'.repeat(20)].join('')],
     ['AWS access key', ['AK', 'IA', 'A'.repeat(16)].join('')],
-    ['private key', ['-----BEGIN ', 'RSA PRIVATE KEY-----'].join('')],
+    ...['', 'RSA ', 'EC ', 'OPENSSH '].map((kind) => [`${kind}private key`, ['-----BEGIN ', kind, 'PRIVATE KEY-----'].join('')]),
   ];
 
   it.each(realSecrets)('rejects a real %s in any file', (_name, secret) => {

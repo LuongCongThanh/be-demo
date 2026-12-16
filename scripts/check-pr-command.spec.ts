@@ -2,15 +2,14 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-
-const GOOD = '# Pull Request\n\n## 1. Type\n\n- [x] chore\n\n## 2. Summary\n\nText.\n\n## 5. Verification\n\n- [x] Code review: 0 findings\n';
+import { VALID_CHORE_BODY } from './spec-helpers.js';
 
 // Runs the script the way an agent hook does: the payload on stdin, the decision on stdout and in the exit code.
 describe('check-pr-command.mjs', () => {
   let cwd: string;
   beforeAll(() => {
     cwd = mkdtempSync(join(tmpdir(), 'pr-command-'));
-    writeFileSync(join(cwd, 'good.md'), GOOD);
+    writeFileSync(join(cwd, 'good.md'), VALID_CHORE_BODY);
     writeFileSync(join(cwd, 'bad body.md'), 'no template here');
   });
   afterAll(() => rmSync(cwd, { recursive: true, force: true }));

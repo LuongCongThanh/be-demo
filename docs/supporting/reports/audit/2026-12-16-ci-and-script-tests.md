@@ -9,7 +9,7 @@
 - PR chỉ chạy những job CI mà thay đổi có thể ảnh hưởng. PR chỉ sửa tài liệu không còn chạy unit test, e2e và build.
 - Test của `scripts/` trước đây bỏ sót nhiều lỗi: chỉ phát hiện 65% lỗi cố ý cài vào. Sau khi bổ sung, con số này là 92%, và 6 script chưa có test nào đã có test.
 - Test mới tìm ra 3 bug thật trong script, đã sửa (mục 4).
-- Còn 4 việc cần chủ repo quyết định (mục 6). Quan trọng nhất: cấu hình bảo vệ `main` nhiều khả năng đang chặn mọi PR vào `main`.
+- Còn 5 việc cần chủ repo quyết định (mục 6). Quan trọng nhất: cấu hình bảo vệ `main` nhiều khả năng đang chặn mọi PR vào `main`.
 
 ## 2. Các thay đổi đã merge
 
@@ -70,7 +70,7 @@ Test xanh chưa chứng tỏ test bắt được lỗi. Vì vậy đã dùng mut
 - 8 lỗi ở câu `select` của `category-leaf-audit.ts`, chỉ lộ khi chạy với DB thật. Script này có e2e test, nhưng lần này không chạy mutation trên e2e.
 - 17 lỗi còn lại hầu hết không đổi kết quả khi dùng thật: code phòng thủ không chạy tới, câu hướng dẫn in ra màn hình, trường hợp gọi script theo cách không ai dùng. Viết test cho chúng không tăng độ an toàn.
 
-Công cụ này không đọc được bash. Với các script bash, Postman, đếm token và `check-pr-command.mjs`, đã cài tay 26 lỗi: test bắt được 25. Lỗi còn lại là bỏ `set -euo pipefail` trong `check-dependency-contract.sh`; script vẫn báo đỏ nên kết quả không đổi.
+Công cụ này không đọc được bash. Với các script bash, Postman, đếm token và `check-pr-command.mjs`, đã cài tay 26 lỗi: test bắt được 25. Lỗi còn lại là bỏ `set -euo pipefail` trong `check-dependency-contract.sh`; script vẫn báo đỏ nên kết quả không đổi. 26 lỗi này là mẫu chọn tay, không phủ hết các script đó: review PR #298 còn chỉ ra các cột token ngoài output, dạng khoá EC/OPENSSH, hai phương thức log `verbose`/`fatal` và `POSTMAN_WORKSPACE_ID` chưa được kiểm; nay đã có test.
 
 Chưa đo bằng mutation: `sync-agent-configs.mjs`, `generate-oxlint-boundaries.ts`, `hooks/run-hook.cjs`. Ba file này đã có test từ trước. `write-openapi.ts` không có unit test, chỉ được job `openapi-contract` chạy thật.
 
@@ -93,16 +93,17 @@ Ba bug test mới tìm ra:
 
 ## 5. Kết quả kiểm chứng
 
-- `npm run test:scripts`: 17 file, 424 test, đều xanh (trước đó 12 file). `git-policy.test.mjs`: 23 test, đều xanh.
+- `npm run test:scripts`: 17 file, 447 test, xanh cả hai lượt chạy liên tiếp (trước đó 12 file). `git-policy.test.mjs`: 23 test, đều xanh.
 - Typecheck, lint, `conventions:check`, `secrets:check`, `swagger:check`: xanh. Lint còn một cảnh báo có từ trước: biến `CONVERTED` không dùng trong `test/system/auth/legacy-auth-backup-restore.e2e-spec.ts`.
 - CI trên `dev` sau khi merge #296: xanh.
-- `test:scripts` vẫn mất khoảng 49 giây trên Windows vì chạy nhiều tiến trình con. Lệnh này không nằm trong `npm run test`.
+- `test:scripts` mất 49–100 giây trên Windows tuỳ tải của máy, vì chạy nhiều tiến trình con. Lệnh này không nằm trong `npm run test`. Vài test từng quá hạn 5 giây khi máy tải nặng, nên project `scripts` nay có hạn 30 giây.
 
 ## 6. Việc còn lại, cần chủ repo quyết định
 
 1. **Bảo vệ `main` có tên check sai.** `main` đòi `conventional-title` và `template-sections`, trong khi CI báo tên `pr-title / conventional-title` và `pr-body / template-sections`. GitHub sẽ chờ mãi hai check không tồn tại, nên PR vào `main` nhiều khả năng không merge được. Đề xuất: sửa hai tên này và thêm `e2e-test`, `contract-guard`.
-2. **Không thêm `pr-policy` vào `main` lúc này.** Luật R13 từ chối tên branch `dev`, nên mọi PR phát hành `dev` → `main` sẽ đỏ. Cần cho phép riêng trường hợp này trước.
-3. **`check-pr-command.mjs` chưa được đăng ký làm hook.** [git-flow](../../../agents/git-flow.md) mục 6 và 7 nói hook này kiểm body PR và hỏi lại trước khi merge, nhưng không cấu hình nào gọi nó. Hiện lệnh merge chỉ được chặn bởi danh sách `ask` trong `.claude/settings.json`. Cần chọn: đăng ký hook, hoặc xoá script và sửa tài liệu.
+2. **Không thêm `pr-policy` vào `main` lúc này.** Luật R13 từ chối tên branch `dev`, nên mọi PR phát hành `dev` → `main` sẽ đỏ. Cần cho phép riêng trường hợp này trước. [git-flow](../../../agents/git-flow.md) mục 10 đang yêu cầu `pr-policy` trên cả hai nhánh, nên tài liệu và luật R13 mâu thuẫn nhau.
+3. **`check-pr-command.mjs` chưa được đăng ký làm hook.** [git-flow](../../../agents/git-flow.md) mục 6 và 7 nói hook này kiểm body PR và hỏi lại trước khi merge, nhưng không cấu hình nào gọi nó. Body của `gh pr create` vẫn được hook `enforce-pr-template.sh` kiểm; phần còn thiếu là `gh pr edit` và câu hỏi trước khi merge. Hiện lệnh merge chỉ được chặn bởi danh sách `ask` trong `.claude/settings.json`. Cần chọn: đăng ký hook, hoặc xoá script và sửa tài liệu.
 4. **3 cảnh báo Dependabot đang mở:** `minimatch` (một mức cao, một trung bình) và `semver` (trung bình), đều trong `package-lock.json`.
+5. **CI chưa canh hai bug chỉ có trên Windows** (`swagger:check` và đếm token). Job `agent-config-windows` chỉ chạy hai spec, còn trên Linux các test này luôn xanh. Cần thêm `check-swagger-completeness.spec.ts` và `token-usage.spec.ts` vào job đó, trong một PR type `ci` riêng vì PR sửa workflow phải có type này.
 
 Ngoài ra, `check-secrets.ts` chưa nhận một số dạng khoá mới như `github_pat_…`, `sk-proj-…` và `sk_live_…` của Stripe. Nên bổ sung trong một PR riêng.

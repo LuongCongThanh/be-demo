@@ -1,27 +1,10 @@
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { VALID_CHORE_BODY as GOOD, bash } from './spec-helpers.js';
 
-const { resolveBash } = createRequire(import.meta.url)('./hooks/run-hook.cjs') as { resolveBash: () => string | null };
-const bash = resolveBash() ?? 'bash';
 const cleanEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !['BODY', 'TITLE'].includes(key)));
-
-const GOOD = `# Pull Request
-
-## 1. Type
-
-- [x] chore
-
-## 2. Summary
-
-- **Thay đổi:** sửa script.
-
-## 5. Verification
-
-- [x] Code review: không có phát hiện
-`;
 const BAD = 'no template here\n';
 
 describe('check-pr-body.sh', () => {

@@ -67,6 +67,13 @@ describe('sync-postman-collection.ts', () => {
     expect(run().requests.map(({ key }) => key)).toEqual([undefined, 'key', 'key', 'key', 'key']);
   });
 
+  it('creates the temporary collection in POSTMAN_WORKSPACE_ID when it is set', () => {
+    const importUrl = (env?: Record<string, string>) => run(env).requests[1].url;
+    expect(importUrl()).toBe('https://api.getpostman.com/import/openapi');
+    writeFileSync(join(cwd, 'requests.jsonl'), '');
+    expect(importUrl({ POSTMAN_WORKSPACE_ID: 'a b' })).toBe('https://api.getpostman.com/import/openapi?workspace=a%20b');
+  });
+
   it.each([READ_TEMP, REPLACE])('deletes the temporary collection and fails when %s fails', (FAIL) => {
     const { status, calls } = run({ FAIL });
     expect(status).toBe(1);

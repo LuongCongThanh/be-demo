@@ -1,13 +1,11 @@
 import { spawnSync } from 'node:child_process';
 import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
+import { bash, cleanEnv, gitIn } from './spec-helpers.js';
 
-const { resolveBash } = createRequire(import.meta.url)('./hooks/run-hook.cjs') as { resolveBash: () => string | null };
-const bash = resolveBash() ?? 'bash';
-// A git hook exports GIT_DIR, and Windows may spell PATH as `Path`: start from neither.
-const cleanEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(GIT_|GITHUB_|PATH$)/i.test(key)));
+// Windows có thể viết PATH là `Path`: bỏ cả hai để chỉ còn PATH có oasdiff giả.
+const envWithoutPath = Object.fromEntries(Object.entries(cleanEnv).filter(([key]) => !/^PATH$/i.test(key)));
 const CONTRACT = 'docs/openapi/openapi.json';
 
 // Stands in for the oasdiff binary, which only CI installs: the tests cover what the scripts do with its answer.
@@ -23,20 +21,13 @@ esac
 describe('scripts that compare the API Contract', () => {
   let repo: string;
 
-  const git = (...args: string[]) => {
-    const result = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', ...args], {
-      cwd: repo,
-      encoding: 'utf8',
-      env: { ...cleanEnv, PATH: process.env.PATH },
-    });
-    if (result.status !== 0) throw new Error(result.stderr);
-  };
+  const git = (...args: string[]) => gitIn(repo, ...args);
   const writeContract = (text: string) => writeFileSync(join(repo, CONTRACT), text);
   const run = (script: string, args: string[] = [], env: Record<string, string> = {}) =>
     spawnSync(bash, [`scripts/${script}`, ...args], {
       cwd: repo,
       encoding: 'utf8',
-      env: { ...cleanEnv, PATH: `${join(repo, 'bin')}${delimiter}${process.env.PATH}`, OASDIFF_LOG: 'oasdiff.log', ...env },
+      env: { ...envWithoutPath, PATH: `${join(repo, 'bin')}${delimiter}${process.env.PATH}`, OASDIFF_LOG: 'oasdiff.log', ...env },
     });
   const oasdiffCalls = () => (existsSync(join(repo, 'oasdiff.log')) ? readFileSync(join(repo, 'oasdiff.log'), 'utf8') : '');
 

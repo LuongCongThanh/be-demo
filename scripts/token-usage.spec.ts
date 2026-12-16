@@ -17,14 +17,14 @@ describe('token-usage.ts', () => {
   });
   afterEach(() => rmSync(home, { recursive: true, force: true }));
 
-  const message = (id: string, output: number, files: string[] = [], timestamp = '2026-01-02T00:00') =>
+  const message = (id: string, output: number, files: string[] = [], timestamp = '2026-01-02T00:00', tool = 'Write') =>
     JSON.stringify({
       type: 'assistant',
       timestamp,
       message: {
         id,
         usage: { output_tokens: output },
-        content: files.map((file) => ({ type: 'tool_use', name: 'Write', input: { file_path: join(cwd, file) } })),
+        content: files.map((file) => ({ type: 'tool_use', name: tool, input: { file_path: join(cwd, file) } })),
       },
     });
   const session = (path: string, ...lines: string[]) => {
@@ -59,6 +59,29 @@ describe('token-usage.ts', () => {
       message('g', 10, ['src/main.ts', 'README.md']),
     );
     expect(outputs('one')).toEqual({ code: 1005, test: 230, docs: 9, other: 500, 'explore/chat': 60, TOTAL: 1804 });
+  });
+
+  it('adds up every token column and the number of messages', () => {
+    const usage = (id: string, scale: number) =>
+      JSON.stringify({
+        type: 'assistant',
+        message: {
+          id,
+          usage: {
+            input_tokens: scale,
+            cache_creation_input_tokens: 2 * scale,
+            cache_read_input_tokens: 3 * scale,
+            output_tokens: 4 * scale,
+          },
+        },
+      });
+    session('one.jsonl', usage('a', 1), usage('b', 10));
+    expect(run('one', '--md').stdout).toContain('| TOTAL | 2 | 11 | 22 | 33 | 44 |');
+  });
+
+  it.each(['Write', 'Edit', 'NotebookEdit'])('counts a file changed with %s, but not a file that was only read', (tool) => {
+    session('one.jsonl', message('a', 5, ['src/a.ts'], undefined, tool), message('b', 7, ['src/a.ts'], undefined, 'Read'));
+    expect(outputs('one')).toMatchObject({ code: 5, 'explore/chat': 7 });
   });
 
   it('counts a message streamed over several lines once, with its last usage', () => {
