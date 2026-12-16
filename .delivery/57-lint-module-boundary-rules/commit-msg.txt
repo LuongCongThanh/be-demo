@@ -1,0 +1,13 @@
+chore(lint): block users table access outside auth/user-profile and utils/ adapter imports (57)
+
+- conventions:check rule R17: Prisma user delegate calls or raw SQL on users outside
+  src/modules/auth and src/modules/user-profile fail; prisma/seed.ts and seed-admin.ts are
+  exempt [AC01]
+- R17 states its limits: no column check between auth and user-profile, no relation or
+  destructured access; ADR 0023, auth.md and conventions section 9 say so [AC02]
+- No src/ change; behaviour and openapi.json unchanged [AC03]
+- Boundary rule 8: a module's or feature's utils/ may not import its own api/, admin/,
+  storefront/ or data/ (ADR 0029 rule 4); oxlint.json regenerated [AC04, AC05]
+- lint:boundaries:check and lint pass [AC06]; ADR 0029 no longer says lint skips rule 4 [AC07]
+- Tests: check-conventions.spec.ts and boundaries.spec.ts probes TC-BOUND-001..007, 009
+- Docs: ticket spec, plan, report, state and evidence under .delivery/

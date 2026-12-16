@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "TC-BOUND-008",
+  "title": "TC-BOUND-008 (AC06): npm run lint:boundaries:check (exit 0) and npm run lint (exit 0) pass",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-15T17:40:17.029Z"
+}

@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "TC-BOUND-007",
+  "title": "TC-BOUND-007 (AC05): utils still obeys rules 5, 6 and the relative-import ban",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-15T17:40:17.029Z"
+}

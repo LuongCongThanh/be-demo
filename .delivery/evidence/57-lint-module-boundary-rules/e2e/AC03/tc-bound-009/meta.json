@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "TC-BOUND-009",
+  "title": "TC-BOUND-009 (AC03): the real repository has no R17 violation",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-15T17:40:17.029Z"
+}

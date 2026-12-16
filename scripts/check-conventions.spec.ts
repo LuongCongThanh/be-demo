@@ -1,8 +1,8 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { checkBarrelsAndEntities, checkEnv, checkFileNames, checkPrisma } from './check-conventions.js';
+import { checkBarrelsAndEntities, checkEnv, checkFileNames, checkPrisma, checkUsersTableAccess } from './check-conventions.js';
 
 const roots: string[] = [];
 function fixture(files: Record<string, string>): string {
@@ -126,5 +126,61 @@ describe('R11 Prisma conventions', () => {
       'prisma/schema/test.prisma': ['model TestModel {', '  id String @id', '  @@map("test_model")', '}'].join('\n'),
     });
     expect(checkPrisma(root)).toContain('R11: model TestModel needs a plural snake_case @@map');
+  });
+});
+
+describe('R17 users table ownership', () => {
+  it('TC-BOUND-001 (AC01): rejects a user delegate call outside auth and user-profile, with file:line', () => {
+    const root = fixture({
+      'src/modules/order/data/a.ts': 'const x = 1;\nawait tx.user.findMany({});\n',
+      'src/modules/order/data/b.ts': 'await this.prisma\n  .user\n  .update({});\n',
+      'prisma/tool.ts': 'await prisma.user.deleteMany();\n',
+      'src/modules/order/data/c.ts': 'await tx.user?.findMany({});\nawait tx[\'user\'].count();\nawait tx["user"]?.findFirst({});\n',
+    });
+    expect(checkUsersTableAccess(root)).toEqual([
+      expect.stringMatching(/^R17: .*: prisma\/tool\.ts:1$/),
+      expect.stringMatching(/^R17: .*: src\/modules\/order\/data\/a\.ts:2$/),
+      expect.stringMatching(/^R17: .*: src\/modules\/order\/data\/b\.ts:2$/),
+      expect.stringMatching(/^R17: .*: src\/modules\/order\/data\/c\.ts:1$/),
+      expect.stringMatching(/^R17: .*: src\/modules\/order\/data\/c\.ts:2$/),
+      expect.stringMatching(/^R17: .*: src\/modules\/order\/data\/c\.ts:3$/),
+    ]);
+  });
+
+  it('TC-BOUND-002 (AC01): rejects raw SQL on the users table', () => {
+    const root = fixture({
+      'src/modules/order/data/a.ts':
+        'await q`SELECT 1 FROM users`;\nawait q`UPDATE "users" SET a = 1`;\nawait q`JOIN public.users u`;\n' +
+        'await q`TRUNCATE users`;\nawait q`FROM "public"."users"`;\nawait q`JOIN public."users" u`;\nawait q`FROM "users"`;\n',
+    });
+    const errors = checkUsersTableAccess(root);
+    expect(errors).toHaveLength(7);
+    expect(errors[1]).toMatch(/^R17: .*: src\/modules\/order\/data\/a\.ts:2$/);
+  });
+
+  it('TC-BOUND-003 (AC01): allows auth, user-profile, seeds, specs, generated and look-alike names', () => {
+    const code = 'await tx.user.findMany({});\nawait q`FROM users`;\n';
+    const root = fixture({
+      'src/modules/auth/data/a.ts': code,
+      'src/modules/user-profile/data/a.ts': code,
+      'prisma/seed.ts': code,
+      'prisma/seed-admin.ts': code,
+      'src/modules/order/data/a.spec.ts': code,
+      'src/generated/a.ts': code,
+      'src/modules/order/data/b.ts':
+        '// update users from the form\n/* tx.user.findMany( */\n/* multi\nFROM users\n*/\nconst userId = 1; const users_count = 2; const u = order.user; const n = users.length;\nawait q`FROM users_archive`;\n',
+    });
+    expect(checkUsersTableAccess(root)).toEqual([]);
+  });
+
+  it('TC-BOUND-004 (AC02): does not catch relation access, a documented limit', () => {
+    const root = fixture({
+      'src/modules/order/data/a.ts': 'await tx.order.findMany({ include: { user: true } });\nconst { user } = tx;\nawait user.findMany({});\n',
+    });
+    expect(checkUsersTableAccess(root)).toEqual([]);
+  });
+
+  it('TC-BOUND-009 (AC03): the real repository has no R17 violation', () => {
+    expect(checkUsersTableAccess(resolve('.'))).toEqual([]);
   });
 });

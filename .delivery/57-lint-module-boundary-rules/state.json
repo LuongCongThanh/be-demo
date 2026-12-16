@@ -1,0 +1,128 @@
+{
+  "key": "57-lint-module-boundary-rules",
+  "title": "Lint chặn truy cập users ngoài auth/user-profile và utils/ import cửa HTTP hoặc data/ (gộp 109)",
+  "type": "story",
+  "phase": "done",
+  "gates": {
+    "g1": "2026-12-15",
+    "g2": "2026-12-16"
+  },
+  "bug": null,
+  "slices": [
+    {
+      "id": "S1",
+      "acs": [
+        "AC01",
+        "AC02",
+        "AC03"
+      ],
+      "dependsOn": [],
+      "status": "done",
+      "startedAt": "2026-12-15T17:33:33Z",
+      "handoff": "checkUsersTableAccess (R17) trong scripts/check-conventions.ts, đã nối vào checkConventions. Spec TC-BOUND-001..004, 009 xanh. ADR 0023 Hệ quả và §9 đã ghi R17. Rào: bỏ qua thư mục thiếu (prisma/) bằng existsSync; sửa nested ternary ở filesUnder cho lint. conventions:check đạt."
+    },
+    {
+      "id": "S2",
+      "acs": [
+        "AC04",
+        "AC05",
+        "AC06",
+        "AC07"
+      ],
+      "dependsOn": [],
+      "status": "done",
+      "startedAt": "2026-12-15T17:34:42Z",
+      "handoff": "Luật 8 (utilsRules) trong generator, oxlint.json sinh lại; TC-BOUND-005..007 xanh. ADR 0029, module-architecture-conventions §9 và plan/README Phase 0 đã sửa. Tách diagnosticTag khỏi lint() trong boundaries.spec.ts vì complexity 31 (có sẵn từ trước). lint:boundaries:check và lint đạt."
+    }
+  ],
+  "approvedMutations": [],
+  "devRecords": [],
+  "blocked": [],
+  "sources": {
+    "ticket": {
+      "kind": "markdown",
+      "ref": "docs/supporting/plan/tasks/todo/57-lint-module-boundary-rules.md",
+      "version": "f47ff0decbd5462e677466ff9774dce6fec5f9cfcc66dd8361f1e72aa9059f04",
+      "snapshot": ".delivery/57-lint-module-boundary-rules/sources/ticket-f47ff0decbd5.md"
+    },
+    "spec": null,
+    "apiContract": null
+  },
+  "sinceRef": null,
+  "respecFrom": null,
+  "delta": null,
+  "userRequested": [],
+  "acceptedPreexisting": [],
+  "acceptedRedTests": [],
+  "notes": {
+    "Q2": "oxlint chỉ có no-restricted-imports/-properties theo tên object; tx, this.prisma, this.txHost.tx đều khác nhau nên không liệt kê hết được.",
+    "Q4": "Quan hệ include/connect đi qua model khác; bắt cần phân tích kiểu, ngoài phạm vi giống lint theo cột."
+  },
+  "commits": [
+    {
+      "sha": "89351fb1",
+      "date": "2026-12-16",
+      "note": "sha after phase 7 amend"
+    }
+  ],
+  "pushMode": "one-commit",
+  "sessions": [
+    {
+      "id": "98db9c65-d22c-45f4-a533-71b9edc5350e",
+      "agent": "claude",
+      "since": "2026-12-15T16:43:22.256Z"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "spec",
+      "to": "plan",
+      "at": "2026-12-15T16:43:22.256Z"
+    },
+    {
+      "from": "plan",
+      "to": "g1",
+      "at": "2026-12-15T16:43:22.311Z"
+    },
+    {
+      "from": "g1",
+      "to": "code",
+      "at": "2026-12-15T17:33:33.344Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-15T17:36:36.791Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-15T17:37:25.627Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-15T17:40:49.026Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-16T00:18:39.626Z"
+    },
+    {
+      "from": "ship",
+      "to": "done",
+      "at": "2026-12-16T00:18:59.078Z"
+    }
+  ],
+  "lastTransition": {
+    "from": "ship",
+    "to": "done",
+    "at": "2026-12-16T00:18:59.078Z",
+    "reason": "ticket commit created"
+  },
+  "branch": "chore/57-lint-module-boundary-rules",
+  "mode": "full",
+  "next": "push, PR, close ticket",
+  "currentSlice": "S2"
+}

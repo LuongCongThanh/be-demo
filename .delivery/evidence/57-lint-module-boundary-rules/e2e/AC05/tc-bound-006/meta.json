@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "TC-BOUND-006",
+  "title": "TC-BOUND-006 (AC05): utils may import models, contracts, utils, common and shared ports",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-15T17:40:17.029Z"
+}

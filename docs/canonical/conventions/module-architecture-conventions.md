@@ -138,7 +138,7 @@ Một cách duy nhất cho toàn app: "hộp giao dịch" dựa trên `AsyncLoca
 
 ## 9. Bộ luật lint
 
-> Luật 1–6 áp dụng tự động cho mọi thư mục dưới `src/modules/` (script đọc danh sách module từ ổ đĩa; feature của module nhiều feature khai báo trong `MODULE_FEATURES`). Luật 7 áp dụng cho toàn `src/`.
+> Luật 1–6 và 8 áp dụng tự động cho mọi thư mục dưới `src/modules/` (script đọc danh sách module từ ổ đĩa; feature của module nhiều feature khai báo trong `MODULE_FEATURES`). Luật 7 áp dụng cho toàn `src/`.
 
 Cấu hình bằng `no-restricted-imports` và `max-lines` của oxlint, sinh bởi `scripts/generate-oxlint-boundaries.ts` (không sửa tay phần sinh trong `oxlint.json`).
 
@@ -149,8 +149,11 @@ Cấu hình bằng `no-restricted-imports` và `max-lines` của oxlint, sinh b�
 5. Module A chỉ import của module B hai file nêu ở §7.
 6. Trong cùng module, feature X chỉ import `models/`, `api/` và `services/<y>.service.js` của feature Y; cấm `services/contracts/`, `data/` và các file `services/` khác.
 7. `max-lines` 200 (bỏ dòng trống và comment; miễn `src/generated/**` và file test); cấm import tương đối `./`, `../` trong `src/` (trừ `src/generated/`) để không lách được luật 5 và 6.
+8. `utils/` không import `api/`, `admin/`, `storefront/` hay `data/` của chính module hoặc feature (ADR 0029 luật 4); `utils/` vẫn chịu luật 5, 6 và cấm import tương đối.
 
-**Lộ trình:** luật 1–6 mức `error` cho mọi module; không dùng mức warning. Script báo lỗi và thoát mã khác 0 khi có thư mục tên cũ (`application/`, `domain/`, `infrastructure/`, `presentation/`) dưới `src/modules/`. Luật 7 `max-lines` mức `error` ngay, kèm danh sách tạm các file đang vượt; mỗi PR tách file xoá file khỏi danh sách. Cấm import tương đối: `error` ngay. Điều công cụ không biểu đạt được (ví dụ một Port có phải "gom nhóm use case liên quan") chỉ kiểm bằng review.
+**Bảng `users`:** luật R17 của `npm run conventions:check` (không thuộc oxlint) chỉ cho `auth` và `user-profile` gọi delegate `user` của Prisma hoặc SQL thô trên `users`; miễn `prisma/seed.ts`, `prisma/seed-admin.ts`, file spec và `src/generated/`. R17 quét `src/` và `prisma/` (không quét `test/`). Giới hạn, chỉ kiểm bằng review: không phân biệt cột giữa hai module; không bắt truy cập qua quan hệ (`include`, `connect`); không bắt delegate đã destructure (`const { user } = tx`).
+
+**Lộ trình:** luật 1–6 và 8 mức `error` cho mọi module; không dùng mức warning. Script báo lỗi và thoát mã khác 0 khi có thư mục tên cũ (`application/`, `domain/`, `infrastructure/`, `presentation/`) dưới `src/modules/`. Luật 7 `max-lines` mức `error` ngay, kèm danh sách tạm các file đang vượt; mỗi PR tách file xoá file khỏi danh sách. Cấm import tương đối: `error` ngay. Điều công cụ không biểu đạt được (ví dụ một Port có phải "gom nhóm use case liên quan") chỉ kiểm bằng review.
 
 ## 10. Ví dụ: Category
 
