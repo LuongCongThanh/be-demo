@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "TC-LAC-002",
+  "title": "TC-LAC-002 (AC01): an account its owner activated after the conversion is skipped and keeps the new password",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-16T00:30:15.143Z"
+}

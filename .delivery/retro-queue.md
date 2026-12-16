@@ -10,3 +10,8 @@
 - Luật regex (R17) ban đầu bắt cả comment và lọt `TRUNCATE`, `"public"."users"`, `.user?.`: thiếu bảng phân vùng ca sai cho tên bảng trích dẫn và comment ngay từ test design.
 - AC dạng "lệnh đạt" (AC06, AC07) không có test, nên `check-ac-trace` báo thiếu PASS; phải ghi kết quả lệnh thật thành JSON cho `collect-evidence`.
 - PR #289 (Ticket 121): CI `pr-title` chặn type `test` vì PR có file `.delivery/`; PR giao Ticket luôn chứa state nên type `test`/`docs` không dùng được.
+
+## 104-legacy-auth-data-conversion (2026-12-16, lite, 1 slice)
+- Old `sinceRef` (1a358eec, already on dev) made check-scope report 1042 files; reset to null by hand. A re-delivered ticket should start with `sinceRef` at the new branch point.
+- test-design rejected a `real-api` row while that capability is off; an AC that only the release can prove needs a runbook-grep row plus a blocker, and every AC marked ⏸ needs its own `state.blocked` item (AC03 failed check-report at G2).
+- zsh does not word-split `$CMD`; the psql rehearsal had to move into a bash script.

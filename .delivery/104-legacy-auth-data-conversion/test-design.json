@@ -1,0 +1,89 @@
+{
+ "acs": [
+  {
+   "id": "AC01",
+   "traits": [
+    "business-rule",
+    "multi-condition"
+   ],
+   "layers": [
+    "unit"
+   ],
+   "techniques": [
+    "decision-table"
+   ],
+   "techniqueChecks": {
+    "decision-table": {
+     "conditions": [
+      "inBackup",
+      "untouchedSinceConversion"
+     ],
+     "rules": [
+      {
+       "when": {
+        "inBackup": true,
+        "untouchedSinceConversion": true
+       },
+       "outcome": "row and its tokens return to the pre-migration state"
+      },
+      {
+       "when": {
+        "inBackup": true,
+        "untouchedSinceConversion": false
+       },
+       "outcome": "row skipped and counted; new password kept"
+      },
+      {
+       "when": {
+        "inBackup": false,
+        "untouchedSinceConversion": true
+       },
+       "outcome": "row not touched"
+      },
+      {
+       "when": {
+        "inBackup": false,
+        "untouchedSinceConversion": false
+       },
+       "outcome": "row not touched"
+      }
+     ]
+    }
+   },
+   "cases": [
+    "Backup, migration, restore returns every converted row to its pre-migration values",
+    "An account activated after conversion is skipped and keeps its new password",
+    "Rows outside the converted group are unchanged",
+    "A second backup fails and a second restore changes nothing"
+   ]
+  },
+  {
+   "id": "AC02",
+   "traits": [
+    "business-rule"
+   ],
+   "layers": [
+    "unit"
+   ],
+   "techniques": [],
+   "techniqueChecks": {},
+   "cases": [
+    "The runbook lists the post-conversion check and where the real counts go; the real run waits for the release"
+   ]
+  },
+  {
+   "id": "AC03",
+   "traits": [
+    "business-rule"
+   ],
+   "layers": [
+    "unit"
+   ],
+   "techniques": [],
+   "techniqueChecks": {},
+   "cases": [
+    "The runbook's scripts run in its order on a throwaway schema"
+   ]
+  }
+ ]
+}

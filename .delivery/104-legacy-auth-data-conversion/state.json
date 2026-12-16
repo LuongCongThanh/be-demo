@@ -1,0 +1,141 @@
+{
+  "key": "104-legacy-auth-data-conversion",
+  "title": "Chuyển dữ liệu Auth cũ, bảo toàn mật khẩu chưa rõ nguồn gốc",
+  "type": "story",
+  "phase": "done",
+  "gates": {
+    "g1": "2026-12-16",
+    "g2": "2026-12-16"
+  },
+  "bug": null,
+  "slices": [
+    {
+      "id": "S1",
+      "acs": [
+        "AC01",
+        "AC02",
+        "AC03"
+      ],
+      "dependsOn": [],
+      "status": "done",
+      "startedAt": "2026-12-16T00:23:10Z",
+      "handoff": "scripts/legacy-auth-backup.sql, legacy-auth-restore.sql; test schema tạm 6 test; runbook guides/legacy-auth-conversion-runbook.md. AC02 blocker chờ phát hành."
+    }
+  ],
+  "approvedMutations": [],
+  "devRecords": [],
+  "blocked": [
+    {
+      "ac": "AC02",
+      "summary": "Số dòng thật và kiểm thử sau chuyển đổi chỉ có ở đợt phát hành Auth phối hợp (ADR 0026)",
+      "since": "2026-12-16",
+      "request": ".delivery/tickets/104-legacy-auth-data-conversion/104-legacy-auth-data-conversion-report.md#3-external-requests",
+      "recheck": "git fetch -q origin main && git merge-base --is-ancestor 1a358eec origin/main",
+      "decision": "continue",
+      "resumePhase": "verify"
+    },
+    {
+      "ac": "AC03",
+      "summary": "Số trước/sau thật của kiểm kê chỉ có ở đợt phát hành Auth phối hợp (cùng phụ thuộc với AC02)",
+      "since": "2026-12-16",
+      "request": ".delivery/tickets/104-legacy-auth-data-conversion/104-legacy-auth-data-conversion-report.md#3-external-requests",
+      "recheck": "git fetch -q origin main && git merge-base --is-ancestor 1a358eec origin/main",
+      "decision": "continue",
+      "resumePhase": "verify"
+    }
+  ],
+  "sources": {
+    "ticket": {
+      "kind": "markdown",
+      "ref": "docs/supporting/plan/tasks/todo/104-legacy-auth-data-conversion.md",
+      "version": "c20400da892dba0eead4650dcf58f9ed4fb92d175ad05a86f44aac4f9ebffa15",
+      "snapshot": ".delivery/104-legacy-auth-data-conversion/sources/ticket-c20400da892d.md"
+    },
+    "spec": null,
+    "apiContract": null
+  },
+  "sinceRef": null,
+  "respecFrom": null,
+  "delta": null,
+  "userRequested": [
+    {
+      "date": "2026-12-15",
+      "request": "Làm runbook sao lưu/khôi phục và thử khôi phục trên DB local; số dòng thật và kiểm thử sau chuyển đổi để tới đợt phát hành",
+      "files": []
+    }
+  ],
+  "acceptedPreexisting": [],
+  "acceptedRedTests": [],
+  "notes": {
+    "Q2": "Kích hoạt/đặt mật khẩu tăng session_version; ghi đè sẽ xoá mật khẩu chủ email thật vừa đặt, trái ADR 0022.",
+    "Q5": "Chủ dự án chọn làm runbook + thử local, số thật để đợt phát hành (2026-12-15).",
+    "sinceRef": "Lần giao trước 1a358eec (PR #264) đã có trên dev; nhánh này tách từ origin/dev nên phạm vi so với HEAD của dev. Để sinceRef cũ thì check-scope tính cả 1000+ file của ticket khác."
+  },
+  "commits": [
+    {
+      "sha": "38dff8e4",
+      "date": "2026-12-16",
+      "note": "partial delivery: AC02 and AC03 real counts blocked"
+    }
+  ],
+  "pushMode": "one-commit",
+  "sessions": [
+    {
+      "id": "98db9c65-d22c-45f4-a533-71b9edc5350e",
+      "agent": "claude",
+      "since": "2026-12-16T00:22:24.000Z"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "spec",
+      "to": "plan",
+      "at": "2026-12-16T00:22:24.000Z"
+    },
+    {
+      "from": "plan",
+      "to": "g1",
+      "at": "2026-12-16T00:22:24.069Z"
+    },
+    {
+      "from": "g1",
+      "to": "code",
+      "at": "2026-12-16T00:23:10.231Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-16T00:26:01.139Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-16T00:26:39.483Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-16T00:31:53.112Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-16T00:36:40.762Z"
+    },
+    {
+      "from": "ship",
+      "to": "done",
+      "at": "2026-12-16T00:36:53.566Z"
+    }
+  ],
+  "lastTransition": {
+    "from": "ship",
+    "to": "done",
+    "at": "2026-12-16T00:36:53.566Z",
+    "reason": "ticket commit created"
+  },
+  "branch": "docs/104-legacy-auth-backup-runbook",
+  "mode": "lite",
+  "next": "phase 7: retro note, push, PR",
+  "currentSlice": "S1"
+}

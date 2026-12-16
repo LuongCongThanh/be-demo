@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "TC-LAC-001",
+  "title": "TC-LAC-001 (AC01): a backed-up email token used after the conversion is not reopened",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-16T00:30:15.143Z"
+}

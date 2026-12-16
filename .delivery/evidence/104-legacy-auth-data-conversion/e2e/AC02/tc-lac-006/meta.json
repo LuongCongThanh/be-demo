@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "TC-LAC-006",
+  "title": "TC-LAC-006 (AC02): runbook has the post-conversion check (2 lines) and the results table (1); the real run waits for the release",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-16T00:30:15.143Z"
+}

@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "TC-LAC-005",
+  "title": "TC-LAC-005 (AC03): the inventory before and after the conversion returns counts only and shows exactly the backed-up group moving to PENDING",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-16T00:30:15.143Z"
+}
