@@ -2,6 +2,14 @@
 
 All changes to this skill. Versions follow semver; the `version` in `SKILL.md` frontmatter matches the latest entry.
 
+## 0.2.0
+
+### Changed: a be-demo overlay on the shared skill
+
+- The skill no longer carries its own copy of the flow. It runs the shared `delivering-tickets` skill (0.2.0 or newer, installed globally with its `dt` executable) and adds only be-demo's rules: ticket files and R15, the worktree policy, the code-review policy, Conventional Commit subjects of at most 90 characters ending with the ticket number, rebase onto `dev` and `--force-with-lease`, the PR title type and body check, the Husky guards, and the local database.
+- Every `.mjs` script, `package.json`, the templates, phases, references and install scripts are gone; the base provides them, and `dt update` updates them. The 0.1.1 and 0.1.2 changes below are part of the base since its 0.1.1 and 0.2.0 releases.
+- Retro lessons are sorted three ways: project traps to `.delivery/gotchas/`, be-demo rules to this skill, flow flaws to the shared skill's repository.
+
 ## 0.1.2
 
 ### Changed

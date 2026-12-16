@@ -113,9 +113,9 @@ Codex entrypoint for file-scoped rules; the same rule files are applied by Claud
 
 ## Ticket delivery
 
-- To deliver or resume a ticket, use the project skill `delivering-tickets-be-demo` (`.agents/skills/delivering-tickets-be-demo/`): `/delivering-tickets-be-demo <KEY>` (Claude Code, Copilot) or `$delivering-tickets-be-demo <KEY>` (Codex).
+- To deliver or resume a ticket, use the project skill `delivering-tickets-be-demo` (`.agents/skills/delivering-tickets-be-demo/`): `/delivering-tickets-be-demo <KEY>` (Claude Code, Copilot) or `$delivering-tickets-be-demo <KEY>` (Codex). It runs the shared `delivering-tickets` skill, installed globally in `~/.agents/skills/delivering-tickets/`, with be-demo's rules on top.
 - Config: `delivery.config.json`. Ticket state: `.delivery/<key>/state.json`. Ticket docs: `.delivery/tickets/<KEY>/`. Evidence: `.delivery/evidence/<KEY>/`. Project lessons: `.delivery/gotchas/`.
-- Never edit `state.json` by hand: phase changes go through `transition-state.mjs`, fields through `set-state.mjs` (paths in the skill).
-- The skill's adapter for this agent: `reference/agents/<agent>.md` (claude, codex, copilot) inside the skill folder.
+- Phase changes go through `dt transition-state` and other state fields through `dt set-state`; `dt start-run` prints the `dt` path to use.
+- The shared skill's adapter for this agent: `reference/agents/<agent>.md` (claude, codex, copilot) inside its folder.
 
 <!-- delivering-tickets:end -->
