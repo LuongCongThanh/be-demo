@@ -50,6 +50,13 @@
     { "name": "swagger", "command": "npm run swagger:check", "phase": "verify", "required": true },
     { "name": "secrets", "command": "npm run secrets:check", "phase": "verify", "required": true },
     { "name": "format", "command": "npm run format:check", "phase": "verify", "required": true },
+    {
+      "name": "tooling-tests",
+      "command": "npm run test:scripts",
+      "phase": "verify",
+      "required": false,
+      "note": "only when scripts/ or a hook changes"
+    },
     { "name": "agents", "command": "npm run agents:check", "phase": "verify", "required": false, "note": "only when agent config or skills change" },
     {
       "name": "e2e-contract-report",

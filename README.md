@@ -158,7 +158,7 @@ Contract API: [`docs/openapi/openapi.json`](docs/openapi/openapi.json), hoặc S
 
 - Branch tách từ `dev`: `feature/*`, `fix/*`, `chore/*`, `docs/*` (kebab-case, số task đứng đầu nếu có). Không push thẳng lên `main`/`dev`.
 - Commit và tiêu đề PR theo Conventional Commits, không có AI attribution.
-- Hook local: `pre-commit` (lint-staged) → `commit-msg` (commitlint) → `pre-push` (kiểm tra branch, typecheck, test).
+- Hook local: `pre-commit` (lint-staged) → `commit-msg` (commitlint) → `pre-push` (kiểm tra branch, typecheck).
 - Rebase lên `dev` trước khi mở PR. PR vào `dev` dùng Squash and Merge; `dev` → `main` dùng Merge Commit.
 - Báo lỗ hổng bảo mật: [`SECURITY.md`](SECURITY.md).
 

@@ -23,7 +23,7 @@
 | Đồng thời        | `test/system/*-race.e2e-spec.ts`                                      | Postgres thật, nhiều request song song                                                 | Hai người mua món cuối, lượt Voucher cuối, Kiểm kê, IPN lặp, job chạy chồng    |
 | Contract         | CI `openapi:write` + `git diff --exit-code docs/openapi/openapi.json` | —                                                                                      | Response thật khớp OpenAPI đã commit                                           |
 
-Trong repo này `*.e2e-spec.ts` là **API test**: chạy app NestJS thật qua HTTP với DB thật. Integration DB cũng dùng đuôi `.e2e-spec.ts` và nằm trong `test/`, không đặt cạnh service, vì `npm test` chạy mọi `*.spec.ts` mà không có DB.
+Trong repo này `*.e2e-spec.ts` là **API test**: chạy app NestJS thật qua HTTP với DB thật. Integration DB cũng dùng đuôi `.e2e-spec.ts` và nằm trong `test/`, không đặt cạnh service, vì `npm test` chạy mọi `*.spec.ts` ngoài `scripts/` mà không có DB.
 
 Mọi module theo kiến trúc phân lớp ([ADR 0015](../adr/0015-one-layered-architecture-for-every-module.md), tên thư mục theo [ADR 0024](../adr/0024-plain-names-for-module-layer-folders.md)) đặt unit test ở `models/` và `services/`, spec cạnh file nguồn; không viết thêm test bám vào cấu trúc cũ chỉ để rồi phải viết lại khi module đó được chuyển.
 

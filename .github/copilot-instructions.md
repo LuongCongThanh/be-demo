@@ -34,7 +34,7 @@ PostgreSQL is local in the documented setup, not started by Docker Compose. The 
 | Unit tests of changed files       | `npm run test:changed`                                                                     |
 | Tooling tests (`scripts/`)        | `npm run test:scripts`                                                                     |
 | One unit/e2e-style spec           | `npx vitest run <path/to/file.spec.ts>`                                                    |
-| One test by name                  | `npm run test -- <path/to/file.spec.ts> -t "test name"`                                    |
+| One test by name                  | `npx vitest run <path/to/file.spec.ts> -t "test name"`                                     |
 | Watch unit tests                  | `npm run test:watch`                                                                       |
 | Coverage                          | `npm run test:cov`                                                                         |
 | E2E suite                         | `npm run test:e2e`                                                                         |

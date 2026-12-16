@@ -37,7 +37,7 @@ Quy ước thêm:
 - Giữ thư mục bề mặt kể cả khi module chỉ có một bề mặt. `admin/` và tiền tố `admin-` nghĩa là bề mặt Back-office; Vai trò Admin do Quyền quyết định, không do thư mục.
 - Module nhiều feature (`catalog`) lặp cùng bộ khung trong mỗi feature (`catalog/product/`, `catalog/category/`...).
 - Tách Core/Admin/Storefront Nest module là quy tắc **có điều kiện**: chỉ khi module có cả hai bề mặt và mỗi bên có provider riêng đáng kể (hiện chỉ Category). Việc tách chỉ thêm file `*.module.ts`, không đổi bố cục thư mục. Mọi module khác dùng một file `*.module.ts`.
-- `*.spec.ts` đặt cạnh file được test. Spec của service chạy service cùng adapter thật trên Prisma client giả đặt trong `services/` với đuôi `.spec.ts`; spec của adapter ở lại `data/`. Không spec nào chuyển vào `test/`: `npm test` chạy mọi `*.spec.ts` mà không có DB, còn test cần DB thật là `*.e2e-spec.ts` trong `test/` ([testing/strategy.md](../testing/strategy.md)).
+- `*.spec.ts` đặt cạnh file được test. Spec của service chạy service cùng adapter thật trên Prisma client giả đặt trong `services/` với đuôi `.spec.ts`; spec của adapter ở lại `data/`. Không spec nào chuyển vào `test/`: `npm test` chạy mọi `*.spec.ts` ngoài `scripts/` mà không có DB, còn test cần DB thật là `*.e2e-spec.ts` trong `test/` ([testing/strategy.md](../testing/strategy.md)).
 - Không dùng `index.ts` (barrel); import bằng alias `#src/*` (xem coding-style §3, §4).
 
 ### 2.1. Luật để phẳng hay chia nhóm
