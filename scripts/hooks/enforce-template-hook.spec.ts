@@ -64,6 +64,28 @@ describe('Copilot-compatible command hooks', () => {
     },
   );
 
+  it.each([
+    'gh pr create -R octo/other-repo --base main --title "Release 1" --body "plain"',
+    'cd ../other && gh pr create --repo=octo/other-repo --title "x" --body-file -',
+    'gh pr create --repo https://github.com/octo/other-repo.git --title "x" --body "plain"',
+  ])('lets a PR for another repository through: %s', (command) => {
+    const result = runHook('.claude/hooks/enforce-pr-template.sh', copilotPayload(command));
+
+    expect(result.status).toBe(0);
+    expect(result.stderr).toBe('');
+  });
+
+  it.each([
+    'gh pr create -R LuongCongThanh/be-demo --base dev --title "docs: x" --body "plain"',
+    'gh pr create -R github.com/luongcongthanh/BE-DEMO --base dev --title "docs: x" --body "plain"',
+    'gh pr view 1 -R octo/other-repo; gh pr create --base dev --title "docs: x" --body "plain"',
+  ])('still checks a PR for this repository: %s', (command) => {
+    const result = runHook('.claude/hooks/enforce-pr-template.sh', copilotPayload(command));
+
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain('Blocked');
+  });
+
   it('accepts a complete template body from a Copilot tool payload', () => {
     const tempDir = mkdtempSync(join(tmpdir(), 'pr-template-hook-'));
     const bodyPath = join(tempDir, 'body.md');
