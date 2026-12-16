@@ -13,7 +13,30 @@ permissions:
   contents: read
 
 jobs:
+  # Which jobs a pull request needs, from its changed files (scripts/ci-scope.sh, git-flow.md section 9).
+  # A job is skipped only when its output is exactly 'false': when the script prints nothing, or this job
+  # fails, the outputs are empty and every job runs. GitHub counts a skipped job as passed, even when it is a required check.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      types: ${{ steps.scope.outputs.types }}
+      app: ${{ steps.scope.outputs.app }}
+      code: ${{ steps.scope.outputs.code }}
+      tooling: ${{ steps.scope.outputs.tooling }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: scope
+        run: |
+          # Assign first: under `bash -e` a failing script fails the step.
+          scope=$(bash scripts/ci-scope.sh)
+          printf '%s\n' "$scope" | tee -a "$GITHUB_OUTPUT"
+
+  # Tests of the tooling itself; the `lint` job checks the agent configuration of every PR.
   agent-config:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.tooling != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -23,11 +46,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run agents:test
-      - run: npm run agents:check
       - run: npm run git-policy:test
 
   # A Windows checkout without symlinks (task 67): the symlinked skill mirrors arrive as text files holding the target.
   agent-config-windows:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.tooling != 'false' }}
     runs-on: windows-latest
     steps:
       - name: Check out without symlinks, as on a Windows machine without Developer Mode
@@ -95,6 +119,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - run: npm run agents:check
       - run: npm run lint
       - run: npm run lint:boundaries:check
       - run: npm run conventions:check
@@ -104,6 +129,8 @@ jobs:
       - run: npm run format:check
 
   typecheck:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.types != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -116,6 +143,8 @@ jobs:
       - run: npm run typecheck
 
   unit-test:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -127,9 +156,9 @@ jobs:
       - run: npm run prisma:generate
       - run: npm run test:cov
 
-  # E2E on a real PostgreSQL. A pull request runs it only when one of its files is a test or app
-  # code (`git-policy.mjs needs-e2e`, groups of git-flow.md section 9); any other PR passes the job
-  # without the database steps, so `e2e-test` can stay a required check. Pushes to dev and main always run it.
+  # E2E on a real PostgreSQL. A pull request whose files cannot affect the app (`app=false` from
+  # scripts/ci-scope.sh, git-flow.md section 9) passes the job without the database steps. The job reads the
+  # scope itself instead of waiting for `changes`, because it is the slowest job.
   e2e-test:
     runs-on: ubuntu-latest
     services:
@@ -169,14 +198,11 @@ jobs:
           fetch-depth: 0
       - name: Does this change need e2e?
         id: scope
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          BASE_REF: ${{ github.base_ref }}
         run: |
-          if [ "$EVENT_NAME" != pull_request ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          # Assign first: under `bash -e` a failing git diff fails the step instead of skipping e2e.
-          files=$(git diff --name-only "origin/$BASE_REF...HEAD")
-          run=$(printf '%s\n' "$files" | node scripts/git-policy.mjs needs-e2e -)
+          # Assign first: under `bash -e` a failing script fails the step instead of skipping e2e.
+          scope=$(bash scripts/ci-scope.sh)
+          run=true
+          if grep -qx 'app=false' <<< "$scope"; then run=false; fi
           echo "run=$run" | tee -a "$GITHUB_OUTPUT"
       - if: steps.scope.outputs.run == 'true'
         uses: actions/setup-node@v7
@@ -202,6 +228,8 @@ jobs:
         run: npm run e2e:contract-report -- --strict --summary "$GITHUB_STEP_SUMMARY"
 
   openapi-contract:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -263,16 +291,12 @@ jobs:
           args: --offline --no-progress --include-fragments './**/*.md' --exclude-path node_modules
           fail: true
 
+  # The Dockerfile installs, generates the Prisma client and builds the app, so this job does not repeat it.
+  # Nothing uses the image here: `cacheonly` skips exporting it.
   build:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
-    needs: [lint, typecheck, unit-test, e2e-test]
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run prisma:generate
-      - run: npm run build
-      - run: docker build -t nestjs-demo:ci .
+      - run: docker build --output type=cacheonly .

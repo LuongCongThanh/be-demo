@@ -6,12 +6,12 @@
 
 ## Lịch chạy
 
-| Giai đoạn | Chạy gì                                                                                                                                                                       | Ở đâu                      |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| Local     | `pre-commit`: `agents:check`, `git-policy:test`, oxlint và prettier trên file đã stage; `pre-push`: typecheck (bỏ qua khi chỉ đổi docs hoặc CI). Unit và e2e chạy tay khi cần | Hook husky                 |
-| PR        | Lint, typecheck, `test:cov` (có ngưỡng), `test:e2e` trên Postgres và Redis thật, contract diff, báo cáo e2e                                                                   | `.github/workflows/ci.yml` |
-| Release   | Smoke thủ công với sandbox thật của VNPay, MoMo, GHN; xem kết quả CI của commit release                                                                                       | Thủ công                   |
-| Nightly   | Mutation testing. **Chưa triển khai**: chưa có Stryker, config hay workflow nightly                                                                                           | —                          |
+| Giai đoạn | Chạy gì                                                                                                                                                                                                                                 | Ở đâu                      |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| Local     | `pre-commit`: `agents:check`, `git-policy:test`, oxlint và prettier trên file đã stage; `pre-push`: typecheck (bỏ qua khi chỉ đổi docs hoặc CI). Unit và e2e chạy tay khi cần                                                           | Hook husky                 |
+| PR        | Lint, typecheck, `test:cov` (có ngưỡng), `test:e2e` trên Postgres và Redis thật, contract diff, báo cáo e2e; chỉ chạy job mà file thay đổi có thể ảnh hưởng ([git-flow.md mục 9](../../agents/git-flow.md)). Push lên `dev` chạy đầy đủ | `.github/workflows/ci.yml` |
+| Release   | Smoke thủ công với sandbox thật của VNPay, MoMo, GHN; xem kết quả CI của commit release                                                                                                                                                 | Thủ công                   |
+| Nightly   | Mutation testing. **Chưa triển khai**: chưa có Stryker, config hay workflow nightly                                                                                                                                                     | —                          |
 
 ## Gate không bù được bằng điểm
 

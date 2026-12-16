@@ -82,7 +82,7 @@ Shared repository policy lives in this file and `docs/agents/` / `docs/canonical
 - Project MCP servers are the same for every agent, each in its native file: `.mcp.json` (Claude Code), `.codex/config.toml` (Codex), and `.vscode/mcp.json` (Copilot in VS Code). Add or remove a server in all three; `agents:check` compares the server names.
 - File-scoped rules live in `.claude/rules/` (Claude Code `paths:`). Each scoped rule is also linked from a `.github/instructions/*.instructions.md` file (Copilot `applyTo`) and from the nested `AGENTS.md` for its directory (`src/`, `prisma/`, `test/`) for Codex; `agents:check` rejects a scoped rule either adapter misses.
 - Run `npm run agents:watch` to propagate a single edit in a mirrored file immediately. If two copies of that file change differently, the watcher stops with a conflict; resolve it and run `npm run agents:sync -- --from <mirror-root>` to choose the intended copy. `npm run agents:sync -- --force` explicitly overwrites target files from the canonical source. `npm run agents:check` detects drift, and `npm run agents:test` verifies sync and conflict behavior.
-- The pre-commit hook and CI run `agents:check`; CI also runs `agents:test`. This enforces mirrored-file, hook-registration, shared-flow, MCP-server, and file-scoped-rule consistency, not every natural-language decision made by an agent.
+- The pre-commit hook and CI run `agents:check`; CI also runs `agents:test` when a pull request changes tooling, and on every push to `dev`. This enforces mirrored-file, hook-registration, shared-flow, MCP-server, and file-scoped-rule consistency, not every natural-language decision made by an agent.
 
 ## Shared AI Code Review
 

@@ -127,12 +127,15 @@ async function readStdin() {
 // heaviest group among its files; a heavier group runs more checks.
 export const CHANGE_GROUPS = ['docs', 'ci', 'test', 'tooling', 'code'];
 const TOOLING_PATH = /^(scripts|\.claude|\.husky|\.agents|\.codex)\//;
+// Scripts that the app build or the e2e specs use: they count as `code`, so those jobs run.
+const APP_SCRIPT = /^scripts\/(write-openapi\.ts|e2e-contract-coverage\.ts|category-leaf-audit\.ts|legacy-auth-[a-z]+\.sql)$/;
 const TEST_FILE = /(^|\/)(e2e|test)\/|\.(test|spec)\.[cm]?[jt]sx?$/;
 
 export function changeGroupOf(file) {
   const path = file.replace(/\\/g, '/');
   if (/\.mdx?$/i.test(path)) return 'docs';
   if (path.startsWith('.github/')) return 'ci';
+  if (APP_SCRIPT.test(path)) return 'code';
   if (TOOLING_PATH.test(path)) return 'tooling';
   if (TEST_FILE.test(path)) return 'test';
   return 'code';
@@ -150,6 +153,27 @@ export function changeGroup(files) {
 // change group heavier (`test/a.e2e-spec.ts` plus `scripts/x.ts` is `tooling` but needs e2e).
 export function needsE2e(files) {
   return files.some((file) => ['test', 'code'].includes(changeGroupOf(file)));
+}
+
+// Files outside TOOLING_PATH that the tooling specs read.
+const TOOLING_INPUT = /^\.github\/(pull_request_template\.md|(skills|instructions|hooks)\/)/;
+// Root config (package.json, lockfile, tsconfig, .nvmrc, ...) and the CI workflow itself can affect every job.
+const affectsEveryJob = (path) => path === '.github/workflows/ci.yml' || (!path.includes('/') && changeGroupOf(path) === 'code');
+
+/**
+ * The groups of ci.yml jobs a pull request needs (docs/agents/git-flow.md section 9):
+ * `types` typecheck; `app` unit tests and e2e; `code` build and OpenAPI contract; `tooling` tooling tests.
+ */
+export function ciScope(files) {
+  const paths = files.map((file) => file.replace(/\\/g, '/'));
+  const groups = new Set(paths.map(changeGroupOf));
+  const all = paths.length === 0 || paths.some(affectsEveryJob);
+  return {
+    types: all || ['test', 'tooling', 'code'].some((group) => groups.has(group)),
+    app: all || needsE2e(paths),
+    code: all || groups.has('code'),
+    tooling: all || paths.some((path) => TOOLING_PATH.test(path) || TOOLING_INPUT.test(path)),
+  };
 }
 
 // The PR types whose title promises which files change: a `docs` PR changes docs only, a `test` PR tests (and docs).
@@ -187,8 +211,9 @@ const fileList = (text) =>
 async function main() {
   const [kind, file, title] = process.argv.slice(2);
   if (!kind || !file) {
-    console.error('Usage: node scripts/git-policy.mjs <pr|commit|group|needs-e2e|changes> <file|-> [PR title]');
-    console.error('  group: print the change group of a file list; needs-e2e: print true or false; changes: check the title type against it');
+    console.error('Usage: node scripts/git-policy.mjs <pr|commit|group|ci-scope|changes> <file|-> [PR title]');
+    console.error('  group: print the change group of a file list; changes: check the title type against it');
+    console.error('  ci-scope: print one key=true|false line per group of ci.yml jobs');
     process.exit(2);
   }
 
@@ -205,8 +230,9 @@ async function main() {
     console.log(changeGroup(fileList(content)));
     return;
   }
-  if (kind === 'needs-e2e') {
-    console.log(needsE2e(fileList(content)));
+
+  if (kind === 'ci-scope') {
+    for (const [key, value] of Object.entries(ciScope(fileList(content)))) console.log(`${key}=${value}`);
     return;
   }
 

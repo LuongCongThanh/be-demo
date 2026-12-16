@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -12,6 +12,7 @@ import {
   changeGroup,
   needsE2e,
   changeGroupOf,
+  ciScope,
   validateTypeMatchesChanges,
   commitTypeOf,
   isDependabotCommit,
@@ -190,6 +191,61 @@ test('e2e runs when any file is a test or app code', () => {
   assert.equal(needsE2e(['src/a.ts', 'README.md']), true);
   assert.equal(needsE2e(['scripts/x.ts', '.github/workflows/ci.yml', 'docs/a.md']), false);
   assert.equal(needsE2e([]), false);
+});
+
+test('a script that the app build or its tests use counts as code', () => {
+  for (const file of [
+    'scripts/write-openapi.ts',
+    'scripts/category-leaf-audit.ts',
+    'scripts/legacy-auth-backup.sql',
+    'scripts\\e2e-contract-coverage.ts',
+  ]) {
+    assert.equal(changeGroupOf(file), 'code', file);
+  }
+  assert.equal(changeGroupOf('scripts/category-leaf-audit.spec.ts'), 'tooling');
+  assert.equal(needsE2e(['scripts/legacy-auth-restore.sql']), true);
+});
+
+test('every script that src/ or test/ mentions counts as code, so a change to it runs the app jobs', () => {
+  const root = fileURLToPath(new URL('..', import.meta.url));
+  const listed = spawnSync('git', ['ls-files', 'src/*.ts', 'test/*.ts'], { cwd: root, encoding: 'utf8' }).stdout;
+  const mentioned = new Set();
+  for (const file of listed.split('\n').filter(Boolean)) {
+    for (const [path] of readFileSync(join(root, file), 'utf8').matchAll(/\bscripts\/[\w./-]+\.(?:[cm]?[jt]s|sql|sh)\b/g)) {
+      mentioned.add(path.replace(/\.js$/, '.ts'));
+    }
+  }
+  assert.ok(mentioned.size >= 4, `expected the known scripts, found: ${[...mentioned].join(', ')}`);
+  assert.deepEqual(
+    [...mentioned].filter((path) => changeGroupOf(path) !== 'code'),
+    [],
+    'add these to APP_SCRIPT in scripts/git-policy.mjs',
+  );
+});
+
+test('ciScope turns on only the jobs that the changed files can affect', () => {
+  const none = { types: false, app: false, code: false, tooling: false };
+  const all = { types: true, app: true, code: true, tooling: true };
+  assert.deepEqual(ciScope(['docs/a.md', 'README.md']), none);
+  assert.deepEqual(ciScope(['.github/workflows/pr-title.yml', '.github/dependabot.yml']), none);
+  assert.deepEqual(ciScope(['test/cart/a.e2e-spec.ts', 'docs/a.md']), { ...none, types: true, app: true });
+  assert.deepEqual(ciScope(['src/a.ts']), { ...all, tooling: false });
+  assert.deepEqual(ciScope(['prisma/schema/user.prisma']), { ...all, tooling: false });
+  assert.deepEqual(ciScope(['scripts/check-secrets.ts']), { ...none, types: true, tooling: true });
+  assert.deepEqual(ciScope(['.claude\\hooks\\a.sh']), { ...none, types: true, tooling: true });
+  // Used by both: the app jobs and the tooling specs run.
+  assert.deepEqual(ciScope(['scripts/category-leaf-audit.ts']), all);
+  // Read by the hook specs.
+  assert.deepEqual(ciScope(['.github/pull_request_template.md']), { ...none, tooling: true });
+  // Symlinked or copied skill mirrors and agent rules, Markdown included.
+  assert.deepEqual(ciScope(['.github/skills/tdd/SKILL.md']), { ...none, tooling: true });
+  assert.deepEqual(ciScope(['.claude/rules/git-workflow.md']), { ...none, tooling: true });
+  // Root config and the CI workflow itself can affect every job.
+  for (const file of ['package.json', 'package-lock.json', 'tsconfig.json', '.nvmrc', '.github/workflows/ci.yml']) {
+    assert.deepEqual(ciScope(['docs/a.md', file]), all, file);
+  }
+  // An empty diff is unexpected: run everything.
+  assert.deepEqual(ciScope([]), all);
 });
 
 test('only a ci or revert PR changes a workflow', () => {

@@ -157,7 +157,19 @@ Kiểm tra nào cần chạy được quyết định theo **file thay đổi**,
 | `tooling` | `scripts/`, `.claude/`, `.husky/`, `.agents/`, `.codex/`                                                   | Lint, typecheck và test của tooling; không build hay test `src` |
 | `code`    | Mọi file khác, kể cả config ở root (`package.json`, lockfile, `tsconfig*`, config ESLint/Vitest/Vite/Next) | Đầy đủ                                                          |
 
-Script mà build hoặc test của app gọi tới tính là `code`; mỗi repo tự liệt kê các script đó khi lọc CI theo nhóm. Type phải khớp với file: PR `docs` chỉ được sửa file nhóm `docs`, PR `test` chỉ được sửa file test (ở bất kỳ đâu, kể cả test của tooling) và file `docs`, còn PR sửa `.github/workflows/` phải có type `ci` (hoặc `revert`) để quyết định về CI không bị giấu dưới tiêu đề khác (`git-policy.mjs changes`, chạy trong `pr-title.yml`).
+Với PR, job `changes` của `ci.yml` đọc danh sách file (`scripts/ci-scope.sh`) và chỉ bật các job cần chạy:
+
+| Job                                    | Chạy khi PR đụng                                                                                   |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `lint`, `docs-links`, policy           | Mọi PR; `lint` gồm cả format và `agents:check`                                                     |
+| `typecheck`                            | `test`, `tooling` hoặc `code`                                                                      |
+| `unit-test`, `e2e-test`                | `test` hoặc `code`                                                                                 |
+| `build`, `openapi-contract`            | `code`                                                                                             |
+| `agent-config`, `agent-config-windows` | Thư mục của nhóm `tooling` (kể cả `*.md`), `.github/{skills,instructions,hooks}/` hoặc PR template |
+
+Mọi job đều chạy khi: push lên `dev`/`main`; PR đụng file config ở root, `ci.yml` hoặc chính luật phân loại (`ci-scope.sh`, `git-policy.mjs`); PR chồng lên branch khác, vì đổi base sau đó không chạy lại CI; hoặc job `changes` lỗi. GitHub tính job bị bỏ qua là đạt.
+
+Script mà build hoặc test của app gọi tới tính là `code`; danh sách nằm ở `APP_SCRIPT` trong `scripts/git-policy.mjs`, thêm vào đó khi `src/`, `test/` hoặc build dùng script mới (`git-policy:test` báo khi `src/` hoặc `test/` nhắc tới script chưa có trong danh sách). Type phải khớp với file: PR `docs` chỉ được sửa file nhóm `docs`, PR `test` chỉ được sửa file test (ở bất kỳ đâu, kể cả test của tooling) và file `docs`, còn PR sửa `.github/workflows/` phải có type `ci` (hoặc `revert`) để quyết định về CI không bị giấu dưới tiêu đề khác (`git-policy.mjs changes`, chạy trong `pr-title.yml`).
 
 ## 10. Bảo vệ branch trên GitHub
 
@@ -176,7 +188,6 @@ Chủ repo bật ruleset cho `dev` và `main` bằng GitHub Settings → Rules �
 Required status checks trên cả hai branch:
 
 - `agent-config`
-- `agent-config-windows`
 - `pr-policy`
 - `commit-message-policy`
 - `lint`
@@ -189,5 +200,7 @@ Required status checks trên cả hai branch:
 - `build`
 - `pr-title / conventional-title`
 - `pr-body / template-sections`
+
+`agent-config-windows` không bắt buộc: job chỉ báo lỗi tooling trên Windows, không kiểm app.
 
 Để `dev` chỉ nhận squash merge: bật Allow squash merging, tắt merge commits và rebase merging cho feature PR. Để `main` nhận merge commit cho release. Không cần bật linear history vì release dùng merge commit.
