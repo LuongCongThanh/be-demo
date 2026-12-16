@@ -10,6 +10,10 @@ Phần dưới chỉ ghi những gì riêng của Backend.
 
 `pre-commit` chạy thêm `npm run agents:check` (cấu hình agent đồng bộ, ADR 0014) trước `git-policy:test` và `lint-staged`. `pre-push` chạy `npm run typecheck` và `npm run test`. Node theo `.nvmrc` (`nvm use`).
 
+## Xuống dòng
+
+`.gitattributes` giữ LF trong Git và trong bản checkout trên mọi hệ điều hành, để Prettier và `lint:boundaries:check` cho cùng kết quả trên Windows và CI. Bản clone cũ trên Windows còn file CRLF: commit hoặc stash hết thay đổi, rồi chạy một lần `git rm -rq --cached . && git reset --hard`.
+
 ## CI (`.github/workflows/`)
 
 - `ci.yml` — chạy trên mọi PR và push vào `dev`/`main`: kiểm tra agent config, commit-message policy, lint, typecheck, unit test + coverage, e2e trên Postgres và Redis, schema/migration drift, báo cáo operation chưa có e2e (`npm run e2e:contract-report`, ở step summary), OpenAPI contract, `contract-guard` (PR nâng dependency không được đổi contract, xem `docs/agents/dependency-contract-change.md`), Markdown link, build và Docker build.

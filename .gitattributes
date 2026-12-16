@@ -1,0 +1,2 @@
+# LF in the repository and in every working copy, on every OS: Prettier and the generated-file checks compare LF.
+* text=auto eol=lf
