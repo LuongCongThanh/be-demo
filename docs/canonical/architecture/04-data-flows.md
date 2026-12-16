@@ -8,7 +8,7 @@
 - Checkout khoá và đóng giỏ (§4): [Ticket 55 (gộp 87)](../../supporting/plan/tasks/todo/55-checkout-transaction-hardening.md).
 - Cuộc đua thanh toán ↔ hết hạn (§3) và Hoàn tiền (§5): chưa có IPN, `refunds` ([Ticket 29](../../supporting/plan/tasks/todo/29-online-payment/spec.md), [Ticket 34](../../supporting/plan/tasks/todo/34-returns-refunds.md)).
 - Sổ biến động khi trừ kho cho đơn (§2.1): [Ticket 51](../../supporting/plan/tasks/todo/51-order-stock-movements-and-inventory-history.md).
-- Outbox, dispatcher, BullMQ và worker (§1, §8, §10–13): chưa có bảng outbox, chưa có thư viện queue, `src/worker.ts` chưa có ([ADR 0007](../adr/0007-outbox-done-means-downstream-ack.md), [Ticket 35](../../supporting/plan/tasks/todo/35-order-notifications.md)). Backend chưa dùng Redis; rate limit chạy trong bộ nhớ (`ThrottlerModule`).
+- Outbox, dispatcher, BullMQ và worker (§1, §8, §10–13): chưa có bảng outbox, chưa có thư viện queue, `src/worker.ts` chưa có ([ADR 0007](../adr/0007-outbox-done-means-downstream-ack.md), [Ticket 35](../../supporting/plan/tasks/todo/35-order-notifications.md)). Redis mới dùng cho rate limit ([03-api.md §1](./03-api.md#1-request-pipeline)).
 - Nhận IPN (§9): bảng `payment_notifications` đã có, endpoint và xử lý chưa có ([Ticket 29](../../supporting/plan/tasks/todo/29-online-payment/spec.md)). Webhook GHN và `shipment_events`: [Ticket 32](../../supporting/plan/tasks/todo/32-ghn-fulfillment.md).
 - Job định kỳ (§12): chưa job nào chạy. Riêng hàng đợi dịch tên Danh mục chạy bằng `setInterval` trong process API (`CategoryTranslationService`), không qua BullMQ.
 - Email hiện gửi đồng bộ trong request (xác thực email, quên mật khẩu) qua `infrastructure/mail`.

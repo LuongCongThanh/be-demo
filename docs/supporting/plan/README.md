@@ -19,8 +19,8 @@ docs/supporting/plan/
 
 | Thư mục                           | Số nhiệm vụ | Ý nghĩa                                                         |
 | --------------------------------- | ----------- | --------------------------------------------------------------- |
-| [tasks/todo/](./tasks/todo)       | 30          | Chưa hoàn tất: 26 `todo`, 4 `in-progress` (29, 102, 104, 107).  |
-| [tasks/done/](./tasks/done)       | 71          | Đã hợp nhất.                                                    |
+| [tasks/todo/](./tasks/todo)       | 29          | Chưa hoàn tất: 26 `todo`, 3 `in-progress` (29, 102, 104).       |
+| [tasks/done/](./tasks/done)       | 73          | Đã hợp nhất.                                                    |
 | [tasks/wontfix/](./tasks/wontfix) | 19          | Không làm hoặc đã gộp vào Ticket khác; lý do trong file Ticket. |
 
 Quy ước:
@@ -221,7 +221,7 @@ Ghi chú:
 
 ## Thứ tự thực hiện
 
-Cập nhật ngày 2026-12-10. Phase là nhóm thứ tự trong repo này. Trạng thái chỉ ghi trong frontmatter của file Ticket. Agent chạy song song tối đa năm worktree. Việc đang chạy trong 5 ngày tới theo [map lát cắt COD](./initiatives/five-day-cod-slice/map.md); 29 và 102 tạm dừng theo map đó.
+Cập nhật ngày 2026-12-16. Phase là nhóm thứ tự trong repo này. Trạng thái chỉ ghi trong frontmatter của file Ticket. Agent chạy song song tối đa năm worktree. Lát cắt COD đi theo [map quyết định](./initiatives/five-day-cod-slice/map.md); 29 và 102 tạm dừng theo map đó.
 
 **Phase 0 (Foundation): đã xong** (52, 57, 58–64, 66–68).
 
@@ -233,10 +233,10 @@ Cập nhật ngày 2026-12-10. Phase là nhóm thứ tự trong repo này. Trạ
 
 **Phase 2, Định danh theo ADR 0022 và ADR 0026** ([ADR 0022](../../canonical/adr/0022-two-fixed-roles-and-link-based-activation.md), [rà soát 2026-12-09](../../canonical/adr/0026-auth-legacy-consent-and-coordinated-release.md)):
 
-1. **Đã merge (7/10):** [95](./tasks/done/95-drop-login-lockout.md), [94](./tasks/done/94-two-fixed-roles.md), [99](./tasks/done/99-client-surface-header.md), [96](./tasks/done/96-shared-email-tokens-and-set-password.md), [103](./tasks/done/103-signup-activation-and-consent.md), [98](./tasks/done/98-google-login-links-pending-account.md), [97](./tasks/done/97-staff-invitations.md). Hiện trạng module: [báo cáo Auth 2026-12-10](../reports/module/2026-12-10-auth-module-report.md).
-2. **Còn lại:** [104](./tasks/todo/104-legacy-auth-data-conversion.md) chuyển dữ liệu, rồi 100, 101. 103 sở hữu phần bằng chứng đồng ý của compliance để 98 và 112 dùng lại; không đổi quyền sở hữu bảng sang Auth.
+1. **Các Ticket của loạt:** [95](./tasks/done/95-drop-login-lockout.md), [94](./tasks/done/94-two-fixed-roles.md), [99](./tasks/done/99-client-surface-header.md), [96](./tasks/done/96-shared-email-tokens-and-set-password.md), [103](./tasks/done/103-signup-activation-and-consent.md), [98](./tasks/done/98-google-login-links-pending-account.md), [97](./tasks/done/97-staff-invitations.md), [100](./tasks/done/100-me-for-every-account.md), [101](./tasks/done/101-back-office-customers.md), [104](./tasks/todo/104-legacy-auth-data-conversion.md). Báo cáo module tại thời điểm 2026-12-10: [báo cáo Auth](../reports/module/2026-12-10-auth-module-report.md).
+2. **Đóng sau cùng:** 104, vì phải chạy [runbook chuyển đổi](../guides/legacy-auth-conversion-runbook.md) trên DB thật trong đợt phát hành Auth phối hợp. 103 sở hữu phần bằng chứng đồng ý của compliance để 98 và 112 dùng lại; không đổi quyền sở hữu bảng sang Auth.
 3. Phụ thuộc chức năng: 97 sau 94/96; 98 sau 96/103; 100 sau 94/96/104; 101 sau 94/96/97/104. Ticket 30 không còn chờ 103/98 vì ADR 0027 bỏ gắn đơn vãng lai; các lát cắt 112–117 dùng lại nền tảng tương ứng theo `blocked-by`. `blocked-by` trong từng ticket là nguồn chuẩn; số ticket mới không có nghĩa phải làm sau mọi số nhỏ hơn.
-4. **Thứ tự merge cố định:** 95 → 94 → 99 → 96 → 103 → 98 (đã merge) → **104 → 97 → 100 → 101**. Ngày 2026-12-10 chủ dự án đổi 98 lên trước 104: 98 chỉ chờ 96 và 103 (đã xong) và đã có PR; 104 làm trên `dev` đã có 98. Tài khoản `ACTIVE` chưa xác thực email vẫn bị từ chối Google login (`401 Email is not verified`) tới khi 104 chuyển chúng sang `PENDING`. PR sau cập nhật theo PR trước; migration chưa phát hành được tạo lại khi cần. Không sửa migration đã áp dụng. Các ticket cùng sửa `users`/`session.service.ts` cần đối chiếu lại source khi bắt đầu. 107 (từ báo cáo Auth) không nằm trong chuỗi này và không phá tương thích.
+4. **Thứ tự merge cố định:** 95 → 94 → 99 → 96 → 103 → 98 → 104 (migration) → 97 → 100 → 101. Ngày 2026-12-10 chủ dự án đổi 98 lên trước 104: 98 chỉ chờ 96 và 103 (đã xong) và đã có PR; 104 làm trên `dev` đã có 98. Tài khoản `ACTIVE` chưa xác thực email vẫn bị từ chối Google login (`401 Email is not verified`) tới khi migration của 104 chạy và chuyển chúng sang `PENDING`. PR sau cập nhật theo PR trước; migration chưa phát hành được tạo lại khi cần. Không sửa migration đã áp dụng. Các ticket cùng sửa `users`/`session.service.ts` cần đối chiếu lại source khi bắt đầu. 107 (từ báo cáo Auth) không nằm trong chuỗi này và không phá tương thích.
 5. **Merge khác với triển khai.** 94, 99, 103, 98, 97, 100 phá tương thích. CMS và Storefront là client bên ngoài, pin Contract Version; Backend chỉ triển khai khi chủ các client đó báo sẵn sàng với Contract Version cuối của loạt. PR trung gian được giữ handler/bảng cũ để kiểm thử, nhưng không chạy migration hay triển khai riêng. Bản cuối gỡ route cũ, không giữ hai bộ API.
 6. **Điều kiện phát hành:** kiểm Contract Version cuối, header, `/me`, path `/set-password`, checkbox/`consent_required`, `PRIVACY_POLICY_VERSION` khớp nội dung chính sách đang hiển thị, CORS/cookie; thử E2E liên repo. Sao lưu/thử khôi phục trước chuyển đổi; dừng phục vụ Auth cũ khi chạy migration/chuyển ứng dụng; chỉ mở lại sau smoke test các luồng đăng nhập/kích hoạt/Google/đổi mật khẩu và thu hồi phiên. 101 chỉ thêm route nhưng vẫn thuộc bản Auth hoàn chỉnh. Kế hoạch này không tự cho phép chạy migration, deploy hay ghi GitHub.
 
