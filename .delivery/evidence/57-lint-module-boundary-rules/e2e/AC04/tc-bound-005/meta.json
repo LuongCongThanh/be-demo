@@ -1,0 +1,11 @@
+{
+  "ac": "AC04",
+  "test": "TC-BOUND-005",
+  "title": "TC-BOUND-005 (AC04): feature utils rejects own data/x.js",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-15T17:40:17.029Z"
+}

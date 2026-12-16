@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "TC-BOUND-002",
+  "title": "TC-BOUND-002 (AC01): rejects raw SQL on the users table",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-15T17:40:17.029Z"
+}

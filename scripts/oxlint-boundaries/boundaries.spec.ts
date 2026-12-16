@@ -19,6 +19,24 @@ const config = buildOxlintConfig({
   features: { shop: ['cat', 'prod', 'tag'] },
 });
 
+type Diagnostic = { code: string; help?: string; filename: string };
+const HELP_TAGS: [string, string][] = [
+  ['R1:', 'R1'],
+  ['R6:', 'R6'],
+  ['Dùng @Authorize', 'permissions'],
+];
+const CODE_TAGS: [string, string][] = [
+  ['eslint(max-lines)', 'max-lines'],
+  ['eslint(no-nested-ternary)', 'nested-ternary'],
+  ['eslint(max-depth)', 'max-depth'],
+];
+function diagnosticTag(d: Diagnostic): string | undefined {
+  const rule = /^Luật (\d)/.exec(d.help ?? '')?.[1];
+  if (rule) return `L${rule}`;
+  if (d.code?.includes('no-explicit-any')) return 'R9';
+  return HELP_TAGS.find(([prefix]) => d.help?.startsWith(prefix))?.[1] ?? CODE_TAGS.find(([code]) => d.code === code)?.[1];
+}
+
 let seq = 0;
 /** Lints `files` (path -> content) and returns tags per file, e.g. ['L1', 'permissions']. */
 function lint(files: Record<string, string>): Record<string, string[]> {
@@ -36,19 +54,12 @@ function lint(files: Record<string, string>): Record<string, string[]> {
     throw new Error(`oxlint did not run: ${run.error?.message ?? ''}\n${run.stderr ?? ''}`);
   }
   const { diagnostics } = JSON.parse(run.stdout) as {
-    diagnostics: { code: string; help?: string; filename: string }[];
+    diagnostics: Diagnostic[];
   };
   const tags: Record<string, string[]> = Object.fromEntries(Object.keys(files).map((f) => [f, []]));
   for (const d of diagnostics) {
-    const tag = /^Luật (\d)/.exec(d.help ?? '')?.[1];
-    if (tag) tags[d.filename]?.push(`L${tag}`);
-    else if (d.help?.startsWith('R1:')) tags[d.filename]?.push('R1');
-    else if (d.help?.startsWith('R6:')) tags[d.filename]?.push('R6');
-    else if (d.code === 'eslint(max-lines)') tags[d.filename]?.push('max-lines');
-    else if (d.code?.includes('no-explicit-any')) tags[d.filename]?.push('R9');
-    else if (d.code === 'eslint(no-nested-ternary)') tags[d.filename]?.push('nested-ternary');
-    else if (d.code === 'eslint(max-depth)') tags[d.filename]?.push('max-depth');
-    else if (d.help?.startsWith('Dùng @Authorize')) tags[d.filename]?.push('permissions');
+    const tag = diagnosticTag(d);
+    if (tag) tags[d.filename]?.push(tag);
   }
   for (const [file, list] of Object.entries(tags)) tags[file] = [...new Set(list)].sort(); // oxlint prints each restricted import twice
   return tags;
@@ -284,5 +295,28 @@ describe('old layer folder names are rejected', () => {
   });
   it.each(['application', 'domain', 'infrastructure', 'presentation'])('reports %s in a module and in a feature', (name) => {
     expect(findLegacyFolders(tree([`alpha/${name}`, `shop/cat/${name}/x`, 'shop/cat/services']))).toEqual([`alpha/${name}`, `shop/cat/${name}`]);
+  });
+});
+
+describe('rule 8: utils/ does not import its own HTTP surface or data/', () => {
+  it.each(['api/x.js', 'admin/x.js', 'storefront/x.js', 'data/x.js'])('TC-BOUND-005 (AC04): module utils rejects own %s', (path) =>
+    expect(one('src/modules/alpha/utils/u.ts', imp(`#src/modules/alpha/${path}`))).toContain('L8'),
+  );
+  it.each(['api/x.js', 'admin/x.js', 'storefront/x.js', 'data/x.js'])('TC-BOUND-005 (AC04): feature utils rejects own %s', (path) =>
+    expect(one('src/modules/shop/cat/utils/u.ts', imp(`#src/modules/shop/cat/${path}`))).toContain('L8'),
+  );
+  it('TC-BOUND-006 (AC05): utils may import models, contracts, utils, common and shared ports', () => {
+    const code =
+      imp('#src/modules/alpha/models/m.js') +
+      imp('#src/modules/alpha/services/contracts/c.port.js', 'b') +
+      imp('#src/modules/alpha/utils/o.js', 'c') +
+      imp('#src/common/errors/e.js', 'd') +
+      imp('#src/infrastructure/mail/mail.port.js', 'e');
+    expect(one('src/modules/alpha/utils/u.ts', code)).toEqual([]);
+  });
+  it('TC-BOUND-007 (AC05): utils still obeys rules 5, 6 and the relative-import ban', () => {
+    expect(one('src/modules/alpha/utils/u.ts', imp('#src/modules/beta/data/r.js'))).toContain('L5');
+    expect(one('src/modules/shop/cat/utils/u.ts', imp('#src/modules/shop/prod/data/r.js'))).toContain('L6');
+    expect(one('src/modules/alpha/utils/u.ts', imp('./o.js'))).toContain('L7');
   });
 });

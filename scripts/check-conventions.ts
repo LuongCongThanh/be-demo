@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -6,7 +6,8 @@ export function filesUnder(root: string, predicate: (path: string) => boolean = 
   if (!statSync(root).isDirectory()) return [];
   return readdirSync(root).flatMap((name) => {
     const path = join(root, name);
-    return statSync(path).isDirectory() ? filesUnder(path, predicate) : predicate(path) ? [path] : [];
+    if (statSync(path).isDirectory()) return filesUnder(path, predicate);
+    return predicate(path) ? [path] : [];
   });
 }
 
@@ -131,8 +132,52 @@ export function checkPrisma(root: string): string[] {
   return errors;
 }
 
+// R17: only auth and user-profile touch the `users` table (ADR 0023). Limits, by design:
+// - no column-level check between auth and user-profile; that boundary stays with review;
+// - relation access (include, connect, nested writes through another model) is not caught;
+// - a destructured delegate (`const { user } = tx; user.findMany(...)`) is not caught.
+const USERS_EXEMPT_DIRS = ['src/generated/', 'src/modules/auth/', 'src/modules/user-profile/'];
+const USERS_EXEMPT_FILES = new Set(['prisma/seed.ts', 'prisma/seed-admin.ts']);
+const USER_DELEGATE_CALL =
+  /(?:\.user|\[\s*(['"])user\1\s*\])\s*(?:\?\.|\.)\s*(?:findUnique|findUniqueOrThrow|findFirst|findFirstOrThrow|findMany|create|createMany|createManyAndReturn|update|updateMany|updateManyAndReturn|upsert|delete|deleteMany|count|aggregate|groupBy)\s*\(/g;
+const USERS_RAW_SQL = /\b(?:FROM|JOIN|UPDATE|INTO|TABLE|TRUNCATE)\s+(?:ONLY\s+)?(?:"?public"?\.)?"?users\b/gi;
+const USERS_PATTERNS: Array<[RegExp, string]> = [
+  [USER_DELEGATE_CALL, 'Prisma user delegate call'],
+  [USERS_RAW_SQL, 'raw SQL on users table'],
+];
+
+function isUsersCheckedFile(rel: string): boolean {
+  if (!rel.endsWith('.ts') || rel.endsWith('.spec.ts') || USERS_EXEMPT_FILES.has(rel)) return false;
+  return !USERS_EXEMPT_DIRS.some((dir) => rel.startsWith(dir));
+}
+
+/** Blanks comments but keeps every newline, so line numbers stay the same. */
+function blankComments(text: string): string {
+  return text.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, (comment) => comment.replace(/[^\n]/g, ' '));
+}
+
+export function checkUsersTableAccess(root: string): string[] {
+  const found: Array<{ rel: string; line: number; message: string }> = [];
+  for (const dir of ['src', 'prisma']) {
+    if (!existsSync(join(root, dir))) continue;
+    for (const file of filesUnder(join(root, dir), (path) => path.endsWith('.ts'))) {
+      const rel = relative(root, file).replace(/\\/g, '/');
+      if (!isUsersCheckedFile(rel)) continue;
+      const code = blankComments(readFileSync(file, 'utf8'));
+      for (const [pattern, what] of USERS_PATTERNS) {
+        for (const match of code.matchAll(pattern)) {
+          const line = code.slice(0, match.index ?? 0).split('\n').length;
+          found.push({ rel, line, message: `R17: ${what} outside auth/user-profile: ${rel}:${line}` });
+        }
+      }
+    }
+  }
+  found.sort((a, b) => a.rel.localeCompare(b.rel) || a.line - b.line);
+  return found.map((entry) => entry.message);
+}
+
 export function checkConventions(root = resolve('.')): string[] {
-  return [...checkEnv(root), ...checkBarrelsAndEntities(root), ...checkFileNames(root), ...checkPrisma(root)];
+  return [...checkEnv(root), ...checkBarrelsAndEntities(root), ...checkFileNames(root), ...checkPrisma(root), ...checkUsersTableAccess(root)];
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {

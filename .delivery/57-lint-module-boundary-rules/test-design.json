@@ -1,0 +1,24 @@
+{
+  "acs": [
+    { "id": "AC01", "traits": ["validation"], "layers": ["unit"], "techniques": ["equivalence-partition"],
+      "techniqueChecks": { "equivalence-partition": {
+        "valid": ["Prisma user call inside src/modules/auth", "Prisma user call inside src/modules/user-profile", "prisma/seed.ts", "a *.spec.ts file", "src/generated", "identifiers like userId or users_count"],
+        "invalid": ["tx.user.<delegate>( in another module", "this.prisma.user.<delegate>( in src/infrastructure", "raw SQL FROM users", "raw SQL UPDATE \"users\""] } },
+      "cases": ["A Prisma user call outside auth and user-profile is reported as R17 with file and line", "Raw SQL on users outside auth and user-profile is reported as R17", "The same code in auth, user-profile, the seed exemption, specs or generated code passes"] },
+    { "id": "AC02", "traits": ["business-rule"], "layers": ["unit"], "techniques": [], "techniqueChecks": {},
+      "cases": ["A relation include of user is not reported, matching the documented limit"] },
+    { "id": "AC03", "traits": ["business-rule"], "layers": ["unit"], "techniques": [], "techniqueChecks": {},
+      "cases": ["checkConventions on the real repository reports nothing", "swagger:check passes and openapi.json is unchanged"] },
+    { "id": "AC04", "traits": ["validation"], "layers": ["unit"], "techniques": ["equivalence-partition"],
+      "techniqueChecks": { "equivalence-partition": {
+        "valid": ["utils/ imports models/", "utils/ imports services/contracts/", "utils/ imports shared infrastructure port"],
+        "invalid": ["utils/ imports own api/", "utils/ imports own admin/", "utils/ imports own storefront/", "utils/ imports own data/", "feature utils/ imports its own data/"] } },
+      "cases": ["A module or feature utils file importing its own api, admin, storefront or data folder gets rule 8"] },
+    { "id": "AC05", "traits": ["business-rule"], "layers": ["unit"], "techniques": [], "techniqueChecks": {},
+      "cases": ["utils/ importing models, services/contracts, utils, common and an infrastructure port passes", "utils/ still gets rules 5 and 6 and the relative-import ban"] },
+    { "id": "AC06", "traits": ["business-rule"], "layers": ["unit"], "techniques": [], "techniqueChecks": {},
+      "cases": ["lint:boundaries:check and lint pass on the branch"] },
+    { "id": "AC07", "traits": ["business-rule"], "layers": ["unit"], "techniques": [], "techniqueChecks": {},
+      "cases": ["ADR 0029 no longer says lint does not check rule 4"] }
+  ]
+}

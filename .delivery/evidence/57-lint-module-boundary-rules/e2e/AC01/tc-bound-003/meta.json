@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "TC-BOUND-003",
+  "title": "TC-BOUND-003 (AC01): allows auth, user-profile, seeds, specs, generated and look-alike names",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-15T17:40:17.029Z"
+}

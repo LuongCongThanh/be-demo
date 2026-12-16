@@ -223,7 +223,7 @@ Ghi chú:
 
 Cập nhật ngày 2026-12-10. Phase là nhóm thứ tự trong repo này. Trạng thái chỉ ghi trong frontmatter của file Ticket. Agent chạy song song tối đa năm worktree. Việc đang chạy trong 5 ngày tới theo [map lát cắt COD](./initiatives/five-day-cod-slice/map.md); 29 và 102 tạm dừng theo map đó.
 
-**Phase 0 (Foundation): đã xong** (52, 58–64, 66–68). Còn lại [57 lint ranh giới](./tasks/todo/57-lint-module-boundary-rules.md): chặn truy cập `users` ngoài `auth`/`user-profile` (quyền sở hữu đã chốt ở ADR 0023) và `utils/` import cửa HTTP hoặc `data/`; làm lúc nào cũng được.
+**Phase 0 (Foundation): đã xong** (52, 58–64, 66–68).
 
 **Phase 1:** [51 movement khi trừ kho, danh sách Tồn kho và lịch sử biến động](./tasks/todo/51-order-stock-movements-and-inventory-history.md); [55 gia cố transaction đặt đơn](./tasks/todo/55-checkout-transaction-hardening.md); [73 tham số không phải UUID](./tasks/todo/73-non-uuid-path-params.md).
 

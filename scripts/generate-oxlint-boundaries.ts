@@ -149,6 +149,18 @@ const SURFACE_RULES: Restrictions = merge({
   ],
 });
 
+// Rule 8 (ADR 0029 rule 4): utils/ holds helpers for use cases and surfaces, so it never imports the
+// scope's own HTTP surfaces or data/ adapters. No `!` negation, so it cannot re-include rules 5 and 6.
+const utilsRules = (dir: string): Restrictions =>
+  merge({
+    patterns: [
+      {
+        group: [`#${dir}/api/**`, `#${dir}/admin/**`, `#${dir}/storefront/**`, `#${dir}/data/**`],
+        message: 'Luật 8: utils/ không import api/, admin/, storefront/ hay data/ của chính module (ADR 0029 luật 4).',
+      },
+    ],
+  });
+
 // One pattern per other module, with no self-negation: oxlint compiles every pattern of a rule into ONE
 // gitignore matcher, so a `!` in one pattern re-includes matches of the others (probe: a `!#src/modules/<self>/**`
 // silently disabled rules 2 and 6). Each negation below only names that module's two public files.
@@ -232,6 +244,7 @@ export function buildOxlintConfig(input: GeneratorInput) {
       overrides.push(importOverride([`${dir}/services/**`], merge(scoped, servicesRules(dir), HTTP_EXCEPTION_RULES)));
       overrides.push(importOverride([`${dir}/services/**/*.spec.ts`], merge(scoped, servicesRules(dir, true), HTTP_EXCEPTION_RULES)));
       overrides.push(importOverride([`${dir}/admin/**`, `${dir}/storefront/**`, `${dir}/api/**`], merge(scoped, SURFACE_RULES)));
+      overrides.push(importOverride([`${dir}/utils/**`], merge(scoped, utilsRules(dir))));
     }
   }
 

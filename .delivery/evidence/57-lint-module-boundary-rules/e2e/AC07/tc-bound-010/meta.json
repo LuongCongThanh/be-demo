@@ -1,0 +1,11 @@
+{
+  "ac": "AC07",
+  "test": "TC-BOUND-010",
+  "title": "TC-BOUND-010 (AC07): ADR 0029 has 0 line saying lint does not check rule 4",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-15T17:40:17.029Z"
+}

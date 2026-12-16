@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "TC-BOUND-004",
+  "title": "TC-BOUND-004 (AC02): does not catch relation access, a documented limit",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-15T17:40:17.029Z"
+}
