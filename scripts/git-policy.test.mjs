@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -204,6 +204,23 @@ test('a script that the app build or its tests use counts as code', () => {
   }
   assert.equal(changeGroupOf('scripts/category-leaf-audit.spec.ts'), 'tooling');
   assert.equal(needsE2e(['scripts/legacy-auth-restore.sql']), true);
+});
+
+test('every script that src/ or test/ mentions counts as code, so a change to it runs the app jobs', () => {
+  const root = fileURLToPath(new URL('..', import.meta.url));
+  const listed = spawnSync('git', ['ls-files', 'src/*.ts', 'test/*.ts'], { cwd: root, encoding: 'utf8' }).stdout;
+  const mentioned = new Set();
+  for (const file of listed.split('\n').filter(Boolean)) {
+    for (const [path] of readFileSync(join(root, file), 'utf8').matchAll(/\bscripts\/[\w./-]+\.(?:[cm]?[jt]s|sql|sh)\b/g)) {
+      mentioned.add(path.replace(/\.js$/, '.ts'));
+    }
+  }
+  assert.ok(mentioned.size >= 4, `expected the known scripts, found: ${[...mentioned].join(', ')}`);
+  assert.deepEqual(
+    [...mentioned].filter((path) => changeGroupOf(path) !== 'code'),
+    [],
+    'add these to APP_SCRIPT in scripts/git-policy.mjs',
+  );
 });
 
 test('ciScope turns on only the jobs that the changed files can affect', () => {

@@ -13,9 +13,9 @@ permissions:
   contents: read
 
 jobs:
-  # Which jobs a pull request needs, from its changed files (`git-policy.mjs ci-scope`, git-flow.md section 9).
-  # A job is skipped only when its output is exactly 'false': on a push, or when this job fails, the outputs
-  # are empty and every job runs. GitHub counts a skipped job as passed, even when it is a required check.
+  # Which jobs a pull request needs, from its changed files (scripts/ci-scope.sh, git-flow.md section 9).
+  # A job is skipped only when its output is exactly 'false': when the script prints nothing, or this job
+  # fails, the outputs are empty and every job runs. GitHub counts a skipped job as passed, even when it is a required check.
   changes:
     runs-on: ubuntu-latest
     outputs:
@@ -24,19 +24,13 @@ jobs:
       code: ${{ steps.scope.outputs.code }}
       tooling: ${{ steps.scope.outputs.tooling }}
     steps:
-      - if: github.event_name == 'pull_request'
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - if: github.event_name == 'pull_request'
-        id: scope
-        env:
-          BASE_REF: ${{ github.base_ref }}
+      - id: scope
         run: |
-          # Assign first: under `bash -e` a failing command fails the step instead of skipping jobs.
-          # --no-renames lists the old path of a moved file too.
-          files=$(git diff --name-only --no-renames "origin/$BASE_REF...HEAD")
-          scope=$(printf '%s\n' "$files" | node scripts/git-policy.mjs ci-scope -)
+          # Assign first: under `bash -e` a failing script fails the step.
+          scope=$(bash scripts/ci-scope.sh)
           printf '%s\n' "$scope" | tee -a "$GITHUB_OUTPUT"
 
   # Tests of the tooling itself; the `lint` job checks the agent configuration of every PR.
@@ -162,10 +156,9 @@ jobs:
       - run: npm run prisma:generate
       - run: npm run test:cov
 
-  # E2E on a real PostgreSQL. A pull request runs it only when one of its files is a test or app
-  # code (`app` of `git-policy.mjs ci-scope`, git-flow.md section 9); any other PR passes the job without the
-  # database steps. It reads the scope itself instead of waiting for `changes`, because it is the slowest job.
-  # Pushes to dev and main always run it.
+  # E2E on a real PostgreSQL. A pull request whose files cannot affect the app (`app=false` from
+  # scripts/ci-scope.sh, git-flow.md section 9) passes the job without the database steps. The job reads the
+  # scope itself instead of waiting for `changes`, because it is the slowest job.
   e2e-test:
     runs-on: ubuntu-latest
     services:
@@ -205,15 +198,11 @@ jobs:
           fetch-depth: 0
       - name: Does this change need e2e?
         id: scope
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          BASE_REF: ${{ github.base_ref }}
         run: |
-          if [ "$EVENT_NAME" != pull_request ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          # Assign first: under `bash -e` a failing git diff fails the step instead of skipping e2e.
-          files=$(git diff --name-only --no-renames "origin/$BASE_REF...HEAD")
-          scope=$(printf '%s\n' "$files" | node scripts/git-policy.mjs ci-scope -)
-          run=$(sed -n 's/^app=//p' <<< "$scope")
+          # Assign first: under `bash -e` a failing script fails the step instead of skipping e2e.
+          scope=$(bash scripts/ci-scope.sh)
+          run=true
+          if grep -qx 'app=false' <<< "$scope"; then run=false; fi
           echo "run=$run" | tee -a "$GITHUB_OUTPUT"
       - if: steps.scope.outputs.run == 'true'
         uses: actions/setup-node@v7

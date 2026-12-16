@@ -157,7 +157,7 @@ Kiểm tra nào cần chạy được quyết định theo **file thay đổi**,
 | `tooling` | `scripts/`, `.claude/`, `.husky/`, `.agents/`, `.codex/`                                                   | Lint, typecheck và test của tooling; không build hay test `src` |
 | `code`    | Mọi file khác, kể cả config ở root (`package.json`, lockfile, `tsconfig*`, config ESLint/Vitest/Vite/Next) | Đầy đủ                                                          |
 
-Với PR, job `changes` của `ci.yml` đọc danh sách file (`git-policy.mjs ci-scope`) và chỉ bật các job cần chạy:
+Với PR, job `changes` của `ci.yml` đọc danh sách file (`scripts/ci-scope.sh`) và chỉ bật các job cần chạy:
 
 | Job                                    | Chạy khi PR đụng                                                                                   |
 | -------------------------------------- | -------------------------------------------------------------------------------------------------- |
@@ -167,9 +167,9 @@ Với PR, job `changes` của `ci.yml` đọc danh sách file (`git-policy.mjs c
 | `build`, `openapi-contract`            | `code`                                                                                             |
 | `agent-config`, `agent-config-windows` | Thư mục của nhóm `tooling` (kể cả `*.md`), `.github/{skills,instructions,hooks}/` hoặc PR template |
 
-File config ở root và `ci.yml` bật mọi job. Push lên `dev`/`main` luôn chạy đầy đủ. Job bị bỏ qua được GitHub tính là đạt; nếu job `changes` lỗi thì mọi job đều chạy.
+Mọi job đều chạy khi: push lên `dev`/`main`; PR đụng file config ở root, `ci.yml` hoặc chính luật phân loại (`ci-scope.sh`, `git-policy.mjs`); PR chồng lên branch khác, vì đổi base sau đó không chạy lại CI; hoặc job `changes` lỗi. GitHub tính job bị bỏ qua là đạt.
 
-Script mà build hoặc test của app gọi tới tính là `code`; danh sách nằm ở `APP_SCRIPT` trong `scripts/git-policy.mjs`, thêm vào đó khi `src/`, `test/` hoặc build dùng script mới. Type phải khớp với file: PR `docs` chỉ được sửa file nhóm `docs`, PR `test` chỉ được sửa file test (ở bất kỳ đâu, kể cả test của tooling) và file `docs`, còn PR sửa `.github/workflows/` phải có type `ci` (hoặc `revert`) để quyết định về CI không bị giấu dưới tiêu đề khác (`git-policy.mjs changes`, chạy trong `pr-title.yml`).
+Script mà build hoặc test của app gọi tới tính là `code`; danh sách nằm ở `APP_SCRIPT` trong `scripts/git-policy.mjs`, thêm vào đó khi `src/`, `test/` hoặc build dùng script mới (`git-policy:test` báo khi `src/` hoặc `test/` nhắc tới script chưa có trong danh sách). Type phải khớp với file: PR `docs` chỉ được sửa file nhóm `docs`, PR `test` chỉ được sửa file test (ở bất kỳ đâu, kể cả test của tooling) và file `docs`, còn PR sửa `.github/workflows/` phải có type `ci` (hoặc `revert`) để quyết định về CI không bị giấu dưới tiêu đề khác (`git-policy.mjs changes`, chạy trong `pr-title.yml`).
 
 ## 10. Bảo vệ branch trên GitHub
 
