@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "US-1001 AC6: a failed audit rolls back a disable: still ACTIVE, no disablement, session still valid",
+  "title": "US-1001 AC6: a failed audit rolls back a disable: still ACTIVE, no disablement, session still valid",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-15T16:19:42.884Z"
+}

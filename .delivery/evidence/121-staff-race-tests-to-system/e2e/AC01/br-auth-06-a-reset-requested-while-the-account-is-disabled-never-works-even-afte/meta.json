@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "BR-AUTH-06: a reset requested while the account is disabled never works, even after it is enabled again",
+  "title": "BR-AUTH-06: a reset requested while the account is disabled never works, even after it is enabled again",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-15T16:19:42.884Z"
+}

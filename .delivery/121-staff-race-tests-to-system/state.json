@@ -1,0 +1,114 @@
+{
+  "key": "121-staff-race-tests-to-system",
+  "title": "Chuyển race test của Staff sang test/system",
+  "type": "story",
+  "phase": "done",
+  "gates": {
+    "g1": "2026-12-15",
+    "g2": "2026-12-15"
+  },
+  "bug": null,
+  "slices": [
+    {
+      "id": "S1",
+      "acs": [
+        "AC01",
+        "AC02",
+        "AC03"
+      ],
+      "dependsOn": [],
+      "status": "done",
+      "startedAt": "2026-12-15T16:15:15Z",
+      "handoff": "staffAccountE2e(context, emailDomain) ở test/support; 6 test race dời nguyên văn (diff rỗng với dev); e2e 2 file 28 test xanh."
+    }
+  ],
+  "approvedMutations": [],
+  "devRecords": [],
+  "blocked": [],
+  "sources": {
+    "ticket": {
+      "kind": "markdown",
+      "ref": "docs/supporting/plan/tasks/todo/121-staff-race-tests-to-system.md",
+      "version": "dd6444d49091dddfb3d8233956a453b34491d4181c5dd49698b5139582c96d55",
+      "snapshot": ".delivery/121-staff-race-tests-to-system/sources/ticket-dd6444d49091.md"
+    },
+    "spec": null,
+    "apiContract": null
+  },
+  "sinceRef": null,
+  "respecFrom": null,
+  "delta": null,
+  "userRequested": [],
+  "acceptedPreexisting": [],
+  "acceptedRedTests": [],
+  "notes": {
+    "Q1": "Ticket mục Vấn đề liệt kê ∥ quên mật khẩu; tiêu chí cấm request song song trong API test, nên 2 test races with forgot-password cũng dời."
+  },
+  "commits": [
+    {
+      "sha": "9dbec827",
+      "date": "2026-12-15",
+      "note": "sha after phase 7 amend"
+    }
+  ],
+  "pushMode": "one-commit",
+  "sessions": [
+    {
+      "id": "98db9c65-d22c-45f4-a533-71b9edc5350e",
+      "agent": "claude",
+      "since": "2026-12-15T16:14:28.667Z"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "spec",
+      "to": "plan",
+      "at": "2026-12-15T16:14:28.667Z"
+    },
+    {
+      "from": "plan",
+      "to": "g1",
+      "at": "2026-12-15T16:14:33.763Z"
+    },
+    {
+      "from": "g1",
+      "to": "code",
+      "at": "2026-12-15T16:15:15.992Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-15T16:19:14.570Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-15T16:20:04.445Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-15T16:21:46.825Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-15T16:38:48.713Z"
+    },
+    {
+      "from": "ship",
+      "to": "done",
+      "at": "2026-12-15T16:38:56.024Z"
+    }
+  ],
+  "lastTransition": {
+    "from": "ship",
+    "to": "done",
+    "at": "2026-12-15T16:38:56.024Z",
+    "reason": "ticket commit created"
+  },
+  "branch": "chore/121-staff-race-tests-to-system",
+  "mode": "lite",
+  "next": "phase 7: retro note, then push",
+  "currentSlice": "S1"
+}

@@ -1,0 +1,9 @@
+test(user-profile): move staff account race tests to test/system (121)
+
+- Move the six parallel-request staff tests (disable or email change racing invitation
+  acceptance, refresh and forgot-password) to test/system/staff-account-race.e2e-spec.ts,
+  names and assertions unchanged [AC01]
+- admin-staff.e2e-spec.ts keeps 22 tests and no parallel request; 28 in total as before [AC01]
+- Shared setup in test/support/staff-account-e2e.ts, following customer-account-e2e.ts [AC02]
+- Audit rollback tests stay in the API test; lint, typecheck and test:e2e pass [AC03]
+- Docs: ticket spec, report, state and evidence under .delivery/

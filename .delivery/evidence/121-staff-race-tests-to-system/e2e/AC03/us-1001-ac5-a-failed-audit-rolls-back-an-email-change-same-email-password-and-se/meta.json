@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "US-1001 AC5: a failed audit rolls back an email change: same email, password and session, no invitation",
+  "title": "US-1001 AC5: a failed audit rolls back an email change: same email, password and session, no invitation",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-15T16:19:42.884Z"
+}

@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "BR-AUTH-06: a reset requested while the email changes never works for the old address, even after the new owner accepts",
+  "title": "BR-AUTH-06: a reset requested while the email changes never works for the old address, even after the new owner accepts",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.2,
+  "files": [],
+  "collectedAt": "2026-12-15T16:19:42.884Z"
+}

@@ -1,0 +1,10 @@
+{
+  "acs": [
+    { "id": "AC01", "traits": ["business-rule"], "layers": ["unit"], "techniques": [], "techniqueChecks": {},
+      "cases": ["The six race tests pass in test/system/staff-account-race.e2e-spec.ts with the same names and assertions", "admin-staff.e2e-spec.ts sends no parallel request and the two files hold 28 tests together"] },
+    { "id": "AC02", "traits": ["business-rule"], "layers": ["unit"], "techniques": [], "techniqueChecks": {},
+      "cases": ["Both specs build their shared helpers from test/support/staff-account-e2e.ts and pass"] },
+    { "id": "AC03", "traits": ["business-rule"], "layers": ["unit"], "techniques": [], "techniqueChecks": {},
+      "cases": ["The three audit rollback tests stay in admin-staff.e2e-spec.ts and pass", "lint, typecheck and test:e2e pass"] }
+  ]
+}

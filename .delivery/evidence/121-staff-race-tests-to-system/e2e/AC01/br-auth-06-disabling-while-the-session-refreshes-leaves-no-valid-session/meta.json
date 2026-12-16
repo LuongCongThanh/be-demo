@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "BR-AUTH-06: disabling while the session refreshes leaves no valid session",
+  "title": "BR-AUTH-06: disabling while the session refreshes leaves no valid session",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-15T16:19:42.884Z"
+}

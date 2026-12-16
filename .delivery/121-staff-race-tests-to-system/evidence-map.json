@@ -1,0 +1,12 @@
+{
+ "BR-AUTH-06: disabling while the invitation is accepted leaves no valid session once the disable completes": "AC01",
+ "BR-AUTH-06: changing the email while the invitation is accepted leaves no valid session and invites the new email": "AC01",
+ "BR-AUTH-06: disabling while the session refreshes leaves no valid session": "AC01",
+ "BR-AUTH-06: changing the email while the session refreshes leaves no valid old session": "AC01",
+ "BR-AUTH-06: a reset requested while the email changes never works for the old address, even after the new owner accepts": "AC01",
+ "BR-AUTH-06: a reset requested while the account is disabled never works, even after it is enabled again": "AC01",
+ "US-1001 AC5: a failed audit rolls back an email change: same email, password and session, no invitation": "AC03",
+ "US-1001 AC6: a failed audit rolls back a disable: still ACTIVE, no disablement, session still valid": "AC03",
+ "US-1001 AC6: a failed audit rolls back an enable: still DISABLED": "AC03",
+ "US-1001 AC1, US-1201, BR-AUTH-10: invite → set password → back-office login, with no name until the staff member fills it in": "AC02"
+}
