@@ -115,6 +115,9 @@ Commit, tiêu đề PR và PR body không được nhắc tên công cụ AI, mo
 1. `dev` ổn định, CI xanh.
 2. Mở PR `dev → main`, tiêu đề `chore(release): vX.Y.Z`, body theo template.
 3. Merge bằng merge commit.
+
+   PR từ `dev` của chính repo vào `main` bỏ qua hai bước kiểm: message của từng commit (`commit-message-policy`) và type khớp file thay đổi (`pr-title`). Các commit đó đã được kiểm khi vào `dev`, và `chore(release)` gộp mọi loại thay đổi. PR `hotfix/*` vẫn kiểm đủ. `pr-policy` đỏ trên PR này là bình thường, vì nó từ chối tên branch `dev`; check đó không bắt buộc trên `main`.
+
 4. Gắn tag trên `main` và đẩy lên:
 
    ```bash
@@ -185,10 +188,10 @@ Cho `main` và `dev`:
 
 Chủ repo bật ruleset cho `dev` và `main` bằng GitHub Settings → Rules → Rulesets. Chọn branches `dev` và `main`, bắt Pull Request, bắt CI pass, cấm force push và cấm xoá branch.
 
-Required status checks trên cả hai branch:
+Required status checks trên cả hai branch, trừ chỗ ghi riêng:
 
 - `agent-config`
-- `pr-policy`
+- `pr-policy` (chỉ `dev`: nó từ chối PR phát hành, vì branch tên `dev`)
 - `commit-message-policy`
 - `lint`
 - `typecheck`
