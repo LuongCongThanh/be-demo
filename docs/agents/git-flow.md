@@ -139,7 +139,7 @@ CMS và Storefront là client bên ngoài: mỗi bên pin một Contract Version
 
 | Hook         | Chạy                                                                                                                           | Chặn khi                                                                         |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
-| `pre-commit` | `agents:check` (nếu repo có), `git-policy:test`, `lint-staged`                                                                 | Cấu hình agent lệch, policy hỏng, file staged không qua lint/format              |
+| `pre-commit` | `agents:check`, `git-policy:test`, `lint-staged`                                                                               | Cấu hình agent lệch, policy hỏng, file staged không qua lint/format              |
 | `commit-msg` | `commitlint` (gọi thẳng `node node_modules/@commitlint/cli/cli.js`, vì `npx` trên Windows có thể chạy shim `.CMD` sai thư mục) | Sai Conventional Commits, tiêu đề > 100 ký tự, có AI attribution                 |
 | `pre-push`   | Kiểm tra đích và tên branch, `typecheck` (bỏ qua khi nhóm thay đổi là `docs` hoặc `ci`; test chạy trên CI)                     | Push branch thẳng vào `main`/`dev`/`master`; tên branch sai mục 2; typecheck lỗi |
 

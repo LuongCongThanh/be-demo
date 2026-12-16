@@ -21,7 +21,7 @@ Every module in `src/modules` uses one Hexagonal architecture. No module is exem
 - `<module>.module.ts`. A multi-feature module (`catalog`) repeats the layout inside each feature. Only Category splits Core/Admin/Storefront Nest modules.
 - The folder names are ADR 0024's; never create `application/`, `domain/`, `infrastructure/` or `presentation/` under `src/modules/` (`npm run lint:boundaries:check` fails).
 - Keep `services/` flat up to 8 services, else group by use case (`services/login/`), with shared files, `<module>.service.ts` and `contracts/` at the `services/` root; per ADR 0029, `utils/` never imports the module's own `api/`, `admin/`, `storefront/` or `data/`, and other helper kinds go in a plural folder inside the layer that uses them (`api/decorators/`, `admin/mappers/`), created from the first file; split `data/` by technology (`data/prisma/`, `data/gateways/`) once it uses two or more; never nest `models/models/`.
-- A spec sits next to the file it tests. A service spec that runs the real adapter on a mocked Prisma client sits in `services/` as `*.spec.ts`; an adapter spec stays in `data/`. No spec moves to `test/`: tests that need a real DB are `*.e2e-spec.ts` in `test/` (`npm test` runs every `*.spec.ts` without a DB).
+- A spec sits next to the file it tests. A service spec that runs the real adapter on a mocked Prisma client sits in `services/` as `*.spec.ts`; an adapter spec stays in `data/`. No spec moves to `test/`: tests that need a real DB are `*.e2e-spec.ts` in `test/` (`npm test` runs every `*.spec.ts` outside `scripts/` without a DB).
 
 ## Ports and DI
 

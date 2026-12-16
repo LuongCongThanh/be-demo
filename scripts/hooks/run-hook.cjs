@@ -60,7 +60,8 @@ function runHook(scriptPath) {
     );
     process.exit(2);
   }
-  const result = spawnSync(bash, [join(repoRoot, scriptPath)], { stdio: 'inherit', windowsHide: true });
+  // resolve, not join: a script on another Windows drive has an absolute path.
+  const result = spawnSync(bash, [resolve(repoRoot, scriptPath)], { stdio: 'inherit', windowsHide: true });
   if (result.error) {
     process.stderr.write(`Blocked: could not start ${bash}: ${result.error.message}\n`);
     process.exit(2);

@@ -1,6 +1,5 @@
 # Blocks pushing a branch straight into main/dev/master and checks the branch name.
 # Tags are allowed from any branch, so a Contract Version or release tag can be pushed from dev.
-if [ -f pnpm-lock.yaml ]; then run="pnpm run"; else run="npm run"; fi
 
 pushes_branch=0
 while read -r local_ref local_sha remote_ref remote_sha; do
@@ -33,5 +32,5 @@ if git rev-parse --verify -q origin/dev >/dev/null; then
 fi
 case "$group" in
   docs|ci) echo "pre-push: only $group files changed, typecheck skipped" ;;
-  *) $run typecheck ;;
+  *) node node_modules/typescript/bin/tsc --noEmit -p tsconfig.json ;;
 esac

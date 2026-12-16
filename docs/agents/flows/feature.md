@@ -80,7 +80,7 @@ A ticket is one vertical slice (DB → service → API → tests), never a layer
 ## Step 5 — Verify (gate for the whole feature)
 
 - Unit tests for business logic; integration/API tests when touching DB/HTTP; E2E only for multi-step business flows.
-- Run `npm run lint && npm run typecheck && npm run test`, plus `npm run build` or `npm run test:e2e` when the change requires them.
+- Run `npm run lint && npm run typecheck && npm run test`, `npm run test:scripts` when `scripts/` or a hook changes, plus `npm run build` or `npm run test:e2e` when the change requires them.
 - Inspect the final diff for scope, accidental changes or deletions, and missing tests.
 - Apply `verification-before-completion`: report only checks that actually ran, with their real results.
 
