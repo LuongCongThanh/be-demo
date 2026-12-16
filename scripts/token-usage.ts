@@ -47,7 +47,7 @@ interface Bucket {
 const emptyBucket = (): Bucket => ({ input: 0, cacheWrite: 0, cacheRead: 0, output: 0, messages: 0 });
 
 function classify(filePath: string): Category {
-  const p = relative(process.cwd(), filePath);
+  const p = relative(process.cwd(), filePath).replace(/\\/g, '/');
   if (/\.(e2e-)?spec\.ts$/.test(p) || p.startsWith('test/')) return 'test';
   if (p.endsWith('.md') || p.startsWith('docs/')) return 'docs';
   if (p.startsWith('src/')) return 'code';

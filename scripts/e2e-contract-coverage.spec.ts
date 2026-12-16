@@ -1,4 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { spawnSync } from 'node:child_process';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { contractOperations, coverage, renderReport, toExpressRoute } from './e2e-contract-coverage.js';
 
 const contract = {
@@ -62,5 +66,45 @@ describe('e2e contract coverage', () => {
     expect(report).toContain('### Chỉ có status ≥ 400 (1)');
     expect(report).toContain('| `Vouchers_create` | POST | `/api/v1/admin/vouchers` | Admin Vouchers |');
     expect(report).toContain('1/4 operation có happy path.');
+  });
+});
+
+describe('CLI', () => {
+  let root: string;
+  beforeEach(() => {
+    root = mkdtempSync(join(tmpdir(), 'e2e-coverage-'));
+    for (const path of ['scripts', 'docs/openapi', '.e2e-contract']) mkdirSync(join(root, path), { recursive: true });
+    // The script reads the repository it lives in, so a copy reads the fixture.
+    copyFileSync(join(import.meta.dirname, 'e2e-contract-coverage.ts'), join(root, 'scripts/e2e-contract-coverage.ts'));
+    writeFileSync(join(root, 'docs/openapi/openapi.json'), JSON.stringify({ paths: { '/a': { get: { operationId: 'A' } } } }));
+  });
+  afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+  const record = (...statuses: number[]) =>
+    writeFileSync(
+      join(root, '.e2e-contract/operations.jsonl'),
+      statuses.map((status) => `${JSON.stringify({ method: 'GET', route: '/a', status })}\n`).join(''),
+    );
+  const run = (...args: string[]) => spawnSync(process.execPath, ['scripts/e2e-contract-coverage.ts', ...args], { cwd: root, encoding: 'utf8' });
+
+  it('fails when no e2e run was recorded', () => {
+    expect(run()).toMatchObject({ status: 1, stdout: '', stderr: expect.stringContaining('npm run test:e2e') });
+  });
+
+  it('only reports a gap by default and fails on it with --strict', () => {
+    for (const statuses of [[], [404]]) {
+      record(...statuses);
+      expect(run()).toMatchObject({ status: 0, stdout: expect.stringContaining('0/1 operation') });
+      expect(run('--strict').status).toBe(1);
+    }
+    record(404, 200);
+    expect(run('--strict')).toMatchObject({ status: 0, stdout: expect.stringContaining('1/1 operation') });
+  });
+
+  it('appends the report to the --summary file', () => {
+    record(200);
+    writeFileSync(join(root, 'summary.md'), 'earlier step\n');
+    const { stdout } = run('--summary', 'summary.md');
+    expect(readFileSync(join(root, 'summary.md'), 'utf8')).toBe(`earlier step\n${stdout}`);
   });
 });

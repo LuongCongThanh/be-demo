@@ -2,24 +2,12 @@ import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { createRequire } from 'node:module';
-
-const { resolveBash } = createRequire(import.meta.url)('./hooks/run-hook.cjs') as { resolveBash: () => string | null };
-const bash = resolveBash() ?? 'bash';
-// A git hook exports GIT_DIR, and CI exports the variables under test: start from neither.
-const cleanEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(GIT_|GITHUB_)/.test(key)));
+import { bash, cleanEnv, gitIn } from './spec-helpers.js';
 
 describe('ci-scope.sh', () => {
   let repo: string;
 
-  const git = (...args: string[]) => {
-    const result = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', ...args], {
-      cwd: repo,
-      encoding: 'utf8',
-      env: cleanEnv,
-    });
-    if (result.status !== 0) throw new Error(result.stderr);
-  };
+  const git = (...args: string[]) => gitIn(repo, ...args);
   const write = (path: string, text: string) => {
     mkdirSync(dirname(join(repo, path)), { recursive: true });
     writeFileSync(join(repo, path), text);

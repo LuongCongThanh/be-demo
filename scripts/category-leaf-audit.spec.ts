@@ -1,3 +1,6 @@
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { findLeafViolations, formatAuditReport, requireDatabaseUrl, type AuditCategory, type AuditProduct } from './category-leaf-audit.js';
 
 const category = (id: string, parentId: string | null = null): AuditCategory => ({
@@ -85,5 +88,16 @@ describe('requireDatabaseUrl', () => {
 
   it('BR-CAT-32.2: returns the connection string when it is set', () => {
     expect(requireDatabaseUrl({ DATABASE_URL: 'postgresql://u:p@localhost:5432/db' })).toBe('postgresql://u:p@localhost:5432/db');
+  });
+});
+
+describe('CLI', () => {
+  it('BR-CAT-32.2: exits 2, not 1, when the audit could not run', () => {
+    const result = spawnSync(process.execPath, [join(import.meta.dirname, 'category-leaf-audit.ts')], {
+      cwd: tmpdir(),
+      encoding: 'utf8',
+      env: { ...process.env, DATABASE_URL: '' },
+    });
+    expect(result).toMatchObject({ status: 2, stderr: expect.stringContaining('DATABASE_URL is not set') });
   });
 });

@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -84,6 +85,15 @@ describe('R4/R5/R7 structure', () => {
     const errors = checkFileNames(root);
     expect(errors).toContain('R7: source file name is missing its role suffix: src/modules/x/admin/controllers/widget.ts');
   });
+
+  it('accepts correct names and leaves generated files alone', () => {
+    const root = fixture({
+      'src/generated/prisma/BadName.ts': 'export {};',
+      'src/modules/x/admin/controllers/widget.controller.ts': 'export {};',
+      'src/modules/x/admin/dto/create-widget.dto.ts': 'export {};',
+    });
+    expect(checkFileNames(root)).toEqual([]);
+  });
 });
 
 describe('R11 Prisma conventions', () => {
@@ -119,6 +129,11 @@ describe('R11 Prisma conventions', () => {
       ].join('\n'),
     });
     expect(checkPrisma(root)).toEqual([]);
+  });
+
+  it('rejects a money field stored as Int', () => {
+    const root = fixture({ 'prisma/schema/a.prisma': 'model Item {\n  price Int\n  stock Int\n  @@map("items")\n}\n' });
+    expect(checkPrisma(root)).toEqual(['R11: money field must use BigInt: prisma/schema/a.prisma:2']);
   });
 
   it('rejects a singular snake_case @@map', () => {
@@ -182,5 +197,14 @@ describe('R17 users table ownership', () => {
 
   it('TC-BOUND-009 (AC03): the real repository has no R17 violation', () => {
     expect(checkUsersTableAccess(resolve('.'))).toEqual([]);
+  });
+});
+
+describe('CLI', () => {
+  it('exits 1 and lists the violations, 0 when there are none', () => {
+    const files = { 'src/config/env.validation.ts': 'class EnvironmentVariables {}', '.env.example': '', 'prisma/schema/a.prisma': '' };
+    const run = (root: string) => spawnSync(process.execPath, [join(import.meta.dirname, 'check-conventions.ts')], { cwd: root, encoding: 'utf8' });
+    expect(run(fixture(files))).toMatchObject({ status: 0, stdout: expect.stringContaining('passed') });
+    expect(run(fixture({ ...files, 'src/index.ts': '' }))).toMatchObject({ status: 1, stderr: 'R4: barrel file is forbidden: src/index.ts\n' });
   });
 });
