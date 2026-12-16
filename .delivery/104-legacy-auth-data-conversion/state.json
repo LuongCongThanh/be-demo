@@ -73,9 +73,9 @@
   },
   "commits": [
     {
-      "sha": "ed351a91",
-      "date": "2026-12-16",
-      "note": "partial delivery: AC02 and AC03 real counts blocked"
+      "sha": "f52fa9a9",
+      "date": "2026-12-16T10:07:25+07:00",
+      "note": "replaces ed351a91: chore(auth): add legacy auth backup and restore scripts with release runbook (104)"
     }
   ],
   "pushMode": "one-commit",
@@ -84,6 +84,11 @@
       "id": "98db9c65-d22c-45f4-a533-71b9edc5350e",
       "agent": "claude",
       "since": "2026-12-16T00:22:24.000Z"
+    },
+    {
+      "id": "0ef28207-579d-4934-8378-eae3375c1f06",
+      "agent": "claude",
+      "since": "2026-12-16T16:54:55.787Z"
     }
   ],
   "transitions": [
