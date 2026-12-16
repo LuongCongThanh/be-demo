@@ -1,4 +1,5 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -70,5 +71,75 @@ describe('R3 secret checks', () => {
     const dir = fixture();
     writeFileSync(join(dir, 'template.ts'), 'logger.warn(`password=${formValue}`); logger.error(`Authorization: Bearer ${authHeader}`);');
     expect(checkSecrets(dir)).toEqual(['R3: sensitive value logged: template.ts']);
+  });
+
+  it.each([
+    'console.log(accessToken);',
+    'logger.info(user.passwordHash);',
+    'class A { #password = 1; f() { logger.info(this.#password); } }',
+    'logger.error({ apiKey });',
+    "logger.info({ 'password': input });",
+    "logger.info({ password: 'hunter2' });",
+    "logger.info('password=hunter2');",
+    "logger.info('login', { user: { token: value } });",
+    'this.logger.error(secret);',
+  ])('rejects on its own: %s', (code) => {
+    const dir = fixture();
+    writeFileSync(join(dir, 'a.ts'), code);
+    expect(checkSecrets(dir)).toEqual(['R3: sensitive value logged: a.ts']);
+  });
+
+  it.each([
+    'logger.info({ page: 1, userId });',
+    'client.login({ password });',
+    'this.client.info({ password });',
+    'hash(password); logger.info(userId);',
+  ])('allows: %s', (code) => {
+    const dir = fixture();
+    writeFileSync(join(dir, 'a.ts'), code);
+    expect(checkSecrets(dir)).toEqual([]);
+  });
+
+  // Joined at run time: the check also scans this file.
+  const realSecrets = [
+    ['Google API key', ['AI', 'za', 'a'.repeat(35)].join('')],
+    ['GitHub token', ['gh', 'p_', 'a'.repeat(36)].join('')],
+    ['sk- key', ['s', 'k-', 'a'.repeat(20)].join('')],
+    ['AWS access key', ['AK', 'IA', 'A'.repeat(16)].join('')],
+    ['private key', ['-----BEGIN ', 'RSA PRIVATE KEY-----'].join('')],
+  ];
+
+  it.each(realSecrets)('rejects a real %s in any file', (_name, secret) => {
+    const dir = fixture();
+    writeFileSync(join(dir, 'notes.md'), `value: ${secret}\n`);
+    expect(checkSecrets(dir)).toEqual(['R3: possible real secret detected: notes.md']);
+  });
+
+  it('skips installed packages, build output and git data, at any depth', () => {
+    const dir = fixture();
+    for (const folder of ['node_modules', 'dist', '.git', 'packages/a/node_modules']) {
+      mkdirSync(join(dir, folder), { recursive: true });
+      writeFileSync(join(dir, folder, 'a.md'), realSecrets[0][1]);
+    }
+    expect(checkSecrets(dir)).toEqual([]);
+  });
+
+  it('reports an env file only when git tracks it, and never reads a local one', () => {
+    const dir = fixture();
+    const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
+    const git = (...args: string[]) => execFileSync('git', args, { cwd: dir, env });
+    git('init', '-q');
+    writeFileSync(join(dir, '.env'), realSecrets[0][1]);
+    expect(checkSecrets(dir)).toEqual([]);
+    git('add', '-f', '.env');
+    expect(checkSecrets(dir)).toEqual(['R3: environment file must not be committed: .env']);
+  });
+
+  it('the CLI exits 1 and names the file on a finding, 0 otherwise', () => {
+    const dir = fixture();
+    const run = () => spawnSync(process.execPath, [join(import.meta.dirname, 'check-secrets.ts')], { cwd: dir, encoding: 'utf8' });
+    expect(run()).toMatchObject({ status: 0, stdout: expect.stringContaining('passed') });
+    writeFileSync(join(dir, 'a.ts'), 'console.log(accessToken);');
+    expect(run()).toMatchObject({ status: 1, stderr: expect.stringContaining('R3: sensitive value logged: a.ts\n') });
   });
 });

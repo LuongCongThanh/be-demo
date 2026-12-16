@@ -71,7 +71,7 @@ function containsSensitiveLog(text: string, file: string): boolean {
     if (ts.isCallExpression(node) && isLogCall(node.expression)) {
       function visitArgument(argument: ts.Node): void {
         if (found) return;
-        if ((ts.isIdentifier(argument) || ts.isPrivateIdentifier(argument)) && isSensitiveName(argument.text)) {
+        if ((ts.isIdentifier(argument) || ts.isPrivateIdentifier(argument)) && isSensitiveName(argument.text.replace(/^#/, ''))) {
           found = true;
           return;
         }

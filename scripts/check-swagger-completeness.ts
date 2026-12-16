@@ -156,6 +156,7 @@ export function checkSwaggerFile(file: string, root = resolve('.')): string[] {
 function controllerFiles(root: string): string[] {
   return readdirSync(join(root, 'src'), { recursive: true })
     .filter((entry): entry is string => typeof entry === 'string')
+    .map((entry) => entry.replace(/\\/g, '/'))
     .filter((entry) => entry.endsWith('.controller.ts') || /(?:^|\/)(?:create|update)-.*\.dto\.ts$/.test(entry))
     .map((entry) => join(root, 'src', entry));
 }
