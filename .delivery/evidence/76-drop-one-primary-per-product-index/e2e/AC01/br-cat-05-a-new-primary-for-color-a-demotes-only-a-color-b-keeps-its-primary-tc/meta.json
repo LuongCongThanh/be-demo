@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "BR-CAT-05: a new primary for color A demotes only A; color B keeps its primary [TC-PRIMG-001]",
+  "title": "BR-CAT-05: a new primary for color A demotes only A; color B keeps its primary [TC-PRIMG-001]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-16T17:16:17.851Z"
+}
