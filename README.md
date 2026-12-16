@@ -20,7 +20,7 @@ Backend cho cửa hàng thời trang bán online tại Việt Nam, phục vụ S
 | `checkout`       | Báo giá đơn và đặt đơn COD                                                            |
 | `payment`        | Adapter VNPay và MoMo ở tầng service; chưa có route HTTP                              |
 
-**Dự kiến** (chưa có code hoặc chưa mở route): Thanh toán online (VNPay, MoMo, IPN), Vận chuyển (GHN), Đổi trả & Hoàn tiền, Redis cho queue/rate limit/cache.
+**Dự kiến** (chưa có code hoặc chưa mở route): Thanh toán online (VNPay, MoMo, IPN), Vận chuyển (GHN), Đổi trả & Hoàn tiền, Redis cho queue/cache.
 
 Phạm vi nghiệp vụ đầy đủ: [`docs/canonical/business/01-vision-scope.md`](docs/canonical/business/01-vision-scope.md). Cấu trúc bên trong từng module: [`docs/canonical/architecture/01-system.md`](docs/canonical/architecture/01-system.md).
 
@@ -32,7 +32,7 @@ Cần có: Node 24 (`.nvmrc`), PostgreSQL 17 trở lên cài trên máy (CI ch�
 nvm use                      # Node theo .nvmrc
 npm install                  # cài dependency + git hooks (husky)
 cp .env.example .env         # điền giá trị (xem bảng bên dưới); DATABASE_URL trỏ PostgreSQL cài trên máy
-docker compose up -d mailpit # SMTP giả để xem email ở máy
+docker compose up -d redis mailpit # Redis cho rate limit, SMTP giả để xem email ở máy
 npm run db:sync              # migrate deploy + prisma generate + seed
 npm run start:dev
 ```
@@ -44,7 +44,7 @@ Sau mỗi lần pull `dev`, chạy lại `npm run db:sync` để DB local khớp
 - Metrics: <http://localhost:8080/metrics>
 - Mailpit (xem email): <http://localhost:8025>
 
-PostgreSQL không chạy trong Docker. Docker Compose có Redis và Mailpit; app và test hiện chưa dùng Redis nên không cần khởi động nó.
+PostgreSQL không chạy trong Docker. Docker Compose có Redis và Mailpit. Redis giữ bộ đếm rate limit nên cần chạy cho cả app và e2e: `docker compose up -d redis`. Thiếu Redis thì app vẫn khởi động nhưng route Auth trả `503`.
 
 Chạy e2e cần DB riêng `be_demo_test` và file `.env.test`: xem [Chạy ở máy](docs/canonical/testing/strategy.md#chạy-ở-máy).
 
@@ -54,6 +54,7 @@ Chạy e2e cần DB riêng `be_demo_test` và file `.env.test`: xem [Chạy ở 
 | -------------------------------------------------------------------------- | -------- | ------------------------------------------------------------- |
 | `DATABASE_URL`                                                             | ✓        | PostgreSQL connection string                                  |
 | `JWT_ACCESS_SECRET`                                                        | ✓        | ≥ 32 ký tự                                                    |
+| `REDIS_URL`                                                                | ✓        | Redis cho bộ đếm rate limit                                   |
 | `ADMIN_BOOTSTRAP_EMAIL`, `ADMIN_BOOTSTRAP_PASSWORD`                        | ✓        | Admin khi seed; dev dùng giá trị chung trong `.env.example`   |
 | `PRIVACY_POLICY_VERSION`                                                   | ✓        | Phiên bản chính sách quyền riêng tư ghi vào Bằng chứng đồng ý |
 | `PORT`, `JWT_ACCESS_TTL`, `REFRESH_TOKEN_TTL`, `REFRESH_TOKEN_COOKIE_NAME` |          | Có giá trị mặc định (`PORT` = 8080)                           |
@@ -63,7 +64,7 @@ Chạy e2e cần DB riêng `be_demo_test` và file `.env.test`: xem [Chạy ở 
 | `VNPAY_*`, `MOMO_*`, `PUBLIC_API_URL`                                      |          | Cổng thanh toán                                               |
 | `POSTMAN_API_KEY`, `POSTMAN_COLLECTION_ID`                                 |          | Chỉ cho `npm run postman:sync`                                |
 
-Bảng trên chỉ gồm biến hay dùng. Đủ mọi biến (Swagger, Cloudinary, mặc định, cách kiểm) và các biến có trong `.env.example` nhưng app không đọc (`REDIS_URL`, `S3_*`, `GHN_*`): [docs/canonical/architecture/12-configuration.md](docs/canonical/architecture/12-configuration.md).
+Bảng trên chỉ gồm biến hay dùng. Đủ mọi biến (Swagger, Cloudinary, mặc định, cách kiểm) và các biến có trong `.env.example` nhưng app không đọc (`S3_*`, `GHN_*`): [docs/canonical/architecture/12-configuration.md](docs/canonical/architecture/12-configuration.md).
 
 Ứng dụng validate env lúc khởi động và dừng ngay nếu thiếu biến bắt buộc (`src/config/env.validation.ts`).
 
