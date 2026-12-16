@@ -1,0 +1,6 @@
+chore(auth): add legacy auth backup and restore scripts with release runbook (104)
+
+Back up the accounts the legacy auth migration converts, restore them when
+they were not changed after the conversion, and describe the release order
+in a runbook. Rehearsed on a throwaway schema; real counts wait for the
+coordinated Auth release.

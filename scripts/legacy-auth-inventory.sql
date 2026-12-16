@@ -4,7 +4,8 @@
 --
 -- Giới hạn phân loại: các nhóm Google chỉ mô tả dấu hiệu. Không dấu hiệu nào (google_subject, phone '0000000000',
 -- timestamp) chứng minh hash là ngẫu nhiên, nên migration không xoá mật khẩu của các nhóm này.
--- Nhóm `customer_active_unverified_to_convert` dùng đúng điều kiện của migration; sửa một bên thì sửa cả bên kia.
+-- Nhóm `customer_active_unverified_to_convert` dùng đúng điều kiện của migration và scripts/legacy-auth-backup.sql;
+-- sửa một bên thì sửa cả ba. Thứ tự chạy: docs/supporting/guides/legacy-auth-conversion-runbook.md.
 -- `has_password` nghĩa là có hash lưu, không nghĩa là chủ Tài khoản biết mật khẩu.
 SELECT "group", count(*)::int AS accounts
 FROM (

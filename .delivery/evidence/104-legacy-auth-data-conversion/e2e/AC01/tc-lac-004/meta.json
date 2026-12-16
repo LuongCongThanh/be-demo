@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "TC-LAC-004",
+  "title": "TC-LAC-004 (AC01): a second backup fails instead of overwriting, and a second restore changes nothing",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-16T00:30:15.143Z"
+}

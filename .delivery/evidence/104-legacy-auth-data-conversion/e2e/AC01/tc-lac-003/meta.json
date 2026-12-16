@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "TC-LAC-003",
+  "title": "TC-LAC-003 (AC01): accounts outside the converted group are never touched by backup, migration or restore",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-16T00:30:15.143Z"
+}
