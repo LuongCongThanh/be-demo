@@ -41,7 +41,9 @@ jobs:
         run: |
           printf '%s' "$TITLE" > "$RUNNER_TEMP/pr-title.txt"
           node scripts/git-policy.mjs commit "$RUNNER_TEMP/pr-title.txt"
+      # A release PR (`dev` of this repository into `main`) carries every kind of change under `chore(release)`.
       - name: A docs or test PR changes only what its type promises
+        if: ${{ !(github.base_ref == 'main' && github.head_ref == 'dev' && github.event.pull_request.head.repo.full_name == github.repository) }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TITLE: ${{ github.event.pull_request.title }}

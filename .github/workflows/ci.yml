@@ -97,13 +97,21 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      # A release PR (`dev` of this repository into `main`) skips this step: its commits were checked on the way
+      # into `dev` and can no longer be changed. The job still reports, because it is a required check.
       - name: Check commit messages for AI attribution
+        if: ${{ !(github.base_ref == 'main' && github.head_ref == 'dev' && github.event.pull_request.head.repo.full_name == github.repository) }}
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           if [[ -z "$BASE_SHA" || "$BASE_SHA" =~ ^0+$ ]]; then
             git show -s --format=%B "$HEAD_SHA" | npx --no -- commitlint
+          elif [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            # After a release merge, check the merge commit and not every commit of `dev` again.
+            # commitlint ignores `--git-log-args=--first-parent`, so list the commits here.
+            commits=$(git rev-list --first-parent "$BASE_SHA..$HEAD_SHA")
+            for commit in $commits; do git show -s --format=%B "$commit" | npx --no -- commitlint; done
           else
             npx --no -- commitlint --from "$BASE_SHA" --to "$HEAD_SHA"
           fi
