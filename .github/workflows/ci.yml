@@ -64,7 +64,7 @@ jobs:
       - run: npm run agents:check
       # Task 78: the specs that spawn tools or resolve paths, the ones that broke only on Windows.
       - run: npm ci
-      - run: npx vitest run scripts/oxlint-boundaries/boundaries.spec.ts scripts/hooks/hook-parity.spec.ts
+      - run: npx vitest run scripts/oxlint-boundaries/boundaries.spec.ts scripts/hooks/hook-parity.spec.ts scripts/check-swagger-completeness.spec.ts scripts/token-usage.spec.ts
 
   pr-policy:
     if: github.event_name == 'pull_request'

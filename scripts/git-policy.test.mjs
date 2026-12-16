@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   COMMIT_TYPES,
+  MAX_TITLE_LENGTH,
   SHORT_BODY_TYPES,
   changeGroup,
   needsE2e,
@@ -60,6 +61,13 @@ test('requires the ticked PR Type to match the title type when a title is given'
   assert.equal(mismatch.valid, false);
   assert.match(mismatch.errors.join('\n'), /"chore" must match the title type "fix"/);
   assert.equal(validatePullRequestBody(bodyWithType('docs'), { title: 'Update docs' }).valid, false);
+});
+
+test('limits the PR title, so the squash commit on dev stays within the line limit', () => {
+  const title = (length) => 'fix(cart): '.padEnd(length, 'x');
+  const check = (text) => validatePullRequestBody(bodyWithType('fix'), { title: text }).errors;
+  assert.deepEqual(check(title(MAX_TITLE_LENGTH)), []);
+  assert.match(check(title(MAX_TITLE_LENGTH + 1)).join('\n'), /^Tiêu đề tối đa 90 ký tự .*\(hiện 91\)$/);
 });
 
 // The CLI must block wherever the file is copied to, not only from scripts/.

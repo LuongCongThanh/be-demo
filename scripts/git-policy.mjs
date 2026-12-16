@@ -48,6 +48,18 @@ export function commitTypeOf(title) {
   return /^(\w+)(?:\([^)]*\))?!?:/.exec(title ?? '')?.[1];
 }
 
+// GitHub builds the squash commit after every PR check has passed: it adds ` (#123)` to the PR title and `* `
+// to each commit title. A title of 91-100 characters then breaks commitlint's 100-character lines on `dev`,
+// where it cannot be fixed. The limit leaves room for both.
+export const MAX_TITLE_LENGTH = 90;
+
+/** The problem with the length of a commit or PR title, or undefined. A ` (#123)` at the end does not count. */
+export function titleLengthError(title) {
+  const { length } = (title ?? '').replace(/ \(#\d+\)$/, '');
+  if (length <= MAX_TITLE_LENGTH) return undefined;
+  return `Tiêu đề tối đa ${MAX_TITLE_LENGTH} ký tự để còn chỗ cho phần GitHub thêm khi squash (hiện ${length})`;
+}
+
 export function validateCommitMessage(message) {
   const errors = [];
   if (AI_ATTRIBUTION.test(message ?? '') || AI_TOOL_NAME.test(message ?? '')) {
@@ -95,6 +107,9 @@ export function validatePullRequestBody(body, { title } = {}) {
   } else if (title !== undefined && ticked[0] !== commitTypeOf(title)) {
     errors.push(`PR Type checkbox "${ticked[0]}" must match the title type "${commitTypeOf(title) ?? '(none)'}"`);
   }
+
+  const lengthError = titleLengthError(title);
+  if (lengthError) errors.push(lengthError);
 
   const verificationStart = normalized.indexOf('## 5. Verification');
   if (verificationStart === -1) {
