@@ -19,8 +19,8 @@ docs/supporting/plan/
 
 | Thư mục                           | Số nhiệm vụ | Ý nghĩa                                                         |
 | --------------------------------- | ----------- | --------------------------------------------------------------- |
-| [tasks/todo/](./tasks/todo)       | 28          | Chưa hoàn tất: 25 `todo`, 3 `in-progress` (29, 102, 104).       |
-| [tasks/done/](./tasks/done)       | 74          | Đã hợp nhất.                                                    |
+| [tasks/todo/](./tasks/todo)       | 27          | Chưa hoàn tất: 24 `todo`, 3 `in-progress` (29, 102, 104).       |
+| [tasks/done/](./tasks/done)       | 75          | Đã hợp nhất.                                                    |
 | [tasks/wontfix/](./tasks/wontfix) | 19          | Không làm hoặc đã gộp vào Ticket khác; lý do trong file Ticket. |
 
 Quy ước:
@@ -64,7 +64,6 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 | 80  | [Phương thức bán, điều kiện đăng bán và danh sách Storefront (gộp 84)](./tasks/todo/80-product-offerings-publish-rule.md) | todo       | 79-garment-type-fit-gender-size-charts |
 | 81  | [Vải, Kiểu ve, Kiểu cổ](./tasks/todo/81-fabrics-and-style-options.md)                                                     | todo       | 80-product-offerings-publish-rule      |
 | 83  | [Bộ vest](./tasks/todo/83-suits.md)                                                                                       | todo       | 80-product-offerings-publish-rule      |
-| 120 | [Seed cây Danh mục mặc định (tách từ 118, chờ danh sách nhóm)](./tasks/todo/120-default-category-tree-seed.md)            | todo       | —                                      |
 
 #### `cart`
 
@@ -210,6 +209,7 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 | 111 | [Admin dev cố định trên mọi máy và lệnh `db:sync`](./tasks/done/111-fixed-dev-admin-seed.md)                                                               | #269      |
 | 118 | [Chỉ gán Sản phẩm vào Danh mục lá](./tasks/done/118-category-tree-leaf-only.md)                                                                            | #280      |
 | 119 | [Chuyển mọi module sang bố cục thư mục của ADR 0024](./tasks/done/119-migrate-all-modules-to-plain-layout.md)                                              | #281      |
+| 120 | [Seed cây Danh mục mặc định](./tasks/done/120-default-category-tree-seed.md)                                                                               | #307      |
 | 121 | [Chuyển race test của Staff sang `test/system`](./tasks/done/121-staff-race-tests-to-system.md)                                                            | #289      |
 
 Ghi chú:
