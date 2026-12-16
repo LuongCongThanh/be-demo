@@ -59,7 +59,7 @@ describe('Customer account — races (e2e)', () => {
     }
   }
 
-  it('TC-CUST-017 (AC07): disabling while the activation link is used leaves no valid session', async () => {
+  it('BR-AUTH-06: disabling while the activation link is used leaves no valid session [TC-CUST-017]', async () => {
     const target = await newUser('CUSTOMER', { suffix: 'race-link', status: 'PENDING', passwordHash: null });
     const link = new URL(await auth.issueSetPasswordLink(target.id, 'ACTIVATION')).searchParams.get('token')!;
 
@@ -73,7 +73,7 @@ describe('Customer account — races (e2e)', () => {
     await loginCustomer(target.email).expect(401);
   });
 
-  it('TC-CUST-018 (AC07): disabling while Google activates the account leaves no valid session', async () => {
+  it('BR-AUTH-06: disabling while Google activates the account leaves no valid session [TC-CUST-018]', async () => {
     const target = await pendingWithConsent('race-google');
     const idToken = google.register({ subject: `sub-${randomUUID()}`, email: target.email, emailVerified: true, name: 'A' });
 
@@ -86,7 +86,7 @@ describe('Customer account — races (e2e)', () => {
     await expectNoValidSession(signedIn, 401);
   });
 
-  it('TC-CUST-019 (AC07): disabling while the session refreshes leaves no valid session', async () => {
+  it('BR-AUTH-06: disabling while the session refreshes leaves no valid session [TC-CUST-019]', async () => {
     const session = await activeWithSession('race-refresh');
 
     const [refreshed] = await Promise.all([refreshWith(session.refreshCookie), disableAs(admin.token, session.id).send({ reason: 'x' }).expect(200)]);
