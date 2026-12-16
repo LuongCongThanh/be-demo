@@ -56,7 +56,7 @@ Trước khi commit, agent bắt buộc chạy test và lint của phần vừa 
 
 ## 4. Commit
 
-Conventional Commits, tiêu đề tối đa 100 ký tự, `commitlint` kiểm ở hook `commit-msg` và ở CI.
+Conventional Commits, tiêu đề commit và tiêu đề PR tối đa 90 ký tự (không tính ` (#số PR)`), mỗi dòng body tối đa 100 ký tự. `commitlint` kiểm commit ở hook `commit-msg` và ở CI; `pr-body` kiểm tiêu đề PR. Phải chừa 10 ký tự vì khi squash GitHub thêm ` (#số PR)` vào tiêu đề PR và `* ` vào tiêu đề từng commit, sau khi mọi check của PR đã xanh; dòng quá 100 ký tự lúc đó làm đỏ `dev` và không sửa được.
 
 Mỗi commit và mỗi PR có đúng một type. Chọn theo thứ tự dưới đây, dừng ở bước đầu tiên khớp:
 
@@ -140,7 +140,7 @@ CMS và Storefront là client bên ngoài: mỗi bên pin một Contract Version
 | Hook         | Chạy                                                                                                                           | Chặn khi                                                                         |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
 | `pre-commit` | `agents:check`, `git-policy:test`, `lint-staged`                                                                               | Cấu hình agent lệch, policy hỏng, file staged không qua lint/format              |
-| `commit-msg` | `commitlint` (gọi thẳng `node node_modules/@commitlint/cli/cli.js`, vì `npx` trên Windows có thể chạy shim `.CMD` sai thư mục) | Sai Conventional Commits, tiêu đề > 100 ký tự, có AI attribution                 |
+| `commit-msg` | `commitlint` (gọi thẳng `node node_modules/@commitlint/cli/cli.js`, vì `npx` trên Windows có thể chạy shim `.CMD` sai thư mục) | Sai Conventional Commits, tiêu đề > 90 ký tự, có AI attribution                  |
 | `pre-push`   | Kiểm tra đích và tên branch, `typecheck` (bỏ qua khi nhóm thay đổi là `docs` hoặc `ci`; test chạy trên CI)                     | Push branch thẳng vào `main`/`dev`/`master`; tên branch sai mục 2; typecheck lỗi |
 
 Push chỉ có tag (ví dụ `git push origin vX.Y.Z`) bỏ qua kiểm tra tên branch và typecheck, kể cả khi đang đứng ở `dev`. Hook có thể bị bỏ qua bằng `--no-verify`; branch protection là lớp chặn phía GitHub.
