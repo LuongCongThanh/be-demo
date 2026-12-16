@@ -11,8 +11,13 @@ export default defineConfig({
   test: {
     globals: true,
     root: './',
-    include: ['**/*.spec.ts'],
     exclude: [...configDefaults.exclude, '.claude/worktrees/**'],
+    // `npm run test` runs `app`; `npm run test:scripts` runs `scripts` (repository tooling, slow because it spawns processes).
+    // Without --project both run, so `npx vitest run <file>` works for any spec.
+    projects: [
+      { test: { name: 'app', include: ['**/*.spec.ts'], exclude: ['scripts/**'] } },
+      { test: { name: 'scripts', include: ['scripts/**/*.spec.ts'] } },
+    ],
     coverage: {
       provider: 'v8',
       include: ['src/**'],

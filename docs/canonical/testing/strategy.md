@@ -78,7 +78,9 @@ Mẫu để chép khi viết API test mới: `test/admin/voucher/vouchers.e2e-sp
 
 | Lệnh                          | Chạy                                                                                     | CI                                   |
 | ----------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------ |
-| `npm test`                    | Unit (`**/*.spec.ts`)                                                                    | PR                                   |
+| `npm test`                    | Unit của app: mọi `*.spec.ts` ngoài `scripts/`                                           | PR, qua `test:cov`                   |
+| `npm run test:changed`        | Unit của app liên quan tới file đã đổi so với `origin/dev`, theo import                  | —                                    |
+| `npm run test:scripts`        | Test của tooling (`scripts/**/*.spec.ts`)                                                | PR, qua `agents:test`                |
 | `npm run test:cov`            | Unit kèm coverage; đỏ khi dưới ngưỡng ở [quality-gates.md](quality-gates.md#metric)      | PR                                   |
 | `npm run test:e2e`            | API, integration, đồng thời trên Postgres thật                                           | PR đụng test hoặc code               |
 | `npm run e2e:contract-report` | Operation của contract chưa có e2e, hoặc chỉ có status ≥ 400; đọc file do `test:e2e` ghi | Như `test:e2e`, chặn bằng `--strict` |

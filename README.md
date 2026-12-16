@@ -74,7 +74,9 @@ Bảng trên chỉ gồm biến hay dùng. Đủ mọi biến (Swagger, Cloudina
 | -------------------------------------- | --------------------------------------------------- |
 | `npm run start:dev`                    | Chạy dev, tự reload                                 |
 | `npm run build` / `npm run start:prod` | Build và chạy bản production                        |
-| `npm run test` / `npm run test:cov`    | Unit test / kèm coverage (ngưỡng 50%)               |
+| `npm run test` / `npm run test:cov`    | Unit test của app / kèm coverage (ngưỡng 50%)       |
+| `npm run test:changed`                 | Chỉ unit test liên quan tới file đã đổi             |
+| `npm run test:scripts`                 | Test của tooling trong `scripts/`                   |
 | `npm run test:e2e`                     | E2E, cần Postgres đã seed; CI chạy khi PR đụng code |
 | `npm run db:sync`                      | Migrate deploy, generate, seed                      |
 | `npm run db:seed`                      | Chỉ seed dữ liệu                                    |

@@ -8,7 +8,7 @@ Phần dưới chỉ ghi những gì riêng của Backend.
 
 ## Hook
 
-`pre-commit` chạy thêm `npm run agents:check` (cấu hình agent đồng bộ, ADR 0014) trước `git-policy:test` và `lint-staged`. `pre-push` chạy `npm run typecheck` và `npm run test`. Node theo `.nvmrc` (`nvm use`).
+`pre-commit` chạy `agents:check` (cấu hình agent đồng bộ, ADR 0014), `git-policy:test` và `lint-staged`. `pre-push` chạy `typecheck`. Hook gọi thẳng `node <script>` thay cho `npm run` và `npx` để nhanh hơn; khi đổi lệnh trong `package.json`, sửa cả `.husky/`. Node theo `.nvmrc` (`nvm use`).
 
 ## CI (`.github/workflows/`)
 

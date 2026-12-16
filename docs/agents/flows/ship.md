@@ -20,7 +20,7 @@ Run `git status` and check the current branch. Never ship from `main`, `master`,
 
 ## Step 2 — Verify
 
-Run `npm run lint`, `npm run typecheck`, and `npm run test`, plus `npm run test:e2e` or `npm run build` when the change requires them. Apply `verification-before-completion`.
+Run `npm run lint`, `npm run typecheck`, and `npm run test`, `npm run test:scripts` when `scripts/` or a hook changes, plus `npm run test:e2e` or `npm run build` when the change requires them. Apply `verification-before-completion`.
 
 ## Step 3 — Review: `code-review`
 

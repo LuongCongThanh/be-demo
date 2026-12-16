@@ -24,7 +24,7 @@ while IFS= read -r FILE_PATH; do
   if [[ "$BASENAME" == *.controller.ts || "$BASENAME" == create-*.dto.ts || "$BASENAME" == update-*.dto.ts ]]; then
     while IFS= read -r reminder; do
       [[ -n "$reminder" ]] && emit_reminder "Reminder (docs/canonical/conventions/api-rules.md §R8): $reminder"
-    done < <(cd "$REPO_ROOT" && npx --no tsx scripts/check-swagger-completeness.ts --hook "$FILE_PATH")
+    done < <(cd "$REPO_ROOT" && node scripts/check-swagger-completeness.ts --hook "$FILE_PATH")
   fi
 done < <(node "$REPO_ROOT/scripts/hooks/read-tool-paths.js" <<< "$INPUT")
 
