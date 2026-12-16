@@ -275,7 +275,7 @@ describe('Admin — customer accounts (e2e)', () => {
   });
 
   describe('sessions and sign-in after a disable', () => {
-    it('TC-CUST-013 (AC07): the old access token and the refresh cookie are 401 right after the disable', async () => {
+    it('BR-AUTH-06: the old access token and the refresh cookie are 401 right after the disable [TC-CUST-013]', async () => {
       const session = await activeWithSession('sess');
       await meWith(session.accessToken).expect(200);
 
