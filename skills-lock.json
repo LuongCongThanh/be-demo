@@ -16,8 +16,8 @@
       "sourceType": "github"
     },
     "code-review": {
-      "commit": "3e16bfae7f8810fc16e49adce5e7fe0773c79762",
-      "computedHash": "0754aabfc90c431bd4c6136283c4f950deaec881673747d2e4ea01c5d6081e39",
+      "commit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
+      "computedHash": "1bcd7a01fbe7aac807def8ae9248b2c30ee8ccf0c4b66971de1b2f44eb8fcd9f",
       "installMode": "copy",
       "skillPath": "skills/engineering/code-review/SKILL.md",
       "source": "mattpocock/skills",
@@ -40,8 +40,8 @@
       "sourceType": "github"
     },
     "docker-compose-patterns": {
-      "commit": "caeee2024f7527d890a29dd1732b62a112f56d0e",
-      "computedHash": "fd752b44e789bbf42f8c0edd92df89c84871d46aee92785230e5260f866e8f99",
+      "commit": "8dda0341f9789928a2bc94d76b5fa822500ad830",
+      "computedHash": "9cf1a77802ad89ca8f63c644663dd9fd14746ddec24d3c95bd289649dda2bf96",
       "skillPath": "skills/docker-compose-patterns/SKILL.md",
       "source": "docker/skills",
       "sourceType": "github"
@@ -55,8 +55,8 @@
       "sourceType": "github"
     },
     "finishing-a-development-branch": {
-      "commit": "55d9399a4ea05dccbfccfa63ad430478c74ca1e9",
-      "computedHash": "",
+      "commit": "0c729829e41a8903f091f99bf8730d2239378c03",
+      "computedHash": "2c02f07fa3dfba9e00f2dc016eff017ea9ce3e2086a2f694cf2b680a3d675d8e",
       "skillPath": "skills/finishing-a-development-branch/SKILL.md",
       "source": "sickn33/agentic-awesome-skills",
       "sourceType": "github"
@@ -77,16 +77,16 @@
       "sourceType": "github"
     },
     "grilling": {
-      "commit": "3e16bfae7f8810fc16e49adce5e7fe0773c79762",
-      "computedHash": "2ec305e94fd9cc7fb73af2d068c70ab9afe7f9a90d5a0dfb982b00a8f8f350a3",
+      "commit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
+      "computedHash": "d5a97de4772ce8bd340be2870235fe94a0c97ec19cfb33f1d9459d59a9dbbd40",
       "installMode": "copy",
       "skillPath": "skills/productivity/grilling/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
     "implement": {
-      "commit": "5863806dd4e15c63174bee4e7515a4256792ecfa",
-      "computedHash": "",
+      "commit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
+      "computedHash": "abe188a500831f368a485445255512b072da7c136d9be3ff3bc20c23b6109ee8",
       "skillPath": "skills/engineering/implement/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
@@ -99,63 +99,22 @@
       "sourceType": "github"
     },
     "prisma-cli": {
-      "computedHash": "",
+      "commit": "78e8a4c8458f088b772d1d0177c3a632024d3f3d",
+      "computedHash": "410b5b91579a3a5c7588089c2ab6b0d92b85afe925cf0f3dff21ff527d815adf",
       "skillPath": "prisma-cli/SKILL.md",
       "source": "prisma/skills",
       "sourceType": "github"
     },
     "prisma-client-api": {
-      "computedHash": "",
+      "commit": "78e8a4c8458f088b772d1d0177c3a632024d3f3d",
+      "computedHash": "74f1588304b61af83b53ab51f6cf3b53b1661fdbdc5f38e7e2c6d0fc354c6e61",
       "skillPath": "prisma-client-api/SKILL.md",
       "source": "prisma/skills",
       "sourceType": "github"
     },
-    "prisma-compute": {
-      "computedHash": "",
-      "skillPath": "prisma-compute/SKILL.md",
-      "source": "prisma/skills",
-      "sourceType": "github"
-    },
-    "prisma-database-setup": {
-      "commit": "a6f192959cf43b08aa330fe1ffca090267215812",
-      "computedHash": "79848d903a92d69c3ee173fe26e565381b7b8a2ca66f82da156093e981087ce5",
-      "skillPath": "prisma-database-setup/SKILL.md",
-      "source": "prisma/skills",
-      "sourceType": "github"
-    },
-    "prisma-driver-adapter-implementation": {
-      "computedHash": "",
-      "skillPath": "prisma-driver-adapter-implementation/SKILL.md",
-      "source": "prisma/skills",
-      "sourceType": "github"
-    },
-    "prisma-mongodb-upgrade": {
-      "computedHash": "",
-      "skillPath": "prisma-mongodb-upgrade/SKILL.md",
-      "source": "prisma/skills",
-      "sourceType": "github"
-    },
-    "prisma-postgres": {
-      "computedHash": "",
-      "skillPath": "prisma-postgres/SKILL.md",
-      "source": "prisma/skills",
-      "sourceType": "github"
-    },
-    "prisma-postgres-setup": {
-      "computedHash": "",
-      "skillPath": "prisma-postgres-setup/SKILL.md",
-      "source": "prisma/skills",
-      "sourceType": "github"
-    },
-    "prisma-upgrade-v7": {
-      "computedHash": "",
-      "skillPath": "prisma-upgrade-v7/SKILL.md",
-      "source": "prisma/skills",
-      "sourceType": "github"
-    },
     "subagent-driven-development": {
-      "commit": "55d9399a4ea05dccbfccfa63ad430478c74ca1e9",
-      "computedHash": "",
+      "commit": "0c729829e41a8903f091f99bf8730d2239378c03",
+      "computedHash": "bf392ab7a9e1498880c402aeb8ea295b289769ba91c992401b6481558ebe9695",
       "skillPath": "skills/subagent-driven-development/SKILL.md",
       "source": "sickn33/agentic-awesome-skills",
       "sourceType": "github"
@@ -168,15 +127,15 @@
       "sourceType": "github"
     },
     "systematic-debugging": {
-      "commit": "55d9399a4ea05dccbfccfa63ad430478c74ca1e9",
-      "computedHash": "",
+      "commit": "0c729829e41a8903f091f99bf8730d2239378c03",
+      "computedHash": "fe5c981170fd4a0bd8cc041367495a32302ce834178cff60964db7bd241140dd",
       "skillPath": "skills/systematic-debugging/SKILL.md",
       "source": "sickn33/agentic-awesome-skills",
       "sourceType": "github"
     },
     "tdd": {
-      "commit": "3e16bfae7f8810fc16e49adce5e7fe0773c79762",
-      "computedHash": "e3e0f78ff1c2d52ffefa0378baa1e80e129d359288cf9a56f4e59afcd2aac86c",
+      "commit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
+      "computedHash": "bffd3030bb0bf970d839dbff3e643492a45932d2a33e61edc8f193f4f69159a1",
       "installMode": "copy",
       "skillPath": "skills/engineering/tdd/SKILL.md",
       "source": "mattpocock/skills",
@@ -199,8 +158,8 @@
       "sourceType": "github"
     },
     "verification-before-completion": {
-      "commit": "55d9399a4ea05dccbfccfa63ad430478c74ca1e9",
-      "computedHash": "",
+      "commit": "0c729829e41a8903f091f99bf8730d2239378c03",
+      "computedHash": "1e349484d3ca9c0acb71db175389e4f714dd6e7feab3e1ce833d69d4facde1e2",
       "skillPath": "skills/verification-before-completion/SKILL.md",
       "source": "sickn33/agentic-awesome-skills",
       "sourceType": "github"

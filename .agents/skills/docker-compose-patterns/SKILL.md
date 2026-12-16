@@ -62,17 +62,17 @@ services:
   api:
     build:
       context: .
-      target: runtime # distroless / hardened image
+      target: runtime          # distroless / hardened image
     ports:
-      - '8080:8080'
+      - "8080:8080"
     # No healthcheck here — the image has no tools to run one
 
   api-health:
     image: curlimages/curl:8.22.0
-    network_mode: 'service:api' # shares api's localhost
-    entrypoint: ['sleep', 'infinity'] # keep sidecar alive for healthcheck
+    network_mode: "service:api"   # shares api's localhost
+    entrypoint: ["sleep", "infinity"]  # keep sidecar alive for healthcheck
     healthcheck:
-      test: ['CMD', 'curl', '-f', 'http://localhost:8080/health']
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
       interval: 30s
       timeout: 5s
       retries: 3
@@ -84,17 +84,16 @@ services:
 ```
 
 Key points:
-
 - The sidecar must stay alive with `entrypoint: ["sleep", "infinity"]` so Compose can execute the healthcheck inside it.
 - `network_mode: "service:api"` makes `localhost` inside the sidecar resolve to the api container's loopback — no extra networking needed.
 - Keep the sidecar lightweight with a resource limit (32MB is sufficient for curl).
 - Services that depend on `api` being ready should reference the **sidecar**, not the api directly:
 
 ```yaml
-worker:
-  depends_on:
-    api-health:
-      condition: service_healthy
+  worker:
+    depends_on:
+      api-health:
+        condition: service_healthy
 ```
 
 ### Volumes
@@ -165,7 +164,7 @@ If the goal is only to restart services or reclaim containers/networks, use `doc
   ```bash
   bash "<skill-dir>/scripts/verify-compose.sh" [--help]
   ```
-  Replace `<skill-dir>` with the absolute path of the folder that contains this `SKILL.md`; the `scripts/` path is relative to that folder, not to the project. Do not change into the skill directory first: the script validates whatever Compose project is in the current directory. If the skill directory cannot be resolved, run `docker compose config --quiet` directly. Exit status is `0` when the Compose configuration is valid or help is requested, the non-zero status from `docker compose config --quiet` when validation fails, and `2` for invalid arguments. Plain `docker compose config` can expose interpolated and `env_file` credentials in tool output or logs; use quiet validation by default. Compose warnings and errors are still emitted and may contain sensitive details.
+  Replace `<skill-dir>` with the absolute path of the folder that contains this `SKILL.md`; the `scripts/` path is relative to that folder, not to the project. Do not change into the skill directory first: the script validates whatever Compose project is in the current directory. If the script is missing (some distributions, such as the Claude plugin, omit `scripts/`) or the skill directory cannot be resolved, run `docker compose config --quiet` directly. Exit status is `0` when the Compose configuration is valid or help is requested, the non-zero status from `docker compose config --quiet` when validation fails, and `2` for invalid arguments. Plain `docker compose config` can expose interpolated and `env_file` credentials in tool output or logs; use quiet validation by default. Compose warnings and errors are still emitted and may contain sensitive details.
 
 ## Checks
 
