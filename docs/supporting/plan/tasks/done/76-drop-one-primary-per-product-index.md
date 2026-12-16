@@ -1,6 +1,6 @@
 ---
-status: todo
-pr:
+status: done
+pr: '#306'
 blocked-by: []
 ---
 
@@ -18,5 +18,13 @@ blocked-by: []
 
 ### Tiêu chí nghiệm thu
 
-- [ ] Case e2e trên đạt; `npm run lint`, `typecheck`, `test`, `test:e2e` đạt.
-- [ ] `prisma migrate diff` giữa schema và migrations rỗng.
+- [x] Case e2e trên đạt; `npm run lint`, `typecheck`, `test`, `test:e2e` đạt.
+- [x] `prisma migrate diff` giữa schema và migrations rỗng.
+
+## Kết quả
+
+PR #306. Migration `20261217090000_drop_product_images_primary_per_product` xoá index `product_images_product_id_primary_unique`; index `product_images_one_primary_per_color` giữ BR-CAT-05. Ảnh chính cho màu B trả 201 thay vì 409. Case e2e "BR-CAT-05: a new primary for color A demotes only A; color B keeps its primary" đã bật lại.
+
+- Kiểm tra ngày 2026-12-17 trên `be_demo_test`: test đỏ trước khi sửa (409), xanh sau khi sửa; `npm run lint`, `typecheck` đạt; `npm run test` 588/588; `npm run test:e2e` 420 đạt, 5 skip có từ trước; `prisma migrate diff --exit-code`: No difference detected.
+- Verify gate của `delivery.config.json` thêm script `migrate-drift` (cùng lệnh drift của CI).
+- Ghi chép giao Ticket: `.delivery/76-drop-one-primary-per-product-index/`, `.delivery/tickets/76-drop-one-primary-per-product-index/`.
