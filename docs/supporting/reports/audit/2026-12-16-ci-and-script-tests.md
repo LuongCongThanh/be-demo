@@ -7,7 +7,7 @@
 
 - `npm run test` giảm từ khoảng 50 giây xuống 4,3 giây vì chỉ còn chạy test của app. Test của `scripts/` chạy riêng bằng `npm run test:scripts`.
 - PR chỉ chạy những job CI mà thay đổi có thể ảnh hưởng. PR chỉ sửa tài liệu không còn chạy unit test, e2e và build.
-- Test của `scripts/` trước đây bỏ sót nhiều lỗi: chỉ phát hiện 65% lỗi cố ý cài vào. Sau khi bổ sung, con số này là 92%, và 5 script chưa có test nào đã có test.
+- Test của `scripts/` trước đây bỏ sót nhiều lỗi: chỉ phát hiện 65% lỗi cố ý cài vào. Sau khi bổ sung, con số này là 92%, và 6 script chưa có test nào đã có test.
 - Test mới tìm ra 3 bug thật trong script, đã sửa (mục 4).
 - Còn 4 việc cần chủ repo quyết định (mục 6). Quan trọng nhất: cấu hình bảo vệ `main` nhiều khả năng đang chặn mọi PR vào `main`.
 
