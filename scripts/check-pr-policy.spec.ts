@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -153,5 +153,32 @@ describe('R12 merge commits', () => {
     git('merge', '-q', '--no-ff', '--no-edit', '--no-verify', 'dev');
     const errors = checkNoMergeCommits(base, git('rev-parse', 'HEAD'), cwd);
     expect(errors).toEqual([expect.stringMatching(/^R12: merge commit not allowed, rebase instead: [0-9a-f]+ Merge branch 'dev'/)]);
+  });
+
+  describe('CLI', () => {
+    const run = (cwd: string, ...args: string[]) =>
+      spawnSync(process.execPath, [join(import.meta.dirname, 'check-pr-policy.ts'), ...args], { cwd, encoding: 'utf8' });
+
+    it('exits 0 for a valid branch and 1 with the rule for an invalid one', () => {
+      const { cwd, git } = repo();
+      const head = git('rev-parse', 'HEAD');
+      expect(run(cwd, 'feature/linear', head, head)).toMatchObject({ status: 0, stderr: '' });
+      expect(run(cwd, 'feat/linear', head, head)).toMatchObject({ status: 1, stderr: expect.stringMatching(/^R13: /) });
+    });
+
+    it('only warns while the Ticket of the branch is open', () => {
+      const { cwd, git } = repo();
+      const head = git('rev-parse', 'HEAD');
+      mkdirSync(join(cwd, 'docs/supporting/plan/tasks/todo'), { recursive: true });
+      writeFileSync(join(cwd, 'docs/supporting/plan/tasks/todo/94-roles.md'), '---\nstatus: in-progress\n---\n');
+      expect(run(cwd, 'feature/94-roles', head, head)).toMatchObject({ status: 0, stdout: expect.stringMatching(/^::warning::R16: /) });
+    });
+
+    it.each([[[]], [['feature/x']], [['feature/x', 'abc']], [['', 'abc', 'def']], [['feature/x', '', 'def']]])(
+      'exits 2 when an argument is missing: %j',
+      (args) => {
+        expect(run(repo().cwd, ...args)).toMatchObject({ status: 2, stderr: expect.stringContaining('Usage') });
+      },
+    );
   });
 });

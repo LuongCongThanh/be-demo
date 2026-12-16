@@ -303,3 +303,47 @@ test('does not treat other commits as Dependabot commits', () => {
     assert.equal(isDependabotCommit(message), false, message);
   }
 });
+
+test('reports each PR body problem by name, and only that problem', () => {
+  const good = bodyWithType('fix');
+  const review = '- [x] Code review: no findings';
+  for (const [body, errors] of [
+    [good.replace('- [x] fix', '- [x] fix\n- [x] feat'), ['Tick exactly one PR Type checkbox (found 2)']],
+    [good.replace('- [x] fix', '- [ ] fix'), ['Tick exactly one PR Type checkbox (found 0)']],
+    [good.slice(0, good.indexOf('## 5.')), ['Missing required section: ## 5. Verification', 'Missing PR verification section']],
+    [good.replace(review, '- [x] Lint: passed'), ['Record the code-review outcome under ## 5. Verification']],
+    [good.replace(review, '- [ ] Code review: no findings'), ['Record the code-review outcome under ## 5. Verification']],
+    [good.replace(review, '- [x] Lint: passed') + `\n## 6. Reviewer Notes\n${review}\n`, ['Record the code-review outcome under ## 5. Verification']],
+    [good.replace(review, '- [x] Code review: skipped'), ['Code review outcome says review was skipped or not run']],
+    [`${good}\nGenerated with Claude\n`, ['PR body không được chứa AI/tool/agent attribution']],
+  ]) {
+    assert.deepEqual(validatePullRequestBody(body).errors, errors);
+  }
+});
+
+test('one tooling file among others is enough to run the tooling tests', () => {
+  assert.equal(ciScope(['docs/a.md', 'scripts/x.ts']).tooling, true);
+});
+
+test('the CLI exits 0 when valid, 1 when blocked and 2 when it cannot decide', () => {
+  const policy = fileURLToPath(new URL('./git-policy.mjs', import.meta.url));
+  const run = (args, input = '') => {
+    const { status, stdout, stderr } = spawnSync(process.execPath, [policy, ...args], { encoding: 'utf8', input });
+    return { status, stdout, stderr };
+  };
+  for (const [args, input, status, output] of [
+    [['commit', '-'], 'fix(cart): keep the total', 0, /^$/],
+    [['commit', '-'], 'fix(cart): keep the total\n\nCo-authored-by: Claude', 1, /^Blocked: Commit message/],
+    [['changes', '-', 'docs: x'], 'docs/a.md\n', 0, /^$/],
+    [['changes', '-', 'docs: x'], 'docs/a.md\nsrc/a.ts\n', 1, /^Blocked: A "docs" PR.*src\/a\.ts/],
+    [['group', '-'], 'docs/a.md\r\nsrc/a.ts\r\n', 0, /^code\n$/],
+    [[], '', 2, /^Usage/],
+    [['pr'], '', 2, /^Usage/],
+    [['pr', 'no-such-file.md'], '', 2, /^Could not read no-such-file\.md/],
+    [['mystery', '-'], '', 2, /^Unknown policy kind: mystery/],
+  ]) {
+    const result = run(args, input);
+    assert.equal(result.status, status, args.join(' '));
+    assert.match(result.stdout + result.stderr, output, args.join(' '));
+  }
+});
