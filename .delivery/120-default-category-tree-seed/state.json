@@ -1,0 +1,123 @@
+{
+  "key": "120-default-category-tree-seed",
+  "title": "Seed cây Danh mục mặc định",
+  "type": "story",
+  "phase": "done",
+  "gates": {
+    "g1": "2026-12-16",
+    "g2": "2026-12-16"
+  },
+  "bug": null,
+  "slices": [
+    {
+      "id": "S1",
+      "acs": [
+        "AC01",
+        "AC02",
+        "AC03"
+      ],
+      "dependsOn": [],
+      "status": "done",
+      "startedAt": "2026-12-16T17:23:15Z",
+      "handoff": "prisma/seed-categories.ts: DEFAULT_CATEGORY_NAMES + ensureDefaultCategories(db) → Map slug→id; seed.ts gắn Sản phẩm mẫu theo slug ao/quan/giay/phu-kien. db:seed x2 trên be_demo_test: 5 nhóm, không trùng."
+    }
+  ],
+  "approvedMutations": [
+    "npm run db:seed twice on local be_demo_test"
+  ],
+  "devRecords": [],
+  "blocked": [],
+  "sources": {
+    "ticket": {
+      "kind": "markdown",
+      "version": "74aea3e5e7f1",
+      "snapshot": ".delivery/120-default-category-tree-seed/sources/ticket.md",
+      "sha256": "74aea3e5e7f1c6729f875f724036ce7ef87c939febbef6833ba79064af95acd9",
+      "fetchedAt": "2026-12-16T17:22:19.832Z",
+      "ref": "docs/supporting/plan/tasks/todo/120-default-category-tree-seed.md"
+    },
+    "spec": null,
+    "apiContract": null,
+    "businessRules": {
+      "kind": "markdown",
+      "version": "4c0a33ba28fd",
+      "snapshot": ".delivery/120-default-category-tree-seed/sources/businessRules.md",
+      "sha256": "4c0a33ba28fd8b700cffb266c95ea710df8d85e319d06b2dd9890b088d305e5c",
+      "fetchedAt": "2026-12-16T17:22:19.838Z",
+      "ref": "docs/canonical/business/04-business-rules.md"
+    }
+  },
+  "sinceRef": null,
+  "respecFrom": null,
+  "delta": null,
+  "userRequested": [],
+  "acceptedPreexisting": [],
+  "acceptedRedTests": [],
+  "notes": {},
+  "commits": [
+    {
+      "sha": "b296537b",
+      "date": "2026-12-17T00:31:53+07:00"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "4c60f3bb-648a-460c-8518-cb010756416e",
+      "agent": "claude",
+      "since": "2026-12-16T17:22:46.427Z"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "spec",
+      "to": "plan",
+      "at": "2026-12-16T17:22:46.427Z"
+    },
+    {
+      "from": "plan",
+      "to": "g1",
+      "at": "2026-12-16T17:22:46.443Z"
+    },
+    {
+      "from": "g1",
+      "to": "code",
+      "at": "2026-12-16T17:23:15.358Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-16T17:24:49.432Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-16T17:26:38.196Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-16T17:29:13.130Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-16T17:31:53.534Z"
+    },
+    {
+      "from": "ship",
+      "to": "done",
+      "at": "2026-12-16T17:32:00.530Z"
+    }
+  ],
+  "lastTransition": {
+    "from": "ship",
+    "to": "done",
+    "at": "2026-12-16T17:32:00.530Z",
+    "reason": "ticket commit created"
+  },
+  "branch": "feature/120-default-category-tree-seed",
+  "mode": "lite",
+  "next": "delivered",
+  "currentSlice": "S1",
+  "pushMode": "one-commit"
+}

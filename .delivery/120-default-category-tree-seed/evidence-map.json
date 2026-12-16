@@ -1,0 +1,9 @@
+{
+  "BR-CAT-30: an empty database gets exactly the five groups as root categories, in order [TC-CATSEED-001]": "AC01",
+  "BR-CAT-30: seeding twice leaves the same five categories [TC-CATSEED-002]": "AC02",
+  "BR-CAT-30: a category the Admin already created with a default slug keeps its name, parent and order [TC-CATSEED-003]": "AC02",
+  "step:lint": "AC03",
+  "step:typecheck": "AC03",
+  "step:tests": "AC03",
+  "BR-CAT-30: each default slug is the slug the Admin API derives from the name [TC-CATSEED-004]": "AC01"
+}

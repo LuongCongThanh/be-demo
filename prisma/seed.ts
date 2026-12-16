@@ -4,6 +4,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import * as argon2 from 'argon2';
 import slugify from 'slugify';
 import { ensureSingleAdminInTransaction, type AdminSeedResult } from './seed-admin.js';
+import { ensureDefaultCategories, type DefaultCategorySlug } from './seed-categories.js';
 import { withSeedLock } from './seed-lock.js';
 
 const prisma = new PrismaClient({
@@ -41,12 +42,14 @@ async function main() {
     });
     // Luôn chạy dù admin đã tồn tại hay chưa — catalog tự idempotent qua
     // upsert riêng, không phụ thuộc vào nhánh admin ở trên.
-    const catalogCounts = await seedCatalog(transaction);
-    return { adminResult, catalogCounts };
+    // Dữ liệu khởi tạo: cây Danh mục mặc định (BR-CAT-30), tách khỏi dữ liệu demo bên dưới.
+    const categoryIds = await ensureDefaultCategories(transaction);
+    const catalogCounts = await seedCatalog(transaction, categoryIds);
+    return { adminResult, categoryCount: categoryIds.size, catalogCounts };
   });
   logAdminResult(result.adminResult, email);
   console.log(
-    `Seeded catalog: ${result.catalogCounts.categories} categories, ${result.catalogCounts.products} products, ${result.catalogCounts.variants} variants.`,
+    `Seeded ${result.categoryCount} default categories; sample catalog: ${result.catalogCounts.products} products, ${result.catalogCounts.variants} variants.`,
   );
 }
 
@@ -63,11 +66,13 @@ function logAdminResult(adminResult: AdminSeedResult, email: string): void {
   }
 }
 
-// Dữ liệu mẫu để test tay qua Swagger/Postman (categories/products chưa có
-// dữ liệu thật nào ngoài dữ liệu tạm do e2e test tạo rồi xoá). Idempotent
-// bằng upsert theo slug/sku, giống cách seed admin ở trên — chạy lại
-// script không tạo trùng.
-async function seedCatalog(transaction: Prisma.TransactionClient): Promise<{ categories: number; products: number; variants: number }> {
+// Dữ liệu demo: Sản phẩm mẫu để test tay qua Swagger/Postman, gắn vào các
+// nhóm Danh mục mặc định. Idempotent bằng upsert theo slug/sku, giống cách
+// seed admin ở trên — chạy lại script không tạo trùng.
+async function seedCatalog(
+  transaction: Prisma.TransactionClient,
+  categoryIds: ReadonlyMap<DefaultCategorySlug, string>,
+): Promise<{ products: number; variants: number }> {
   // Danh sách size/màu dùng chung (BR-CAT-11). FREESIZE cho sản phẩm không có size.
   const sizes = [
     { code: 'FREESIZE', name: 'Free size', sortOrder: 0 },
@@ -98,7 +103,7 @@ async function seedCatalog(transaction: Prisma.TransactionClient): Promise<{ cat
 
   const catalog = [
     {
-      name: 'Shirts',
+      categorySlug: 'ao',
       products: [
         {
           name: 'Classic Cotton T-Shirt',
@@ -130,7 +135,7 @@ async function seedCatalog(transaction: Prisma.TransactionClient): Promise<{ cat
       ],
     },
     {
-      name: 'Pants',
+      categorySlug: 'quan',
       products: [
         {
           name: 'Straight Leg Jeans',
@@ -143,7 +148,7 @@ async function seedCatalog(transaction: Prisma.TransactionClient): Promise<{ cat
       ],
     },
     {
-      name: 'Shoes',
+      categorySlug: 'giay',
       products: [
         {
           name: 'Running Sneakers',
@@ -156,7 +161,7 @@ async function seedCatalog(transaction: Prisma.TransactionClient): Promise<{ cat
       ],
     },
     {
-      name: 'Accessories',
+      categorySlug: 'phu-kien',
       products: [
         {
           name: 'Leather Belt',
@@ -171,22 +176,11 @@ async function seedCatalog(transaction: Prisma.TransactionClient): Promise<{ cat
         },
       ],
     },
-  ];
+  ] satisfies ReadonlyArray<{ categorySlug: DefaultCategorySlug; products: unknown[] }>;
 
   for (const categorySeed of catalog) {
-    const categorySlug = slugify(categorySeed.name, { lower: true, strict: true });
-    const category = await transaction.category.upsert({
-      where: { slug: categorySlug },
-      update: {},
-      create: { name: categorySeed.name, slug: categorySlug, translations: { create: { locale: 'en' } } },
-    });
-
-    await transaction.categoryTranslation.upsert({
-      where: { categoryId_locale: { categoryId: category.id, locale: 'en' } },
-      update: {},
-      create: { categoryId: category.id, locale: 'en', sourceVersion: category.sourceVersion },
-    });
-
+    const categoryId = categoryIds.get(categorySeed.categorySlug);
+    if (!categoryId) throw new Error(`Default category "${categorySeed.categorySlug}" was not seeded`);
     for (const productSeed of categorySeed.products) {
       const productSlug = slugify(productSeed.name, { lower: true, strict: true });
       const product = await transaction.product.upsert({
@@ -195,7 +189,7 @@ async function seedCatalog(transaction: Prisma.TransactionClient): Promise<{ cat
         create: {
           name: productSeed.name,
           slug: productSlug,
-          categoryId: category.id,
+          categoryId,
           weightGrams: 400,
           // Dữ liệu mẫu cho storefront: publish luôn thay vì để DRAFT mặc định.
           status: 'ACTIVE',
@@ -228,7 +222,7 @@ async function seedCatalog(transaction: Prisma.TransactionClient): Promise<{ cat
 
   const productCount = catalog.reduce((n, c) => n + c.products.length, 0);
   const variantCount = catalog.reduce((n, c) => n + c.products.reduce((m, p) => m + p.variants.length, 0), 0);
-  return { categories: catalog.length, products: productCount, variants: variantCount };
+  return { products: productCount, variants: variantCount };
 }
 
 main()
