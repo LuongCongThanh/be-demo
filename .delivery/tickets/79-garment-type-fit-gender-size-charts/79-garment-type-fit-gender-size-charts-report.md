@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [79-garment-type-fit-gender-size-charts](../../../docs/supporting/plan/tasks/todo/79-garment-type-fit-gender-size-charts.md) — Loại trang phục, Phom, luật Giới tính và Bảng số đo |
+| Ticket | [79-garment-type-fit-gender-size-charts](../../../docs/supporting/plan/tasks/done/79-garment-type-fit-gender-size-charts.md) — Loại trang phục, Phom, luật Giới tính và Bảng số đo |
 | Code | `feature/79-garment-type-fit-gender-size-charts` (PR #317) — commits: `git log --oneline --grep "(79)"` |
 | Date | 2026-12-17 |
 | Mode | full (slices S1, S2) |

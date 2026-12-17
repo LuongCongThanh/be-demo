@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Ticket | [79-garment-type-fit-gender-size-charts](../../../docs/supporting/plan/tasks/todo/79-garment-type-fit-gender-size-charts.md) |
+| Ticket | [79-garment-type-fit-gender-size-charts](../../../docs/supporting/plan/tasks/done/79-garment-type-fit-gender-size-charts.md) |
 | Linked docs | BR-CAT-14, 22, 23, 28 (`04-business-rules.md`, 4c0a33ba28fd); US-802 AC5, US-806 (`03-user-stories.md`, 780773056e56) |
 | API contract | `docs/openapi/openapi.json` (sinh từ code) |
 | External status | — |

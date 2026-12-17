@@ -29,5 +29,5 @@ Một Sản phẩm bán Hàng có sẵn, May đo hoặc cả hai, vì cùng mộ
 
 ## Trạng thái triển khai
 
-- Đã có: vòng đời Sản phẩm `DRAFT → ACTIVE → ARCHIVED` (`ProductStatus`).
-- Chưa có: Phương thức bán và luật BR-CAT-20. Cân nặng vẫn bắt buộc với mọi Sản phẩm (`products.weight_grams`). Theo dõi: [Ticket 79](../../supporting/plan/tasks/todo/79-garment-type-fit-gender-size-charts.md), [Ticket 80](../../supporting/plan/tasks/todo/80-product-offerings-publish-rule.md).
+- Đã có: vòng đời Sản phẩm `DRAFT → ACTIVE → ARCHIVED` (`ProductStatus`); Loại trang phục, Phom và kiểm Phom khi mở bán ([Ticket 79](../../supporting/plan/tasks/done/79-garment-type-fit-gender-size-charts.md)).
+- Chưa có: Phương thức bán và luật BR-CAT-20. Cân nặng vẫn bắt buộc với mọi Sản phẩm (`products.weight_grams`). Theo dõi: [Ticket 80](../../supporting/plan/tasks/todo/80-product-offerings-publish-rule.md).

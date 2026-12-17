@@ -19,8 +19,8 @@ docs/supporting/plan/
 
 | Thư mục                           | Số nhiệm vụ | Ý nghĩa                                                         |
 | --------------------------------- | ----------- | --------------------------------------------------------------- |
-| [tasks/todo/](./tasks/todo)       | 27          | Chưa hoàn tất: 24 `todo`, 3 `in-progress` (29, 102, 104).       |
-| [tasks/done/](./tasks/done)       | 75          | Đã hợp nhất.                                                    |
+| [tasks/todo/](./tasks/todo)       | 26          | Chưa hoàn tất: 23 `todo`, 3 `in-progress` (29, 102, 104).       |
+| [tasks/done/](./tasks/done)       | 76          | Đã hợp nhất.                                                    |
 | [tasks/wontfix/](./tasks/wontfix) | 19          | Không làm hoặc đã gộp vào Ticket khác; lý do trong file Ticket. |
 
 Quy ước:
@@ -60,7 +60,6 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 
 | #   | Nhiệm vụ                                                                                                                  | Trạng thái | Phụ thuộc                              |
 | --- | ------------------------------------------------------------------------------------------------------------------------- | ---------- | -------------------------------------- |
-| 79  | [Loại trang phục, Phom, luật Giới tính và Bảng số đo (gộp 82)](./tasks/todo/79-garment-type-fit-gender-size-charts.md)    | todo       | —                                      |
 | 80  | [Phương thức bán, điều kiện đăng bán và danh sách Storefront (gộp 84)](./tasks/todo/80-product-offerings-publish-rule.md) | todo       | 79-garment-type-fit-gender-size-charts |
 | 81  | [Vải, Kiểu ve, Kiểu cổ](./tasks/todo/81-fabrics-and-style-options.md)                                                     | todo       | 80-product-offerings-publish-rule      |
 | 83  | [Bộ vest](./tasks/todo/83-suits.md)                                                                                       | todo       | 80-product-offerings-publish-rule      |
@@ -192,6 +191,7 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 | 76  | [Bỏ index cũ "một ảnh chính cho mỗi Sản phẩm" để mỗi màu có ảnh chính riêng](./tasks/done/76-drop-one-primary-per-product-index.md)                        | #306      |
 | 77  | [E2e happy path cho 4 operation còn thiếu](./tasks/done/77-e2e-remaining-operations.md)                                                                    | #205      |
 | 78  | [`npm test` đạt trên Windows](./tasks/done/78-windows-unit-tests.md)                                                                                       | #210      |
+| 79  | [Loại trang phục, Phom, luật Giới tính và Bảng số đo (gộp 82)](./tasks/done/79-garment-type-fit-gender-size-charts.md)                                     | #317      |
 | 85  | [Chuẩn hoá ADR và sửa tài liệu chính thống lệch với code](./tasks/done/85-docs-normalization.md)                                                           | #227      |
 | 93  | [Tài liệu cấu hình, hợp đồng lỗi và request pipeline theo code hiện tại](./tasks/done/93-as-built-api-config-docs.md)                                      | #229      |
 | 94  | [Thay RBAC tuỳ biến bằng hai Vai trò cố định](./tasks/done/94-two-fixed-roles.md)                                                                          | #249      |
@@ -229,7 +229,7 @@ Cập nhật ngày 2026-12-16. Phase là nhóm thứ tự trong repo này. Trạ
 
 **Phase 2:** [30 Khách hàng xem đơn và huỷ đơn COD](./tasks/todo/30-buyer-orders-view-and-cod-cancel.md) sau 51; [53 Staff xử lý đơn COD](./tasks/todo/53-staff-cod-order-operations.md) sau 51.
 
-**Phase 2, Hàng có sẵn và May đo** ([map quyết định](./initiatives/product-offerings/map.md)): [79 kèm Bảng số đo](./tasks/todo/79-garment-type-fit-gender-size-charts.md) → [80 kèm danh sách Storefront](./tasks/todo/80-product-offerings-publish-rule.md) (Breaking Change; CMS và Storefront nâng Contract Version sau khi nó phát hành) → song song [81](./tasks/todo/81-fabrics-and-style-options.md), [83](./tasks/todo/83-suits.md). Phần Bảng số đo của 79 chờ chốt cột số đo.
+**Phase 2, Hàng có sẵn và May đo** ([map quyết định](./initiatives/product-offerings/map.md)): [79 kèm Bảng số đo](./tasks/done/79-garment-type-fit-gender-size-charts.md) (xong, PR #317) → [80 kèm danh sách Storefront](./tasks/todo/80-product-offerings-publish-rule.md) (Breaking Change; CMS và Storefront nâng Contract Version sau khi nó phát hành) → song song [81](./tasks/todo/81-fabrics-and-style-options.md), [83](./tasks/todo/83-suits.md).
 
 **Phase 2, Định danh theo ADR 0022 và ADR 0026** ([ADR 0022](../../canonical/adr/0022-two-fixed-roles-and-link-based-activation.md), [rà soát 2026-12-09](../../canonical/adr/0026-auth-legacy-consent-and-coordinated-release.md)):
 
