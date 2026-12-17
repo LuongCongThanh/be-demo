@@ -1,5 +1,5 @@
-import { InvalidInputError } from '#src/common/errors/business-errors.js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { InvalidInputError } from '#src/common/errors/business-errors.js';
 import { productTestServices } from '#src/modules/catalog/product/testing/product-test-services.js';
 
 const row = (over: Record<string, unknown> = {}) => ({
@@ -58,8 +58,14 @@ describe('AdminProductService — garment type and fit (BR-CAT-22)', () => {
 
   it('BR-CAT-22: a DRAFT without fit can be saved, publishing it is rejected [TC-GARMENT-004]', async () => {
     h.prisma.product.findUnique.mockResolvedValue(row({ garmentType: 'SHIRT' }));
-    await expect(h.admin.update('p1', { name: undefined, garmentType: 'JACKET' })).resolves.toBeDefined();
+    await expect(h.admin.update('p1', { name: undefined, garmentType: 'JACKET' })).resolves.toMatchObject({
+      garmentType: 'JACKET',
+      fit: null,
+      status: 'DRAFT',
+    });
+    expect(h.prisma.product.update.mock.calls[0][0].data).toEqual({ name: undefined, garmentType: 'JACKET' });
     await expect(h.admin.update('p1', { status: 'ACTIVE' })).rejects.toThrow(InvalidInputError);
+    expect(h.prisma.product.update).toHaveBeenCalledTimes(1);
   });
 
   it('BR-CAT-22: an ACTIVE product cannot lose its fit [TC-GARMENT-004]', async () => {
@@ -75,5 +81,14 @@ describe('AdminProductService — garment type and fit (BR-CAT-22)', () => {
 
     h.prisma.product.findUnique.mockResolvedValue(row({ garmentType: 'TROUSERS', fit: 'LOOSE', status: 'ARCHIVED' }));
     await expect(h.admin.unarchive('p1')).resolves.toMatchObject({ status: 'ACTIVE' });
+  });
+
+  it('BR-CAT-22: unarchive checks the fit on the read it writes from, not on an earlier read [TC-GARMENT-004]', async () => {
+    h.prisma.product.findUnique
+      .mockResolvedValueOnce(row({ garmentType: 'TROUSERS', fit: 'LOOSE', status: 'ARCHIVED' }))
+      .mockResolvedValue(row({ garmentType: 'TROUSERS', fit: null, status: 'ARCHIVED' }));
+
+    await expect(h.admin.unarchive('p1')).rejects.toThrow(InvalidInputError);
+    expect(h.prisma.product.update).not.toHaveBeenCalled();
   });
 });

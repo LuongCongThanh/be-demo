@@ -2,10 +2,10 @@
   "key": "79-garment-type-fit-gender-size-charts",
   "title": "Loại trang phục, Phom, luật Giới tính và Bảng số đo",
   "type": "story",
-  "phase": "code",
+  "phase": "done",
   "gates": {
     "g1": "2026-12-16",
-    "g2": null
+    "g2": "2026-12-17"
   },
   "bug": null,
   "slices": [
@@ -18,8 +18,9 @@
         "AC04"
       ],
       "dependsOn": [],
-      "status": "code",
-      "startedAt": "2026-12-16T17:39:48Z"
+      "status": "done",
+      "startedAt": "2026-12-16T17:39:48Z",
+      "handoff": "Enum GarmentType (JACKET/TROUSERS/WAISTCOAT/SHIRT/SUIT), Fit (SLIM/REGULAR/LOOSE) in prisma/schema/enums.prisma + const in product/models/product.model.ts (enumsMatchPrisma in data/product-prisma.ts).\\nLuật thuần product/models/product-garment.rules.ts (assertGarmentGender, assertPublishable) gọi ở AdminProductService create/update/unarchive.\\nMigration 20261217100000_product_garment_type_fit; S2 dùng timestamp sau nó (plan: 20261217110000_size_chart_values).\\nProductResponseDto có garmentType/fit; S2 đọc Sản phẩm qua ProductService.findOne."
     },
     {
       "id": "S2",
@@ -31,7 +32,9 @@
       "dependsOn": [
         "S1"
       ],
-      "status": "todo"
+      "status": "done",
+      "startedAt": "2026-12-17T12:29:43Z",
+      "handoff": "Feature catalog/size-chart: enum BodyMeasurement, bảng size_chart_values (PK garment_type,gender,size_id,measurement; value_mm CHECK >0 và %5=0; CHECK không SUIT, chỉ MEN/WOMEN); migration 20261217110000_size_chart_values.\\nCột theo SIZE_CHART_COLUMNS (models/size-chart.model.ts), luật thuần size-chart.rules.ts (assertChartKey, toRowCells; trần 1000 cm chống tràn int).\\nAPI: GET/PUT/DELETE /admin/size-charts/:garmentType/:gender[/sizes/:sizeId] (VIEW đọc, MANAGE sửa); GET /products/:id/size-chart (404 khi không có Loại trang phục, SUIT, không hiển thị; bỏ size ẩn).\\nThêm size-chart vào MODULE_FEATURES + oxlint.json; docs: BR-CAT-23 (cột), 11-database.md, 01-system.md, modules/catalog.md, catalog README; openapi chỉ thêm."
     }
   ],
   "approvedMutations": [],
@@ -71,13 +74,31 @@
   "userRequested": [],
   "acceptedPreexisting": [],
   "acceptedRedTests": [],
-  "notes": {},
-  "commits": [],
+  "notes": {
+    "gate-final": "format: 4 file ngoài diff lệch sẵn trên dev (.claude/rules/module-architecture.md, .claude/settings.local.json, module-architecture-conventions.md, README.md); migrate-drift đỏ vì gate đọc .env (DB dev nestjs_demo lệch sẵn) — trên nestjs_demo_test exit 0"
+  },
+  "commits": [
+    {
+      "sha": "ff2291b",
+      "date": "2026-12-17T19:24:11+07:00",
+      "note": "S1, PR #317"
+    },
+    {
+      "sha": "f9a25c2",
+      "date": "2026-12-17T21:17:26+07:00",
+      "note": "S2 + review fixes"
+    }
+  ],
   "sessions": [
     {
       "id": "4c60f3bb-648a-460c-8518-cb010756416e",
       "agent": "claude",
       "since": "2026-12-16T17:38:36.669Z"
+    },
+    {
+      "id": "d9911971-746c-4630-aa5b-69129c264170",
+      "agent": "claude",
+      "since": "2026-12-17T12:27:19.843Z"
     }
   ],
   "transitions": [
@@ -95,17 +116,42 @@
       "from": "g1",
       "to": "code",
       "at": "2026-12-16T17:39:28.377Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-17T12:40:31.017Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-17T12:43:06.267Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-17T13:02:00.420Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-17T14:16:45.015Z"
+    },
+    {
+      "from": "ship",
+      "to": "done",
+      "at": "2026-12-17T14:17:43.107Z"
     }
   ],
   "lastTransition": {
-    "from": "g1",
-    "to": "code",
-    "at": "2026-12-16T17:39:28.377Z",
-    "reason": "G1 approved"
+    "from": "ship",
+    "to": "done",
+    "at": "2026-12-17T14:17:43.107Z",
+    "reason": "ticket commit created"
   },
   "branch": "feature/79-garment-type-fit-gender-size-charts",
   "mode": "full",
-  "next": "S1: migration + garment rules test-first",
-  "currentSlice": "S1",
+  "next": "delivered",
+  "currentSlice": "S2",
   "pushMode": "one-commit"
 }

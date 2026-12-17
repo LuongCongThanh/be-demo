@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "BR-CAT-23: Staff reads a chart but gets 403 on writes [TC-SIZECHART-002]",
+  "title": "BR-CAT-23: Staff reads a chart but gets 403 on writes [TC-SIZECHART-002]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-17T12:59:57.349Z"
+}

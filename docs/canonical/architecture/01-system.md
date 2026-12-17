@@ -86,7 +86,7 @@ Chi tiết từng tích hợp: [04-data-flows.md](04-data-flows.md#14-nguyên-t�
 
 Module phẳng, mỗi module một seam nghiệp vụ, tên theo [GLOSSARY](../../../GLOSSARY.md). Nhóm **Catalog / Operations / Administration** chỉ là nhóm logic (tên nhóm trong `Permission` enum, tag Swagger, menu CMS), không phải thư mục.
 
-Danh sách dưới đây mô tả module nghiệp vụ của kiến trúc mục tiêu. Hiện source đã triển khai `auth`, `user-profile`, `catalog` (gồm `category`, `product`, `product-option`, `pricing`), `voucher`, `cart`, `inventory`, `checkout` (phần đặt đơn COD của `ordering`) và `payment` (chưa có route HTTP); các module còn lại là định hướng, chưa phải thư mục cần tạo (§9).
+Danh sách dưới đây mô tả module nghiệp vụ của kiến trúc mục tiêu. Hiện source đã triển khai `auth`, `user-profile`, `catalog` (gồm `category`, `product`, `product-option`, `size-chart`, `pricing`), `voucher`, `cart`, `inventory`, `checkout` (phần đặt đơn COD của `ordering`) và `payment` (chưa có route HTTP); các module còn lại là định hướng, chưa phải thư mục cần tạo (§9).
 
 | Nhóm           | Module            | Trách nhiệm                                                                                                                                                          | Nghiệp vụ                                                                                                                             |
 | -------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -177,7 +177,7 @@ src/
 └── modules/
     ├── auth/                # export AuthService, PassportModule
     ├── user-profile/        # không export
-    ├── catalog/             # product/ category/ product-option/ pricing/; export CatalogService
+    ├── catalog/             # product/ category/ product-option/ size-chart/ pricing/; export CatalogService
     ├── voucher/             # export VoucherService
     ├── media/               # (chưa có)
     ├── cart/                # không export
@@ -197,7 +197,7 @@ Trong một module, giữ các thư mục theo **thực thể**; bên trong mỗ
 
 ```text
 modules/catalog/                           # đã chuyển sang kiến trúc chung (task 43, 44)
-├── catalog.module.ts                      # gốc composition cho product, product-option và pricing; export CatalogService
+├── catalog.module.ts                      # gốc composition cho product, product-option, size-chart và pricing; export CatalogService
 ├── services/catalog.service.ts            # CatalogService (công khai) + contracts/; models/ và data/ của nó
 ├── product/
 │   ├── models/                            # model, const enum, bộ lọc tìm kiếm
@@ -218,6 +218,10 @@ modules/catalog/                           # đã chuyển sang kiến trúc chu
 ├── product-option/
 │   ├── models/  services/  data/  api/dto/
 │   ├── admin/{controllers,decorators,dto}/
+│   └── storefront/controllers/
+├── size-chart/                            # Bảng số đo (BR-CAT-23)
+│   ├── models/  services/  data/  api/dto/
+│   ├── admin/{controllers,dto}/
 │   └── storefront/controllers/
 └── pricing/
     ├── models/  services/  data/          # PricingService công khai trong catalog

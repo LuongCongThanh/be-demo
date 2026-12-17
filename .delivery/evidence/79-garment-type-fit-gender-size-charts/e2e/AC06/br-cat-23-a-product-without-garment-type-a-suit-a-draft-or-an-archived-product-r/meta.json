@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "BR-CAT-23: a product without garment type, a SUIT, a DRAFT or an ARCHIVED product returns 404 [TC-SIZECHART-006]",
+  "title": "BR-CAT-23: a product without garment type, a SUIT, a DRAFT or an ARCHIVED product returns 404 [TC-SIZECHART-006]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-17T12:59:57.349Z"
+}

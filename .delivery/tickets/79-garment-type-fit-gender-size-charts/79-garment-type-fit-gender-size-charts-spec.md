@@ -43,6 +43,7 @@ New errors: 400 Giới tính sai với Loại trang phục, thiếu Phom khi `AC
 
 - Cột (Q1): Áo vest `CHEST, WAIST, SHOULDER_WIDTH, SLEEVE_LENGTH`; Quần âu `WAIST, HIP, INSEAM`; Gile `CHEST, WAIST`; Sơ mi `NECK, CHEST, WAIST, SLEEVE_LENGTH`. Nam và Nữ cùng cột.
 - Lưu mỗi ô một hàng, giá trị theo mm (`value_mm % 5 = 0`, CHECK), trả về cm.
+- `size_chart_values` còn có CHECK `garment_type <> 'SUIT'` và `gender IN ('MEN','WOMEN')`: DB chặn bảng cho Bộ vest và cho Giới tính khác Nam/Nữ (BR-CAT-23).
 - `create` hôm nay luôn tạo `DRAFT`; Sản phẩm thành `ACTIVE` qua `PATCH status` hoặc `unarchive`.
 
 ## 5. Questions and decisions
@@ -58,6 +59,7 @@ The only home of ticket decisions; plan and report never copy them. Each cell �
 | Q5 | AC05 | Quyền | quyền mới / dùng quyền product-option | `CATALOG_PRODUCT_OPTION_VIEW` đọc, `_MANAGE` sửa (Staff đọc, không sửa) | Quyền product-option | user, 2026-12-17 | no |
 | Q6 | AC05 | Sửa bảng | thay cả bảng / từng dòng size | Từng dòng: PUT/DELETE theo size; size ẩn vẫn sửa được, dòng cũ giữ | Từng dòng size | user, 2026-12-17 | no |
 | Q7 | AC06 | Sản phẩm không có Loại trang phục hoặc Bộ vest | 404 / bảng rỗng | 404; bảng chưa có dòng → 200 `rows: []` | 404; bảng rỗng 200 | user G1, 2026-12-17 | no |
+| Q8 | AC05 | Trần giá trị số đo | không trần / trần | 1000 cm, vượt → 400 (chặn tràn int) | 1000 cm | default: chống tràn cột int, review 2026-12-17 | no |
 
 New glossary terms: none (`GarmentType`, `Fit`, `SizeChart` đã có).
 

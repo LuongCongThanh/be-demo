@@ -36,6 +36,10 @@ export const API_TAGS = {
     name: 'Admin CMS — Sizes & Colors',
     description: 'Manage shared size lists and color palettes — writes gated to ADMIN',
   },
+  ADMIN_SIZE_CHARTS: {
+    name: 'Admin CMS — Size charts',
+    description: 'Size chart per garment type and gender (MEN/WOMEN, no SUIT), one row per size in cm — reads STAFF/ADMIN, writes ADMIN',
+  },
   ADMIN_SALE_PRICES: {
     name: 'Admin CMS — Sale prices',
     description:

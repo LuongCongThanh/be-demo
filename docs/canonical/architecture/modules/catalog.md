@@ -15,6 +15,7 @@ Chi tiết cột, ràng buộc, enum: [`../11-database.md` §4.2](../11-database
 - `products` — Sản phẩm
 - `sizes`, `colors` — danh sách size/màu dùng chung
 - `product_variants` — Biến thể size × màu, mang SKU và Giá bán
+- `size_chart_values` — Bảng số đo theo Loại trang phục × Giới tính (BR-CAT-23, feature `size-chart/`)
 - `product_images` — ảnh theo màu
 - `product_sales_stats` — số liệu bán chạy 30 ngày
 
@@ -31,16 +32,18 @@ Hàm không nhận `tx`: caller bọc lời gọi trong `TransactionRunner.run()
 
 ## 4. API
 
-| Method | Path                                              | Actor     | Ghi chú                                                                                                                                     |
-| ------ | ------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`  | `/categories`                                     | mọi người | Cây danh mục                                                                                                                                |
-| `GET`  | `/products`                                       | mọi người | `category`, `size`, `color`, `priceMin/Max` (theo Giá áp dụng), `q`, `sort` = `newest`/`price_asc`/`price_desc`/`best_selling` (US-101–103) |
-| `GET`  | `/products/slug/:slug`                            | mọi người | Biến thể, ảnh theo màu, Giá áp dụng, còn hàng (US-104)                                                                                      |
-| `CRUD` | `/admin/categories`                               | admin     | US-801                                                                                                                                      |
-| `CRUD` | `/admin/products`, `/admin/products/:id/variants` | admin     | US-802; sinh ma trận Biến thể                                                                                                               |
-| `POST` | `/admin/products/:id/publish` · `/archive`        | admin     | US-803                                                                                                                                      |
-| `POST` | `/admin/products/:id/images`                      | admin     | Upload lên object storage, gắn màu                                                                                                          |
-| `CRUD` | `/admin/sizes`, `/admin/colors`                   | admin     | US-805; xoá → ẩn nếu đã dùng                                                                                                                |
+| Method                   | Path                                                         | Actor                | Ghi chú                                                                                                                                     |
+| ------------------------ | ------------------------------------------------------------ | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`                    | `/categories`                                                | mọi người            | Cây danh mục                                                                                                                                |
+| `GET`                    | `/products`                                                  | mọi người            | `category`, `size`, `color`, `priceMin/Max` (theo Giá áp dụng), `q`, `sort` = `newest`/`price_asc`/`price_desc`/`best_selling` (US-101–103) |
+| `GET`                    | `/products/slug/:slug`                                       | mọi người            | Biến thể, ảnh theo màu, Giá áp dụng, còn hàng (US-104)                                                                                      |
+| `CRUD`                   | `/admin/categories`                                          | admin                | US-801                                                                                                                                      |
+| `CRUD`                   | `/admin/products`, `/admin/products/:id/variants`            | admin                | US-802; sinh ma trận Biến thể                                                                                                               |
+| `POST`                   | `/admin/products/:id/publish` · `/archive`                   | admin                | US-803                                                                                                                                      |
+| `POST`                   | `/admin/products/:id/images`                                 | admin                | Upload lên object storage, gắn màu                                                                                                          |
+| `CRUD`                   | `/admin/sizes`, `/admin/colors`                              | admin                | US-805; xoá → ẩn nếu đã dùng                                                                                                                |
+| `GET`                    | `/products/:id/size-chart`                                   | mọi người            | Bảng số đo theo Loại trang phục và Giới tính của Sản phẩm, bỏ size ẩn (US-806)                                                              |
+| `GET` · `PUT` · `DELETE` | `/admin/size-charts/:garmentType/:gender` · `/sizes/:sizeId` | staff đọc, admin sửa | BR-CAT-23; sửa từng dòng size, cm bội 0,5                                                                                                   |
 
 ## 5. Luồng
 

@@ -28,6 +28,17 @@ enum Fit {
   LOOSE
 }
 
+// Cột của Bảng số đo: số đo cơ thể (BR-CAT-23).
+enum BodyMeasurement {
+  CHEST
+  WAIST
+  HIP
+  SHOULDER_WIDTH
+  SLEEVE_LENGTH
+  INSEAM
+  NECK
+}
+
 // Kiểu giảm của Voucher (BR-VCH-03).
 enum VoucherType {
   PERCENT

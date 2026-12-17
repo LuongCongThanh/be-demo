@@ -1,0 +1,9 @@
+feat(catalog): add size charts by garment type and gender (79)
+
+- Admin reads, sets and deletes size chart rows per garment type and gender (BR-CAT-23) [AC05]
+- Values in cm, positive multiples of 0.5, stored in mm; hidden sizes keep their row [AC05]
+- Public GET /products/:id/size-chart; 404 without garment type, for SUIT or non-public [AC06]
+- Unarchive checks fit on the same read it writes from; public routes declare 400 [AC03]
+- BR-CAT-23 lists the columns; 11-database.md documents size_chart_values and products [AC07]
+- Tests: unit rules and service; e2e TC-SIZECHART-001..006, TC-GARMENT-006 list and slug
+- Docs: spec, plan, report, state, evidence for ticket 79

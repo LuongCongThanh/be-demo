@@ -4,23 +4,23 @@
 
 ## 1. Tổng quan
 
-PostgreSQL, 51 bảng chia theo module (xem [`architecture/01-system.md`](01-system.md)). Mỗi bảng chỉ do **một** module ghi. Bảng dưới là nguồn duy nhất cho quyền sở hữu bảng; module khác chỉ đọc/ghi qua service công khai của module sở hữu ([01-system.md §7](01-system.md#7-quyền-sở-hữu-dữ-liệu)). Tên module theo [01-system.md §6](01-system.md#6-danh-sách-module-mục-tiêu); tiêu đề nhóm ở §4 chỉ để chia mục. Ngoại lệ duy nhất: `audit_logs` (chỉ thêm), module khác ghi qua hạ tầng `infrastructure/audit`.
+PostgreSQL, 52 bảng chia theo module (xem [`architecture/01-system.md`](01-system.md)). Mỗi bảng chỉ do **một** module ghi. Bảng dưới là nguồn duy nhất cho quyền sở hữu bảng; module khác chỉ đọc/ghi qua service công khai của module sở hữu ([01-system.md §7](01-system.md#7-quyền-sở-hữu-dữ-liệu)). Tên module theo [01-system.md §6](01-system.md#6-danh-sách-module-mục-tiêu); tiêu đề nhóm ở §4 chỉ để chia mục. Ngoại lệ duy nhất: `audit_logs` (chỉ thêm), module khác ghi qua hạ tầng `infrastructure/audit`.
 
-| Module             | Bảng                                                                                                                                                                                        |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| auth               | `users` (cột đăng nhập), `user_auth_providers`, `refresh_tokens`, `auth_email_tokens`, `account_disablements`                                                                               |
-| user-profile       | `users` (cột hồ sơ: họ tên, số điện thoại, ngôn ngữ), `customer_addresses` ([ADR 0023](../adr/0023-split-identity-into-auth-and-user-profile.md))                                           |
-| catalog            | `categories`, `category_translations`, `category_languages`, `products`, `sizes`, `colors`, `product_variants`, `product_images`, `product_sales_stats`; `sale_prices` (feature `pricing/`) |
-| voucher            | `vouchers`, `voucher_usages`                                                                                                                                                                |
-| cart               | `carts`, `cart_items`                                                                                                                                                                       |
-| inventory          | `warehouses`, `inventory_levels`, `inventory_reservations`, `awaiting_dispatch_items`, `inventory_movements`, `stock_counts`                                                                |
-| ordering           | `checkout_quotes`, `orders`, `order_items`, `order_status_history`, `order_flags`                                                                                                           |
-| payment            | `payments`, `payment_notifications`, `cod_collections`                                                                                                                                      |
-| returns-refunds    | `refunds`, `returns`, `return_items`                                                                                                                                                        |
-| fulfillment        | `provinces`, `wards`, `ghn_ward_mappings`, `shipments`, `shipment_events`                                                                                                                   |
-| notification       | `email_logs`                                                                                                                                                                                |
-| administration     | `settings`, `audit_logs`, `consents`, `data_erasure_requests`, `data_erasure_request_orders`, `data_access_logs`                                                                            |
-| hạ tầng dùng chung | `outbox_events` (`infrastructure/outbox`), `idempotency_keys` (`infrastructure/idempotency`)                                                                                                |
+| Module             | Bảng                                                                                                                                                                                                                                     |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| auth               | `users` (cột đăng nhập), `user_auth_providers`, `refresh_tokens`, `auth_email_tokens`, `account_disablements`                                                                                                                            |
+| user-profile       | `users` (cột hồ sơ: họ tên, số điện thoại, ngôn ngữ), `customer_addresses` ([ADR 0023](../adr/0023-split-identity-into-auth-and-user-profile.md))                                                                                        |
+| catalog            | `categories`, `category_translations`, `category_languages`, `products`, `sizes`, `colors`, `product_variants`, `product_images`, `product_sales_stats`; `sale_prices` (feature `pricing/`); `size_chart_values` (feature `size-chart/`) |
+| voucher            | `vouchers`, `voucher_usages`                                                                                                                                                                                                             |
+| cart               | `carts`, `cart_items`                                                                                                                                                                                                                    |
+| inventory          | `warehouses`, `inventory_levels`, `inventory_reservations`, `awaiting_dispatch_items`, `inventory_movements`, `stock_counts`                                                                                                             |
+| ordering           | `checkout_quotes`, `orders`, `order_items`, `order_status_history`, `order_flags`                                                                                                                                                        |
+| payment            | `payments`, `payment_notifications`, `cod_collections`                                                                                                                                                                                   |
+| returns-refunds    | `refunds`, `returns`, `return_items`                                                                                                                                                                                                     |
+| fulfillment        | `provinces`, `wards`, `ghn_ward_mappings`, `shipments`, `shipment_events`                                                                                                                                                                |
+| notification       | `email_logs`                                                                                                                                                                                                                             |
+| administration     | `settings`, `audit_logs`, `consents`, `data_erasure_requests`, `data_erasure_request_orders`, `data_access_logs`                                                                                                                         |
+| hạ tầng dùng chung | `outbox_events` (`infrastructure/outbox`), `idempotency_keys` (`infrastructure/idempotency`)                                                                                                                                             |
 
 ---
 
@@ -316,18 +316,20 @@ Chống vòng lặp cây (A là cha của B là cha của A) ở service, với 
 
 #### `products`
 
-| Cột                    | Kiểu                             | Ràng buộc                          | Ghi chú                       |
-| ---------------------- | -------------------------------- | ---------------------------------- | ----------------------------- |
-| id                     | uuid                             | PK                                 |                               |
-| category_id            | uuid                             | FK → categories RESTRICT, NN       |                               |
-| name                   | text                             | NN                                 | BR-CAT-10                     |
-| search_name            | text                             | generated, IX GIN trgm             | bỏ dấu, lowercase (BR-CAT-13) |
-| slug                   | text                             | UK, NN                             |                               |
-| description            | text                             |                                    |                               |
-| weight_grams           | int                              | nullable, CHECK > 0 khi có giá trị | BR-CAT-06, BR-CAT-28          |
-| status                 | enum `draft`/`active`/`archived` | NN                                 | BR-CAT-07, BR-CAT-09          |
-| published_at           | timestamptz                      |                                    | sắp xếp "mới nhất"            |
-| created_at, updated_at | timestamptz                      | NN                                 |                               |
+| Cột                    | Kiểu                                                              | Ràng buộc                          | Ghi chú                                                                        |
+| ---------------------- | ----------------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------ |
+| id                     | uuid                                                              | PK                                 |                                                                                |
+| category_id            | uuid                                                              | FK → categories RESTRICT, NN       |                                                                                |
+| name                   | text                                                              | NN                                 | BR-CAT-10                                                                      |
+| search_name            | text                                                              | generated, IX GIN trgm             | bỏ dấu, lowercase (BR-CAT-13)                                                  |
+| slug                   | text                                                              | UK, NN                             |                                                                                |
+| description            | text                                                              |                                    |                                                                                |
+| weight_grams           | int                                                               | nullable, CHECK > 0 khi có giá trị | BR-CAT-06, BR-CAT-28                                                           |
+| garment_type           | enum `GarmentType` `JACKET`/`TROUSERS`/`WAISTCOAT`/`SHIRT`/`SUIT` | nullable                           | BR-CAT-22; có giá trị thì Giới tính chỉ `MEN`/`WOMEN` (Backend kiểm)           |
+| fit                    | enum `Fit` `SLIM`/`REGULAR`/`LOOSE`                               | nullable                           | BR-CAT-22; bắt buộc khi `ACTIVE` và Loại trang phục khác `SUIT` (Backend kiểm) |
+| status                 | enum `draft`/`active`/`archived`                                  | NN                                 | BR-CAT-07, BR-CAT-09                                                           |
+| published_at           | timestamptz                                                       |                                    | sắp xếp "mới nhất"                                                             |
+| created_at, updated_at | timestamptz                                                       | NN                                 |                                                                                |
 
 IX `(category_id, status, published_at DESC)`.
 
@@ -347,6 +349,21 @@ Danh sách dùng chung do Admin quản lý (BR-CAT-11, US-805).
 | hex        | char(7) | NN        | _(chỉ `colors`)_                                       |
 | sort_order | int     | NN        | _(chỉ `sizes`)_                                        |
 | is_hidden  | boolean | NN        | đã có Biến thể dùng thì chỉ ẩn                         |
+
+#### `size_chart_values`
+
+Bảng số đo (BR-CAT-23, US-806): mỗi ô một hàng. Enum `BodyMeasurement`: `CHEST`, `WAIST`, `HIP`, `SHOULDER_WIDTH`, `SLEEVE_LENGTH`, `INSEAM`, `NECK`; cột của từng Loại trang phục do code quyết định theo BR-CAT-23.
+
+| Cột                    | Kiểu            | Ràng buộc                           | Ghi chú                                |
+| ---------------------- | --------------- | ----------------------------------- | -------------------------------------- |
+| garment_type           | GarmentType     | PK, NN, CHECK `<> 'SUIT'`           | Bộ vest dùng bảng của từng món         |
+| gender                 | Gender          | PK, NN, CHECK `IN ('MEN', 'WOMEN')` |                                        |
+| size_id                | uuid            | PK, FK → sizes RESTRICT, NN, IX     | size đã ẩn giữ dòng cũ                 |
+| measurement            | BodyMeasurement | PK, NN                              |                                        |
+| value_mm               | int             | NN, CHECK `> 0 AND % 5 = 0`         | lưu mm, API trả cm bội 0,5 (BR-CAT-23) |
+| created_at, updated_at | timestamptz     | NN                                  |                                        |
+
+PK `(garment_type, gender, size_id, measurement)`.
 
 #### `product_variants`
 

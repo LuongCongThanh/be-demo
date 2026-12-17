@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "BR-CAT-22: create and update return garmentType and fit [TC-GARMENT-002]",
+  "title": "BR-CAT-22: create and update return garmentType and fit [TC-GARMENT-002]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-17T12:59:57.349Z"
+}

@@ -7,7 +7,7 @@
       ],
       "layers": [
         "unit",
-        "e2e"
+        "component"
       ],
       "techniques": [],
       "techniqueChecks": {},
@@ -22,7 +22,7 @@
       ],
       "layers": [
         "unit",
-        "e2e"
+        "component"
       ],
       "techniques": [],
       "techniqueChecks": {},
@@ -39,7 +39,7 @@
       ],
       "layers": [
         "unit",
-        "e2e"
+        "component"
       ],
       "techniques": [],
       "techniqueChecks": {},
@@ -59,7 +59,7 @@
       ],
       "layers": [
         "unit",
-        "e2e"
+        "component"
       ],
       "techniques": [],
       "techniqueChecks": {},
@@ -74,7 +74,7 @@
       ],
       "layers": [
         "unit",
-        "e2e"
+        "component"
       ],
       "techniques": [],
       "techniqueChecks": {},
@@ -93,7 +93,7 @@
       ],
       "layers": [
         "unit",
-        "e2e"
+        "component"
       ],
       "techniques": [],
       "techniqueChecks": {},

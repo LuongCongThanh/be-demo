@@ -108,13 +108,14 @@ export class AdminProductService {
     if (current.status === 'DRAFT') {
       throw new InvalidInputError('A DRAFT product is not archived — publish it by setting status ACTIVE');
     }
-    assertGarmentState({ ...current, status: 'ACTIVE' });
     return this.transition(id, 'ACTIVE');
   }
 
+  /** Kiểm BR-CAT-22 trên đúng lần đọc dùng để ghi, để không sang ACTIVE theo dữ liệu cũ. */
   private async transition(id: string, status: ProductStatus): Promise<Product> {
     const current = await this.findProductOrThrow(id);
     if (current.status === status) return current;
+    if (status === 'ACTIVE') assertGarmentState({ ...current, status });
     return this.products.update(id, this.statusChange(current, status));
   }
 

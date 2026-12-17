@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "BR-CAT-23: 96.3 cm, a missing or extra column, SUIT or KIDS returns 400 and saves nothing [TC-SIZECHART-003]",
+  "title": "BR-CAT-23: 96.3 cm, a missing or extra column, SUIT or KIDS returns 400 and saves nothing [TC-SIZECHART-003]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-17T12:59:57.349Z"
+}

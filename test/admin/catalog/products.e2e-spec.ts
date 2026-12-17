@@ -289,8 +289,10 @@ describe('Products — Admin CMS (e2e)', () => {
     it('BR-CAT-22: a DRAFT without fit saves, ACTIVE without fit is 400, SUIT needs none [TC-GARMENT-004]', async () => {
       const shirt = await createProduct({ gender: 'MEN', garmentType: 'SHIRT' });
       await setStatus(shirt.id, 'ACTIVE').expect(400);
+      expect(await prisma.product.findUniqueOrThrow({ where: { id: shirt.id } })).toMatchObject({ status: 'DRAFT', fit: null });
       await patch(shirt.id, { status: 'ACTIVE', fit: 'REGULAR' }).expect(200);
       await patch(shirt.id, { fit: null }).expect(400);
+      expect(await prisma.product.findUniqueOrThrow({ where: { id: shirt.id } })).toMatchObject({ status: 'ACTIVE', fit: 'REGULAR' });
       await archive(shirt.id).expect(200);
 
       const suit = await createProduct({ gender: 'MEN', garmentType: 'SUIT' });
@@ -303,6 +305,7 @@ describe('Products — Admin CMS (e2e)', () => {
       await archive(product.id).expect(200);
       await prisma.product.update({ where: { id: product.id }, data: { fit: null } });
       await request(server()).post(`/api/v1/admin/products/${product.id}/unarchive`).set(auth(adminToken)).expect(400);
+      expect(await prisma.product.findUniqueOrThrow({ where: { id: product.id } })).toMatchObject({ status: 'ARCHIVED' });
     });
 
     it('BR-CAT-22: a garment type or fit outside the list is 400 [TC-GARMENT-005]', async () => {
