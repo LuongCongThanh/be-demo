@@ -39,6 +39,7 @@ export class CreateProductDto {
     enum: GarmentType,
     enumName: 'GarmentType',
     example: GarmentType.SHIRT,
+    nullable: true,
     description: 'Only with gender MEN or WOMEN (BR-CAT-22)',
   })
   @IsOptional()
@@ -49,6 +50,7 @@ export class CreateProductDto {
     enum: Fit,
     enumName: 'Fit',
     example: Fit.SLIM,
+    nullable: true,
     description: 'Required to publish any garment type except SUIT (BR-CAT-22)',
   })
   @IsOptional()

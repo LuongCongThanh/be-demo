@@ -851,7 +851,8 @@
               }
             ],
             "description": "Required to publish any garment type except SUIT (BR-CAT-22)",
-            "example": "SLIM"
+            "example": "SLIM",
+            "nullable": true
           },
           "garmentType": {
             "allOf": [
@@ -860,7 +861,8 @@
               }
             ],
             "description": "Only with gender MEN or WOMEN (BR-CAT-22)",
-            "example": "SHIRT"
+            "example": "SHIRT",
+            "nullable": true
           },
           "gender": {
             "allOf": [
