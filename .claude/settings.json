@@ -27,6 +27,10 @@
           {
             "type": "command",
             "command": "node -e \"let r;try{r=require('child_process').execSync('git rev-parse --show-toplevel',{stdio:['ignore','pipe','ignore']})+''}catch(e){console.error('Blocked: open the repository root as the workspace so repository hooks can load.');process.exit(2)}require(r.trim()+'/scripts/hooks/run-hook.cjs')('.claude/hooks/enforce-pr-template.sh')\""
+          },
+          {
+            "type": "command",
+            "command": "node -e \"let r;try{r=require('child_process').execSync('git rev-parse --show-toplevel',{stdio:['ignore','pipe','ignore']})+''}catch(e){console.error('Blocked: open the repository root as the workspace so repository hooks can load.');process.exit(2)}require(r.trim()+'/scripts/hooks/run-hook.cjs')('.claude/hooks/check-pr-command.sh')\""
           }
         ]
       }

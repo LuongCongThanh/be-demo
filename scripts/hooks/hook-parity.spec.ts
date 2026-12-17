@@ -19,7 +19,7 @@ type Agent = 'claude' | 'codex' | 'copilot';
 type Event = 'PreToolUse' | 'PostToolUse';
 type Registration = { matcher?: string; hooks: Array<{ command: string }> };
 type Registry = { hooks: Partial<Record<Event, Registration[]>> };
-type Outcome = 'block' | 'allow' | 'remind';
+type Outcome = 'block' | 'allow' | 'remind' | 'ask';
 type ToolCall = { toolName: string; payload: unknown };
 
 // Copilot in VS Code reads the repository `.claude/settings.json` through its
@@ -68,8 +68,19 @@ function isDenyOutput(stdout: string) {
   return false;
 }
 
+function isAskOutput(stdout: string) {
+  return stdout.split('\n').some((line) => {
+    try {
+      return JSON.parse(line)?.hookSpecificOutput?.permissionDecision === 'ask';
+    } catch {
+      return false;
+    }
+  });
+}
+
 function outcome(agent: Agent, event: Event, { toolName, payload }: ToolCall): Outcome {
   let reminded = false;
+  let asked = false;
   for (const command of hookCommands(agent, event, toolName)) {
     // The platform shell (cmd on Windows, sh elsewhere), not `bash -c`: harnesses run
     // registered commands through their own shell, so the command must not need bash.
@@ -86,7 +97,9 @@ function outcome(agent: Agent, event: Event, { toolName, payload }: ToolCall): O
       throw new Error(`${agent} hook \`${command}\` exited ${result.status}: ${result.stderr}`);
     }
     if (result.stdout.includes('additionalContext')) reminded = true;
+    if (isAskOutput(result.stdout)) asked = true;
   }
+  if (asked) return 'ask';
   return reminded ? 'remind' : 'allow';
 }
 
@@ -184,6 +197,17 @@ const PRE_TOOL_SCENARIOS: Scenario[] = [
     expected: 'allow',
     build: () => shell(`gh pr create --base dev --title "chore: test" --body-file "${bodyWithTemplate}"`),
   },
+  {
+    name: 'edit a PR with an inline body',
+    expected: 'block',
+    build: () => shell('gh pr edit 12 --body "no template here"'),
+  },
+  {
+    name: 'edit a PR with a template-shaped body',
+    expected: 'allow',
+    build: () => shell(`gh pr edit 12 --title "chore: test" --body-file "${bodyWithTemplate}"`),
+  },
+  { name: 'merge a PR', expected: 'ask', build: () => shell('gh pr merge 12 --squash') },
   { name: 'read-only shell command', expected: 'allow', build: () => shell('git status --short') },
   {
     name: 'force-with-lease push',

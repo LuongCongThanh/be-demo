@@ -83,7 +83,14 @@ test('check rejects a hook registration removed from one native config', async (
     { path: '.claude/settings.json', hooks: '.claude/hooks' },
     { path: '.codex/hooks.json', hooks: '.codex/hooks' },
   ];
-  const hookNames = ['after-pr-create.sh', 'check-swagger-completeness.sh', 'enforce-git-workflow.sh', 'enforce-pr-template.sh', 'protect-files.sh'];
+  const hookNames = [
+    'after-pr-create.sh',
+    'check-pr-command.sh',
+    'check-swagger-completeness.sh',
+    'enforce-git-workflow.sh',
+    'enforce-pr-template.sh',
+    'protect-files.sh',
+  ];
 
   for (const configuration of configurations) {
     const configPath = join(root, configuration.path);

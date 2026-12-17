@@ -37,6 +37,8 @@ describe('check-pr-command.mjs', () => {
     'gh api repos/owner/repo/pulls/12',
     'git commit -m "explain gh pr merge"',
     'echo "gh; pr create"',
+    'git commit -F - <<EOF\nchore: x\n\ncheck the body of gh pr create and gh pr edit\nEOF',
+    'echo run gh pr create later',
   ])('lets through without a question: %s', (command) => {
     expect(run(command)).toMatchObject({ status: 0, stdout: '', stderr: '' });
   });
@@ -50,6 +52,7 @@ describe('check-pr-command.mjs', () => {
     ['gh pr create --body-file -', /stdin/],
     ['cd sub && gh pr create --body-file good.md', /not found: .*sub/],
     ['git push; gh pr create --body-file nowhere.md', /not found/],
+    ['GH_PAGER= gh pr create --title "chore: x" --body "text"', /--body-file/],
   ])('blocks: %s', (command, reason) => {
     expect(run(command)).toMatchObject({ status: 2, stdout: '', stderr: expect.stringMatching(reason) });
   });

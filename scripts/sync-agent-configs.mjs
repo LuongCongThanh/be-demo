@@ -20,7 +20,7 @@ export const MIRROR_GROUPS = [
 ];
 
 const REQUIRED_HOOKS = {
-  preToolUse: ['enforce-git-workflow.sh', 'enforce-pr-template.sh', 'protect-files.sh'],
+  preToolUse: ['check-pr-command.sh', 'enforce-git-workflow.sh', 'enforce-pr-template.sh', 'protect-files.sh'],
   postToolUse: ['after-pr-create.sh', 'check-swagger-completeness.sh'],
 };
 
