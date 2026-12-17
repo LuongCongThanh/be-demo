@@ -32,12 +32,12 @@ The **base** skill `delivering-tickets` holds the whole flow: phases, gates, sta
 
 **Review (phase 5).** `docs/agents/code-review.md` governs every review; it overrides the `code-review` companion where they conflict.
 
-**Commit and branch (phases 6–7).** `docs/agents/git-flow.md` (config `docs.gitFlow`) governs the branch name, commit subject, AI attribution, rebase and push. On top of it:
+**Commit and branch (phases 6–7).** Read `docs/agents/git-flow.md` (config `docs.gitFlow`) before the first commit of phase 6: it governs the branch name, commit subject, AI attribution, rebase and push. On top of it:
 
 - The commit subject ends with the ticket number in parentheses so the base's `check-ship` finds it: `feat(catalog): reject non-leaf category on product create (118)`.
-- After rebasing onto `origin/dev` before the first push, rerun the slice check on files the rebase touched.
+- After `git-flow.md` §3's rebase onto `origin/dev` (before opening the PR), rerun the slice check on files the rebase touched.
 
-**PR (phase 6, `git.flow: "pr"`).** Title type follows the code, never `docs` or `test`: the PR carries `.delivery/` files, which `scripts/git-policy.mjs` counts as code. Body and its check follow `docs/agents/git-flow.md`; open it with `gh pr create --base dev --body-file <file>`. CI's `pr-policy` (R12–R16) checks the branch, the commits and the ticket file; R16 warns while the ticket is not `done`: the base's closing commit clears it, and only a PR that delivers part of the ticket keeps it.
+**PR (phase 6, `git.flow: "pr"`).** Title type follows the code, never `docs` or `test`: the PR carries `.delivery/` files, which `scripts/git-policy.mjs` counts as code. Body and its check follow `docs/agents/git-flow.md` §6. CI's `pr-policy` (R12–R16) checks the branch, the commits and the ticket file; R16 warns while the ticket is not `done`: the base's closing commit clears it, and only a PR that delivers part of the ticket keeps it.
 
 **Guards.** The project's Husky hooks (commit-msg, pre-commit, pre-push) are the guards, so config `guards.gitHooks` is empty: leave `dt install-hooks` and the base's agent hooks uninstalled (`.delivery/onboarding.md` §4). `dt onboard --verify` reports `FAIL block` for `CLAUDE.md` and `.github/copilot-instructions.md`; that is expected, both read the block in `AGENTS.md`.
 

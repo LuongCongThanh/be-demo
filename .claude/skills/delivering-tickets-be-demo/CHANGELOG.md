@@ -6,10 +6,10 @@ All changes to this skill. Versions follow semver; the `version` in `SKILL.md` f
 
 ### Changed: rules already in the project docs are pointed to, not repeated
 
-- Commit and branch: `docs/agents/git-flow.md` governs the branch name, commit subject, AI attribution, rebase and push. This file keeps only what the base needs on top: the ticket number at the end of the subject, and the slice check rerun after the rebase. The pushed-rejected line is gone; config `git.pushRejected` carries it.
-- PR: the body and its check follow `docs/agents/git-flow.md` instead of a copy of its command.
+- Commit and branch: read `docs/agents/git-flow.md` before the first commit of phase 6; it governs the branch name, commit subject, AI attribution, rebase and push (the subject's language comes from config `git.commitLanguage`). This file keeps only what the base needs on top: the ticket number at the end of the subject, and the slice check rerun after `git-flow.md` §3's rebase, which comes before opening the PR. The push-rejected line is gone; config `git.pushRejected` carries it.
+- PR: the body and its check follow `docs/agents/git-flow.md` §6 instead of a copy of its command; the base branch comes from config `git.baseBranch`.
 - "This file wins" is said once, in the opening.
-- Config `docs.openapi` is removed: neither the base (capability `api-contract` is off) nor this file read it; `projectScripts` `swagger` and `e2e-contract-report` check the contract.
+- Config `docs.openapi` is removed: neither the base (capability `api-contract` is off) nor this file read it. The contract diff is checked by the `openapi-version` workflow; `projectScripts` `swagger` and `e2e-contract-report` check its completeness and test coverage.
 
 ## 0.2.1
 
