@@ -48,7 +48,8 @@ jobs:
       - run: npm run agents:test
       - run: npm run git-policy:test
 
-  # A Windows checkout without symlinks (task 67): the symlinked skill mirrors arrive as text files holding the target.
+  # A Windows checkout without symlinks (task 67): agents:check, the sync script tests (symlink-stub fixtures)
+  # and the Windows-sensitive specs must pass there too.
   agent-config-windows:
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.tooling != 'false' }}
