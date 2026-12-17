@@ -79,6 +79,9 @@ model Product {
   // Bắt buộc, > 0 (CHECK trong migration) — tính phí ship (BR-CAT-06).
   weightGrams Int           @map("weight_grams")
   gender      Gender        @default(UNISEX)
+  // Cả hai trống được; luật Giới tính / Phom: BR-CAT-22.
+  garmentType GarmentType?  @map("garment_type")
+  fit         Fit?
   status      ProductStatus @default(DRAFT)
   // Lần đầu chuyển sang ACTIVE; không đổi khi archive/unarchive.
   publishedAt DateTime?     @map("published_at") @db.Timestamptz(6)
@@ -206,9 +209,28 @@ model Size {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  variants ProductVariant[]
+  variants        ProductVariant[]
+  sizeChartValues SizeChartValue[]
 
   @@map("sizes")
+}
+
+// Một ô của Bảng số đo (BR-CAT-23): cặp Loại trang phục × Giới tính, hàng là size, cột là số đo cơ thể.
+// value_mm > 0 và bội 5 (0,5 cm); garment_type khác SUIT, gender chỉ MEN/WOMEN: CHECK trong migration.
+model SizeChartValue {
+  garmentType GarmentType     @map("garment_type")
+  gender      Gender
+  sizeId      String          @map("size_id") @db.Uuid
+  measurement BodyMeasurement
+  valueMm     Int             @map("value_mm")
+  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  size Size @relation(fields: [sizeId], references: [id], onDelete: Restrict)
+
+  @@id([garmentType, gender, sizeId, measurement])
+  @@index([sizeId])
+  @@map("size_chart_values")
 }
 
 // Bảng màu dùng chung do Admin quản lý (BR-CAT-11). Không xoá, chỉ ẩn.

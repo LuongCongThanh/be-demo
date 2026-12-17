@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Gender, ProductStatus } from '#src/modules/catalog/product/models/product.model.js';
+import { Fit, GarmentType, Gender, ProductStatus } from '#src/modules/catalog/product/models/product.model.js';
 
 export class ProductResponseDto {
   @ApiProperty()
@@ -22,6 +22,12 @@ export class ProductResponseDto {
 
   @ApiProperty({ enum: Gender, enumName: 'Gender' })
   gender: Gender;
+
+  @ApiProperty({ enum: GarmentType, enumName: 'GarmentType', nullable: true, description: 'Garment type; null when not set (BR-CAT-22)' })
+  garmentType: GarmentType | null;
+
+  @ApiProperty({ enum: Fit, enumName: 'Fit', nullable: true, description: 'Fit; null when not set (BR-CAT-22)' })
+  fit: Fit | null;
 
   @ApiProperty({ enum: ProductStatus, enumName: 'ProductStatus' })
   status: ProductStatus;

@@ -1,0 +1,22 @@
+{
+  "BR-CAT-22: a product created without garment type and fit returns null, null [TC-GARMENT-001]": "AC01",
+  "BR-CAT-22: create and update return garmentType and fit [TC-GARMENT-002]": "AC02",
+  "BR-CAT-22: gender UNISEX with a garment type is 400 and not saved [TC-GARMENT-003]": "AC02",
+  "BR-CAT-22: gender KIDS with a garment type is 400 and not saved [TC-GARMENT-003]": "AC02",
+  "BR-CAT-22: a DRAFT without fit saves, ACTIVE without fit is 400, SUIT needs none [TC-GARMENT-004]": "AC03",
+  "BR-CAT-22: unarchive of a product without fit is 400 [TC-GARMENT-004]": "AC03",
+  "BR-CAT-22: a garment type or fit outside the list is 400 [TC-GARMENT-005]": "AC03",
+  "BR-CAT-22: the public product response has garmentType and fit [TC-GARMENT-006]": "AC04",
+  "BR-CAT-23: Admin sets a size row in cm and reads it back [TC-SIZECHART-001]": "AC05",
+  "BR-CAT-23: Staff reads a chart but gets 403 on writes [TC-SIZECHART-002]": "AC05",
+  "BR-CAT-23: 96.3 cm, a missing or extra column, SUIT or KIDS returns 400 and saves nothing [TC-SIZECHART-003]": "AC05",
+  "BR-CAT-23: a hidden size keeps its row and can still be edited [TC-SIZECHART-004]": "AC05",
+  "BR-CAT-23: a buyer reads the chart of a product by its garment type and gender, hidden sizes left out [TC-SIZECHART-005]": "AC06",
+  "BR-CAT-23: a product whose chart has no rows gets 200 with rows [] [TC-SIZECHART-005]": "AC06",
+  "BR-CAT-23: a product without garment type, a SUIT, a DRAFT or an ARCHIVED product returns 404 [TC-SIZECHART-006]": "AC06",
+  "step:lint": "AC07",
+  "step:typecheck": "AC07",
+  "step:tests": "AC07",
+  "step:e2e": "AC07",
+  "step:script:swagger": "AC07"
+}

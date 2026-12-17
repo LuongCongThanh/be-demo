@@ -126,6 +126,26 @@ describe('Products — Storefront (e2e)', () => {
     return product;
   }
 
+  describe('garment type and fit (BR-CAT-22)', () => {
+    it('BR-CAT-22: the public product response has garmentType and fit [TC-GARMENT-006]', async () => {
+      const product = await createProduct({ gender: 'MEN', garmentType: 'SHIRT', fit: 'SLIM' });
+      await setStatus(product.id, 'ACTIVE').expect(200);
+      await createVariant(product.id);
+
+      const res = await request(server()).get(`/api/v1/products/${product.id}`).expect(200);
+      expect(res.body).toMatchObject({ garmentType: 'SHIRT', fit: 'SLIM' });
+      const list = await request(server()).get(`/api/v1/products?categoryId=${categoryId}&limit=100`).expect(200);
+      expect(list.body.data.find((p: { id: string }) => p.id === product.id)).toMatchObject({ garmentType: 'SHIRT', fit: 'SLIM' });
+      const bySlug = await request(server())
+        .get(`/api/v1/products/slug/${res.body.slug as string}`)
+        .expect(200);
+      expect(bySlug.body).toMatchObject({ id: product.id, garmentType: 'SHIRT', fit: 'SLIM' });
+      const plain = await publishedProduct();
+      const other = await request(server()).get(`/api/v1/products/${plain.id}`).expect(200);
+      expect(other.body).toMatchObject({ garmentType: null, fit: null });
+    });
+  });
+
   describe('storefront visibility', () => {
     it('only ACTIVE products appear in the list and detail', async () => {
       const draft = await createProduct();

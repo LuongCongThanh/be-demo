@@ -2130,6 +2130,15 @@
               },
               {
                 "group": [
+                  "#src/modules/catalog/size-chart/**",
+                  "!#src/modules/catalog/size-chart/models/**",
+                  "!#src/modules/catalog/size-chart/api/**",
+                  "!#src/modules/catalog/size-chart/services/size-chart.service.js"
+                ],
+                "message": "Luật 6: feature category chỉ import models/, api/ và services/size-chart.service.js của feature size-chart."
+              },
+              {
+                "group": [
                   "#src/modules/catalog/pricing/**",
                   "!#src/modules/catalog/pricing/models/**",
                   "!#src/modules/catalog/pricing/api/**",
@@ -2260,6 +2269,15 @@
                   "!#src/modules/catalog/product-option/services/product-option.service.js"
                 ],
                 "message": "Luật 6: feature category chỉ import models/, api/ và services/product-option.service.js của feature product-option."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/size-chart/**",
+                  "!#src/modules/catalog/size-chart/models/**",
+                  "!#src/modules/catalog/size-chart/api/**",
+                  "!#src/modules/catalog/size-chart/services/size-chart.service.js"
+                ],
+                "message": "Luật 6: feature category chỉ import models/, api/ và services/size-chart.service.js của feature size-chart."
               },
               {
                 "group": [
@@ -2401,6 +2419,15 @@
                   "!#src/modules/catalog/product-option/services/product-option.service.js"
                 ],
                 "message": "Luật 6: feature category chỉ import models/, api/ và services/product-option.service.js của feature product-option."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/size-chart/**",
+                  "!#src/modules/catalog/size-chart/models/**",
+                  "!#src/modules/catalog/size-chart/api/**",
+                  "!#src/modules/catalog/size-chart/services/size-chart.service.js"
+                ],
+                "message": "Luật 6: feature category chỉ import models/, api/ và services/size-chart.service.js của feature size-chart."
               },
               {
                 "group": [
@@ -2554,6 +2581,15 @@
               },
               {
                 "group": [
+                  "#src/modules/catalog/size-chart/**",
+                  "!#src/modules/catalog/size-chart/models/**",
+                  "!#src/modules/catalog/size-chart/api/**",
+                  "!#src/modules/catalog/size-chart/services/size-chart.service.js"
+                ],
+                "message": "Luật 6: feature category chỉ import models/, api/ và services/size-chart.service.js của feature size-chart."
+              },
+              {
+                "group": [
                   "#src/modules/catalog/pricing/**",
                   "!#src/modules/catalog/pricing/models/**",
                   "!#src/modules/catalog/pricing/api/**",
@@ -2667,6 +2703,15 @@
               },
               {
                 "group": [
+                  "#src/modules/catalog/size-chart/**",
+                  "!#src/modules/catalog/size-chart/models/**",
+                  "!#src/modules/catalog/size-chart/api/**",
+                  "!#src/modules/catalog/size-chart/services/size-chart.service.js"
+                ],
+                "message": "Luật 6: feature category chỉ import models/, api/ và services/size-chart.service.js của feature size-chart."
+              },
+              {
+                "group": [
                   "#src/modules/catalog/pricing/**",
                   "!#src/modules/catalog/pricing/models/**",
                   "!#src/modules/catalog/pricing/api/**",
@@ -2773,6 +2818,15 @@
                   "!#src/modules/catalog/product-option/services/product-option.service.js"
                 ],
                 "message": "Luật 6: feature category chỉ import models/, api/ và services/product-option.service.js của feature product-option."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/size-chart/**",
+                  "!#src/modules/catalog/size-chart/models/**",
+                  "!#src/modules/catalog/size-chart/api/**",
+                  "!#src/modules/catalog/size-chart/services/size-chart.service.js"
+                ],
+                "message": "Luật 6: feature category chỉ import models/, api/ và services/size-chart.service.js của feature size-chart."
               },
               {
                 "group": [
@@ -2887,6 +2941,15 @@
                   "!#src/modules/catalog/product-option/services/product-option.service.js"
                 ],
                 "message": "Luật 6: feature product chỉ import models/, api/ và services/product-option.service.js của feature product-option."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/size-chart/**",
+                  "!#src/modules/catalog/size-chart/models/**",
+                  "!#src/modules/catalog/size-chart/api/**",
+                  "!#src/modules/catalog/size-chart/services/size-chart.service.js"
+                ],
+                "message": "Luật 6: feature product chỉ import models/, api/ và services/size-chart.service.js của feature size-chart."
               },
               {
                 "group": [
@@ -3020,6 +3083,15 @@
                   "!#src/modules/catalog/product-option/services/product-option.service.js"
                 ],
                 "message": "Luật 6: feature product chỉ import models/, api/ và services/product-option.service.js của feature product-option."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/size-chart/**",
+                  "!#src/modules/catalog/size-chart/models/**",
+                  "!#src/modules/catalog/size-chart/api/**",
+                  "!#src/modules/catalog/size-chart/services/size-chart.service.js"
+                ],
+                "message": "Luật 6: feature product chỉ import models/, api/ và services/size-chart.service.js của feature size-chart."
               },
               {
                 "group": [
@@ -3161,6 +3233,15 @@
                   "!#src/modules/catalog/product-option/services/product-option.service.js"
                 ],
                 "message": "Luật 6: feature product chỉ import models/, api/ và services/product-option.service.js của feature product-option."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/size-chart/**",
+                  "!#src/modules/catalog/size-chart/models/**",
+                  "!#src/modules/catalog/size-chart/api/**",
+                  "!#src/modules/catalog/size-chart/services/size-chart.service.js"
+                ],
+                "message": "Luật 6: feature product chỉ import models/, api/ và services/size-chart.service.js của feature size-chart."
               },
               {
                 "group": [
@@ -3314,6 +3395,15 @@
               },
               {
                 "group": [
+                  "#src/modules/catalog/size-chart/**",
+                  "!#src/modules/catalog/size-chart/models/**",
+                  "!#src/modules/catalog/size-chart/api/**",
+                  "!#src/modules/catalog/size-chart/services/size-chart.service.js"
+                ],
+                "message": "Luật 6: feature product chỉ import models/, api/ và services/size-chart.service.js của feature size-chart."
+              },
+              {
+                "group": [
                   "#src/modules/catalog/pricing/**",
                   "!#src/modules/catalog/pricing/models/**",
                   "!#src/modules/catalog/pricing/api/**",
@@ -3427,6 +3517,15 @@
               },
               {
                 "group": [
+                  "#src/modules/catalog/size-chart/**",
+                  "!#src/modules/catalog/size-chart/models/**",
+                  "!#src/modules/catalog/size-chart/api/**",
+                  "!#src/modules/catalog/size-chart/services/size-chart.service.js"
+                ],
+                "message": "Luật 6: feature product chỉ import models/, api/ và services/size-chart.service.js của feature size-chart."
+              },
+              {
+                "group": [
                   "#src/modules/catalog/pricing/**",
                   "!#src/modules/catalog/pricing/models/**",
                   "!#src/modules/catalog/pricing/api/**",
@@ -3533,6 +3632,15 @@
                   "!#src/modules/catalog/product-option/services/product-option.service.js"
                 ],
                 "message": "Luật 6: feature product chỉ import models/, api/ và services/product-option.service.js của feature product-option."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/size-chart/**",
+                  "!#src/modules/catalog/size-chart/models/**",
+                  "!#src/modules/catalog/size-chart/api/**",
+                  "!#src/modules/catalog/size-chart/services/size-chart.service.js"
+                ],
+                "message": "Luật 6: feature product chỉ import models/, api/ và services/size-chart.service.js của feature size-chart."
               },
               {
                 "group": [
@@ -3647,6 +3755,15 @@
                   "!#src/modules/catalog/product/services/product.service.js"
                 ],
                 "message": "Luật 6: feature product-option chỉ import models/, api/ và services/product.service.js của feature product."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/size-chart/**",
+                  "!#src/modules/catalog/size-chart/models/**",
+                  "!#src/modules/catalog/size-chart/api/**",
+                  "!#src/modules/catalog/size-chart/services/size-chart.service.js"
+                ],
+                "message": "Luật 6: feature product-option chỉ import models/, api/ và services/size-chart.service.js của feature size-chart."
               },
               {
                 "group": [
@@ -3780,6 +3897,15 @@
                   "!#src/modules/catalog/product/services/product.service.js"
                 ],
                 "message": "Luật 6: feature product-option chỉ import models/, api/ và services/product.service.js của feature product."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/size-chart/**",
+                  "!#src/modules/catalog/size-chart/models/**",
+                  "!#src/modules/catalog/size-chart/api/**",
+                  "!#src/modules/catalog/size-chart/services/size-chart.service.js"
+                ],
+                "message": "Luật 6: feature product-option chỉ import models/, api/ và services/size-chart.service.js của feature size-chart."
               },
               {
                 "group": [
@@ -3921,6 +4047,15 @@
                   "!#src/modules/catalog/product/services/product.service.js"
                 ],
                 "message": "Luật 6: feature product-option chỉ import models/, api/ và services/product.service.js của feature product."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/size-chart/**",
+                  "!#src/modules/catalog/size-chart/models/**",
+                  "!#src/modules/catalog/size-chart/api/**",
+                  "!#src/modules/catalog/size-chart/services/size-chart.service.js"
+                ],
+                "message": "Luật 6: feature product-option chỉ import models/, api/ và services/size-chart.service.js của feature size-chart."
               },
               {
                 "group": [
@@ -4074,6 +4209,15 @@
               },
               {
                 "group": [
+                  "#src/modules/catalog/size-chart/**",
+                  "!#src/modules/catalog/size-chart/models/**",
+                  "!#src/modules/catalog/size-chart/api/**",
+                  "!#src/modules/catalog/size-chart/services/size-chart.service.js"
+                ],
+                "message": "Luật 6: feature product-option chỉ import models/, api/ và services/size-chart.service.js của feature size-chart."
+              },
+              {
+                "group": [
                   "#src/modules/catalog/pricing/**",
                   "!#src/modules/catalog/pricing/models/**",
                   "!#src/modules/catalog/pricing/api/**",
@@ -4191,6 +4335,15 @@
               },
               {
                 "group": [
+                  "#src/modules/catalog/size-chart/**",
+                  "!#src/modules/catalog/size-chart/models/**",
+                  "!#src/modules/catalog/size-chart/api/**",
+                  "!#src/modules/catalog/size-chart/services/size-chart.service.js"
+                ],
+                "message": "Luật 6: feature product-option chỉ import models/, api/ và services/size-chart.service.js của feature size-chart."
+              },
+              {
+                "group": [
                   "#src/modules/catalog/pricing/**",
                   "!#src/modules/catalog/pricing/models/**",
                   "!#src/modules/catalog/pricing/api/**",
@@ -4300,6 +4453,15 @@
               },
               {
                 "group": [
+                  "#src/modules/catalog/size-chart/**",
+                  "!#src/modules/catalog/size-chart/models/**",
+                  "!#src/modules/catalog/size-chart/api/**",
+                  "!#src/modules/catalog/size-chart/services/size-chart.service.js"
+                ],
+                "message": "Luật 6: feature product-option chỉ import models/, api/ và services/size-chart.service.js của feature size-chart."
+              },
+              {
+                "group": [
                   "#src/modules/catalog/pricing/**",
                   "!#src/modules/catalog/pricing/models/**",
                   "!#src/modules/catalog/pricing/api/**",
@@ -4313,6 +4475,820 @@
                   "#src/modules/catalog/product-option/admin/**",
                   "#src/modules/catalog/product-option/storefront/**",
                   "#src/modules/catalog/product-option/data/**"
+                ],
+                "message": "Luật 8: utils/ không import api/, admin/, storefront/ hay data/ của chính module (ADR 0029 luật 4)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/modules/catalog/size-chart/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "#src/security/authorization/permissions/permissions.guard.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "#src/security/authorization/permissions/permissions.decorator.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^\\.{1,2}(/|$)",
+                "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/services/administration.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import administration.module.js và services/administration.service.js của module administration."
+              },
+              {
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: catalog chỉ import auth.module.js và services/auth.service.js của module auth."
+              },
+              {
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/services/cart.service.js"],
+                "message": "Luật 5: catalog chỉ import cart.module.js và services/cart.service.js của module cart."
+              },
+              {
+                "group": [
+                  "#src/modules/checkout/**",
+                  "!#src/modules/checkout/checkout.module.js",
+                  "!#src/modules/checkout/services/checkout.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import checkout.module.js và services/checkout.service.js của module checkout."
+              },
+              {
+                "group": [
+                  "#src/modules/inventory/**",
+                  "!#src/modules/inventory/inventory.module.js",
+                  "!#src/modules/inventory/services/inventory.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import inventory.module.js và services/inventory.service.js của module inventory."
+              },
+              {
+                "group": ["#src/modules/payment/**", "!#src/modules/payment/payment.module.js", "!#src/modules/payment/services/payment.service.js"],
+                "message": "Luật 5: catalog chỉ import payment.module.js và services/payment.service.js của module payment."
+              },
+              {
+                "group": [
+                  "#src/modules/user-profile/**",
+                  "!#src/modules/user-profile/user-profile.module.js",
+                  "!#src/modules/user-profile/services/user-profile.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import user-profile.module.js và services/user-profile.service.js của module user-profile."
+              },
+              {
+                "group": ["#src/modules/voucher/**", "!#src/modules/voucher/voucher.module.js", "!#src/modules/voucher/services/voucher.service.js"],
+                "message": "Luật 5: catalog chỉ import voucher.module.js và services/voucher.service.js của module voucher."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/category/**",
+                  "!#src/modules/catalog/category/models/**",
+                  "!#src/modules/catalog/category/api/**",
+                  "!#src/modules/catalog/category/services/category.service.js"
+                ],
+                "message": "Luật 6: feature size-chart chỉ import models/, api/ và services/category.service.js của feature category."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/product/**",
+                  "!#src/modules/catalog/product/models/**",
+                  "!#src/modules/catalog/product/api/**",
+                  "!#src/modules/catalog/product/services/product.service.js"
+                ],
+                "message": "Luật 6: feature size-chart chỉ import models/, api/ và services/product.service.js của feature product."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/product-option/**",
+                  "!#src/modules/catalog/product-option/models/**",
+                  "!#src/modules/catalog/product-option/api/**",
+                  "!#src/modules/catalog/product-option/services/product-option.service.js"
+                ],
+                "message": "Luật 6: feature size-chart chỉ import models/, api/ và services/product-option.service.js của feature product-option."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/pricing/**",
+                  "!#src/modules/catalog/pricing/models/**",
+                  "!#src/modules/catalog/pricing/api/**",
+                  "!#src/modules/catalog/pricing/services/pricing.service.js"
+                ],
+                "message": "Luật 6: feature size-chart chỉ import models/, api/ và services/pricing.service.js của feature pricing."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/modules/catalog/size-chart/models/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "#src/security/authorization/permissions/permissions.guard.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "#src/security/authorization/permissions/permissions.decorator.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
+              },
+              {
+                "name": "@nestjs/common",
+                "importNames": [
+                  "HttpException",
+                  "BadGatewayException",
+                  "BadRequestException",
+                  "ConflictException",
+                  "ForbiddenException",
+                  "GatewayTimeoutException",
+                  "GoneException",
+                  "HttpVersionNotSupportedException",
+                  "ImATeapotException",
+                  "InternalServerErrorException",
+                  "MethodNotAllowedException",
+                  "MisdirectedException",
+                  "NotAcceptableException",
+                  "NotFoundException",
+                  "NotImplementedException",
+                  "PayloadTooLargeException",
+                  "PreconditionFailedException",
+                  "RequestTimeoutException",
+                  "ServiceUnavailableException",
+                  "UnauthorizedException",
+                  "UnprocessableEntityException",
+                  "UnsupportedMediaTypeException"
+                ],
+                "message": "Luật 3: models/ và services/ ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^\\.{1,2}(/|$)",
+                "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/services/administration.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import administration.module.js và services/administration.service.js của module administration."
+              },
+              {
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: catalog chỉ import auth.module.js và services/auth.service.js của module auth."
+              },
+              {
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/services/cart.service.js"],
+                "message": "Luật 5: catalog chỉ import cart.module.js và services/cart.service.js của module cart."
+              },
+              {
+                "group": [
+                  "#src/modules/checkout/**",
+                  "!#src/modules/checkout/checkout.module.js",
+                  "!#src/modules/checkout/services/checkout.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import checkout.module.js và services/checkout.service.js của module checkout."
+              },
+              {
+                "group": [
+                  "#src/modules/inventory/**",
+                  "!#src/modules/inventory/inventory.module.js",
+                  "!#src/modules/inventory/services/inventory.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import inventory.module.js và services/inventory.service.js của module inventory."
+              },
+              {
+                "group": ["#src/modules/payment/**", "!#src/modules/payment/payment.module.js", "!#src/modules/payment/services/payment.service.js"],
+                "message": "Luật 5: catalog chỉ import payment.module.js và services/payment.service.js của module payment."
+              },
+              {
+                "group": [
+                  "#src/modules/user-profile/**",
+                  "!#src/modules/user-profile/user-profile.module.js",
+                  "!#src/modules/user-profile/services/user-profile.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import user-profile.module.js và services/user-profile.service.js của module user-profile."
+              },
+              {
+                "group": ["#src/modules/voucher/**", "!#src/modules/voucher/voucher.module.js", "!#src/modules/voucher/services/voucher.service.js"],
+                "message": "Luật 5: catalog chỉ import voucher.module.js và services/voucher.service.js của module voucher."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/category/**",
+                  "!#src/modules/catalog/category/models/**",
+                  "!#src/modules/catalog/category/api/**",
+                  "!#src/modules/catalog/category/services/category.service.js"
+                ],
+                "message": "Luật 6: feature size-chart chỉ import models/, api/ và services/category.service.js của feature category."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/product/**",
+                  "!#src/modules/catalog/product/models/**",
+                  "!#src/modules/catalog/product/api/**",
+                  "!#src/modules/catalog/product/services/product.service.js"
+                ],
+                "message": "Luật 6: feature size-chart chỉ import models/, api/ và services/product.service.js của feature product."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/product-option/**",
+                  "!#src/modules/catalog/product-option/models/**",
+                  "!#src/modules/catalog/product-option/api/**",
+                  "!#src/modules/catalog/product-option/services/product-option.service.js"
+                ],
+                "message": "Luật 6: feature size-chart chỉ import models/, api/ và services/product-option.service.js của feature product-option."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/pricing/**",
+                  "!#src/modules/catalog/pricing/models/**",
+                  "!#src/modules/catalog/pricing/api/**",
+                  "!#src/modules/catalog/pricing/services/pricing.service.js"
+                ],
+                "message": "Luật 6: feature size-chart chỉ import models/, api/ và services/pricing.service.js của feature pricing."
+              },
+              {
+                "group": ["@nestjs/**", "#src/infrastructure/**", "#src/generated/**"],
+                "message": "Luật 1: models/ thuần, không import @nestjs, infrastructure hay generated."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/modules/catalog/size-chart/services/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "#src/security/authorization/permissions/permissions.guard.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "#src/security/authorization/permissions/permissions.decorator.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
+              },
+              {
+                "name": "#src/infrastructure/database/prisma.service.js",
+                "message": "Luật 2: services/ không import PrismaService; đi qua Port."
+              },
+              {
+                "name": "@nestjs/common",
+                "importNames": [
+                  "HttpException",
+                  "BadGatewayException",
+                  "BadRequestException",
+                  "ConflictException",
+                  "ForbiddenException",
+                  "GatewayTimeoutException",
+                  "GoneException",
+                  "HttpVersionNotSupportedException",
+                  "ImATeapotException",
+                  "InternalServerErrorException",
+                  "MethodNotAllowedException",
+                  "MisdirectedException",
+                  "NotAcceptableException",
+                  "NotFoundException",
+                  "NotImplementedException",
+                  "PayloadTooLargeException",
+                  "PreconditionFailedException",
+                  "RequestTimeoutException",
+                  "ServiceUnavailableException",
+                  "UnauthorizedException",
+                  "UnprocessableEntityException",
+                  "UnsupportedMediaTypeException"
+                ],
+                "message": "Luật 3: models/ và services/ ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^\\.{1,2}(/|$)",
+                "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/services/administration.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import administration.module.js và services/administration.service.js của module administration."
+              },
+              {
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: catalog chỉ import auth.module.js và services/auth.service.js của module auth."
+              },
+              {
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/services/cart.service.js"],
+                "message": "Luật 5: catalog chỉ import cart.module.js và services/cart.service.js của module cart."
+              },
+              {
+                "group": [
+                  "#src/modules/checkout/**",
+                  "!#src/modules/checkout/checkout.module.js",
+                  "!#src/modules/checkout/services/checkout.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import checkout.module.js và services/checkout.service.js của module checkout."
+              },
+              {
+                "group": [
+                  "#src/modules/inventory/**",
+                  "!#src/modules/inventory/inventory.module.js",
+                  "!#src/modules/inventory/services/inventory.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import inventory.module.js và services/inventory.service.js của module inventory."
+              },
+              {
+                "group": ["#src/modules/payment/**", "!#src/modules/payment/payment.module.js", "!#src/modules/payment/services/payment.service.js"],
+                "message": "Luật 5: catalog chỉ import payment.module.js và services/payment.service.js của module payment."
+              },
+              {
+                "group": [
+                  "#src/modules/user-profile/**",
+                  "!#src/modules/user-profile/user-profile.module.js",
+                  "!#src/modules/user-profile/services/user-profile.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import user-profile.module.js và services/user-profile.service.js của module user-profile."
+              },
+              {
+                "group": ["#src/modules/voucher/**", "!#src/modules/voucher/voucher.module.js", "!#src/modules/voucher/services/voucher.service.js"],
+                "message": "Luật 5: catalog chỉ import voucher.module.js và services/voucher.service.js của module voucher."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/category/**",
+                  "!#src/modules/catalog/category/models/**",
+                  "!#src/modules/catalog/category/api/**",
+                  "!#src/modules/catalog/category/services/category.service.js"
+                ],
+                "message": "Luật 6: feature size-chart chỉ import models/, api/ và services/category.service.js của feature category."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/product/**",
+                  "!#src/modules/catalog/product/models/**",
+                  "!#src/modules/catalog/product/api/**",
+                  "!#src/modules/catalog/product/services/product.service.js"
+                ],
+                "message": "Luật 6: feature size-chart chỉ import models/, api/ và services/product.service.js của feature product."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/product-option/**",
+                  "!#src/modules/catalog/product-option/models/**",
+                  "!#src/modules/catalog/product-option/api/**",
+                  "!#src/modules/catalog/product-option/services/product-option.service.js"
+                ],
+                "message": "Luật 6: feature size-chart chỉ import models/, api/ và services/product-option.service.js của feature product-option."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/pricing/**",
+                  "!#src/modules/catalog/pricing/models/**",
+                  "!#src/modules/catalog/pricing/api/**",
+                  "!#src/modules/catalog/pricing/services/pricing.service.js"
+                ],
+                "message": "Luật 6: feature size-chart chỉ import models/, api/ và services/pricing.service.js của feature pricing."
+              },
+              {
+                "group": ["#src/generated/**", "nestjs-cls", "@nestjs-cls/**"],
+                "message": "Luật 2: services/ không import Prisma generated hay nestjs-cls; đi qua Port."
+              },
+              {
+                "group": [
+                  "#src/infrastructure/**",
+                  "!#src/infrastructure/**/*.port.js",
+                  "#src/modules/catalog/size-chart/data/**",
+                  "!#src/modules/catalog/size-chart/data/**/*.port.js"
+                ],
+                "message": "Luật 2: services/ chỉ import port dùng chung (*.port.js) từ infrastructure/, không import adapter."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/modules/catalog/size-chart/services/**/*.spec.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "#src/security/authorization/permissions/permissions.guard.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "#src/security/authorization/permissions/permissions.decorator.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
+              },
+              {
+                "name": "#src/infrastructure/database/prisma.service.js",
+                "message": "Luật 2: services/ không import PrismaService; đi qua Port."
+              },
+              {
+                "name": "@nestjs/common",
+                "importNames": [
+                  "HttpException",
+                  "BadGatewayException",
+                  "BadRequestException",
+                  "ConflictException",
+                  "ForbiddenException",
+                  "GatewayTimeoutException",
+                  "GoneException",
+                  "HttpVersionNotSupportedException",
+                  "ImATeapotException",
+                  "InternalServerErrorException",
+                  "MethodNotAllowedException",
+                  "MisdirectedException",
+                  "NotAcceptableException",
+                  "NotFoundException",
+                  "NotImplementedException",
+                  "PayloadTooLargeException",
+                  "PreconditionFailedException",
+                  "RequestTimeoutException",
+                  "ServiceUnavailableException",
+                  "UnauthorizedException",
+                  "UnprocessableEntityException",
+                  "UnsupportedMediaTypeException"
+                ],
+                "message": "Luật 3: models/ và services/ ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^\\.{1,2}(/|$)",
+                "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/services/administration.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import administration.module.js và services/administration.service.js của module administration."
+              },
+              {
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: catalog chỉ import auth.module.js và services/auth.service.js của module auth."
+              },
+              {
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/services/cart.service.js"],
+                "message": "Luật 5: catalog chỉ import cart.module.js và services/cart.service.js của module cart."
+              },
+              {
+                "group": [
+                  "#src/modules/checkout/**",
+                  "!#src/modules/checkout/checkout.module.js",
+                  "!#src/modules/checkout/services/checkout.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import checkout.module.js và services/checkout.service.js của module checkout."
+              },
+              {
+                "group": [
+                  "#src/modules/inventory/**",
+                  "!#src/modules/inventory/inventory.module.js",
+                  "!#src/modules/inventory/services/inventory.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import inventory.module.js và services/inventory.service.js của module inventory."
+              },
+              {
+                "group": ["#src/modules/payment/**", "!#src/modules/payment/payment.module.js", "!#src/modules/payment/services/payment.service.js"],
+                "message": "Luật 5: catalog chỉ import payment.module.js và services/payment.service.js của module payment."
+              },
+              {
+                "group": [
+                  "#src/modules/user-profile/**",
+                  "!#src/modules/user-profile/user-profile.module.js",
+                  "!#src/modules/user-profile/services/user-profile.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import user-profile.module.js và services/user-profile.service.js của module user-profile."
+              },
+              {
+                "group": ["#src/modules/voucher/**", "!#src/modules/voucher/voucher.module.js", "!#src/modules/voucher/services/voucher.service.js"],
+                "message": "Luật 5: catalog chỉ import voucher.module.js và services/voucher.service.js của module voucher."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/category/**",
+                  "!#src/modules/catalog/category/models/**",
+                  "!#src/modules/catalog/category/api/**",
+                  "!#src/modules/catalog/category/services/category.service.js"
+                ],
+                "message": "Luật 6: feature size-chart chỉ import models/, api/ và services/category.service.js của feature category."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/product/**",
+                  "!#src/modules/catalog/product/models/**",
+                  "!#src/modules/catalog/product/api/**",
+                  "!#src/modules/catalog/product/services/product.service.js"
+                ],
+                "message": "Luật 6: feature size-chart chỉ import models/, api/ và services/product.service.js của feature product."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/product-option/**",
+                  "!#src/modules/catalog/product-option/models/**",
+                  "!#src/modules/catalog/product-option/api/**",
+                  "!#src/modules/catalog/product-option/services/product-option.service.js"
+                ],
+                "message": "Luật 6: feature size-chart chỉ import models/, api/ và services/product-option.service.js của feature product-option."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/pricing/**",
+                  "!#src/modules/catalog/pricing/models/**",
+                  "!#src/modules/catalog/pricing/api/**",
+                  "!#src/modules/catalog/pricing/services/pricing.service.js"
+                ],
+                "message": "Luật 6: feature size-chart chỉ import models/, api/ và services/pricing.service.js của feature pricing."
+              },
+              {
+                "group": ["nestjs-cls", "@nestjs-cls/**"],
+                "message": "Luật 2: services/ không import nestjs-cls; đi qua Port."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/modules/catalog/size-chart/admin/**", "src/modules/catalog/size-chart/storefront/**", "src/modules/catalog/size-chart/api/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "#src/security/authorization/permissions/permissions.guard.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "#src/security/authorization/permissions/permissions.decorator.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
+              },
+              {
+                "name": "#src/infrastructure/database/prisma.service.js",
+                "message": "Luật 4: admin/, storefront/, api/ không import PrismaService."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^\\.{1,2}(/|$)",
+                "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/services/administration.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import administration.module.js và services/administration.service.js của module administration."
+              },
+              {
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: catalog chỉ import auth.module.js và services/auth.service.js của module auth."
+              },
+              {
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/services/cart.service.js"],
+                "message": "Luật 5: catalog chỉ import cart.module.js và services/cart.service.js của module cart."
+              },
+              {
+                "group": [
+                  "#src/modules/checkout/**",
+                  "!#src/modules/checkout/checkout.module.js",
+                  "!#src/modules/checkout/services/checkout.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import checkout.module.js và services/checkout.service.js của module checkout."
+              },
+              {
+                "group": [
+                  "#src/modules/inventory/**",
+                  "!#src/modules/inventory/inventory.module.js",
+                  "!#src/modules/inventory/services/inventory.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import inventory.module.js và services/inventory.service.js của module inventory."
+              },
+              {
+                "group": ["#src/modules/payment/**", "!#src/modules/payment/payment.module.js", "!#src/modules/payment/services/payment.service.js"],
+                "message": "Luật 5: catalog chỉ import payment.module.js và services/payment.service.js của module payment."
+              },
+              {
+                "group": [
+                  "#src/modules/user-profile/**",
+                  "!#src/modules/user-profile/user-profile.module.js",
+                  "!#src/modules/user-profile/services/user-profile.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import user-profile.module.js và services/user-profile.service.js của module user-profile."
+              },
+              {
+                "group": ["#src/modules/voucher/**", "!#src/modules/voucher/voucher.module.js", "!#src/modules/voucher/services/voucher.service.js"],
+                "message": "Luật 5: catalog chỉ import voucher.module.js và services/voucher.service.js của module voucher."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/category/**",
+                  "!#src/modules/catalog/category/models/**",
+                  "!#src/modules/catalog/category/api/**",
+                  "!#src/modules/catalog/category/services/category.service.js"
+                ],
+                "message": "Luật 6: feature size-chart chỉ import models/, api/ và services/category.service.js của feature category."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/product/**",
+                  "!#src/modules/catalog/product/models/**",
+                  "!#src/modules/catalog/product/api/**",
+                  "!#src/modules/catalog/product/services/product.service.js"
+                ],
+                "message": "Luật 6: feature size-chart chỉ import models/, api/ và services/product.service.js của feature product."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/product-option/**",
+                  "!#src/modules/catalog/product-option/models/**",
+                  "!#src/modules/catalog/product-option/api/**",
+                  "!#src/modules/catalog/product-option/services/product-option.service.js"
+                ],
+                "message": "Luật 6: feature size-chart chỉ import models/, api/ và services/product-option.service.js của feature product-option."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/pricing/**",
+                  "!#src/modules/catalog/pricing/models/**",
+                  "!#src/modules/catalog/pricing/api/**",
+                  "!#src/modules/catalog/pricing/services/pricing.service.js"
+                ],
+                "message": "Luật 6: feature size-chart chỉ import models/, api/ và services/pricing.service.js của feature pricing."
+              },
+              {
+                "group": ["#src/generated/**"],
+                "message": "Luật 4: admin/, storefront/, api/ không import Prisma generated."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/modules/catalog/size-chart/utils/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "#src/security/authorization/permissions/permissions.guard.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "#src/security/authorization/permissions/permissions.decorator.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^\\.{1,2}(/|$)",
+                "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/**",
+                  "!#src/modules/administration/administration.module.js",
+                  "!#src/modules/administration/services/administration.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import administration.module.js và services/administration.service.js của module administration."
+              },
+              {
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: catalog chỉ import auth.module.js và services/auth.service.js của module auth."
+              },
+              {
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/services/cart.service.js"],
+                "message": "Luật 5: catalog chỉ import cart.module.js và services/cart.service.js của module cart."
+              },
+              {
+                "group": [
+                  "#src/modules/checkout/**",
+                  "!#src/modules/checkout/checkout.module.js",
+                  "!#src/modules/checkout/services/checkout.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import checkout.module.js và services/checkout.service.js của module checkout."
+              },
+              {
+                "group": [
+                  "#src/modules/inventory/**",
+                  "!#src/modules/inventory/inventory.module.js",
+                  "!#src/modules/inventory/services/inventory.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import inventory.module.js và services/inventory.service.js của module inventory."
+              },
+              {
+                "group": ["#src/modules/payment/**", "!#src/modules/payment/payment.module.js", "!#src/modules/payment/services/payment.service.js"],
+                "message": "Luật 5: catalog chỉ import payment.module.js và services/payment.service.js của module payment."
+              },
+              {
+                "group": [
+                  "#src/modules/user-profile/**",
+                  "!#src/modules/user-profile/user-profile.module.js",
+                  "!#src/modules/user-profile/services/user-profile.service.js"
+                ],
+                "message": "Luật 5: catalog chỉ import user-profile.module.js và services/user-profile.service.js của module user-profile."
+              },
+              {
+                "group": ["#src/modules/voucher/**", "!#src/modules/voucher/voucher.module.js", "!#src/modules/voucher/services/voucher.service.js"],
+                "message": "Luật 5: catalog chỉ import voucher.module.js và services/voucher.service.js của module voucher."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/category/**",
+                  "!#src/modules/catalog/category/models/**",
+                  "!#src/modules/catalog/category/api/**",
+                  "!#src/modules/catalog/category/services/category.service.js"
+                ],
+                "message": "Luật 6: feature size-chart chỉ import models/, api/ và services/category.service.js của feature category."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/product/**",
+                  "!#src/modules/catalog/product/models/**",
+                  "!#src/modules/catalog/product/api/**",
+                  "!#src/modules/catalog/product/services/product.service.js"
+                ],
+                "message": "Luật 6: feature size-chart chỉ import models/, api/ và services/product.service.js của feature product."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/product-option/**",
+                  "!#src/modules/catalog/product-option/models/**",
+                  "!#src/modules/catalog/product-option/api/**",
+                  "!#src/modules/catalog/product-option/services/product-option.service.js"
+                ],
+                "message": "Luật 6: feature size-chart chỉ import models/, api/ và services/product-option.service.js của feature product-option."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/pricing/**",
+                  "!#src/modules/catalog/pricing/models/**",
+                  "!#src/modules/catalog/pricing/api/**",
+                  "!#src/modules/catalog/pricing/services/pricing.service.js"
+                ],
+                "message": "Luật 6: feature size-chart chỉ import models/, api/ và services/pricing.service.js của feature pricing."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/size-chart/api/**",
+                  "#src/modules/catalog/size-chart/admin/**",
+                  "#src/modules/catalog/size-chart/storefront/**",
+                  "#src/modules/catalog/size-chart/data/**"
                 ],
                 "message": "Luật 8: utils/ không import api/, admin/, storefront/ hay data/ của chính module (ADR 0029 luật 4)."
               }
@@ -4420,6 +5396,15 @@
                   "!#src/modules/catalog/product-option/services/product-option.service.js"
                 ],
                 "message": "Luật 6: feature pricing chỉ import models/, api/ và services/product-option.service.js của feature product-option."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/size-chart/**",
+                  "!#src/modules/catalog/size-chart/models/**",
+                  "!#src/modules/catalog/size-chart/api/**",
+                  "!#src/modules/catalog/size-chart/services/size-chart.service.js"
+                ],
+                "message": "Luật 6: feature pricing chỉ import models/, api/ và services/size-chart.service.js của feature size-chart."
               }
             ]
           }
@@ -4553,6 +5538,15 @@
                   "!#src/modules/catalog/product-option/services/product-option.service.js"
                 ],
                 "message": "Luật 6: feature pricing chỉ import models/, api/ và services/product-option.service.js của feature product-option."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/size-chart/**",
+                  "!#src/modules/catalog/size-chart/models/**",
+                  "!#src/modules/catalog/size-chart/api/**",
+                  "!#src/modules/catalog/size-chart/services/size-chart.service.js"
+                ],
+                "message": "Luật 6: feature pricing chỉ import models/, api/ và services/size-chart.service.js của feature size-chart."
               },
               {
                 "group": ["@nestjs/**", "#src/infrastructure/**", "#src/generated/**"],
@@ -4694,6 +5688,15 @@
                   "!#src/modules/catalog/product-option/services/product-option.service.js"
                 ],
                 "message": "Luật 6: feature pricing chỉ import models/, api/ và services/product-option.service.js của feature product-option."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/size-chart/**",
+                  "!#src/modules/catalog/size-chart/models/**",
+                  "!#src/modules/catalog/size-chart/api/**",
+                  "!#src/modules/catalog/size-chart/services/size-chart.service.js"
+                ],
+                "message": "Luật 6: feature pricing chỉ import models/, api/ và services/size-chart.service.js của feature size-chart."
               },
               {
                 "group": ["#src/generated/**", "nestjs-cls", "@nestjs-cls/**"],
@@ -4846,6 +5849,15 @@
                 "message": "Luật 6: feature pricing chỉ import models/, api/ và services/product-option.service.js của feature product-option."
               },
               {
+                "group": [
+                  "#src/modules/catalog/size-chart/**",
+                  "!#src/modules/catalog/size-chart/models/**",
+                  "!#src/modules/catalog/size-chart/api/**",
+                  "!#src/modules/catalog/size-chart/services/size-chart.service.js"
+                ],
+                "message": "Luật 6: feature pricing chỉ import models/, api/ và services/size-chart.service.js của feature size-chart."
+              },
+              {
                 "group": ["nestjs-cls", "@nestjs-cls/**"],
                 "message": "Luật 2: services/ không import nestjs-cls; đi qua Port."
               }
@@ -4959,6 +5971,15 @@
                 "message": "Luật 6: feature pricing chỉ import models/, api/ và services/product-option.service.js của feature product-option."
               },
               {
+                "group": [
+                  "#src/modules/catalog/size-chart/**",
+                  "!#src/modules/catalog/size-chart/models/**",
+                  "!#src/modules/catalog/size-chart/api/**",
+                  "!#src/modules/catalog/size-chart/services/size-chart.service.js"
+                ],
+                "message": "Luật 6: feature pricing chỉ import models/, api/ và services/size-chart.service.js của feature size-chart."
+              },
+              {
                 "group": ["#src/generated/**"],
                 "message": "Luật 4: admin/, storefront/, api/ không import Prisma generated."
               }
@@ -5066,6 +6087,15 @@
                   "!#src/modules/catalog/product-option/services/product-option.service.js"
                 ],
                 "message": "Luật 6: feature pricing chỉ import models/, api/ và services/product-option.service.js của feature product-option."
+              },
+              {
+                "group": [
+                  "#src/modules/catalog/size-chart/**",
+                  "!#src/modules/catalog/size-chart/models/**",
+                  "!#src/modules/catalog/size-chart/api/**",
+                  "!#src/modules/catalog/size-chart/services/size-chart.service.js"
+                ],
+                "message": "Luật 6: feature pricing chỉ import models/, api/ và services/size-chart.service.js của feature size-chart."
               },
               {
                 "group": [

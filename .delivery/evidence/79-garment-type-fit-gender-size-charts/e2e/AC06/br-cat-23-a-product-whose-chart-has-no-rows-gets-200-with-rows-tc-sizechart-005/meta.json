@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "BR-CAT-23: a product whose chart has no rows gets 200 with rows [] [TC-SIZECHART-005]",
+  "title": "BR-CAT-23: a product whose chart has no rows gets 200 with rows [] [TC-SIZECHART-005]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-17T12:59:57.349Z"
+}

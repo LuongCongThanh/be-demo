@@ -1,0 +1,120 @@
+{
+  "acs": [
+    {
+      "id": "AC01",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit",
+        "component"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "A product created without garment type and fit returns both as null"
+      ]
+    },
+    {
+      "id": "AC02",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit",
+        "component"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "Create and update store and return garmentType and fit",
+        "UNISEX or KIDS with a garment type returns 400 and saves nothing",
+        "MEN or WOMEN with a garment type is accepted; any gender without a garment type is accepted"
+      ]
+    },
+    {
+      "id": "AC03",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit",
+        "component"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "A DRAFT without fit saves",
+        "Moving to ACTIVE without fit when garment type is not SUIT returns 400",
+        "SUIT without fit may become ACTIVE",
+        "Unarchive without fit returns 400",
+        "Clearing fit of an ACTIVE product returns 400",
+        "A fit outside SLIM/REGULAR/LOOSE returns 400"
+      ]
+    },
+    {
+      "id": "AC04",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit",
+        "component"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "Public product responses carry garmentType and fit"
+      ]
+    },
+    {
+      "id": "AC05",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit",
+        "component"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "Admin upserts a row and reads it back in cm",
+        "Staff reads but gets 403 on write",
+        "A value not a positive multiple of 0.5, a missing or an extra column returns 400",
+        "SUIT or a gender other than MEN/WOMEN returns 400",
+        "A hidden size keeps its row"
+      ]
+    },
+    {
+      "id": "AC06",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit",
+        "component"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "A buyer reads the chart of a visible product by its garment type and gender, hidden sizes left out",
+        "A product without garment type returns 404"
+      ]
+    },
+    {
+      "id": "AC07",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "lint, typecheck, unit and e2e pass; migrate diff is empty; swagger check passes"
+      ]
+    }
+  ]
+}

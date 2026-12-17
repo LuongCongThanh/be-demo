@@ -2,12 +2,26 @@ import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { PrismaService } from '#src/infrastructure/database/prisma.service.js';
+import type { Fit, GarmentType, Gender, ProductStatus } from '#src/generated/prisma/enums.js';
 
 export interface CatalogVariantOptions {
   price?: number;
   stock?: number;
   sizeId?: string;
   colorId?: string;
+}
+
+export interface SizeFixtureOptions {
+  isHidden?: boolean;
+  sortOrder?: number;
+}
+
+export interface ProductRecordOptions {
+  categoryId?: string;
+  garmentType?: GarmentType | null;
+  fit?: Fit | null;
+  gender?: Gender;
+  status?: ProductStatus;
 }
 
 export interface CategoryFixtureOptions {
@@ -69,10 +83,31 @@ export class CatalogFixtures {
     return category.id;
   }
 
-  async size(): Promise<string> {
-    const size = await this.prisma.size.create({ data: { code: this.code('S'), name: `${this.prefix} size` } });
+  async size(options: SizeFixtureOptions = {}): Promise<string> {
+    const size = await this.prisma.size.create({
+      data: { code: this.code('S'), name: `${this.prefix} size`, isHidden: options.isHidden ?? false, sortOrder: options.sortOrder ?? 0 },
+    });
     this.sizeIds.push(size.id);
     return size.id;
+  }
+
+  /** Sản phẩm ghi thẳng qua Prisma (không qua luật của API), mặc định `ACTIVE`, `UNISEX`, không Loại trang phục, trong một danh mục mới. */
+  async productRecord(options: ProductRecordOptions = {}): Promise<string> {
+    const { categoryId, ...fields } = options;
+    const name = `${this.prefix} ${randomUUID()}`;
+    const product = await this.prisma.product.create({
+      data: {
+        name,
+        slug: name.toLowerCase().replace(/\s+/g, '-'),
+        categoryId: categoryId ?? (await this.category()),
+        weightGrams: 250,
+        gender: 'UNISEX',
+        status: 'ACTIVE',
+        ...fields,
+      },
+    });
+    this.productIds.push(product.id);
+    return product.id;
   }
 
   async color(): Promise<string> {
@@ -124,6 +159,7 @@ export class CatalogFixtures {
     await this.prisma.productVariant.deleteMany({ where: { id: variantId } });
     await this.prisma.productImage.deleteMany({ where: { productId: { in: this.productIds } } });
     await this.prisma.product.deleteMany({ where: { id: { in: this.productIds } } });
+    await this.prisma.sizeChartValue.deleteMany({ where: { sizeId: { in: this.sizeIds } } });
     await this.prisma.size.deleteMany({ where: { id: { in: this.sizeIds } } });
     await this.prisma.color.deleteMany({ where: { id: { in: this.colorIds } } });
     await this.prisma.category.deleteMany({ where: { id: { in: this.categoryIds } } });

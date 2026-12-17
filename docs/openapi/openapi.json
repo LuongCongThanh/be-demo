@@ -844,6 +844,26 @@
             "maxLength": 5000,
             "type": "string"
           },
+          "fit": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Fit"
+              }
+            ],
+            "description": "Required to publish any garment type except SUIT (BR-CAT-22)",
+            "example": "SLIM",
+            "nullable": true
+          },
+          "garmentType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GarmentType"
+              }
+            ],
+            "description": "Only with gender MEN or WOMEN (BR-CAT-22)",
+            "example": "SHIRT",
+            "nullable": true
+          },
           "gender": {
             "allOf": [
               {
@@ -1354,6 +1374,15 @@
         ],
         "type": "object"
       },
+      "Fit": {
+        "description": "Fit; null when not set (BR-CAT-22)",
+        "enum": [
+          "SLIM",
+          "REGULAR",
+          "LOOSE"
+        ],
+        "type": "string"
+      },
       "ForgotPasswordDto": {
         "properties": {
           "email": {
@@ -1365,6 +1394,17 @@
           "email"
         ],
         "type": "object"
+      },
+      "GarmentType": {
+        "description": "Garment type; null when not set (BR-CAT-22)",
+        "enum": [
+          "JACKET",
+          "TROUSERS",
+          "WAISTCOAT",
+          "SHIRT",
+          "SUIT"
+        ],
+        "type": "string"
       },
       "Gender": {
         "enum": [
@@ -1942,6 +1982,24 @@
             "nullable": true,
             "type": "string"
           },
+          "fit": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Fit"
+              }
+            ],
+            "description": "Fit; null when not set (BR-CAT-22)",
+            "nullable": true
+          },
+          "garmentType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GarmentType"
+              }
+            ],
+            "description": "Garment type; null when not set (BR-CAT-22)",
+            "nullable": true
+          },
           "gender": {
             "allOf": [
               {
@@ -2002,6 +2060,8 @@
           "description",
           "weightGrams",
           "gender",
+          "garmentType",
+          "fit",
           "status",
           "publishedAt",
           "createdAt",
@@ -2023,6 +2083,24 @@
           "description": {
             "nullable": true,
             "type": "string"
+          },
+          "fit": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Fit"
+              }
+            ],
+            "description": "Fit; null when not set (BR-CAT-22)",
+            "nullable": true
+          },
+          "garmentType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GarmentType"
+              }
+            ],
+            "description": "Garment type; null when not set (BR-CAT-22)",
+            "nullable": true
           },
           "gender": {
             "allOf": [
@@ -2095,6 +2173,8 @@
           "description",
           "weightGrams",
           "gender",
+          "garmentType",
+          "fit",
           "status",
           "publishedAt",
           "createdAt",
@@ -2119,6 +2199,24 @@
           "description": {
             "nullable": true,
             "type": "string"
+          },
+          "fit": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Fit"
+              }
+            ],
+            "description": "Fit; null when not set (BR-CAT-22)",
+            "nullable": true
+          },
+          "garmentType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GarmentType"
+              }
+            ],
+            "description": "Garment type; null when not set (BR-CAT-22)",
+            "nullable": true
           },
           "gender": {
             "allOf": [
@@ -2166,6 +2264,8 @@
           "description",
           "weightGrams",
           "gender",
+          "garmentType",
+          "fit",
           "status",
           "publishedAt",
           "createdAt",
@@ -2410,6 +2510,101 @@
         ],
         "type": "object"
       },
+      "SizeChartResponseDto": {
+        "properties": {
+          "columns": {
+            "example": [
+              "CHEST",
+              "WAIST",
+              "SHOULDER_WIDTH",
+              "SLEEVE_LENGTH"
+            ],
+            "items": {
+              "enum": [
+                "CHEST",
+                "WAIST",
+                "HIP",
+                "SHOULDER_WIDTH",
+                "SLEEVE_LENGTH",
+                "INSEAM",
+                "NECK"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "garmentType": {
+            "enum": [
+              "JACKET",
+              "TROUSERS",
+              "WAISTCOAT",
+              "SHIRT"
+            ],
+            "example": "JACKET",
+            "type": "string"
+          },
+          "gender": {
+            "enum": [
+              "MEN",
+              "WOMEN"
+            ],
+            "example": "MEN",
+            "type": "string"
+          },
+          "rows": {
+            "description": "Sizes with a row, in size display order",
+            "items": {
+              "$ref": "#/components/schemas/SizeChartRowResponseDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "garmentType",
+          "gender",
+          "columns",
+          "rows"
+        ],
+        "type": "object"
+      },
+      "SizeChartRowResponseDto": {
+        "properties": {
+          "code": {
+            "example": "M",
+            "type": "string"
+          },
+          "isHidden": {
+            "description": "The size is hidden from the storefront; its row is kept",
+            "type": "boolean"
+          },
+          "name": {
+            "example": "Size M",
+            "type": "string"
+          },
+          "sizeId": {
+            "type": "string"
+          },
+          "values": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "Body measurements in cm (steps of 0.5), keyed by column",
+            "example": {
+              "CHEST": 96.5,
+              "WAIST": 82
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "sizeId",
+          "code",
+          "name",
+          "isHidden",
+          "values"
+        ],
+        "type": "object"
+      },
       "SizeResponseDto": {
         "properties": {
           "code": {
@@ -2548,6 +2743,24 @@
             "nullable": true,
             "type": "string"
           },
+          "fit": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Fit"
+              }
+            ],
+            "description": "Fit; null when not set (BR-CAT-22)",
+            "nullable": true
+          },
+          "garmentType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GarmentType"
+              }
+            ],
+            "description": "Garment type; null when not set (BR-CAT-22)",
+            "nullable": true
+          },
           "gender": {
             "allOf": [
               {
@@ -2608,12 +2821,104 @@
           "description",
           "weightGrams",
           "gender",
+          "garmentType",
+          "fit",
           "status",
           "publishedAt",
           "createdAt",
           "updatedAt",
           "variants",
           "images"
+        ],
+        "type": "object"
+      },
+      "StorefrontSizeChartResponseDto": {
+        "properties": {
+          "columns": {
+            "example": [
+              "CHEST",
+              "WAIST",
+              "SHOULDER_WIDTH",
+              "SLEEVE_LENGTH"
+            ],
+            "items": {
+              "enum": [
+                "CHEST",
+                "WAIST",
+                "HIP",
+                "SHOULDER_WIDTH",
+                "SLEEVE_LENGTH",
+                "INSEAM",
+                "NECK"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "garmentType": {
+            "enum": [
+              "JACKET",
+              "TROUSERS",
+              "WAISTCOAT",
+              "SHIRT"
+            ],
+            "example": "JACKET",
+            "type": "string"
+          },
+          "gender": {
+            "enum": [
+              "MEN",
+              "WOMEN"
+            ],
+            "example": "MEN",
+            "type": "string"
+          },
+          "rows": {
+            "description": "Visible sizes with a row, in size display order",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontSizeChartRowResponseDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "garmentType",
+          "gender",
+          "columns",
+          "rows"
+        ],
+        "type": "object"
+      },
+      "StorefrontSizeChartRowResponseDto": {
+        "properties": {
+          "code": {
+            "example": "M",
+            "type": "string"
+          },
+          "name": {
+            "example": "Size M",
+            "type": "string"
+          },
+          "sizeId": {
+            "type": "string"
+          },
+          "values": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "Body measurements in cm (steps of 0.5), keyed by column",
+            "example": {
+              "CHEST": 96.5,
+              "WAIST": 82
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "sizeId",
+          "code",
+          "name",
+          "values"
         ],
         "type": "object"
       },
@@ -2855,6 +3160,26 @@
             "maxLength": 5000,
             "type": "string"
           },
+          "fit": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Fit"
+              }
+            ],
+            "description": "null clears it (BR-CAT-22)",
+            "example": "SLIM",
+            "nullable": true
+          },
+          "garmentType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GarmentType"
+              }
+            ],
+            "description": "null clears it (BR-CAT-22)",
+            "example": "SHIRT",
+            "nullable": true
+          },
           "gender": {
             "allOf": [
               {
@@ -3017,6 +3342,27 @@
             "type": "number"
           }
         },
+        "type": "object"
+      },
+      "UpsertSizeChartRowDto": {
+        "properties": {
+          "values": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "Every column of the garment type, in cm (positive, steps of 0.5)",
+            "example": {
+              "CHEST": 96.5,
+              "SHOULDER_WIDTH": 45,
+              "SLEEVE_LENGTH": 63.5,
+              "WAIST": 82
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "values"
+        ],
         "type": "object"
       },
       "UserStatus": {
@@ -7168,6 +7514,325 @@
         ]
       }
     },
+    "/api/v1/admin/size-charts/{garmentType}/{gender}": {
+      "get": {
+        "operationId": "AdminSizeChartController_getChart_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "garmentType",
+            "required": true,
+            "schema": {
+              "enum": [
+                "JACKET",
+                "TROUSERS",
+                "WAISTCOAT",
+                "SHIRT"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "gender",
+            "required": true,
+            "schema": {
+              "enum": [
+                "MEN",
+                "WOMEN"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SizeChartResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "SUIT or a gender other than MEN/WOMEN has no size chart"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read the size chart of a garment type and gender, hidden sizes included (STAFF/ADMIN)",
+        "tags": [
+          "Admin CMS — Size charts"
+        ]
+      }
+    },
+    "/api/v1/admin/size-charts/{garmentType}/{gender}/sizes/{sizeId}": {
+      "delete": {
+        "operationId": "AdminSizeChartController_deleteRow_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "garmentType",
+            "required": true,
+            "schema": {
+              "enum": [
+                "JACKET",
+                "TROUSERS",
+                "WAISTCOAT",
+                "SHIRT"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "gender",
+            "required": true,
+            "schema": {
+              "enum": [
+                "MEN",
+                "WOMEN"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "sizeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "The size has no row in this chart"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove one size row from the size chart (ADMIN only)",
+        "tags": [
+          "Admin CMS — Size charts"
+        ]
+      },
+      "put": {
+        "operationId": "AdminSizeChartController_upsertRow_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "garmentType",
+            "required": true,
+            "schema": {
+              "enum": [
+                "JACKET",
+                "TROUSERS",
+                "WAISTCOAT",
+                "SHIRT"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "gender",
+            "required": true,
+            "schema": {
+              "enum": [
+                "MEN",
+                "WOMEN"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "sizeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertSizeChartRowDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SizeChartResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing or extra column, or a value that is not a positive multiple of 0.5 cm"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Size not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set every measurement of one size row, hidden sizes included; returns the chart (ADMIN only)",
+        "tags": [
+          "Admin CMS — Size charts"
+        ]
+      }
+    },
     "/api/v1/admin/sizes": {
       "get": {
         "operationId": "AdminProductOptionController_listSizes_v1",
@@ -10734,6 +11399,67 @@
         ]
       }
     },
+    "/api/v1/products/{id}/size-chart": {
+      "get": {
+        "operationId": "SizeChartController_getProductChart_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontSizeChartResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Product not found, or it has no garment type or is a SUIT"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "summary": "Get the size chart of an ACTIVE product by its garment type and gender (public)",
+        "tags": [
+          "Storefront — Products"
+        ]
+      }
+    },
     "/api/v1/products/{id}/variants": {
       "get": {
         "operationId": "ProductController_findAllVariants_v1",
@@ -10956,6 +11682,10 @@
     {
       "description": "Manage shared size lists and color palettes — writes gated to ADMIN",
       "name": "Admin CMS — Sizes & Colors"
+    },
+    {
+      "description": "Size chart per garment type and gender (MEN/WOMEN, no SUIT), one row per size in cm — reads STAFF/ADMIN, writes ADMIN",
+      "name": "Admin CMS — Size charts"
     },
     {
       "description": "Time-boxed sale prices per variant (no overlap per variant); upcoming editable, active only its end, ended read-only (needs PRICING_SALE_PRICE_*)",

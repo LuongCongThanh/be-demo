@@ -8,6 +8,12 @@ export type VariantStatus = (typeof VariantStatus)[keyof typeof VariantStatus];
 export const Gender = { MEN: 'MEN', WOMEN: 'WOMEN', KIDS: 'KIDS', UNISEX: 'UNISEX' } as const;
 export type Gender = (typeof Gender)[keyof typeof Gender];
 
+export const GarmentType = { JACKET: 'JACKET', TROUSERS: 'TROUSERS', WAISTCOAT: 'WAISTCOAT', SHIRT: 'SHIRT', SUIT: 'SUIT' } as const;
+export type GarmentType = (typeof GarmentType)[keyof typeof GarmentType];
+
+export const Fit = { SLIM: 'SLIM', REGULAR: 'REGULAR', LOOSE: 'LOOSE' } as const;
+export type Fit = (typeof Fit)[keyof typeof Fit];
+
 export interface Product {
   id: string;
   categoryId: string;
@@ -16,6 +22,8 @@ export interface Product {
   description: string | null;
   weightGrams: number;
   gender: Gender;
+  garmentType: GarmentType | null;
+  fit: Fit | null;
   status: ProductStatus;
   publishedAt: Date | null;
   createdAt: Date;

@@ -12,6 +12,33 @@ enum Gender {
   UNISEX
 }
 
+// Loại trang phục của Sản phẩm (BR-CAT-22); trống được.
+enum GarmentType {
+  JACKET
+  TROUSERS
+  WAISTCOAT
+  SHIRT
+  SUIT
+}
+
+// Phom dáng của Sản phẩm (BR-CAT-22); trống được.
+enum Fit {
+  SLIM
+  REGULAR
+  LOOSE
+}
+
+// Cột của Bảng số đo: số đo cơ thể (BR-CAT-23).
+enum BodyMeasurement {
+  CHEST
+  WAIST
+  HIP
+  SHOULDER_WIDTH
+  SLEEVE_LENGTH
+  INSEAM
+  NECK
+}
+
 // Kiểu giảm của Voucher (BR-VCH-03).
 enum VoucherType {
   PERCENT

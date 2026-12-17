@@ -27,16 +27,29 @@ import { PrismaProductImageRepository } from '#src/modules/catalog/product/data/
 import { PrismaProductStorefrontRepository } from '#src/modules/catalog/product/data/prisma-product-storefront.repository.js';
 import { PrismaProductRepository } from '#src/modules/catalog/product/data/prisma-product.repository.js';
 import { ProductController } from '#src/modules/catalog/product/storefront/controllers/product.controller.js';
+import { AdminSizeChartController } from '#src/modules/catalog/size-chart/admin/controllers/admin-size-chart.controller.js';
+import { SizeChartRepository } from '#src/modules/catalog/size-chart/services/contracts/size-chart.repository.js';
+import { SizeChartService } from '#src/modules/catalog/size-chart/services/size-chart.service.js';
+import { PrismaSizeChartRepository } from '#src/modules/catalog/size-chart/data/prisma-size-chart.repository.js';
+import { SizeChartController } from '#src/modules/catalog/size-chart/storefront/controllers/size-chart.controller.js';
 import { InventoryModule } from '#src/modules/inventory/inventory.module.js';
 
 /**
- * Composition root cho product, product-option và pricing; Category có Nest module riêng (`CategoryModule`).
+ * Composition root cho product, product-option, size-chart và pricing; Category có Nest module riêng (`CategoryModule`).
  * `CatalogService` là provider duy nhất export cho module khác (cart, checkout).
  */
 @Module({
   // PassportModule cấp AuthModuleOptions cho JwtAuthGuard (@Authorize); strategy 'jwt' do AuthModule đăng ký.
   imports: [PassportModule.register({}), StorageModule, CategoryModule, InventoryModule],
-  controllers: [ProductController, AdminProductController, ProductOptionController, AdminProductOptionController, AdminSalePriceController],
+  controllers: [
+    ProductController,
+    SizeChartController,
+    AdminProductController,
+    ProductOptionController,
+    AdminProductOptionController,
+    AdminSizeChartController,
+    AdminSalePriceController,
+  ],
   providers: [
     CatalogService,
     ProductService,
@@ -44,6 +57,7 @@ import { InventoryModule } from '#src/modules/inventory/inventory.module.js';
     AdminProductVariantService,
     AdminProductImageService,
     ProductOptionService,
+    SizeChartService,
     PricingService,
     AdminSalePriceService,
     PrismaPurchasableVariantRepository,
@@ -51,12 +65,14 @@ import { InventoryModule } from '#src/modules/inventory/inventory.module.js';
     PrismaProductStorefrontRepository,
     PrismaProductImageRepository,
     PrismaProductOptionRepository,
+    PrismaSizeChartRepository,
     PrismaSalePriceRepository,
     { provide: PurchasableVariantRepository, useExisting: PrismaPurchasableVariantRepository },
     { provide: ProductRepository, useExisting: PrismaProductRepository },
     { provide: ProductStorefrontRepository, useExisting: PrismaProductStorefrontRepository },
     { provide: ProductImageRepository, useExisting: PrismaProductImageRepository },
     { provide: ProductOptionRepository, useExisting: PrismaProductOptionRepository },
+    { provide: SizeChartRepository, useExisting: PrismaSizeChartRepository },
     { provide: SalePriceRepository, useExisting: PrismaSalePriceRepository },
   ],
   exports: [CatalogService],

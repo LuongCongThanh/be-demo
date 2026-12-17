@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "BR-CAT-23: Admin sets a size row in cm and reads it back [TC-SIZECHART-001]",
+  "title": "BR-CAT-23: Admin sets a size row in cm and reads it back [TC-SIZECHART-001]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-17T12:59:57.349Z"
+}
