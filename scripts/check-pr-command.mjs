@@ -108,8 +108,10 @@ export function checkPrCommand(command, cwd, readFile = (path) => readFileSync(p
       dir = isAbsolute(words[1]) || /^[A-Za-z]:[\\/]/.test(words[1]) ? words[1] : resolve(dir, words[1]);
       continue;
     }
-    const gh = words.indexOf('gh');
-    if (gh === -1 || words[gh + 1] !== 'pr' || !['create', 'edit'].includes(words[gh + 2])) continue;
+    // `gh` must be the command word (after any `NAME=value` assignments and an `env` or `command`
+    // prefix): the same words inside a commit message or heredoc line are text, not a PR command.
+    const gh = words.findIndex((word) => !/^[A-Za-z_][A-Za-z0-9_]*=/.test(word) && word !== 'env' && word !== 'command');
+    if (words[gh] !== 'gh' || words[gh + 1] !== 'pr' || !['create', 'edit'].includes(words[gh + 2])) continue;
     const args = words.slice(gh + 3);
     const action = words[gh + 2];
     const bodyFile = optionValue(args, ['--body-file', '-F']);

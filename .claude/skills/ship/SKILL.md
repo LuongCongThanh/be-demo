@@ -10,4 +10,4 @@ Run the shared [ship flow](../../../docs/agents/flows/ship.md) (`docs/agents/flo
 This entry skill only adapts invocation to the active agent:
 
 - Step 3 uses the vendored `code-review` skill. In Claude Code an argument such as `high` may be passed as the review effort level; other agents ignore it.
-- Repository hooks (`enforce-git-workflow`, `enforce-pr-template`, `after-pr-create`) run under each agent's native hook registration. A blocking hook is a stop point: report it, never bypass it.
+- Repository hooks (`enforce-git-workflow`, `enforce-pr-template`, `check-pr-command`, `after-pr-create`) run under each agent's native hook registration. A blocking hook is a stop point: report it, never bypass it.
