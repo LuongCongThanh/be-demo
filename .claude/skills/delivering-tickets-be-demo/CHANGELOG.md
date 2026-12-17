@@ -2,6 +2,16 @@
 
 All changes to this skill. Versions follow semver; the `version` in `SKILL.md` frontmatter matches the latest entry.
 
+## 0.2.1
+
+### Changed: runs on delivering-tickets 0.2.2
+
+- Needs the base skill 0.2.2 or newer. Config `paths.overlay` names this file, so the base's `start-run` tells the agent to read it in every phase, also when the base skill was started directly. `start-run` also prints `DOCS` lines for the project docs each phase reads (`docs.standards`, `docs.testing`, `docs.domain`, `docs.ticketFlow`, `docs.prTemplate`).
+- A rejected push in phase 7 rebases through config `git.pushRejected: "rebase"` instead of a rule in this file.
+- Phase 1 and phase 6 read the ticket file the way `docs/agents/issue-tracker.md` describes. While a ticket is delivered, the base's phases replace `docs/agents/execution-workflow.md`.
+- Config `commands.testExclude` and `commands.e2eExclude` leave out the tests the user accepted red (`state.acceptedRedTests`); before, an accepted red unit test still failed the slice check.
+- From base 0.2.2: `slice-gate --label verify` / `review-rN` is red when a changed spec under `test/` holds a test id from the plan's E2E or Visual column and was not passed with `--specs`. Pass every changed spec.
+
 ## 0.2.0
 
 ### Changed: a be-demo overlay on the shared skill

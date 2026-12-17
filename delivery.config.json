@@ -9,7 +9,8 @@
     "commitFormat": "<type>(<scope>): <description>",
     "exemptSubjectPattern": "^(Merge |Revert |fixup! |squash! |amend! )",
     "commitLanguage": "en",
-    "flow": "pr"
+    "flow": "pr",
+    "pushRejected": "rebase"
   },
   "commands": {
     "lint": "npm run lint",
@@ -18,8 +19,10 @@
     "typecheck": "npm run typecheck",
     "test": "npm run test",
     "testFiles": "npx vitest run {files}",
+    "testExclude": "-t \"^(?!.*({pattern}))\"",
     "e2e": "npm run test:e2e",
     "e2eSpecs": "npx vitest run --config ./vitest.config.e2e.ts {specs}",
+    "e2eExclude": "-t \"^(?!.*({pattern}))\"",
     "dev": "npm run start:dev"
   },
   "testFilePattern": "(\\.|-)(test|spec)\\.ts$",
@@ -91,7 +94,8 @@
     "retroQueue": ".delivery/retro-queue.md",
     "adr": "docs/canonical/adr",
     "hooks": ".delivery/hooks",
-    "onboarding": ".delivery/onboarding.md"
+    "onboarding": ".delivery/onboarding.md",
+    "overlay": ".agents/skills/delivering-tickets-be-demo/SKILL.md"
   },
   "glossaryPath": "GLOSSARY.md",
   "docs": {

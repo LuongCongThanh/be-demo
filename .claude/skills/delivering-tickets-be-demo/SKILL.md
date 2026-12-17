@@ -2,7 +2,7 @@
 name: delivering-tickets-be-demo
 description: Deliver or resume one be-demo ticket end to end, spec through PR, by running the shared delivering-tickets skill with this repository's rules on top. Use it instead of delivering-tickets whenever the user names a ticket to work on in this repository ("làm ticket 104", "làm tiếp #45", "deliver docs/supporting/plan/tasks/todo/<file>.md"). A code review with no ticket to deliver is out of scope.
 argument-hint: <ticket-url-or-key-or-file> [spec|plan|code|test-real|verify|review|ship|done] [--lite|--full] [--onboard] | --update
-version: 0.2.0
+version: 0.2.1
 ---
 
 # delivering-tickets-be-demo
@@ -12,7 +12,7 @@ The **base** skill `delivering-tickets` holds the whole flow: phases, gates, sta
 ## Base
 
 1. The base lives at `~/.agents/skills/delivering-tickets/` (Windows: `%USERPROFILE%\.agents\skills\delivering-tickets\`). Read its `SKILL.md` and run it as written, with `<skill>` meaning that folder, never this one.
-2. Its frontmatter `version` must be 0.2.0 or newer. Folder missing → ask the user to install the base globally and start again:
+2. Its frontmatter `version` must be 0.2.2 or newer. Folder missing → ask the user to install the base globally and start again:
 
    ```bash
    curl -fsSL https://raw.githubusercontent.com/LuongCongThanh/delivery-ticket/main/install.sh | bash
@@ -22,7 +22,11 @@ The **base** skill `delivering-tickets` holds the whole flow: phases, gates, sta
 
 ## be-demo rules
 
-**Ticket source.** Tickets live in `docs/supporting/plan/tasks/{todo,done,wontfix}/`, exactly one file per ticket number (`pr-policy` R15). The skill's spec, plan and report go to `.delivery/tickets/<KEY>/` (config `paths.tickets`); the ticket file itself only changes status by `docs/agents/ticket-flow.md`.
+**This file reaches every phase.** Config `paths.overlay` names it, so the base's `start-run` prints `READ` for it even when the base skill was started directly; where the two differ, this file wins.
+
+**Workflow.** While a ticket is delivered, the base's phases replace `docs/agents/execution-workflow.md` (config `docs.executionWorkflow`): do not run its grill, spec or implement steps on top. That workflow stays for work that is not a ticket.
+
+**Ticket source.** Tickets live in `docs/supporting/plan/tasks/{todo,done,wontfix}/`, exactly one file per ticket number (`pr-policy` R15). Phase 1 reads the ticket file and its status the way `docs/agents/issue-tracker.md` (config `docs.issueTracker`) describes; the file changes status only by `docs/agents/ticket-flow.md`, in phase 6. The skill's spec, plan and report go to `.delivery/tickets/<KEY>/` (config `paths.tickets`).
 
 **Throwaway worktree (phase 3, a red test outside the slice).** `AGENTS.md` → *Git Worktree Policy* comes first: ask the user (*Needs user*) before `git worktree add`, with the failing test and its output. On a no, the user decides from that evidence whether the test goes to `state.acceptedRedTests`.
 
@@ -34,7 +38,7 @@ The **base** skill `delivering-tickets` holds the whole flow: phases, gates, sta
 - Subject: Conventional Commit (config `git.commitFormat`), English, at most 90 characters (`docs/agents/git-flow.md` §4: squash adds ` (#PR)`), ending with the ticket number in parentheses so the base's `check-ship` finds it: `feat(catalog): reject non-leaf category on product create (118)`.
 - Commits, PR title and PR body credit the human contributor only: the commit-msg hook and CI (`scripts/git-policy.mjs`) reject AI attribution and trailers.
 - Before the first push of the PR: `git fetch origin dev && git rebase origin/dev`, rerun the slice check on files the rebase touched, then push; a branch already on origin is pushed with `git push --force-with-lease`.
-- Push rejected in phase 7 → `git fetch origin` then `git rebase origin/<branch>` (in place of the base's `git pull --no-rebase`); conflicts are resolved the base's way.
+- Push rejected in phase 7 → rebase (config `git.pushRejected: "rebase"`); conflicts are resolved the base's way.
 
 **PR (phase 6, `git.flow: "pr"`).** Title type follows the code, never `docs` or `test`: the PR carries `.delivery/` files, which `scripts/git-policy.mjs` counts as code. Body from `.github/pull_request_template.md`, written to a file and checked with `TITLE="<PR title>" bash scripts/check-pr-body.sh <file>` before `gh pr create --base dev --body-file <file>`. CI's `pr-policy` (R12–R16) checks the branch, the commits and the ticket file; R16 warns while the ticket is not `done`: the base's closing commit clears it, and only a PR that delivers part of the ticket keeps it.
 
