@@ -37,6 +37,12 @@ describe('ProductService (storefront)', () => {
     expect(result.variants[0]).not.toHaveProperty('sizeId');
   });
 
+  it('BR-CAT-22: findOne returns garmentType and fit [TC-GARMENT-006]', async () => {
+    prisma.product.findFirst.mockResolvedValue({ id: 'p1', garmentType: 'SHIRT', fit: 'SLIM', variants: [], images: [] });
+
+    expect(await service.findOne('p1')).toMatchObject({ garmentType: 'SHIRT', fit: 'SLIM' });
+  });
+
   it('findOne throws 404 for a hidden or missing product', async () => {
     prisma.product.findFirst.mockResolvedValue(null);
     await expect(service.findOne('p1')).rejects.toThrow(NotFoundError);

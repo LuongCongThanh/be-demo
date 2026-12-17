@@ -1,4 +1,6 @@
 import type {
+  Fit,
+  GarmentType,
   Gender,
   Product,
   ProductStatus,
@@ -15,6 +17,8 @@ export interface NewProduct {
   description?: string;
   weightGrams: number;
   gender: Gender;
+  garmentType?: GarmentType | null;
+  fit?: Fit | null;
 }
 
 export type ProductChanges = Partial<Omit<NewProduct, 'slug'>> & {

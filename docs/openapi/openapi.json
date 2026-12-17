@@ -844,6 +844,24 @@
             "maxLength": 5000,
             "type": "string"
           },
+          "fit": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Fit"
+              }
+            ],
+            "description": "Required to publish any garment type except SUIT (BR-CAT-22)",
+            "example": "SLIM"
+          },
+          "garmentType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GarmentType"
+              }
+            ],
+            "description": "Only with gender MEN or WOMEN (BR-CAT-22)",
+            "example": "SHIRT"
+          },
           "gender": {
             "allOf": [
               {
@@ -1354,6 +1372,15 @@
         ],
         "type": "object"
       },
+      "Fit": {
+        "description": "Fit; null when not set (BR-CAT-22)",
+        "enum": [
+          "SLIM",
+          "REGULAR",
+          "LOOSE"
+        ],
+        "type": "string"
+      },
       "ForgotPasswordDto": {
         "properties": {
           "email": {
@@ -1365,6 +1392,17 @@
           "email"
         ],
         "type": "object"
+      },
+      "GarmentType": {
+        "description": "Garment type; null when not set (BR-CAT-22)",
+        "enum": [
+          "JACKET",
+          "TROUSERS",
+          "WAISTCOAT",
+          "SHIRT",
+          "SUIT"
+        ],
+        "type": "string"
       },
       "Gender": {
         "enum": [
@@ -1942,6 +1980,24 @@
             "nullable": true,
             "type": "string"
           },
+          "fit": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Fit"
+              }
+            ],
+            "description": "Fit; null when not set (BR-CAT-22)",
+            "nullable": true
+          },
+          "garmentType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GarmentType"
+              }
+            ],
+            "description": "Garment type; null when not set (BR-CAT-22)",
+            "nullable": true
+          },
           "gender": {
             "allOf": [
               {
@@ -2002,6 +2058,8 @@
           "description",
           "weightGrams",
           "gender",
+          "garmentType",
+          "fit",
           "status",
           "publishedAt",
           "createdAt",
@@ -2023,6 +2081,24 @@
           "description": {
             "nullable": true,
             "type": "string"
+          },
+          "fit": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Fit"
+              }
+            ],
+            "description": "Fit; null when not set (BR-CAT-22)",
+            "nullable": true
+          },
+          "garmentType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GarmentType"
+              }
+            ],
+            "description": "Garment type; null when not set (BR-CAT-22)",
+            "nullable": true
           },
           "gender": {
             "allOf": [
@@ -2095,6 +2171,8 @@
           "description",
           "weightGrams",
           "gender",
+          "garmentType",
+          "fit",
           "status",
           "publishedAt",
           "createdAt",
@@ -2119,6 +2197,24 @@
           "description": {
             "nullable": true,
             "type": "string"
+          },
+          "fit": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Fit"
+              }
+            ],
+            "description": "Fit; null when not set (BR-CAT-22)",
+            "nullable": true
+          },
+          "garmentType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GarmentType"
+              }
+            ],
+            "description": "Garment type; null when not set (BR-CAT-22)",
+            "nullable": true
           },
           "gender": {
             "allOf": [
@@ -2166,6 +2262,8 @@
           "description",
           "weightGrams",
           "gender",
+          "garmentType",
+          "fit",
           "status",
           "publishedAt",
           "createdAt",
@@ -2548,6 +2646,24 @@
             "nullable": true,
             "type": "string"
           },
+          "fit": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Fit"
+              }
+            ],
+            "description": "Fit; null when not set (BR-CAT-22)",
+            "nullable": true
+          },
+          "garmentType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GarmentType"
+              }
+            ],
+            "description": "Garment type; null when not set (BR-CAT-22)",
+            "nullable": true
+          },
           "gender": {
             "allOf": [
               {
@@ -2608,6 +2724,8 @@
           "description",
           "weightGrams",
           "gender",
+          "garmentType",
+          "fit",
           "status",
           "publishedAt",
           "createdAt",
@@ -2854,6 +2972,26 @@
             "example": "Áo thun cotton 100%, form rộng.",
             "maxLength": 5000,
             "type": "string"
+          },
+          "fit": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Fit"
+              }
+            ],
+            "description": "null clears it (BR-CAT-22)",
+            "example": "SLIM",
+            "nullable": true
+          },
+          "garmentType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GarmentType"
+              }
+            ],
+            "description": "null clears it (BR-CAT-22)",
+            "example": "SHIRT",
+            "nullable": true
           },
           "gender": {
             "allOf": [

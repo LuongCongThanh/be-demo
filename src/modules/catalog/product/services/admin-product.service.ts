@@ -11,6 +11,7 @@ import {
   type NewProduct,
   type ProductChanges,
 } from '#src/modules/catalog/product/services/contracts/product.repository.js';
+import { assertGarmentGender, assertGarmentState } from '#src/modules/catalog/product/models/product-garment.rules.js';
 import type { Product, ProductStatus } from '#src/modules/catalog/product/models/product.model.js';
 import type { ImageResponseDto } from '#src/modules/catalog/product/api/dto/image-response.dto.js';
 import { toImageResponse } from '#src/modules/catalog/product/api/mappers/product-image.mapper.js';
@@ -40,6 +41,7 @@ export class AdminProductService {
 
   /** Gán Sản phẩm chỉ vào Danh mục lá, dưới khoá cây Danh mục (ADR 0033). */
   async create(dto: CreateProductInput): Promise<Product> {
+    assertGarmentGender({ garmentType: dto.garmentType ?? null, gender: dto.gender });
     return this.transactionRunner.run(async () => {
       await this.categories.lockLeafForAssignment(dto.categoryId);
       const slug = await this.uniqueSlug(dto.name);
@@ -83,6 +85,12 @@ export class AdminProductService {
     const { id } = current;
     const { status, ...fields } = dto;
     const changes: ProductChanges = { ...fields, ...this.statusChange(current, status) };
+    assertGarmentState({
+      garmentType: dto.garmentType === undefined ? current.garmentType : dto.garmentType,
+      fit: dto.fit === undefined ? current.fit : dto.fit,
+      gender: dto.gender ?? current.gender,
+      status: changes.status ?? current.status,
+    });
     if (dto.name) {
       changes.slug = await this.uniqueSlug(dto.name, id);
     }
@@ -100,6 +108,7 @@ export class AdminProductService {
     if (current.status === 'DRAFT') {
       throw new InvalidInputError('A DRAFT product is not archived — publish it by setting status ACTIVE');
     }
+    assertGarmentState({ ...current, status: 'ACTIVE' });
     return this.transition(id, 'ACTIVE');
   }
 

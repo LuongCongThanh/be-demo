@@ -97,7 +97,7 @@ describe('Products — Admin CMS (e2e)', () => {
       .set(auth(adminToken))
       .send({ name: unique('Product'), categoryId, weightGrams: 250, gender: 'UNISEX', ...extra })
       .expect(201);
-    return res.body as { id: string; status: string; publishedAt: string | null };
+    return res.body as { id: string; status: string; publishedAt: string | null; garmentType: string | null; fit: string | null };
   }
 
   async function createVariant(productId: string, extra: Record<string, unknown> = {}) {
@@ -250,6 +250,69 @@ describe('Products — Admin CMS (e2e)', () => {
 
     it('anonymous write returns 401', async () => {
       await request(server()).post('/api/v1/admin/products').send({}).expect(401);
+    });
+  });
+
+  describe('garment type and fit (BR-CAT-22)', () => {
+    const patch = (id: string, body: Record<string, unknown>) =>
+      request(server()).patch(`/api/v1/admin/products/${id}`).set(auth(adminToken)).send(body);
+
+    it('BR-CAT-22: a product created without garment type and fit returns null, null [TC-GARMENT-001]', async () => {
+      const product = await createProduct();
+      expect(product).toMatchObject({ garmentType: null, fit: null });
+    });
+
+    it('BR-CAT-22: create and update return garmentType and fit [TC-GARMENT-002]', async () => {
+      const product = await createProduct({ gender: 'WOMEN', garmentType: 'SHIRT', fit: 'SLIM' });
+      expect(product).toMatchObject({ garmentType: 'SHIRT', fit: 'SLIM' });
+
+      const res = await patch(product.id, { fit: 'LOOSE' }).expect(200);
+      expect(res.body).toMatchObject({ garmentType: 'SHIRT', fit: 'LOOSE' });
+      const cleared = await patch(product.id, { garmentType: null, fit: null }).expect(200);
+      expect(cleared.body).toMatchObject({ garmentType: null, fit: null });
+    });
+
+    it.each(['UNISEX', 'KIDS'])('BR-CAT-22: gender %s with a garment type is 400 and not saved [TC-GARMENT-003]', async (gender) => {
+      const name = unique('Garment');
+      await request(server())
+        .post('/api/v1/admin/products')
+        .set(auth(adminToken))
+        .send({ name, categoryId, weightGrams: 250, gender, garmentType: 'JACKET' })
+        .expect(400);
+      expect(await prisma.product.count({ where: { name } })).toBe(0);
+
+      const product = await createProduct({ gender: 'MEN', garmentType: 'JACKET' });
+      await patch(product.id, { gender }).expect(400);
+      expect(await prisma.product.findUniqueOrThrow({ where: { id: product.id } })).toMatchObject({ gender: 'MEN' });
+    });
+
+    it('BR-CAT-22: a DRAFT without fit saves, ACTIVE without fit is 400, SUIT needs none [TC-GARMENT-004]', async () => {
+      const shirt = await createProduct({ gender: 'MEN', garmentType: 'SHIRT' });
+      await setStatus(shirt.id, 'ACTIVE').expect(400);
+      await patch(shirt.id, { status: 'ACTIVE', fit: 'REGULAR' }).expect(200);
+      await patch(shirt.id, { fit: null }).expect(400);
+      await archive(shirt.id).expect(200);
+
+      const suit = await createProduct({ gender: 'MEN', garmentType: 'SUIT' });
+      await setStatus(suit.id, 'ACTIVE').expect(200);
+    });
+
+    it('BR-CAT-22: unarchive of a product without fit is 400 [TC-GARMENT-004]', async () => {
+      const product = await createProduct({ gender: 'MEN', garmentType: 'SHIRT', fit: 'SLIM' });
+      await setStatus(product.id, 'ACTIVE').expect(200);
+      await archive(product.id).expect(200);
+      await prisma.product.update({ where: { id: product.id }, data: { fit: null } });
+      await request(server()).post(`/api/v1/admin/products/${product.id}/unarchive`).set(auth(adminToken)).expect(400);
+    });
+
+    it('BR-CAT-22: a garment type or fit outside the list is 400 [TC-GARMENT-005]', async () => {
+      await request(server())
+        .post('/api/v1/admin/products')
+        .set(auth(adminToken))
+        .send({ name: unique('Bad'), categoryId, weightGrams: 250, gender: 'MEN', garmentType: 'HAT' })
+        .expect(400);
+      const product = await createProduct({ gender: 'MEN', garmentType: 'SHIRT' });
+      await patch(product.id, { fit: 'TIGHT' }).expect(400);
     });
   });
 

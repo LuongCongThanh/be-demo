@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsEnum, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength, Min } from 'class-validator';
-import { Gender } from '#src/modules/catalog/product/models/product.model.js';
+import { Fit, GarmentType, Gender } from '#src/modules/catalog/product/models/product.model.js';
 
 export class CreateProductDto {
   @ApiProperty({ maxLength: 255, example: 'Wireless Headphones' })
@@ -34,6 +34,26 @@ export class CreateProductDto {
   })
   @IsEnum(Gender)
   gender: Gender;
+
+  @ApiPropertyOptional({
+    enum: GarmentType,
+    enumName: 'GarmentType',
+    example: GarmentType.SHIRT,
+    description: 'Only with gender MEN or WOMEN (BR-CAT-22)',
+  })
+  @IsOptional()
+  @IsEnum(GarmentType)
+  garmentType?: GarmentType | null;
+
+  @ApiPropertyOptional({
+    enum: Fit,
+    enumName: 'Fit',
+    example: Fit.SLIM,
+    description: 'Required to publish any garment type except SUIT (BR-CAT-22)',
+  })
+  @IsOptional()
+  @IsEnum(Fit)
+  fit?: Fit | null;
 
   @ApiPropertyOptional({
     maxLength: 5000,

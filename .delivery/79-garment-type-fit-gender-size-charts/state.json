@@ -1,0 +1,111 @@
+{
+  "key": "79-garment-type-fit-gender-size-charts",
+  "title": "Loại trang phục, Phom, luật Giới tính và Bảng số đo",
+  "type": "story",
+  "phase": "code",
+  "gates": {
+    "g1": "2026-12-16",
+    "g2": null
+  },
+  "bug": null,
+  "slices": [
+    {
+      "id": "S1",
+      "acs": [
+        "AC01",
+        "AC02",
+        "AC03",
+        "AC04"
+      ],
+      "dependsOn": [],
+      "status": "code",
+      "startedAt": "2026-12-16T17:39:48Z"
+    },
+    {
+      "id": "S2",
+      "acs": [
+        "AC05",
+        "AC06",
+        "AC07"
+      ],
+      "dependsOn": [
+        "S1"
+      ],
+      "status": "todo"
+    }
+  ],
+  "approvedMutations": [],
+  "devRecords": [],
+  "blocked": [],
+  "sources": {
+    "ticket": {
+      "kind": "markdown",
+      "version": "c611fd1c1066",
+      "snapshot": ".delivery/79-garment-type-fit-gender-size-charts/sources/ticket.md",
+      "sha256": "c611fd1c10661132aea4d3112cc518d4a44e6ddef9efdac4b13d1dcd3f876c16",
+      "fetchedAt": "2026-12-16T17:36:23.616Z",
+      "ref": "docs/supporting/plan/tasks/todo/79-garment-type-fit-gender-size-charts.md"
+    },
+    "spec": null,
+    "apiContract": null,
+    "businessRules": {
+      "kind": "markdown",
+      "version": "4c0a33ba28fd",
+      "snapshot": ".delivery/79-garment-type-fit-gender-size-charts/sources/businessRules.md",
+      "sha256": "4c0a33ba28fd8b700cffb266c95ea710df8d85e319d06b2dd9890b088d305e5c",
+      "fetchedAt": "2026-12-16T17:36:23.623Z",
+      "ref": "docs/canonical/business/04-business-rules.md"
+    },
+    "userStories": {
+      "kind": "markdown",
+      "version": "780773056e56",
+      "snapshot": ".delivery/79-garment-type-fit-gender-size-charts/sources/userStories.md",
+      "sha256": "780773056e5698e8b5532f08fb880a2e80b20a84605d52556ed6ee60d3753c11",
+      "fetchedAt": "2026-12-16T17:36:23.629Z",
+      "ref": "docs/canonical/business/03-user-stories.md"
+    }
+  },
+  "sinceRef": null,
+  "respecFrom": null,
+  "delta": null,
+  "userRequested": [],
+  "acceptedPreexisting": [],
+  "acceptedRedTests": [],
+  "notes": {},
+  "commits": [],
+  "sessions": [
+    {
+      "id": "4c60f3bb-648a-460c-8518-cb010756416e",
+      "agent": "claude",
+      "since": "2026-12-16T17:38:36.669Z"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "spec",
+      "to": "plan",
+      "at": "2026-12-16T17:38:36.669Z"
+    },
+    {
+      "from": "plan",
+      "to": "g1",
+      "at": "2026-12-16T17:38:36.740Z"
+    },
+    {
+      "from": "g1",
+      "to": "code",
+      "at": "2026-12-16T17:39:28.377Z"
+    }
+  ],
+  "lastTransition": {
+    "from": "g1",
+    "to": "code",
+    "at": "2026-12-16T17:39:28.377Z",
+    "reason": "G1 approved"
+  },
+  "branch": "feature/79-garment-type-fit-gender-size-charts",
+  "mode": "full",
+  "next": "S1: migration + garment rules test-first",
+  "currentSlice": "S1",
+  "pushMode": "one-commit"
+}

@@ -79,6 +79,9 @@ model Product {
   // Bắt buộc, > 0 (CHECK trong migration) — tính phí ship (BR-CAT-06).
   weightGrams Int           @map("weight_grams")
   gender      Gender        @default(UNISEX)
+  // Cả hai trống được; luật Giới tính / Phom: BR-CAT-22.
+  garmentType GarmentType?  @map("garment_type")
+  fit         Fit?
   status      ProductStatus @default(DRAFT)
   // Lần đầu chuyển sang ACTIVE; không đổi khi archive/unarchive.
   publishedAt DateTime?     @map("published_at") @db.Timestamptz(6)

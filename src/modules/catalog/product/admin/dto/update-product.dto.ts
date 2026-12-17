@@ -1,7 +1,7 @@
 import { ApiPropertyOptional, PartialType } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsEnum, IsNotEmpty, IsOptional, IsString, MaxLength, ValidateIf } from 'class-validator';
-import { Gender, ProductStatus } from '#src/modules/catalog/product/models/product.model.js';
+import { Fit, GarmentType, Gender, ProductStatus } from '#src/modules/catalog/product/models/product.model.js';
 import { CreateProductDto } from '#src/modules/catalog/product/admin/dto/create-product.dto.js';
 
 export class UpdateProductDto extends PartialType(CreateProductDto) {
@@ -23,6 +23,23 @@ export class UpdateProductDto extends PartialType(CreateProductDto) {
   @ValidateIf((_, value) => value !== undefined)
   @IsEnum(Gender)
   declare gender?: Gender;
+
+  // `null` xoá giá trị (@IsOptional coi null như vắng mặt nên lọt tới repository).
+  @ApiPropertyOptional({
+    enum: GarmentType,
+    enumName: 'GarmentType',
+    example: GarmentType.SHIRT,
+    nullable: true,
+    description: 'null clears it (BR-CAT-22)',
+  })
+  @IsOptional()
+  @IsEnum(GarmentType)
+  declare garmentType?: GarmentType | null;
+
+  @ApiPropertyOptional({ enum: Fit, enumName: 'Fit', example: Fit.SLIM, nullable: true, description: 'null clears it (BR-CAT-22)' })
+  @IsOptional()
+  @IsEnum(Fit)
+  declare fit?: Fit | null;
 
   @ApiPropertyOptional({
     enum: ProductStatus,

@@ -1,10 +1,12 @@
 import type { Prisma } from '#src/generated/prisma/client.js';
 import type {
+  Fit as PrismaFit,
+  GarmentType as PrismaGarmentType,
   Gender as PrismaGender,
   ProductStatus as PrismaProductStatus,
   VariantStatus as PrismaVariantStatus,
 } from '#src/generated/prisma/enums.js';
-import type { Gender, ProductStatus, VariantStatus } from '#src/modules/catalog/product/models/product.model.js';
+import type { Fit, GarmentType, Gender, ProductStatus, VariantStatus } from '#src/modules/catalog/product/models/product.model.js';
 
 /** Include chung cho mọi chỗ trả biến thể: kèm tên size/màu để FE không phải tra thêm. */
 export const VARIANT_INCLUDE = {
@@ -20,6 +22,8 @@ type SameValues<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : fal
 /** Lỗi biên dịch khi enum Prisma và const trong domain (dùng cho DTO/Swagger) lệch nhau. */
 export const enumsMatchPrisma: [
   SameValues<PrismaGender, Gender>,
+  SameValues<PrismaGarmentType, GarmentType>,
+  SameValues<PrismaFit, Fit>,
   SameValues<PrismaProductStatus, ProductStatus>,
   SameValues<PrismaVariantStatus, VariantStatus>,
-] = [true, true, true];
+] = [true, true, true, true, true];
