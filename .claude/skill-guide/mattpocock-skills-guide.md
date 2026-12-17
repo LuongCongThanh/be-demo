@@ -1,6 +1,6 @@
 # Matt Pocock Skills — guide
 
-> **Phiên bản:** plugin 1.3.2. Môi trường này có 39 skill từ `mattpocock/skills`: 27 skill trong plugin, 4 skill misc cài riêng và 8 skill in-progress. Xem [repo và changelog upstream](https://github.com/mattpocock/skills).
+> **Phiên bản:** danh mục theo nhánh `main` của `mattpocock/skills` tại commit `0cf239c` (2026-12-16), gồm 39 skill: 27 skill trong plugin, 3 skill misc và 9 skill in-progress. Bản phát hành mới nhất là plugin 1.3.2; các thay đổi chưa phát hành nằm ở mục [Thay đổi trên `main` sau 1.3.2](#thay-đổi-trên-main-sau-132). Xem [repo và changelog upstream](https://github.com/mattpocock/skills).
 
 ## Chọn workflow
 
@@ -12,7 +12,31 @@
 - **Hoàn tất thay đổi:** `code-review` kiểm tra diff, `pr` cấu trúc body, `retro` đề xuất cải thiện môi trường làm việc.
 - **Chưa biết chọn skill nào:** `ask-matt` định tuyến tới skill/flow phù hợp.
 
-Với Claude Code, skill của plugin có thể gọi theo dạng `/mattpocock-skills:<skill>`. Skill `user-invoked` cần được gọi trực tiếp; skill `model-invocable` có thể được agent tự chọn khi phù hợp. Riêng `software-factory`, upstream đánh dấu user-invoked, nhưng bản local đã bỏ `disable-model-invocation` để cho phép tự kích hoạt; cập nhật upstream có thể ghi đè thay đổi này.
+Với Claude Code, skill của plugin có thể gọi theo dạng `/mattpocock-skills:<skill>`. Skill `user-invoked` cần được gọi trực tiếp; skill `model-invocable` có thể được agent tự chọn khi phù hợp. Skill misc và in-progress không nằm trong plugin, cần cài riêng bằng `npx skills@latest add mattpocock/skills --skill=<tên>`.
+
+## Thay đổi trên `main` sau 1.3.2
+
+Plugin 1.3.2 chưa có các thay đổi này. Những skill được cài trong repo (xem `skills-lock.json`) đã có thay đổi tương ứng.
+
+**Thêm, đổi tên, gỡ bỏ**
+
+- **Thêm `perfect-docs`** (in-progress): tiêu chuẩn đích cho trang tài liệu của thư viện.
+- **Đổi tên `chief-of-staff` thành `ea`** (in-progress): nội dung được viết lại quanh hai việc là giao việc cho subagent và ghi nhớ vào wiki. Bản cài cũ vẫn mang tên `chief-of-staff`.
+- **Gỡ `setup-pre-commit`** (misc), không có skill thay thế: bước cuối của skill commit mọi file đang thay đổi, kể cả việc dở dang không liên quan. Không dùng bản cài cũ; hãy yêu cầu agent cấu hình Husky và lint-staged trực tiếp.
+
+**Đổi hành vi**
+
+- **`implement`**: lấy cả spec của ticket, commit trước rồi mới gọi `code-review` trên các commit của session; phần sửa sau review nằm ở commit riêng.
+- **`implement-spec`**: dùng subagent mới cho từng ticket và cho phần sửa sau review; agent chính giao cả việc debug, đăng báo cáo review lên PR và viết lại PR body trước khi đánh dấu ready.
+- **`code-review`**: review cả thay đổi chưa commit (staged, unstaged, file mới) và bỏ giới hạn 400 từ của báo cáo subagent.
+- **`grilling`**: không đặt câu hỏi khi subagent còn đang tìm hiểu; chỉ kết thúc khi mọi dữ kiện đã được tra cứu.
+- **`domain-modeling`**: khi quyết định bị đảo ngược, tạo ADR mới nêu cách làm đã bỏ và xoá ADR cũ; ADR không còn trường Status.
+- **`improve-codebase-architecture`**: nạp `domain-modeling` trước khi phỏng vấn.
+- **`prototype`**: bắt buộc đọc `LOGIC.md` hoặc `UI.md` trước khi dựng prototype.
+- **`tdd`**: bổ sung anti-pattern mock bị lệch so với code thật.
+- **`handoff`**: ghi ngày giờ ở đầu tài liệu và nhắc agent kế tiếp kiểm tra lại branch, PR, issue.
+- **`teach`**: chỉ trích dẫn URL đã mở trong session.
+- **`setup-ts-deep-modules`**: phát hiện cả deep import dạng `import type`.
 
 ## Dùng trong `be-demo`
 
@@ -20,7 +44,7 @@ Với Claude Code, skill của plugin có thể gọi theo dạng `/mattpocock-s
 | -------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | Chốt yêu cầu cho feature ecommerce     | `grill-with-docs` làm rõ lựa chọn, thuật ngữ và quyết định; sau đó ghi glossary/ADR khi cần.    |
 | Chia feature lớn thành công việc       | `to-spec` tạo spec; `to-tickets` tạo các lát cắt dọc và ghi rõ blocker.                         |
-| Implement ticket đã rõ                 | `implement` làm theo TDD tại public seam, chạy kiểm tra, review và hoàn tất ticket.             |
+| Implement ticket đã rõ                 | `implement` làm theo TDD tại public seam, chạy kiểm tra, commit, review và hoàn tất ticket.     |
 | Thực hiện cả spec nhiều ticket         | `implement-spec` điều phối task graph, worktree và tích hợp trên một nhánh.                     |
 | Bug khó tái hiện                       | `diagnosing-bugs` xác lập reproduction loop, thu hẹp lỗi và kiểm chứng fix.                     |
 | Chuẩn bị PR                            | `code-review` đánh giá Standards/Spec; `pr` viết Summary, Evidence và Merge Danger.             |
@@ -28,14 +52,13 @@ Với Claude Code, skill của plugin có thể gọi theo dạng `/mattpocock-s
 
 ## Backend skills trong `be-demo`
 
-Các skill sau đã có trong project. Dùng prompt tự nhiên theo chủ đề; `AGENTS.md` định tuyến tới skill tương ứng nếu agent hiện tại có skill đó. `domain-modeling` là skill global Matt Pocock, không phải skill cài riêng trong project.
+Các skill sau đã có trong project. Dùng prompt tự nhiên theo chủ đề; `AGENTS.md` định tuyến tới skill tương ứng nếu agent hiện tại có skill đó. `domain-modeling` là skill của Matt Pocock, được cài trong project và pin trong `skills-lock.json`.
 
 | Skill                              | Chức năng và lúc dùng                                                                                                                                                                                                       | Prompt mẫu                                                                                                          |
 | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `nestjs-best-practices`            | Hướng dẫn kiến trúc và implementation NestJS: modules, dependency injection, controllers/services, security, performance, lỗi và testing. Dùng khi tạo, review hoặc refactor backend NestJS.                                | “Review module NestJS này, tập trung vào DI boundary và error handling.”                                            |
 | `prisma-cli`                       | Tra cứu/lựa chọn lệnh Prisma như validate, format, generate, migrate, db và Studio. Dùng cho thao tác CLI và migration; trước khi chạy lệnh ghi DB cần xác định môi trường đích.                                            | “Kiểm tra migration status và cho biết lệnh Prisma phù hợp để tạo migration này.”                                   |
 | `prisma-client-api`                | Hướng dẫn Prisma Client CRUD, filters, relations, nested writes, transactions và raw SQL. Dùng khi viết hoặc review data access trong ứng dụng.                                                                             | “Viết truy vấn Prisma lấy đơn hàng kèm items, lọc theo trạng thái và phân trang.”                                   |
-| `prisma-database-setup`            | Entry tương thích cũ trong bộ Prisma; nội dung hướng sang tài liệu/setup mới hơn. Không xem đây là hướng dẫn chính cho lệnh migration; ưu tiên `prisma-cli` cho CLI và `prisma-client-api` cho query.                       | “Đọc skill `prisma-database-setup` và xác định hướng dẫn hiện hành cho Prisma 7 trong repo.”                        |
 | `vitest`                           | Tham chiếu tests, mocks, coverage, configuration và chọn/lọc test. Dùng khi viết hoặc sửa unit test hay cấu hình Vitest.                                                                                                    | “Viết Vitest test cho trường hợp service ném lỗi, dùng mock phù hợp với pattern hiện tại.”                          |
 | `docker-compose-patterns`          | Hướng dẫn service, health checks, dependency order, volumes, networks, environment và overrides. Dùng khi chỉnh hoặc debug Compose local.                                                                                   | “Review Docker Compose của backend, kiểm tra health check cho PostgreSQL và Redis.”                                 |
 | `api-security-review`              | Rà soát API theo OWASP, gồm authentication/authorization và rủi ro ở route/API config. Dùng mặc định cho review code/spec chỉ đọc; kiểm thử chủ động chỉ khi được yêu cầu rõ ràng, có quyền và target cô lập trong phạm vi. | “Review các route đăng nhập và phân quyền theo OWASP API Security Top 10; chỉ đọc code, chưa chạy payload/scanner.” |
@@ -44,7 +67,7 @@ Các skill sau đã có trong project. Dùng prompt tự nhiên theo chủ đề
 | `api-and-interface-design`         | Nguyên tắc thiết kế API ổn định: contract first, format lỗi thống nhất, validate ở biên, thêm thay vì sửa, đặt tên, phân trang, idempotency key. Dùng khi thiết kế endpoint/DTO mới hoặc đổi contract đang có.              | “Thiết kế contract cho `POST /orders` có Idempotency-Key, theo `api-rules.md` của repo.”                            |
 | `github-actions-hardening`         | Rà soát bảo mật workflow GitHub Actions: script injection qua `${{ }}`, trigger đặc quyền, pin action theo SHA, `permissions:` tối thiểu, xử lý secret. Chỉ báo cáo, không tự sửa.                                          | “Audit toàn bộ `.github/workflows` với `github-actions-hardening`, xuất bảng findings theo mức độ.”                 |
 
-`prisma-database-setup` là compatibility entry, không thay thế quy ước Prisma của repo. Với thay đổi schema/migration, đọc các tài liệu domain/convention liên quan và kiểm tra `DATABASE_URL`; chỉ áp dụng migration lên database khi người dùng cho phép. Với OWASP, không chạy kiểm thử chủ động lên production hoặc hệ thống không được phép.
+Skill `prisma-database-setup` đã được gỡ khỏi repo; dùng `prisma-cli` cho lệnh CLI và `prisma-client-api` cho query. Với thay đổi schema/migration, đọc các tài liệu domain/convention liên quan và kiểm tra `DATABASE_URL`; chỉ áp dụng migration lên database khi người dùng cho phép. Với OWASP, không chạy kiểm thử chủ động lên production hoặc hệ thống không được phép.
 
 ### Cách dùng 3 skill bổ sung (cài 2026-12-06)
 
@@ -82,43 +105,43 @@ Gọi trực tiếp bằng `/<tên-skill>` hoặc chỉ cần mô tả nhu cầu
 - **`to-tickets`** — Chia plan/spec thành ticket tracer-bullet theo lát cắt dọc, xác định blocker, hỏi phần thiếu và xuất bản lên tracker.
 - **`triage`** — Đưa issue/PR bên ngoài qua các trạng thái phân loại và xác minh; có thể hỏi thêm yêu cầu, rồi tạo brief cho agent/người, yêu cầu thông tin hoặc đóng mục.
 - **`wayfinder`** — Vẽ bản đồ các ticket quyết định cho công việc quá lớn để hoàn tất trong một session, giải từng quyết định có blocker; đầu ra là quyết định để tiến tới implementation.
-- **`implement`** — Thực hiện ticket/spec trong context hiện tại hoặc mới; làm rõ ticket, dùng TDD tại seam đã thống nhất, chạy typecheck/test, review và commit.
-- **`implement-spec`** — Điều phối toàn bộ spec qua ticket graph/frontier, subagent và worktree; tích hợp về một nhánh, chạy review cuối, cập nhật ticket/PR và dọn worktree.
+- **`implement`** — Thực hiện ticket/spec trong context hiện tại hoặc mới; lấy ticket kèm spec, dùng TDD tại seam đã thống nhất, chạy typecheck/test, commit rồi review các commit của session.
+- **`implement-spec`** — Điều phối toàn bộ spec qua ticket graph/frontier, mỗi ticket một subagent mới trên worktree; tích hợp về một nhánh, chạy review cuối, đăng báo cáo review và viết lại PR body, cập nhật ticket và dọn worktree.
 - **`tdd`** — Phát triển theo vòng đỏ→xanh tại public interface đã thống nhất, kiểm tra hành vi thay vì chi tiết implementation và làm từng lát cắt dọc.
 - **`prototype`** — Tạo prototype logic/UI có thể chạy nhưng bỏ đi sau đó, để kiểm chứng state model, logic hoặc hướng thiết kế trước khi quyết định build thật.
 - **`diagnosing-bugs`** — Tìm nguyên nhân bug khó hoặc regression bằng vòng phản hồi tái hiện ngắn; tái hiện, thu hẹp, instrument và kiểm chứng thay vì đoán trước.
-- **`code-review`** — Review diff từ commit/branch/tag/base rõ ràng theo hai trục Standards và Spec, thường chạy subagent song song rồi báo findings cạnh nhau.
+- **`code-review`** — Review diff từ commit/branch/tag/base rõ ràng, gồm cả thay đổi chưa commit, theo hai trục Standards và Spec; chạy hai subagent song song rồi báo findings cạnh nhau.
 - **`retro`** — Nhìn lại một session và đề xuất cải thiện navigation, automated checks, coding standards, chỉ dẫn agent, tool economy hoặc thông tin; không sửa code sản phẩm.
-- **`domain-modeling`** — Làm rõ thuật ngữ mơ hồ/chồng nghĩa, kiểm tra bằng tình huống domain, cập nhật `GLOSSARY.md` và tạo/chỉnh ADR khi có quyết định đáng ghi.
+- **`domain-modeling`** — Làm rõ thuật ngữ mơ hồ/chồng nghĩa, kiểm tra bằng tình huống domain, cập nhật `GLOSSARY.md` và tạo/chỉnh ADR khi có quyết định đáng ghi; quyết định bị đảo ngược thì thay ADR cũ bằng ADR mới.
 - **`codebase-design`** — Cung cấp từ vựng và nguyên tắc deep module để thiết kế interface, seam, adapter, testability, locality và khả năng điều hướng code.
 - **`improve-codebase-architecture`** — Quét codebase tìm cơ hội đào sâu module, trình bày ứng viên trong báo cáo HTML và phỏng vấn để chọn một cải tiến.
 - **`pr`** — Soạn PR body gồm Summary, Evidence và Merge Danger; chọn visual ngắn nhất giúp hiểu diff và đánh giá rủi ro/khả năng đảo ngược khi merge.
-- **`docs/research`** — Giao background agent điều tra bằng nguồn tin cậy/primary sources, kiểm chứng claim và lưu báo cáo Markdown có trích dẫn trong hoặc cạnh repo.
+- **`research`** — Giao background agent điều tra bằng nguồn tin cậy/primary sources, kiểm chứng claim và lưu báo cáo Markdown có trích dẫn trong hoặc cạnh repo.
 - **`wizard`** — Sinh Bash wizard tương tác đã kiểm chứng để hướng dẫn các bước cần con người làm như provisioning, credentials, dashboard, migration/cutover; không tự làm thay các bước đó.
 - **`setup-matt-pocock-skills`** — Cấu hình repo một lần cho các skill engineering: issue tracker, triage labels, bố cục tài liệu domain và quy ước agent skill.
 
 ### Plugin 1.3.2 — Productivity (7)
 
 - **`grill-me`** — Dùng phương pháp `grilling` để phỏng vấn mài sắc kế hoạch/thiết kế khi không cần trạng thái repo hay tài liệu glossary/ADR tại chỗ.
-- **`grilling`** — Phỏng vấn theo vòng và decision frontier: hỏi các câu đã đủ điều kiện, đề xuất mặc định, tìm sự thật qua nghiên cứu và để người dùng quyết định.
-- **`handoff`** — Nén hội thoại thành handoff Markdown tạm thời cho agent/người khác, có tóm tắt, artifact, skill gợi ý và redaction dữ liệu nhạy cảm.
+- **`grilling`** — Phỏng vấn theo vòng và decision frontier: hỏi các câu đã đủ điều kiện, đề xuất mặc định, tra cứu đủ dữ kiện trước khi kết thúc và để người dùng quyết định.
+- **`handoff`** — Nén hội thoại thành handoff Markdown tạm thời có ghi ngày giờ cho agent/người khác, có tóm tắt, artifact, skill gợi ý và redaction dữ liệu nhạy cảm.
 - **`teach`** — Tạo workspace học nhiều session với kế hoạch, bài tập, lesson, ghi chú/tài liệu và theo dõi fluency/kiến thức.
 - **`to-questionnaire`** — Khi câu trả lời nằm ở người khác, xác định người nhận và khoảng trống cần hỏi rồi tạo questionnaire để họ điền.
 - **`wait-what`** — Dừng luồng khi câu trả lời chưa rõ, hỏi thêm context và diễn giải lại bằng ngôn ngữ đơn giản dựa trên glossary của project.
 - **`writing-for-agents`** — Hướng dẫn viết skill, `AGENTS.md`/`CLAUDE.md` và tài liệu được trỏ tới sao cho rõ điều kiện tải, phân tầng thông tin và giảm nội dung thừa.
 
-### Cài riêng ngoài plugin — Misc (4)
+### Cài riêng ngoài plugin — Misc (3)
 
 - **`git-guardrails-claude-code`** — Cài Claude Code hooks chặn trước các thao tác Git nguy hiểm như push, reset, clean hoặc xoá branch; cấu hình phạm vi và xác minh hook.
 - **`migrate-to-shoehorn`** — Chuyển test fixtures/assertion dùng `as` sang `@total-typescript/shoehorn` (`fromPartial()`/`fromAny()`), giữ nguyên setup còn lại và kiểm tra kết quả.
 - **`scaffold-exercises`** — Tạo cây thư mục bài tập gồm section/problem/solution/explainer cùng metadata và file cần thiết, bảo đảm qua lint.
-- **`setup-pre-commit`** — Nhận diện package manager rồi thiết lập Husky/lint-staged, Prettier, typecheck và test làm kiểm tra trước commit.
 
-### In-progress (8)
+### Cài riêng ngoài plugin — In-progress (9)
 
-- **`chief-of-staff`** — Làm DRI cho mục tiêu dài hạn: điều phối subagent/lịch chạy, duy trì wiki có liên kết và ghi mốc thời gian, cải thiện môi trường agent theo tiến độ.
 - **`claude-handoff`** — Tóm tắt và redact context, lưu handoff tạm thời rồi khởi chạy Claude background agent với nhiệm vụ tiếp tục đã đặt tên.
+- **`ea`** — Trợ lý điều hành (tên cũ `chief-of-staff`): giao việc cho subagent mới, báo lại kết quả và quyết định cần người dùng chốt, ghi nhớ vào wiki có ngày và commit, đề xuất cải thiện môi trường khi gặp trở ngại.
 - **`loop-me`** — Phỏng vấn để khám phá các workflow lặp lại, chuyển chúng thành đặc tả trong `workflows/` và giữ `NOTES.md` làm nơi lưu facts/thuật ngữ.
+- **`perfect-docs`** — Tiêu chuẩn đích cho trang tài liệu của thư viện: quick start, Learn, Guides và Reference, mỗi dữ kiện chỉ có một nơi; kèm các kiểm tra tự động cho ví dụ code, độ phủ export, liên kết và redirect. Agent có thể tự chọn.
 - **`setup-ts-deep-modules`** — Cấu hình dependency-cruiser cho TypeScript để chỉ lộ entry point, kiểm tra boundary/cycle, thêm ví dụ và chứng minh rule qua lượt fail/pass.
 - **`software-factory`** — Chuẩn hoá từ vựng và thiết kế factory gồm task, trigger, run, runner, service, orchestrator, brake, ticket source và observability.
 - **`writing-beats`** — Từ chất liệu đã có, chọn các nhịp nội dung có căn cứ, cùng người dùng viết từng nhịp và dừng ở điểm kết tự nhiên.
