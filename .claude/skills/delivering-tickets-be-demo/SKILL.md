@@ -2,7 +2,7 @@
 name: delivering-tickets-be-demo
 description: Deliver or resume one be-demo ticket end to end, spec through PR, by running the shared delivering-tickets skill with this repository's rules on top. Use it instead of delivering-tickets whenever the user names a ticket to work on in this repository ("làm ticket 104", "làm tiếp #45", "deliver docs/supporting/plan/tasks/todo/<file>.md"). A code review with no ticket to deliver is out of scope.
 argument-hint: <ticket-url-or-key-or-file> [spec|plan|code|test-real|verify|review|ship|done] [--lite|--full] [--onboard] | --update
-version: 0.2.1
+version: 0.2.2
 ---
 
 # delivering-tickets-be-demo
@@ -22,7 +22,7 @@ The **base** skill `delivering-tickets` holds the whole flow: phases, gates, sta
 
 ## be-demo rules
 
-**This file reaches every phase.** Config `paths.overlay` names it, so the base's `start-run` prints `READ` for it even when the base skill was started directly; where the two differ, this file wins.
+**This file reaches every phase.** Config `paths.overlay` names it, so the base's `start-run` prints `READ` for it even when the base skill was started directly.
 
 **Workflow.** While a ticket is delivered, the base's phases replace `docs/agents/execution-workflow.md` (config `docs.executionWorkflow`): do not run its grill, spec or implement steps on top. That workflow stays for work that is not a ticket.
 
@@ -32,15 +32,12 @@ The **base** skill `delivering-tickets` holds the whole flow: phases, gates, sta
 
 **Review (phase 5).** `docs/agents/code-review.md` governs every review; it overrides the `code-review` companion where they conflict.
 
-**Commit and branch (phases 6–7).**
+**Commit and branch (phases 6–7).** Read `docs/agents/git-flow.md` (config `docs.gitFlow`) before the first commit of phase 6: it governs the branch name, commit subject, AI attribution, rebase and push. On top of it:
 
-- Branch: `feature/`, `fix/`, `chore/` or `docs/` + kebab-case name from `dev`, ticket number first (`feature/54-google-login-lock-check`; `docs/agents/git-flow.md`).
-- Subject: Conventional Commit (config `git.commitFormat`), English, at most 90 characters (`docs/agents/git-flow.md` §4: squash adds ` (#PR)`), ending with the ticket number in parentheses so the base's `check-ship` finds it: `feat(catalog): reject non-leaf category on product create (118)`.
-- Commits, PR title and PR body credit the human contributor only: the commit-msg hook and CI (`scripts/git-policy.mjs`) reject AI attribution and trailers.
-- Before the first push of the PR: `git fetch origin dev && git rebase origin/dev`, rerun the slice check on files the rebase touched, then push; a branch already on origin is pushed with `git push --force-with-lease`.
-- Push rejected in phase 7 → rebase (config `git.pushRejected: "rebase"`); conflicts are resolved the base's way.
+- The commit subject ends with the ticket number in parentheses so the base's `check-ship` finds it: `feat(catalog): reject non-leaf category on product create (118)`.
+- After `git-flow.md` §3's rebase onto `origin/dev` (before opening the PR), rerun the slice check on files the rebase touched.
 
-**PR (phase 6, `git.flow: "pr"`).** Title type follows the code, never `docs` or `test`: the PR carries `.delivery/` files, which `scripts/git-policy.mjs` counts as code. Body from `.github/pull_request_template.md`, written to a file and checked with `TITLE="<PR title>" bash scripts/check-pr-body.sh <file>` before `gh pr create --base dev --body-file <file>`. CI's `pr-policy` (R12–R16) checks the branch, the commits and the ticket file; R16 warns while the ticket is not `done`: the base's closing commit clears it, and only a PR that delivers part of the ticket keeps it.
+**PR (phase 6, `git.flow: "pr"`).** Title type follows the code, never `docs` or `test`: the PR carries `.delivery/` files, which `scripts/git-policy.mjs` counts as code. Body and its check follow `docs/agents/git-flow.md` §6. CI's `pr-policy` (R12–R16) checks the branch, the commits and the ticket file; R16 warns while the ticket is not `done`: the base's closing commit clears it, and only a PR that delivers part of the ticket keeps it.
 
 **Guards.** The project's Husky hooks (commit-msg, pre-commit, pre-push) are the guards, so config `guards.gitHooks` is empty: leave `dt install-hooks` and the base's agent hooks uninstalled (`.delivery/onboarding.md` §4). `dt onboard --verify` reports `FAIL block` for `CLAUDE.md` and `.github/copilot-instructions.md`; that is expected, both read the block in `AGENTS.md`.
 
