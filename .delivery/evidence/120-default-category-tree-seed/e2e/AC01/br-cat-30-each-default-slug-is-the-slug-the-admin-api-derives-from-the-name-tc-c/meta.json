@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "BR-CAT-30: each default slug is the slug the Admin API derives from the name [TC-CATSEED-004]",
+  "title": "BR-CAT-30: each default slug is the slug the Admin API derives from the name [TC-CATSEED-004]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-16T17:28:45.336Z"
+}

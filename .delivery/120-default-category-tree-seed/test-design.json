@@ -1,0 +1,48 @@
+{
+  "acs": [
+    {
+      "id": "AC01",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "Seeding an empty database creates exactly the five BR-CAT-30 groups as root categories with their slugs and order",
+        "Each default slug equals the app's toSlug of its name"
+      ]
+    },
+    {
+      "id": "AC02",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "Seeding twice leaves the same five rows",
+        "A category the Admin already created with the same slug keeps its name and parent"
+      ]
+    },
+    {
+      "id": "AC03",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "lint, typecheck and unit tests pass"
+      ]
+    }
+  ]
+}

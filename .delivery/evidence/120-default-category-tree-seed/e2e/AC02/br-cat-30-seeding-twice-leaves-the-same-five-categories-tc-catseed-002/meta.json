@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "BR-CAT-30: seeding twice leaves the same five categories [TC-CATSEED-002]",
+  "title": "BR-CAT-30: seeding twice leaves the same five categories [TC-CATSEED-002]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-16T17:28:45.336Z"
+}

@@ -1,0 +1,8 @@
+feat(catalog): seed the default category tree from BR-CAT-30 (120)
+
+- Seed five root categories: Bo vest, Ao, Quan, Giay, Phu kien, upserted by slug [AC01]
+- Sample products move from the English demo categories to the default groups [AC01]
+- Re-running the seed creates no duplicate and leaves existing categories untouched [AC02]
+- Default slugs match the Admin API slug; a wrong sample slug fails typecheck [AC01]
+- Tests: unit prisma/seed-categories.spec.ts; db:seed run twice on be_demo_test [AC02, AC03]
+- Docs: spec, report, state and evidence under .delivery/

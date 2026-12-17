@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "BR-CAT-30: an empty database gets exactly the five groups as root categories, in order [TC-CATSEED-001]",
+  "title": "BR-CAT-30: an empty database gets exactly the five groups as root categories, in order [TC-CATSEED-001]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-16T17:28:45.336Z"
+}

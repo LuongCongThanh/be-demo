@@ -53,7 +53,7 @@ flowchart TD
 - Cha bị ẩn làm cả nhánh không hiện; điều đó không tự ngừng bán Sản phẩm thuộc nhánh. Danh mục không mang Giới tính; Giới tính là thuộc tính của Sản phẩm.
 - Quy tắc đích đã chốt: chỉ gán Sản phẩm vào Danh mục lá. Không thêm/chuyển con vào Danh mục đang có Sản phẩm gán trực tiếp ở bất kỳ trạng thái; Admin phải gán lại trước (BR-CAT-32). Code hiện tại chưa áp dụng hai ràng buộc này.
 - Admin được chọn Danh mục lá đang ẩn, kể cả do tổ tiên bị ẩn (BR-CAT-32.1); điều này không tự ẩn Sản phẩm đang bán khỏi danh sách/tìm kiếm chung. Trước khi bật ràng buộc lá, rà soát và gán lại thủ công Sản phẩm cũ đang thuộc cha nếu có (BR-CAT-32.2).
-- Cây Danh mục mặc định theo BR-CAT-30 chưa được seed ([Ticket 120](../../supporting/plan/tasks/todo/120-default-category-tree-seed.md)); chức năng Nhóm giới thiệu theo BR-CAT-31 thuộc giai đoạn sau.
+- `npm run db:seed` tạo cây Danh mục mặc định theo BR-CAT-30: năm nhóm gốc Bộ vest, Áo, Quần, Giày, Phụ kiện ([Ticket 120](../../supporting/plan/tasks/done/120-default-category-tree-seed.md)); chức năng Nhóm giới thiệu theo BR-CAT-31 thuộc giai đoạn sau.
 
 ## 3. Product
 
