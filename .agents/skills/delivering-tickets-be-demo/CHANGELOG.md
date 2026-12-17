@@ -2,6 +2,15 @@
 
 All changes to this skill. Versions follow semver; the `version` in `SKILL.md` frontmatter matches the latest entry.
 
+## 0.2.2
+
+### Changed: rules already in the project docs are pointed to, not repeated
+
+- Commit and branch: `docs/agents/git-flow.md` governs the branch name, commit subject, AI attribution, rebase and push. This file keeps only what the base needs on top: the ticket number at the end of the subject, and the slice check rerun after the rebase. The pushed-rejected line is gone; config `git.pushRejected` carries it.
+- PR: the body and its check follow `docs/agents/git-flow.md` instead of a copy of its command.
+- "This file wins" is said once, in the opening.
+- Config `docs.openapi` is removed: neither the base (capability `api-contract` is off) nor this file read it; `projectScripts` `swagger` and `e2e-contract-report` check the contract.
+
 ## 0.2.1
 
 ### Changed: runs on delivering-tickets 0.2.2

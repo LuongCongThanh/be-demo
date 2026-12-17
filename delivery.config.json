@@ -109,8 +109,7 @@
     "domain": ["docs/canonical/business/", "docs/canonical/architecture/"],
     "gitFlow": "docs/agents/git-flow.md",
     "codeReview": "docs/agents/code-review.md",
-    "prTemplate": ".github/pull_request_template.md",
-    "openapi": "docs/openapi/openapi.json"
+    "prTemplate": ".github/pull_request_template.md"
   },
   "guards": {
     "gitHooks": [],
