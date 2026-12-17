@@ -53,6 +53,9 @@ describe('check-pr-command.mjs', () => {
     ['cd sub && gh pr create --body-file good.md', /not found: .*sub/],
     ['git push; gh pr create --body-file nowhere.md', /not found/],
     ['GH_PAGER= gh pr create --title "chore: x" --body "text"', /--body-file/],
+    ['env GH_PAGER= gh pr edit 12 --body text', /--body-file/],
+    ['command gh pr edit 12 --body text', /--body-file/],
+    ['(cd sub && gh pr edit 12 --body text)', /--body-file/],
   ])('blocks: %s', (command, reason) => {
     expect(run(command)).toMatchObject({ status: 2, stdout: '', stderr: expect.stringMatching(reason) });
   });

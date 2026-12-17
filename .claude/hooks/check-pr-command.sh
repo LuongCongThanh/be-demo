@@ -14,5 +14,19 @@ if ! COMMAND=$(node "$REPO_ROOT/scripts/hooks/read-tool-command.js" <<< "$INPUT"
   exit 2
 fi
 
-PAYLOAD=$(node -e 'const p=JSON.parse(process.argv[1]);process.stdout.write(JSON.stringify({tool_input:{command:process.argv[2]},cwd:p.cwd}))' "$INPUT" "$COMMAND")
+# Command and payload go through stdin, split by a NUL byte: as arguments, a long command or PR body
+# overflows the OS argument limit, node never runs, and the hook would let the command through.
+# Fail closed when the payload cannot be rebuilt.
+if ! PAYLOAD=$({ printf '%s\0' "$COMMAND"; printf '%s' "$INPUT"; } | node -e '
+let data = "";
+process.stdin.setEncoding("utf8");
+process.stdin.on("data", (chunk) => (data += chunk));
+process.stdin.on("end", () => {
+  const split = data.indexOf("\0");
+  const payload = JSON.parse(data.slice(split + 1));
+  process.stdout.write(JSON.stringify({ tool_input: { command: data.slice(0, split) }, cwd: payload.cwd }));
+});'); then
+  echo "Blocked: could not rebuild the hook payload for check-pr-command" >&2
+  exit 2
+fi
 node "$REPO_ROOT/scripts/check-pr-command.mjs" <<< "$PAYLOAD"
