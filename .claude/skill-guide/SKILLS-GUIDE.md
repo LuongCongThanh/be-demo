@@ -1,10 +1,19 @@
 # Hướng dẫn Skills & MCP đã cài đặt (global)
 
-Tài liệu này liệt kê các skill/MCP đã được cài **toàn cục** (dùng được ở mọi project, mọi thư mục), nhóm theo **repo nguồn**, cùng chức năng, cách dùng và trường hợp phù hợp nhất. Cài đặt thực hiện ngày 2026-09-15.
+Tài liệu này liệt kê các skill/MCP đã được cài **toàn cục** (dùng được ở mọi project, mọi thư mục), nhóm theo **repo nguồn**, cùng chức năng, cách dùng và trường hợp phù hợp nhất. Cài đặt lần đầu ngày 2026-09-15; đối chiếu và cập nhật với upstream ngày 2026-12-17.
+
+| Repo                     | Upstream đã đối chiếu (2026-12-17) | Cách cài trên máy                                                                                                         |
+| ------------------------ | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `obra/superpowers`       | `522986d`, bản v7.1.0              | Plugin `superpowers@superpowers-marketplace` 7.1.0 (gọi `superpowers:<tên>`); bản copy tĩnh chỉ còn `using-git-worktrees` |
+| `anthropics/skills`      | `c82f95b`                          | Bản copy tĩnh, đủ 19 skill. `docx`, `pdf`, `pptx`, `xlsx` đồng bộ và 12 skill còn lại cài lại từ upstream ngày 2026-12-17 |
+| `wondelai/skills`        | `436074a`                          | Bản copy tĩnh, đủ 66 skill (thêm `harness-audit`, cài lại `clean-code` và `domain-driven-design` ngày 2026-12-17)         |
+| `blader/humanizer`       | `a7d8ee0`, bản 5.0.0               | Git clone trong `~/.claude/skills/humanizer`                                                                              |
+| `hardikpandya/stop-slop` | `8da1f03`                          | Bản copy tĩnh, không có thay đổi mới                                                                                      |
+| `czlonkowski/n8n-mcp`    | `e3e70ba`, bản 2.101.x trở lên     | MCP qua `npx -y n8n-mcp`, tự lấy bản mới khi cache npx hết hạn                                                            |
 
 ## Vị trí cài đặt
 
-- **Skills:** `C:\Users\SMD415 - ThanhLuong\.claude\skills\<tên-skill>\SKILL.md` — 100 skill đã copy từ 5 repo nguồn. Không có xung đột tên với các skill đã cài trước đó (mattpocock-skills, agentic-awesome-skills).
+- **Skills:** `C:\Users\SMD415 - ThanhLuong\.claude\skills\<tên-skill>\SKILL.md` — các bản copy tĩnh từ repo nguồn (xem bảng trên để biết skill nào nằm ở đây, skill nào đến từ plugin). Không có xung đột tên với các skill đã cài trước đó (mattpocock-skills, agentic-awesome-skills).
 - **MCP:** `czlonkowski/n8n-mcp` được thêm bằng `claude mcp add --scope user n8n-mcp -- npx -y n8n-mcp` → có hiệu lực ở **user config**, dùng được mọi project. Trạng thái: đã kết nối (`✔ Connected`).
   - Hiện chạy ở chế độ **chỉ tra cứu tài liệu node/template** (không có `N8N_API_URL` / `N8N_API_KEY`). Muốn cho phép tạo/sửa/chạy thử workflow trên một instance n8n thật, chạy:
     `claude mcp add --scope user n8n-mcp -e N8N_API_URL=https://<instance>/api/v1 -e N8N_API_KEY=<key> -- npx -y n8n-mcp`
@@ -17,24 +26,27 @@ Gõ `/<tên-skill>` (ví dụ `/refactoring-ui`), hoặc chỉ cần mô tả đ
 
 ---
 
-## Repo 1/5 — `obra/superpowers` (14 skill): quy trình kỹ thuật phần mềm
+## Repo 1/5 — `obra/superpowers` (15 skill): quy trình kỹ thuật phần mềm
 
-| Skill                            | Chức năng                                                                                                                  | Dùng tốt nhất khi                                               |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| `brainstorming`                  | Bắt buộc chạy trước mọi việc "sáng tạo" (tính năng mới, component mới) để làm rõ ý định, yêu cầu, thiết kế trước khi code. | Trước khi bắt đầu một tính năng/thay đổi hành vi chưa rõ ràng.  |
-| `writing-plans`                  | Biến spec/yêu cầu thành plan nhiều bước trước khi đụng code.                                                               | Task nhiều bước, cần checkpoint rõ ràng.                        |
-| `executing-plans`                | Thực thi một plan đã viết sẵn, có điểm dừng để review.                                                                     | Tiếp tục một plan ở phiên làm việc khác.                        |
-| `subagent-driven-development`    | Triển khai plan có các task độc lập ngay trong phiên hiện tại (không tách phiên).                                          | Plan có nhiều việc độc lập, muốn song song hoá trong 1 session. |
-| `dispatching-parallel-agents`    | Giao 2+ việc độc lập (không phụ thuộc lẫn nhau) cho nhiều agent chạy song song.                                            | Có ≥2 task rời rạc, không chia sẻ state.                        |
-| `test-driven-development`        | TDD: viết test trước khi viết code, cho mọi feature/bugfix.                                                                | Bất kỳ lúc nào viết code mới — mặc định nên bật.                |
-| `systematic-debugging`           | Quy trình chẩn đoán có hệ thống trước khi đề xuất fix.                                                                     | Gặp bug, test fail, hoặc hành vi bất thường.                    |
-| `verification-before-completion` | Bắt buộc chạy lệnh kiểm chứng (test/build) và đọc kết quả trước khi tuyên bố "đã xong".                                    | Trước khi commit, tạo PR, hoặc báo cáo hoàn thành.              |
-| `requesting-code-review`         | Xin review sau khi hoàn thành task/feature lớn, trước khi merge.                                                           | Muốn xác nhận công việc đáp ứng yêu cầu trước khi merge.        |
-| `receiving-code-review`          | Xử lý phản hồi code review một cách nghiêm túc (không đồng ý cho có), yêu cầu xác minh kỹ thuật thay vì làm theo mù quáng. | Nhận feedback không rõ ràng hoặc có vẻ sai kỹ thuật.            |
-| `using-git-worktrees`            | Tạo workspace cô lập (git worktree) cho một nhánh việc mới.                                                                | Bắt đầu feature cần tách biệt khỏi workspace hiện tại.          |
-| `finishing-a-development-branch` | Quyết định cách tích hợp nhánh khi việc đã xong và test pass.                                                              | Xong việc, cần merge/PR/dọn nhánh.                              |
-| `using-superpowers`              | Meta-skill: thiết lập cách tìm và dùng skill khác ngay từ đầu hội thoại.                                                   | Tự động, không cần gọi tay.                                     |
-| `writing-skills`                 | Viết/kiểm tra skill mới trước khi triển khai.                                                                              | Khi tự viết thêm skill cho project.                             |
+Cài qua plugin (bản 7.1.0). Từ 2026-09-15 upstream đã viết lại `brainstorming` (v7.0.0, hỏi ít câu hơn ở v7.1.0), rút gọn plan của `writing-plans` và làm việc dọn worktree an toàn hơn.
+
+| Skill                            | Chức năng                                                                                                                                                       | Dùng tốt nhất khi                                                   |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `brainstorming`                  | Bắt buộc chạy trước mọi việc "sáng tạo" (tính năng mới, component mới) để làm rõ ý định, yêu cầu, thiết kế trước khi code.                                      | Trước khi bắt đầu một tính năng/thay đổi hành vi chưa rõ ràng.      |
+| `writing-plans`                  | Biến spec/yêu cầu thành plan nhiều bước trước khi đụng code.                                                                                                    | Task nhiều bước, cần checkpoint rõ ràng.                            |
+| `executing-plans`                | Thực thi một plan đã viết sẵn, có điểm dừng để review.                                                                                                          | Tiếp tục một plan ở phiên làm việc khác.                            |
+| `subagent-driven-development`    | Triển khai plan có các task độc lập ngay trong phiên hiện tại (không tách phiên).                                                                               | Plan có nhiều việc độc lập, muốn song song hoá trong 1 session.     |
+| `dispatching-parallel-agents`    | Giao 2+ việc độc lập (không phụ thuộc lẫn nhau) cho nhiều agent chạy song song.                                                                                 | Có ≥2 task rời rạc, không chia sẻ state.                            |
+| `test-driven-development`        | TDD: viết test trước khi viết code, cho mọi feature/bugfix.                                                                                                     | Bất kỳ lúc nào viết code mới — mặc định nên bật.                    |
+| `systematic-debugging`           | Quy trình chẩn đoán có hệ thống trước khi đề xuất fix.                                                                                                          | Gặp bug, test fail, hoặc hành vi bất thường.                        |
+| `verification-before-completion` | Bắt buộc chạy lệnh kiểm chứng (test/build) và đọc kết quả trước khi tuyên bố "đã xong".                                                                         | Trước khi commit, tạo PR, hoặc báo cáo hoàn thành.                  |
+| `requesting-code-review`         | Xin review sau khi hoàn thành task/feature lớn, trước khi merge.                                                                                                | Muốn xác nhận công việc đáp ứng yêu cầu trước khi merge.            |
+| `receiving-code-review`          | Xử lý phản hồi code review một cách nghiêm túc (không đồng ý cho có), yêu cầu xác minh kỹ thuật thay vì làm theo mù quáng.                                      | Nhận feedback không rõ ràng hoặc có vẻ sai kỹ thuật.                |
+| `using-git-worktrees`            | Tạo workspace cô lập (git worktree) cho một nhánh việc mới.                                                                                                     | Bắt đầu feature cần tách biệt khỏi workspace hiện tại.              |
+| `finishing-a-development-branch` | Quyết định cách tích hợp nhánh khi việc đã xong và test pass.                                                                                                   | Xong việc, cần merge/PR/dọn nhánh.                                  |
+| `using-superpowers`              | Meta-skill: thiết lập cách tìm và dùng skill khác ngay từ đầu hội thoại.                                                                                        | Tự động, không cần gọi tay.                                         |
+| `writing-skills`                 | Viết/kiểm tra skill mới trước khi triển khai.                                                                                                                   | Khi tự viết thêm skill cho project.                                 |
+| `diagnosing-superpowers`         | Phân tích một session superpowers đi sai (làm lặp, bỏ qua plan, skill không kích hoạt, tốn thời gian/chi phí) và soạn bug report cho maintainer. Mới từ v6.4.1. | Session chạy chậm, tốn kém hoặc skill không kích hoạt như mong đợi. |
 
 > Lưu ý: bộ này **trùng chức năng** với `tdd`, `prototype`, `diagnosing-bugs`, `resolving-merge-conflicts` (mattpocock-skills) đã có sẵn — dùng bộ nào quen tay hơn, không cần chạy cả hai.
 
@@ -66,26 +78,27 @@ Gõ `/<tên-skill>` (ví dụ `/refactoring-ui`), hoặc chỉ cần mô tả đ
 
 ---
 
-## Repo 3/5 — `wondelai/skills` (65 skill): khung tư duy sản phẩm, UX, kinh doanh, kiến trúc
+## Repo 3/5 — `wondelai/skills` (66 skill): khung tư duy sản phẩm, UX, kinh doanh, kiến trúc
 
 Repo lớn nhất, chia theo 4 nhóm con để dễ tra cứu.
 
-### 3a. Kiến trúc & chất lượng code (12 skill)
+### 3a. Kiến trúc & chất lượng code (13 skill)
 
-| Skill                        | Chức năng                                                                                                                  | Dùng tốt nhất khi                                                               |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `clean-architecture`         | Dependency Rule: code phụ thuộc hướng vào trong (framework → use case → entity), ports & adapters.                         | Quyết định business logic nằm ở layer nào, tách khỏi DB/framework.              |
-| `clean-code`                 | Đặt tên, hàm ngắn, xử lý lỗi sạch, SRP.                                                                                    | Review PR về khả năng đọc, dọn hàm lộn xộn.                                     |
-| `domain-driven-design`       | Bounded context, aggregate, ubiquitous language, anti-corruption layer.                                                    | Tách monolith thành service, code không khớp với nghiệp vụ.                     |
-| `software-design-philosophy` | Deep module vs shallow module, information hiding, complexity budget (John Ousterhout).                                    | Đánh giá một abstraction/API có "đáng" hay đang over-engineer.                  |
-| `refactoring-patterns`       | Các phép refactor có tên (extract method, replace conditional…) không đổi hành vi.                                         | Dọn code smell cụ thể, chuẩn bị code cho tính năng mới.                         |
-| `working-with-legacy-code`   | Kỹ thuật an toàn khi sửa code không có test (seam, characterization test, sprout/wrap).                                    | Codebase cũ không test, sợ đụng vào.                                            |
-| `pragmatic-programmer`       | DRY, orthogonality, tracer bullet, design by contract, ước lượng, build-vs-buy.                                            | Quyết định kiến trúc có thể đảo ngược hay không, ước lượng công việc.           |
-| `system-design`              | Thiết kế hệ thống phân tán: load balancing, cache, queue, ước lượng capacity.                                              | Thiết kế cho triệu người dùng, phỏng vấn system design.                         |
-| `ddia-systems`               | Chọn/đánh giá datastore, replication, partitioning, consistency (Kleppmann).                                               | Chọn SQL/NoSQL, debug lag replication, thiết kế data pipeline.                  |
-| `release-it`                 | Circuit breaker, bulkhead, retry, health check, capacity planning, zero-downtime deploy.                                   | Service hay crash, cần chống cascading failure.                                 |
-| `team-topologies`            | 4 loại team, 3 interaction mode, Conway's law ngược.                                                                       | Tổ chức lại team kỹ thuật, tách monolith và quyết định ai sở hữu service nào.   |
-| `technical-documentation`    | Audit/viết/sửa docs theo Google Developer Documentation Style Guide: giọng văn, heading, procedure, code sample, wordlist. | Review README, viết getting-started, API reference, changelog, migration guide. |
+| Skill                        | Chức năng                                                                                                                                                                             | Dùng tốt nhất khi                                                                                     |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `clean-architecture`         | Dependency Rule: code phụ thuộc hướng vào trong (framework → use case → entity), ports & adapters.                                                                                    | Quyết định business logic nằm ở layer nào, tách khỏi DB/framework.                                    |
+| `clean-code`                 | Đặt tên, hàm ngắn, xử lý lỗi sạch, SRP.                                                                                                                                               | Review PR về khả năng đọc, dọn hàm lộn xộn.                                                           |
+| `domain-driven-design`       | Bounded context, aggregate, ubiquitous language, anti-corruption layer.                                                                                                               | Tách monolith thành service, code không khớp với nghiệp vụ.                                           |
+| `software-design-philosophy` | Deep module vs shallow module, information hiding, complexity budget (John Ousterhout).                                                                                               | Đánh giá một abstraction/API có "đáng" hay đang over-engineer.                                        |
+| `refactoring-patterns`       | Các phép refactor có tên (extract method, replace conditional…) không đổi hành vi.                                                                                                    | Dọn code smell cụ thể, chuẩn bị code cho tính năng mới.                                               |
+| `working-with-legacy-code`   | Kỹ thuật an toàn khi sửa code không có test (seam, characterization test, sprout/wrap).                                                                                               | Codebase cũ không test, sợ đụng vào.                                                                  |
+| `pragmatic-programmer`       | DRY, orthogonality, tracer bullet, design by contract, ước lượng, build-vs-buy.                                                                                                       | Quyết định kiến trúc có thể đảo ngược hay không, ước lượng công việc.                                 |
+| `system-design`              | Thiết kế hệ thống phân tán: load balancing, cache, queue, ước lượng capacity.                                                                                                         | Thiết kế cho triệu người dùng, phỏng vấn system design.                                               |
+| `ddia-systems`               | Chọn/đánh giá datastore, replication, partitioning, consistency (Kleppmann).                                                                                                          | Chọn SQL/NoSQL, debug lag replication, thiết kế data pipeline.                                        |
+| `release-it`                 | Circuit breaker, bulkhead, retry, health check, capacity planning, zero-downtime deploy.                                                                                              | Service hay crash, cần chống cascading failure.                                                       |
+| `team-topologies`            | 4 loại team, 3 interaction mode, Conway's law ngược.                                                                                                                                  | Tổ chức lại team kỹ thuật, tách monolith và quyết định ai sở hữu service nào.                         |
+| `technical-documentation`    | Audit/viết/sửa docs theo Google Developer Documentation Style Guide: giọng văn, heading, procedure, code sample, wordlist.                                                            | Review README, viết getting-started, API reference, changelog, migration guide.                       |
+| `harness-audit`              | Chấm harness của agent AI theo 6 trạm (Intent, Harness, Loop, Graph, Verification, Release) và Autonomy Ladder 0–5. Có thể chạy CLI `npx @wondelai/harness-audit`. Mới từ 2026-11-21. | Rà `AGENTS.md`/`CLAUDE.md`, hook, MCP, CI và test oracle của repo trước khi giao thêm việc cho agent. |
 
 ### 3b. Thiết kế UI/UX (11 skill)
 
@@ -171,6 +184,8 @@ Nhóm này **không làm việc trực tiếp** mà chạy tuần tự nhiều s
 
 ## Repo 4/5 — `blader/humanizer` (1 skill)
 
+Bản 5.0.0 (cập nhật 2026-12-17 từ 3.0.0) đổi định dạng viết lại mặc định. Upstream ghi rõ skill **chỉ dành cho văn bản tiếng Anh**: không dùng cho tài liệu tiếng Việt.
+
 | Skill       | Chức năng                                                                                                                               | Dùng tốt nhất khi                                                                                          |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `humanizer` | Sửa văn phong nghe "như AI viết" (cấu trúc "not X but Y", câu kết sáo rỗng, liệt kê bộ ba, gạch ngang tràn lan…) mà không đổi nội dung. | Vòng biên tập cuối, sau khi nội dung kỹ thuật đã đúng — không dùng để sửa code/CLI/số liệu/business rules. |
@@ -204,4 +219,8 @@ Nhóm này **không làm việc trực tiếp** mà chạy tuần tự nhiều s
 
 - Gỡ một skill: xoá thư mục tương ứng trong `C:\Users\SMD415 - ThanhLuong\.claude\skills\`.
 - Gỡ MCP n8n: `claude mcp remove n8n-mcp -s user`.
-- Cập nhật skill lên bản mới của repo gốc: clone lại repo và ghi đè thư mục skill tương ứng (các skill này là bản sao tĩnh, không tự động cập nhật).
+- Cập nhật skill lên bản mới của repo gốc:
+  - Bản copy tĩnh: tải lại repo và ghi đè thư mục skill tương ứng (không tự động cập nhật). Với `wondelai/skills`, lấy thư mục trong `.claude/skills/<tên>`.
+  - `humanizer`: `git -C "C:\Users\SMD415 - ThanhLuong\.claude\skills\humanizer" pull --ff-only`.
+  - superpowers: `claude plugin marketplace update superpowers-marketplace` rồi `claude plugin update superpowers@superpowers-marketplace`, sau đó khởi động lại Claude Code.
+- Kiểm tra có gì mới: so commit upstream với cột "Upstream đã đối chiếu" ở đầu tài liệu (`gh api repos/<owner>/<repo>/commits?since=<ngày>`).
