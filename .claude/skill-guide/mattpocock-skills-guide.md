@@ -12,7 +12,9 @@
 - **Hoàn tất thay đổi:** `code-review` kiểm tra diff, `pr` cấu trúc body, `retro` đề xuất cải thiện môi trường làm việc.
 - **Chưa biết chọn skill nào:** `ask-matt` định tuyến tới skill/flow phù hợp.
 
-Với Claude Code, skill của plugin có thể gọi theo dạng `/mattpocock-skills:<skill>`. Skill `user-invoked` cần được gọi trực tiếp; skill `model-invocable` có thể được agent tự chọn khi phù hợp. Skill misc và in-progress không nằm trong plugin, cần cài riêng bằng `npx skills@latest add mattpocock/skills --skill=<tên>`.
+Với Claude Code, skill của plugin có thể gọi theo dạng `/mattpocock-skills:<skill>`. Skill `user-invoked` cần được gọi trực tiếp; skill `model-invocable` có thể được agent tự chọn khi phù hợp. Skill misc và in-progress không nằm trong plugin, cần cài riêng ở mức global bằng `npx skills@latest add mattpocock/skills --skill=<tên> -g`. Skill của repo thì theo quy trình trong `AGENTS.md`.
+
+Skill được cài trong repo dùng được ở cả ba agent: gọi `/<skill>` trong Claude Code và Copilot, `$<skill>` trong Codex. Skill global chỉ có trên máy đã cài. `claude-handoff` và `git-guardrails-claude-code` chỉ dành cho Claude Code.
 
 ## Thay đổi trên `main` sau 1.3.2
 
@@ -21,18 +23,22 @@ Plugin 1.3.2 chưa có các thay đổi này. Những skill được cài trong 
 **Thêm, đổi tên, gỡ bỏ**
 
 - **Thêm `perfect-docs`** (in-progress): tiêu chuẩn đích cho trang tài liệu của thư viện.
+- **Thêm `software-factory`** (in-progress, user-invoked): bộ từ vựng để thiết kế software factory.
 - **Đổi tên `chief-of-staff` thành `ea`** (in-progress): nội dung được viết lại quanh hai việc là giao việc cho subagent và ghi nhớ vào wiki. Bản cài cũ vẫn mang tên `chief-of-staff`.
-- **Gỡ `setup-pre-commit`** (misc), không có skill thay thế: bước cuối của skill commit mọi file đang thay đổi, kể cả việc dở dang không liên quan. Không dùng bản cài cũ; hãy yêu cầu agent cấu hình Husky và lint-staged trực tiếp.
+- **Gỡ `setup-pre-commit`** (misc), không có skill thay thế: bước cuối của skill commit mọi file đang thay đổi, kể cả việc dở dang không liên quan. Upstream gợi ý yêu cầu agent cấu hình Husky và lint-staged trực tiếp, hoặc giữ bản đã cài; nếu giữ, hãy kiểm tra `git status` trước khi chạy.
 
-**Đổi hành vi**
+**Đổi hành vi (các thay đổi chính)**
 
 - **`implement`**: lấy cả spec của ticket, commit trước rồi mới gọi `code-review` trên các commit của session; phần sửa sau review nằm ở commit riêng.
 - **`implement-spec`**: dùng subagent mới cho từng ticket và cho phần sửa sau review; agent chính giao cả việc debug, đăng báo cáo review lên PR và viết lại PR body trước khi đánh dấu ready.
 - **`code-review`**: review cả thay đổi chưa commit (staged, unstaged, file mới) và bỏ giới hạn 400 từ của báo cáo subagent.
 - **`grilling`**: không đặt câu hỏi khi subagent còn đang tìm hiểu; chỉ kết thúc khi mọi dữ kiện đã được tra cứu.
-- **`domain-modeling`**: khi quyết định bị đảo ngược, tạo ADR mới nêu cách làm đã bỏ và xoá ADR cũ; ADR không còn trường Status.
+- **`domain-modeling`**: khi quyết định bị đảo ngược, tạo ADR mới nêu cách làm đã bỏ và xoá ADR cũ; ADR không còn trường Status. Trong `be-demo`, [`docs-structure.md`](../../docs/agents/docs-structure.md) được ưu tiên: giữ ADR cũ, giữ `status` và liên kết `supersedes`/`superseded-by`.
 - **`improve-codebase-architecture`**: nạp `domain-modeling` trước khi phỏng vấn.
 - **`prototype`**: bắt buộc đọc `LOGIC.md` hoặc `UI.md` trước khi dựng prototype.
+- **`to-tickets`**: chỉ ghi mục Parent khi có issue cha, kèm tiêu đề của issue đó.
+- **`wayfinder`**: ghi quyết định đã chốt vào mục “Decisions so far”.
+- **`setup-matt-pocock-skills`**: đề xuất `GLOSSARY-MAP.md` theo bounded context.
 - **`tdd`**: bổ sung anti-pattern mock bị lệch so với code thật.
 - **`handoff`**: ghi ngày giờ ở đầu tài liệu và nhắc agent kế tiếp kiểm tra lại branch, PR, issue.
 - **`teach`**: chỉ trích dẫn URL đã mở trong session.
@@ -40,15 +46,15 @@ Plugin 1.3.2 chưa có các thay đổi này. Những skill được cài trong 
 
 ## Dùng trong `be-demo`
 
-| Tình huống                             | Skill và kết quả mong đợi                                                                       |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Chốt yêu cầu cho feature ecommerce     | `grill-with-docs` làm rõ lựa chọn, thuật ngữ và quyết định; sau đó ghi glossary/ADR khi cần.    |
-| Chia feature lớn thành công việc       | `to-spec` tạo spec; `to-tickets` tạo các lát cắt dọc và ghi rõ blocker.                         |
-| Implement ticket đã rõ                 | `implement` làm theo TDD tại public seam, chạy kiểm tra, commit, review và hoàn tất ticket.     |
-| Thực hiện cả spec nhiều ticket         | `implement-spec` điều phối task graph, worktree và tích hợp trên một nhánh.                     |
-| Bug khó tái hiện                       | `diagnosing-bugs` xác lập reproduction loop, thu hẹp lỗi và kiểm chứng fix.                     |
-| Chuẩn bị PR                            | `code-review` đánh giá Standards/Spec; `pr` viết Summary, Evidence và Merge Danger.             |
-| Làm rõ thuật ngữ hoặc ranh giới module | `domain-modeling` cập nhật ngôn ngữ domain; `codebase-design` làm rõ interface, seam và module. |
+| Tình huống                             | Skill và kết quả mong đợi                                                                                     |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Chốt yêu cầu cho feature ecommerce     | `grill-with-docs` làm rõ lựa chọn, thuật ngữ và quyết định; sau đó ghi glossary/ADR khi cần.                  |
+| Chia feature lớn thành công việc       | `to-spec` tạo spec; `to-tickets` tạo các lát cắt dọc và ghi rõ blocker.                                       |
+| Implement ticket đã rõ                 | `implement` làm theo TDD tại public seam, chạy kiểm tra; chỉ commit khi được yêu cầu, review đầy đủ ở `ship`. |
+| Thực hiện cả spec nhiều ticket         | `implement-spec` điều phối task graph, worktree và tích hợp trên một nhánh.                                   |
+| Bug khó tái hiện                       | `diagnosing-bugs` xác lập reproduction loop, thu hẹp lỗi và kiểm chứng fix.                                   |
+| Chuẩn bị PR                            | `code-review` đánh giá Standards/Spec; `pr` viết Summary, Evidence và Merge Danger.                           |
+| Làm rõ thuật ngữ hoặc ranh giới module | `domain-modeling` cập nhật ngôn ngữ domain; `codebase-design` làm rõ interface, seam và module.               |
 
 ## Backend skills trong `be-demo`
 
@@ -97,7 +103,7 @@ Gọi trực tiếp bằng `/<tên-skill>` hoặc chỉ cần mô tả nhu cầu
 
 ## Danh mục đầy đủ
 
-### Plugin 1.3.2 — Engineering (20)
+### Trong plugin — Engineering (20)
 
 - **`ask-matt`** — Định tuyến tình huống tới skill hoặc workflow phù hợp, từ idea-to-ship đến bug, triage, architecture và các tác vụ độc lập; đọc skill liên quan trước khi đề xuất.
 - **`grill-with-docs`** — Phỏng vấn lặp để mài yêu cầu/thiết kế, làm rõ từ vựng domain và ghi quyết định vào `GLOSSARY.md` hoặc ADR khi phù hợp.
@@ -112,7 +118,7 @@ Gọi trực tiếp bằng `/<tên-skill>` hoặc chỉ cần mô tả nhu cầu
 - **`diagnosing-bugs`** — Tìm nguyên nhân bug khó hoặc regression bằng vòng phản hồi tái hiện ngắn; tái hiện, thu hẹp, instrument và kiểm chứng thay vì đoán trước.
 - **`code-review`** — Review diff từ commit/branch/tag/base rõ ràng, gồm cả thay đổi chưa commit, theo hai trục Standards và Spec; chạy hai subagent song song rồi báo findings cạnh nhau.
 - **`retro`** — Nhìn lại một session và đề xuất cải thiện navigation, automated checks, coding standards, chỉ dẫn agent, tool economy hoặc thông tin; không sửa code sản phẩm.
-- **`domain-modeling`** — Làm rõ thuật ngữ mơ hồ/chồng nghĩa, kiểm tra bằng tình huống domain, cập nhật `GLOSSARY.md` và tạo/chỉnh ADR khi có quyết định đáng ghi; quyết định bị đảo ngược thì thay ADR cũ bằng ADR mới.
+- **`domain-modeling`** — Làm rõ thuật ngữ mơ hồ/chồng nghĩa, kiểm tra bằng tình huống domain, cập nhật `GLOSSARY.md` và tạo/chỉnh ADR khi có quyết định đáng ghi; quyết định bị đảo ngược thì ghi ADR mới (trong `be-demo` vẫn giữ ADR cũ).
 - **`codebase-design`** — Cung cấp từ vựng và nguyên tắc deep module để thiết kế interface, seam, adapter, testability, locality và khả năng điều hướng code.
 - **`improve-codebase-architecture`** — Quét codebase tìm cơ hội đào sâu module, trình bày ứng viên trong báo cáo HTML và phỏng vấn để chọn một cải tiến.
 - **`pr`** — Soạn PR body gồm Summary, Evidence và Merge Danger; chọn visual ngắn nhất giúp hiểu diff và đánh giá rủi ro/khả năng đảo ngược khi merge.
@@ -120,7 +126,7 @@ Gọi trực tiếp bằng `/<tên-skill>` hoặc chỉ cần mô tả nhu cầu
 - **`wizard`** — Sinh Bash wizard tương tác đã kiểm chứng để hướng dẫn các bước cần con người làm như provisioning, credentials, dashboard, migration/cutover; không tự làm thay các bước đó.
 - **`setup-matt-pocock-skills`** — Cấu hình repo một lần cho các skill engineering: issue tracker, triage labels, bố cục tài liệu domain và quy ước agent skill.
 
-### Plugin 1.3.2 — Productivity (7)
+### Trong plugin — Productivity (7)
 
 - **`grill-me`** — Dùng phương pháp `grilling` để phỏng vấn mài sắc kế hoạch/thiết kế khi không cần trạng thái repo hay tài liệu glossary/ADR tại chỗ.
 - **`grilling`** — Phỏng vấn theo vòng và decision frontier: hỏi các câu đã đủ điều kiện, đề xuất mặc định, tra cứu đủ dữ kiện trước khi kết thúc và để người dùng quyết định.
