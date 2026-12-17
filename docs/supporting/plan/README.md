@@ -19,8 +19,8 @@ docs/supporting/plan/
 
 | Thư mục                           | Số nhiệm vụ | Ý nghĩa                                                         |
 | --------------------------------- | ----------- | --------------------------------------------------------------- |
-| [tasks/todo/](./tasks/todo)       | 29          | Chưa hoàn tất: 26 `todo`, 3 `in-progress` (29, 102, 104).       |
-| [tasks/done/](./tasks/done)       | 73          | Đã hợp nhất.                                                    |
+| [tasks/todo/](./tasks/todo)       | 28          | Chưa hoàn tất: 25 `todo`, 3 `in-progress` (29, 102, 104).       |
+| [tasks/done/](./tasks/done)       | 74          | Đã hợp nhất.                                                    |
 | [tasks/wontfix/](./tasks/wontfix) | 19          | Không làm hoặc đã gộp vào Ticket khác; lý do trong file Ticket. |
 
 Quy ước:
@@ -58,14 +58,13 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 
 #### `catalog`
 
-| #   | Nhiệm vụ                                                                                                                            | Trạng thái | Phụ thuộc                              |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------- | ---------- | -------------------------------------- |
-| 79  | [Loại trang phục, Phom, luật Giới tính và Bảng số đo (gộp 82)](./tasks/todo/79-garment-type-fit-gender-size-charts.md)              | todo       | —                                      |
-| 80  | [Phương thức bán, điều kiện đăng bán và danh sách Storefront (gộp 84)](./tasks/todo/80-product-offerings-publish-rule.md)           | todo       | 79-garment-type-fit-gender-size-charts |
-| 81  | [Vải, Kiểu ve, Kiểu cổ](./tasks/todo/81-fabrics-and-style-options.md)                                                               | todo       | 80-product-offerings-publish-rule      |
-| 83  | [Bộ vest](./tasks/todo/83-suits.md)                                                                                                 | todo       | 80-product-offerings-publish-rule      |
-| 76  | [Bỏ index cũ "một ảnh chính cho mỗi Sản phẩm" để mỗi màu có ảnh chính riêng](./tasks/todo/76-drop-one-primary-per-product-index.md) | todo       | —                                      |
-| 120 | [Seed cây Danh mục mặc định (tách từ 118, chờ danh sách nhóm)](./tasks/todo/120-default-category-tree-seed.md)                      | todo       | —                                      |
+| #   | Nhiệm vụ                                                                                                                  | Trạng thái | Phụ thuộc                              |
+| --- | ------------------------------------------------------------------------------------------------------------------------- | ---------- | -------------------------------------- |
+| 79  | [Loại trang phục, Phom, luật Giới tính và Bảng số đo (gộp 82)](./tasks/todo/79-garment-type-fit-gender-size-charts.md)    | todo       | —                                      |
+| 80  | [Phương thức bán, điều kiện đăng bán và danh sách Storefront (gộp 84)](./tasks/todo/80-product-offerings-publish-rule.md) | todo       | 79-garment-type-fit-gender-size-charts |
+| 81  | [Vải, Kiểu ve, Kiểu cổ](./tasks/todo/81-fabrics-and-style-options.md)                                                     | todo       | 80-product-offerings-publish-rule      |
+| 83  | [Bộ vest](./tasks/todo/83-suits.md)                                                                                       | todo       | 80-product-offerings-publish-rule      |
+| 120 | [Seed cây Danh mục mặc định (tách từ 118, chờ danh sách nhóm)](./tasks/todo/120-default-category-tree-seed.md)            | todo       | —                                      |
 
 #### `cart`
 
@@ -191,6 +190,7 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 | 67  | [`agents:check` chạy được trên checkout Windows không có symlink](./tasks/done/67-agents-check-windows.md)                                                 | #194      |
 | 68  | [Chặn PR nâng dependency làm đổi API Contract ngoài ý muốn](./tasks/done/68-contract-change-from-dependency.md)                                            | #193      |
 | 75  | [Fingerprint của Tính thử không chứa số tồn](./tasks/done/75-quote-fingerprint-without-stock.md)                                                           | #204      |
+| 76  | [Bỏ index cũ "một ảnh chính cho mỗi Sản phẩm" để mỗi màu có ảnh chính riêng](./tasks/done/76-drop-one-primary-per-product-index.md)                        | #306      |
 | 77  | [E2e happy path cho 4 operation còn thiếu](./tasks/done/77-e2e-remaining-operations.md)                                                                    | #205      |
 | 78  | [`npm test` đạt trên Windows](./tasks/done/78-windows-unit-tests.md)                                                                                       | #210      |
 | 85  | [Chuẩn hoá ADR và sửa tài liệu chính thống lệch với code](./tasks/done/85-docs-normalization.md)                                                           | #227      |

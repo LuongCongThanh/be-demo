@@ -51,6 +51,13 @@
     { "name": "secrets", "command": "npm run secrets:check", "phase": "verify", "required": true },
     { "name": "format", "command": "npm run format:check", "phase": "verify", "required": true },
     {
+      "name": "migrate-drift",
+      "command": "npx prisma migrate diff --config prisma7.config.ts --from-config-datasource --to-schema prisma/schema --exit-code",
+      "phase": "verify",
+      "required": true,
+      "note": "same check as the CI e2e job; DATABASE_URL must point at the migrated *_test DB that e2e uses"
+    },
+    {
       "name": "tooling-tests",
       "command": "npm run test:scripts",
       "phase": "verify",

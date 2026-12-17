@@ -1,0 +1,8 @@
+fix(catalog): drop the one-primary-per-product image index (76)
+
+- Drop product_images_product_id_primary_unique so each color keeps its own primary image [AC01]
+- Root cause: init_ecommerce created a partial unique index on (product_id) WHERE is_primary;
+  the per-color index added later never removed it. Red e2e: 409 instead of 201.
+- Re-enable the BR-CAT-05 e2e case for color A and color B primaries [AC01]
+- Add the CI schema drift check as a required verify step of the delivery gate [AC02]
+- Docs: spec, report, state and evidence under .delivery/

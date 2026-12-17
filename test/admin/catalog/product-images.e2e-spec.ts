@@ -149,8 +149,7 @@ describe('Product images — presign, attach, primary per color, remove (e2e)', 
   });
 
   describe('BR-CAT-05 primary image per color', () => {
-    // Lỗi: index cũ "một ảnh chính mỗi Sản phẩm" chưa bị xoá, nên ảnh chính cho màu B trả 409 (follow-up task 76).
-    it.skip('a new primary for color A demotes only A; color B keeps its primary', async () => {
+    it('BR-CAT-05: a new primary for color A demotes only A; color B keeps its primary [TC-PRIMG-001]', async () => {
       const productId = await catalog.activeProduct();
       const [colorA, colorB] = [await catalog.color(), await catalog.color()];
       const oldA = await attached(productId, colorA, true);

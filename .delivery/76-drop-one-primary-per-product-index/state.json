@@ -1,0 +1,128 @@
+{
+  "key": "76-drop-one-primary-per-product-index",
+  "title": "Bỏ index cũ \"một ảnh chính cho mỗi Sản phẩm\" để mỗi màu có ảnh chính riêng",
+  "type": "bug",
+  "phase": "done",
+  "gates": {
+    "g1": "2026-12-16",
+    "g2": "2026-12-16"
+  },
+  "bug": {
+    "origins": [
+      "64-product-image-presign-e2e"
+    ],
+    "redCommand": "npx vitest run --config ./vitest.config.e2e.ts test/admin/catalog/product-images.e2e-spec.ts -t \"demotes only A\"",
+    "rootCause": "prisma/migrations/20260911030156_init_ecommerce/migration.sql:4 — partial unique (product_id) WHERE is_primary never dropped — red command 409",
+    "seam": "API e2e test/admin/catalog/product-images.e2e-spec.ts",
+    "debugTags": []
+  },
+  "slices": [
+    {
+      "id": "S1",
+      "acs": [
+        "AC01",
+        "AC02"
+      ],
+      "dependsOn": [],
+      "status": "done",
+      "startedAt": "2026-12-16T17:12:21Z",
+      "handoff": "Migration 20261217090000 drops product_images_product_id_primary_unique (IF EXISTS); test renamed with BR-CAT-05 + TC-PRIMG-001; migrate diff clean on be_demo_test."
+    }
+  ],
+  "approvedMutations": [],
+  "devRecords": [],
+  "blocked": [],
+  "sources": {
+    "ticket": {
+      "kind": "markdown",
+      "version": "f059ef82a919",
+      "snapshot": ".delivery/76-drop-one-primary-per-product-index/sources/ticket.md",
+      "sha256": "f059ef82a91966d164b0d04345d1136b2d5e6cf2051be66b47c951e17a84ad98",
+      "fetchedAt": "2026-12-16T17:09:40.304Z",
+      "ref": "docs/supporting/plan/tasks/todo/76-drop-one-primary-per-product-index.md"
+    },
+    "spec": null,
+    "apiContract": null,
+    "businessRules": {
+      "kind": "markdown",
+      "version": "4c0a33ba28fd",
+      "snapshot": ".delivery/76-drop-one-primary-per-product-index/sources/businessRules.md",
+      "sha256": "4c0a33ba28fd8b700cffb266c95ea710df8d85e319d06b2dd9890b088d305e5c",
+      "fetchedAt": "2026-12-16T17:09:40.313Z",
+      "ref": "docs/canonical/business/04-business-rules.md"
+    }
+  },
+  "sinceRef": null,
+  "respecFrom": null,
+  "delta": null,
+  "userRequested": [],
+  "acceptedPreexisting": [],
+  "acceptedRedTests": [],
+  "notes": {},
+  "commits": [
+    {
+      "sha": "4c9336a7",
+      "date": "2026-12-17T00:20:22+07:00"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "4c60f3bb-648a-460c-8518-cb010756416e",
+      "agent": "claude",
+      "since": "2026-12-16T17:10:44.542Z"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "spec",
+      "to": "plan",
+      "at": "2026-12-16T17:10:44.542Z"
+    },
+    {
+      "from": "plan",
+      "to": "g1",
+      "at": "2026-12-16T17:10:44.558Z"
+    },
+    {
+      "from": "g1",
+      "to": "code",
+      "at": "2026-12-16T17:12:14.554Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-16T17:12:54.683Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-16T17:15:00.830Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-16T17:17:38.031Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-16T17:20:15.573Z"
+    },
+    {
+      "from": "ship",
+      "to": "done",
+      "at": "2026-12-16T17:20:26.946Z"
+    }
+  ],
+  "lastTransition": {
+    "from": "ship",
+    "to": "done",
+    "at": "2026-12-16T17:20:26.946Z",
+    "reason": "ticket commit created"
+  },
+  "branch": "fix/76-drop-one-primary-per-product-index",
+  "mode": "lite",
+  "next": "delivered",
+  "currentSlice": "S1",
+  "pushMode": "one-commit"
+}

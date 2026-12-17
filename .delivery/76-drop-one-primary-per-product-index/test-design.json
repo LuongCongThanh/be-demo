@@ -1,0 +1,8 @@
+{
+  "acs": [
+    { "id": "AC01", "traits": ["business-rule"], "layers": ["unit"], "techniques": [], "techniqueChecks": {},
+      "cases": ["A primary image for color B returns 201 while color A already has a primary", "A new primary for color A demotes only the old A primary; color B keeps its primary"] },
+    { "id": "AC02", "traits": ["business-rule"], "layers": ["unit"], "techniques": [], "techniqueChecks": {},
+      "cases": ["prisma migrate diff from migrations to schema prints an empty migration"] }
+  ]
+}

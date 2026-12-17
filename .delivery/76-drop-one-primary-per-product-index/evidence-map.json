@@ -1,0 +1,4 @@
+{
+  "BR-CAT-05: a new primary for color A demotes only A; color B keeps its primary [TC-PRIMG-001]": "AC01",
+  "step:script:migrate-drift": "AC02"
+}
