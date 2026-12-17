@@ -29,7 +29,6 @@ Apply this routing to ordinary prompts; the user does not need to type a slash c
 - API authentication/authorization or OWASP API security review → `api-security-review` for read-only code/spec review. Active testing requires explicit authorization and a scoped, controlled test environment.
 - Ambiguous domain terms, entity boundaries, or relationships → `domain-modeling`, with `docs/agents/domain.md` for this repository's layout.
 - Designing or changing an HTTP endpoint contract, DTO shape, error format, pagination, or idempotency → `api-and-interface-design`. The repository's `api-rules.md` convention (see `docs/canonical/conventions`) wins where they differ.
-- `prisma-database-setup` is a legacy pointer: use `prisma-cli` for commands.
 - Apply `supabase-postgres-best-practices` through Prisma schema and migrations; its Supabase-only notes (RLS via `auth.uid()`, the dashboard) do not apply.
 - `github-actions-hardening` reports findings; fixes wait for the user's approval. For fork-originated `pull_request` workflows, verify the repository's Actions fork-PR settings and effective token permissions.
 
