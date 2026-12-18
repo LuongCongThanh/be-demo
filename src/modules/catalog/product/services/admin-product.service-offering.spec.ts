@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { InvalidInputError } from '#src/common/errors/business-errors.js';
-import { productTestServices } from '#src/modules/catalog/product/testing/product-test-services.js';
+import { imageKeys, productTestServices } from '#src/modules/catalog/product/testing/product-test-services.js';
 
 const row = (over: Record<string, unknown> = {}) => ({
   id: 'p1',
@@ -32,7 +32,7 @@ function setup() {
     category: { findUnique: vi.fn().mockResolvedValue({ id: 'cat' }), count: vi.fn().mockResolvedValue(0) },
     inventory: { findMany: vi.fn().mockResolvedValue([]) },
     productVariant: { count: vi.fn().mockResolvedValue(1) },
-    productImage: { count: vi.fn().mockResolvedValue(3) },
+    productImage: { findMany: vi.fn().mockResolvedValue(imageKeys(3)) },
     $transaction: vi.fn((fn: (t: unknown) => unknown) => fn(prisma)),
     $queryRaw: vi.fn().mockResolvedValue([]),
   };
@@ -166,7 +166,7 @@ describe('AdminProductService — offerings and optional weight (ADR 0019)', () 
     it('BR-CAT-20: an unrelated edit of an ACTIVE product is not re-checked (Q7) [TC-OFFER-005]', async () => {
       h.prisma.product.findUnique.mockResolvedValue(active());
       h.prisma.productVariant.count.mockResolvedValue(0);
-      h.prisma.productImage.count.mockResolvedValue(0);
+      h.prisma.productImage.findMany.mockResolvedValue(imageKeys(0));
 
       await expect(h.admin.update('p1', { description: 'new' })).resolves.toBeDefined();
       expect(h.prisma.productVariant.count).not.toHaveBeenCalled();
@@ -212,9 +212,9 @@ describe('AdminProductService — offerings and optional weight (ADR 0019)', () 
 
       h.prisma.product.findUnique.mockResolvedValue(row({ garmentType: 'SHIRT' }));
       h.prisma.productVariant.count.mockResolvedValue(0);
-      h.prisma.productImage.count.mockResolvedValue(0);
+      h.prisma.productImage.findMany.mockResolvedValue(imageKeys(0));
       await expect(h.admin.update('p1', { weightGrams: null, fit: null })).resolves.toBeDefined();
-      expect(h.prisma.productImage.count).not.toHaveBeenCalled();
+      expect(h.prisma.productImage.findMany).not.toHaveBeenCalled();
     });
 
     it('BR-CAT-28: a DRAFT with bespoke on and no priceFrom saves [TC-OFFER-006]', async () => {
@@ -242,7 +242,7 @@ describe('AdminProductService — offerings and optional weight (ADR 0019)', () 
       [3, true],
     ])('BR-CAT-29: publishing with %s images, allowed=%s [TC-OFFER-007]', async (images, allowed) => {
       h.prisma.product.findUnique.mockResolvedValue(row());
-      h.prisma.productImage.count.mockResolvedValue(images);
+      h.prisma.productImage.findMany.mockResolvedValue(imageKeys(images));
 
       const call = h.admin.update('p1', { status: 'ACTIVE' });
       if (allowed) await expect(call).resolves.toMatchObject({ status: 'ACTIVE' });
@@ -251,7 +251,7 @@ describe('AdminProductService — offerings and optional weight (ADR 0019)', () 
 
     it('BR-CAT-29: images without a valid offering are still 400 [TC-OFFER-007]', async () => {
       h.prisma.product.findUnique.mockResolvedValue(row({ weightGrams: null }));
-      h.prisma.productImage.count.mockResolvedValue(5);
+      h.prisma.productImage.findMany.mockResolvedValue(imageKeys(5));
       await expect(h.admin.update('p1', { status: 'ACTIVE' })).rejects.toThrow(InvalidInputError);
     });
 
@@ -263,12 +263,16 @@ describe('AdminProductService — offerings and optional weight (ADR 0019)', () 
       expect(h.prisma.productImage).not.toHaveProperty('deleteMany');
 
       h.prisma.product.findUnique.mockResolvedValue(row({ status: 'ARCHIVED' }));
-      h.prisma.productImage.count.mockResolvedValue(3);
+      h.prisma.productImage.findMany.mockResolvedValue(imageKeys(3));
       await expect(h.admin.unarchive('p1')).resolves.toMatchObject({ status: 'ACTIVE' });
-      expect(h.prisma.productImage.count).toHaveBeenCalledWith({ where: { productId: 'p1' } });
+      expect(h.prisma.productImage.findMany).toHaveBeenCalledWith({
+        where: { productId: 'p1' },
+        select: { storageKey: true },
+        distinct: ['storageKey'],
+      });
 
       h.prisma.product.findUnique.mockResolvedValue(row({ status: 'ARCHIVED' }));
-      h.prisma.productImage.count.mockResolvedValue(2);
+      h.prisma.productImage.findMany.mockResolvedValue(imageKeys(2));
       await expect(h.admin.unarchive('p1')).rejects.toThrow(InvalidInputError);
     });
   });

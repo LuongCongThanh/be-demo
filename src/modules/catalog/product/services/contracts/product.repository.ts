@@ -74,6 +74,9 @@ export abstract class ProductRepository {
   abstract lockProduct(productId: string): Promise<void>;
   /** Số Biến thể `ACTIVE` của Sản phẩm. */
   abstract countActiveVariants(productId: string): Promise<number>;
-  /** Số dòng `product_images` của Sản phẩm, ảnh chung hay theo màu (BR-CAT-29). */
-  abstract countImages(productId: string): Promise<number>;
+  /**
+   * Số ảnh khác nhau (theo `storageKey`) của Sản phẩm, ảnh chung hay theo màu (BR-CAT-29.1).
+   * `excludeImageId`: đếm như thể ảnh đó đã bị xoá.
+   */
+  abstract countImages(productId: string, excludeImageId?: string): Promise<number>;
 }

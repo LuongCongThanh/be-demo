@@ -1,7 +1,7 @@
 import { ConflictError, InvalidInputError, NotFoundError } from '#src/common/errors/business-errors.js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Prisma } from '#src/generated/prisma/client.js';
-import { productTestServices } from '#src/modules/catalog/product/testing/product-test-services.js';
+import { imageKeys, productTestServices } from '#src/modules/catalog/product/testing/product-test-services.js';
 
 const product = (over: Record<string, unknown> = {}) => ({
   id: 'p1',
@@ -45,7 +45,7 @@ function setup() {
       findUnique: (...args: unknown[]) => prisma.product.findUnique(...(args as [never])),
       update: (...args: unknown[]) => prisma.product.update(...(args as [never])),
     },
-    productImage: { count: (...args: unknown[]) => prisma.productImage.count(...(args as [never])) },
+    productImage: { findMany: (...args: unknown[]) => prisma.productImage.findMany(...(args as [never])) },
     salePrice: { findFirst: vi.fn().mockResolvedValue(null) },
     $queryRaw: vi.fn().mockResolvedValue([]),
   };
@@ -57,7 +57,7 @@ function setup() {
       count: vi.fn(),
     },
     productVariant: { findUnique: vi.fn(), findFirst: vi.fn(), update: vi.fn(), findUniqueOrThrow: vi.fn(), count: vi.fn().mockResolvedValue(1) },
-    productImage: { count: vi.fn().mockResolvedValue(3) },
+    productImage: { findMany: vi.fn().mockResolvedValue(imageKeys(3)) },
     inventory: { findMany: vi.fn().mockResolvedValue([]) },
     salePrice: { findFirst: vi.fn().mockResolvedValue(null) },
     size: { findUnique: vi.fn() },

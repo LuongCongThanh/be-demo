@@ -22,7 +22,7 @@ function setup(rows: ReturnType<typeof variant>[]) {
 }
 
 describe('PrismaPurchasableVariantRepository — product without weight (BR-CAT-06)', () => {
-  it('BR-CAT-06: asks only for variants of products that have a weight', async () => {
+  it('BR-CAT-01/06: asks only for variants of products that sell ready-to-wear and have a weight', async () => {
     const { prisma, repository } = setup([]);
 
     await repository.findPurchasable(['v1'], new Date(), { lockForUpdate: false });
@@ -30,7 +30,7 @@ describe('PrismaPurchasableVariantRepository — product without weight (BR-CAT-
     expect(prisma.productVariant.findMany.mock.calls[0][0].where).toEqual({
       id: { in: ['v1'] },
       status: 'ACTIVE',
-      product: { status: 'ACTIVE', weightGrams: { not: null } },
+      product: { status: 'ACTIVE', readyToWearEnabled: true, weightGrams: { not: null } },
     });
   });
 

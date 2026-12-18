@@ -2,7 +2,7 @@ import { ConflictError, InvalidInputError, NotFoundError } from '#src/common/err
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Prisma } from '#src/generated/prisma/client.js';
 import type { AdminProductImageService } from '#src/modules/catalog/product/services/admin-product-image.service.js';
-import { productTestServices } from '#src/modules/catalog/product/testing/product-test-services.js';
+import { imageKeys, productTestServices } from '#src/modules/catalog/product/testing/product-test-services.js';
 
 const storage = {
   publicUrl: vi.fn(() => null),
@@ -14,7 +14,7 @@ const storage = {
 describe('AdminProductImageService', () => {
   const saved = async () => ({ id: 'i1', storageKey: 'products/p1/00000000-0000-4000-8000-000000000001' });
   const tx = {
-    productImage: { updateMany: vi.fn(), create: vi.fn(saved), update: vi.fn(saved), deleteMany: vi.fn(), count: vi.fn() },
+    productImage: { updateMany: vi.fn(), create: vi.fn(saved), update: vi.fn(saved), deleteMany: vi.fn(), findMany: vi.fn() },
     product: { findUnique: vi.fn() },
     $queryRaw: vi.fn(),
   };
@@ -153,7 +153,7 @@ describe('AdminProductImageService', () => {
       [4, true],
     ])('BR-CAT-29: %s images before the delete, allowed=%s [TC-OFFER-007]', async (count, allowed) => {
       tx.product.findUnique.mockResolvedValue({ status: 'ACTIVE' });
-      tx.productImage.count.mockResolvedValue(count);
+      tx.productImage.findMany.mockResolvedValue(imageKeys(count - 1));
       tx.productImage.deleteMany.mockResolvedValue({ count: 1 });
       found();
 
@@ -162,6 +162,9 @@ describe('AdminProductImageService', () => {
       else await expect(call).rejects.toThrow(InvalidInputError);
       expect(tx.$queryRaw).toHaveBeenCalledTimes(1); // product row lock, owned by ProductRepository
       expect(tx.productImage.deleteMany).toHaveBeenCalledTimes(allowed ? 1 : 0);
+      expect(tx.productImage.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { productId: 'p1', id: { not: 'i1' } }, distinct: ['storageKey'] }),
+      );
     });
 
     it.each(['DRAFT', 'ARCHIVED'])('BR-CAT-29: a %s product may drop below 3 images [TC-OFFER-007]', async (status) => {
@@ -170,7 +173,7 @@ describe('AdminProductImageService', () => {
       found();
 
       await expect(service.remove('p1', 'i1')).resolves.toBeUndefined();
-      expect(tx.productImage.count).not.toHaveBeenCalled();
+      expect(tx.productImage.findMany).not.toHaveBeenCalled();
     });
   });
 });

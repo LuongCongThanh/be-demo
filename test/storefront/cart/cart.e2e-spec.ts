@@ -148,6 +148,23 @@ describe('Cart — guest and Customer (e2e)', () => {
       expect((await guest('get', '/cart', session).expect(200)).body.items).toEqual([]);
     });
 
+    // Lỗi: thêm vào giỏ chỉ xét trạng thái Biến thể, không xét Sản phẩm (cùng gốc với ca DRAFT bên dưới, follow-up task 70).
+    // Checkout đã chặn: Biến thể của Sản phẩm tắt Hàng có sẵn không mua được (prisma-purchasable-variant.repository).
+    it.skip('BR-CAT-01: a Variant of a product with ready-to-wear off cannot be added (404); the cart stays empty', async () => {
+      const cart = await newGuestCart();
+      const bespokeOnly = await variant({ stock: 5 });
+      await prisma.product.update({
+        where: { id: bespokeOnly.productId },
+        data: { readyToWearEnabled: false, bespokeEnabled: true, bespokePriceFrom: 3_500_000n },
+      });
+
+      await guest('post', '/cart/items', cart.sessionId as string)
+        .send({ variantId: bespokeOnly.variantId, quantity: 1 })
+        .expect(404);
+
+      expect((await guest('get', '/cart', cart.sessionId as string).expect(200)).body.items).toEqual([]);
+    });
+
     // Lỗi: Biến thể ACTIVE của Sản phẩm DRAFT vẫn thêm được vào giỏ, trả 201 (follow-up task 70).
     it.skip('BR-CAT-07: a Variant of a DRAFT Product cannot be added (404) and the cart stays empty', async () => {
       const cart = await newGuestCart();

@@ -526,6 +526,20 @@ describe('Products — Admin CMS (e2e)', () => {
     const patchProduct = (id: string, body: Record<string, unknown>) =>
       request(server()).patch(`/api/v1/admin/products/${id}`).set(auth(adminToken)).send(body);
 
+    it('BR-CAT-28.3: enabled null on either offering is 400 on create and update, not 500 [TC-OFFER-001]', async () => {
+      for (const body of [{ readyToWear: { enabled: null } }, { bespoke: { enabled: null } }]) {
+        await create({ weightGrams: 250, ...body }).expect(400);
+      }
+      const created = await create({ weightGrams: 250 }).expect(201);
+      for (const body of [{ readyToWear: { enabled: null } }, { bespoke: { enabled: null } }]) {
+        await patchProduct(created.body.id, body).expect(400);
+      }
+      expect(await prisma.product.findUniqueOrThrow({ where: { id: created.body.id } })).toMatchObject({
+        readyToWearEnabled: true,
+        bespokeEnabled: false,
+      });
+    });
+
     it('BR-CAT-20: create and update return readyToWear and bespoke; Giá từ 0 is 400 and 1 is accepted [TC-OFFER-001]', async () => {
       const created = await create({ weightGrams: 250, readyToWear: { enabled: true }, bespoke: { enabled: true, priceFrom: 3_500_000 } }).expect(
         201,
@@ -623,6 +637,19 @@ describe('Products — Admin CMS (e2e)', () => {
       await setStatus(rtw.body.id, 'ACTIVE').expect(400);
       await createVariant(rtw.body.id);
       await setStatus(rtw.body.id, 'ACTIVE').expect(200);
+    });
+
+    it('BR-CAT-29.1: the same file attached 3 times counts as one image; publishing is 400 [TC-OFFER-007]', async () => {
+      const product = await createProduct();
+      await createVariant(product.id);
+      const storageKey = imageKey(product.id);
+      await prisma.productImage.createMany({
+        data: Array.from({ length: 3 }, (_, i) => ({ productId: product.id, colorId: null, storageKey, sortOrder: i })),
+      });
+
+      await setStatus(product.id, 'ACTIVE').expect(400);
+
+      expect(await stored(product.id)).toMatchObject({ status: 'DRAFT' });
     });
 
     it('BR-CAT-20.5: a DRAFT with bespoke on but no price from does not publish; the product stays DRAFT [TC-OFFER-005]', async () => {

@@ -25,8 +25,12 @@ export class PrismaPurchasableVariantRepository extends PurchasableVariantReposi
     }
     const [variants, sales] = await Promise.all([
       tx.productVariant.findMany({
-        // Sản phẩm chưa có cân nặng không tính được phí ship nên chưa mua được (BR-CAT-06).
-        where: { id: { in: variantIds }, status: 'ACTIVE', product: { status: 'ACTIVE', weightGrams: { not: null } } },
+        // Chỉ mua được khi Sản phẩm bật Hàng có sẵn (BR-CAT-01/02) và có cân nặng để tính phí ship (BR-CAT-06).
+        where: {
+          id: { in: variantIds },
+          status: 'ACTIVE',
+          product: { status: 'ACTIVE', readyToWearEnabled: true, weightGrams: { not: null } },
+        },
         include: {
           product: { select: { name: true, weightGrams: true } },
           size: { select: { name: true } },

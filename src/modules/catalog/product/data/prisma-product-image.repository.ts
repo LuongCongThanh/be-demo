@@ -25,10 +25,6 @@ export class PrismaProductImageRepository extends ProductImageRepository {
     return this.txHost.tx.productImage.findFirst({ where: { id: imageId, productId } });
   }
 
-  countByProduct(productId: string): Promise<number> {
-    return this.txHost.tx.productImage.count({ where: { productId } });
-  }
-
   async demotePrimary(productId: string, colorId: string | null): Promise<void> {
     await this.txHost.tx.productImage.updateMany({
       where: { productId, colorId, isPrimary: true },

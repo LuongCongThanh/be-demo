@@ -114,8 +114,14 @@ export class PrismaProductRepository extends ProductRepository {
     return this.txHost.tx.productVariant.count({ where: { productId, status: 'ACTIVE' } });
   }
 
-  countImages(productId: string): Promise<number> {
-    return this.txHost.tx.productImage.count({ where: { productId } });
+  async countImages(productId: string, excludeImageId?: string): Promise<number> {
+    // "3 ảnh khác nhau" (BR-CAT-29.1): cùng một file gắn nhiều lần chỉ tính một.
+    const keys = await this.txHost.tx.productImage.findMany({
+      where: { productId, ...(excludeImageId && { id: { not: excludeImageId } }) },
+      select: { storageKey: true },
+      distinct: ['storageKey'],
+    });
+    return keys.length;
   }
 }
 

@@ -19,8 +19,6 @@ export type ProductImageChanges = Partial<Pick<ProductImage, 'altText' | 'sortOr
 export abstract class ProductImageRepository {
   abstract productExists(productId: string): Promise<boolean>;
   abstract findOne(productId: string, imageId: string): Promise<ProductImage | null>;
-  /** Số dòng `product_images` của Sản phẩm (BR-CAT-29). */
-  abstract countByProduct(productId: string): Promise<number>;
   abstract demotePrimary(productId: string, colorId: string | null): Promise<void>;
   abstract create(input: NewProductImage): Promise<ProductImage>;
   abstract update(imageId: string, changes: ProductImageChanges): Promise<ProductImage>;

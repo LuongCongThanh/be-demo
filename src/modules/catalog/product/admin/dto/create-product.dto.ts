@@ -23,6 +23,7 @@ export class CreateProductDto extends OfferingsInputDto {
   categoryId: string;
 
   @ApiPropertyOptional({
+    type: Number,
     minimum: 1,
     description: 'Shipping weight in grams (BR-CAT-06); a DRAFT may leave it empty; null clears it on update',
     example: 250,

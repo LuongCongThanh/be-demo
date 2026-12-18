@@ -75,7 +75,9 @@ export class ProductService {
     if (!product) {
       throw new NotFoundError(`Product ${label} not found`);
     }
-    const variants = await this.withEffectivePrices(product.variants.map(toVariantResponse));
+    // Tắt Hàng có sẵn thì Storefront không bán Biến thể nào (BR-CAT-01/02): trả mảng rỗng.
+    const sellable = product.readyToWearEnabled ? product.variants : [];
+    const variants = await this.withEffectivePrices(sellable.map(toVariantResponse));
     const stats = product.readyToWearEnabled ? await readyToWearStats(this.inventory, variants, (variant) => variant.effectivePrice) : undefined;
     return {
       ...toProductResponse(product, stats),

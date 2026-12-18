@@ -15,6 +15,11 @@ import type { InventoryService } from '#src/modules/inventory/services/inventory
 type PrismaMock = Partial<TransactionalPrismaMock> & Record<string, unknown>;
 type DbMock = { [table: string]: { [method: string]: (args: unknown) => Promise<unknown> } };
 
+/** `n` khoá ảnh khác nhau, đúng dạng adapter đọc để đếm ảnh (BR-CAT-29.1). */
+export function imageKeys(n: number): { storageKey: string }[] {
+  return Array.from({ length: n }, (_, i) => ({ storageKey: `products/p1/image-${i}.jpg` }));
+}
+
 /**
  * Service của product chạy trên adapter Prisma thật với Prisma giả. Feature/module khác thay bằng bản giả
  * đọc/ghi cùng Prisma giả (size/màu, dòng tồn kho), nên assert trên Prisma giả vẫn như trước.

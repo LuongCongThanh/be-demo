@@ -79,7 +79,7 @@ export class AdminProductImageService {
       // BR-CAT-20.5, Q12: xoá ảnh làm Sản phẩm `active` còn dưới 3 ảnh bị từ chối; đếm dưới khoá dòng Sản phẩm.
       await this.products.lockProduct(productId);
       if ((await this.products.findById(productId))?.status === 'ACTIVE') {
-        assertEnoughImagesToPublish((await this.images.countByProduct(productId)) - 1);
+        assertEnoughImagesToPublish(await this.products.countImages(productId, imageId));
       }
       return this.images.delete(productId, imageId);
     });

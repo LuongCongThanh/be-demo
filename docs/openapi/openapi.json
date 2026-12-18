@@ -109,7 +109,7 @@
             "example": 3500000,
             "minimum": 1,
             "nullable": true,
-            "type": "object"
+            "type": "number"
           }
         },
         "type": "object"
@@ -838,8 +838,9 @@
           "colorId": {
             "description": "Color this image belongs to (BR-CAT-05); omit or null for a shared image of the product",
             "example": "550e8400-e29b-41d4-a716-446655440001",
+            "format": "uuid",
             "nullable": true,
-            "type": "object"
+            "type": "string"
           },
           "isPrimary": {
             "default": false,
@@ -922,7 +923,7 @@
             "example": 250,
             "minimum": 1,
             "nullable": true,
-            "type": "object"
+            "type": "number"
           }
         },
         "required": [
@@ -3329,7 +3330,7 @@
             "example": 250,
             "minimum": 1,
             "nullable": true,
-            "type": "object"
+            "type": "number"
           }
         },
         "type": "object"

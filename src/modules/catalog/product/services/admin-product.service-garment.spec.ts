@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { InvalidInputError } from '#src/common/errors/business-errors.js';
-import { productTestServices } from '#src/modules/catalog/product/testing/product-test-services.js';
+import { imageKeys, productTestServices } from '#src/modules/catalog/product/testing/product-test-services.js';
 
 const row = (over: Record<string, unknown> = {}) => ({
   id: 'p1',
@@ -28,7 +28,7 @@ function setup() {
     },
     category: { findUnique: vi.fn().mockResolvedValue({ id: 'cat' }), count: vi.fn().mockResolvedValue(0) },
     productVariant: { count: vi.fn().mockResolvedValue(1) },
-    productImage: { count: vi.fn().mockResolvedValue(3) },
+    productImage: { findMany: vi.fn().mockResolvedValue(imageKeys(3)) },
     inventory: { findMany: vi.fn().mockResolvedValue([]) },
     $transaction: vi.fn((fn: (t: unknown) => unknown) => fn(prisma)),
     $queryRaw: vi.fn().mockResolvedValue([]),

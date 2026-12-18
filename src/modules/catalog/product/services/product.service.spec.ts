@@ -30,12 +30,18 @@ describe('ProductService (storefront)', () => {
   });
 
   it('findOne returns ACTIVE variants with integer prices', async () => {
-    prisma.product.findFirst.mockResolvedValue({ id: 'p1', variants: [variant], images: [] });
+    prisma.product.findFirst.mockResolvedValue({ id: 'p1', readyToWearEnabled: true, variants: [variant], images: [] });
 
     const result = await service.findOne('p1');
 
     expect(result.variants[0]).toMatchObject({ price: 199000, size: { code: 'M' } });
     expect(result.variants[0]).not.toHaveProperty('sizeId');
+  });
+
+  it('BR-CAT-01: a product with ready-to-wear off shows no variants on the storefront', async () => {
+    prisma.product.findFirst.mockResolvedValue({ id: 'p1', readyToWearEnabled: false, bespokeEnabled: true, variants: [variant], images: [] });
+
+    expect((await service.findOne('p1')).variants).toEqual([]);
   });
 
   it('BR-CAT-22: findOne returns garmentType and fit [TC-GARMENT-006]', async () => {

@@ -4,6 +4,8 @@ import { IsBoolean, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength, 
 /** Chỉ lưu metadata — upload lên object storage nằm ngoài phạm vi; client gửi key. */
 export class CreateImageDto {
   @ApiPropertyOptional({
+    type: String,
+    format: 'uuid',
     nullable: true,
     description: 'Color this image belongs to (BR-CAT-05); omit or null for a shared image of the product',
     example: '550e8400-e29b-41d4-a716-446655440001',
