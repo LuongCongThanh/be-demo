@@ -19,8 +19,8 @@ docs/supporting/plan/
 
 | Thư mục                           | Số nhiệm vụ | Ý nghĩa                                                         |
 | --------------------------------- | ----------- | --------------------------------------------------------------- |
-| [tasks/todo/](./tasks/todo)       | 26          | Chưa hoàn tất: 23 `todo`, 3 `in-progress` (29, 102, 104).       |
-| [tasks/done/](./tasks/done)       | 76          | Đã hợp nhất.                                                    |
+| [tasks/todo/](./tasks/todo)       | 27          | Chưa hoàn tất: 24 `todo`, 3 `in-progress` (29, 102, 104).       |
+| [tasks/done/](./tasks/done)       | 77          | Đã hợp nhất.                                                    |
 | [tasks/wontfix/](./tasks/wontfix) | 19          | Không làm hoặc đã gộp vào Ticket khác; lý do trong file Ticket. |
 
 Quy ước:
@@ -58,11 +58,12 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 
 #### `catalog`
 
-| #   | Nhiệm vụ                                                                                                                  | Trạng thái | Phụ thuộc                              |
-| --- | ------------------------------------------------------------------------------------------------------------------------- | ---------- | -------------------------------------- |
-| 80  | [Phương thức bán, điều kiện đăng bán và danh sách Storefront (gộp 84)](./tasks/todo/80-product-offerings-publish-rule.md) | todo       | 79-garment-type-fit-gender-size-charts |
-| 81  | [Vải, Kiểu ve, Kiểu cổ](./tasks/todo/81-fabrics-and-style-options.md)                                                     | todo       | 80-product-offerings-publish-rule      |
-| 83  | [Bộ vest](./tasks/todo/83-suits.md)                                                                                       | todo       | 80-product-offerings-publish-rule      |
+| #   | Nhiệm vụ                                                                                                                     | Trạng thái | Phụ thuộc                         |
+| --- | ---------------------------------------------------------------------------------------------------------------------------- | ---------- | --------------------------------- |
+| 81  | [Vải, Kiểu ve, Kiểu cổ](./tasks/todo/81-fabrics-and-style-options.md)                                                        | todo       | 80-product-offerings-publish-rule |
+| 83  | [Bộ vest](./tasks/todo/83-suits.md)                                                                                          | todo       | 80-product-offerings-publish-rule |
+| 122 | [Danh sách, tìm kiếm và bộ lọc Storefront cho Phương thức bán (tách từ 80)](./tasks/todo/122-storefront-offering-listing.md) | todo       | 80-product-offerings-publish-rule |
+| 123 | [Dọn tầng và trùng lặp trong feature Product của Catalog](./tasks/todo/123-catalog-product-layering-cleanup.md)              | todo       | —                                 |
 
 #### `cart`
 
@@ -192,6 +193,7 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 | 77  | [E2e happy path cho 4 operation còn thiếu](./tasks/done/77-e2e-remaining-operations.md)                                                                    | #205      |
 | 78  | [`npm test` đạt trên Windows](./tasks/done/78-windows-unit-tests.md)                                                                                       | #210      |
 | 79  | [Loại trang phục, Phom, luật Giới tính và Bảng số đo (gộp 82)](./tasks/done/79-garment-type-fit-gender-size-charts.md)                                     | #317      |
+| 80  | [Phương thức bán và điều kiện đăng bán (danh sách Storefront tách sang 122)](./tasks/done/80-product-offerings-publish-rule.md)                            | #318      |
 | 85  | [Chuẩn hoá ADR và sửa tài liệu chính thống lệch với code](./tasks/done/85-docs-normalization.md)                                                           | #227      |
 | 93  | [Tài liệu cấu hình, hợp đồng lỗi và request pipeline theo code hiện tại](./tasks/done/93-as-built-api-config-docs.md)                                      | #229      |
 | 94  | [Thay RBAC tuỳ biến bằng hai Vai trò cố định](./tasks/done/94-two-fixed-roles.md)                                                                          | #249      |
@@ -229,7 +231,7 @@ Cập nhật ngày 2026-12-16. Phase là nhóm thứ tự trong repo này. Trạ
 
 **Phase 2:** [30 Khách hàng xem đơn và huỷ đơn COD](./tasks/todo/30-buyer-orders-view-and-cod-cancel.md) sau 51; [53 Staff xử lý đơn COD](./tasks/todo/53-staff-cod-order-operations.md) sau 51.
 
-**Phase 2, Hàng có sẵn và May đo** ([map quyết định](./initiatives/product-offerings/map.md)): [79 kèm Bảng số đo](./tasks/done/79-garment-type-fit-gender-size-charts.md) (xong, PR #317) → [80 kèm danh sách Storefront](./tasks/todo/80-product-offerings-publish-rule.md) (Breaking Change; CMS và Storefront nâng Contract Version sau khi nó phát hành) → song song [81](./tasks/todo/81-fabrics-and-style-options.md), [83](./tasks/todo/83-suits.md).
+**Phase 2, Hàng có sẵn và May đo** ([map quyết định](./initiatives/product-offerings/map.md)): [79 kèm Bảng số đo](./tasks/done/79-garment-type-fit-gender-size-charts.md) (xong, PR #317) → [80](./tasks/done/80-product-offerings-publish-rule.md) (xong, PR #318; Breaking Change, Contract Version `openapi-v0.16.0`; CMS và Storefront tự nâng bản pin) → song song [81](./tasks/todo/81-fabrics-and-style-options.md), [83](./tasks/todo/83-suits.md), [122 danh sách Storefront](./tasks/todo/122-storefront-offering-listing.md) (tách từ 80). [123 dọn tầng feature Product](./tasks/todo/123-catalog-product-layering-cleanup.md) không chờ Ticket nào, làm song song được với các Ticket trên.
 
 **Phase 2, Định danh theo ADR 0022 và ADR 0026** ([ADR 0022](../../canonical/adr/0022-two-fixed-roles-and-link-based-activation.md), [rà soát 2026-12-09](../../canonical/adr/0026-auth-legacy-consent-and-coordinated-release.md)):
 
@@ -244,27 +246,27 @@ Cập nhật ngày 2026-12-16. Phase là nhóm thứ tự trong repo này. Trạ
 
 ### Không làm (`tasks/wontfix/`)
 
-| #   | Nhiệm vụ                                                                                                        | Lý do                                                                       |
-| --- | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| 11  | [Triển khai backend miễn phí (Render + Neon)](./tasks/wontfix/11-deploy-render-free.md)                         | AWS staging ở Phase 3 của kế hoạch phát hành thay cho bản demo              |
-| 54  | [Đăng nhập Google tôn trọng khoá tài khoản](./tasks/wontfix/54-google-login-lock-check.md)                      | ADR 0022 bỏ khoá đăng nhập (2026-12-07); không còn khoá để tôn trọng        |
-| 56  | [Dọn hai ngoại lệ còn lại của kiến trúc chung](./tasks/wontfix/56-application-boundary-cleanup.md)              | Kế hoạch phát hành (2026-12-01) hoãn đến sau khi MVP go-live; mở lại khi đó |
-| 69  | [Đọc giỏ vãng lai phải gia hạn 30 ngày](./tasks/wontfix/69-guest-cart-read-extends-ttl.md)                      | ADR 0027 bỏ Giỏ hàng vãng lai (2026-12-09); Ticket 105 gỡ code              |
-| 71  | [Giỏ vãng lai hết hạn trả giỏ trống mới thay vì 409](./tasks/wontfix/71-expired-guest-cart-session.md)          | ADR 0027 bỏ Giỏ hàng vãng lai (2026-12-09); Ticket 105 gỡ code              |
-| 90  | [Lưu hash của `sessionId` giỏ vãng lai, không lưu nguyên văn](./tasks/wontfix/90-hash-guest-cart-session.md)    | ADR 0027 bỏ Giỏ hàng vãng lai (2026-12-09); Ticket 105 gỡ code              |
-| 31  | [Huỷ đơn COD của Khách hàng và hoàn nghĩa vụ](./tasks/wontfix/31-buyer-cancellation.md)                         | Gộp vào Ticket 30 (2026-12-15)                                              |
-| 65  | [Danh sách Tồn kho và lịch sử biến động cho Back-office](./tasks/wontfix/65-inventory-list-movement-history.md) | Gộp vào Ticket 51 (2026-12-15)                                              |
-| 70  | [Giỏ từ chối Biến thể của Sản phẩm không đang bán](./tasks/wontfix/70-cart-rejects-inactive-product.md)         | Gộp vào Ticket 105 (2026-12-15)                                             |
-| 72  | [`itemId` của giỏ không phải UUID trả 404 hoặc 400](./tasks/wontfix/72-cart-item-id-uuid.md)                    | Gộp vào Ticket 105 (2026-12-15)                                             |
-| 74  | [`addressId` không phải UUID trả 404 hoặc 400](./tasks/wontfix/74-me-address-id-uuid.md)                        | Gộp vào Ticket 73 (2026-12-15)                                              |
-| 82  | [Bảng số đo](./tasks/wontfix/82-size-charts.md)                                                                 | Gộp vào Ticket 79 (2026-12-15)                                              |
-| 84  | [Danh sách Storefront cho Phương thức bán](./tasks/wontfix/84-storefront-offering-listing.md)                   | Gộp vào Ticket 80 (2026-12-15)                                              |
-| 87  | [Checkout khoá giỏ và đóng giỏ sau khi đặt đơn](./tasks/wontfix/87-checkout-locks-and-closes-cart.md)           | Gộp vào Ticket 55 (2026-12-15)                                              |
-| 91  | [Sinh lại Mã đơn khi trùng](./tasks/wontfix/91-retry-order-number-conflict.md)                                  | Gộp vào Ticket 55 (2026-12-15)                                              |
-| 92  | [Bỏ `PaymentModule` khỏi `imports` của `CheckoutModule`](./tasks/wontfix/92-checkout-drop-payment-import.md)    | Gộp vào Ticket 55 (2026-12-15)                                              |
-| 109 | [Lint chặn `utils/` import cửa HTTP hoặc `data/`](./tasks/wontfix/109-lint-utils-imports.md)                    | Gộp vào Ticket 57 (2026-12-15)                                              |
-| 113 | [Cấu hình vận hành và lịch sử thay đổi](./tasks/wontfix/113-admin-settings-history.md)                          | Gộp vào Ticket 89 (2026-12-15)                                              |
-| 115 | [Xác minh và ẩn danh đơn lịch sử chưa gắn Tài khoản](./tasks/wontfix/115-legacy-order-erasure-support.md)       | Gộp vào Ticket 114 (2026-12-15)                                             |
+| #   | Nhiệm vụ                                                                                                        | Lý do                                                                           |
+| --- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| 11  | [Triển khai backend miễn phí (Render + Neon)](./tasks/wontfix/11-deploy-render-free.md)                         | AWS staging ở Phase 3 của kế hoạch phát hành thay cho bản demo                  |
+| 54  | [Đăng nhập Google tôn trọng khoá tài khoản](./tasks/wontfix/54-google-login-lock-check.md)                      | ADR 0022 bỏ khoá đăng nhập (2026-12-07); không còn khoá để tôn trọng            |
+| 56  | [Dọn hai ngoại lệ còn lại của kiến trúc chung](./tasks/wontfix/56-application-boundary-cleanup.md)              | Kế hoạch phát hành (2026-12-01) hoãn đến sau khi MVP go-live; mở lại khi đó     |
+| 69  | [Đọc giỏ vãng lai phải gia hạn 30 ngày](./tasks/wontfix/69-guest-cart-read-extends-ttl.md)                      | ADR 0027 bỏ Giỏ hàng vãng lai (2026-12-09); Ticket 105 gỡ code                  |
+| 71  | [Giỏ vãng lai hết hạn trả giỏ trống mới thay vì 409](./tasks/wontfix/71-expired-guest-cart-session.md)          | ADR 0027 bỏ Giỏ hàng vãng lai (2026-12-09); Ticket 105 gỡ code                  |
+| 90  | [Lưu hash của `sessionId` giỏ vãng lai, không lưu nguyên văn](./tasks/wontfix/90-hash-guest-cart-session.md)    | ADR 0027 bỏ Giỏ hàng vãng lai (2026-12-09); Ticket 105 gỡ code                  |
+| 31  | [Huỷ đơn COD của Khách hàng và hoàn nghĩa vụ](./tasks/wontfix/31-buyer-cancellation.md)                         | Gộp vào Ticket 30 (2026-12-15)                                                  |
+| 65  | [Danh sách Tồn kho và lịch sử biến động cho Back-office](./tasks/wontfix/65-inventory-list-movement-history.md) | Gộp vào Ticket 51 (2026-12-15)                                                  |
+| 70  | [Giỏ từ chối Biến thể của Sản phẩm không đang bán](./tasks/wontfix/70-cart-rejects-inactive-product.md)         | Gộp vào Ticket 105 (2026-12-15)                                                 |
+| 72  | [`itemId` của giỏ không phải UUID trả 404 hoặc 400](./tasks/wontfix/72-cart-item-id-uuid.md)                    | Gộp vào Ticket 105 (2026-12-15)                                                 |
+| 74  | [`addressId` không phải UUID trả 404 hoặc 400](./tasks/wontfix/74-me-address-id-uuid.md)                        | Gộp vào Ticket 73 (2026-12-15)                                                  |
+| 82  | [Bảng số đo](./tasks/wontfix/82-size-charts.md)                                                                 | Gộp vào Ticket 79 (2026-12-15)                                                  |
+| 84  | [Danh sách Storefront cho Phương thức bán](./tasks/wontfix/84-storefront-offering-listing.md)                   | Gộp vào Ticket 80 (2026-12-15); phần còn lại tách thành Ticket 122 (2026-12-18) |
+| 87  | [Checkout khoá giỏ và đóng giỏ sau khi đặt đơn](./tasks/wontfix/87-checkout-locks-and-closes-cart.md)           | Gộp vào Ticket 55 (2026-12-15)                                                  |
+| 91  | [Sinh lại Mã đơn khi trùng](./tasks/wontfix/91-retry-order-number-conflict.md)                                  | Gộp vào Ticket 55 (2026-12-15)                                                  |
+| 92  | [Bỏ `PaymentModule` khỏi `imports` của `CheckoutModule`](./tasks/wontfix/92-checkout-drop-payment-import.md)    | Gộp vào Ticket 55 (2026-12-15)                                                  |
+| 109 | [Lint chặn `utils/` import cửa HTTP hoặc `data/`](./tasks/wontfix/109-lint-utils-imports.md)                    | Gộp vào Ticket 57 (2026-12-15)                                                  |
+| 113 | [Cấu hình vận hành và lịch sử thay đổi](./tasks/wontfix/113-admin-settings-history.md)                          | Gộp vào Ticket 89 (2026-12-15)                                                  |
+| 115 | [Xác minh và ẩn danh đơn lịch sử chưa gắn Tài khoản](./tasks/wontfix/115-legacy-order-erasure-support.md)       | Gộp vào Ticket 114 (2026-12-15)                                                 |
 
 ### Mức độ xác nhận
 

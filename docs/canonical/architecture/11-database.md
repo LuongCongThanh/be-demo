@@ -336,9 +336,9 @@ Chống vòng lặp cây (A là cha của B là cha của A) ở service, với 
 
 IX `(category_id, status, published_at DESC)`.
 
-`weight_grams` nullable (đã áp ở [Ticket 80](../../supporting/plan/tasks/todo/80-product-offerings-publish-rule.md)): Nháp được bổ sung sau, Sản phẩm chỉ May đo và Bộ vest không cần cân nặng. Điều kiện Hàng có sẵn hợp lệ khi đăng bán được kiểm theo BR-CAT-20 ở Backend; DB chỉ giữ CHECK `> 0`. Sản phẩm hiện có được đặt `ready_to_wear_enabled = true`, `bespoke_enabled = false`.
+`weight_grams` nullable (đã áp ở [Ticket 80](../../supporting/plan/tasks/done/80-product-offerings-publish-rule.md)): Nháp được bổ sung sau, Sản phẩm chỉ May đo và Bộ vest không cần cân nặng. Điều kiện Hàng có sẵn hợp lệ khi đăng bán được kiểm theo BR-CAT-20 ở Backend; DB chỉ giữ CHECK `> 0`. Sản phẩm hiện có được đặt `ready_to_wear_enabled = true`, `bespoke_enabled = false`.
 
-Chỉ gán Danh mục lá (BR-CAT-32) và tối thiểu 3 ảnh khi đăng bán (BR-CAT-29) không có ràng buộc DB riêng: Backend kiểm khi ghi, giữ đúng khi thao tác đồng thời bằng khoá hàng trong transaction ([Ticket 118](../../supporting/plan/tasks/done/118-category-tree-leaf-only.md), [Ticket 80](../../supporting/plan/tasks/todo/80-product-offerings-publish-rule.md)).
+Chỉ gán Danh mục lá (BR-CAT-32) và tối thiểu 3 ảnh khi đăng bán (BR-CAT-29) không có ràng buộc DB riêng: Backend kiểm khi ghi, giữ đúng khi thao tác đồng thời bằng khoá hàng trong transaction ([Ticket 118](../../supporting/plan/tasks/done/118-category-tree-leaf-only.md), [Ticket 80](../../supporting/plan/tasks/done/80-product-offerings-publish-rule.md)).
 
 #### `sizes`, `colors`
 

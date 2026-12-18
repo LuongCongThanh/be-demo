@@ -40,6 +40,8 @@ Cross-repo blocked by: Storefront phải bắt đăng nhập trước khi thêm 
 
 **Lỗi:** `POST /cart/items` với Biến thể `ACTIVE` của Sản phẩm `DRAFT` trả 201 và thêm dòng vào giỏ; kỳ vọng 404 như Biến thể `ARCHIVED`. `CartService.addItem` chỉ kiểm `variant.status`.
 
+**Thêm (2026-12-18, Ticket 80):** cùng lỗi với Sản phẩm `ACTIVE` đã tắt Hàng có sẵn (BR-CAT-01, BR-CAT-02): Biến thể của nó vẫn thêm được vào giỏ, chỉ checkout từ chối. Điều kiện "mua được" của Biến thể ở giỏ gồm cả Hàng có sẵn đang bật; bỏ `it.skip` của case "BR-CAT-01: a Variant of a product with ready-to-wear off cannot be added…" trong `test/storefront/cart/cart.e2e-spec.ts`.
+
 **Việc cần làm:** điều kiện "mua được" của Biến thể gồm cả trạng thái Sản phẩm (trong `CatalogService.getVariantSummaries` hoặc nơi giỏ hỏi). Bỏ `it.skip` của case "availability…" trong `test/storefront/cart/cart.e2e-spec.ts`. Ticket 105 gỡ luồng gộp giỏ nên không kiểm thử hoặc sửa hành vi gộp.
 
 #### Tiêu chí nghiệm thu

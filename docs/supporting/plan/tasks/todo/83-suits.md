@@ -16,6 +16,7 @@ blocked-by:
 **Việc cần làm:**
 
 - Sản phẩm Loại trang phục Bộ vest không có Biến thể riêng và không cần cân nặng. Hàng có sẵn của nó liên kết đúng một Áo vest, một Quần âu, tối đa một Gile; các món cùng Giới tính với Bộ vest. Backend từ chối sai loại, sai số lượng, khác Giới tính, hoặc thêm Biến thể vào Bộ vest.
+- Sau PR #318 (Ticket 80), điều kiện Hàng có sẵn trong `src/modules/catalog/product/models/product-offering.rules.ts` vẫn đòi cân nặng và Biến thể `active` với cả Bộ vest. Thay bằng điều kiện liên kết ở trên và bỏ đòi cân nặng cho Bộ vest (BR-CAT-06).
 - Lưu Nháp trước khi liên kết đủ các món được phép (BR-CAT-28); liên kết đã nhập vẫn phải đúng loại và Giới tính. Đăng bán cần đủ liên kết cho Hàng có sẵn hợp lệ, hoặc May đo hợp lệ, và có ít nhất 3 ảnh khác nhau gắn với chính Sản phẩm Bộ vest (BR-CAT-20, BR-CAT-29).
 - BR-CAT-20: Hàng có sẵn của Bộ vest hợp lệ khi Áo vest và Quần âu đều `active` với Hàng có sẵn hợp lệ. Thao tác trên một món (archive, tắt Hàng có sẵn, archive Biến thể cuối) bị từ chối nếu nó làm một Bộ vest `active` mất Phương thức bán hợp lệ cuối cùng; nếu Bộ vest còn May đo hợp lệ thì thao tác được phép và Bộ vest chỉ còn bán May đo.
 - May đo của Bộ vest dùng Giá từ và danh sách Vải như Sản phẩm khác (ticket 80, 81).
