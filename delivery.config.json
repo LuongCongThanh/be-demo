@@ -85,6 +85,16 @@
       "note": "migrates and seeds the local database; ask each run"
     }
   ],
+  "gate": {
+    "verification": [
+      { "pattern": "^(scripts/|\\.husky/)", "check": "script:tooling-tests" },
+      {
+        "pattern": "^(\\.agents/|\\.claude/|\\.codex/|\\.github/(skills|instructions)/|\\.github/copilot-instructions\\.md$|\\.mcp\\.json$|\\.vscode/mcp\\.json$|skills-lock\\.json$|([^/]+/)*AGENTS\\.md$|CLAUDE\\.md$)",
+        "check": "script:agents"
+      },
+      { "pattern": "^src/.*\\.(controller|dto)\\.ts$", "check": "script:e2e-contract-report" }
+    ]
+  },
   "paths": {
     "state": ".delivery",
     "tickets": ".delivery/tickets",
