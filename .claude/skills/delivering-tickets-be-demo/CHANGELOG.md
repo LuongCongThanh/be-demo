@@ -2,6 +2,14 @@
 
 All changes to this skill. Versions follow semver; the `version` in `SKILL.md` frontmatter matches the latest entry.
 
+## 0.3.0
+
+### Changed: runs on delivering-tickets 0.4.1
+
+- Needs the base skill 0.4.1 or newer: 0.4.0 checks verification before review, G2 and ship; 0.4.1 lets a `gate.verification` rule run an optional project script.
+- Config `gate.verification` turns three "only when" notes into path rules: `tooling-tests` for `scripts/` and `.husky/`, `agents` for skills and agent config, `e2e-contract-report` for controllers and DTOs. Each runs and is required only when its paths change.
+- A ticket started on a base older than 0.4.0 runs full verify before review, G2 or ship.
+
 ## 0.2.2
 
 ### Changed: rules already in the project docs are pointed to, not repeated
