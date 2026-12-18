@@ -105,7 +105,7 @@ Commit, tiêu đề PR và PR body không được nhắc tên công cụ AI, mo
 
 ## 7. Merge
 
-- **Người dùng duyệt trước khi merge.** CI xanh chưa đủ: agent chỉ chạy `gh pr merge` sau khi người dùng đã xem PR và bảo merge PR đó trong cuộc trò chuyện. Khi CI xanh, agent báo link PR rồi dừng chờ. `.claude/settings.json` đặt `gh pr merge` vào danh sách `ask`; hook PreToolUse `check-pr-command.sh` cũng trả quyết định `ask` cho `gh pr merge` và endpoint merge qua `gh api`, kể cả khi lệnh nằm sau `cd … &&`, khi settings cục bộ cho phép `gh pr *` hay khi phiên chạy ở chế độ tự duyệt. Nhờ vậy lệnh merge luôn hỏi lại người dùng.
+- **Người dùng duyệt trước khi merge.** CI xanh chưa đủ: agent chỉ chạy `gh pr merge` sau khi người dùng đã xem PR và bảo merge PR đó trong cuộc trò chuyện. Khi CI xanh, agent báo link PR rồi dừng chờ. `.claude/settings.json` đặt `gh pr merge` vào danh sách `ask`; hook PreToolUse `check-pr-command.sh` cũng trả quyết định `ask` cho `gh pr merge` và endpoint merge qua `gh api`, kể cả khi lệnh nằm sau `cd … &&` hay khi settings cục bộ cho phép `gh pr *`. Hai lớp này chỉ hỏi lại khi phiên chạy ở chế độ quyền thường: ở chế độ tự duyệt (auto mode của Claude Code), cả hai không hiện câu hỏi (đã thấy khi merge PR #314 và #315). Khi đó chỉ còn quy tắc ở đầu mục này giữ việc merge, nên agent không chạy `gh pr merge` nếu người dùng chưa bảo merge đúng PR đó.
 - Branch → `dev`: **Squash and merge**. Lịch sử `dev` mỗi PR một commit.
 - `dev` → `main`: **Create a merge commit**, để giữ mốc release.
 - GitHub tự xoá branch sau khi merge.
