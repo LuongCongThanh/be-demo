@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [123](../../../docs/supporting/plan/tasks/todo/123-catalog-product-layering-cleanup.md) |
+| Ticket | [123](../../../docs/supporting/plan/tasks/done/123-catalog-product-layering-cleanup.md) |
 | Linked docs | module-architecture-conventions; ADR 0029; ADR 0033; Ticket 80; Ticket 122 / — |
 | API contract | [openapi.json](../../../docs/openapi/openapi.json) / không đổi |
 | External status | — |

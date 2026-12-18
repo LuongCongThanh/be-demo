@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [123-catalog-product-layering-cleanup](../../../docs/supporting/plan/tasks/todo/123-catalog-product-layering-cleanup.md) — Dọn tầng và trùng lặp trong feature Product của Catalog |
+| Ticket | [123-catalog-product-layering-cleanup](../../../docs/supporting/plan/tasks/done/123-catalog-product-layering-cleanup.md) — Dọn tầng và trùng lặp trong feature Product của Catalog |
 | Code | `chore/123-catalog-product-layering-cleanup` |
 | Date | 2026-12-18 |
 | Mode | full (S1, S2, S3) |
