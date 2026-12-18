@@ -27,6 +27,7 @@
     "lint:boundaries:check": "tsx scripts/generate-oxlint-boundaries.ts --check",
     "conventions:check": "tsx scripts/check-conventions.ts",
     "swagger:check": "tsx scripts/check-swagger-completeness.ts",
+    "audit:product-images": "tsx scripts/product-image-audit.ts",
     "secrets:check": "tsx scripts/check-secrets.ts",
     "pr-policy:check": "tsx scripts/check-pr-policy.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",

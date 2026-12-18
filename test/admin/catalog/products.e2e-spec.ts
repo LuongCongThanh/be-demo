@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
 import { PasswordService } from '#src/modules/auth/services/password/password.service.js';
 import type { AccountType } from '#src/generated/prisma/enums.js';
-import { createCategoryFixture } from '../../support/catalog-fixtures.js';
+import { CatalogFixtures, createCategoryFixture } from '../../support/catalog-fixtures.js';
 import { createTestUser } from '../../support/create-test-user.js';
 import { CLIENT_SURFACE_HEADER, surfaceFor } from '../../support/client-surface.js';
 import { createTestApp } from '../../support/create-test-app.js';
@@ -35,6 +35,8 @@ describe('Products — Admin CMS (e2e)', () => {
 
   let colorId: string;
 
+  let catalog: CatalogFixtures;
+
   beforeAll(async () => {
     const created = await createTestApp();
     app = created.app;
@@ -42,6 +44,7 @@ describe('Products — Admin CMS (e2e)', () => {
     passwordService = created.moduleFixture.get(PasswordService);
 
     adminToken = await tokenFor('ADMIN');
+    catalog = new CatalogFixtures(app, prisma, adminToken, CODE_PREFIX);
     staffToken = await tokenFor('STAFF');
     customerToken = await tokenFor('CUSTOMER');
 
@@ -129,9 +132,21 @@ describe('Products — Admin CMS (e2e)', () => {
 
   const unarchive = (id: string) => request(server()).post(`/api/v1/admin/products/${id}/unarchive`).set(auth(adminToken));
 
+  /** BR-CAT-20.2, BR-CAT-29: what a product needs to go ACTIVE, added only when missing: 3 images and one ACTIVE variant. */
+  async function makePublishable(productId: string) {
+    const missing = 3 - (await prisma.productImage.count({ where: { productId } }));
+    if (missing > 0) await catalog.productImages(productId, missing);
+    if ((await prisma.productVariant.count({ where: { productId, status: 'ACTIVE' } })) === 0) await createVariant(productId);
+  }
+
+  const publish = async (id: string) => {
+    await makePublishable(id);
+    return setStatus(id, 'ACTIVE').expect(200);
+  };
+
   async function publishedProduct() {
     const product = await createProduct();
-    await setStatus(product.id, 'ACTIVE').expect(200);
+    await publish(product.id);
     return product;
   }
 
@@ -151,7 +166,7 @@ describe('Products — Admin CMS (e2e)', () => {
 
     it('publishing sets publishedAt once; archive + reactivate keeps the first date', async () => {
       const product = await createProduct();
-      const published = await setStatus(product.id, 'ACTIVE').expect(200);
+      const published = await publish(product.id);
       const firstPublishedAt = published.body.publishedAt;
       expect(firstPublishedAt).toEqual(expect.any(String));
 
@@ -288,6 +303,7 @@ describe('Products — Admin CMS (e2e)', () => {
 
     it('BR-CAT-22: a DRAFT without fit saves, ACTIVE without fit is 400, SUIT needs none [TC-GARMENT-004]', async () => {
       const shirt = await createProduct({ gender: 'MEN', garmentType: 'SHIRT' });
+      await makePublishable(shirt.id);
       await setStatus(shirt.id, 'ACTIVE').expect(400);
       expect(await prisma.product.findUniqueOrThrow({ where: { id: shirt.id } })).toMatchObject({ status: 'DRAFT', fit: null });
       await patch(shirt.id, { status: 'ACTIVE', fit: 'REGULAR' }).expect(200);
@@ -296,12 +312,12 @@ describe('Products — Admin CMS (e2e)', () => {
       await archive(shirt.id).expect(200);
 
       const suit = await createProduct({ gender: 'MEN', garmentType: 'SUIT' });
-      await setStatus(suit.id, 'ACTIVE').expect(200);
+      await publish(suit.id);
     });
 
     it('BR-CAT-22: unarchive of a product without fit is 400 [TC-GARMENT-004]', async () => {
       const product = await createProduct({ gender: 'MEN', garmentType: 'SHIRT', fit: 'SLIM' });
-      await setStatus(product.id, 'ACTIVE').expect(200);
+      await publish(product.id);
       await archive(product.id).expect(200);
       await prisma.product.update({ where: { id: product.id }, data: { fit: null } });
       await request(server()).post(`/api/v1/admin/products/${product.id}/unarchive`).set(auth(adminToken)).expect(400);
@@ -490,14 +506,291 @@ describe('Products — Admin CMS (e2e)', () => {
       expect(updated.body.price).toBe(249000);
     });
 
-    it('weightGrams is required and must be > 0', async () => {
-      for (const weightGrams of [undefined, 0, 1.5]) {
+    it('BR-CAT-06: weightGrams must be > 0 and an integer when sent', async () => {
+      for (const weightGrams of [0, 1.5]) {
         await request(server())
           .post('/api/v1/admin/products')
           .set(auth(adminToken))
           .send({ name: unique('Weight'), categoryId, weightGrams, gender: 'UNISEX' })
           .expect(400);
       }
+    });
+  });
+
+  describe('offerings and optional weight (ADR 0019)', () => {
+    const create = (extra: Record<string, unknown>) =>
+      request(server())
+        .post('/api/v1/admin/products')
+        .set(auth(adminToken))
+        .send({ name: unique('Offer'), categoryId, gender: 'UNISEX', ...extra });
+    const patchProduct = (id: string, body: Record<string, unknown>) =>
+      request(server()).patch(`/api/v1/admin/products/${id}`).set(auth(adminToken)).send(body);
+
+    it('BR-CAT-20: create and update return readyToWear and bespoke; Giá từ 0 is 400 and 1 is accepted [TC-OFFER-001]', async () => {
+      const created = await create({ weightGrams: 250, readyToWear: { enabled: true }, bespoke: { enabled: true, priceFrom: 3_500_000 } }).expect(
+        201,
+      );
+      expect(created.body.readyToWear).toEqual({ enabled: true, minPrice: null, maxPrice: null, inStock: null });
+      expect(created.body.bespoke).toEqual({ enabled: true, priceFrom: 3_500_000 });
+      expect(created.body).not.toHaveProperty('bespokePriceFrom');
+
+      for (const priceFrom of [0, -1, 1.5]) {
+        await patchProduct(created.body.id, { bespoke: { priceFrom } }).expect(400);
+      }
+      const one = await patchProduct(created.body.id, { bespoke: { priceFrom: 1 } }).expect(200);
+      expect(one.body.bespoke).toEqual({ enabled: true, priceFrom: 1 });
+      const off = await patchProduct(created.body.id, { readyToWear: { enabled: false }, bespoke: { priceFrom: null } }).expect(200);
+      expect(off.body.readyToWear.enabled).toBe(false);
+      expect(off.body.bespoke).toEqual({ enabled: true, priceFrom: null });
+      const row = await prisma.product.findUniqueOrThrow({ where: { id: created.body.id } });
+      expect([row.readyToWearEnabled, row.bespokeEnabled, row.bespokePriceFrom]).toEqual([false, true, null]);
+    });
+
+    it('BR-CAT-20: a client that sends no offerings still creates a product with ready-to-wear on [TC-OFFER-001]', async () => {
+      const created = await create({ weightGrams: 250 }).expect(201);
+
+      expect(created.body.readyToWear.enabled).toBe(true);
+      expect(created.body.bespoke).toEqual({ enabled: false, priceFrom: null });
+    });
+
+    it('BR-CAT-20: a bespoke-only product returns variants [] in the admin detail [TC-OFFER-001]', async () => {
+      const created = await create({ readyToWear: { enabled: false }, bespoke: { enabled: true, priceFrom: 1_000_000 } }).expect(201);
+
+      const detail = await request(server()).get(`/api/v1/admin/products/${created.body.id}`).set(auth(adminToken)).expect(200);
+
+      expect(detail.body.variants).toEqual([]);
+      expect(detail.body.readyToWear).toEqual({ enabled: false, minPrice: null, maxPrice: null, inStock: null });
+      expect(detail.body.bespoke).toEqual({ enabled: true, priceFrom: 1_000_000 });
+      const list = await request(server()).get(`/api/v1/admin/products?limit=100`).set(auth(adminToken)).expect(200);
+      expect(list.body.data.find((p: { id: string }) => p.id === created.body.id).bespoke.priceFrom).toBe(1_000_000);
+    });
+
+    it('BR-CAT-06: a DRAFT without weight is saved with weightGrams null; a sent weight must still be > 0 [TC-OFFER-002]', async () => {
+      const created = await create({}).expect(201);
+      expect(created.body.weightGrams).toBeNull();
+
+      await patchProduct(created.body.id, { weightGrams: 0 }).expect(400);
+      expect((await patchProduct(created.body.id, { weightGrams: 300 }).expect(200)).body.weightGrams).toBe(300);
+      expect((await patchProduct(created.body.id, { weightGrams: null }).expect(200)).body.weightGrams).toBeNull();
+      const detail = await request(server()).get(`/api/v1/admin/products/${created.body.id}`).set(auth(adminToken)).expect(200);
+      expect(detail.body.weightGrams).toBeNull();
+    });
+
+    it('BR-CAT-20: an ACTIVE product with variants returns price range and stock flag in the admin detail [TC-OFFER-001]', async () => {
+      const product = await createProduct();
+      const cheap = await createVariant(product.id, { price: 100_000 });
+      await createVariant(product.id, { price: 250_000 });
+      await prisma.inventory.update({ where: { variantId: cheap.id }, data: { quantity: 2 } });
+
+      const detail = await request(server()).get(`/api/v1/admin/products/${product.id}`).set(auth(adminToken)).expect(200);
+
+      expect(detail.body.readyToWear).toEqual({ enabled: true, minPrice: 100_000, maxPrice: 250_000, inStock: true });
+    });
+  });
+
+  describe('publish rule (BR-CAT-20, BR-CAT-28, BR-CAT-29)', () => {
+    const create = (extra: Record<string, unknown>) =>
+      request(server())
+        .post('/api/v1/admin/products')
+        .set(auth(adminToken))
+        .send({ name: unique('Rule'), categoryId, gender: 'UNISEX', ...extra });
+    const patchProduct = (id: string, body: Record<string, unknown>) =>
+      request(server()).patch(`/api/v1/admin/products/${id}`).set(auth(adminToken)).send(body);
+    const variantAction = (productId: string, variantId: string, action: 'archive' | 'unarchive') =>
+      request(server()).post(`/api/v1/admin/products/${productId}/variants/${variantId}/${action}`).set(auth(adminToken));
+    const stored = (id: string) => prisma.product.findUniqueOrThrow({ where: { id } });
+    /** Shared images come from the fixture; images of one color have no fixture, so they are written directly. */
+    const addImages = async (productId: string, count: number, imageColorId: string | null = null) => {
+      if (imageColorId === null) return catalog.productImages(productId, count);
+      await prisma.productImage.createMany({
+        data: Array.from({ length: count }, (_, i) => ({ productId, colorId: imageColorId, storageKey: imageKey(productId), sortOrder: i })),
+      });
+    };
+    /** A bespoke-only product with a price from, 3 images, no variant and no weight. */
+    async function activeBespokeOnly() {
+      const created = await create({ readyToWear: { enabled: false }, bespoke: { enabled: true, priceFrom: 3_500_000 } }).expect(201);
+      await addImages(created.body.id, 3);
+      await setStatus(created.body.id, 'ACTIVE').expect(200);
+      return created.body.id as string;
+    }
+
+    it('BR-CAT-20: a bespoke-only product with a price from publishes without variants or weight; ready-to-wear alone needs both [TC-OFFER-005]', async () => {
+      const id = await activeBespokeOnly();
+      expect(await stored(id)).toMatchObject({ status: 'ACTIVE', weightGrams: null });
+
+      const rtw = await create({ weightGrams: 250 }).expect(201);
+      await addImages(rtw.body.id, 3);
+      await setStatus(rtw.body.id, 'ACTIVE').expect(400);
+      await createVariant(rtw.body.id);
+      await setStatus(rtw.body.id, 'ACTIVE').expect(200);
+    });
+
+    it('BR-CAT-20.5: a DRAFT with bespoke on but no price from does not publish; the product stays DRAFT [TC-OFFER-005]', async () => {
+      const created = await create({ readyToWear: { enabled: false }, bespoke: { enabled: true } }).expect(201);
+      await addImages(created.body.id, 3);
+
+      await setStatus(created.body.id, 'ACTIVE').expect(400);
+
+      expect(await stored(created.body.id)).toMatchObject({ status: 'DRAFT', publishedAt: null });
+    });
+
+    it('BR-CAT-20.5: turning off the last valid offering, clearing the weight or the price from of an ACTIVE product is 400 and not saved [TC-OFFER-005]', async () => {
+      const rtw = await createProduct();
+      await publish(rtw.id);
+      await patchProduct(rtw.id, { readyToWear: { enabled: false } }).expect(400);
+      await patchProduct(rtw.id, { weightGrams: null }).expect(400);
+      expect(await stored(rtw.id)).toMatchObject({ status: 'ACTIVE', readyToWearEnabled: true, weightGrams: 250 });
+
+      const bespokeOnly = await activeBespokeOnly();
+      await patchProduct(bespokeOnly, { bespoke: { priceFrom: null } }).expect(400);
+      await patchProduct(bespokeOnly, { bespoke: { enabled: false } }).expect(400);
+      expect(await stored(bespokeOnly)).toMatchObject({ status: 'ACTIVE', bespokeEnabled: true, bespokePriceFrom: 3_500_000n });
+    });
+
+    it('BR-CAT-20.5: a second valid offering lets the first one be turned off or cleared [TC-OFFER-005]', async () => {
+      const both = await createProduct({ bespoke: { enabled: true, priceFrom: 2_000_000 } });
+      await publish(both.id);
+
+      await patchProduct(both.id, { weightGrams: null }).expect(200);
+      await patchProduct(both.id, { bespoke: { priceFrom: null } }).expect(400);
+      await patchProduct(both.id, { weightGrams: 250, readyToWear: { enabled: false } }).expect(200);
+      await patchProduct(both.id, { bespoke: { enabled: false } }).expect(400);
+    });
+
+    it('BR-CAT-20.5: archiving the last active variant is 400 for a ready-to-wear-only ACTIVE product, allowed with another variant or a valid bespoke [TC-OFFER-005]', async () => {
+      const product = await createProduct();
+      const only = await createVariant(product.id);
+      await publish(product.id);
+
+      await variantAction(product.id, only.id, 'archive').expect(400);
+      expect((await prisma.productVariant.findUniqueOrThrow({ where: { id: only.id } })).status).toBe('ACTIVE');
+      const second = await createVariant(product.id);
+      await variantAction(product.id, only.id, 'archive').expect(200);
+      await variantAction(product.id, second.id, 'archive').expect(400);
+      await variantAction(product.id, only.id, 'unarchive').expect(200);
+
+      const both = await createProduct({ bespoke: { enabled: true, priceFrom: 1_000_000 } });
+      const bothVariant = await createVariant(both.id);
+      await publish(both.id);
+      await variantAction(both.id, bothVariant.id, 'archive').expect(200);
+    });
+
+    it('BR-CAT-20.5: PATCH variant status ARCHIVED on the last active variant of a ready-to-wear-only ACTIVE product is 400 and the variant stays ACTIVE [TC-OFFER-005]', async () => {
+      const product = await createProduct();
+      const only = await createVariant(product.id);
+      await publish(product.id);
+      const patchVariant = (variantId: string, body: Record<string, unknown>) =>
+        request(server()).patch(`/api/v1/admin/products/${product.id}/variants/${variantId}`).set(auth(adminToken)).send(body);
+
+      await patchVariant(only.id, { status: 'ARCHIVED' }).expect(400);
+      await patchVariant(only.id, { price: 123_000, status: 'ARCHIVED' }).expect(400);
+      expect(await prisma.productVariant.findUniqueOrThrow({ where: { id: only.id } })).toMatchObject({ status: 'ACTIVE' });
+      const second = await createVariant(product.id);
+      await patchVariant(only.id, { status: 'ARCHIVED' }).expect(200);
+      await patchVariant(second.id, { status: 'ARCHIVED' }).expect(400);
+    });
+
+    it('BR-CAT-20.5: archiving the last variant of a DRAFT or ARCHIVED product is allowed; unarchive with no active variant is 400 [TC-OFFER-005]', async () => {
+      const draft = await createProduct();
+      const draftVariant = await createVariant(draft.id);
+      await variantAction(draft.id, draftVariant.id, 'archive').expect(200);
+
+      const product = await createProduct();
+      const variant = await createVariant(product.id);
+      await publish(product.id);
+      await archive(product.id).expect(200);
+      await variantAction(product.id, variant.id, 'archive').expect(200);
+      await unarchive(product.id).expect(400);
+      expect((await stored(product.id)).status).toBe('ARCHIVED');
+    });
+
+    it('BR-CAT-28: a DRAFT saves without weight, fit, variants, images or price from; entered values must stay valid [TC-OFFER-006]', async () => {
+      const created = await create({ garmentType: 'SHIRT', gender: 'MEN', bespoke: { enabled: true } }).expect(201);
+      expect(created.body).toMatchObject({ status: 'DRAFT', weightGrams: null, fit: null, bespoke: { enabled: true, priceFrom: null } });
+      await patchProduct(created.body.id, { weightGrams: null, fit: null, bespoke: { priceFrom: null } }).expect(200);
+
+      await patchProduct(created.body.id, { weightGrams: 0 }).expect(400);
+      await patchProduct(created.body.id, { bespoke: { priceFrom: 0 } }).expect(400);
+      await patchProduct(created.body.id, { fit: 'TIGHT' }).expect(400);
+      await create({ weightGrams: -5 }).expect(400);
+      expect(await stored(created.body.id)).toMatchObject({ weightGrams: null, fit: null, bespokePriceFrom: null });
+    });
+
+    it('BR-CAT-01: turning both offerings off is 400 on create and on update, even for a DRAFT [TC-OFFER-006]', async () => {
+      const name = unique('NoOffering');
+      await create({ name, readyToWear: { enabled: false }, bespoke: { enabled: false } }).expect(400);
+      await create({ name, readyToWear: { enabled: false } }).expect(400);
+      expect(await prisma.product.count({ where: { name } })).toBe(0);
+
+      const draft = await create({ readyToWear: { enabled: true }, bespoke: { enabled: true } }).expect(201);
+      await patchProduct(draft.body.id, { readyToWear: { enabled: false }, bespoke: { enabled: false } }).expect(400);
+      await patchProduct(draft.body.id, { readyToWear: { enabled: false } }).expect(200);
+      await patchProduct(draft.body.id, { bespoke: { enabled: false } }).expect(400);
+      expect(await stored(draft.body.id)).toMatchObject({ readyToWearEnabled: false, bespokeEnabled: true });
+    });
+
+    it.each([0, 1, 2])('BR-CAT-29: publishing with %s images is 400 and the product stays DRAFT [TC-OFFER-007]', async (count) => {
+      const product = await createProduct();
+      await createVariant(product.id);
+      await addImages(product.id, count);
+
+      const res = await setStatus(product.id, 'ACTIVE').expect(400);
+
+      expect(res.body.message).toContain('3 images');
+      expect(await stored(product.id)).toMatchObject({ status: 'DRAFT', publishedAt: null });
+    });
+
+    it('BR-CAT-29: 3 shared images publish; so do 3 images of one color; zero stock does not block [TC-OFFER-007]', async () => {
+      const shared = await createProduct();
+      await createVariant(shared.id);
+      await addImages(shared.id, 3);
+      await setStatus(shared.id, 'ACTIVE').expect(200);
+
+      const perColor = await createProduct();
+      await createVariant(perColor.id);
+      await addImages(perColor.id, 3, colorId);
+      await setStatus(perColor.id, 'ACTIVE').expect(200);
+
+      const zeroStock = await createProduct();
+      const variant = await createVariant(zeroStock.id);
+      await prisma.inventory.update({ where: { variantId: variant.id }, data: { quantity: 0 } });
+      await addImages(zeroStock.id, 3);
+      await setStatus(zeroStock.id, 'ACTIVE').expect(200);
+    });
+
+    it('BR-CAT-29: 3 images do not publish a product without a valid offering [TC-OFFER-007]', async () => {
+      const product = await createProduct();
+      await addImages(product.id, 3);
+
+      await setStatus(product.id, 'ACTIVE').expect(400);
+    });
+
+    it('BR-CAT-29: an ARCHIVED product with fewer than 3 images cannot be unarchived, and the images count once added [TC-OFFER-007]', async () => {
+      const product = await createProduct();
+      await createVariant(product.id);
+      await prisma.product.update({ where: { id: product.id }, data: { status: 'ARCHIVED' } });
+      await addImages(product.id, 2);
+      await unarchive(product.id).expect(400);
+
+      // The fixture's first image is the shared primary, so the third one is a plain non-primary row.
+      await prisma.productImage.create({ data: { productId: product.id, storageKey: imageKey(product.id), sortOrder: 2 } });
+      await unarchive(product.id).expect(200);
+    });
+
+    it('BR-CAT-29: archive and unarchive keep the images, and they still count [TC-OFFER-008]', async () => {
+      const product = await createProduct();
+      await publish(product.id);
+      const before = (await prisma.productImage.findMany({ where: { productId: product.id }, select: { id: true } })).map((i) => i.id).sort();
+      expect(before).toHaveLength(3);
+
+      await archive(product.id).expect(200);
+      const archivedImages = (await prisma.productImage.findMany({ where: { productId: product.id }, select: { id: true } })).map((i) => i.id).sort();
+      expect(archivedImages).toEqual(before);
+
+      await unarchive(product.id).expect(200);
+      const after = (await prisma.productImage.findMany({ where: { productId: product.id }, select: { id: true } })).map((i) => i.id).sort();
+      expect(after).toEqual(before);
+      expect((await stored(product.id)).status).toBe('ACTIVE');
     });
   });
 

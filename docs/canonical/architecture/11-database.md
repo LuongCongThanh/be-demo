@@ -316,24 +316,27 @@ Chống vòng lặp cây (A là cha của B là cha của A) ở service, với 
 
 #### `products`
 
-| Cột                    | Kiểu                                                              | Ràng buộc                          | Ghi chú                                                                        |
-| ---------------------- | ----------------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------ |
-| id                     | uuid                                                              | PK                                 |                                                                                |
-| category_id            | uuid                                                              | FK → categories RESTRICT, NN       |                                                                                |
-| name                   | text                                                              | NN                                 | BR-CAT-10                                                                      |
-| search_name            | text                                                              | generated, IX GIN trgm             | bỏ dấu, lowercase (BR-CAT-13)                                                  |
-| slug                   | text                                                              | UK, NN                             |                                                                                |
-| description            | text                                                              |                                    |                                                                                |
-| weight_grams           | int                                                               | nullable, CHECK > 0 khi có giá trị | BR-CAT-06, BR-CAT-28                                                           |
-| garment_type           | enum `GarmentType` `JACKET`/`TROUSERS`/`WAISTCOAT`/`SHIRT`/`SUIT` | nullable                           | BR-CAT-22; có giá trị thì Giới tính chỉ `MEN`/`WOMEN` (Backend kiểm)           |
-| fit                    | enum `Fit` `SLIM`/`REGULAR`/`LOOSE`                               | nullable                           | BR-CAT-22; bắt buộc khi `ACTIVE` và Loại trang phục khác `SUIT` (Backend kiểm) |
-| status                 | enum `draft`/`active`/`archived`                                  | NN                                 | BR-CAT-07, BR-CAT-09                                                           |
-| published_at           | timestamptz                                                       |                                    | sắp xếp "mới nhất"                                                             |
-| created_at, updated_at | timestamptz                                                       | NN                                 |                                                                                |
+| Cột                    | Kiểu                                                              | Ràng buộc                          | Ghi chú                                                                                     |
+| ---------------------- | ----------------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------- |
+| id                     | uuid                                                              | PK                                 |                                                                                             |
+| category_id            | uuid                                                              | FK → categories RESTRICT, NN       |                                                                                             |
+| name                   | text                                                              | NN                                 | BR-CAT-10                                                                                   |
+| search_name            | text                                                              | generated, IX GIN trgm             | bỏ dấu, lowercase (BR-CAT-13)                                                               |
+| slug                   | text                                                              | UK, NN                             |                                                                                             |
+| description            | text                                                              |                                    |                                                                                             |
+| weight_grams           | int                                                               | nullable, CHECK > 0 khi có giá trị | BR-CAT-06, BR-CAT-28                                                                        |
+| garment_type           | enum `GarmentType` `JACKET`/`TROUSERS`/`WAISTCOAT`/`SHIRT`/`SUIT` | nullable                           | BR-CAT-22; có giá trị thì Giới tính chỉ `MEN`/`WOMEN` (Backend kiểm)                        |
+| fit                    | enum `Fit` `SLIM`/`REGULAR`/`LOOSE`                               | nullable                           | BR-CAT-22; bắt buộc để Hàng có sẵn hợp lệ khi có Loại trang phục khác `SUIT` (Backend kiểm) |
+| ready_to_wear_enabled  | boolean                                                           | NN, DEFAULT true                   | BR-CAT-20.1: bán Hàng có sẵn                                                                |
+| bespoke_enabled        | boolean                                                           | NN, DEFAULT false                  | BR-CAT-20.1: bán May đo                                                                     |
+| bespoke_price_from     | bigint                                                            | nullable, CHECK > 0 khi có giá trị | BR-CAT-21: Giá từ (VND)                                                                     |
+| status                 | enum `draft`/`active`/`archived`                                  | NN                                 | BR-CAT-07, BR-CAT-09                                                                        |
+| published_at           | timestamptz                                                       |                                    | sắp xếp "mới nhất"                                                                          |
+| created_at, updated_at | timestamptz                                                       | NN                                 |                                                                                             |
 
 IX `(category_id, status, published_at DESC)`.
 
-`weight_grams` nullable là schema mục tiêu của [Ticket 80](../../supporting/plan/tasks/todo/80-product-offerings-publish-rule.md): Nháp được bổ sung sau, Sản phẩm chỉ May đo và Bộ vest không cần cân nặng. Điều kiện Hàng có sẵn hợp lệ khi đăng bán được kiểm theo BR-CAT-20. Schema và DTO hiện tại vẫn bắt buộc cân nặng; chưa áp thay đổi này vào code hoặc migration.
+`weight_grams` nullable (đã áp ở [Ticket 80](../../supporting/plan/tasks/todo/80-product-offerings-publish-rule.md)): Nháp được bổ sung sau, Sản phẩm chỉ May đo và Bộ vest không cần cân nặng. Điều kiện Hàng có sẵn hợp lệ khi đăng bán được kiểm theo BR-CAT-20 ở Backend; DB chỉ giữ CHECK `> 0`. Sản phẩm hiện có được đặt `ready_to_wear_enabled = true`, `bespoke_enabled = false`.
 
 Chỉ gán Danh mục lá (BR-CAT-32) và tối thiểu 3 ảnh khi đăng bán (BR-CAT-29) không có ràng buộc DB riêng: Backend kiểm khi ghi, giữ đúng khi thao tác đồng thời bằng khoá hàng trong transaction ([Ticket 118](../../supporting/plan/tasks/done/118-category-tree-leaf-only.md), [Ticket 80](../../supporting/plan/tasks/todo/80-product-offerings-publish-rule.md)).
 
@@ -382,14 +385,14 @@ UK `(product_id, size_id, color_id)` (BR-CAT-02).
 
 #### `product_images`
 
-| Cột         | Kiểu    | Ràng buộc                 | Ghi chú                                              |
-| ----------- | ------- | ------------------------- | ---------------------------------------------------- |
-| id          | uuid    | PK                        |                                                      |
-| product_id  | uuid    | FK → products CASCADE, NN |                                                      |
-| color_id    | uuid    | FK → colors RESTRICT, NN  | ảnh theo màu (BR-CAT-05)                             |
-| storage_key | text    | NN                        | key object storage, không lưu URL tuyệt đối          |
-| sort_order  | int     | NN                        |                                                      |
-| is_primary  | boolean | NN                        | partial UK `(product_id, color_id) WHERE is_primary` |
+| Cột         | Kiểu    | Ràng buộc                 | Ghi chú                                                                                                               |
+| ----------- | ------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| id          | uuid    | PK                        |                                                                                                                       |
+| product_id  | uuid    | FK → products CASCADE, NN |                                                                                                                       |
+| color_id    | uuid    | FK → colors RESTRICT      | ảnh theo màu; NULL = ảnh chung (BR-CAT-05)                                                                            |
+| storage_key | text    | NN                        | key object storage, không lưu URL tuyệt đối                                                                           |
+| sort_order  | int     | NN                        |                                                                                                                       |
+| is_primary  | boolean | NN                        | partial UK `(product_id, color_id) WHERE is_primary`; ảnh chung: `(product_id) WHERE is_primary AND color_id IS NULL` |
 
 IX `(product_id, color_id, sort_order)`.
 
@@ -1000,20 +1003,22 @@ Chi tiết cơ chế (transaction, khoá, thứ tự khoá, cuộc đua thanh to
 - `cart_items.quantity BETWEEN 1 AND 10`; số lượng ở mọi bảng dòng `> 0`.
 - `orders.total > 0` và `total = subtotal - discount_amount + shipping_fee`.
 - `order_items.voucher_discount BETWEEN 0 AND line_total`.
+- `products.bespoke_price_from > 0` và `products.weight_grams > 0` khi có giá trị.
 - `carts.user_id` luôn có giá trị; `refunds`: đúng một nguồn tiền.
 
 ### 5.2. Unique một phần và exclusion
 
-| Ràng buộc                                                                              | Mục đích                                  |
-| -------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `carts(user_id) WHERE status = 'active'`                                               | một giỏ active mỗi Tài khoản              |
-| `product_images(product_id, color_id) WHERE is_primary`                                | một ảnh chính mỗi màu                     |
-| `customer_addresses(user_id) WHERE is_default`                                         | một địa chỉ mặc định                      |
-| `inventory_reservations(order_id, variant_id) WHERE status = 'active'`                 | không giữ trùng                           |
-| `sale_prices` EXCLUDE theo khoảng thời gian                                            | BR-PRC-02                                 |
-| `payment_notifications(gateway, dedup_key)`, `shipment_events(shipment_id, dedup_key)` | xử lý thông báo một lần (BR-PAY-03)       |
-| `idempotency_keys(scope, key)`                                                         | retry không tạo đơn/link trùng            |
-| `email_logs(outbox_event_id, template)`                                                | chống gửi trùng một email cho một sự kiện |
+| Ràng buộc                                                                                               | Mục đích                                  |
+| ------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `carts(user_id) WHERE status = 'active'`                                                                | một giỏ active mỗi Tài khoản              |
+| `product_images(product_id, color_id) WHERE is_primary`                                                 | một ảnh chính mỗi màu                     |
+| `product_images_one_primary_shared`: `product_images(product_id) WHERE is_primary AND color_id IS NULL` | một ảnh chính cho nhóm ảnh chung          |
+| `customer_addresses(user_id) WHERE is_default`                                                          | một địa chỉ mặc định                      |
+| `inventory_reservations(order_id, variant_id) WHERE status = 'active'`                                  | không giữ trùng                           |
+| `sale_prices` EXCLUDE theo khoảng thời gian                                                             | BR-PRC-02                                 |
+| `payment_notifications(gateway, dedup_key)`, `shipment_events(shipment_id, dedup_key)`                  | xử lý thông báo một lần (BR-PAY-03)       |
+| `idempotency_keys(scope, key)`                                                                          | retry không tạo đơn/link trùng            |
+| `email_logs(outbox_event_id, template)`                                                                 | chống gửi trùng một email cho một sự kiện |
 
 ### 5.3. Bất biến kiểm tra ở service (trong transaction có khoá)
 

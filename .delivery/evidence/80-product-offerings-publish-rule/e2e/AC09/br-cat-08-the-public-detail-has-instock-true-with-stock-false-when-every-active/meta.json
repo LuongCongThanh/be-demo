@@ -1,0 +1,11 @@
+{
+  "ac": "AC09",
+  "test": "BR-CAT-08: the public detail has inStock true with stock, false when every ACTIVE variant is out [TC-OFFER-004]",
+  "title": "BR-CAT-08: the public detail has inStock true with stock, false when every ACTIVE variant is out [TC-OFFER-004]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-17T17:47:51.811Z"
+}

@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "BR-CAT-20.5: archiving the last variant of a DRAFT or ARCHIVED product is allowed; unarchive with no active variant is 400 [TC-OFFER-005]",
+  "title": "BR-CAT-20.5: archiving the last variant of a DRAFT or ARCHIVED product is allowed; unarchive with no active variant is 400 [TC-OFFER-005]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-17T17:47:51.811Z"
+}

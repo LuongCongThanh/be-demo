@@ -241,6 +241,7 @@ describe('Checkout — COD (e2e)', () => {
     it('a Variant archived after the quote is 409', async () => {
       const variantId = await createVariant();
       const productId = (await prisma.productVariant.findUniqueOrThrow({ where: { id: variantId } })).productId;
+      await catalog.variant(productId); // BR-CAT-20.5: an ACTIVE product keeps one active Variant when this one is archived
       const quote = await createQuote(variantId);
       await request(server()).post(`/api/v1/admin/products/${productId}/variants/${variantId}/archive`).set(auth(adminToken)).expect(200);
 

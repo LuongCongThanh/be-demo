@@ -98,6 +98,39 @@
         ],
         "type": "object"
       },
+      "BespokeInputDto": {
+        "properties": {
+          "enabled": {
+            "description": "Sell bespoke; defaults to false on create",
+            "type": "boolean"
+          },
+          "priceFrom": {
+            "description": "Starting price in integer VND; null clears it (a DRAFT may leave it empty)",
+            "example": 3500000,
+            "minimum": 1,
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "BespokeResponseDto": {
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "priceFrom": {
+            "description": "Starting price, integer VND; null when not set",
+            "nullable": true,
+            "type": "number"
+          }
+        },
+        "required": [
+          "enabled",
+          "priceFrom"
+        ],
+        "type": "object"
+      },
       "CartItemResponseDto": {
         "properties": {
           "id": {
@@ -803,13 +836,14 @@
             "type": "string"
           },
           "colorId": {
-            "description": "Color this image belongs to (BR-CAT-05)",
+            "description": "Color this image belongs to (BR-CAT-05); omit or null for a shared image of the product",
             "example": "550e8400-e29b-41d4-a716-446655440001",
-            "type": "string"
+            "nullable": true,
+            "type": "object"
           },
           "isPrimary": {
             "default": false,
-            "description": "Replaces the current primary image of this color",
+            "description": "Replaces the current primary image of this color (or of the shared images)",
             "example": true,
             "type": "boolean"
           },
@@ -826,13 +860,15 @@
           }
         },
         "required": [
-          "colorId",
           "storageKey"
         ],
         "type": "object"
       },
       "CreateProductDto": {
         "properties": {
+          "bespoke": {
+            "$ref": "#/components/schemas/BespokeInputDto"
+          },
           "categoryId": {
             "description": "UUID của Category đã tồn tại",
             "example": "550e8400-e29b-41d4-a716-446655440000",
@@ -878,17 +914,20 @@
             "maxLength": 255,
             "type": "string"
           },
+          "readyToWear": {
+            "$ref": "#/components/schemas/ReadyToWearInputDto"
+          },
           "weightGrams": {
-            "description": "Shipping weight in grams (BR-CAT-06)",
+            "description": "Shipping weight in grams (BR-CAT-06); a DRAFT may leave it empty; null clears it on update",
             "example": 250,
             "minimum": 1,
-            "type": "number"
+            "nullable": true,
+            "type": "object"
           }
         },
         "required": [
           "name",
           "categoryId",
-          "weightGrams",
           "gender"
         ],
         "type": "object"
@@ -1449,6 +1488,8 @@
             "type": "string"
           },
           "colorId": {
+            "description": "Color of the image; null for a shared image of the product",
+            "nullable": true,
             "type": "string"
           },
           "createdAt": {
@@ -1971,6 +2012,9 @@
       },
       "ProductDetailResponseDto": {
         "properties": {
+          "bespoke": {
+            "$ref": "#/components/schemas/BespokeResponseDto"
+          },
           "categoryId": {
             "type": "string"
           },
@@ -2026,6 +2070,9 @@
             "nullable": true,
             "type": "string"
           },
+          "readyToWear": {
+            "$ref": "#/components/schemas/ReadyToWearResponseDto"
+          },
           "slug": {
             "type": "string"
           },
@@ -2048,11 +2095,14 @@
             "type": "array"
           },
           "weightGrams": {
-            "description": "Shipping weight in grams",
+            "description": "Shipping weight in grams; null while a DRAFT has none",
+            "nullable": true,
             "type": "number"
           }
         },
         "required": [
+          "readyToWear",
+          "bespoke",
           "id",
           "categoryId",
           "name",
@@ -2073,6 +2123,9 @@
       },
       "ProductListItemResponseDto": {
         "properties": {
+          "bespoke": {
+            "$ref": "#/components/schemas/BespokeResponseDto"
+          },
           "categoryId": {
             "type": "string"
           },
@@ -2146,6 +2199,9 @@
             "nullable": true,
             "type": "string"
           },
+          "readyToWear": {
+            "$ref": "#/components/schemas/ReadyToWearResponseDto"
+          },
           "slug": {
             "type": "string"
           },
@@ -2161,11 +2217,14 @@
             "type": "string"
           },
           "weightGrams": {
-            "description": "Shipping weight in grams",
+            "description": "Shipping weight in grams; null while a DRAFT has none",
+            "nullable": true,
             "type": "number"
           }
         },
         "required": [
+          "readyToWear",
+          "bespoke",
           "id",
           "categoryId",
           "name",
@@ -2189,6 +2248,9 @@
       },
       "ProductResponseDto": {
         "properties": {
+          "bespoke": {
+            "$ref": "#/components/schemas/BespokeResponseDto"
+          },
           "categoryId": {
             "type": "string"
           },
@@ -2237,6 +2299,9 @@
             "nullable": true,
             "type": "string"
           },
+          "readyToWear": {
+            "$ref": "#/components/schemas/ReadyToWearResponseDto"
+          },
           "slug": {
             "type": "string"
           },
@@ -2252,11 +2317,14 @@
             "type": "string"
           },
           "weightGrams": {
-            "description": "Shipping weight in grams",
+            "description": "Shipping weight in grams; null while a DRAFT has none",
+            "nullable": true,
             "type": "number"
           }
         },
         "required": [
+          "readyToWear",
+          "bespoke",
           "id",
           "categoryId",
           "name",
@@ -2353,6 +2421,44 @@
           "isVisible",
           "createdAt",
           "updatedAt"
+        ],
+        "type": "object"
+      },
+      "ReadyToWearInputDto": {
+        "properties": {
+          "enabled": {
+            "description": "Sell ready-to-wear (variants with stock); defaults to true on create",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "ReadyToWearResponseDto": {
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "inStock": {
+            "description": "At least one ACTIVE variant has available stock; null when ready-to-wear is disabled or not computed (no out-of-stock label then)",
+            "nullable": true,
+            "type": "boolean"
+          },
+          "maxPrice": {
+            "description": "Highest price among ACTIVE variants, integer VND; null when disabled, not loaded or no variants",
+            "nullable": true,
+            "type": "number"
+          },
+          "minPrice": {
+            "description": "Lowest price among ACTIVE variants, integer VND; null when disabled, not loaded or no variants",
+            "nullable": true,
+            "type": "number"
+          }
+        },
+        "required": [
+          "enabled",
+          "minPrice",
+          "maxPrice",
+          "inStock"
         ],
         "type": "object"
       },
@@ -2732,6 +2838,9 @@
       },
       "StorefrontProductDetailResponseDto": {
         "properties": {
+          "bespoke": {
+            "$ref": "#/components/schemas/BespokeResponseDto"
+          },
           "categoryId": {
             "type": "string"
           },
@@ -2787,6 +2896,9 @@
             "nullable": true,
             "type": "string"
           },
+          "readyToWear": {
+            "$ref": "#/components/schemas/ReadyToWearResponseDto"
+          },
           "slug": {
             "type": "string"
           },
@@ -2809,11 +2921,14 @@
             "type": "array"
           },
           "weightGrams": {
-            "description": "Shipping weight in grams",
+            "description": "Shipping weight in grams; null while a DRAFT has none",
+            "nullable": true,
             "type": "number"
           }
         },
         "required": [
+          "readyToWear",
+          "bespoke",
           "id",
           "categoryId",
           "name",
@@ -3097,7 +3212,7 @@
           },
           "isPrimary": {
             "default": false,
-            "description": "Replaces the current primary image of this color",
+            "description": "Replaces the current primary image of this color (or of the shared images)",
             "example": true,
             "type": "boolean"
           },
@@ -3149,6 +3264,9 @@
       },
       "UpdateProductDto": {
         "properties": {
+          "bespoke": {
+            "$ref": "#/components/schemas/BespokeInputDto"
+          },
           "categoryId": {
             "description": "UUID của Category đã tồn tại",
             "example": "550e8400-e29b-41d4-a716-446655440000",
@@ -3194,6 +3312,9 @@
             "maxLength": 255,
             "type": "string"
           },
+          "readyToWear": {
+            "$ref": "#/components/schemas/ReadyToWearInputDto"
+          },
           "status": {
             "allOf": [
               {
@@ -3204,10 +3325,11 @@
             "example": "ACTIVE"
           },
           "weightGrams": {
-            "description": "Shipping weight in grams (BR-CAT-06)",
+            "description": "Shipping weight in grams (BR-CAT-06); a DRAFT may leave it empty; null clears it on update",
             "example": 250,
             "minimum": 1,
-            "type": "number"
+            "nullable": true,
+            "type": "object"
           }
         },
         "type": "object"
@@ -6232,7 +6354,7 @@
             "bearer": []
           }
         ],
-        "summary": "Attach an uploaded image to a product color; isPrimary replaces that color primary",
+        "summary": "Attach an uploaded image to a product color or as a shared image; isPrimary replaces that group primary",
         "tags": [
           "Admin CMS — Products"
         ]
@@ -6528,7 +6650,7 @@
             "bearer": []
           }
         ],
-        "summary": "Update image metadata or make it the primary image of its color",
+        "summary": "Update image metadata or make it the primary image of its color or of the shared images",
         "tags": [
           "Admin CMS — Products"
         ]

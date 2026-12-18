@@ -2,8 +2,9 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsEnum, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength, Min } from 'class-validator';
 import { Fit, GarmentType, Gender } from '#src/modules/catalog/product/models/product.model.js';
+import { OfferingsInputDto } from '#src/modules/catalog/product/admin/dto/offering-input.dto.js';
 
-export class CreateProductDto {
+export class CreateProductDto extends OfferingsInputDto {
   @ApiProperty({ maxLength: 255, example: 'Wireless Headphones' })
   // Trim trước khi validate — tên chỉ gồm khoảng trắng phải bị @IsNotEmpty()
   // từ chối thay vì lọt qua rồi sinh slug rỗng (xem toSlug() trong service).
@@ -21,10 +22,16 @@ export class CreateProductDto {
   @IsUUID()
   categoryId: string;
 
-  @ApiProperty({ minimum: 1, description: 'Shipping weight in grams (BR-CAT-06)', example: 250 })
+  @ApiPropertyOptional({
+    minimum: 1,
+    description: 'Shipping weight in grams (BR-CAT-06); a DRAFT may leave it empty; null clears it on update',
+    example: 250,
+    nullable: true,
+  })
+  @IsOptional()
   @IsInt()
   @Min(1)
-  weightGrams: number;
+  weightGrams?: number | null;
 
   @ApiProperty({
     enum: Gender,

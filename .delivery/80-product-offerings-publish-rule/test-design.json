@@ -1,0 +1,295 @@
+{
+  "acs": [
+    {
+      "id": "AC01",
+      "traits": [
+        "business-rule",
+        "numeric-boundary"
+      ],
+      "layers": [
+        "unit",
+        "component"
+      ],
+      "techniques": [
+        "boundary-value"
+      ],
+      "techniqueChecks": {
+        "boundary-value": [
+          {
+            "variable": "priceFrom",
+            "points": [
+              "0",
+              "1"
+            ]
+          }
+        ]
+      },
+      "cases": [
+        "Create and update store and return both offering flags and priceFrom",
+        "priceFrom 0 or negative returns 400; 1 is accepted"
+      ]
+    },
+    {
+      "id": "AC04",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit",
+        "component"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "A DRAFT without weight saves and returns weightGrams null",
+        "A variant whose product has no weight is not purchasable"
+      ]
+    },
+    {
+      "id": "AC08",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit",
+        "component"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "An image without color is created and read as a shared image",
+        "Setting a shared image primary keeps the per-color primary"
+      ]
+    },
+    {
+      "id": "AC09",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit",
+        "component"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "inStock is false when every active variant has zero stock",
+        "A bespoke-only product carries no out-of-stock label"
+      ]
+    },
+    {
+      "id": "AC10",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit",
+        "component"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "After migration every existing product has ready-to-wear on and bespoke off, with status and images unchanged"
+      ]
+    },
+    {
+      "id": "AC11",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit",
+        "component"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "Admin and public product responses carry readyToWear and bespoke blocks",
+        "A bespoke-only product returns variants []"
+      ]
+    },
+    {
+      "id": "AC02",
+      "traits": [
+        "business-rule",
+        "multi-condition",
+        "workflow"
+      ],
+      "layers": [
+        "unit",
+        "component"
+      ],
+      "techniques": [
+        "decision-table",
+        "state-transition"
+      ],
+      "techniqueChecks": {
+        "decision-table": {
+          "conditions": [
+            "readyToWearValid",
+            "bespokeValid"
+          ],
+          "rules": [
+            {
+              "when": {
+                "readyToWearValid": true,
+                "bespokeValid": false
+              },
+              "outcome": "may be ACTIVE"
+            },
+            {
+              "when": {
+                "readyToWearValid": false,
+                "bespokeValid": true
+              },
+              "outcome": "may be ACTIVE"
+            },
+            {
+              "when": {
+                "readyToWearValid": true,
+                "bespokeValid": true
+              },
+              "outcome": "may be ACTIVE"
+            },
+            {
+              "when": {
+                "readyToWearValid": false,
+                "bespokeValid": false
+              },
+              "outcome": "400"
+            }
+          ]
+        },
+        "state-transition": {
+          "valid": [
+            {
+              "from": "DRAFT",
+              "event": "publish with a valid offering and 3 images",
+              "to": "ACTIVE",
+              "outcome": "200"
+            }
+          ],
+          "invalid": [
+            {
+              "from": "ACTIVE",
+              "event": "archive last active variant of ready-to-wear only",
+              "outcome": "400"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "A bespoke-only product with priceFrom publishes without variants or weight",
+        "Turning off the last valid offering, archiving the last active variant, clearing weight or priceFrom of an ACTIVE product returns 400",
+        "The same requests sent straight to the API are rejected"
+      ]
+    },
+    {
+      "id": "AC03",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit",
+        "component"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "A DRAFT without weight, fit, variants or images saves",
+        "A DRAFT with bespoke on and no priceFrom saves",
+        "Turning both offerings off returns 400",
+        "A wrong value already entered still returns 400"
+      ]
+    },
+    {
+      "id": "AC05",
+      "traits": [
+        "business-rule",
+        "numeric-boundary"
+      ],
+      "layers": [
+        "unit",
+        "component"
+      ],
+      "techniques": [
+        "boundary-value"
+      ],
+      "techniqueChecks": {
+        "boundary-value": [
+          {
+            "variable": "imageCount",
+            "points": [
+              "2",
+              "3"
+            ]
+          }
+        ]
+      },
+      "cases": [
+        "Publishing with 0, 1 or 2 images returns 400",
+        "3 shared or per-color images publish; 3 per color is not required",
+        "Zero stock does not block publishing",
+        "Images without a valid offering still return 400"
+      ]
+    },
+    {
+      "id": "AC06",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit",
+        "component"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "Archiving then unarchiving keeps the same images and they count toward 3"
+      ]
+    },
+    {
+      "id": "AC07",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit",
+        "component"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "The audit lists ACTIVE and ARCHIVED products with fewer than 3 images and exits 1; clean exits 0; it writes nothing"
+      ]
+    },
+    {
+      "id": "AC13",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "OpenAPI is regenerated and the breaking change is listed in the PR"
+      ]
+    },
+    {
+      "id": "AC14",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "lint, typecheck, unit and e2e pass; migrate diff is empty; US-101/102/103 e2e stay green"
+      ]
+    }
+  ]
+}

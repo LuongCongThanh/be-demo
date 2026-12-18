@@ -102,6 +102,21 @@ export class PrismaProductRepository extends ProductRepository {
     }
     await this.txHost.tx.$queryRaw`SELECT id FROM product_variants WHERE id = ${variantId}::uuid FOR UPDATE`;
   }
+
+  async lockProduct(productId: string): Promise<void> {
+    if (!this.txHost.isTransactionActive()) {
+      throw new Error('lockProduct requires an active transaction: call it inside TransactionRunner.run()');
+    }
+    await this.txHost.tx.$queryRaw`SELECT id FROM products WHERE id = ${productId}::uuid FOR UPDATE`;
+  }
+
+  countActiveVariants(productId: string): Promise<number> {
+    return this.txHost.tx.productVariant.count({ where: { productId, status: 'ACTIVE' } });
+  }
+
+  countImages(productId: string): Promise<number> {
+    return this.txHost.tx.productImage.count({ where: { productId } });
+  }
 }
 
 function adminWhere({ categoryId, status, q }: AdminProductFilter): Prisma.ProductWhereInput {

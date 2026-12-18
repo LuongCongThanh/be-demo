@@ -12,6 +12,10 @@ const row = (over: Record<string, unknown> = {}) => ({
   fit: null,
   status: 'DRAFT',
   publishedAt: null,
+  weightGrams: 250,
+  readyToWearEnabled: true,
+  bespokeEnabled: false,
+  bespokePriceFrom: null,
   ...over,
 });
 
@@ -23,6 +27,9 @@ function setup() {
       update: vi.fn((a: { data: Record<string, unknown> }) => ({ ...row(), ...a.data })),
     },
     category: { findUnique: vi.fn().mockResolvedValue({ id: 'cat' }), count: vi.fn().mockResolvedValue(0) },
+    productVariant: { count: vi.fn().mockResolvedValue(1) },
+    productImage: { count: vi.fn().mockResolvedValue(3) },
+    inventory: { findMany: vi.fn().mockResolvedValue([]) },
     $transaction: vi.fn((fn: (t: unknown) => unknown) => fn(prisma)),
     $queryRaw: vi.fn().mockResolvedValue([]),
   };

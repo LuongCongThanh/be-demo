@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "BR-CAT-20: a bespoke-only product with a price from publishes without variants or weight; ready-to-wear alone needs both [TC-OFFER-005]",
+  "title": "BR-CAT-20: a bespoke-only product with a price from publishes without variants or weight; ready-to-wear alone needs both [TC-OFFER-005]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-17T17:47:51.811Z"
+}

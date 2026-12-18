@@ -20,11 +20,16 @@ export interface Product {
   name: string;
   slug: string;
   description: string | null;
-  weightGrams: number;
+  /** `null` khi Nháp chưa nhập (BR-CAT-28); > 0 khi có. */
+  weightGrams: number | null;
   gender: Gender;
   garmentType: GarmentType | null;
   fit: Fit | null;
   status: ProductStatus;
+  readyToWearEnabled: boolean;
+  bespokeEnabled: boolean;
+  /** Giá từ của May đo, VND số nguyên > 0; `null` khi chưa nhập. */
+  bespokePriceFrom: bigint | null;
   publishedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
@@ -52,7 +57,8 @@ export type VariantWithOptions = ProductVariant & {
 export interface ProductImage {
   id: string;
   productId: string;
-  colorId: string;
+  /** `null` = ảnh chung của Sản phẩm, không thuộc màu nào. */
+  colorId: string | null;
   storageKey: string;
   altText: string | null;
   sortOrder: number;

@@ -1,0 +1,11 @@
+{
+  "ac": "AC09",
+  "test": "BR-CAT-08: a bespoke-only product has no stock label and returns variants []; ready-to-wear off hides prices [TC-OFFER-004]",
+  "title": "BR-CAT-08: a bespoke-only product has no stock label and returns variants []; ready-to-wear off hides prices [TC-OFFER-004]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-17T17:47:51.811Z"
+}

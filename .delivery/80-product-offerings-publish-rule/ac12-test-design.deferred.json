@@ -1,0 +1,18 @@
+{
+  "id": "AC12",
+  "traits": [
+    "business-rule"
+  ],
+  "layers": [
+    "unit",
+    "component"
+  ],
+  "techniques": [],
+  "techniqueChecks": {},
+  "cases": [
+    "A bespoke-only product appears in list and search",
+    "A size or color filter leaves bespoke-only products out",
+    "Price filter and sort use priceFrom for bespoke-only and the effective price for ready-to-wear",
+    "Each list item has readyToWear and bespoke blocks"
+  ]
+}

@@ -71,22 +71,27 @@ model CategoryLanguage {
 }
 
 model Product {
-  id          String        @id @default(uuid()) @db.Uuid
-  categoryId  String        @map("category_id") @db.Uuid
-  name        String        @db.VarChar(255)
-  slug        String        @unique @db.VarChar(255)
-  description String?
-  // Bắt buộc, > 0 (CHECK trong migration) — tính phí ship (BR-CAT-06).
-  weightGrams Int           @map("weight_grams")
-  gender      Gender        @default(UNISEX)
+  id                 String        @id @default(uuid()) @db.Uuid
+  categoryId         String        @map("category_id") @db.Uuid
+  name               String        @db.VarChar(255)
+  slug               String        @unique @db.VarChar(255)
+  description        String?
+  // Nullable cho Nháp; > 0 khi có (CHECK trong migration) — tính phí ship (BR-CAT-06).
+  weightGrams        Int?          @map("weight_grams")
+  gender             Gender        @default(UNISEX)
   // Cả hai trống được; luật Giới tính / Phom: BR-CAT-22.
-  garmentType GarmentType?  @map("garment_type")
-  fit         Fit?
-  status      ProductStatus @default(DRAFT)
+  garmentType        GarmentType?  @map("garment_type")
+  fit                Fit?
+  status             ProductStatus @default(DRAFT)
+  // Phương thức bán (ADR 0019): Hàng có sẵn và May đo bật/tắt độc lập.
+  readyToWearEnabled Boolean       @default(true) @map("ready_to_wear_enabled")
+  bespokeEnabled     Boolean       @default(false) @map("bespoke_enabled")
+  // Giá từ của May đo, VND số nguyên; CHECK > 0 khi có (trong migration).
+  bespokePriceFrom   BigInt?       @map("bespoke_price_from")
   // Lần đầu chuyển sang ACTIVE; không đổi khi archive/unarchive.
-  publishedAt DateTime?     @map("published_at") @db.Timestamptz(6)
-  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+  publishedAt        DateTime?     @map("published_at") @db.Timestamptz(6)
+  createdAt          DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   category Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   images   ProductImage[]
@@ -99,18 +104,18 @@ model Product {
 model ProductImage {
   id         String   @id @default(uuid()) @db.Uuid
   productId  String   @map("product_id") @db.Uuid
-  // Ảnh theo màu: mọi size cùng màu dùng chung bộ ảnh (BR-CAT-05).
-  colorId    String   @map("color_id") @db.Uuid
+  // Ảnh theo màu: mọi size cùng màu dùng chung bộ ảnh (BR-CAT-05). null = ảnh chung của Sản phẩm.
+  colorId    String?  @map("color_id") @db.Uuid
   // Key object storage, không lưu URL tuyệt đối.
   storageKey String   @map("storage_key")
   altText    String?  @map("alt_text") @db.VarChar(255)
   sortOrder  Int      @default(0) @map("sort_order")
-  // Tối đa một ảnh primary mỗi (product, color): partial unique index trong migration.
+  // Tối đa một ảnh primary mỗi (product, color) và một cho nhóm ảnh chung (color null): partial unique index trong migration.
   isPrimary  Boolean  @default(false) @map("is_primary")
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
-  color   Color   @relation(fields: [colorId], references: [id], onDelete: Restrict)
+  color   Color?  @relation(fields: [colorId], references: [id], onDelete: Restrict)
 
   @@index([productId, colorId, sortOrder])
   @@index([colorId])

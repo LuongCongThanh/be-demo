@@ -137,6 +137,7 @@ describe('Cart — merge a guest cart on login (e2e)', () => {
 
   it('warns Variant unavailable for an archived Variant and leaves it out of the Customer cart', async () => {
     const archived = await variant();
+    await catalog.variant(archived.productId); // BR-CAT-20.5: an ACTIVE product keeps one active Variant when this one is archived
     const sessionId = await guestCart([{ variantId: archived.variantId, quantity: 1 }]);
     await request(server())
       .post(`/api/v1/admin/products/${archived.productId}/variants/${archived.variantId}/archive`)

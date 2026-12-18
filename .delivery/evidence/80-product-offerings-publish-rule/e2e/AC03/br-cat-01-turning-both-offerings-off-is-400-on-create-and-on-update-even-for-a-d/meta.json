@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "BR-CAT-01: turning both offerings off is 400 on create and on update, even for a DRAFT [TC-OFFER-006]",
+  "title": "BR-CAT-01: turning both offerings off is 400 on create and on update, even for a DRAFT [TC-OFFER-006]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-17T17:47:51.811Z"
+}

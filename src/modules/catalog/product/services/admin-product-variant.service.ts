@@ -5,6 +5,7 @@ import { InventoryService } from '#src/modules/inventory/services/inventory.serv
 import { PricingService } from '#src/modules/catalog/pricing/services/pricing.service.js';
 import { ProductOptionService } from '#src/modules/catalog/product-option/services/product-option.service.js';
 import { ProductRepository, type NewVariant } from '#src/modules/catalog/product/services/contracts/product.repository.js';
+import { assertPublishable } from '#src/modules/catalog/product/models/product-offering.rules.js';
 import type { ProductVariant, VariantStatus } from '#src/modules/catalog/product/models/product.model.js';
 import type { VariantResponseDto } from '#src/modules/catalog/product/api/dto/variant-response.dto.js';
 import { toVariantResponse } from '#src/modules/catalog/product/api/mappers/variant-response.mapper.js';
@@ -49,25 +50,45 @@ export class AdminProductVariantService {
   }
 
   async updateVariant(productId: string, variantId: string, dto: UpdateVariantInput): Promise<VariantResponseDto> {
-    await this.findVariantOrThrow(productId, variantId);
+    const current = await this.findVariantOrThrow(productId, variantId);
     // where chỉ theo variantId: findVariantOrThrow() đã xác nhận đúng cặp
     // (variantId, productId) và không route nào đổi được productId của variant.
-    if (dto.price === undefined) return toVariantResponse(await this.products.updateVariant(variantId, dto));
+    const { price, status } = dto;
+    const statusChanged = status !== undefined && status !== current.status;
+    if (price === undefined && !statusChanged) return toVariantResponse(await this.products.updateVariant(variantId, dto));
 
-    const { price } = dto;
+    // Đổi trạng thái đi qua cùng đường khoá với setVariantStatus: BR-CAT-20.5 kiểm trên đúng dữ liệu sẽ ghi.
     const variant = await this.transactionRunner.run(async () => {
-      await this.products.lockVariant(variantId);
-      await this.pricing.assertPriceAboveSalePrices(variantId, price, new Date());
-      return this.products.updateVariant(variantId, dto);
+      if (statusChanged) await this.products.lockProduct(productId);
+      if (price !== undefined) {
+        await this.products.lockVariant(variantId);
+        await this.pricing.assertPriceAboveSalePrices(variantId, price, new Date());
+      }
+      const result = await this.products.updateVariant(variantId, dto);
+      if (status === 'ARCHIVED' && statusChanged) await this.assertStillPublishable(productId);
+      return result;
     });
     return toVariantResponse(variant);
   }
 
   async setVariantStatus(productId: string, variantId: string, status: VariantStatus): Promise<VariantResponseDto> {
     const variant = await this.findVariantOrThrow(productId, variantId);
-    const updated =
-      variant.status === status ? await this.products.findVariantWithOptions(variantId) : await this.products.updateVariant(variantId, { status });
+    if (variant.status === status) return toVariantResponse(await this.products.findVariantWithOptions(variantId));
+    const updated = await this.transactionRunner.run(async () => {
+      await this.products.lockProduct(productId);
+      const result = await this.products.updateVariant(variantId, { status });
+      if (status === 'ARCHIVED') await this.assertStillPublishable(productId);
+      return result;
+    });
     return toVariantResponse(updated);
+  }
+
+  /** BR-CAT-20.5: archive Biến thể cuối của Sản phẩm `active` chỉ còn Hàng có sẵn bị từ chối; giao dịch hoàn tác lần ghi. */
+  private async assertStillPublishable(productId: string): Promise<void> {
+    const product = await this.products.findById(productId);
+    if (product?.status !== 'ACTIVE') return;
+    const activeVariants = product.readyToWearEnabled ? await this.products.countActiveVariants(productId) : 0;
+    assertPublishable({ ...product, activeVariants });
   }
 
   /** Biến thể mới chỉ được chọn size/màu đang hiển thị; biến thể cũ dùng mục đã ẩn vẫn chạy bình thường. */

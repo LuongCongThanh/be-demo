@@ -25,7 +25,8 @@ export class PrismaPurchasableVariantRepository extends PurchasableVariantReposi
     }
     const [variants, sales] = await Promise.all([
       tx.productVariant.findMany({
-        where: { id: { in: variantIds }, status: 'ACTIVE', product: { status: 'ACTIVE' } },
+        // Sản phẩm chưa có cân nặng không tính được phí ship nên chưa mua được (BR-CAT-06).
+        where: { id: { in: variantIds }, status: 'ACTIVE', product: { status: 'ACTIVE', weightGrams: { not: null } } },
         include: {
           product: { select: { name: true, weightGrams: true } },
           size: { select: { name: true } },
@@ -38,16 +39,22 @@ export class PrismaPurchasableVariantRepository extends PurchasableVariantReposi
       }),
     ]);
     const saleByVariant = new Map(sales.map((sale) => [sale.variantId, sale.price]));
-    return variants.map((variant) => ({
-      id: variant.id,
-      sku: variant.sku,
-      productName: variant.product.name,
-      sizeName: variant.size.name,
-      colorName: variant.color.name,
-      weightGrams: variant.product.weightGrams,
-      price: variant.price,
-      salePrice: saleByVariant.get(variant.id) ?? null,
-    }));
+    return variants.flatMap((variant) => {
+      const { weightGrams } = variant.product;
+      if (weightGrams === null) return [];
+      return [
+        {
+          id: variant.id,
+          sku: variant.sku,
+          productName: variant.product.name,
+          sizeName: variant.size.name,
+          colorName: variant.color.name,
+          weightGrams,
+          price: variant.price,
+          salePrice: saleByVariant.get(variant.id) ?? null,
+        },
+      ];
+    });
   }
 
   async findSummaries(variantIds: string[], at: Date): Promise<VariantSummary[]> {

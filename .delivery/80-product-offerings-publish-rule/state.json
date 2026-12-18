@@ -1,0 +1,199 @@
+{
+  "key": "80-product-offerings-publish-rule",
+  "title": "Phương thức bán Hàng có sẵn và May đo: điều kiện đăng bán và danh sách Storefront",
+  "type": "story",
+  "phase": "done",
+  "gates": {
+    "g1": "2026-12-17",
+    "g2": "2026-12-18"
+  },
+  "bug": null,
+  "slices": [
+    {
+      "id": "S1",
+      "acs": [
+        "AC01",
+        "AC04",
+        "AC08",
+        "AC09",
+        "AC10",
+        "AC11"
+      ],
+      "dependsOn": [],
+      "status": "done",
+      "startedAt": "2026-12-17T17:13:18Z",
+      "handoff": "S1 exports: product-offering.mapper.ts (toProductOfferings, toProductResponse, toOfferingColumns, toBespoke), ready-to-wear-stats.ts (readyToWearStats), offering-input.dto.ts (OfferingsInput); Product model has readyToWearEnabled, bespokeEnabled, bespokePriceFrom bigint|null, weightGrams nullable.\nCreate sends no offering columns when omitted so DB default readyToWear=true, bespoke=false applies; no publish validation yet (S2: assertPublishable in AdminProductService.transition/applyUpdate and AdminProductVariantService.setVariantStatus).\nBlocks: readyToWear min/maxPrice/inStock are null when disabled or stats not loaded; only admin detail and public detail load stats (inventory). Admin create/update/archive/list and storefront list items return null stats; S3 must fill list min/max/inStock.\nNull weight: PrismaPurchasableVariantRepository.findPurchasable skips weightGrams null (checkout unchanged). Images: colorId nullable, demotePrimary(productId, colorId|null), index product_images_one_primary_shared.\nproductTestServices now gives ProductService and AdminProductService an InventoryService fake (getAvailability reads inventory.findMany); catalog-fixtures.ts unchanged in S1."
+    },
+    {
+      "id": "S2",
+      "acs": [
+        "AC02",
+        "AC03",
+        "AC05",
+        "AC06",
+        "AC07"
+      ],
+      "dependsOn": [
+        "S1"
+      ],
+      "status": "done",
+      "startedAt": "2026-12-17T17:22:36Z",
+      "handoff": "S2 exports: product-offering.rules.ts (assertOfferingSelected, assertPublishable(PublishState+activeVariants), assertEnoughImagesToPublish, MIN_PUBLISH_IMAGES); product-garment.rules now only assertGarmentGender (fit moved into ready-to-wear validity, bespoke-only needs no fit). ProductRepository +lockProduct/countActiveVariants/countImages; ProductImageRepository +lockProductStatus/countByProduct. Checks run in transactions under product row lock; only when a PATCH touches status/offerings/weight/fit/garmentType (Q7).\nFixtures: CatalogFixtures.activeProduct(categoryId?, {publishable}) default writes ACTIVE via Prisma (no images/variant); publishable:true goes through API with 3 images + variant; new draftProduct(), productImages(id,n). Existing e2e archiving a last variant now add a sibling variant.\nAudit: scripts/product-image-audit.ts (npx tsx, exit 0/1/2), documented in 08-operations.md section 19 (old 19/20 renumbered 20/21). seed.ts adds 3 fake images per seeded ACTIVE product.\nS3 note: list/search must not assume variants; bespoke-only ACTIVE products have weightGrams null."
+    },
+    {
+      "id": "S3",
+      "acs": [
+        "AC13",
+        "AC14"
+      ],
+      "dependsOn": [
+        "S1",
+        "S2"
+      ],
+      "status": "done",
+      "startedAt": "2026-12-17T17:34:05Z",
+      "handoff": [
+        "AC13: OpenAPI sinh lại, swagger:check xanh; AC14: final gate xanh. AC12 tách PR sau (notes.AC12).",
+        "services/ready-to-wear-stats.ts đổi tên ready-to-wear-stats.util.ts (R7)."
+      ]
+    }
+  ],
+  "approvedMutations": [],
+  "devRecords": [],
+  "blocked": [],
+  "sources": {
+    "ticket": {
+      "kind": "markdown",
+      "version": "3df30c3236c7",
+      "snapshot": ".delivery/80-product-offerings-publish-rule/sources/ticket.md",
+      "sha256": "3df30c3236c780ce15eda69b84d6e67f7ceada9f9a50613f385ed1b92c0ffb69",
+      "fetchedAt": "2026-12-17T16:55:40.000Z",
+      "ref": "docs/supporting/plan/tasks/todo/80-product-offerings-publish-rule.md"
+    },
+    "spec": null,
+    "apiContract": null,
+    "adr0019": {
+      "kind": "markdown",
+      "version": "0b1a3478d061",
+      "snapshot": ".delivery/80-product-offerings-publish-rule/sources/adr0019.md",
+      "sha256": "0b1a3478d0615209637f72384af161325ce6ed93be80e10a2b3823675c457c5e",
+      "fetchedAt": "2026-12-17T16:55:40.000Z",
+      "ref": "docs/canonical/adr/0019-product-lifecycle-with-toggled-offerings.md"
+    },
+    "businessRules": {
+      "kind": "markdown",
+      "version": "32d7e544ac35",
+      "snapshot": ".delivery/80-product-offerings-publish-rule/sources/businessRules.md",
+      "sha256": "32d7e544ac35b80e5994506ba30b3e2e94e27845eea44c5c6a7eb306167f82be",
+      "fetchedAt": "2026-12-17T16:55:40.000Z",
+      "ref": "docs/canonical/business/04-business-rules.md"
+    },
+    "userStories": {
+      "kind": "markdown",
+      "version": "d2ed909a9a21",
+      "snapshot": ".delivery/80-product-offerings-publish-rule/sources/userStories.md",
+      "sha256": "d2ed909a9a21c1830a38f4c07dc50200a3fab15a3be6459dac836cf06511dac5",
+      "fetchedAt": "2026-12-17T16:55:40.000Z",
+      "ref": "docs/canonical/business/03-user-stories.md"
+    },
+    "map": {
+      "kind": "markdown",
+      "version": "0167f1c7ee56",
+      "snapshot": ".delivery/80-product-offerings-publish-rule/sources/map.md",
+      "sha256": "0167f1c7ee56b9d09e49d27763272326fc65656386d4aef4357f663e2f5fe66c",
+      "fetchedAt": "2026-12-17T16:55:40.000Z",
+      "ref": "docs/supporting/plan/initiatives/product-offerings/map.md"
+    },
+    "ticket84": {
+      "kind": "markdown",
+      "version": "66d2283b3d4a",
+      "snapshot": ".delivery/80-product-offerings-publish-rule/sources/ticket84-wontfix.md",
+      "sha256": "66d2283b3d4a2113c1d3e381c2d5fe105a27e50fa4a77ecd802eb07422c6e22f",
+      "fetchedAt": "2026-12-17T16:55:40.000Z",
+      "ref": "docs/supporting/plan/tasks/wontfix/84-storefront-offering-listing.md"
+    }
+  },
+  "sinceRef": null,
+  "respecFrom": null,
+  "delta": null,
+  "userRequested": [
+    {
+      "date": "2026-12-18",
+      "request": "Giao S1+S2 trong PR đầu; S3 (AC12-AC14) làm và mở PR riêng sau",
+      "files": []
+    }
+  ],
+  "acceptedPreexisting": [],
+  "acceptedRedTests": [],
+  "notes": {
+    "G1": "Q12 chặn 400; duyệt sửa test/support/catalog-fixtures.ts (thêm tham số tuỳ chọn, giữ chữ ký cũ); 3 slice; one-commit",
+    "AC12": "Tách sang PR sau theo user 2026-12-18; test design lưu ở .delivery/80-product-offerings-publish-rule/ac12-test-design.deferred.json; lần chạy sau respec khôi phục owner local"
+  },
+  "commits": [
+    {
+      "sha": "bb6631b15ce17f2521893e783c7184be90764eea",
+      "date": "2026-12-18T07:36:40+07:00",
+      "note": "check-staged red on 2 pre-existing it.skip in test/storefront/cart/cart.e2e-spec.ts (tasks 70, 72); user approved commit 2026-12-18"
+    }
+  ],
+  "branch": "feature/80-product-offerings-publish-rule",
+  "mode": "full",
+  "sessions": [
+    {
+      "id": "4f2cc9ca-fd73-4331-9835-0c2a35ca5406",
+      "agent": "claude",
+      "since": "2026-12-17T17:08:13.104Z"
+    }
+  ],
+  "next": "delivered",
+  "lastTransition": {
+    "from": "ship",
+    "to": "done",
+    "at": "2026-12-18T00:36:47.062Z",
+    "reason": "ticket commit created"
+  },
+  "transitions": [
+    {
+      "from": "spec",
+      "to": "plan",
+      "at": "2026-12-17T17:08:13.104Z"
+    },
+    {
+      "from": "plan",
+      "to": "g1",
+      "at": "2026-12-17T17:10:46.781Z"
+    },
+    {
+      "from": "g1",
+      "to": "code",
+      "at": "2026-12-17T17:13:09.500Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-17T17:36:20.514Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-17T17:38:15.978Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-17T17:48:12.027Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-18T00:35:24.797Z"
+    },
+    {
+      "from": "ship",
+      "to": "done",
+      "at": "2026-12-18T00:36:47.062Z"
+    }
+  ],
+  "currentSlice": "S3",
+  "pushMode": "one-commit"
+}

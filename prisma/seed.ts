@@ -197,6 +197,18 @@ async function seedCatalog(
         },
       });
 
+      // BR-CAT-29: Sản phẩm ACTIVE cần ≥ 3 ảnh. Ảnh mẫu là key giả (không có file trong kho ảnh); chỉ thêm khi chưa có ảnh nào.
+      if ((await transaction.productImage.count({ where: { productId: product.id } })) === 0) {
+        await transaction.productImage.createMany({
+          data: [0, 1, 2].map((n) => ({
+            productId: product.id,
+            storageKey: `products/${product.id}/seed-${n + 1}`,
+            sortOrder: n,
+            isPrimary: n === 0,
+          })),
+        });
+      }
+
       for (const variantSeed of productSeed.variants) {
         const variant = await transaction.productVariant.upsert({
           where: { sku: variantSeed.sku },

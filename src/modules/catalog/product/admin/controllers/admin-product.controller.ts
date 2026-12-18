@@ -161,7 +161,7 @@ export class AdminProductController {
   @Post(':id/images')
   @Authorize(Permission.CATALOG_PRODUCT_MANAGE)
   @ApiOperation({
-    summary: 'Attach an uploaded image to a product color; isPrimary replaces that color primary',
+    summary: 'Attach an uploaded image to a product color or as a shared image; isPrimary replaces that group primary',
     description: 'The file under `storageKey` is checked in storage: missing, too large or wrong format → 422.',
   })
   @ApiCreatedResponse({ type: ImageResponseDto })
@@ -179,7 +179,7 @@ export class AdminProductController {
 
   @Patch(':id/images/:imageId')
   @Authorize(Permission.CATALOG_PRODUCT_MANAGE)
-  @ApiOperation({ summary: 'Update image metadata or make it the primary image of its color' })
+  @ApiOperation({ summary: 'Update image metadata or make it the primary image of its color or of the shared images' })
   @ApiOkResponse({ type: ImageResponseDto })
   @ApiErrorResponses(400, 401, 403, [404, 'Image not found on this product'])
   updateImage(@Param('id', ParseUUIDPipe) productId: string, @Param('imageId', ParseUUIDPipe) imageId: string, @Body() dto: UpdateImageDto) {

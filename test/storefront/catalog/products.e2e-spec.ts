@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
 import { PasswordService } from '#src/modules/auth/services/password/password.service.js';
 import type { AccountType } from '#src/generated/prisma/enums.js';
+import { CatalogFixtures } from '../../support/catalog-fixtures.js';
 import { createTestUser } from '../../support/create-test-user.js';
 import { CLIENT_SURFACE_HEADER, surfaceFor } from '../../support/client-surface.js';
 import { createTestApp } from '../../support/create-test-app.js';
@@ -30,6 +31,8 @@ describe('Products — Storefront (e2e)', () => {
 
   let colorId: string;
 
+  let catalog: CatalogFixtures;
+
   beforeAll(async () => {
     const created = await createTestApp();
     app = created.app;
@@ -37,6 +40,7 @@ describe('Products — Storefront (e2e)', () => {
     passwordService = created.moduleFixture.get(PasswordService);
 
     adminToken = await tokenFor('ADMIN');
+    catalog = new CatalogFixtures(app, prisma, adminToken, CODE_PREFIX);
 
     const category = await prisma.category.create({
       data: {
@@ -120,17 +124,34 @@ describe('Products — Storefront (e2e)', () => {
 
   const archive = (id: string) => request(server()).post(`/api/v1/admin/products/${id}/archive`).set(auth(adminToken));
 
+  /** BR-CAT-29: tops the product up to 3 images (shared), the minimum to go ACTIVE. */
+  async function addImages(productId: string) {
+    const missing = 3 - (await prisma.productImage.count({ where: { productId } }));
+    if (missing > 0) await catalog.productImages(productId, missing);
+  }
+
+  /** Needs a valid offering already (an ACTIVE variant, or bespoke with a price from) and adds the 3 images. */
+  async function publish(id: string) {
+    await addImages(id);
+    await setStatus(id, 'ACTIVE').expect(200);
+  }
+
+  /**
+   * ACTIVE with 3 images and no variant yet: the test adds its own variants afterwards, so the status is written
+   * directly (the publish rule itself is covered by the admin spec).
+   */
   async function publishedProduct() {
     const product = await createProduct();
-    await setStatus(product.id, 'ACTIVE').expect(200);
+    await addImages(product.id);
+    await prisma.product.update({ where: { id: product.id }, data: { status: 'ACTIVE', publishedAt: new Date() } });
     return product;
   }
 
   describe('garment type and fit (BR-CAT-22)', () => {
     it('BR-CAT-22: the public product response has garmentType and fit [TC-GARMENT-006]', async () => {
       const product = await createProduct({ gender: 'MEN', garmentType: 'SHIRT', fit: 'SLIM' });
-      await setStatus(product.id, 'ACTIVE').expect(200);
       await createVariant(product.id);
+      await publish(product.id);
 
       const res = await request(server()).get(`/api/v1/products/${product.id}`).expect(200);
       expect(res.body).toMatchObject({ garmentType: 'SHIRT', fit: 'SLIM' });
@@ -143,6 +164,55 @@ describe('Products — Storefront (e2e)', () => {
       const plain = await publishedProduct();
       const other = await request(server()).get(`/api/v1/products/${plain.id}`).expect(200);
       expect(other.body).toMatchObject({ garmentType: null, fit: null });
+    });
+  });
+
+  describe('offerings (ADR 0019)', () => {
+    async function activeWithVariants(extra: Record<string, unknown>, stocks: number[]) {
+      const product = await createProduct(extra);
+      for (const quantity of stocks) {
+        const variant = await createVariant(product.id);
+        await prisma.inventory.update({ where: { variantId: variant.id }, data: { quantity } });
+      }
+      await publish(product.id);
+      return product;
+    }
+    const detail = (id: string) => request(server()).get(`/api/v1/products/${id}`).expect(200);
+
+    it('BR-CAT-08: the public detail has inStock true with stock, false when every ACTIVE variant is out [TC-OFFER-004]', async () => {
+      const stocked = await activeWithVariants({}, [0, 4]);
+      const sold = await activeWithVariants({}, [0, 0]);
+
+      expect((await detail(stocked.id)).body.readyToWear).toEqual({ enabled: true, minPrice: 150000, maxPrice: 150000, inStock: true });
+      expect((await detail(sold.id)).body.readyToWear.inStock).toBe(false);
+    });
+
+    it('BR-CAT-08: an archived variant with stock does not count as in stock [TC-OFFER-004]', async () => {
+      const product = await activeWithVariants({}, [0]);
+      const extra = await createVariant(product.id);
+      await prisma.inventory.update({ where: { variantId: extra.id }, data: { quantity: 9 } });
+      await request(server()).post(`/api/v1/admin/products/${product.id}/variants/${extra.id}/archive`).set(auth(adminToken)).expect(200);
+
+      expect((await detail(product.id)).body.readyToWear.inStock).toBe(false);
+    });
+
+    it('BR-CAT-08: a bespoke-only product has no stock label and returns variants []; ready-to-wear off hides prices [TC-OFFER-004]', async () => {
+      const product = await createProduct({
+        weightGrams: undefined,
+        readyToWear: { enabled: false },
+        bespoke: { enabled: true, priceFrom: 2_000_000 },
+      });
+      await publish(product.id);
+
+      const res = await detail(product.id);
+
+      expect(res.body.readyToWear).toEqual({ enabled: false, minPrice: null, maxPrice: null, inStock: null });
+      expect(res.body.bespoke).toEqual({ enabled: true, priceFrom: 2_000_000 });
+      expect(res.body.variants).toEqual([]);
+      const bySlug = await request(server())
+        .get(`/api/v1/products/slug/${res.body.slug as string}`)
+        .expect(200);
+      expect(bySlug.body.bespoke.enabled).toBe(true);
     });
   });
 
@@ -228,7 +298,12 @@ describe('Products — Storefront (e2e)', () => {
         size: { code: expect.any(String), name: expect.any(String) },
         color: { code: expect.any(String), name: expect.any(String), hex: '#112233' },
       });
-      expect(res.body.images).toEqual([expect.objectContaining({ colorId, storageKey: key, isPrimary: true })]);
+      // 3 ảnh chung nền để đủ ảnh đăng bán (BR-CAT-29) cộng 1 ảnh của màu; nhóm ảnh của màu vẫn đúng một ảnh.
+      expect(res.body.images).toHaveLength(4);
+      expect((res.body.images as { colorId: string | null }[]).filter((i) => i.colorId === null)).toHaveLength(3);
+      expect((res.body.images as { colorId: string | null }[]).filter((i) => i.colorId === colorId)).toEqual([
+        expect.objectContaining({ colorId, storageKey: key, isPrimary: true }),
+      ]);
     });
 
     it('filters by size and color codes; a product matches when one ACTIVE variant satisfies both', async () => {
@@ -248,6 +323,7 @@ describe('Products — Storefront (e2e)', () => {
       // Biến thể đã archive không được tính.
       const archivedVariant = await publishedProduct();
       const v = await createVariant(archivedVariant.id, { sizeId: sizeA.id, colorId: blue.id });
+      await createVariant(archivedVariant.id); // BR-CAT-20.5: the ACTIVE product keeps an active Variant that matches no filter below
       await request(server()).post(`/api/v1/admin/products/${archivedVariant.id}/variants/${v.id}/archive`).set(auth(adminToken)).expect(200);
 
       const ids = async (query: string) => {
@@ -302,7 +378,7 @@ describe('Products — Storefront (e2e)', () => {
     const elsewhere = await createProduct({ categoryId: grandchild.id });
     for (const p of [shown, elsewhere]) {
       await createVariant(p.id);
-      await setStatus(p.id, 'ACTIVE').expect(200);
+      await publish(p.id);
     }
     const list = await request(server()).get(`/api/v1/products?categoryId=${root.id}`).expect(200);
     expect(list.body.data.map((p: { id: string }) => p.id)).toEqual([shown.id]);

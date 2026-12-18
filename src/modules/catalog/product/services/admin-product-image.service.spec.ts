@@ -13,11 +13,15 @@ const storage = {
 
 describe('AdminProductImageService', () => {
   const saved = async () => ({ id: 'i1', storageKey: 'products/p1/00000000-0000-4000-8000-000000000001' });
-  const tx = { productImage: { updateMany: vi.fn(), create: vi.fn(saved), update: vi.fn(saved) } };
+  const tx = {
+    productImage: { updateMany: vi.fn(), create: vi.fn(saved), update: vi.fn(saved), deleteMany: vi.fn(), count: vi.fn() },
+    product: { findUnique: vi.fn() },
+    $queryRaw: vi.fn(),
+  };
   const prisma = {
     product: { findUnique: vi.fn() },
     color: { findUnique: vi.fn() },
-    productImage: { findFirst: vi.fn(), deleteMany: vi.fn() },
+    productImage: { findFirst: vi.fn() },
     $transaction: vi.fn((fn: (t: typeof tx) => unknown) => fn(tx)),
   };
   let service: AdminProductImageService;
@@ -98,19 +102,75 @@ describe('AdminProductImageService', () => {
     expect(tx.productImage.updateMany).toHaveBeenCalledTimes(1);
   });
 
+  it('BR-CAT-05: a shared image skips the color lookup and demotes only the shared primary', async () => {
+    prisma.product.findUnique.mockResolvedValue({ id: 'p1' });
+
+    await service.create('p1', { storageKey: 'products/p1/00000000-0000-4000-8000-000000000001', isPrimary: true });
+
+    expect(prisma.color.findUnique).not.toHaveBeenCalled();
+    expect(tx.productImage.updateMany).toHaveBeenCalledWith({
+      where: { productId: 'p1', colorId: null, isPrimary: true },
+      data: { isPrimary: false },
+    });
+    expect(tx.productImage.create).toHaveBeenCalledWith({
+      data: { colorId: null, storageKey: 'products/p1/00000000-0000-4000-8000-000000000001', isPrimary: true, productId: 'p1' },
+    });
+  });
+
+  it('BR-CAT-05: promoting a shared image demotes the shared primary, not a color primary', async () => {
+    prisma.productImage.findFirst.mockResolvedValueOnce({ id: 'i1', colorId: null, isPrimary: false });
+
+    await service.update('p1', 'i1', { isPrimary: true });
+
+    expect(tx.productImage.updateMany).toHaveBeenCalledWith({
+      where: { productId: 'p1', colorId: null, isPrimary: true },
+      data: { isPrimary: false },
+    });
+  });
+
   it('update 404s for an image of another product', async () => {
     prisma.productImage.findFirst.mockResolvedValue(null);
     await expect(service.update('p1', 'i1', {})).rejects.toThrow(NotFoundError);
   });
 
+  const found = () =>
+    prisma.productImage.findFirst.mockResolvedValueOnce({ id: 'i1', storageKey: 'products/p1/00000000-0000-4000-8000-000000000001' });
+
   it('remove is scoped by product and 404s when nothing was deleted', async () => {
-    prisma.productImage.findFirst
-      .mockResolvedValueOnce({ id: 'i1', storageKey: 'products/p1/00000000-0000-4000-8000-000000000001' })
-      .mockResolvedValueOnce(null);
-    prisma.productImage.deleteMany.mockResolvedValueOnce({ count: 1 });
+    tx.product.findUnique.mockResolvedValue({ status: 'DRAFT' });
+    found();
+    prisma.productImage.findFirst.mockResolvedValueOnce(null);
+    tx.productImage.deleteMany.mockResolvedValueOnce({ count: 1 });
 
     await service.remove('p1', 'i1');
-    expect(prisma.productImage.deleteMany).toHaveBeenCalledWith({ where: { id: 'i1', productId: 'p1' } });
+    expect(tx.productImage.deleteMany).toHaveBeenCalledWith({ where: { id: 'i1', productId: 'p1' } });
     await expect(service.remove('p1', 'i2')).rejects.toThrow(NotFoundError);
+  });
+
+  describe('BR-CAT-29 / Q12: deleting an image of an ACTIVE product', () => {
+    it.each([
+      [3, false],
+      [4, true],
+    ])('BR-CAT-29: %s images before the delete, allowed=%s [TC-OFFER-007]', async (count, allowed) => {
+      tx.product.findUnique.mockResolvedValue({ status: 'ACTIVE' });
+      tx.productImage.count.mockResolvedValue(count);
+      tx.productImage.deleteMany.mockResolvedValue({ count: 1 });
+      found();
+
+      const call = service.remove('p1', 'i1');
+      if (allowed) await expect(call).resolves.toBeUndefined();
+      else await expect(call).rejects.toThrow(InvalidInputError);
+      expect(tx.$queryRaw).toHaveBeenCalledTimes(1); // product row lock, owned by ProductRepository
+      expect(tx.productImage.deleteMany).toHaveBeenCalledTimes(allowed ? 1 : 0);
+    });
+
+    it.each(['DRAFT', 'ARCHIVED'])('BR-CAT-29: a %s product may drop below 3 images [TC-OFFER-007]', async (status) => {
+      tx.product.findUnique.mockResolvedValue({ status });
+      tx.productImage.deleteMany.mockResolvedValue({ count: 1 });
+      found();
+
+      await expect(service.remove('p1', 'i1')).resolves.toBeUndefined();
+      expect(tx.productImage.count).not.toHaveBeenCalled();
+    });
   });
 });

@@ -7,8 +7,8 @@ export class ImageResponseDto {
   @ApiProperty()
   productId: string;
 
-  @ApiProperty()
-  colorId: string;
+  @ApiProperty({ nullable: true, type: String, description: 'Color of the image; null for a shared image of the product' })
+  colorId: string | null;
 
   @ApiProperty()
   storageKey: string;

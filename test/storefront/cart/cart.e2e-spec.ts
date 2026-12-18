@@ -132,6 +132,7 @@ describe('Cart — guest and Customer (e2e)', () => {
       const soldOut = await variant({ stock: 0 });
       const lowStock = await variant({ stock: 2 });
       const archived = await variant({ stock: 5 });
+      await catalog.variant(archived.productId); // BR-CAT-20.5: an ACTIVE product keeps one active Variant when this one is archived
       await request(server())
         .post(`/api/v1/admin/products/${archived.productId}/variants/${archived.variantId}/archive`)
         .set(bearer(admin.token))

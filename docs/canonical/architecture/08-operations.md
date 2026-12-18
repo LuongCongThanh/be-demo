@@ -186,10 +186,20 @@ Ngoài các gate kỹ thuật ở §12, phải hoàn tất danh sách pháp lý 
 
 Ví dụ khởi điểm: 2 API × 10 + 1 worker × 5 + 5 = 30 kết nối, phù hợp instance nhỏ (`max_connections` ~100). Khi scale thêm replica mà vượt ngân sách, thêm connection pooler (PgBouncer/RDS Proxy) trước khi tăng instance DB. Transaction giữ khoá phải ngắn và không gọi ra ngoài (GHN, Cổng thanh toán) bên trong transaction.
 
-## 19. Lưu trữ dữ liệu
+## 19. Rà soát ảnh Sản phẩm trước khi bật luật 3 ảnh
+
+BR-CAT-29 chỉ kiểm khi Sản phẩm sang `active`, nên Sản phẩm `active`/`archived` cũ có dưới 3 ảnh vẫn giữ nguyên trạng thái. Script chỉ đọc liệt kê chúng để vận hành bổ sung ảnh:
+
+```bash
+npm run audit:product-images   # đọc DATABASE_URL từ môi trường hoặc .env
+```
+
+Thoát `0` = sạch; `1` = có Sản phẩm thiếu ảnh (in id, slug, trạng thái, số ảnh); `2` = không chạy được. Chạy trên DB thật trước khi deploy là việc của chủ dự án.
+
+## 20. Lưu trữ dữ liệu
 
 Thời hạn lưu log, EmailLog, outbox và các dữ liệu còn chờ pháp chế chốt: xem [06-compliance.md](../business/06-compliance.md) mục 5. Job dọn dẹp: [04-data-flows.md](04-data-flows.md#12-job-định-kỳ) mục 12.
 
-## 20. Bảo mật và tuân thủ
+## 21. Bảo mật và tuân thủ
 
 Xem [05-auth-security.md](05-auth-security.md) và [06-compliance.md](../business/06-compliance.md).

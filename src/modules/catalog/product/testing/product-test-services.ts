@@ -29,6 +29,14 @@ export function productTestServices(prisma: PrismaMock, storage: Partial<ImageSt
   } as unknown as ProductOptionService;
   const inventory = {
     createEmptyLevel: (variantId: string) => db().inventory.create({ data: { variantId, quantity: 0, reservedQuantity: 0 } }),
+    getAvailability: async (variantIds: string[]) =>
+      (
+        (await db().inventory.findMany({ where: { variantId: { in: variantIds } } })) as {
+          variantId: string;
+          quantity: number;
+          reservedQuantity: number;
+        }[]
+      ).map((level) => ({ ...level, availableQuantity: Math.max(0, level.quantity - level.reservedQuantity) })),
   } as unknown as InventoryService;
   const pricing = {
     findActiveSalePrices: async () => new Map(),
@@ -48,9 +56,9 @@ export function productTestServices(prisma: PrismaMock, storage: Partial<ImageSt
   } as unknown as ConstructorParameters<typeof CategoryService>[0]);
   const products = new PrismaProductRepository(txHost);
   return {
-    product: new ProductService(new PrismaProductStorefrontRepository(txHost), pricing, imageStorage),
-    admin: new AdminProductService(products, imageStorage, categories, transactionRunner),
+    product: new ProductService(new PrismaProductStorefrontRepository(txHost), pricing, imageStorage, inventory),
+    admin: new AdminProductService(products, imageStorage, categories, transactionRunner, inventory),
     variants: new AdminProductVariantService(products, options, pricing, inventory, transactionRunner),
-    images: new AdminProductImageService(new PrismaProductImageRepository(txHost), options, imageStorage, transactionRunner),
+    images: new AdminProductImageService(new PrismaProductImageRepository(txHost), products, options, imageStorage, transactionRunner),
   };
 }
