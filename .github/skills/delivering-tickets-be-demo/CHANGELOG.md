@@ -2,6 +2,12 @@
 
 All changes to this skill. Versions follow semver; the `version` in `SKILL.md` frontmatter matches the latest entry.
 
+## 0.2.5
+
+### Added: verification by changed paths
+
+- Config `gate.verification` turns three "only when" notes into path rules: `tooling-tests` for `scripts/` and `.husky/`, `agents` for skills and agent config, `e2e-contract-report` for controllers and DTOs. Each runs and is required only when its paths change (base 0.4.1 or newer; this skill already needs 0.5.0).
+
 ## 0.2.4
 
 ### Added: phase 2 reads the test-design gotcha (retro 6)
