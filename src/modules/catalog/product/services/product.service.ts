@@ -1,23 +1,25 @@
 import { Injectable } from '@nestjs/common';
 import { NotFoundError } from '#src/common/errors/business-errors.js';
 import { paginate, Paginated } from '#src/common/pagination/paginate.js';
-import { InventoryService } from '#src/modules/inventory/services/inventory.service.js';
 import { ImageStorage } from '#src/infrastructure/storage/storage.port.js';
 import { isEffectivelyVisible } from '#src/modules/catalog/category/models/tree/category-tree.js';
 import { PricingService } from '#src/modules/catalog/pricing/services/pricing.service.js';
 import { ProductStorefrontRepository } from '#src/modules/catalog/product/services/contracts/product-storefront.repository.js';
 import type { PricedProduct, ProductSearch } from '#src/modules/catalog/product/models/product-search.js';
-import type { ProductResponseDto } from '#src/modules/catalog/product/api/dto/product-response.dto.js';
-import { toProductResponse } from '#src/modules/catalog/product/api/mappers/product-offering.mapper.js';
-import { readyToWearStats } from '#src/modules/catalog/product/services/ready-to-wear-stats.util.js';
-import type { ImageResponseDto } from '#src/modules/catalog/product/api/dto/image-response.dto.js';
-import { toImageResponse } from '#src/modules/catalog/product/api/mappers/product-image.mapper.js';
-import type { VariantResponseDto } from '#src/modules/catalog/product/api/dto/variant-response.dto.js';
-import { toVariantResponse } from '#src/modules/catalog/product/api/mappers/variant-response.mapper.js';
-import type { StorefrontVariantResponseDto } from '#src/modules/catalog/product/storefront/dto/storefront-product-detail-response.dto.js';
+import type { Product, ProductWithDetails } from '#src/modules/catalog/product/models/product.model.js';
+import type { ReadyToWearStats } from '#src/modules/catalog/product/models/ready-to-wear-stats.model.js';
+import { toVariantApplicationResult, type VariantApplicationResult } from '#src/modules/catalog/product/models/variant-result.model.js';
+import { ReadyToWearStatsService } from '#src/modules/catalog/product/services/ready-to-wear-stats.service.js';
 
-type ProductDetail = ProductResponseDto & { variants: StorefrontVariantResponseDto[]; images: ImageResponseDto[] };
-export type ProductListItem = ProductResponseDto & Omit<PricedProduct, 'id'> & { imageUrl: string | null };
+export type StorefrontVariantResult = VariantApplicationResult & {
+  effectivePrice: number;
+  salePrice: { price: number; endsAt: Date } | null;
+};
+export type ProductDetail = Omit<ProductWithDetails, 'variants'> & {
+  variants: StorefrontVariantResult[];
+  readyToWearStats?: ReadyToWearStats;
+};
+export type ProductListItem = Product & Omit<PricedProduct, 'id'> & { imageUrl: string | null };
 
 /**
  * Storefront (công khai): chỉ thấy sản phẩm ACTIVE cùng biến thể ACTIVE.
@@ -30,7 +32,7 @@ export class ProductService {
     private readonly products: ProductStorefrontRepository,
     private readonly pricing: PricingService,
     private readonly storage: ImageStorage,
-    private readonly inventory: InventoryService,
+    private readonly readyToWearStats: ReadyToWearStatsService,
   ) {}
 
   /** Lọc, tìm kiếm, sắp xếp: xem `productSearchSql`. */
@@ -54,7 +56,7 @@ export class ProductService {
           if (!found) return [];
           const { images, ...product } = found;
           const imageUrl = images[0] ? this.storage.publicUrl(images[0].storageKey) : null;
-          return [{ ...toProductResponse(product), ...prices, imageUrl }];
+          return [{ ...product, ...prices, imageUrl }];
         });
       },
       () => this.products.searchCount(query, at),
@@ -76,17 +78,17 @@ export class ProductService {
       throw new NotFoundError(`Product ${label} not found`);
     }
     // Tắt Hàng có sẵn thì Storefront không bán Biến thể nào (BR-CAT-01/02): trả mảng rỗng.
-    const sellable = product.readyToWearEnabled ? product.variants : [];
-    const variants = await this.withEffectivePrices(sellable.map(toVariantResponse));
-    const stats = product.readyToWearEnabled ? await readyToWearStats(this.inventory, variants, (variant) => variant.effectivePrice) : undefined;
+    const sellable = product.readyToWearEnabled ? product.variants.map(toVariantApplicationResult) : [];
+    const variants = await this.withEffectivePrices(sellable);
+    const stats = product.readyToWearEnabled ? await this.readyToWearStats.calculate(variants, (variant) => variant.effectivePrice) : undefined;
     return {
-      ...toProductResponse(product, stats),
+      ...product,
       variants,
-      images: product.images.map((image) => toImageResponse(image, this.storage)),
+      readyToWearStats: stats,
     };
   }
 
-  private async withEffectivePrices(variants: VariantResponseDto[]): Promise<StorefrontVariantResponseDto[]> {
+  private async withEffectivePrices(variants: VariantApplicationResult[]): Promise<StorefrontVariantResult[]> {
     const active = await this.pricing.findActiveSalePrices(
       variants.map((v) => v.id),
       new Date(),
@@ -95,13 +97,13 @@ export class ProductService {
       const sale = active.get(variant.id);
       return {
         ...variant,
-        effectivePrice: sale?.price ?? variant.price,
-        salePrice: sale ? { price: sale.price, endsAt: sale.endsAt } : null,
+        effectivePrice: sale ? Number(sale.price) : Number(variant.price),
+        salePrice: sale ? { price: Number(sale.price), endsAt: sale.endsAt } : null,
       };
     });
   }
 
-  async findAllVariants(productId: string, { page, limit }: { page: number; limit: number }): Promise<Paginated<VariantResponseDto>> {
+  async findAllVariants(productId: string, { page, limit }: { page: number; limit: number }): Promise<Paginated<VariantApplicationResult>> {
     await this.assertVisible(productId);
     const result = await paginate(
       page,
@@ -109,15 +111,15 @@ export class ProductService {
       ({ skip, take }) => this.products.findVisibleVariants(productId, skip, take),
       () => this.products.countVisibleVariants(productId),
     );
-    return { ...result, data: result.data.map(toVariantResponse) };
+    return { ...result, data: result.data.map(toVariantApplicationResult) };
   }
 
-  async findOneVariant(productId: string, variantId: string): Promise<VariantResponseDto> {
+  async findOneVariant(productId: string, variantId: string): Promise<VariantApplicationResult> {
     const variant = await this.products.findVisibleVariant(productId, variantId);
     if (!variant) {
       throw new NotFoundError(`Variant #${variantId} not found on product #${productId}`);
     }
-    return toVariantResponse(variant);
+    return toVariantApplicationResult(variant);
   }
 
   private async assertVisible(productId: string): Promise<void> {

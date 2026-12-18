@@ -20,3 +20,7 @@
 - `check-staged` blocks on pre-existing `it.skip` lines of a test file the ticket touched (tasks 70, 72), with no way to accept them; the user had to approve committing past it.
 - Pre-commit failed once: a new `scripts/*.ts` audit must be listed in `APP_SCRIPT` of `scripts/git-policy.mjs`; worth a gotcha next to the audit-script pattern.
 - zsh does not word-split `$VAR` file lists, so a vitest run found no files and wrote an empty JSON report; use `${=VAR}` or arrays.
+
+## 123-catalog-product-layering-cleanup (2026-12-18, full, 3 slices)
+- `migrate-drift` ran without `DATABASE_URL`, so Prisma loaded `.env` and reported the dev DB's existing drift; the same gate passed against `.env.test` with no DB writes.
+- Staging renamed files changed the CLI's input-path fingerprint after its pre-stage verification passed; keep freshness verification before staging and run `check-staged` afterward.

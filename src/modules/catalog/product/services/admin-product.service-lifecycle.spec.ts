@@ -36,6 +36,7 @@ function setup() {
   const tx = {
     productVariant: {
       create: vi.fn(),
+      findFirst: (...args: unknown[]) => prisma.productVariant.findFirst(...(args as [never])),
       update: (...args: unknown[]) => prisma.productVariant.update(...(args as [never])),
       count: (...args: unknown[]) => prisma.productVariant.count(...(args as [never])),
     },
@@ -233,5 +234,15 @@ describe('AdminProductService — variant rules (BR-CAT-02..04)', () => {
 
     expect(h.prisma.productVariant.update.mock.calls[0][0].data).toEqual({ price: 120000 });
     expect(result.price).toBe(120000);
+  });
+
+  it('TC-LOCK-001: locks the variant before checking a changed price against sale prices', async () => {
+    h.prisma.productVariant.findFirst.mockResolvedValue(variantRow);
+    h.prisma.productVariant.update.mockResolvedValue({ ...variantRow, price: 120000n });
+    vi.spyOn(h.pricing, 'assertPriceAboveSalePrices').mockImplementation(async () => {
+      expect(h.tx.$queryRaw).toHaveBeenCalledTimes(1);
+    });
+
+    await h.variants.updateVariant('p1', 'v1', { price: 120000 });
   });
 });

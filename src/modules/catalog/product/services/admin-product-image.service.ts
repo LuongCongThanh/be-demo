@@ -13,11 +13,13 @@ import { IMAGE_FORMATS, IMAGE_MAX_BYTES, imageKeyPrefix, isImageKeyOf } from '#s
 import { ProductRepository } from '#src/modules/catalog/product/services/contracts/product.repository.js';
 import { assertEnoughImagesToPublish } from '#src/modules/catalog/product/models/product-offering.rules.js';
 import type { ProductImage } from '#src/modules/catalog/product/models/product.model.js';
-import type { ImageResponseDto } from '#src/modules/catalog/product/api/dto/image-response.dto.js';
-import type { PresignedImageUploadResponseDto } from '#src/modules/catalog/product/api/dto/presigned-image-upload-response.dto.js';
-import { toImageResponse } from '#src/modules/catalog/product/api/mappers/product-image.mapper.js';
-
 export type CreateImageInput = Omit<NewProductImage, 'productId'>;
+export interface PresignedImageUploadResult {
+  uploadUrl: string;
+  fields: Record<string, string>;
+  storageKey: string;
+  expiresAt: Date;
+}
 
 /**
  * Ảnh theo màu (BR-CAT-05). Upload hai bước: `presign` ký tham số để CMS up
@@ -41,13 +43,13 @@ export class AdminProductImageService {
   ) {}
 
   /** `contentType`/`size` chỉ là lời khai của client; `create` kiểm lại trên file thật. */
-  async presign(productId: string, _dto: unknown): Promise<PresignedImageUploadResponseDto> {
+  async presign(productId: string, _dto: unknown): Promise<PresignedImageUploadResult> {
     await this.assertProduct(productId);
     const storageKey = `${imageKeyPrefix(productId)}${randomUUID()}`;
     return { ...this.storage.signUpload(storageKey, IMAGE_FORMATS), storageKey };
   }
 
-  async create(productId: string, dto: CreateImageInput): Promise<ImageResponseDto> {
+  async create(productId: string, dto: CreateImageInput): Promise<ProductImage> {
     const colorId = dto.colorId ?? null;
     const [, color] = await Promise.all([this.assertProduct(productId), colorId ? this.options.findColor(colorId) : null]);
     if (colorId && !color) throw new InvalidInputError(`Color #${colorId} does not exist`);
@@ -60,16 +62,16 @@ export class AdminProductImageService {
       if (dto.isPrimary) await this.images.demotePrimary(productId, colorId);
       return this.images.create({ ...dto, colorId, productId });
     });
-    return toImageResponse(image, this.storage);
+    return image;
   }
 
-  async update(productId: string, imageId: string, dto: ProductImageChanges): Promise<ImageResponseDto> {
+  async update(productId: string, imageId: string, dto: ProductImageChanges): Promise<ProductImage> {
     const image = await this.findOrThrow(productId, imageId);
     const updated = await this.transactionRunner.run(async () => {
       if (dto.isPrimary && !image.isPrimary) await this.images.demotePrimary(productId, image.colorId);
       return this.images.update(imageId, dto);
     });
-    return toImageResponse(updated, this.storage);
+    return updated;
   }
 
   /** Xoá bản ghi trước; xoá file trong kho là best-effort (lỗi chỉ log, file mồ côi dọn sau). */
@@ -77,8 +79,8 @@ export class AdminProductImageService {
     const image = await this.findOrThrow(productId, imageId);
     const count = await this.transactionRunner.run(async () => {
       // BR-CAT-20.5, Q12: xoá ảnh làm Sản phẩm `active` còn dưới 3 ảnh bị từ chối; đếm dưới khoá dòng Sản phẩm.
-      await this.products.lockProduct(productId);
-      if ((await this.products.findById(productId))?.status === 'ACTIVE') {
+      const product = await this.products.findById(productId, { lockForUpdate: true });
+      if (product?.status === 'ACTIVE') {
         assertEnoughImagesToPublish(await this.products.countImages(productId, imageId));
       }
       return this.images.delete(productId, imageId);

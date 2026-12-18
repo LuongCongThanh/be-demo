@@ -94,6 +94,17 @@ describe('R4/R5/R7 structure', () => {
     });
     expect(checkFileNames(root)).toEqual([]);
   });
+
+  it('rejects .util.ts role suffixes in services and controllers', () => {
+    const root = fixture({
+      'src/modules/x/services/ready-to-wear-stats.util.ts': 'export {};',
+      'src/modules/x/admin/controllers/widget.util.ts': 'export {};',
+    });
+    expect(checkFileNames(root)).toEqual([
+      'R7: source file name is missing its role suffix: src/modules/x/admin/controllers/widget.util.ts',
+      'R7: source file name is missing its role suffix: src/modules/x/services/ready-to-wear-stats.util.ts',
+    ]);
+  });
 });
 
 describe('R11 Prisma conventions', () => {

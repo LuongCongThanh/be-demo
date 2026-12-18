@@ -24,6 +24,8 @@ Request của Người mua không chờ tác dụng phụ không thiết yếu (
 - Số tiền là số nguyên VND; không dùng số thực (BR-CAT-04, BR-VCH-10).
 - Thời điểm so hạn dùng `clock_timestamp()`, không dùng `now()` (cố định từ đầu transaction, sai khi phải chờ lock).
 
+- **Catalog — thứ tự khoá:** Sửa Sản phẩm khoá dòng `products` trước, rồi lấy khoá cây Danh mục khi body có `categoryId`. Đổi trạng thái Biến thể và xoá ảnh khoá `products` trước; đổi Giá khoá `product_variants` trước khi kiểm tra Giá khuyến mãi. Nếu một thao tác cần cả hai dòng, thứ tự là `products` rồi `product_variants`. Khoá qua Port bằng `{ lockForUpdate: true }`; adapter thực thi `SELECT ... FOR UPDATE`.
+
 ## 2. Ba đại lượng Tồn kho
 
 | Đại lượng           | Ý nghĩa                                                                                               | Nguồn                                                                              |
