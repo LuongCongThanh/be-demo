@@ -5,10 +5,9 @@ import { InventoryService } from '#src/modules/inventory/services/inventory.serv
 import { PricingService } from '#src/modules/catalog/pricing/services/pricing.service.js';
 import { ProductOptionService } from '#src/modules/catalog/product-option/services/product-option.service.js';
 import { ProductRepository, type NewVariant } from '#src/modules/catalog/product/services/contracts/product.repository.js';
-import { assertPublishable } from '#src/modules/catalog/product/models/product-offering.rules.js';
 import type { ProductVariant, VariantStatus } from '#src/modules/catalog/product/models/product.model.js';
-import type { VariantResponseDto } from '#src/modules/catalog/product/api/dto/variant-response.dto.js';
-import { toVariantResponse } from '#src/modules/catalog/product/api/mappers/variant-response.mapper.js';
+import { toVariantApplicationResult, type VariantApplicationResult } from '#src/modules/catalog/product/models/variant-result.model.js';
+import { ProductPublishStateService } from '#src/modules/catalog/product/services/product-publish-state.service.js';
 
 export type CreateVariantInput = Omit<NewVariant, 'productId'>;
 export interface UpdateVariantInput {
@@ -25,9 +24,10 @@ export class AdminProductVariantService {
     private readonly pricing: PricingService,
     private readonly inventory: InventoryService,
     private readonly transactionRunner: TransactionRunner,
+    private readonly publishState: ProductPublishStateService,
   ) {}
 
-  async createVariant(productId: string, dto: CreateVariantInput): Promise<VariantResponseDto> {
+  async createVariant(productId: string, dto: CreateVariantInput): Promise<VariantApplicationResult> {
     await this.findProductOrThrow(productId);
     await this.assertSelectable(dto.sizeId, dto.colorId);
 
@@ -46,49 +46,54 @@ export class AdminProductVariantService {
       await this.inventory.createEmptyLevel(created.id);
       return created;
     });
-    return toVariantResponse(variant);
+    return toVariantApplicationResult(variant);
   }
 
-  async updateVariant(productId: string, variantId: string, dto: UpdateVariantInput): Promise<VariantResponseDto> {
+  async updateVariant(productId: string, variantId: string, dto: UpdateVariantInput): Promise<VariantApplicationResult> {
     const current = await this.findVariantOrThrow(productId, variantId);
     // where chỉ theo variantId: findVariantOrThrow() đã xác nhận đúng cặp
     // (variantId, productId) và không route nào đổi được productId của variant.
     const { price, status } = dto;
     const statusChanged = status !== undefined && status !== current.status;
-    if (price === undefined && !statusChanged) return toVariantResponse(await this.products.updateVariant(variantId, dto));
+    if (price === undefined && !statusChanged) {
+      const unchanged = await this.products.updateVariant(variantId, dto);
+      return toVariantApplicationResult(unchanged);
+    }
 
     // Đổi trạng thái đi qua cùng đường khoá với setVariantStatus: BR-CAT-20.5 kiểm trên đúng dữ liệu sẽ ghi.
     const variant = await this.transactionRunner.run(async () => {
-      if (statusChanged) await this.products.lockProduct(productId);
+      if (statusChanged) await this.products.findById(productId, { lockForUpdate: true });
       if (price !== undefined) {
-        await this.products.lockVariant(variantId);
+        await this.findVariantOrThrow(productId, variantId, { lockForUpdate: true });
         await this.pricing.assertPriceAboveSalePrices(variantId, price, new Date());
       }
       const result = await this.products.updateVariant(variantId, dto);
       if (status === 'ARCHIVED' && statusChanged) await this.assertStillPublishable(productId);
       return result;
     });
-    return toVariantResponse(variant);
+    return toVariantApplicationResult(variant);
   }
 
-  async setVariantStatus(productId: string, variantId: string, status: VariantStatus): Promise<VariantResponseDto> {
+  async setVariantStatus(productId: string, variantId: string, status: VariantStatus): Promise<VariantApplicationResult> {
     const variant = await this.findVariantOrThrow(productId, variantId);
-    if (variant.status === status) return toVariantResponse(await this.products.findVariantWithOptions(variantId));
+    if (variant.status === status) {
+      const unchanged = await this.products.findVariantWithOptions(variantId);
+      return toVariantApplicationResult(unchanged);
+    }
     const updated = await this.transactionRunner.run(async () => {
-      await this.products.lockProduct(productId);
+      await this.products.findById(productId, { lockForUpdate: true });
       const result = await this.products.updateVariant(variantId, { status });
       if (status === 'ARCHIVED') await this.assertStillPublishable(productId);
       return result;
     });
-    return toVariantResponse(updated);
+    return toVariantApplicationResult(updated);
   }
 
   /** BR-CAT-20.5: archive Biến thể cuối của Sản phẩm `active` chỉ còn Hàng có sẵn bị từ chối; giao dịch hoàn tác lần ghi. */
   private async assertStillPublishable(productId: string): Promise<void> {
     const product = await this.products.findById(productId);
     if (product?.status !== 'ACTIVE') return;
-    const activeVariants = product.readyToWearEnabled ? await this.products.countActiveVariants(productId) : 0;
-    assertPublishable({ ...product, activeVariants });
+    await this.publishState.assertPublishable(product);
   }
 
   /** Biến thể mới chỉ được chọn size/màu đang hiển thị; biến thể cũ dùng mục đã ẩn vẫn chạy bình thường. */
@@ -104,8 +109,8 @@ export class AdminProductVariantService {
     }
   }
 
-  private async findVariantOrThrow(productId: string, variantId: string): Promise<ProductVariant> {
-    const variant = await this.products.findVariant(productId, variantId);
+  private async findVariantOrThrow(productId: string, variantId: string, options?: { lockForUpdate?: boolean }): Promise<ProductVariant> {
+    const variant = await this.products.findVariant(productId, variantId, options);
     if (!variant) {
       throw new NotFoundError(`Variant #${variantId} not found on product #${productId}`);
     }

@@ -62,5 +62,5 @@ Còn lại:
 - Thêm vào giỏ chỉ xét trạng thái Biến thể, không xét Sản phẩm: Biến thể của Sản phẩm tắt Hàng có sẵn vẫn vào giỏ được, checkout mới từ chối. Cùng gốc với Ticket 70 (đã gộp vào [Ticket 105](../todo/105-remove-guest-checkout.md)); test `it.skip` ở `test/storefront/cart/cart.e2e-spec.ts`.
 - Hàng có sẵn của Bộ vest hiện vẫn bị đòi cân nặng; BR-CAT-06 miễn cho Bộ vest. Để cho [Ticket 83](../todo/83-suits.md).
 - Bước phát hành: chạy `npm run audit:product-images` trên DB thật và bổ sung đủ 3 ảnh trước khi bật quy tắc (BR-CAT-29.4); chưa làm.
-- Nợ cấu trúc code của module Product: [Ticket 123](../todo/123-catalog-product-layering-cleanup.md).
+- Nợ cấu trúc code của module Product: [Ticket 123](123-catalog-product-layering-cleanup.md).
 - Chưa có e2e hai request song song và e2e checkout khi cân nặng `null` (báo cáo giao Ticket, P5).

@@ -61,10 +61,10 @@ describe('ProductService (storefront)', () => {
     });
     prisma.inventory.findMany.mockResolvedValue([{ variantId: 'v1', quantity: 3, reservedQuantity: 3 }]);
 
-    expect((await service.findOne('p1')).readyToWear).toEqual({ enabled: true, minPrice: 199000, maxPrice: 199000, inStock: false });
+    expect((await service.findOne('p1')).readyToWearStats).toEqual({ prices: [199000], inStock: false });
 
     prisma.inventory.findMany.mockResolvedValue([{ variantId: 'v1', quantity: 3, reservedQuantity: 2 }]);
-    expect((await service.findOne('p1')).readyToWear.inStock).toBe(true);
+    expect((await service.findOne('p1')).readyToWearStats?.inStock).toBe(true);
   });
 
   it('BR-CAT-08: a bespoke-only product carries no out-of-stock label and needs no stock lookup [TC-OFFER-004]', async () => {
@@ -79,8 +79,9 @@ describe('ProductService (storefront)', () => {
 
     const result = await service.findOne('p1');
 
-    expect(result.readyToWear).toEqual({ enabled: false, minPrice: null, maxPrice: null, inStock: null });
-    expect(result.bespoke).toEqual({ enabled: true, priceFrom: 2_000_000 });
+    expect(result.readyToWearEnabled).toBe(false);
+    expect(result.bespokeEnabled).toBe(true);
+    expect(result.bespokePriceFrom).toBe(2_000_000n);
     expect(result.variants).toEqual([]);
     expect(prisma.inventory.findMany).not.toHaveBeenCalled();
   });

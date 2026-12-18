@@ -1,0 +1,314 @@
+{
+  "key": "123-catalog-product-layering-cleanup",
+  "title": "Dọn tầng và trùng lặp trong feature Product của Catalog",
+  "type": "story",
+  "branch": "chore/123-catalog-product-layering-cleanup",
+  "phase": "done",
+  "mode": "full",
+  "gates": {
+    "g1": "2026-12-18",
+    "g2": "2026-12-18"
+  },
+  "bug": null,
+  "slices": [
+    {
+      "id": "S1",
+      "acs": [
+        "AC01",
+        "AC02"
+      ],
+      "dependsOn": [],
+      "status": "done",
+      "startedAt": "2026-12-18T07:18:00Z",
+      "handoff": {
+        "exports": [
+          "Admin/Storefront controllers map application results",
+          "ReadyToWearStatsService owns inventory availability calculation",
+          "VariantApplicationResult keeps persistence bigint out of application responses"
+        ],
+        "decisions": [
+          "No API or response shape change",
+          "Presentation DTO mapping stays in controllers"
+        ],
+        "forNext": [
+          "S2 reuses the same ApplicationResult boundary",
+          "S3 updates lock convention separately"
+        ]
+      }
+    },
+    {
+      "id": "S2",
+      "acs": [
+        "AC04",
+        "AC05",
+        "AC06",
+        "AC07"
+      ],
+      "dependsOn": [
+        "S1"
+      ],
+      "status": "done",
+      "startedAt": "2026-12-18T07:30:00Z",
+      "handoff": {
+        "exports": [
+          "ProductPublishStateService centralizes active-variant counting and publishability checks",
+          "Offering input uses keyof OfferingColumns",
+          "Offering input and toBespoke export are cleaned"
+        ],
+        "decisions": [
+          "Existing publish behavior remains unchanged",
+          "No API shape change"
+        ],
+        "forNext": [
+          "S3 applies convention suffix and lock contract"
+        ]
+      }
+    },
+    {
+      "id": "S3",
+      "acs": [
+        "AC03",
+        "AC08"
+      ],
+      "dependsOn": [
+        "S1",
+        "S2"
+      ],
+      "status": "done",
+      "startedAt": "2026-12-18T07:36:00Z",
+      "handoff": {
+        "exports": [
+          "Convention checker rejects util suffix in service/controller folders",
+          "Lock reads use lockForUpdate options",
+          "04-data-flows documents Catalog lock orders"
+        ],
+        "decisions": [
+          "Q2 uses lockForUpdate contract",
+          "No migration or API behavior change"
+        ],
+        "forNext": [
+          "Run final gate and verify"
+        ]
+      }
+    }
+  ],
+  "currentSlice": "S3",
+  "next": "delivered",
+  "approvedMutations": [],
+  "approvedLargeFiles": [],
+  "devRecords": [],
+  "blocked": [],
+  "sources": {
+    "ticket": {
+      "kind": "markdown",
+      "ref": "docs/supporting/plan/tasks/todo/123-catalog-product-layering-cleanup.md",
+      "version": "3142f1161412792717da6f6d57133973d0b1deb893fa7410c8af6ef8f4513cff",
+      "snapshot": ".delivery/123-catalog-product-layering-cleanup/sources/ticket-3142f1161412792717da6f6d57133973d0b1deb893fa7410c8af6ef8f4513cff.md"
+    },
+    "apiContract": null,
+    "ticket-3142f1161412792717da6f6d57133973d0b1deb893fa7410c8af6ef8f4513cff": {
+      "kind": "markdown",
+      "version": "3142f1161412792717da6f6d57133973d0b1deb893fa7410c8af6ef8f4513cff",
+      "snapshot": ".delivery/123-catalog-product-layering-cleanup/sources/ticket-3142f1161412792717da6f6d57133973d0b1deb893fa7410c8af6ef8f4513cff.md",
+      "sha256": "3142f1161412792717da6f6d57133973d0b1deb893fa7410c8af6ef8f4513cff",
+      "fetchedAt": "2026-12-18T07:01:50.447Z"
+    }
+  },
+  "sinceRef": null,
+  "respecFrom": null,
+  "delta": null,
+  "userRequested": [
+    {
+      "date": "2026-12-18",
+      "request": "Format all five files reported by script:format, including local settings, so format:check passes.",
+      "files": [
+        ".claude/rules/module-architecture.md",
+        ".claude/settings.local.json",
+        ".vscode/settings.json",
+        "docs/canonical/conventions/module-architecture-conventions.md",
+        "README.md"
+      ]
+    },
+    {
+      "date": "2026-12-18",
+      "request": "Apply committed migrations to the confirmed local *_test database only; do not seed or generate Prisma Client.",
+      "files": [
+        "prisma/schema/identity.prisma",
+        "prisma/migrations/20261210100000_staff_invitations/migration.sql"
+      ]
+    }
+  ],
+  "acceptedPreexisting": [
+    ".vscode/settings.json",
+    ".agents/skills/delivering-tickets-be-demo/",
+    ".claude/skills/delivering-tickets-be-demo/",
+    ".github/skills/delivering-tickets-be-demo/",
+    "delivery.config.json"
+  ],
+  "acceptedRedTests": [],
+  "notes": {
+    "verifyExceptions": "Both previously failing required checks now pass. Formatting covered all five authorized files; migration status and deploy used .env.test (nestjs_demo_test), with no pending migrations and no writes to the default nestjs_demo database."
+  },
+  "commits": [
+    {
+      "sha": "d723a26113df533f36a883ee19025b30a79dd9df",
+      "date": "2026-12-18T16:27:03+07:00"
+    }
+  ],
+  "pushMode": "one-commit",
+  "sessions": [],
+  "transitions": [
+    {
+      "from": "spec",
+      "to": "plan",
+      "at": "2026-12-18T07:03:38.079Z"
+    },
+    {
+      "from": "plan",
+      "to": "g1",
+      "at": "2026-12-18T07:13:04.253Z"
+    },
+    {
+      "from": "g1",
+      "to": "code",
+      "at": "2026-12-18T07:14:20.201Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-18T07:42:16.053Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-18T07:51:45.500Z"
+    },
+    {
+      "from": "review",
+      "to": "code",
+      "at": "2026-12-18T08:30:41.974Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-18T08:32:13.248Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-18T08:36:24.890Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-18T08:36:40.748Z"
+    },
+    {
+      "from": "g2",
+      "to": "code",
+      "at": "2026-12-18T08:39:09.407Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-18T08:40:46.739Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-18T08:41:02.786Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-18T08:41:31.708Z"
+    },
+    {
+      "from": "g2",
+      "to": "code",
+      "at": "2026-12-18T08:52:41.246Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-18T09:10:53.592Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-18T09:12:03.819Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-18T09:12:59.686Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-18T09:15:32.773Z"
+    },
+    {
+      "from": "ship",
+      "to": "code",
+      "at": "2026-12-18T09:18:24.213Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-18T09:20:29.500Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-18T09:20:45.847Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-18T09:21:04.193Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-18T09:25:39.119Z"
+    },
+    {
+      "from": "ship",
+      "to": "done",
+      "at": "2026-12-18T09:27:37.569Z"
+    }
+  ],
+  "lastTransition": {
+    "from": "ship",
+    "to": "done",
+    "at": "2026-12-18T09:27:37.569Z",
+    "reason": "ticket commit created"
+  },
+  "slices[0]": {
+    "status": "done",
+    "startedAt": "2026-12-18T07:18:00Z",
+    "handoff": {
+      "exports": [
+        "Admin/Storefront controllers map application results",
+        "ReadyToWearStatsService owns inventory availability calculation",
+        "VariantApplicationResult keeps persistence bigint out of application responses"
+      ],
+      "decisions": [
+        "No API or response shape change",
+        "Presentation DTO mapping stays in controllers"
+      ],
+      "forNext": [
+        "S2 reuses the same ApplicationResult boundary",
+        "S3 updates lock convention separately"
+      ]
+    }
+  },
+  "deliveryMetrics": {
+    "workers": 0,
+    "unnecessaryDelegations": 0,
+    "reviewFindings": 1,
+    "fixRounds": 1,
+    "firstPass": false
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "acs": [
+    {
+    "id": "AC01",
+    "traits": ["validation"],
+    "layers": ["unit"],
+    "techniques": ["equivalence-partition"],
+    "techniqueChecks": {
+      "equivalence-partition": {
+        "valid": ["Product/Variant/Image service result maps successfully in its controller"],
+        "invalid": ["No direct DTO/mapper import remains in application services"]
+      }
+    },
+    "cases": ["TC-CATALOG-001"]
+    },
+    {
+    "id": "AC02",
+    "traits": ["validation"],
+    "layers": ["unit"],
+    "techniques": ["equivalence-partition"],
+    "techniqueChecks": {
+      "equivalence-partition": {
+        "valid": ["READY_TO_WEAR enabled with active variants"],
+        "invalid": ["READY_TO_WEAR disabled or no active variant"]
+      }
+    },
+    "cases": ["TC-CATALOG-002"]
+    },
+    {
+    "id": "AC03",
+    "traits": ["validation"],
+    "layers": ["unit"],
+    "techniques": ["equivalence-partition"],
+    "techniqueChecks": {
+      "equivalence-partition": {
+        "valid": ["*.service.ts and *.controller.ts with the matching suffix"],
+        "invalid": ["*.util.ts under services or controllers"]
+      }
+    },
+    "cases": ["TC-CONVENTION-001"]
+    },
+    {
+    "id": "AC04",
+    "traits": ["business-rule", "multi-condition"],
+    "layers": ["unit"],
+    "techniques": ["decision-table"],
+    "techniqueChecks": {
+      "decision-table": {
+        "conditions": ["activeProduct", "touchesPublishConditions", "activeVariants", "images"],
+        "rules": [
+          {
+            "when": {"activeProduct": true, "touchesPublishConditions": true, "activeVariants": 1, "images": 3},
+            "outcome": "publishability check remains accepted"
+          },
+          {
+            "when": {"activeProduct": true, "touchesPublishConditions": true, "activeVariants": 0, "images": 3},
+            "outcome": "publishability check remains rejected"
+          }
+        ]
+      }
+    },
+    "cases": ["TC-OFFERING-001"]
+    },
+    {
+    "id": "AC05",
+    "traits": ["validation"],
+    "layers": ["unit"],
+    "techniques": ["equivalence-partition"],
+    "techniqueChecks": {
+      "equivalence-partition": {
+        "valid": ["Every OfferingColumns key remains represented"],
+        "invalid": ["Hand-maintained keys drift from OfferingColumns"]
+      }
+    },
+    "cases": ["TC-OFFERING-002"]
+    },
+    {
+    "id": "AC06",
+    "traits": ["validation"],
+    "layers": ["unit"],
+    "techniques": ["equivalence-partition"],
+    "techniqueChecks": {
+      "equivalence-partition": {
+        "valid": ["Input conversion with enabled and price fields"],
+        "invalid": ["Missing offering fields"]
+      }
+    },
+    "cases": ["TC-OFFERING-003"]
+    },
+    {
+    "id": "AC07",
+    "traits": ["validation"],
+    "layers": ["unit"],
+    "techniques": ["equivalence-partition"],
+    "techniqueChecks": {
+      "equivalence-partition": {
+        "valid": ["toProductOfferings produces the existing Bespoke response"],
+        "invalid": ["Bespoke export or response shape changes"]
+      }
+    },
+    "cases": ["TC-OFFERING-003"]
+    },
+    {
+    "id": "AC08",
+    "traits": ["workflow"],
+    "layers": ["unit"],
+    "techniques": ["state-transition"],
+    "techniqueChecks": {
+      "state-transition": {
+        "valid": [{"from": "transaction open", "event": "lock product then category/variant", "to": "write succeeds", "outcome": "lock scope is unchanged"}],
+        "invalid": [{"from": "transaction open", "event": "lock outside transaction", "outcome": "repository rejects the call"}]
+      }
+    },
+    "cases": ["TC-LOCK-001"]
+    }
+  ]
+}

@@ -19,6 +19,8 @@ import { AdminProductController } from '#src/modules/catalog/product/admin/contr
 import { AdminProductImageService } from '#src/modules/catalog/product/services/admin-product-image.service.js';
 import { AdminProductVariantService } from '#src/modules/catalog/product/services/admin-product-variant.service.js';
 import { AdminProductService } from '#src/modules/catalog/product/services/admin-product.service.js';
+import { ReadyToWearStatsService } from '#src/modules/catalog/product/services/ready-to-wear-stats.service.js';
+import { ProductPublishStateService } from '#src/modules/catalog/product/services/product-publish-state.service.js';
 import { ProductImageRepository } from '#src/modules/catalog/product/services/contracts/product-image.repository.js';
 import { ProductStorefrontRepository } from '#src/modules/catalog/product/services/contracts/product-storefront.repository.js';
 import { ProductRepository } from '#src/modules/catalog/product/services/contracts/product.repository.js';
@@ -56,6 +58,8 @@ import { InventoryModule } from '#src/modules/inventory/inventory.module.js';
     AdminProductService,
     AdminProductVariantService,
     AdminProductImageService,
+    ReadyToWearStatsService,
+    ProductPublishStateService,
     ProductOptionService,
     SizeChartService,
     PricingService,

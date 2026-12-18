@@ -1,0 +1,11 @@
+refactor(catalog): clean up Product layering (123)
+
+- Return application results from Product services and map public responses in
+  controllers [AC01, AC02, AC07]
+- Centralize publish-state and ReadyToWearStats responsibilities [AC02, AC04]
+- Tighten offering input typing and service/controller naming conventions [AC03, AC05, AC06]
+- Acquire the variant row lock before sale-price validation [AC08]
+- Preserve existing API responses and the database schema
+- Tests added: lock-order regression and convention-checker coverage
+- Verification: full required gate passed; unit 723/723; Catalog E2E 97/97
+- Docs: lock ordering, ticket spec/plan/report, and evidence index

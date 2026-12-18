@@ -7,6 +7,8 @@ import { AdminProductImageService } from '#src/modules/catalog/product/services/
 import { AdminProductVariantService } from '#src/modules/catalog/product/services/admin-product-variant.service.js';
 import { AdminProductService } from '#src/modules/catalog/product/services/admin-product.service.js';
 import { ProductService } from '#src/modules/catalog/product/services/product.service.js';
+import { ReadyToWearStatsService } from '#src/modules/catalog/product/services/ready-to-wear-stats.service.js';
+import { ProductPublishStateService } from '#src/modules/catalog/product/services/product-publish-state.service.js';
 import { PrismaProductImageRepository } from '#src/modules/catalog/product/data/prisma-product-image.repository.js';
 import { PrismaProductStorefrontRepository } from '#src/modules/catalog/product/data/prisma-product-storefront.repository.js';
 import { PrismaProductRepository } from '#src/modules/catalog/product/data/prisma-product.repository.js';
@@ -48,6 +50,7 @@ export function productTestServices(prisma: PrismaMock, storage: Partial<ImageSt
     assertPriceAboveSalePrices: async () => undefined,
   } as unknown as PricingService;
   const imageStorage = storage as ImageStorage;
+  const readyToWearStats = new ReadyToWearStatsService(inventory);
   // Feature category giả trên cùng Prisma giả: khoá cây là `$queryRaw` và bắt buộc trong giao dịch như adapter thật.
   const categories = new CategoryService({
     acquireCategoryTreeWriteLock: async () => {
@@ -60,10 +63,12 @@ export function productTestServices(prisma: PrismaMock, storage: Partial<ImageSt
     countChildCategories: (id: string) => db().category.count({ where: { parentId: id } }),
   } as unknown as ConstructorParameters<typeof CategoryService>[0]);
   const products = new PrismaProductRepository(txHost);
+  const publishState = new ProductPublishStateService(products);
   return {
-    product: new ProductService(new PrismaProductStorefrontRepository(txHost), pricing, imageStorage, inventory),
-    admin: new AdminProductService(products, imageStorage, categories, transactionRunner, inventory),
-    variants: new AdminProductVariantService(products, options, pricing, inventory, transactionRunner),
+    product: new ProductService(new PrismaProductStorefrontRepository(txHost), pricing, imageStorage, readyToWearStats),
+    admin: new AdminProductService(products, categories, transactionRunner, readyToWearStats, publishState),
+    variants: new AdminProductVariantService(products, options, pricing, inventory, transactionRunner, publishState),
     images: new AdminProductImageService(new PrismaProductImageRepository(txHost), products, options, imageStorage, transactionRunner),
+    pricing,
   };
 }

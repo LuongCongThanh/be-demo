@@ -56,9 +56,9 @@ describe('AdminProductService — offerings and optional weight (ADR 0019)', () 
       bespokeEnabled: true,
       bespokePriceFrom: 3_500_000n,
     });
-    expect(created.bespoke).toEqual({ enabled: true, priceFrom: 3_500_000 });
-    expect(created.readyToWear.enabled).toBe(true);
-    expect(created).not.toHaveProperty('bespokePriceFrom');
+    expect(created.bespokeEnabled).toBe(true);
+    expect(created.readyToWearEnabled).toBe(true);
+    expect(created.bespokePriceFrom).toBe(3_500_000n);
   });
 
   it('BR-CAT-20.1: create without offerings sends no flag so ready-to-wear keeps its default on', async () => {
@@ -67,8 +67,9 @@ describe('AdminProductService — offerings and optional weight (ADR 0019)', () 
     const data = h.prisma.product.create.mock.calls[0][0].data;
     expect(data).not.toHaveProperty('readyToWearEnabled');
     expect(data).not.toHaveProperty('bespokeEnabled');
-    expect(created.readyToWear.enabled).toBe(true);
-    expect(created.bespoke).toEqual({ enabled: false, priceFrom: null });
+    expect(created.readyToWearEnabled).toBe(true);
+    expect(created.bespokeEnabled).toBe(false);
+    expect(created.bespokePriceFrom).toBeNull();
   });
 
   it('BR-CAT-06: a DRAFT without weight is saved with weightGrams null [TC-OFFER-002]', async () => {
@@ -112,8 +113,9 @@ describe('AdminProductService — offerings and optional weight (ADR 0019)', () 
 
     const detail = await h.admin.findOne('p1');
 
-    expect(detail.readyToWear).toEqual({ enabled: true, minPrice: 100_000, maxPrice: 200_000, inStock: false });
-    expect(detail.bespoke).toEqual({ enabled: true, priceFrom: 9 });
+    expect(detail.readyToWearStats).toEqual({ prices: [200_000, 100_000], inStock: false });
+    expect(detail.bespokeEnabled).toBe(true);
+    expect(detail.bespokePriceFrom).toBe(9n);
     expect(h.prisma.inventory.findMany).toHaveBeenCalledWith({ where: { variantId: { in: ['v1', 'v2'] } } });
   });
 
@@ -127,7 +129,8 @@ describe('AdminProductService — offerings and optional weight (ADR 0019)', () 
     const detail = await h.admin.findOne('p1');
 
     expect(detail.variants).toEqual([]);
-    expect(detail.readyToWear).toEqual({ enabled: false, minPrice: null, maxPrice: null, inStock: null });
+    expect(detail.readyToWearEnabled).toBe(false);
+    expect(detail.readyToWearStats).toBeUndefined();
     expect(h.prisma.inventory.findMany).not.toHaveBeenCalled();
   });
 
@@ -220,7 +223,8 @@ describe('AdminProductService — offerings and optional weight (ADR 0019)', () 
     it('BR-CAT-28: a DRAFT with bespoke on and no priceFrom saves [TC-OFFER-006]', async () => {
       h.prisma.product.findUnique.mockResolvedValue(null);
       const created = await h.admin.create({ ...base, bespoke: { enabled: true } });
-      expect(created.bespoke).toEqual({ enabled: true, priceFrom: null });
+      expect(created.bespokeEnabled).toBe(true);
+      expect(created.bespokePriceFrom).toBeNull();
     });
 
     it('BR-CAT-01: turning both offerings off is 400, on create and on update, even for a DRAFT [TC-OFFER-006]', async () => {
