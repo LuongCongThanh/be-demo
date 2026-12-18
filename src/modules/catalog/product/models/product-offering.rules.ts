@@ -1,0 +1,71 @@
+import { InvalidInputError } from '#src/common/errors/business-errors.js';
+import { GarmentType, type Fit, type ProductStatus } from '#src/modules/catalog/product/models/product.model.js';
+
+/** BR-CAT-29: số ảnh tối thiểu (dòng `product_images` của chính Sản phẩm) để sang `ACTIVE`. */
+export const MIN_PUBLISH_IMAGES = 3;
+
+export interface OfferingFlags {
+  readyToWearEnabled: boolean;
+  bespokeEnabled: boolean;
+}
+
+export interface PublishState extends OfferingFlags {
+  status: ProductStatus;
+  bespokePriceFrom: bigint | null;
+  weightGrams: number | null;
+  garmentType: GarmentType | null;
+  fit: Fit | null;
+  /** Số Biến thể `ACTIVE` của Sản phẩm. */
+  activeVariants: number;
+}
+
+/** BR-CAT-01, Q3: mọi Sản phẩm, kể cả Nháp, luôn bật ít nhất một Phương thức bán. */
+export function assertOfferingSelected({ readyToWearEnabled, bespokeEnabled }: OfferingFlags): void {
+  if (!readyToWearEnabled && !bespokeEnabled) {
+    throw new InvalidInputError('A product must keep at least one offering enabled: ready-to-wear or bespoke');
+  }
+}
+
+/** BR-CAT-20.2, BR-CAT-22: các điều kiện còn thiếu của Hàng có sẵn (rỗng = hợp lệ). */
+function readyToWearProblems(state: PublishState): string[] {
+  const problems: string[] = [];
+  if (state.activeVariants < 1) problems.push('at least one active variant');
+  if (state.weightGrams === null) problems.push('a weight');
+  if (state.garmentType && state.garmentType !== GarmentType.SUIT && !state.fit) problems.push(`a fit for garment type ${state.garmentType}`);
+  return problems;
+}
+
+/** BR-CAT-20.3, BR-CAT-21: ở ticket 80 May đo chỉ cần Giá từ (Vải thêm ở ticket 81, Q5). */
+function bespokeProblems(state: PublishState): string[] {
+  return state.bespokePriceFrom === null ? ['a price from'] : [];
+}
+
+/** Lý do Sản phẩm `ACTIVE` không có Phương thức bán hợp lệ; `null` khi hợp lệ hoặc không phải `ACTIVE`. */
+function unpublishableReasons(state: PublishState): string[] | null {
+  if (state.status !== 'ACTIVE') return null;
+  const rtw = state.readyToWearEnabled ? readyToWearProblems(state) : null;
+  const bespoke = state.bespokeEnabled ? bespokeProblems(state) : null;
+  if (rtw?.length === 0 || bespoke?.length === 0) return null;
+  return [rtw ? `ready-to-wear needs ${rtw.join(', ')}` : 'ready-to-wear is off', bespoke ? `bespoke needs ${bespoke.join(', ')}` : 'bespoke is off'];
+}
+
+/** Sản phẩm có đang thoả BR-CAT-20.4 không (không phải `ACTIVE` thì coi là thoả). */
+export function isPublishable(state: PublishState): boolean {
+  return unpublishableReasons(state) === null;
+}
+
+/**
+ * BR-CAT-20.4/20.5: Sản phẩm `ACTIVE` phải có ít nhất một Phương thức bán bật và hợp lệ. Gọi ở mọi thao tác có thể làm
+ * Sản phẩm `ACTIVE` mất điều kiện; trạng thái khác không bị kiểm (BR-CAT-28).
+ */
+export function assertPublishable(state: PublishState): void {
+  const reasons = unpublishableReasons(state);
+  if (reasons) throw new InvalidInputError(`An ACTIVE product needs at least one valid offering: ${reasons.join('; ')}`);
+}
+
+/** BR-CAT-29: sang hoặc giữ `ACTIVE` cần đủ ảnh; tồn kho không liên quan. */
+export function assertEnoughImagesToPublish(imageCount: number): void {
+  if (imageCount < MIN_PUBLISH_IMAGES) {
+    throw new InvalidInputError(`An ACTIVE product needs at least ${MIN_PUBLISH_IMAGES} images, but has ${imageCount}`);
+  }
+}

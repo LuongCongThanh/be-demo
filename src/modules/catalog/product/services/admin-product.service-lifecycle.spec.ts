@@ -1,7 +1,7 @@
 import { ConflictError, InvalidInputError, NotFoundError } from '#src/common/errors/business-errors.js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Prisma } from '#src/generated/prisma/client.js';
-import { productTestServices } from '#src/modules/catalog/product/testing/product-test-services.js';
+import { imageKeys, productTestServices } from '#src/modules/catalog/product/testing/product-test-services.js';
 
 const product = (over: Record<string, unknown> = {}) => ({
   id: 'p1',
@@ -10,6 +10,13 @@ const product = (over: Record<string, unknown> = {}) => ({
   slug: 'ao',
   status: 'DRAFT',
   publishedAt: null,
+  weightGrams: 250,
+  garmentType: null,
+  fit: null,
+  gender: 'MEN',
+  readyToWearEnabled: true,
+  bespokeEnabled: false,
+  bespokePriceFrom: null,
   ...over,
 });
 const variantRow = {
@@ -30,8 +37,15 @@ function setup() {
     productVariant: {
       create: vi.fn(),
       update: (...args: unknown[]) => prisma.productVariant.update(...(args as [never])),
+      count: (...args: unknown[]) => prisma.productVariant.count(...(args as [never])),
     },
     inventory: { create: vi.fn() },
+    // Giao dịch đọc/ghi Sản phẩm và đếm Biến thể, ảnh qua cùng mock với prisma.
+    product: {
+      findUnique: (...args: unknown[]) => prisma.product.findUnique(...(args as [never])),
+      update: (...args: unknown[]) => prisma.product.update(...(args as [never])),
+    },
+    productImage: { findMany: (...args: unknown[]) => prisma.productImage.findMany(...(args as [never])) },
     salePrice: { findFirst: vi.fn().mockResolvedValue(null) },
     $queryRaw: vi.fn().mockResolvedValue([]),
   };
@@ -42,7 +56,9 @@ function setup() {
       findMany: vi.fn(),
       count: vi.fn(),
     },
-    productVariant: { findUnique: vi.fn(), findFirst: vi.fn(), update: vi.fn(), findUniqueOrThrow: vi.fn() },
+    productVariant: { findUnique: vi.fn(), findFirst: vi.fn(), update: vi.fn(), findUniqueOrThrow: vi.fn(), count: vi.fn().mockResolvedValue(1) },
+    productImage: { findMany: vi.fn().mockResolvedValue(imageKeys(3)) },
+    inventory: { findMany: vi.fn().mockResolvedValue([]) },
     salePrice: { findFirst: vi.fn().mockResolvedValue(null) },
     size: { findUnique: vi.fn() },
     color: { findUnique: vi.fn() },
@@ -181,6 +197,27 @@ describe('AdminProductService — variant rules (BR-CAT-02..04)', () => {
     h.prisma.productVariant.update.mockResolvedValue(variantRow);
     await h.variants.setVariantStatus('p1', 'v1', 'ACTIVE');
     expect(h.prisma.productVariant.update).toHaveBeenCalledWith(expect.objectContaining({ data: { status: 'ACTIVE' } }));
+  });
+
+  it.each([
+    ['ACTIVE product with no other active variant', { status: 'ACTIVE' }, 0, false],
+    ['ACTIVE product with another active variant', { status: 'ACTIVE' }, 1, true],
+    [
+      'ACTIVE bespoke-only product with a valid price from',
+      { status: 'ACTIVE', readyToWearEnabled: false, bespokeEnabled: true, bespokePriceFrom: 1n },
+      0,
+      true,
+    ],
+    ['DRAFT product', { status: 'DRAFT' }, 0, true],
+  ])('BR-CAT-20.5: archiving a variant of an %s, allowed=%s [TC-OFFER-005]', async (_label, over, remaining, allowed) => {
+    h.prisma.product.findUnique.mockResolvedValue(product(over));
+    h.prisma.productVariant.findFirst.mockResolvedValue(variantRow);
+    h.prisma.productVariant.update.mockResolvedValue({ ...variantRow, status: 'ARCHIVED' });
+    h.prisma.productVariant.count.mockResolvedValue(remaining);
+
+    const call = h.variants.setVariantStatus('p1', 'v1', 'ARCHIVED');
+    if (allowed) await expect(call).resolves.toMatchObject({ status: 'ARCHIVED' });
+    else await expect(call).rejects.toThrow(InvalidInputError);
   });
 
   it('updateVariant 404s for a variant of another product', async () => {

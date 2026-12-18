@@ -1,7 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { ProductOfferingsResponseDto } from '#src/modules/catalog/product/api/dto/product-offering-response.dto.js';
 import { Fit, GarmentType, Gender, ProductStatus } from '#src/modules/catalog/product/models/product.model.js';
 
-export class ProductResponseDto {
+export class ProductResponseDto extends ProductOfferingsResponseDto {
   @ApiProperty()
   id: string;
 
@@ -17,8 +18,8 @@ export class ProductResponseDto {
   @ApiProperty({ nullable: true, type: String })
   description: string | null;
 
-  @ApiProperty({ description: 'Shipping weight in grams' })
-  weightGrams: number;
+  @ApiProperty({ nullable: true, type: Number, description: 'Shipping weight in grams; null while a DRAFT has none' })
+  weightGrams: number | null;
 
   @ApiProperty({ enum: Gender, enumName: 'Gender' })
   gender: Gender;

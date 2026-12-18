@@ -15,8 +15,11 @@ export interface NewProduct {
   name: string;
   slug: string;
   description?: string;
-  weightGrams: number;
+  weightGrams?: number | null;
   gender: Gender;
+  readyToWearEnabled?: boolean;
+  bespokeEnabled?: boolean;
+  bespokePriceFrom?: bigint | null;
   garmentType?: GarmentType | null;
   fit?: Fit | null;
 }
@@ -67,4 +70,13 @@ export abstract class ProductRepository {
   abstract updateVariant(variantId: string, changes: VariantChanges): Promise<VariantWithOptions>;
   /** `SELECT ... FOR UPDATE` dòng Biến thể; chỉ gọi trong `TransactionRunner.run()`. */
   abstract lockVariant(variantId: string): Promise<void>;
+  /** `SELECT ... FOR UPDATE` dòng Sản phẩm để các thao tác đổi điều kiện đăng bán (BR-CAT-20.5) nối đuôi nhau; chỉ gọi trong giao dịch. */
+  abstract lockProduct(productId: string): Promise<void>;
+  /** Số Biến thể `ACTIVE` của Sản phẩm. */
+  abstract countActiveVariants(productId: string): Promise<number>;
+  /**
+   * Số ảnh khác nhau (theo `storageKey`) của Sản phẩm, ảnh chung hay theo màu (BR-CAT-29.1).
+   * `excludeImageId`: đếm như thể ảnh đó đã bị xoá.
+   */
+  abstract countImages(productId: string, excludeImageId?: string): Promise<number>;
 }

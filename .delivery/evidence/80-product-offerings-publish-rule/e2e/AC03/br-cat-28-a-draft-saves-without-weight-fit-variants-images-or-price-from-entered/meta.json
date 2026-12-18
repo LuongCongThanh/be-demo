@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "BR-CAT-28: a DRAFT saves without weight, fit, variants, images or price from; entered values must stay valid [TC-OFFER-006]",
+  "title": "BR-CAT-28: a DRAFT saves without weight, fit, variants, images or price from; entered values must stay valid [TC-OFFER-006]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-17T17:47:51.811Z"
+}

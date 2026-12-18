@@ -12,7 +12,7 @@ const EMAIL_DOMAIN = '@product-images.e2e-test.local';
 const CODE_PREFIX = 'E2PI';
 const MAX_BYTES = 5 * 1024 * 1024;
 
-type Image = { id: string; colorId: string; storageKey: string; isPrimary: boolean };
+type Image = { id: string; colorId: string | null; storageKey: string; isPrimary: boolean };
 
 describe('Product images — presign, attach, primary per color, remove (e2e)', () => {
   let app: INestApplication;
@@ -67,7 +67,7 @@ describe('Product images — presign, attach, primary per color, remove (e2e)', 
     return res.body.storageKey as string;
   }
 
-  async function attached(productId: string, colorId: string, isPrimary = false): Promise<Image> {
+  async function attached(productId: string, colorId: string | null, isPrimary = false): Promise<Image> {
     const res = await attach(productId, { colorId, storageKey: await signedKey(productId), isPrimary }).expect(201);
     return res.body as Image;
   }
@@ -183,9 +183,52 @@ describe('Product images — presign, attach, primary per color, remove (e2e)', 
     });
   });
 
+  describe('shared images (no color)', () => {
+    it('BR-CAT-05: an image without color is created, read as shared and made primary once per group [TC-OFFER-003]', async () => {
+      const productId = await catalog.activeProduct();
+      const colorId = await catalog.color();
+
+      const first = await attach(productId, { storageKey: await signedKey(productId), isPrimary: true }).expect(201);
+      expect(first.body.colorId).toBeNull();
+      const colored = await attached(productId, colorId, true);
+      const second = await attach(productId, { colorId: null, storageKey: await signedKey(productId), isPrimary: true }).expect(201);
+
+      expect(await primaries(productId, colorId)).toEqual([colored.id]);
+      const shared = (await rows(productId)).filter((i) => i.colorId === null);
+      expect(shared.filter((i) => i.isPrimary).map((i) => i.id)).toEqual([second.body.id]);
+      const product = await request(server()).get(`/api/v1/admin/products/${productId}`).set(as(admin)).expect(200);
+      expect((product.body.images as Image[]).map((i) => i.colorId)).toEqual([null, null, colorId]);
+      expect(product.body.images).toContainEqual(expect.objectContaining({ id: first.body.id, colorId: null, isPrimary: false }));
+    });
+
+    it('BR-CAT-05: promoting a shared image via PATCH leaves the color primary alone [TC-OFFER-003]', async () => {
+      const productId = await catalog.activeProduct();
+      const colorId = await catalog.color();
+      const colored = await attached(productId, colorId, true);
+      const a = (await attach(productId, { storageKey: await signedKey(productId), isPrimary: true }).expect(201)).body as Image;
+      const b = (await attach(productId, { storageKey: await signedKey(productId) }).expect(201)).body as Image;
+
+      await patch(productId, b.id, { isPrimary: true }).expect(200);
+
+      const all = await rows(productId);
+      expect(all.find((i) => i.id === a.id)?.isPrimary).toBe(false);
+      expect(all.find((i) => i.id === b.id)?.isPrimary).toBe(true);
+      expect(all.find((i) => i.id === colored.id)?.isPrimary).toBe(true);
+    });
+
+    it('BR-CAT-05: two shared primaries cannot coexist at the database level [TC-OFFER-003]', async () => {
+      const productId = await catalog.activeProduct();
+      const data = (storageKey: string) => ({ productId, colorId: null, storageKey, isPrimary: true });
+
+      await prisma.productImage.create({ data: data(`products/${productId}/${randomUUID()}`) });
+
+      await expect(prisma.productImage.create({ data: data(`products/${productId}/${randomUUID()}`) })).rejects.toMatchObject({ code: 'P2002' });
+    });
+  });
+
   describe('remove', () => {
     it('204 deletes the row and the file; a second delete 404; Staff 403', async () => {
-      const productId = await catalog.activeProduct();
+      const productId = await catalog.draftProduct();
       const image = await attached(productId, await catalog.color());
 
       await remove(productId, image.id, staff).expect(403);
@@ -197,7 +240,7 @@ describe('Product images — presign, attach, primary per color, remove (e2e)', 
     });
 
     it('still 204 when the storage delete fails (best effort); the row is gone', async () => {
-      const productId = await catalog.activeProduct();
+      const productId = await catalog.draftProduct();
       const image = await attached(productId, await catalog.color());
       storage.failDestroy();
 
@@ -205,6 +248,25 @@ describe('Product images — presign, attach, primary per color, remove (e2e)', 
 
       expect(await rows(productId)).toEqual([]);
       expect(storage.destroyedKeys).not.toContain(image.storageKey);
+    });
+
+    it('BR-CAT-29: deleting an image that leaves an ACTIVE product with fewer than 3 is 400, a 4th image can go [TC-OFFER-007]', async () => {
+      const productId = await catalog.activeProduct(undefined, { publishable: true });
+      const extra = await attached(productId, null);
+      const [first] = await rows(productId);
+
+      await remove(productId, extra.id).expect(204);
+      await remove(productId, first.id).expect(400);
+
+      expect(await rows(productId)).toHaveLength(3);
+      expect(storage.destroyedKeys).not.toContain(first.storageKey);
+    });
+
+    it('BR-CAT-29: a DRAFT product can drop below 3 images [TC-OFFER-007]', async () => {
+      const productId = await catalog.draftProduct();
+      const image = await attached(productId, null);
+
+      await remove(productId, image.id).expect(204);
     });
   });
 });

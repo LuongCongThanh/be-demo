@@ -10,6 +10,8 @@ import {
   type ProductImageChanges,
 } from '#src/modules/catalog/product/services/contracts/product-image.repository.js';
 import { IMAGE_FORMATS, IMAGE_MAX_BYTES, imageKeyPrefix, isImageKeyOf } from '#src/modules/catalog/product/models/product-image.constants.js';
+import { ProductRepository } from '#src/modules/catalog/product/services/contracts/product.repository.js';
+import { assertEnoughImagesToPublish } from '#src/modules/catalog/product/models/product-offering.rules.js';
 import type { ProductImage } from '#src/modules/catalog/product/models/product.model.js';
 import type { ImageResponseDto } from '#src/modules/catalog/product/api/dto/image-response.dto.js';
 import type { PresignedImageUploadResponseDto } from '#src/modules/catalog/product/api/dto/presigned-image-upload-response.dto.js';
@@ -21,8 +23,9 @@ export type CreateImageInput = Omit<NewProductImage, 'productId'>;
  * Ảnh theo màu (BR-CAT-05). Upload hai bước: `presign` ký tham số để CMS up
  * thẳng lên kho ảnh, rồi `create` kiểm file thật trong kho (loại, dung lượng)
  * trước khi ghi metadata. API không nhận byte ảnh.
+ * Ảnh không màu (`colorId` null) là ảnh chung của Sản phẩm.
  * Tối đa một ảnh primary cho mỗi
- * (product, color): đặt primary mới sẽ bỏ cờ ảnh primary cũ trong cùng
+ * (product, color) và một cho nhóm ảnh chung: đặt primary mới sẽ bỏ cờ ảnh primary cũ trong cùng
  * transaction; partial unique index ở DB là chốt chặn khi chạy đồng thời (adapter trả 409).
  */
 @Injectable()
@@ -31,6 +34,7 @@ export class AdminProductImageService {
 
   constructor(
     private readonly images: ProductImageRepository,
+    private readonly products: ProductRepository,
     private readonly options: ProductOptionService,
     private readonly storage: ImageStorage,
     private readonly transactionRunner: TransactionRunner,
@@ -44,16 +48,17 @@ export class AdminProductImageService {
   }
 
   async create(productId: string, dto: CreateImageInput): Promise<ImageResponseDto> {
-    const [, color] = await Promise.all([this.assertProduct(productId), this.options.findColor(dto.colorId)]);
-    if (!color) throw new InvalidInputError(`Color #${dto.colorId} does not exist`);
+    const colorId = dto.colorId ?? null;
+    const [, color] = await Promise.all([this.assertProduct(productId), colorId ? this.options.findColor(colorId) : null]);
+    if (colorId && !color) throw new InvalidInputError(`Color #${colorId} does not exist`);
     if (!isImageKeyOf(productId, dto.storageKey)) {
       throw new InvalidInputError('storageKey was not issued for this product');
     }
     await this.assertUploaded(dto.storageKey);
 
     const image = await this.transactionRunner.run(async () => {
-      if (dto.isPrimary) await this.images.demotePrimary(productId, dto.colorId);
-      return this.images.create({ ...dto, productId });
+      if (dto.isPrimary) await this.images.demotePrimary(productId, colorId);
+      return this.images.create({ ...dto, colorId, productId });
     });
     return toImageResponse(image, this.storage);
   }
@@ -70,7 +75,14 @@ export class AdminProductImageService {
   /** Xoá bản ghi trước; xoá file trong kho là best-effort (lỗi chỉ log, file mồ côi dọn sau). */
   async remove(productId: string, imageId: string): Promise<void> {
     const image = await this.findOrThrow(productId, imageId);
-    const count = await this.images.delete(productId, imageId);
+    const count = await this.transactionRunner.run(async () => {
+      // BR-CAT-20.5, Q12: xoá ảnh làm Sản phẩm `active` còn dưới 3 ảnh bị từ chối; đếm dưới khoá dòng Sản phẩm.
+      await this.products.lockProduct(productId);
+      if ((await this.products.findById(productId))?.status === 'ACTIVE') {
+        assertEnoughImagesToPublish(await this.products.countImages(productId, imageId));
+      }
+      return this.images.delete(productId, imageId);
+    });
     if (count === 0) throw new NotFoundError(`Image #${imageId} not found on product #${productId}`);
     await this.storage.destroy(image.storageKey).catch((err: unknown) => {
       this.logger.warn(`Image ${image.storageKey} removed from product but not from storage: ${String(err)}`);

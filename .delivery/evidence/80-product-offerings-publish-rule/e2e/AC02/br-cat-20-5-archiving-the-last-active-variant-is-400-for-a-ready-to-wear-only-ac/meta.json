@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "BR-CAT-20.5: archiving the last active variant is 400 for a ready-to-wear-only ACTIVE product, allowed with another variant or a valid bespoke [TC-OFFER-005]",
+  "title": "BR-CAT-20.5: archiving the last active variant is 400 for a ready-to-wear-only ACTIVE product, allowed with another variant or a valid bespoke [TC-OFFER-005]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-17T17:47:51.811Z"
+}

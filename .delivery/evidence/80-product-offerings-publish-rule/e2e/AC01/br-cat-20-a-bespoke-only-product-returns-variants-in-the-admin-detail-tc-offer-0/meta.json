@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "BR-CAT-20: a bespoke-only product returns variants [] in the admin detail [TC-OFFER-001]",
+  "title": "BR-CAT-20: a bespoke-only product returns variants [] in the admin detail [TC-OFFER-001]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-17T17:37:16.225Z"
+}

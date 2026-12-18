@@ -11,6 +11,14 @@ export interface CatalogVariantOptions {
   colorId?: string;
 }
 
+export interface ActiveProductOptions {
+  /**
+   * Đi qua API như Admin: thêm 3 ảnh chung và một Biến thể có tồn trước khi đặt `ACTIVE`, nên Sản phẩm đạt BR-CAT-20 và BR-CAT-29.
+   * Mặc định `false`: ghi thẳng `ACTIVE` qua Prisma như `productRecord`, không ảnh, không Biến thể (test đăng bán tự dựng điều kiện).
+   */
+  publishable?: boolean;
+}
+
 export interface SizeFixtureOptions {
   isHidden?: boolean;
   sortOrder?: number;
@@ -118,8 +126,20 @@ export class CatalogFixtures {
     return color.id;
   }
 
-  /** Sản phẩm `ACTIVE` trong một danh mục mới (hoặc `categoryId` cho sẵn). */
-  async activeProduct(categoryId?: string): Promise<string> {
+  /** `count` ảnh chung (không màu) của Sản phẩm, ghi thẳng qua Prisma; ảnh đầu là ảnh chính. Trả id ảnh. */
+  async productImages(productId: string, count = 3): Promise<string[]> {
+    const rows = Array.from({ length: count }, (_, index) => ({
+      productId,
+      storageKey: `products/${productId}/${randomUUID()}`,
+      sortOrder: index,
+      isPrimary: index === 0,
+    }));
+    await this.prisma.productImage.createMany({ data: rows });
+    return (await this.prisma.productImage.findMany({ where: { productId }, orderBy: { sortOrder: 'asc' }, select: { id: true } })).map((r) => r.id);
+  }
+
+  /** Sản phẩm `DRAFT` (cân nặng 250, Hàng có sẵn bật) trong một danh mục mới (hoặc `categoryId` cho sẵn). */
+  async draftProduct(categoryId?: string): Promise<string> {
     const res = await this.admin('post', '/products')
       .send({
         name: `${this.prefix} ${randomUUID()}`,
@@ -130,7 +150,19 @@ export class CatalogFixtures {
       .expect(201);
     const productId = res.body.id as string;
     this.productIds.push(productId);
-    await this.admin('patch', `/products/${productId}`).send({ status: 'ACTIVE' }).expect(200);
+    return productId;
+  }
+
+  /** Sản phẩm `ACTIVE` trong một danh mục mới (hoặc `categoryId` cho sẵn); xem `ActiveProductOptions`. */
+  async activeProduct(categoryId?: string, options: ActiveProductOptions = {}): Promise<string> {
+    const productId = await this.draftProduct(categoryId);
+    if (options.publishable) {
+      await this.productImages(productId);
+      await this.variant(productId);
+      await this.admin('patch', `/products/${productId}`).send({ status: 'ACTIVE' }).expect(200);
+    } else {
+      await this.prisma.product.update({ where: { id: productId }, data: { status: 'ACTIVE', publishedAt: new Date() } });
+    }
     return productId;
   }
 

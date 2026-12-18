@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "BR-CAT-20.5: PATCH variant status ARCHIVED on the last active variant of a ready-to-wear-only ACTIVE product is 400 and the variant stays ACTIVE [TC-OFFER-005]",
+  "title": "BR-CAT-20.5: PATCH variant status ARCHIVED on the last active variant of a ready-to-wear-only ACTIVE product is 400 and the variant stays ACTIVE [TC-OFFER-005]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-17T17:47:51.811Z"
+}

@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "BR-CAT-20.5: turning off the last valid offering, clearing the weight or the price from of an ACTIVE product is 400 and not saved [TC-OFFER-005]",
+  "title": "BR-CAT-20.5: turning off the last valid offering, clearing the weight or the price from of an ACTIVE product is 400 and not saved [TC-OFFER-005]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-17T17:47:51.811Z"
+}

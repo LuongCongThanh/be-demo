@@ -1,0 +1,18 @@
+feat(catalog): add ready-to-wear and bespoke offerings with the publish rule (80)
+
+- Products carry two offerings, ready-to-wear and bespoke with a price from [AC01]
+- BR-CAT-20 is checked on every write that can drop an ACTIVE product's last valid offering,
+  under a product row lock, including variant PATCH and image delete [AC02, AC05]
+- Drafts save with name, category, gender and at least one offering (BR-CAT-28) [AC03]
+- weight_grams and product_images.color_id are nullable; shared images get their own primary
+  [AC04, AC08]
+- Publishing needs 3 product images; archive and unarchive keep them [AC05, AC06]
+- npm run audit:product-images lists ACTIVE/ARCHIVED products with fewer than 3 images [AC07]
+- readyToWear (price range, inStock) and bespoke (priceFrom) blocks in admin and public detail
+  [AC09, AC11]
+- Migration turns ready-to-wear on and bespoke off for existing products, status unchanged [AC10]
+- OpenAPI regenerated: breaking change in product responses and inputs [AC13]
+- Still open: storefront list/search with bespoke-only products (AC12), in a later PR
+- Tests: unit rules, mapper, services; e2e TC-OFFER-001..009, TC-OFFER-012
+- Docs: 11-database.md, ADR 0019 status, 08-operations.md, catalog README; spec, plan, report,
+  state, evidence for ticket 80

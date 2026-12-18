@@ -20,6 +20,7 @@ describe('ProductService (storefront)', () => {
     product: { findMany: vi.fn(), count: vi.fn(), findFirst: vi.fn() },
     productVariant: { findMany: vi.fn(), count: vi.fn(), findFirst: vi.fn() },
     salePrice: { findMany: vi.fn().mockResolvedValue([]) },
+    inventory: { findMany: vi.fn().mockResolvedValue([]) },
   };
   let service: ProductService;
 
@@ -29,7 +30,7 @@ describe('ProductService (storefront)', () => {
   });
 
   it('findOne returns ACTIVE variants with integer prices', async () => {
-    prisma.product.findFirst.mockResolvedValue({ id: 'p1', variants: [variant], images: [] });
+    prisma.product.findFirst.mockResolvedValue({ id: 'p1', readyToWearEnabled: true, variants: [variant], images: [] });
 
     const result = await service.findOne('p1');
 
@@ -37,10 +38,51 @@ describe('ProductService (storefront)', () => {
     expect(result.variants[0]).not.toHaveProperty('sizeId');
   });
 
+  it('BR-CAT-01: a product with ready-to-wear off shows no variants on the storefront', async () => {
+    prisma.product.findFirst.mockResolvedValue({ id: 'p1', readyToWearEnabled: false, bespokeEnabled: true, variants: [variant], images: [] });
+
+    expect((await service.findOne('p1')).variants).toEqual([]);
+  });
+
   it('BR-CAT-22: findOne returns garmentType and fit [TC-GARMENT-006]', async () => {
     prisma.product.findFirst.mockResolvedValue({ id: 'p1', garmentType: 'SHIRT', fit: 'SLIM', variants: [], images: [] });
 
     expect(await service.findOne('p1')).toMatchObject({ garmentType: 'SHIRT', fit: 'SLIM' });
+  });
+
+  it('BR-CAT-08: inStock is false when every active variant has zero available stock [TC-OFFER-004]', async () => {
+    prisma.product.findFirst.mockResolvedValue({
+      id: 'p1',
+      readyToWearEnabled: true,
+      bespokeEnabled: false,
+      bespokePriceFrom: null,
+      variants: [variant],
+      images: [],
+    });
+    prisma.inventory.findMany.mockResolvedValue([{ variantId: 'v1', quantity: 3, reservedQuantity: 3 }]);
+
+    expect((await service.findOne('p1')).readyToWear).toEqual({ enabled: true, minPrice: 199000, maxPrice: 199000, inStock: false });
+
+    prisma.inventory.findMany.mockResolvedValue([{ variantId: 'v1', quantity: 3, reservedQuantity: 2 }]);
+    expect((await service.findOne('p1')).readyToWear.inStock).toBe(true);
+  });
+
+  it('BR-CAT-08: a bespoke-only product carries no out-of-stock label and needs no stock lookup [TC-OFFER-004]', async () => {
+    prisma.product.findFirst.mockResolvedValue({
+      id: 'p1',
+      readyToWearEnabled: false,
+      bespokeEnabled: true,
+      bespokePriceFrom: 2_000_000n,
+      variants: [],
+      images: [],
+    });
+
+    const result = await service.findOne('p1');
+
+    expect(result.readyToWear).toEqual({ enabled: false, minPrice: null, maxPrice: null, inStock: null });
+    expect(result.bespoke).toEqual({ enabled: true, priceFrom: 2_000_000 });
+    expect(result.variants).toEqual([]);
+    expect(prisma.inventory.findMany).not.toHaveBeenCalled();
   });
 
   it('findOne throws 404 for a hidden or missing product', async () => {

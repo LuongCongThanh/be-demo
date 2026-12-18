@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "BR-CAT-29: deleting an image that leaves an ACTIVE product with fewer than 3 is 400, a 4th image can go [TC-OFFER-007]",
+  "title": "BR-CAT-29: deleting an image that leaves an ACTIVE product with fewer than 3 is 400, a 4th image can go [TC-OFFER-007]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-17T17:47:51.811Z"
+}

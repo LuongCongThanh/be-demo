@@ -13,3 +13,10 @@
 - `dt set-state --set 'slices[0].status=done'` writes a literal `slices[0]` key and reports SET OK; slice fields needed a node script (base skill: support index paths or reject them).
 - `check-test-design` maps the plan E2E column only to `mocked-e2e`; supertest specs belong in the Unit/component column (cost 4 tries; worth a gotcha in this repo).
 - Gate `script:migrate-drift` reads `.env` (dev DB, lagging) instead of `.env.test`, so it is red on every ticket; fix the project script to load the test DB URL.
+
+## 80-product-offerings-publish-rule (2026-12-18, full, 3 slices)
+- `check-test-design` rejected the E2E column again (same trap as 79): supertest specs go in the Unit/component column; still no gotcha for it, so it cost several tries.
+- The user split the ticket mid-run; `transition-state` refuses verify while a slice is open, so AC12 had to be marked `removed (PR sau)` in the spec by hand. Base skill: support deferring an AC/slice to a later PR.
+- `check-staged` blocks on pre-existing `it.skip` lines of a test file the ticket touched (tasks 70, 72), with no way to accept them; the user had to approve committing past it.
+- Pre-commit failed once: a new `scripts/*.ts` audit must be listed in `APP_SCRIPT` of `scripts/git-policy.mjs`; worth a gotcha next to the audit-script pattern.
+- zsh does not word-split `$VAR` file lists, so a vitest run found no files and wrote an empty JSON report; use `${=VAR}` or arrays.

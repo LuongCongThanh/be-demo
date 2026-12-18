@@ -143,7 +143,7 @@ async function readStdin() {
 export const CHANGE_GROUPS = ['docs', 'ci', 'test', 'tooling', 'code'];
 const TOOLING_PATH = /^(scripts|\.claude|\.husky|\.agents|\.codex)\//;
 // Scripts that the app build or the e2e specs use: they count as `code`, so those jobs run.
-const APP_SCRIPT = /^scripts\/(write-openapi\.ts|e2e-contract-coverage\.ts|category-leaf-audit\.ts|legacy-auth-[a-z]+\.sql)$/;
+const APP_SCRIPT = /^scripts\/(write-openapi\.ts|e2e-contract-coverage\.ts|category-leaf-audit\.ts|product-image-audit\.ts|legacy-auth-[a-z]+\.sql)$/;
 const TEST_FILE = /(^|\/)(e2e|test)\/|\.(test|spec)\.[cm]?[jt]sx?$/;
 
 export function changeGroupOf(file) {

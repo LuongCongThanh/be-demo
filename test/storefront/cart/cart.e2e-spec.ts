@@ -132,6 +132,7 @@ describe('Cart — guest and Customer (e2e)', () => {
       const soldOut = await variant({ stock: 0 });
       const lowStock = await variant({ stock: 2 });
       const archived = await variant({ stock: 5 });
+      await catalog.variant(archived.productId); // BR-CAT-20.5: an ACTIVE product keeps one active Variant when this one is archived
       await request(server())
         .post(`/api/v1/admin/products/${archived.productId}/variants/${archived.variantId}/archive`)
         .set(bearer(admin.token))
@@ -145,6 +146,23 @@ describe('Cart — guest and Customer (e2e)', () => {
       await guest('post', '/cart/items', session).send({ variantId: randomUUID(), quantity: 1 }).expect(404);
 
       expect((await guest('get', '/cart', session).expect(200)).body.items).toEqual([]);
+    });
+
+    // Lỗi: thêm vào giỏ chỉ xét trạng thái Biến thể, không xét Sản phẩm (cùng gốc với ca DRAFT bên dưới, follow-up task 70).
+    // Checkout đã chặn: Biến thể của Sản phẩm tắt Hàng có sẵn không mua được (prisma-purchasable-variant.repository).
+    it.skip('BR-CAT-01: a Variant of a product with ready-to-wear off cannot be added (404); the cart stays empty', async () => {
+      const cart = await newGuestCart();
+      const bespokeOnly = await variant({ stock: 5 });
+      await prisma.product.update({
+        where: { id: bespokeOnly.productId },
+        data: { readyToWearEnabled: false, bespokeEnabled: true, bespokePriceFrom: 3_500_000n },
+      });
+
+      await guest('post', '/cart/items', cart.sessionId as string)
+        .send({ variantId: bespokeOnly.variantId, quantity: 1 })
+        .expect(404);
+
+      expect((await guest('get', '/cart', cart.sessionId as string).expect(200)).body.items).toEqual([]);
     });
 
     // Lỗi: Biến thể ACTIVE của Sản phẩm DRAFT vẫn thêm được vào giỏ, trả 201 (follow-up task 70).

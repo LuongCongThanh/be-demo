@@ -3,12 +3,16 @@ import { IsBoolean, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength, 
 
 /** Chỉ lưu metadata — upload lên object storage nằm ngoài phạm vi; client gửi key. */
 export class CreateImageDto {
-  @ApiProperty({
-    description: 'Color this image belongs to (BR-CAT-05)',
+  @ApiPropertyOptional({
+    type: String,
+    format: 'uuid',
+    nullable: true,
+    description: 'Color this image belongs to (BR-CAT-05); omit or null for a shared image of the product',
     example: '550e8400-e29b-41d4-a716-446655440001',
   })
+  @IsOptional()
   @IsUUID()
-  colorId!: string;
+  colorId?: string | null;
 
   @ApiProperty({ description: 'Object storage key, not an absolute URL', example: 'products/tshirt-basic/white-1.jpg' })
   @IsString()
@@ -30,7 +34,7 @@ export class CreateImageDto {
 
   @ApiPropertyOptional({
     default: false,
-    description: 'Replaces the current primary image of this color',
+    description: 'Replaces the current primary image of this color (or of the shared images)',
     example: true,
   })
   @IsOptional()

@@ -110,12 +110,20 @@ describe('AdminProductService', () => {
     });
 
     it('BR-CAT-32: an update without categoryId does not check the leaf rule', async () => {
-      prismaMock.product.findUnique.mockResolvedValueOnce({ id: 'p1', name: 'Áo', slug: 'ao', categoryId: 'legacy-parent' });
+      prismaMock.product.findUnique.mockResolvedValueOnce({
+        id: 'p1',
+        name: 'Áo',
+        slug: 'ao',
+        categoryId: 'legacy-parent',
+        readyToWearEnabled: true,
+        bespokeEnabled: false,
+      });
       prismaMock.product.update.mockResolvedValue({ id: 'p1' });
 
       await service.update('p1', { description: 'mới' });
 
-      expect(prismaMock.$queryRaw).not.toHaveBeenCalled();
+      // Chỉ khoá dòng Sản phẩm; khoá cây Danh mục không được lấy.
+      expect(prismaMock.$queryRaw).toHaveBeenCalledTimes(1);
       expect(prismaMock.category.count).not.toHaveBeenCalled();
       expect(prismaMock.product.update).toHaveBeenCalledWith({ where: { id: 'p1' }, data: { description: 'mới' } });
     });
@@ -131,7 +139,7 @@ describe('AdminProductService', () => {
   describe('update', () => {
     it('regenerates the slug when name changes, excluding the record being updated from the duplicate check', async () => {
       prismaMock.product.findUnique
-        .mockResolvedValueOnce({ id: 'p1', name: 'Áo cũ', slug: 'ao-cu', categoryId: 'cat-1' }) // pre-fetch trong update()
+        .mockResolvedValueOnce({ id: 'p1', name: 'Áo cũ', slug: 'ao-cu', categoryId: 'cat-1', readyToWearEnabled: true, bespokeEnabled: false }) // pre-fetch trong update()
         .mockResolvedValueOnce({ id: 'p1', slug: 'ao-moi' }); // check trùng slug mới — trùng chính nó, phải bỏ qua
       prismaMock.product.update.mockResolvedValue({ id: 'p1', name: 'Áo mới', slug: 'ao-moi' });
 

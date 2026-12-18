@@ -25,7 +25,7 @@ export class PrismaProductImageRepository extends ProductImageRepository {
     return this.txHost.tx.productImage.findFirst({ where: { id: imageId, productId } });
   }
 
-  async demotePrimary(productId: string, colorId: string): Promise<void> {
+  async demotePrimary(productId: string, colorId: string | null): Promise<void> {
     await this.txHost.tx.productImage.updateMany({
       where: { productId, colorId, isPrimary: true },
       data: { isPrimary: false },
@@ -55,7 +55,7 @@ async function primaryRace<T>(write: () => Promise<T>): Promise<T> {
     return await write();
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
-      throw new ConflictError('Another primary image was set for this color at the same time — retry');
+      throw new ConflictError('Another primary image was set for this color (or the shared images) at the same time — retry');
     }
     throw err;
   }

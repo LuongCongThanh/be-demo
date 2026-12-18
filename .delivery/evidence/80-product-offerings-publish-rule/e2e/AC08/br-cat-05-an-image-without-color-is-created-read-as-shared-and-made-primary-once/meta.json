@@ -1,0 +1,11 @@
+{
+  "ac": "AC08",
+  "test": "BR-CAT-05: an image without color is created, read as shared and made primary once per group [TC-OFFER-003]",
+  "title": "BR-CAT-05: an image without color is created, read as shared and made primary once per group [TC-OFFER-003]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-17T17:47:51.811Z"
+}
