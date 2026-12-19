@@ -64,6 +64,32 @@
         ],
         "type": "object"
       },
+      "AdminBespokeResponseDto": {
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "fabricIds": {
+            "description": "Fabrics a buyer can choose, hidden ones included; set with PUT /admin/products/:id/fabrics",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "priceFrom": {
+            "description": "Starting price, integer VND; null when not set",
+            "nullable": true,
+            "type": "number"
+          }
+        },
+        "required": [
+          "enabled",
+          "priceFrom",
+          "fabricIds"
+        ],
+        "type": "object"
+      },
       "AuthUserResponseDto": {
         "properties": {
           "email": {
@@ -112,6 +138,48 @@
             "type": "number"
           }
         },
+        "type": "object"
+      },
+      "BespokeOptionsResponseDto": {
+        "properties": {
+          "collarStyles": {
+            "description": "Visible collar styles; shirts only, else null",
+            "items": {
+              "$ref": "#/components/schemas/StyleOptionResponseDto"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "fabrics": {
+            "description": "Visible fabrics of the product's list",
+            "items": {
+              "$ref": "#/components/schemas/FabricResponseDto"
+            },
+            "type": "array"
+          },
+          "fits": {
+            "description": "null when the product has no garment type",
+            "items": {
+              "$ref": "#/components/schemas/Fit"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "lapelStyles": {
+            "description": "Visible lapel styles; jackets and suits only, else null",
+            "items": {
+              "$ref": "#/components/schemas/StyleOptionResponseDto"
+            },
+            "nullable": true,
+            "type": "array"
+          }
+        },
+        "required": [
+          "fabrics",
+          "fits",
+          "lapelStyles",
+          "collarStyles"
+        ],
         "type": "object"
       },
       "BespokeResponseDto": {
@@ -828,6 +896,87 @@
         ],
         "type": "object"
       },
+      "CreateFabricDto": {
+        "properties": {
+          "code": {
+            "example": "VBC-110",
+            "maxLength": 30,
+            "pattern": "^[A-Z0-9-]+$",
+            "type": "string"
+          },
+          "colorId": {
+            "description": "A visible color of the shared palette",
+            "example": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+            "format": "uuid",
+            "type": "string"
+          },
+          "composition": {
+            "example": "100% len merino",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "isHidden": {
+            "default": false,
+            "example": false,
+            "type": "boolean"
+          },
+          "name": {
+            "example": "Vitale Barberis Canonico Super 110",
+            "maxLength": 100,
+            "type": "string"
+          },
+          "pattern": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FabricPattern"
+              }
+            ],
+            "example": "SOLID"
+          },
+          "season": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FabricSeason"
+              }
+            ],
+            "example": "ALL_SEASON"
+          },
+          "source": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FabricSource"
+              }
+            ],
+            "description": "IN_STORE or SUPPLIER_ORDER",
+            "example": "IN_STORE"
+          },
+          "superGrade": {
+            "description": "Wool only",
+            "example": 110,
+            "maximum": 250,
+            "minimum": 80,
+            "nullable": true,
+            "type": "object"
+          },
+          "weightGramsPerMeter": {
+            "description": "Grams per metre",
+            "example": 260,
+            "minimum": 1,
+            "type": "number"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "composition",
+          "weightGramsPerMeter",
+          "pattern",
+          "season",
+          "source",
+          "colorId"
+        ],
+        "type": "object"
+      },
       "CreateImageDto": {
         "properties": {
           "altText": {
@@ -1027,6 +1176,24 @@
         },
         "required": [
           "physicalCount"
+        ],
+        "type": "object"
+      },
+      "CreateStyleOptionDto": {
+        "properties": {
+          "isHidden": {
+            "default": false,
+            "example": false,
+            "type": "boolean"
+          },
+          "name": {
+            "example": "Ve xuôi (notch)",
+            "maxLength": 100,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
         ],
         "type": "object"
       },
@@ -1413,6 +1580,105 @@
           "requestId"
         ],
         "type": "object"
+      },
+      "FabricPattern": {
+        "enum": [
+          "SOLID",
+          "STRIPE",
+          "CHECK",
+          "HERRINGBONE",
+          "OTHER"
+        ],
+        "type": "string"
+      },
+      "FabricResponseDto": {
+        "properties": {
+          "code": {
+            "example": "VBC-110",
+            "type": "string"
+          },
+          "color": {
+            "$ref": "#/components/schemas/ColorSummaryDto"
+          },
+          "composition": {
+            "example": "100% len merino",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "isHidden": {
+            "type": "boolean"
+          },
+          "name": {
+            "example": "Vitale Barberis Canonico Super 110",
+            "type": "string"
+          },
+          "pattern": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FabricPattern"
+              }
+            ]
+          },
+          "season": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FabricSeason"
+              }
+            ]
+          },
+          "source": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FabricSource"
+              }
+            ]
+          },
+          "superGrade": {
+            "example": 110,
+            "nullable": true,
+            "type": "number"
+          },
+          "weightGramsPerMeter": {
+            "example": 260,
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "composition",
+          "superGrade",
+          "weightGramsPerMeter",
+          "pattern",
+          "season",
+          "source",
+          "color",
+          "imageUrl",
+          "isHidden"
+        ],
+        "type": "object"
+      },
+      "FabricSeason": {
+        "enum": [
+          "SPRING_SUMMER",
+          "AUTUMN_WINTER",
+          "ALL_SEASON"
+        ],
+        "type": "string"
+      },
+      "FabricSource": {
+        "enum": [
+          "IN_STORE",
+          "SUPPLIER_ORDER"
+        ],
+        "type": "string"
       },
       "Fit": {
         "description": "Fit; null when not set (BR-CAT-22)",
@@ -1955,6 +2221,30 @@
         ],
         "type": "object"
       },
+      "PresignFabricImageDto": {
+        "properties": {
+          "contentType": {
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp"
+            ],
+            "example": "image/webp",
+            "type": "string"
+          },
+          "size": {
+            "example": 524288,
+            "maximum": 5242880,
+            "minimum": 1,
+            "type": "number"
+          }
+        },
+        "required": [
+          "contentType",
+          "size"
+        ],
+        "type": "object"
+      },
       "PresignImageDto": {
         "properties": {
           "contentType": {
@@ -1968,6 +2258,30 @@
           },
           "size": {
             "description": "File size in bytes",
+            "example": 524288,
+            "maximum": 5242880,
+            "minimum": 1,
+            "type": "number"
+          }
+        },
+        "required": [
+          "contentType",
+          "size"
+        ],
+        "type": "object"
+      },
+      "PresignStyleOptionImageDto": {
+        "properties": {
+          "contentType": {
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp"
+            ],
+            "example": "image/webp",
+            "type": "string"
+          },
+          "size": {
             "example": 524288,
             "maximum": 5242880,
             "minimum": 1,
@@ -2014,7 +2328,7 @@
       "ProductDetailResponseDto": {
         "properties": {
           "bespoke": {
-            "$ref": "#/components/schemas/BespokeResponseDto"
+            "$ref": "#/components/schemas/AdminBespokeResponseDto"
           },
           "categoryId": {
             "type": "string"
@@ -2119,6 +2433,21 @@
           "updatedAt",
           "variants",
           "images"
+        ],
+        "type": "object"
+      },
+      "ProductFabricsResponseDto": {
+        "properties": {
+          "fabricIds": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "fabricIds"
         ],
         "type": "object"
       },
@@ -2594,6 +2923,20 @@
         ],
         "type": "object"
       },
+      "SetFabricImageDto": {
+        "properties": {
+          "storageKey": {
+            "description": "Uploaded key from presign, or null to remove the image",
+            "example": "fabrics/550e8400-e29b-41d4-a716-446655440000/550e8400-e29b-41d4-a716-446655440001",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "storageKey"
+        ],
+        "type": "object"
+      },
       "SetPasswordDto": {
         "properties": {
           "consent": {
@@ -2614,6 +2957,37 @@
         "required": [
           "token",
           "password"
+        ],
+        "type": "object"
+      },
+      "SetProductFabricsDto": {
+        "properties": {
+          "fabricIds": {
+            "description": "The whole list; [] clears it (refused when it leaves an ACTIVE product invalid)",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 200,
+            "type": "array"
+          }
+        },
+        "required": [
+          "fabricIds"
+        ],
+        "type": "object"
+      },
+      "SetStyleOptionImageDto": {
+        "properties": {
+          "storageKey": {
+            "description": "Uploaded key from presign, or null to remove the image",
+            "example": "style-options/550e8400-e29b-41d4-a716-446655440000/550e8400-e29b-41d4-a716-446655440001",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "storageKey"
         ],
         "type": "object"
       },
@@ -2837,10 +3211,37 @@
         ],
         "type": "object"
       },
+      "StorefrontBespokeResponseDto": {
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "options": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BespokeOptionsResponseDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "priceFrom": {
+            "description": "Starting price, integer VND; null when not set",
+            "nullable": true,
+            "type": "number"
+          }
+        },
+        "required": [
+          "enabled",
+          "priceFrom",
+          "options"
+        ],
+        "type": "object"
+      },
       "StorefrontProductDetailResponseDto": {
         "properties": {
           "bespoke": {
-            "$ref": "#/components/schemas/BespokeResponseDto"
+            "$ref": "#/components/schemas/StorefrontBespokeResponseDto"
           },
           "categoryId": {
             "type": "string"
@@ -3106,6 +3507,31 @@
         ],
         "type": "object"
       },
+      "StyleOptionResponseDto": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "isHidden": {
+            "type": "boolean"
+          },
+          "name": {
+            "example": "Ve xuôi (notch)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "imageUrl",
+          "isHidden"
+        ],
+        "type": "object"
+      },
       "UpdateCartItemDto": {
         "properties": {
           "quantity": {
@@ -3200,6 +3626,71 @@
             "example": "Trắng",
             "maxLength": 50,
             "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateFabricDto": {
+        "properties": {
+          "colorId": {
+            "description": "A visible color of the shared palette",
+            "example": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+            "format": "uuid",
+            "type": "string"
+          },
+          "composition": {
+            "example": "100% len merino",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "isHidden": {
+            "default": false,
+            "example": false,
+            "type": "boolean"
+          },
+          "name": {
+            "example": "Vitale Barberis Canonico Super 110",
+            "maxLength": 100,
+            "type": "string"
+          },
+          "pattern": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FabricPattern"
+              }
+            ],
+            "example": "SOLID"
+          },
+          "season": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FabricSeason"
+              }
+            ],
+            "example": "ALL_SEASON"
+          },
+          "source": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FabricSource"
+              }
+            ],
+            "description": "IN_STORE or SUPPLIER_ORDER",
+            "example": "IN_STORE"
+          },
+          "superGrade": {
+            "description": "Wool only",
+            "example": 110,
+            "maximum": 250,
+            "minimum": 80,
+            "nullable": true,
+            "type": "object"
+          },
+          "weightGramsPerMeter": {
+            "description": "Grams per metre",
+            "example": 260,
+            "minimum": 1,
+            "type": "number"
           }
         },
         "type": "object"
@@ -3386,6 +3877,21 @@
           },
           "fullName": {
             "example": "Nguyen Van C",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateStyleOptionDto": {
+        "properties": {
+          "isHidden": {
+            "default": false,
+            "example": false,
+            "type": "boolean"
+          },
+          "name": {
+            "example": "Ve xuôi (notch)",
+            "maxLength": 100,
             "type": "string"
           }
         },
@@ -4760,6 +5266,536 @@
         ]
       }
     },
+    "/api/v1/admin/collar-styles": {
+      "get": {
+        "operationId": "AdminCollarStyleController_list_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StyleOptionResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List every collar style including hidden ones (STAFF/ADMIN)",
+        "tags": [
+          "Admin CMS — Lapel & collar styles"
+        ]
+      },
+      "post": {
+        "operationId": "AdminCollarStyleController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStyleOptionDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StyleOptionResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a collar style (ADMIN only)",
+        "tags": [
+          "Admin CMS — Lapel & collar styles"
+        ]
+      }
+    },
+    "/api/v1/admin/collar-styles/{id}": {
+      "delete": {
+        "operationId": "AdminCollarStyleController_remove_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a collar style (ADMIN only)",
+        "tags": [
+          "Admin CMS — Lapel & collar styles"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminCollarStyleController_update_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStyleOptionDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StyleOptionResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rename or hide a collar style (ADMIN only)",
+        "tags": [
+          "Admin CMS — Lapel & collar styles"
+        ]
+      }
+    },
+    "/api/v1/admin/collar-styles/{id}/image": {
+      "patch": {
+        "operationId": "AdminCollarStyleController_setImage_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetStyleOptionImageDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StyleOptionResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Request is well-formed but cannot be processed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "A required external service is not configured or unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Attach an uploaded model photo to a collar style, or clear it with null (ADMIN only)",
+        "tags": [
+          "Admin CMS — Lapel & collar styles"
+        ]
+      }
+    },
+    "/api/v1/admin/collar-styles/{id}/image/presign": {
+      "post": {
+        "operationId": "AdminCollarStyleController_presign_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PresignStyleOptionImageDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PresignedImageUploadResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "A required external service is not configured or unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Sign a model photo upload for a collar style (ADMIN only)",
+        "tags": [
+          "Admin CMS — Lapel & collar styles"
+        ]
+      }
+    },
     "/api/v1/admin/colors": {
       "get": {
         "operationId": "AdminProductOptionController_listColors_v1",
@@ -5399,6 +6435,640 @@
         ]
       }
     },
+    "/api/v1/admin/fabrics": {
+      "get": {
+        "operationId": "AdminFabricController_list_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FabricResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List every fabric including hidden ones (STAFF/ADMIN)",
+        "tags": [
+          "Admin CMS — Fabrics"
+        ]
+      },
+      "post": {
+        "operationId": "AdminFabricController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFabricDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FabricResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Fabric code already exists"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a fabric with a visible palette color (ADMIN only)",
+        "tags": [
+          "Admin CMS — Fabrics"
+        ]
+      }
+    },
+    "/api/v1/admin/fabrics/{id}": {
+      "delete": {
+        "operationId": "AdminFabricController_remove_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Fabric not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Fabric is used by a product"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a fabric no product lists; a used fabric can only be hidden (ADMIN only)",
+        "tags": [
+          "Admin CMS — Fabrics"
+        ]
+      },
+      "get": {
+        "operationId": "AdminFabricController_findOne_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FabricResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Fabric not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read one fabric (STAFF/ADMIN)",
+        "tags": [
+          "Admin CMS — Fabrics"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminFabricController_update_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateFabricDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FabricResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Fabric not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Edit or hide a fabric; the code is immutable (ADMIN only)",
+        "tags": [
+          "Admin CMS — Fabrics"
+        ]
+      }
+    },
+    "/api/v1/admin/fabrics/{id}/image": {
+      "patch": {
+        "operationId": "AdminFabricImageController_set_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetFabricImageDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FabricResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Fabric not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Request is well-formed but cannot be processed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "A required external service is not configured or unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Attach an uploaded fabric image, or clear it with null (ADMIN only)",
+        "tags": [
+          "Admin CMS — Fabrics"
+        ]
+      }
+    },
+    "/api/v1/admin/fabrics/{id}/image/presign": {
+      "post": {
+        "operationId": "AdminFabricImageController_presign_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PresignFabricImageDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PresignedImageUploadResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Fabric not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "A required external service is not configured or unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Sign a fabric image upload (ADMIN only)",
+        "tags": [
+          "Admin CMS — Fabrics"
+        ]
+      }
+    },
     "/api/v1/admin/inventory/counts/{countId}/confirm": {
       "post": {
         "operationId": "InventoryController_confirmCount_v1",
@@ -5746,6 +7416,536 @@
         "summary": "Enable or disable a category content language (ADMIN only)",
         "tags": [
           "Admin CMS — Categories"
+        ]
+      }
+    },
+    "/api/v1/admin/lapel-styles": {
+      "get": {
+        "operationId": "AdminLapelStyleController_list_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StyleOptionResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List every lapel style including hidden ones (STAFF/ADMIN)",
+        "tags": [
+          "Admin CMS — Lapel & collar styles"
+        ]
+      },
+      "post": {
+        "operationId": "AdminLapelStyleController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStyleOptionDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StyleOptionResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a lapel style (ADMIN only)",
+        "tags": [
+          "Admin CMS — Lapel & collar styles"
+        ]
+      }
+    },
+    "/api/v1/admin/lapel-styles/{id}": {
+      "delete": {
+        "operationId": "AdminLapelStyleController_remove_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a lapel style (ADMIN only)",
+        "tags": [
+          "Admin CMS — Lapel & collar styles"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminLapelStyleController_update_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStyleOptionDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StyleOptionResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rename or hide a lapel style (ADMIN only)",
+        "tags": [
+          "Admin CMS — Lapel & collar styles"
+        ]
+      }
+    },
+    "/api/v1/admin/lapel-styles/{id}/image": {
+      "patch": {
+        "operationId": "AdminLapelStyleController_setImage_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetStyleOptionImageDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StyleOptionResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Request is well-formed but cannot be processed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "A required external service is not configured or unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Attach an uploaded model photo to a lapel style, or clear it with null (ADMIN only)",
+        "tags": [
+          "Admin CMS — Lapel & collar styles"
+        ]
+      }
+    },
+    "/api/v1/admin/lapel-styles/{id}/image/presign": {
+      "post": {
+        "operationId": "AdminLapelStyleController_presign_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PresignStyleOptionImageDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PresignedImageUploadResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "A required external service is not configured or unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Sign a model photo upload for a lapel style (ADMIN only)",
+        "tags": [
+          "Admin CMS — Lapel & collar styles"
         ]
       }
     },
@@ -6239,6 +8439,102 @@
           }
         ],
         "summary": "Archive a product instead of deleting it; idempotent (ADMIN only)",
+        "tags": [
+          "Admin CMS — Products"
+        ]
+      }
+    },
+    "/api/v1/admin/products/{id}/fabrics": {
+      "put": {
+        "operationId": "AdminProductFabricController_set_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetProductFabricsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductFabricsResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Unknown or hidden fabric, or an ACTIVE product would lose its last valid offering"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Product not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Replace a product's fabric list; new fabrics must be visible (ADMIN only)",
         "tags": [
           "Admin CMS — Products"
         ]
@@ -10691,6 +12987,78 @@
         ]
       }
     },
+    "/api/v1/fabrics": {
+      "get": {
+        "operationId": "FabricController_list_v1",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "season",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/FabricSeason"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pattern",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/FabricPattern"
+            }
+          },
+          {
+            "description": "Color code of the shared palette (BR-CAT-11)",
+            "in": "query",
+            "name": "color",
+            "required": false,
+            "schema": {
+              "example": "NAVY",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FabricResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "summary": "List visible fabrics, filtered by season, pattern and color code (public)",
+        "tags": [
+          "Storefront — Fabrics"
+        ]
+      }
+    },
     "/api/v1/health/live": {
       "get": {
         "operationId": "HealthController_live_v1",
@@ -11805,6 +14173,18 @@
     {
       "description": "Manage shared size lists and color palettes — writes gated to ADMIN",
       "name": "Admin CMS — Sizes & Colors"
+    },
+    {
+      "description": "Visible bespoke fabrics, filtered by season, pattern and color",
+      "name": "Storefront — Fabrics"
+    },
+    {
+      "description": "Bespoke fabrics with one palette color and one image; hide only once used — reads STAFF/ADMIN, writes ADMIN",
+      "name": "Admin CMS — Fabrics"
+    },
+    {
+      "description": "Bespoke lapel styles (jackets, suits) and collar styles (shirts) with a model photo — reads STAFF/ADMIN, writes ADMIN",
+      "name": "Admin CMS — Lapel & collar styles"
     },
     {
       "description": "Size chart per garment type and gender (MEN/WOMEN, no SUIT), one row per size in cm — reads STAFF/ADMIN, writes ADMIN",

@@ -24,6 +24,13 @@ export interface SizeFixtureOptions {
   sortOrder?: number;
 }
 
+export interface FabricFixtureOptions {
+  colorId?: string;
+  isHidden?: boolean;
+  season?: 'SPRING_SUMMER' | 'AUTUMN_WINTER' | 'ALL_SEASON';
+  pattern?: 'SOLID' | 'STRIPE' | 'CHECK' | 'HERRINGBONE' | 'OTHER';
+}
+
 export interface ProductRecordOptions {
   categoryId?: string;
   garmentType?: GarmentType | null;
@@ -60,7 +67,7 @@ export async function deleteCategoriesByNamePrefix(prisma: PrismaService, prefix
 }
 
 /**
- * Danh mục, size, màu (Prisma, mã duy nhất) và Sản phẩm `ACTIVE` kèm Biến thể (qua API admin), có đặt tồn kho.
+ * Danh mục, size, màu, Vải (Prisma, mã duy nhất) và Sản phẩm `ACTIVE` kèm Biến thể (qua API admin), có đặt tồn kho.
  * Nhớ mọi id đã tạo; `cleanup()` xoá theo thứ tự khoá ngoại. Đơn, quote, giỏ do spec tự dọn trước.
  */
 export class CatalogFixtures {
@@ -69,6 +76,7 @@ export class CatalogFixtures {
   private readonly categoryIds: string[] = [];
   private readonly sizeIds: string[] = [];
   private readonly colorIds: string[] = [];
+  private readonly fabricIds: string[] = [];
 
   constructor(
     private readonly app: INestApplication,
@@ -124,6 +132,38 @@ export class CatalogFixtures {
     });
     this.colorIds.push(color.id);
     return color.id;
+  }
+
+  /** Vải ghi thẳng qua Prisma (len Super 110, 260 g/m), mặc định hiện, màu mới; trả id. */
+  async fabric(options: FabricFixtureOptions = {}): Promise<string> {
+    const fabric = await this.prisma.fabric.create({
+      data: {
+        code: this.code('F'),
+        name: `${this.prefix} fabric`,
+        composition: '100% len',
+        superGrade: 110,
+        weightGramsPerMeter: 260,
+        pattern: options.pattern ?? 'SOLID',
+        season: options.season ?? 'ALL_SEASON',
+        source: 'IN_STORE',
+        colorId: options.colorId ?? (await this.color()),
+        isHidden: options.isHidden ?? false,
+      },
+    });
+    this.fabricIds.push(fabric.id);
+    return fabric.id;
+  }
+
+  /** Một Vải đang hiện mới, gắn vào danh sách Vải của Sản phẩm (BR-CAT-20.3: May đo hợp lệ cần nó). Trả id Vải. */
+  async listFabric(productId: string): Promise<string> {
+    const fabricId = await this.fabric();
+    await this.prisma.productFabric.create({ data: { productId, fabricId } });
+    return fabricId;
+  }
+
+  /** Ghi nhớ một Vải spec tạo qua API để `cleanup()` xoá. */
+  trackFabric(fabricId: string): void {
+    this.fabricIds.push(fabricId);
   }
 
   /** `count` ảnh chung (không màu) của Sản phẩm, ghi thẳng qua Prisma; ảnh đầu là ảnh chính. Trả id ảnh. */
@@ -189,10 +229,12 @@ export class CatalogFixtures {
     await this.prisma.salePrice.deleteMany({ where: { variantId } });
     await this.prisma.inventory.deleteMany({ where: { variantId } });
     await this.prisma.productVariant.deleteMany({ where: { id: variantId } });
+    await this.prisma.productFabric.deleteMany({ where: { OR: [{ productId: { in: this.productIds } }, { fabricId: { in: this.fabricIds } }] } });
     await this.prisma.productImage.deleteMany({ where: { productId: { in: this.productIds } } });
     await this.prisma.product.deleteMany({ where: { id: { in: this.productIds } } });
     await this.prisma.sizeChartValue.deleteMany({ where: { sizeId: { in: this.sizeIds } } });
     await this.prisma.size.deleteMany({ where: { id: { in: this.sizeIds } } });
+    await this.prisma.fabric.deleteMany({ where: { id: { in: this.fabricIds } } });
     await this.prisma.color.deleteMany({ where: { id: { in: this.colorIds } } });
     await this.prisma.category.deleteMany({ where: { id: { in: this.categoryIds } } });
   }

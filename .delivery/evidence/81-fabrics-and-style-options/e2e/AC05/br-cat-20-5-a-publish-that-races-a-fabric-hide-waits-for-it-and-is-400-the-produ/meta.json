@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "BR-CAT-20.5: a publish that races a fabric hide waits for it and is 400; the product stays DRAFT [TC-FAB-007]",
+  "title": "BR-CAT-20.5: a publish that races a fabric hide waits for it and is 400; the product stays DRAFT [TC-FAB-007]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.5,
+  "files": [],
+  "collectedAt": "2026-12-19T07:59:46.714Z"
+}

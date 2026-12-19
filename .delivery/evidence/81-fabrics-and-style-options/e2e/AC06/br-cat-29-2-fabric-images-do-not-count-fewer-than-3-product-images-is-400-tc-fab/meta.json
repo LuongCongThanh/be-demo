@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "BR-CAT-29.2: fabric images do not count; fewer than 3 product images is 400 [TC-FAB-008]",
+  "title": "BR-CAT-29.2: fabric images do not count; fewer than 3 product images is 400 [TC-FAB-008]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-19T07:59:46.714Z"
+}

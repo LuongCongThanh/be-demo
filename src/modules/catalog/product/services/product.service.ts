@@ -10,19 +10,30 @@ import type { PricedProduct, ProductSearch } from '#src/modules/catalog/product/
 import type { ProductResponseDto } from '#src/modules/catalog/product/api/dto/product-response.dto.js';
 import { toProductResponse } from '#src/modules/catalog/product/api/mappers/product-offering.mapper.js';
 import { readyToWearStats } from '#src/modules/catalog/product/services/ready-to-wear-stats.util.js';
+import { AdminProductFabricService } from '#src/modules/catalog/product/services/admin-product-fabric.service.js';
+import { toFabricResponse } from '#src/modules/catalog/fabric/api/mappers/fabric.mapper.js';
+import { bespokeOptionSet } from '#src/modules/catalog/product/models/bespoke-options.js';
+import type { Product } from '#src/modules/catalog/product/models/product.model.js';
+import type { BespokeOptionsResponseDto, StorefrontBespokeResponseDto } from '#src/modules/catalog/product/api/dto/bespoke-options-response.dto.js';
+import { toStyleOptionResponse } from '#src/modules/catalog/style-option/api/mappers/style-option.mapper.js';
+import { StyleOptionService } from '#src/modules/catalog/style-option/services/style-option.service.js';
 import type { ImageResponseDto } from '#src/modules/catalog/product/api/dto/image-response.dto.js';
 import { toImageResponse } from '#src/modules/catalog/product/api/mappers/product-image.mapper.js';
 import type { VariantResponseDto } from '#src/modules/catalog/product/api/dto/variant-response.dto.js';
 import { toVariantResponse } from '#src/modules/catalog/product/api/mappers/variant-response.mapper.js';
 import type { StorefrontVariantResponseDto } from '#src/modules/catalog/product/storefront/dto/storefront-product-detail-response.dto.js';
 
-type ProductDetail = ProductResponseDto & { variants: StorefrontVariantResponseDto[]; images: ImageResponseDto[] };
+type ProductDetail = ProductResponseDto & {
+  bespoke: StorefrontBespokeResponseDto;
+  variants: StorefrontVariantResponseDto[];
+  images: ImageResponseDto[];
+};
 export type ProductListItem = ProductResponseDto & Omit<PricedProduct, 'id'> & { imageUrl: string | null };
 
 /**
  * Storefront (công khai): chỉ thấy sản phẩm ACTIVE cùng biến thể ACTIVE.
  * DRAFT/ARCHIVED → 404 như không tồn tại. Back-office đọc qua
- * AdminProductService.
+ * AdminProductService. Cũng là service công khai của feature cho feature khác (`assertFabricHideAllowed`).
  */
 @Injectable()
 export class ProductService {
@@ -31,7 +42,14 @@ export class ProductService {
     private readonly pricing: PricingService,
     private readonly storage: ImageStorage,
     private readonly inventory: InventoryService,
+    private readonly productFabrics: AdminProductFabricService,
+    private readonly styles: StyleOptionService,
   ) {}
+
+  /** BR-CAT-20.5 cho feature fabric: gọi trong giao dịch, sau khi Vải đã ghi ẩn; xem `AdminProductFabricService`. */
+  assertFabricHideAllowed(fabricId: string): Promise<void> {
+    return this.productFabrics.assertFabricHideAllowed(fabricId);
+  }
 
   /** Lọc, tìm kiếm, sắp xếp: xem `productSearchSql`. */
   async findAll(query: ProductSearch & { page: number; limit: number }): Promise<Paginated<ProductListItem>> {
@@ -79,10 +97,28 @@ export class ProductService {
     const sellable = product.readyToWearEnabled ? product.variants : [];
     const variants = await this.withEffectivePrices(sellable.map(toVariantResponse));
     const stats = product.readyToWearEnabled ? await readyToWearStats(this.inventory, variants, (variant) => variant.effectivePrice) : undefined;
+    const response = toProductResponse(product, stats);
     return {
-      ...toProductResponse(product, stats),
+      ...response,
+      bespoke: { ...response.bespoke, options: product.bespokeEnabled ? await this.bespokeOptions(product) : null },
       variants,
       images: product.images.map((image) => toImageResponse(image, this.storage)),
+    };
+  }
+
+  /** US-104 AC4, BR-CAT-25.1: chỉ mục đang hiện; Vải lấy từ danh sách của Sản phẩm. */
+  private async bespokeOptions(product: Product): Promise<BespokeOptionsResponseDto> {
+    const { fits, styleKind } = bespokeOptionSet(product.garmentType);
+    const [fabrics, styles] = await Promise.all([
+      this.products.findVisibleFabrics(product.id),
+      styleKind ? this.styles.listVisible(styleKind) : null,
+    ]);
+    const styleResponses = styles?.map((style) => toStyleOptionResponse(style, this.storage)) ?? null;
+    return {
+      fabrics: fabrics.map((fabric) => toFabricResponse(fabric, this.storage)),
+      fits,
+      lapelStyles: styleKind === 'LAPEL' ? styleResponses : null,
+      collarStyles: styleKind === 'COLLAR' ? styleResponses : null,
     };
   }
 

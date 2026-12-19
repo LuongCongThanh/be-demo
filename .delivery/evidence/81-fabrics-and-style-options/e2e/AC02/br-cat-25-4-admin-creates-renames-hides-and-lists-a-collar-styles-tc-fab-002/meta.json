@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "BR-CAT-25.4: ADMIN creates, renames, hides and lists a collar-styles [TC-FAB-002]",
+  "title": "BR-CAT-25.4: ADMIN creates, renames, hides and lists a collar-styles [TC-FAB-002]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-19T07:59:46.714Z"
+}

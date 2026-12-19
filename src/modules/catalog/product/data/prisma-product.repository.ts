@@ -10,10 +10,13 @@ import {
   type AdminProductFilter,
   type NewProduct,
   type NewVariant,
+  type AdminProductWithDetails,
   type ProductChanges,
+  type PublishCounts,
+  type PublishCountsInput,
   type VariantChanges,
 } from '#src/modules/catalog/product/services/contracts/product.repository.js';
-import type { Product, ProductVariant, ProductWithDetails, VariantWithOptions } from '#src/modules/catalog/product/models/product.model.js';
+import type { Product, ProductVariant, VariantWithOptions } from '#src/modules/catalog/product/models/product.model.js';
 import { IMAGE_ORDER, VARIANT_INCLUDE, VARIANT_ORDER } from '#src/modules/catalog/product/data/product-prisma.js';
 
 @Injectable()
@@ -43,14 +46,18 @@ export class PrismaProductRepository extends ProductRepository {
     return this.txHost.tx.product.findUnique({ where: { id } });
   }
 
-  findWithDetails(id: string): Promise<ProductWithDetails | null> {
-    return this.txHost.tx.product.findUnique({
+  async findWithDetails(id: string): Promise<AdminProductWithDetails | null> {
+    const found = await this.txHost.tx.product.findUnique({
       where: { id },
       include: {
         variants: { include: VARIANT_INCLUDE, orderBy: [...VARIANT_ORDER] },
         images: { orderBy: [...IMAGE_ORDER] },
+        fabrics: { select: { fabricId: true }, orderBy: { createdAt: 'asc' } },
       },
     });
+    if (!found) return null;
+    const { fabrics, ...product } = found;
+    return { ...product, fabricIds: fabrics.map((row) => row.fabricId) };
   }
 
   update(id: string, changes: ProductChanges): Promise<Product> {
@@ -110,8 +117,17 @@ export class PrismaProductRepository extends ProductRepository {
     await this.txHost.tx.$queryRaw`SELECT id FROM products WHERE id = ${productId}::uuid FOR UPDATE`;
   }
 
-  countActiveVariants(productId: string): Promise<number> {
-    return this.txHost.tx.productVariant.count({ where: { productId, status: 'ACTIVE' } });
+  async publishCounts({ id: productId, readyToWearEnabled, bespokeEnabled }: PublishCountsInput): Promise<PublishCounts> {
+    if (bespokeEnabled) {
+      // Khoá chia sẻ mọi Vải của Sản phẩm trước khi đếm: lệnh ẩn Vải đang chạy phải commit trước, lệnh ẩn tới sau phải chờ (BR-CAT-20.5).
+      await this.txHost.tx
+        .$queryRaw`SELECT f.id FROM fabrics f JOIN product_fabrics pf ON pf.fabric_id = f.id WHERE pf.product_id = ${productId}::uuid FOR SHARE OF f`;
+    }
+    const [activeVariants, visibleFabrics] = await Promise.all([
+      readyToWearEnabled ? this.txHost.tx.productVariant.count({ where: { productId, status: 'ACTIVE' } }) : 0,
+      bespokeEnabled ? this.txHost.tx.productFabric.count({ where: { productId, fabric: { isHidden: false } } }) : 0,
+    ]);
+    return { activeVariants, visibleFabrics };
   }
 
   async countImages(productId: string, excludeImageId?: string): Promise<number> {

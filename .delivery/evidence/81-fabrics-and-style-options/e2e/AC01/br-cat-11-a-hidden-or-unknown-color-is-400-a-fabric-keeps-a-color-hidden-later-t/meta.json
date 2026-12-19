@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "BR-CAT-11: a hidden or unknown color is 400; a fabric keeps a color hidden later [TC-FAB-001]",
+  "title": "BR-CAT-11: a hidden or unknown color is 400; a fabric keeps a color hidden later [TC-FAB-001]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-19T07:59:46.714Z"
+}

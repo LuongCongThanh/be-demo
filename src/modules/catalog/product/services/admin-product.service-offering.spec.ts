@@ -32,6 +32,8 @@ function setup() {
     category: { findUnique: vi.fn().mockResolvedValue({ id: 'cat' }), count: vi.fn().mockResolvedValue(0) },
     inventory: { findMany: vi.fn().mockResolvedValue([]) },
     productVariant: { count: vi.fn().mockResolvedValue(1) },
+    // BR-CAT-20.3 (ticket 81): May đo hợp lệ cần một Vải đang hiện trong danh sách.
+    productFabric: { count: vi.fn().mockResolvedValue(1) },
     productImage: { findMany: vi.fn().mockResolvedValue(imageKeys(3)) },
     $transaction: vi.fn((fn: (t: unknown) => unknown) => fn(prisma)),
     $queryRaw: vi.fn().mockResolvedValue([]),
@@ -107,13 +109,14 @@ describe('AdminProductService — offerings and optional weight (ADR 0019)', () 
       ...row({ bespokeEnabled: true, bespokePriceFrom: 9n }),
       variants: [variant('v1', 'ACTIVE', 200_000n), variant('v2', 'ACTIVE', 100_000n), variant('v3', 'ARCHIVED', 1n)],
       images: [],
+      fabrics: [],
     });
     h.prisma.inventory.findMany.mockResolvedValue([{ variantId: 'v1', quantity: 0, reservedQuantity: 0 }]);
 
     const detail = await h.admin.findOne('p1');
 
     expect(detail.readyToWear).toEqual({ enabled: true, minPrice: 100_000, maxPrice: 200_000, inStock: false });
-    expect(detail.bespoke).toEqual({ enabled: true, priceFrom: 9 });
+    expect(detail.bespoke).toEqual({ enabled: true, priceFrom: 9, fabricIds: [] });
     expect(h.prisma.inventory.findMany).toHaveBeenCalledWith({ where: { variantId: { in: ['v1', 'v2'] } } });
   });
 
@@ -122,6 +125,7 @@ describe('AdminProductService — offerings and optional weight (ADR 0019)', () 
       ...row({ readyToWearEnabled: false, bespokeEnabled: true, bespokePriceFrom: 1n }),
       variants: [],
       images: [],
+      fabrics: [],
     });
 
     const detail = await h.admin.findOne('p1');

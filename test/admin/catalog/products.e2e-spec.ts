@@ -64,6 +64,8 @@ describe('Products — Admin CMS (e2e)', () => {
     await prisma.productVariant.deleteMany({ where });
     await prisma.product.deleteMany({ where: { name: { startsWith: TEST_NAME_PREFIX } } });
     await prisma.size.deleteMany({ where: { code: { startsWith: CODE_PREFIX } } });
+    // Vải của `catalog.listFabric` (cùng tiền tố) giữ FK tới màu; danh sách Vải đã xoá theo Sản phẩm.
+    await prisma.fabric.deleteMany({ where: { code: { startsWith: CODE_PREFIX } } });
     await prisma.color.deleteMany({ where: { code: { startsWith: CODE_PREFIX } } });
     await prisma.category.deleteMany({ where: { name: { startsWith: TEST_NAME_PREFIX } } });
     await prisma.user.deleteMany({ where: { email: { endsWith: TEST_EMAIL_DOMAIN } } });
@@ -574,7 +576,8 @@ describe('Products — Admin CMS (e2e)', () => {
 
       expect(detail.body.variants).toEqual([]);
       expect(detail.body.readyToWear).toEqual({ enabled: false, minPrice: null, maxPrice: null, inStock: null });
-      expect(detail.body.bespoke).toEqual({ enabled: true, priceFrom: 1_000_000 });
+      // Ticket 81 (BR-CAT-25.2): chi tiết Back-office có thêm danh sách Vải.
+      expect(detail.body.bespoke).toEqual({ enabled: true, priceFrom: 1_000_000, fabricIds: [] });
       const list = await request(server()).get(`/api/v1/admin/products?limit=100`).set(auth(adminToken)).expect(200);
       expect(list.body.data.find((p: { id: string }) => p.id === created.body.id).bespoke.priceFrom).toBe(1_000_000);
     });
@@ -624,6 +627,7 @@ describe('Products — Admin CMS (e2e)', () => {
     async function activeBespokeOnly() {
       const created = await create({ readyToWear: { enabled: false }, bespoke: { enabled: true, priceFrom: 3_500_000 } }).expect(201);
       await addImages(created.body.id, 3);
+      await catalog.listFabric(created.body.id);
       await setStatus(created.body.id, 'ACTIVE').expect(200);
       return created.body.id as string;
     }
@@ -676,6 +680,7 @@ describe('Products — Admin CMS (e2e)', () => {
 
     it('BR-CAT-20.5: a second valid offering lets the first one be turned off or cleared [TC-OFFER-005]', async () => {
       const both = await createProduct({ bespoke: { enabled: true, priceFrom: 2_000_000 } });
+      await catalog.listFabric(both.id);
       await publish(both.id);
 
       await patchProduct(both.id, { weightGrams: null }).expect(200);
@@ -697,6 +702,7 @@ describe('Products — Admin CMS (e2e)', () => {
       await variantAction(product.id, only.id, 'unarchive').expect(200);
 
       const both = await createProduct({ bespoke: { enabled: true, priceFrom: 1_000_000 } });
+      await catalog.listFabric(both.id);
       const bothVariant = await createVariant(both.id);
       await publish(both.id);
       await variantAction(both.id, bothVariant.id, 'archive').expect(200);

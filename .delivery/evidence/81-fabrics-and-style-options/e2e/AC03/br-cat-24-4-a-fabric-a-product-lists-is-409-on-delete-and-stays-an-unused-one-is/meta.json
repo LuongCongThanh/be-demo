@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "BR-CAT-24.4: a fabric a product lists is 409 on delete and stays; an unused one is deleted [TC-FAB-003]",
+  "title": "BR-CAT-24.4: a fabric a product lists is 409 on delete and stays; an unused one is deleted [TC-FAB-003]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-19T07:59:46.714Z"
+}

@@ -13,7 +13,7 @@ import { format, resolveConfig } from 'prettier';
 
 /** Features of the multi-feature modules (each repeats the layout inside `src/modules/<module>/<feature>/`). */
 export const MODULE_FEATURES: Record<string, string[]> = {
-  catalog: ['category', 'product', 'product-option', 'size-chart', 'pricing'],
+  catalog: ['category', 'product', 'product-option', 'size-chart', 'pricing', 'fabric', 'style-option'],
   administration: ['compliance'],
 };
 

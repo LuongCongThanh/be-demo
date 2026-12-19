@@ -58,8 +58,11 @@ describe('Products — Storefront (e2e)', () => {
     await prisma.productVariant.deleteMany({ where });
     await prisma.product.deleteMany({ where: { name: { startsWith: TEST_NAME_PREFIX } } });
     await prisma.size.deleteMany({ where: { code: { startsWith: CODE_PREFIX } } });
+    // Vải của `catalog.listFabric` (cùng tiền tố) giữ FK tới màu; danh sách Vải đã xoá theo Sản phẩm.
+    await prisma.fabric.deleteMany({ where: { code: { startsWith: CODE_PREFIX } } });
     await prisma.color.deleteMany({ where: { code: { startsWith: CODE_PREFIX } } });
     await prisma.category.deleteMany({ where: { name: { startsWith: TEST_NAME_PREFIX } } });
+    await prisma.styleOption.deleteMany({ where: { name: { startsWith: TEST_NAME_PREFIX } } });
     await prisma.user.deleteMany({ where: { email: { endsWith: TEST_EMAIL_DOMAIN } } });
     await app.close();
   });
@@ -202,17 +205,90 @@ describe('Products — Storefront (e2e)', () => {
         readyToWear: { enabled: false },
         bespoke: { enabled: true, priceFrom: 2_000_000 },
       });
+      await catalog.listFabric(product.id);
       await publish(product.id);
 
       const res = await detail(product.id);
 
       expect(res.body.readyToWear).toEqual({ enabled: false, minPrice: null, maxPrice: null, inStock: null });
-      expect(res.body.bespoke).toEqual({ enabled: true, priceFrom: 2_000_000 });
+      // Ticket 81 (US-104 AC4): không Loại trang phục thì tuỳ chọn May đo chỉ có Vải (Q13).
+      expect(res.body.bespoke).toMatchObject({ enabled: true, priceFrom: 2_000_000, options: { fits: null, lapelStyles: null, collarStyles: null } });
+      expect(res.body.bespoke.options.fabrics).toHaveLength(1);
       expect(res.body.variants).toEqual([]);
       const bySlug = await request(server())
         .get(`/api/v1/products/slug/${res.body.slug as string}`)
         .expect(200);
       expect(bySlug.body.bespoke.enabled).toBe(true);
+    });
+  });
+
+  describe('bespoke options (BR-CAT-25.1, US-104 AC4)', () => {
+    const styles: Record<string, string> = {};
+
+    beforeAll(async () => {
+      const style = async (kind: 'LAPEL' | 'COLLAR', isHidden = false) =>
+        (await prisma.styleOption.create({ data: { kind, name: `${TEST_NAME_PREFIX} ${kind} ${seq++}`, isHidden } })).id;
+      styles.lapel = await style('LAPEL');
+      styles.hiddenLapel = await style('LAPEL', true);
+      styles.collar = await style('COLLAR');
+    });
+
+    /** Sản phẩm `ACTIVE` chỉ May đo, Giới tính Nam, có một Vải hiện và một Vải ẩn trong danh sách. */
+    async function bespokeProduct(garmentType: string) {
+      const product = await createProduct({
+        weightGrams: undefined,
+        gender: 'MEN',
+        garmentType,
+        readyToWear: { enabled: false },
+        bespoke: { enabled: true, priceFrom: 5_000_000 },
+      });
+      const visible = await catalog.listFabric(product.id);
+      const hidden = await catalog.listFabric(product.id);
+      await prisma.fabric.update({ where: { id: hidden }, data: { isHidden: true } });
+      await publish(product.id);
+      return { id: product.id, visible, hidden };
+    }
+
+    const ids = (items: { id: string }[] | null) => (items ?? []).map((item) => item.id);
+    const detail = (id: string) => request(server()).get(`/api/v1/products/${id}`).expect(200);
+
+    it.each(['JACKET', 'SUIT'])(
+      'BR-CAT-25.1: a bespoke %s offers visible fabrics, the three fits and visible lapel styles [TC-FAB-009]',
+      async (garmentType) => {
+        const product = await bespokeProduct(garmentType);
+        const { options } = (await detail(product.id)).body.bespoke;
+
+        expect(ids(options.fabrics)).toEqual([product.visible]);
+        expect(options.fits).toEqual(['SLIM', 'REGULAR', 'LOOSE']);
+        expect(ids(options.lapelStyles)).toContain(styles.lapel);
+        expect(ids(options.lapelStyles)).not.toContain(styles.hiddenLapel);
+        expect(ids(options.lapelStyles)).not.toContain(styles.collar);
+        expect(options.collarStyles).toBeNull();
+        for (const fabric of options.fabrics) {
+          expect(Object.keys(fabric)).not.toEqual(expect.arrayContaining([expect.stringMatching(/^(meters|stock|quantity|stockMeters)$/)]));
+        }
+      },
+    );
+
+    it('BR-CAT-25.1: a bespoke shirt offers collar styles, not lapel styles [TC-FAB-009]', async () => {
+      const product = await bespokeProduct('SHIRT');
+      const { options } = (await detail(product.id)).body.bespoke;
+      expect(ids(options.collarStyles)).toContain(styles.collar);
+      expect(options.lapelStyles).toBeNull();
+    });
+
+    it.each(['TROUSERS', 'WAISTCOAT'])('BR-CAT-25.1: bespoke %s offers fabrics and fits only [TC-FAB-009]', async (garmentType) => {
+      const product = await bespokeProduct(garmentType);
+      const { options } = (await detail(product.id)).body.bespoke;
+      expect(options).toMatchObject({ fits: ['SLIM', 'REGULAR', 'LOOSE'], lapelStyles: null, collarStyles: null });
+      expect(ids(options.fabrics)).toEqual([product.visible]);
+    });
+
+    it('BR-CAT-25.1: a ready-to-wear-only product returns bespoke options null [TC-FAB-009]', async () => {
+      const product = await createProduct();
+      await createVariant(product.id);
+      await publish(product.id);
+      expect((await detail(product.id)).body.bespoke).toEqual({ enabled: false, priceFrom: null, options: null });
     });
   });
 

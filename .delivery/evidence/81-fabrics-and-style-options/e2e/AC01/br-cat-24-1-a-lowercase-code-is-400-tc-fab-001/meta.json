@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "BR-CAT-24.1: a lowercase code is 400 [TC-FAB-001]",
+  "title": "BR-CAT-24.1: a lowercase code is 400 [TC-FAB-001]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-19T07:59:46.714Z"
+}

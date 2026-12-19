@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "BR-CAT-28.2: a bespoke DRAFT saves and edits without any fabric [TC-FAB-008]",
+  "title": "BR-CAT-28.2: a bespoke DRAFT saves and edits without any fabric [TC-FAB-008]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-19T07:59:46.714Z"
+}
