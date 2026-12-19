@@ -2,7 +2,7 @@
 name: delivering-tickets-be-demo
 description: Deliver or resume one be-demo ticket end to end, spec through PR, by running the shared delivering-tickets skill with this repository's rules on top. Use it instead of delivering-tickets whenever the user names a ticket to work on in this repository ("làm ticket 104", "làm tiếp #45", "deliver docs/supporting/plan/tasks/todo/<file>.md"). A code review with no ticket to deliver is out of scope.
 argument-hint: <ticket-url-or-key-or-file> [spec|plan|code|test-real|verify|review|ship|done] [--lite|--full] [--onboard] | --update
-version: 0.2.2
+version: 0.2.3
 ---
 
 # delivering-tickets-be-demo
@@ -12,7 +12,7 @@ The **base** skill `delivering-tickets` holds the whole flow: phases, gates, sta
 ## Base
 
 1. The base lives at `~/.agents/skills/delivering-tickets/` (Windows: `%USERPROFILE%\.agents\skills\delivering-tickets\`). Read its `SKILL.md` and run it as written, with `<skill>` meaning that folder, never this one.
-2. Its frontmatter `version` must be 0.2.2 or newer. Folder missing → ask the user to install the base globally and start again:
+2. Its frontmatter `version` must be 0.5.0 or newer. Folder missing → ask the user to install the base globally and start again:
 
    ```bash
    curl -fsSL https://raw.githubusercontent.com/LuongCongThanh/delivery-ticket/main/install.sh | bash

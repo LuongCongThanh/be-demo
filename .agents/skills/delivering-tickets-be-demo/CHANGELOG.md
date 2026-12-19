@@ -2,6 +2,12 @@
 
 All changes to this skill. Versions follow semver; the `version` in `SKILL.md` frontmatter matches the latest entry.
 
+## 0.2.3
+
+### Changed: runs on delivering-tickets 0.5.0
+
+- Needs the base skill 0.5.0 or newer. The latest base adds project-script verification at gates, required verification previews and full outcomes, role-restricted delegation, and cross-agent handoff checks.
+
 ## 0.2.2
 
 ### Changed: rules already in the project docs are pointed to, not repeated
