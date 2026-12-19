@@ -24,6 +24,8 @@ import type { ProductResponseDto } from '#src/modules/catalog/product/api/dto/pr
 import { toProductResponse } from '#src/modules/catalog/product/api/mappers/product-offering.mapper.js';
 import { toOfferingColumns, type OfferingsInput } from '#src/modules/catalog/product/models/product-offering-input.rules.js';
 import { readyToWearStats } from '#src/modules/catalog/product/services/ready-to-wear-stats.util.js';
+import type { SuitComponentLink } from '#src/modules/catalog/product/models/suit.rules.js';
+import { AdminSuitService } from '#src/modules/catalog/product/services/admin-suit.service.js';
 import type { ImageResponseDto } from '#src/modules/catalog/product/api/dto/image-response.dto.js';
 import { toImageResponse } from '#src/modules/catalog/product/api/mappers/product-image.mapper.js';
 import type { VariantResponseDto } from '#src/modules/catalog/product/api/dto/variant-response.dto.js';
@@ -33,6 +35,7 @@ export type ProductDetail = ProductResponseDto & {
   bespoke: ProductResponseDto['bespoke'] & { fabricIds: string[] };
   variants: VariantResponseDto[];
   images: ImageResponseDto[];
+  suitComponents: SuitComponentLink[];
 };
 /** Body tạo: các cột Phương thức bán đi qua `readyToWear` / `bespoke`. */
 export type CreateProductInput = Omit<NewProduct, 'slug' | 'readyToWearEnabled' | 'bespokeEnabled' | 'bespokePriceFrom'> & OfferingsInput;
@@ -55,6 +58,7 @@ export class AdminProductService {
     private readonly categories: CategoryService,
     private readonly transactionRunner: TransactionRunner,
     private readonly inventory: InventoryService,
+    private readonly suits: AdminSuitService,
   ) {}
 
   /** Gán Sản phẩm chỉ vào Danh mục lá, dưới khoá cây Danh mục (ADR 0033). */
@@ -85,7 +89,7 @@ export class AdminProductService {
     if (!found) {
       throw new NotFoundError(`Product #${id} not found`);
     }
-    const { fabricIds, ...product } = found;
+    const { fabricIds, suitComponents, ...product } = found;
     const variants = product.variants.map(toVariantResponse);
     const stats = product.readyToWearEnabled ? await readyToWearStats(this.inventory, variants, (variant) => variant.price) : undefined;
     const response = toProductResponse(product, stats);
@@ -94,6 +98,7 @@ export class AdminProductService {
       bespoke: { ...response.bespoke, fabricIds },
       variants,
       images: product.images.map((image) => toImageResponse(image, this.storage)),
+      suitComponents,
     };
   }
 
@@ -116,7 +121,9 @@ export class AdminProductService {
     const { status, readyToWear, bespoke, ...fields } = dto;
     const changes: ProductChanges = { ...fields, ...toOfferingColumns({ readyToWear, bespoke }), ...this.statusChange(current, status) };
     const garmentType = dto.garmentType === undefined ? current.garmentType : dto.garmentType;
-    assertGarmentGender({ garmentType, gender: dto.gender ?? current.gender });
+    const gender = dto.gender ?? current.gender;
+    assertGarmentGender({ garmentType, gender });
+    await this.suits.assertGarmentChangeAllowed(current, { garmentType, gender });
     const next: Product = {
       ...current,
       status: changes.status ?? current.status,
@@ -132,7 +139,10 @@ export class AdminProductService {
     if (dto.name) {
       changes.slug = await this.uniqueSlug(dto.name, id);
     }
-    return this.products.update(id, changes);
+    const updated = await this.products.update(id, changes);
+    // BR-CAT-20.5: món của Bộ vest `ACTIVE` không được làm Bộ vest mất Phương thức bán hợp lệ cuối (Q9).
+    if (changes.status || touchesPublishConditions(dto)) await this.suits.assertSuitsStillPublishable(id);
+    return updated;
   }
 
   /**
@@ -170,7 +180,9 @@ export class AdminProductService {
     if (current.status === status) return current;
     const changes = this.statusChange(current, status);
     await this.assertPublishState({ ...current, status }, current.status);
-    return this.products.update(id, changes);
+    const updated = await this.products.update(id, changes);
+    await this.suits.assertSuitsStillPublishable(id);
+    return updated;
   }
 
   /**

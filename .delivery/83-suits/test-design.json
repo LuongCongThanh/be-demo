@@ -1,0 +1,342 @@
+{
+  "acs": [
+    {
+      "id": "AC01",
+      "traits": [
+        "business-rule",
+        "validation",
+        "multi-condition",
+        "endpoint-change"
+      ],
+      "layers": [
+        "unit",
+        "component",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition",
+        "boundary-value",
+        "decision-table"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "one jacket + one trousers",
+            "jacket + trousers + waistcoat",
+            "draft with only a jacket",
+            "empty list"
+          ],
+          "invalid": [
+            "shirt",
+            "another suit",
+            "two jackets",
+            "gender differs",
+            "unknown product",
+            "target is not a suit",
+            "variant added to a suit"
+          ]
+        },
+        "boundary-value": [
+          {
+            "variable": "productIds length",
+            "points": [
+              "0",
+              "3",
+              "4"
+            ]
+          }
+        ],
+        "decision-table": {
+          "conditions": [
+            "garment type",
+            "slot already taken",
+            "gender"
+          ],
+          "rules": [
+            {
+              "when": {
+                "garment type": "JACKET",
+                "slot already taken": false,
+                "gender": "same"
+              },
+              "outcome": "linked"
+            },
+            {
+              "when": {
+                "garment type": "SHIRT",
+                "slot already taken": false,
+                "gender": "same"
+              },
+              "outcome": "400 wrong type"
+            },
+            {
+              "when": {
+                "garment type": "JACKET",
+                "slot already taken": true,
+                "gender": "same"
+              },
+              "outcome": "400 wrong count"
+            },
+            {
+              "when": {
+                "garment type": "TROUSERS",
+                "slot already taken": false,
+                "gender": "other"
+              },
+              "outcome": "400 gender"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "Admin links one jacket, one trousers and one waistcoat of the suit's gender; the admin detail returns them",
+        "A wrong garment type, a second jacket, more than 3 ids, another gender or an unknown id is 400",
+        "Adding a variant to a suit is 400; a linked component cannot change garment type or gender"
+      ]
+    },
+    {
+      "id": "AC02",
+      "traits": [
+        "business-rule",
+        "multi-condition"
+      ],
+      "layers": [
+        "unit",
+        "component"
+      ],
+      "techniques": [
+        "decision-table"
+      ],
+      "techniqueChecks": {
+        "decision-table": {
+          "conditions": [
+            "jacket",
+            "trousers"
+          ],
+          "rules": [
+            {
+              "when": {
+                "jacket": "active valid",
+                "trousers": "active valid"
+              },
+              "outcome": "ready-to-wear valid without weight or variants"
+            },
+            {
+              "when": {
+                "jacket": "missing",
+                "trousers": "active valid"
+              },
+              "outcome": "invalid: needs a jacket"
+            },
+            {
+              "when": {
+                "jacket": "active valid",
+                "trousers": "draft"
+              },
+              "outcome": "invalid: trousers not active"
+            },
+            {
+              "when": {
+                "jacket": "active, ready-to-wear invalid",
+                "trousers": "active valid"
+              },
+              "outcome": "invalid: jacket ready-to-wear invalid"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "A suit's ready-to-wear is valid when its jacket and trousers are ACTIVE with valid ready-to-wear, with no weight and no variants",
+        "A missing, non-active or invalid jacket or trousers makes it invalid"
+      ]
+    },
+    {
+      "id": "AC03",
+      "traits": [
+        "business-rule",
+        "workflow"
+      ],
+      "layers": [
+        "unit",
+        "component"
+      ],
+      "techniques": [
+        "state-transition"
+      ],
+      "techniqueChecks": {
+        "state-transition": {
+          "valid": [
+            {
+              "from": "DRAFT",
+              "event": "publish with jacket, trousers and 3 suit images",
+              "to": "ACTIVE",
+              "outcome": "200"
+            }
+          ],
+          "invalid": [
+            {
+              "from": "DRAFT",
+              "event": "publish ready-to-wear-only without trousers",
+              "outcome": "400"
+            },
+            {
+              "from": "DRAFT",
+              "event": "publish with 2 suit images though components have images",
+              "outcome": "400"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "A draft suit saves with incomplete links",
+        "Publishing a ready-to-wear-only suit missing a valid jacket or trousers is 400",
+        "Full links but fewer than 3 suit images is 400 even when the components have images"
+      ]
+    },
+    {
+      "id": "AC04",
+      "traits": [
+        "business-rule",
+        "multi-condition"
+      ],
+      "layers": [
+        "unit",
+        "component"
+      ],
+      "techniques": [
+        "decision-table"
+      ],
+      "techniqueChecks": {
+        "decision-table": {
+          "conditions": [
+            "operation on component",
+            "suit bespoke valid"
+          ],
+          "rules": [
+            {
+              "when": {
+                "operation on component": "archive trousers",
+                "suit bespoke valid": false
+              },
+              "outcome": "400"
+            },
+            {
+              "when": {
+                "operation on component": "disable jacket ready-to-wear",
+                "suit bespoke valid": false
+              },
+              "outcome": "400"
+            },
+            {
+              "when": {
+                "operation on component": "archive jacket's last variant",
+                "suit bespoke valid": false
+              },
+              "outcome": "400"
+            },
+            {
+              "when": {
+                "operation on component": "archive trousers",
+                "suit bespoke valid": true
+              },
+              "outcome": "200, suit stays ACTIVE bespoke-only"
+            },
+            {
+              "when": {
+                "operation on component": "archive waistcoat",
+                "suit bespoke valid": false
+              },
+              "outcome": "200"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "Archiving the trousers, disabling the jacket's ready-to-wear or archiving its last variant is 400 for an ACTIVE ready-to-wear-only suit",
+        "The same operation is allowed when the suit still has valid bespoke",
+        "Archiving a linked waistcoat is allowed"
+      ]
+    },
+    {
+      "id": "AC05",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit",
+        "component"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "A bespoke-only suit with a price from, a visible fabric and 3 images publishes; its detail lists lapel styles"
+      ]
+    },
+    {
+      "id": "AC06",
+      "traits": [
+        "endpoint-change"
+      ],
+      "layers": [
+        "unit",
+        "component",
+        "service-contract"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "The public suit detail lists each sold component with its ACTIVE variants, effective price and stock state",
+        "The suit's ready-to-wear price range is the sum of its components' ranges",
+        "An archived waistcoat is left out; an invalid ready-to-wear gives an empty list"
+      ]
+    },
+    {
+      "id": "AC07",
+      "traits": [
+        "workflow"
+      ],
+      "layers": [
+        "component"
+      ],
+      "techniques": [
+        "state-transition"
+      ],
+      "techniqueChecks": {
+        "state-transition": {
+          "valid": [
+            {
+              "from": "cart with jacket and trousers variants",
+              "event": "quote and place COD",
+              "to": "order PLACED",
+              "outcome": "two order lines, stock decremented per variant"
+            }
+          ],
+          "invalid": [
+            {
+              "from": "suit product",
+              "event": "add the suit itself to the cart",
+              "outcome": "refused: the suit has no variant"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "Adding the components' variants to the cart and placing COD creates one line per variant and decrements each variant's stock"
+      ]
+    },
+    {
+      "id": "AC08",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "The OpenAPI contract matches the code"
+      ]
+    }
+  ]
+}

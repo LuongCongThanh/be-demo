@@ -1,0 +1,18 @@
+feat(catalog): link suits to jacket, trousers and waistcoat products (83)
+
+- suit_components table and PUT /admin/products/:id/suit-components: one jacket, one trousers,
+  at most one waistcoat of the suit's gender; wrong type, count or gender is 400 [AC01]
+- A suit has no variants; a linked component or a suit with components keeps its garment type
+  and gender; a product with variants cannot become a suit [AC01]
+- Suit ready-to-wear is valid when its jacket and trousers are ACTIVE with valid ready-to-wear,
+  with no weight or variants; drafts save with incomplete links; publish keeps 3 suit images
+  [AC02, AC03, AC05]
+- Archiving a component, turning off its ready-to-wear or archiving its last variant is 400 when
+  an ACTIVE suit would lose its last valid offering; locks take the component before the suit
+  [AC04]
+- Public detail returns suitComponents with variants, effective price and stock state; the suit
+  price range is the sum of its components; cart, quote and order are unchanged [AC06, AC07]
+- Tests: unit (rules, AdminSuitService) and e2e (admin suits, storefront detail, cart to COD);
+  ticket 79/80 tests follow the new suit rule [AC08]
+- Docs: OpenAPI (additive), database, catalog module, README, ADR 0020 status, ticket 122 note;
+  spec, plan, report, state, evidence

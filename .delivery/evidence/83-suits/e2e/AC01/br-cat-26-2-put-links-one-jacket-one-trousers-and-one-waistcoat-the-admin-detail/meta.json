@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "BR-CAT-26.2: PUT links one jacket, one trousers and one waistcoat; the admin detail returns them [TC-SUIT-001]",
+  "title": "BR-CAT-26.2: PUT links one jacket, one trousers and one waistcoat; the admin detail returns them [TC-SUIT-001]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.2,
+  "files": [],
+  "collectedAt": "2026-12-19T08:55:03.991Z"
+}

@@ -27,3 +27,10 @@
 - `collect-evidence` reported "test file not found" for titles with `/` (`g/m`); rename titles instead of debugging.
 - Spec review caught a READ COMMITTED race: the fabric hide's `FOR UPDATE ... WHERE status='ACTIVE'` never waits on a DRAFT being published; lock the counted rows (FOR SHARE) on the publish side.
 - `git stash` with `git add -N` files fails silently mid-command and a following `pop` hits an unrelated stash; use a file copy to toggle code for a red-proof run.
+
+## 83-suits (2026-12-19, full, 3 slices)
+- start-run with key "83" failed; the KEY is the ticket file slug "83-suits" — derive it from the file name first.
+- Final gate migrate-drift read the dev DATABASE_URL; export `.env.test` (`set -a && . ./.env.test && set +a`) before `dt` gates.
+- Two DTO files importing each other gave "Class extends value undefined" at e2e boot; keep nested response DTOs in one file.
+- Full e2e failed on rate-limit specs until Redis was started (`docker compose up -d redis`); products.e2e cleanup order leaked rows into be_demo_test.
+- Adding a mandatory port to a service broke existing mocked specs (suitComponent/suitComponents); grep mocks of the changed repository before the slice gate.

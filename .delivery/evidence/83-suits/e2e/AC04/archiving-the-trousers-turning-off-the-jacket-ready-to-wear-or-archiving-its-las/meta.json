@@ -1,0 +1,11 @@
+{
+  "ac": "AC04",
+  "test": "archiving the trousers, turning off the jacket ready-to-wear or archiving its last variant is 400 for a ready-to-wear-only suit [TC-SUIT-005]",
+  "title": "archiving the trousers, turning off the jacket ready-to-wear or archiving its last variant is 400 for a ready-to-wear-only suit [TC-SUIT-005]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.2,
+  "files": [],
+  "collectedAt": "2026-12-19T08:55:03.991Z"
+}

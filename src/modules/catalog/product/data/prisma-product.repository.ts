@@ -17,6 +17,8 @@ import {
   type VariantChanges,
 } from '#src/modules/catalog/product/services/contracts/product.repository.js';
 import type { Product, ProductVariant, VariantWithOptions } from '#src/modules/catalog/product/models/product.model.js';
+import type { SuitComponentState } from '#src/modules/catalog/product/models/product-offering.rules.js';
+import { sortSuitLinks, type SuitComponentType } from '#src/modules/catalog/product/models/suit.rules.js';
 import { IMAGE_ORDER, VARIANT_INCLUDE, VARIANT_ORDER } from '#src/modules/catalog/product/data/product-prisma.js';
 
 @Injectable()
@@ -53,11 +55,16 @@ export class PrismaProductRepository extends ProductRepository {
         variants: { include: VARIANT_INCLUDE, orderBy: [...VARIANT_ORDER] },
         images: { orderBy: [...IMAGE_ORDER] },
         fabrics: { select: { fabricId: true }, orderBy: { createdAt: 'asc' } },
+        suitComponents: { select: { garmentType: true, componentId: true } },
       },
     });
     if (!found) return null;
-    const { fabrics, ...product } = found;
-    return { ...product, fabricIds: fabrics.map((row) => row.fabricId) };
+    const { fabrics, suitComponents, ...product } = found;
+    return {
+      ...product,
+      fabricIds: fabrics.map((row) => row.fabricId),
+      suitComponents: sortSuitLinks(suitComponents.map((row) => ({ garmentType: row.garmentType as SuitComponentType, productId: row.componentId }))),
+    };
   }
 
   update(id: string, changes: ProductChanges): Promise<Product> {
@@ -117,17 +124,39 @@ export class PrismaProductRepository extends ProductRepository {
     await this.txHost.tx.$queryRaw`SELECT id FROM products WHERE id = ${productId}::uuid FOR UPDATE`;
   }
 
-  async publishCounts({ id: productId, readyToWearEnabled, bespokeEnabled }: PublishCountsInput): Promise<PublishCounts> {
+  async publishCounts({ id: productId, readyToWearEnabled, bespokeEnabled, garmentType }: PublishCountsInput): Promise<PublishCounts> {
+    const isSuit = garmentType === 'SUIT';
     if (bespokeEnabled) {
       // Khoá chia sẻ mọi Vải của Sản phẩm trước khi đếm: lệnh ẩn Vải đang chạy phải commit trước, lệnh ẩn tới sau phải chờ (BR-CAT-20.5).
       await this.txHost.tx
         .$queryRaw`SELECT f.id FROM fabrics f JOIN product_fabrics pf ON pf.fabric_id = f.id WHERE pf.product_id = ${productId}::uuid FOR SHARE OF f`;
     }
-    const [activeVariants, visibleFabrics] = await Promise.all([
-      readyToWearEnabled ? this.txHost.tx.productVariant.count({ where: { productId, status: 'ACTIVE' } }) : 0,
+    const [activeVariants, visibleFabrics, suitComponents] = await Promise.all([
+      readyToWearEnabled && !isSuit ? this.txHost.tx.productVariant.count({ where: { productId, status: 'ACTIVE' } }) : 0,
       bespokeEnabled ? this.txHost.tx.productFabric.count({ where: { productId, fabric: { isHidden: false } } }) : 0,
+      readyToWearEnabled && isSuit ? this.suitComponentStates(productId) : [],
     ]);
-    return { activeVariants, visibleFabrics };
+    return { activeVariants, visibleFabrics, suitComponents };
+  }
+
+  /** Món của Bộ vest, đọc sau khi đã khoá Bộ vest: món khoá trước Bộ vest nên lần đọc này thấy bản đã commit (BR-CAT-20.5). */
+  private async suitComponentStates(suitId: string): Promise<SuitComponentState[]> {
+    const rows = await this.txHost.tx.suitComponent.findMany({
+      where: { suitId },
+      select: {
+        component: {
+          select: {
+            status: true,
+            readyToWearEnabled: true,
+            weightGrams: true,
+            garmentType: true,
+            fit: true,
+            _count: { select: { variants: { where: { status: 'ACTIVE' } } } },
+          },
+        },
+      },
+    });
+    return rows.map(({ component: { _count, ...component } }) => ({ ...component, activeVariants: _count.variants }));
   }
 
   async countImages(productId: string, excludeImageId?: string): Promise<number> {

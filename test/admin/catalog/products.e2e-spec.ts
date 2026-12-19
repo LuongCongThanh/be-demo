@@ -59,6 +59,8 @@ describe('Products — Admin CMS (e2e)', () => {
   });
 
   afterAll(async () => {
+    // Món Bộ vest của `catalog.garment` (Ticket 83) có Biến thể trên size cùng tiền tố: dọn trước khi xoá size.
+    await catalog.cleanup();
     const where = { product: { name: { startsWith: TEST_NAME_PREFIX } } };
     await prisma.inventory.deleteMany({ where: { variant: where } });
     await prisma.productVariant.deleteMany({ where });
@@ -313,8 +315,12 @@ describe('Products — Admin CMS (e2e)', () => {
       expect(await prisma.product.findUniqueOrThrow({ where: { id: shirt.id } })).toMatchObject({ status: 'ACTIVE', fit: 'REGULAR' });
       await archive(shirt.id).expect(200);
 
+      // Ticket 83 (BR-CAT-26): Bộ vest không cần Phom; thay cho Biến thể riêng, nó cần Áo vest và Quần âu bán được.
       const suit = await createProduct({ gender: 'MEN', garmentType: 'SUIT' });
-      await publish(suit.id);
+      const parts = [(await catalog.garment('JACKET')).productId, (await catalog.garment('TROUSERS')).productId];
+      await catalog.linkSuit(suit.id, parts).expect(200);
+      await catalog.productImages(suit.id, 3);
+      await setStatus(suit.id, 'ACTIVE').expect(200);
     });
 
     it('BR-CAT-22: unarchive of a product without fit is 400 [TC-GARMENT-004]', async () => {

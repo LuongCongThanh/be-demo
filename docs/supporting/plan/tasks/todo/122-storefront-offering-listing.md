@@ -26,6 +26,7 @@ Cross-repo blocked by: —
 - Lọc và sắp xếp theo giá dùng Giá từ cho Sản phẩm chỉ có May đo, Giá áp dụng cho Sản phẩm có Hàng có sẵn.
 - Mỗi mục trong danh sách có khối `readyToWear` (khoảng Giá áp dụng, còn hàng hay không) và `bespoke` (`priceFrom`), cùng hình dạng với chi tiết ở ticket 80.
 - Mục danh sách trả giá trị thật cho `readyToWear.minPrice`, `maxPrice`, `inStock` thay cho `null` giữ chỗ từ PR #318 (Hàng có sẵn tắt thì vẫn `null`, như chi tiết). Đây là thay đổi Contract: giá trị của trường đổi dù kiểu không đổi; ghi trong PR để CMS và Storefront biết.
+- Bộ vest (Ticket 83, quyết định Q7): Bộ vest không có Biến thể nên chưa có trong danh sách; đưa vào danh sách, tìm kiếm với giá là tổng Giá áp dụng của các món như chi tiết (`readyToWear` của Bộ vest).
 - Cập nhật OpenAPI Contract (đổi response danh sách; rà xem có phá không).
 
 ### Tiêu chí nghiệm thu

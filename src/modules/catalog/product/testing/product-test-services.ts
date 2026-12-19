@@ -4,6 +4,9 @@ import { CategoryService } from '#src/modules/catalog/category/services/category
 import type { PricingService } from '#src/modules/catalog/pricing/services/pricing.service.js';
 import type { StyleOptionService } from '#src/modules/catalog/style-option/services/style-option.service.js';
 import type { ProductOptionService } from '#src/modules/catalog/product-option/services/product-option.service.js';
+import { StorefrontSuitService } from '#src/modules/catalog/product/services/storefront-suit.service.js';
+import { AdminSuitService } from '#src/modules/catalog/product/services/admin-suit.service.js';
+import { PrismaSuitComponentRepository } from '#src/modules/catalog/product/data/prisma-suit-component.repository.js';
 import { AdminProductFabricService } from '#src/modules/catalog/product/services/admin-product-fabric.service.js';
 import { AdminProductImageService } from '#src/modules/catalog/product/services/admin-product-image.service.js';
 import { AdminProductVariantService } from '#src/modules/catalog/product/services/admin-product-variant.service.js';
@@ -68,10 +71,20 @@ export function productTestServices(prisma: PrismaMock, storage: Partial<ImageSt
   } as unknown as StyleOptionService;
   const products = new PrismaProductRepository(txHost);
   const productFabrics = new AdminProductFabricService(products, new PrismaProductFabricRepository(txHost), transactionRunner);
+  const storefront = new PrismaProductStorefrontRepository(txHost);
+  const suits = new AdminSuitService(products, new PrismaSuitComponentRepository(txHost), transactionRunner);
   return {
-    product: new ProductService(new PrismaProductStorefrontRepository(txHost), pricing, imageStorage, inventory, productFabrics, styles),
-    admin: new AdminProductService(products, imageStorage, categories, transactionRunner, inventory),
-    variants: new AdminProductVariantService(products, options, pricing, inventory, transactionRunner),
+    product: new ProductService(
+      storefront,
+      pricing,
+      imageStorage,
+      inventory,
+      productFabrics,
+      styles,
+      new StorefrontSuitService(storefront, inventory),
+    ),
+    admin: new AdminProductService(products, imageStorage, categories, transactionRunner, inventory, suits),
+    variants: new AdminProductVariantService(products, options, pricing, inventory, transactionRunner, suits),
     images: new AdminProductImageService(new PrismaProductImageRepository(txHost), products, options, imageStorage, transactionRunner),
   };
 }

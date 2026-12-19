@@ -132,7 +132,13 @@ describe('AdminProductService — lifecycle (BR-CAT-07, BR-CAT-09)', () => {
   });
 
   it('BR-CAT-25.2: findOne returns every variant mapped with integer prices and the fabric list [TC-FAB-006]', async () => {
-    h.prisma.product.findUnique.mockResolvedValue({ ...product(), variants: [variantRow], images: [], fabrics: [{ fabricId: 'f1' }] });
+    h.prisma.product.findUnique.mockResolvedValue({
+      ...product(),
+      variants: [variantRow],
+      images: [],
+      fabrics: [{ fabricId: 'f1' }],
+      suitComponents: [],
+    });
     const result = await h.admin.findOne('p1');
     expect(result.variants[0].price).toBe(100000);
     expect(result.bespoke.fabricIds).toEqual(['f1']);

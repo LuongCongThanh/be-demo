@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "BR-CAT-20.3, 25.1: a bespoke-only suit with a price from, a visible fabric and 3 images publishes; its detail lists lapel styles [TC-SUIT-006]",
+  "title": "BR-CAT-20.3, 25.1: a bespoke-only suit with a price from, a visible fabric and 3 images publishes; its detail lists lapel styles [TC-SUIT-006]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-19T08:55:03.991Z"
+}

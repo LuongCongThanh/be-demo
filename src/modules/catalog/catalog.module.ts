@@ -24,6 +24,11 @@ import { PrismaProductOptionRepository } from '#src/modules/catalog/product-opti
 import { ProductOptionController } from '#src/modules/catalog/product-option/storefront/controllers/product-option.controller.js';
 import { AdminProductFabricController } from '#src/modules/catalog/product/admin/controllers/admin-product-fabric.controller.js';
 import { AdminProductController } from '#src/modules/catalog/product/admin/controllers/admin-product.controller.js';
+import { AdminSuitComponentController } from '#src/modules/catalog/product/admin/controllers/admin-suit-component.controller.js';
+import { StorefrontSuitService } from '#src/modules/catalog/product/services/storefront-suit.service.js';
+import { AdminSuitService } from '#src/modules/catalog/product/services/admin-suit.service.js';
+import { PrismaSuitComponentRepository } from '#src/modules/catalog/product/data/prisma-suit-component.repository.js';
+import { SuitComponentRepository } from '#src/modules/catalog/product/services/contracts/suit-component.repository.js';
 import { AdminProductFabricService } from '#src/modules/catalog/product/services/admin-product-fabric.service.js';
 import { AdminProductImageService } from '#src/modules/catalog/product/services/admin-product-image.service.js';
 import { AdminProductVariantService } from '#src/modules/catalog/product/services/admin-product-variant.service.js';
@@ -65,6 +70,7 @@ import { InventoryModule } from '#src/modules/inventory/inventory.module.js';
     SizeChartController,
     AdminProductController,
     AdminProductFabricController,
+    AdminSuitComponentController,
     ProductOptionController,
     AdminProductOptionController,
     AdminSizeChartController,
@@ -82,6 +88,8 @@ import { InventoryModule } from '#src/modules/inventory/inventory.module.js';
     AdminProductVariantService,
     AdminProductImageService,
     AdminProductFabricService,
+    AdminSuitService,
+    StorefrontSuitService,
     ProductOptionService,
     SizeChartService,
     PricingService,
@@ -95,6 +103,7 @@ import { InventoryModule } from '#src/modules/inventory/inventory.module.js';
     PrismaProductStorefrontRepository,
     PrismaProductImageRepository,
     PrismaProductFabricRepository,
+    PrismaSuitComponentRepository,
     PrismaProductOptionRepository,
     PrismaSizeChartRepository,
     PrismaSalePriceRepository,
@@ -105,6 +114,7 @@ import { InventoryModule } from '#src/modules/inventory/inventory.module.js';
     { provide: ProductStorefrontRepository, useExisting: PrismaProductStorefrontRepository },
     { provide: ProductImageRepository, useExisting: PrismaProductImageRepository },
     { provide: ProductFabricRepository, useExisting: PrismaProductFabricRepository },
+    { provide: SuitComponentRepository, useExisting: PrismaSuitComponentRepository },
     { provide: ProductOptionRepository, useExisting: PrismaProductOptionRepository },
     { provide: SizeChartRepository, useExisting: PrismaSizeChartRepository },
     { provide: SalePriceRepository, useExisting: PrismaSalePriceRepository },

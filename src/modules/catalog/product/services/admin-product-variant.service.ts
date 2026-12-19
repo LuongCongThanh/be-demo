@@ -5,6 +5,7 @@ import { InventoryService } from '#src/modules/inventory/services/inventory.serv
 import { PricingService } from '#src/modules/catalog/pricing/services/pricing.service.js';
 import { ProductOptionService } from '#src/modules/catalog/product-option/services/product-option.service.js';
 import { ProductRepository, type NewVariant } from '#src/modules/catalog/product/services/contracts/product.repository.js';
+import { AdminSuitService } from '#src/modules/catalog/product/services/admin-suit.service.js';
 import { assertPublishable } from '#src/modules/catalog/product/models/product-offering.rules.js';
 import type { ProductVariant, VariantStatus } from '#src/modules/catalog/product/models/product.model.js';
 import type { VariantResponseDto } from '#src/modules/catalog/product/api/dto/variant-response.dto.js';
@@ -25,6 +26,7 @@ export class AdminProductVariantService {
     private readonly pricing: PricingService,
     private readonly inventory: InventoryService,
     private readonly transactionRunner: TransactionRunner,
+    private readonly suits: AdminSuitService,
   ) {}
 
   async createVariant(productId: string, dto: CreateVariantInput): Promise<VariantResponseDto> {
@@ -42,6 +44,11 @@ export class AdminProductVariantService {
 
     // Variant và inventory (quantity=0) phải cùng tồn tại hoặc cùng không.
     const variant = await this.transactionRunner.run(async () => {
+      // Khoá Sản phẩm: lần đổi sang Bộ vest đồng thời thấy Biến thể này hoặc lần tạo này thấy Bộ vest (BR-CAT-26.1).
+      await this.products.lockProduct(productId);
+      if ((await this.products.findById(productId))?.garmentType === 'SUIT') {
+        throw new InvalidInputError('A suit has no variants of its own: add variants to its jacket, trousers or waistcoat');
+      }
       const created = await this.products.createVariant({ ...dto, productId });
       await this.inventory.createEmptyLevel(created.id);
       return created;
@@ -83,11 +90,14 @@ export class AdminProductVariantService {
     return toVariantResponse(updated);
   }
 
-  /** BR-CAT-20.5: archive Biến thể cuối của Sản phẩm `active` chỉ còn Hàng có sẵn bị từ chối; giao dịch hoàn tác lần ghi. */
+  /**
+   * BR-CAT-20.5: archive Biến thể cuối của Sản phẩm `active` chỉ còn Hàng có sẵn, hoặc của món làm Bộ vest `active` mất
+   * Phương thức bán hợp lệ cuối, bị từ chối; giao dịch hoàn tác lần ghi.
+   */
   private async assertStillPublishable(productId: string): Promise<void> {
     const product = await this.products.findById(productId);
-    if (product?.status !== 'ACTIVE') return;
-    assertPublishable({ ...product, ...(await this.products.publishCounts(product)) });
+    if (product?.status === 'ACTIVE') assertPublishable({ ...product, ...(await this.products.publishCounts(product)) });
+    await this.suits.assertSuitsStillPublishable(productId);
   }
 
   /** Biến thể mới chỉ được chọn size/màu đang hiển thị; biến thể cũ dùng mục đã ẩn vẫn chạy bình thường. */

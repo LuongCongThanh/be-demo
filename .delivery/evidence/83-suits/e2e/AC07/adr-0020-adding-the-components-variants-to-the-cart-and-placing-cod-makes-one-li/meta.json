@@ -1,0 +1,11 @@
+{
+  "ac": "AC07",
+  "test": "ADR 0020: adding the components variants to the cart and placing COD makes one line per variant and decrements each [TC-SUIT-008]",
+  "title": "ADR 0020: adding the components variants to the cart and placing COD makes one line per variant and decrements each [TC-SUIT-008]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.2,
+  "files": [],
+  "collectedAt": "2026-12-19T08:55:03.991Z"
+}

@@ -1,0 +1,20 @@
+{
+  "BR-CAT-26.2: PUT links one jacket, one trousers and one waistcoat; the admin detail returns them [TC-SUIT-001]": "AC01",
+  "STAFF cannot change the links [TC-SUIT-001]": "AC01",
+  "BR-CAT-26.2: a wrong garment type, a second jacket, another gender or an unknown product is 400 [TC-SUIT-002]": "AC01",
+  "BR-CAT-26.1: only a suit links components; an unknown suit is 404 [TC-SUIT-002]": "AC01",
+  "BR-CAT-26.1: adding a variant to a suit is 400 [TC-SUIT-003]": "AC01",
+  "Q5: a linked component and a suit with components cannot change garment type or gender [TC-SUIT-003]": "AC01",
+  "Q5: a product with variants cannot become a suit [TC-SUIT-003]": "AC01",
+  "BR-CAT-28.2: a draft suit saves with only a jacket; publishing it ready-to-wear only is 400 [TC-SUIT-004]": "AC03",
+  "BR-CAT-26.3: a draft trousers is not enough to publish [TC-SUIT-004]": "AC03",
+  "BR-CAT-29.2: full links but 2 suit images is 400 though the components have images; 3 images publish without weight [TC-SUIT-004]": "AC02-AC03",
+  "BR-CAT-20.3, 25.1: a bespoke-only suit with a price from, a visible fabric and 3 images publishes; its detail lists lapel styles [TC-SUIT-006]": "AC05",
+  "archiving the trousers, turning off the jacket ready-to-wear or archiving its last variant is 400 for a ready-to-wear-only suit [TC-SUIT-005]": "AC04",
+  "Q4: archiving the waistcoat is allowed [TC-SUIT-005]": "AC04",
+  "the same operation is allowed when the suit still has a valid bespoke; the suit then sells bespoke only [TC-SUIT-005]": "AC04",
+  "lists each component with its ACTIVE variants, effective price and stock; the suit price is the sum [TC-SUIT-007]": "AC06",
+  "Q4: an archived waistcoat is left out; Q8: an invalid ready-to-wear gives no components [TC-SUIT-007]": "AC06",
+  "ADR 0020: adding the components variants to the cart and placing COD makes one line per variant and decrements each [TC-SUIT-008]": "AC07",
+  "step:script:swagger": "AC08"
+}
