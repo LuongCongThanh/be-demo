@@ -2398,6 +2398,13 @@
               }
             ]
           },
+          "suitComponents": {
+            "description": "Components of a suit, set with PUT /admin/products/:id/suit-components; [] for other products",
+            "items": {
+              "$ref": "#/components/schemas/SuitComponentResponseDto"
+            },
+            "type": "array"
+          },
           "updatedAt": {
             "format": "date-time",
             "type": "string"
@@ -2432,7 +2439,8 @@
           "createdAt",
           "updatedAt",
           "variants",
-          "images"
+          "images",
+          "suitComponents"
         ],
         "type": "object"
       },
@@ -2991,6 +2999,27 @@
         ],
         "type": "object"
       },
+      "SetSuitComponentsDto": {
+        "properties": {
+          "productIds": {
+            "description": "The whole list: at most one JACKET, one TROUSERS and one WAISTCOAT of the suit gender; [] clears it",
+            "example": [
+              "0b6d3f1e-8f2a-4c1b-9d7e-2a5c6b7d8e9f",
+              "1c7e4a2f-9a3b-4d2c-8e8f-3b6d7c8e9f0a"
+            ],
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 3,
+            "type": "array"
+          }
+        },
+        "required": [
+          "productIds"
+        ],
+        "type": "object"
+      },
       "SizeChartResponseDto": {
         "properties": {
           "columns": {
@@ -3311,6 +3340,13 @@
               }
             ]
           },
+          "suitComponents": {
+            "description": "Suit only: components on sale, added to the cart one variant each; [] when ready-to-wear is off or invalid, and for other products",
+            "items": {
+              "$ref": "#/components/schemas/SuitComponentDetailResponseDto"
+            },
+            "type": "array"
+          },
           "updatedAt": {
             "format": "date-time",
             "type": "string"
@@ -3345,7 +3381,8 @@
           "createdAt",
           "updatedAt",
           "variants",
-          "images"
+          "images",
+          "suitComponents"
         ],
         "type": "object"
       },
@@ -3529,6 +3566,167 @@
           "name",
           "imageUrl",
           "isHidden"
+        ],
+        "type": "object"
+      },
+      "SuitComponentDetailResponseDto": {
+        "properties": {
+          "garmentType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SuitComponentType"
+              }
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "readyToWear": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReadyToWearResponseDto"
+              }
+            ],
+            "description": "Effective price range and stock of this component"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "variants": {
+            "description": "ACTIVE variants with effective price",
+            "items": {
+              "$ref": "#/components/schemas/SuitComponentVariantResponseDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "garmentType",
+          "id",
+          "name",
+          "slug",
+          "readyToWear",
+          "variants"
+        ],
+        "type": "object"
+      },
+      "SuitComponentResponseDto": {
+        "properties": {
+          "garmentType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SuitComponentType"
+              }
+            ]
+          },
+          "productId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "garmentType",
+          "productId"
+        ],
+        "type": "object"
+      },
+      "SuitComponentType": {
+        "enum": [
+          "JACKET",
+          "TROUSERS",
+          "WAISTCOAT"
+        ],
+        "type": "string"
+      },
+      "SuitComponentVariantResponseDto": {
+        "properties": {
+          "color": {
+            "$ref": "#/components/schemas/ColorSummaryDto"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "effectivePrice": {
+            "description": "Sale price when one is active, else price; integer VND",
+            "example": 159000,
+            "type": "number"
+          },
+          "id": {
+            "type": "string"
+          },
+          "inStock": {
+            "description": "Available stock > 0",
+            "type": "boolean"
+          },
+          "price": {
+            "description": "Integer VND",
+            "example": 199000,
+            "type": "number"
+          },
+          "productId": {
+            "type": "string"
+          },
+          "salePrice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActiveSalePriceDto"
+              }
+            ],
+            "description": "Active sale price, null when none",
+            "nullable": true,
+            "type": "object"
+          },
+          "size": {
+            "$ref": "#/components/schemas/SizeSummaryDto"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VariantStatus"
+              }
+            ]
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "productId",
+          "sku",
+          "size",
+          "color",
+          "price",
+          "status",
+          "createdAt",
+          "updatedAt",
+          "effectivePrice",
+          "salePrice",
+          "inStock"
+        ],
+        "type": "object"
+      },
+      "SuitComponentsResponseDto": {
+        "properties": {
+          "components": {
+            "description": "Ordered JACKET, TROUSERS, WAISTCOAT",
+            "items": {
+              "$ref": "#/components/schemas/SuitComponentResponseDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "components"
         ],
         "type": "object"
       },
@@ -8948,6 +9146,102 @@
           }
         ],
         "summary": "Update image metadata or make it the primary image of its color or of the shared images",
+        "tags": [
+          "Admin CMS — Products"
+        ]
+      }
+    },
+    "/api/v1/admin/products/{id}/suit-components": {
+      "put": {
+        "operationId": "AdminSuitComponentController_set_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetSuitComponentsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuitComponentsResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Not a suit, unknown product, wrong garment type or count, another gender, or an ACTIVE suit would lose its last valid offering"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Product not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Replace a suit's components: a jacket, trousers and an optional waistcoat of the same gender (ADMIN only)",
         "tags": [
           "Admin CMS — Products"
         ]

@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "lists each component with its ACTIVE variants, effective price and stock; the suit price is the sum [TC-SUIT-007]",
+  "title": "lists each component with its ACTIVE variants, effective price and stock; the suit price is the sum [TC-SUIT-007]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.2,
+  "files": [],
+  "collectedAt": "2026-12-19T08:55:03.991Z"
+}

@@ -1,0 +1,181 @@
+{
+  "key": "83-suits",
+  "title": "Bộ vest liên kết Áo vest, Quần âu và Gile",
+  "type": "story",
+  "phase": "done",
+  "gates": {
+    "g1": "2026-12-19",
+    "g2": "2026-12-19"
+  },
+  "bug": null,
+  "slices": [
+    {
+      "id": "S1",
+      "acs": [
+        "AC01",
+        "AC02",
+        "AC03",
+        "AC05"
+      ],
+      "dependsOn": [],
+      "status": "done",
+      "startedAt": "2026-12-19T08:25:24Z",
+      "handoff": [
+        "suit_components (PK suit_id+garment_type, CHECK JACKET/TROUSERS/WAISTCOAT); migration 20261220100000 applied to be_demo_test.",
+        "AdminSuitService.setComponents (món FOR SHARE rồi Bộ vest FOR UPDATE), assertGarmentChangeAllowed, assertSuitsStillPublishable(componentId).",
+        "PublishState.suitComponents; PublishCountsInput needs garmentType; isReadyToWearSellable exported from product-offering.rules.",
+        "Fixtures: catalog.garment(type,{status,bespoke,variant}), catalog.suit({readyToWear,bespokePriceFrom}), catalog.linkSuit(id,ids)."
+      ]
+    },
+    {
+      "id": "S2",
+      "acs": [
+        "AC04"
+      ],
+      "dependsOn": [
+        "S1"
+      ],
+      "status": "done",
+      "startedAt": "2026-12-19T08:35:27Z",
+      "handoff": [
+        "Cascade: AdminProductService (applyUpdate when status/publish fields change, transitionLocked) and variant archive call AdminSuitService.assertSuitsStillPublishable after the write."
+      ]
+    },
+    {
+      "id": "S3",
+      "acs": [
+        "AC06",
+        "AC07",
+        "AC08"
+      ],
+      "dependsOn": [
+        "S1"
+      ],
+      "status": "done",
+      "startedAt": "2026-12-19T08:35:43Z",
+      "handoff": [
+        "StorefrontSuitService.components(suitId, priceVariants) feeds ProductService.findDetail suitComponents and readyToWear sum; OpenAPI regenerated."
+      ]
+    }
+  ],
+  "sources": {
+    "ticket": {
+      "kind": "markdown",
+      "version": "16a66eacafdb",
+      "snapshot": ".delivery/83-suits/sources/ticket.md",
+      "sha256": "16a66eacafdb89e56b5e05531e4cac9b57e73d6758069526daea6a6d6de174f3",
+      "fetchedAt": "2026-12-19T08:16:43.794Z"
+    },
+    "businessRules": {
+      "kind": "file",
+      "version": "b6b25ea9230d",
+      "snapshot": ".delivery/83-suits/sources/businessRules.md",
+      "sha256": "b6b25ea9230d5e98b719cffe8cab66499ac464e057f2aa10c9196354ccbb06f2",
+      "fetchedAt": "2026-12-19T08:16:43.800Z"
+    },
+    "userStories": {
+      "kind": "file",
+      "version": "780773056e56",
+      "snapshot": ".delivery/83-suits/sources/userStories.md",
+      "sha256": "780773056e5698e8b5532f08fb880a2e80b20a84605d52556ed6ee60d3753c11",
+      "fetchedAt": "2026-12-19T08:16:43.806Z"
+    },
+    "map": {
+      "kind": "markdown",
+      "version": "529c7fbc09fb",
+      "snapshot": ".delivery/83-suits/sources/map.md",
+      "sha256": "529c7fbc09fb73a71ff2632661a61f969ff3495f1b594317951bae32df764cc9",
+      "fetchedAt": "2026-12-19T08:16:43.811Z"
+    },
+    "adr0020": {
+      "kind": "file",
+      "version": "f733f006920e",
+      "snapshot": ".delivery/83-suits/sources/adr0020.md",
+      "sha256": "f733f006920e9d1390f9b4c590de65e802255009badc95ea87abbb5849b4c402",
+      "fetchedAt": "2026-12-19T08:16:43.816Z"
+    }
+  },
+  "sinceRef": null,
+  "acceptedPreexisting": [],
+  "notes": {
+    "Q4": "BR-CAT-26.3 chỉ nêu Áo vest và Quần âu; Gile là món thêm.",
+    "lockOrder": "Món FOR SHARE/UPDATE trước, Bộ vest FOR UPDATE sau; publish Bộ vest đọc món không khoá (READ COMMITTED sau khi khoá Bộ vest).",
+    "finalDrift": "migrate-drift chạy với .env.test (be_demo_test); DB dev lệch dev theo gotcha local-e2e-database."
+  },
+  "commits": [
+    {
+      "sha": "c3358bad6500be88b7460997c32d52f0005a1596",
+      "date": "2026-12-19T16:03:19+07:00"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "f135e57c-6fab-44a0-9c6f-e04cbc82d605",
+      "agent": "claude",
+      "since": "2026-12-19T08:17:22.858Z"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "spec",
+      "to": "plan",
+      "at": "2026-12-19T08:17:22.858Z"
+    },
+    {
+      "from": "plan",
+      "to": "g1",
+      "at": "2026-12-19T08:19:25.286Z"
+    },
+    {
+      "from": "g1",
+      "to": "code",
+      "at": "2026-12-19T08:25:17.002Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-19T08:38:35.687Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-19T08:50:47.851Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-19T08:55:30.991Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-19T09:01:30.853Z"
+    },
+    {
+      "from": "ship",
+      "to": "done",
+      "at": "2026-12-19T09:03:30.030Z"
+    }
+  ],
+  "lastTransition": {
+    "from": "ship",
+    "to": "done",
+    "at": "2026-12-19T09:03:30.030Z",
+    "reason": "ticket commit created"
+  },
+  "branch": "feature/83-suit-links",
+  "mode": "full",
+  "next": "delivered",
+  "blocked": [],
+  "currentSlice": "S3",
+  "pushMode": "one-commit",
+  "deliveryMetrics": {
+    "workers": 2,
+    "unnecessaryDelegations": 0,
+    "reviewFindings": 6,
+    "fixRounds": 1,
+    "firstPass": false
+  },
+  "delta": null,
+  "respecFrom": null
+}

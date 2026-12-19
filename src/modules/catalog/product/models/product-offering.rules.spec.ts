@@ -6,6 +6,7 @@ import {
   assertPublishable,
   MIN_PUBLISH_IMAGES,
   type PublishState,
+  type SuitComponentState,
 } from '#src/modules/catalog/product/models/product-offering.rules.js';
 
 const valid: PublishState = {
@@ -18,6 +19,7 @@ const valid: PublishState = {
   fit: null,
   activeVariants: 1,
   visibleFabrics: 0,
+  suitComponents: [],
 };
 const publish = (over: Partial<PublishState>) => () => assertPublishable({ ...valid, ...over });
 
@@ -58,7 +60,6 @@ describe('product offering rules (BR-CAT-20, BR-CAT-22, BR-CAT-28)', () => {
     it.each([
       ['SHIRT', null, false],
       ['SHIRT', 'SLIM', true],
-      ['SUIT', null, true],
     ] as const)('BR-CAT-22: %s fit=%s ok=%s [TC-OFFER-005]', (garmentType, fit, ok) => {
       const call = publish({ garmentType, fit });
       if (ok) expect(call).not.toThrow();
@@ -68,6 +69,54 @@ describe('product offering rules (BR-CAT-20, BR-CAT-22, BR-CAT-28)', () => {
     it('BR-CAT-20: a DRAFT or ARCHIVED product is never checked [TC-OFFER-006]', () => {
       expect(publish({ status: 'DRAFT', activeVariants: 0, weightGrams: null })).not.toThrow();
       expect(publish({ status: 'ARCHIVED', activeVariants: 0, weightGrams: null })).not.toThrow();
+    });
+  });
+
+  describe('decision table: suit ready-to-wear = jacket x trousers (BR-CAT-26.3, BR-CAT-06)', () => {
+    const sellable: SuitComponentState = {
+      garmentType: 'JACKET',
+      status: 'ACTIVE',
+      readyToWearEnabled: true,
+      weightGrams: 900,
+      fit: 'SLIM',
+      activeVariants: 1,
+    };
+    const jacket = sellable;
+    const trousers: SuitComponentState = { ...sellable, garmentType: 'TROUSERS' };
+    // Bộ vest: không Biến thể, không cân nặng, không Phom; chỉ các món quyết định.
+    const suit = (suitComponents: SuitComponentState[]) =>
+      publish({ garmentType: 'SUIT', fit: null, weightGrams: null, activeVariants: 0, suitComponents });
+
+    it('BR-CAT-26.3: an ACTIVE valid jacket and trousers make it valid without weight or variants [TC-SUIT-004]', () => {
+      expect(suit([jacket, trousers])).not.toThrow();
+    });
+
+    it.each([
+      ['missing', [trousers], /a linked JACKET/],
+      ['a draft trousers', [jacket, { ...trousers, status: 'DRAFT' }], /an ACTIVE TROUSERS with valid ready-to-wear/],
+      ['a jacket with ready-to-wear off', [{ ...jacket, readyToWearEnabled: false }, trousers], /an ACTIVE JACKET/],
+      ['a jacket without active variant', [{ ...jacket, activeVariants: 0 }, trousers], /an ACTIVE JACKET/],
+      ['a trousers without fit', [jacket, { ...trousers, fit: null }], /an ACTIVE TROUSERS/],
+    ] as const)('BR-CAT-26.3: %s makes it invalid [TC-SUIT-004]', (_label, components, message) => {
+      expect(suit([...components])).toThrow(message);
+    });
+
+    it('BR-CAT-26.3, Q4: an archived waistcoat does not matter [TC-SUIT-005]', () => {
+      expect(suit([jacket, trousers, { ...sellable, garmentType: 'WAISTCOAT', status: 'ARCHIVED' }])).not.toThrow();
+    });
+
+    it('BR-CAT-20.4: a suit without components stays valid through bespoke [TC-SUIT-006]', () => {
+      const call = () =>
+        assertPublishable({
+          ...valid,
+          garmentType: 'SUIT',
+          weightGrams: null,
+          activeVariants: 0,
+          bespokeEnabled: true,
+          bespokePriceFrom: 1n,
+          visibleFabrics: 1,
+        });
+      expect(call).not.toThrow();
     });
   });
 

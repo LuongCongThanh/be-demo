@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "BR-CAT-26.1: adding a variant to a suit is 400 [TC-SUIT-003]",
+  "title": "BR-CAT-26.1: adding a variant to a suit is 400 [TC-SUIT-003]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-19T08:55:03.991Z"
+}

@@ -9,6 +9,8 @@ import type {
   VariantStatus,
   VariantWithOptions,
 } from '#src/modules/catalog/product/models/product.model.js';
+import type { SuitComponentState } from '#src/modules/catalog/product/models/product-offering.rules.js';
+import type { SuitComponentLink } from '#src/modules/catalog/product/models/suit.rules.js';
 
 export interface NewProduct {
   categoryId: string;
@@ -74,7 +76,8 @@ export abstract class ProductRepository {
   abstract lockProduct(productId: string): Promise<void>;
   /**
    * Số đếm cho `PublishState`: Biến thể `ACTIVE` khi Hàng có sẵn bật, Vải đang hiện trong danh sách khi May đo bật
-   * (BR-CAT-20.2, 20.3); Phương thức bán tắt thì trả 0 mà không đọc DB.
+   * (BR-CAT-20.2, 20.3), trạng thái các món khi Bộ vest bật Hàng có sẵn (BR-CAT-26.3); Phương thức bán tắt thì trả 0 / rỗng
+   * mà không đọc DB.
    */
   abstract publishCounts(product: PublishCountsInput): Promise<PublishCounts>;
   /**
@@ -88,12 +91,18 @@ export interface PublishCountsInput {
   id: string;
   readyToWearEnabled: boolean;
   bespokeEnabled: boolean;
+  garmentType: GarmentType | null;
 }
 
 export interface PublishCounts {
   activeVariants: number;
   visibleFabrics: number;
+  /** Bộ vest bật Hàng có sẵn: các món đã liên kết (BR-CAT-26.3); rỗng với Sản phẩm khác. */
+  suitComponents: SuitComponentState[];
 }
 
-/** Chi tiết Back-office: thêm id Vải trong danh sách của Sản phẩm (BR-CAT-25.2), kể cả Vải ẩn. */
-export type AdminProductWithDetails = ProductWithDetails & { fabricIds: string[] };
+/**
+ * Chi tiết Back-office: thêm id Vải trong danh sách của Sản phẩm (BR-CAT-25.2), kể cả Vải ẩn, và các món của Bộ vest
+ * (BR-CAT-26.2).
+ */
+export type AdminProductWithDetails = ProductWithDetails & { fabricIds: string[]; suitComponents: SuitComponentLink[] };

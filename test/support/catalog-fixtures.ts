@@ -39,6 +39,22 @@ export interface ProductRecordOptions {
   status?: ProductStatus;
 }
 
+export interface GarmentFixtureOptions {
+  gender?: Gender;
+  /** Mặc định `ACTIVE`: 3 ảnh, một Biến thể có tồn, Phom, cân nặng, rồi đăng bán qua API. `DRAFT`: chỉ tạo bản Nháp. */
+  status?: 'ACTIVE' | 'DRAFT';
+  /** Bật thêm May đo hợp lệ (Giá từ + một Vải đang hiện) trước khi đăng bán. */
+  bespoke?: boolean;
+  variant?: CatalogVariantOptions;
+}
+
+export interface SuitFixtureOptions {
+  gender?: Gender;
+  readyToWear?: boolean;
+  /** Giá từ của May đo; có thì bật May đo. */
+  bespokePriceFrom?: number;
+}
+
 export interface CategoryFixtureOptions {
   /** Phần sau `prefix` trong tên; mặc định `category`. */
   label?: string;
@@ -89,7 +105,7 @@ export class CatalogFixtures {
     return `${this.prefix}${kind}${randomUUID().slice(0, 8).toUpperCase()}`;
   }
 
-  private admin(method: 'post' | 'patch', path: string) {
+  private admin(method: 'post' | 'patch' | 'put', path: string) {
     return request(this.app.getHttpServer())[method](`/api/v1/admin${path}`).set('Authorization', `Bearer ${this.adminToken}`);
   }
 
@@ -222,6 +238,53 @@ export class CatalogFixtures {
     return variantId;
   }
 
+  /**
+   * Món (Áo vest, Quần âu, Gile…) đi qua API như Admin; xem `GarmentFixtureOptions`. Trả id Sản phẩm và id Biến thể
+   * (`null` khi Nháp).
+   */
+  async garment(garmentType: GarmentType, options: GarmentFixtureOptions = {}): Promise<{ productId: string; variantId: string | null }> {
+    const res = await this.admin('post', '/products')
+      .send({
+        name: `${this.prefix} ${garmentType} ${randomUUID()}`,
+        categoryId: await this.category(),
+        weightGrams: 900,
+        gender: options.gender ?? 'MEN',
+        garmentType,
+        fit: 'SLIM',
+        ...(options.bespoke && { bespoke: { enabled: true, priceFrom: 2_000_000 } }),
+      })
+      .expect(201);
+    const productId = res.body.id as string;
+    this.productIds.push(productId);
+    if (options.status === 'DRAFT') return { productId, variantId: null };
+    if (options.bespoke) await this.listFabric(productId);
+    await this.productImages(productId);
+    const variantId = await this.variant(productId, options.variant);
+    await this.admin('patch', `/products/${productId}`).send({ status: 'ACTIVE' }).expect(200);
+    return { productId, variantId };
+  }
+
+  /** Bộ vest Nháp qua API, không cân nặng, không Phom; Hàng có sẵn bật mặc định. */
+  async suit(options: SuitFixtureOptions = {}): Promise<string> {
+    const res = await this.admin('post', '/products')
+      .send({
+        name: `${this.prefix} SUIT ${randomUUID()}`,
+        categoryId: await this.category(),
+        gender: options.gender ?? 'MEN',
+        garmentType: 'SUIT',
+        readyToWear: { enabled: options.readyToWear ?? true },
+        ...(options.bespokePriceFrom !== undefined && { bespoke: { enabled: true, priceFrom: options.bespokePriceFrom } }),
+      })
+      .expect(201);
+    this.productIds.push(res.body.id as string);
+    return res.body.id as string;
+  }
+
+  /** Thay danh sách món của Bộ vest; trả request để spec tự `expect`. */
+  linkSuit(suitId: string, productIds: string[]) {
+    return this.admin('put', `/products/${suitId}/suit-components`).send({ productIds });
+  }
+
   async cleanup(): Promise<void> {
     const variantId = { in: this.variantIds };
     await this.prisma.inventoryMovement.deleteMany({ where: { variantId } });
@@ -231,6 +294,7 @@ export class CatalogFixtures {
     await this.prisma.productVariant.deleteMany({ where: { id: variantId } });
     await this.prisma.productFabric.deleteMany({ where: { OR: [{ productId: { in: this.productIds } }, { fabricId: { in: this.fabricIds } }] } });
     await this.prisma.productImage.deleteMany({ where: { productId: { in: this.productIds } } });
+    await this.prisma.suitComponent.deleteMany({ where: { OR: [{ suitId: { in: this.productIds } }, { componentId: { in: this.productIds } }] } });
     await this.prisma.product.deleteMany({ where: { id: { in: this.productIds } } });
     await this.prisma.sizeChartValue.deleteMany({ where: { sizeId: { in: this.sizeIds } } });
     await this.prisma.size.deleteMany({ where: { id: { in: this.sizeIds } } });

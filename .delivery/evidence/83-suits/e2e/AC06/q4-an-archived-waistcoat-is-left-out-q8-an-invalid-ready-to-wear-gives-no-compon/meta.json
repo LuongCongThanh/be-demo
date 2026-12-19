@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "Q4: an archived waistcoat is left out; Q8: an invalid ready-to-wear gives no components [TC-SUIT-007]",
+  "title": "Q4: an archived waistcoat is left out; Q8: an invalid ready-to-wear gives no components [TC-SUIT-007]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-19T08:55:03.991Z"
+}

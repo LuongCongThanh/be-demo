@@ -7,10 +7,12 @@ import { NEWEST_FIRST } from '#src/common/pagination/paginate.js';
 import {
   ProductStorefrontRepository,
   type CategoryVisibility,
+  type StorefrontSuitComponent,
 } from '#src/modules/catalog/product/services/contracts/product-storefront.repository.js';
 import type { PricedProduct, ProductSearch } from '#src/modules/catalog/product/models/product-search.js';
 import type { Product, ProductImage, ProductWithDetails, VariantWithOptions } from '#src/modules/catalog/product/models/product.model.js';
 import { IMAGE_ORDER, VARIANT_INCLUDE, VARIANT_ORDER } from '#src/modules/catalog/product/data/product-prisma.js';
+import { sortSuitLinks, type SuitComponentType } from '#src/modules/catalog/product/models/suit.rules.js';
 import { productSearchSql } from '#src/modules/catalog/product/data/product-search.query.js';
 
 const VISIBLE_PRODUCT = { status: 'ACTIVE' } as const satisfies Prisma.ProductWhereInput;
@@ -92,6 +94,17 @@ export class PrismaProductStorefrontRepository extends ProductStorefrontReposito
       },
       orderBy: [{ name: 'asc' }, { code: 'asc' }],
     });
+  }
+
+  async findSuitComponents(suitId: string): Promise<StorefrontSuitComponent[]> {
+    const rows = await this.txHost.tx.suitComponent.findMany({
+      where: { suitId, component: { ...VISIBLE_PRODUCT, readyToWearEnabled: true } },
+      select: {
+        garmentType: true,
+        component: { include: { variants: { where: VISIBLE_VARIANT, include: VARIANT_INCLUDE, orderBy: [...VARIANT_ORDER] } } },
+      },
+    });
+    return sortSuitLinks(rows.map(({ garmentType, component }) => ({ garmentType: garmentType as SuitComponentType, product: component })));
   }
 
   async isVisible(productId: string): Promise<boolean> {

@@ -28,6 +28,8 @@ function setup() {
     },
     category: { findUnique: vi.fn().mockResolvedValue({ id: 'cat' }), count: vi.fn().mockResolvedValue(0) },
     productVariant: { count: vi.fn().mockResolvedValue(1) },
+    // Ticket 83: Sản phẩm không là món của Bộ vest nào.
+    suitComponent: { count: vi.fn().mockResolvedValue(0) },
     productImage: { findMany: vi.fn().mockResolvedValue(imageKeys(3)) },
     inventory: { findMany: vi.fn().mockResolvedValue([]) },
     $transaction: vi.fn((fn: (t: unknown) => unknown) => fn(prisma)),
@@ -78,7 +80,8 @@ describe('AdminProductService — garment type and fit (BR-CAT-22)', () => {
   it('BR-CAT-22: an ACTIVE product cannot lose its fit [TC-GARMENT-004]', async () => {
     h.prisma.product.findUnique.mockResolvedValue(row({ garmentType: 'SHIRT', fit: 'SLIM', status: 'ACTIVE' }));
     await expect(h.admin.update('p1', { fit: null })).rejects.toThrow(InvalidInputError);
-    await expect(h.admin.update('p1', { garmentType: 'SUIT', fit: null })).resolves.toBeDefined();
+    // Ticket 83 Q5: Sản phẩm đã có Biến thể không đổi sang Bộ vest (Bộ vest không cần Phom nhưng không có Biến thể riêng).
+    await expect(h.admin.update('p1', { garmentType: 'SUIT', fit: null })).rejects.toThrow(/cannot become a suit/);
   });
 
   it('BR-CAT-22: unarchive without fit is rejected, with fit it succeeds [TC-GARMENT-004]', async () => {

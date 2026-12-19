@@ -97,6 +97,9 @@ model Product {
   images   ProductImage[]
   variants ProductVariant[]
   fabrics  ProductFabric[]
+  // Bộ vest: các món nó liên kết; món: các Bộ vest dùng nó (BR-CAT-26.2).
+  suitComponents SuitComponent[] @relation("SuitComponents")
+  usedInSuits    SuitComponent[] @relation("SuitComponentOf")
 
   @@index([categoryId, status, createdAt(sort: Desc)])
   @@map("products")
@@ -295,6 +298,22 @@ model ProductFabric {
   @@id([productId, fabricId])
   @@index([fabricId])
   @@map("product_fabrics")
+}
+
+// Món của Bộ vest (BR-CAT-26.2, ADR 0020): mỗi Bộ vest tối đa một món mỗi loại; loại chỉ là JACKET, TROUSERS,
+// WAISTCOAT (CHECK trong migration) và bằng Loại trang phục của món (món đang liên kết không đổi loại được).
+model SuitComponent {
+  suitId      String      @map("suit_id") @db.Uuid
+  garmentType GarmentType @map("garment_type")
+  componentId String      @map("component_id") @db.Uuid
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  suit      Product @relation("SuitComponents", fields: [suitId], references: [id], onDelete: Cascade)
+  component Product @relation("SuitComponentOf", fields: [componentId], references: [id], onDelete: Restrict)
+
+  @@id([suitId, garmentType])
+  @@index([componentId])
+  @@map("suit_components")
 }
 
 // Kiểu ve (LAPEL) và Kiểu cổ (COLLAR) của May đo (BR-CAT-25.3, 25.4): tên, ảnh người mẫu, chỉ hiện/ẩn.

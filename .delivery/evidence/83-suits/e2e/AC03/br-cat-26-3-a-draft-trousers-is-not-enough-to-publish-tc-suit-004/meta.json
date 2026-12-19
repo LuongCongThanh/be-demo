@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "BR-CAT-26.3: a draft trousers is not enough to publish [TC-SUIT-004]",
+  "title": "BR-CAT-26.3: a draft trousers is not enough to publish [TC-SUIT-004]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-19T08:55:03.991Z"
+}

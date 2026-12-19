@@ -21,12 +21,21 @@ import type { ImageResponseDto } from '#src/modules/catalog/product/api/dto/imag
 import { toImageResponse } from '#src/modules/catalog/product/api/mappers/product-image.mapper.js';
 import type { VariantResponseDto } from '#src/modules/catalog/product/api/dto/variant-response.dto.js';
 import { toVariantResponse } from '#src/modules/catalog/product/api/mappers/variant-response.mapper.js';
+import { StorefrontSuitService } from '#src/modules/catalog/product/services/storefront-suit.service.js';
+import { sumSuitStats, type SuitComponentType, type SuitStats } from '#src/modules/catalog/product/models/suit.rules.js';
 import type { StorefrontVariantResponseDto } from '#src/modules/catalog/product/storefront/dto/storefront-product-detail-response.dto.js';
 
+/** Biến thể của một món Bộ vest kèm còn hàng hay không (Q2). */
+type SuitComponentVariant = StorefrontVariantResponseDto & { inStock: boolean };
+type SuitComponentDetail = Pick<ProductResponseDto, 'id' | 'name' | 'slug' | 'readyToWear'> & {
+  garmentType: SuitComponentType;
+  variants: SuitComponentVariant[];
+};
 type ProductDetail = ProductResponseDto & {
   bespoke: StorefrontBespokeResponseDto;
   variants: StorefrontVariantResponseDto[];
   images: ImageResponseDto[];
+  suitComponents: SuitComponentDetail[];
 };
 export type ProductListItem = ProductResponseDto & Omit<PricedProduct, 'id'> & { imageUrl: string | null };
 
@@ -44,6 +53,7 @@ export class ProductService {
     private readonly inventory: InventoryService,
     private readonly productFabrics: AdminProductFabricService,
     private readonly styles: StyleOptionService,
+    private readonly suits: StorefrontSuitService,
   ) {}
 
   /** BR-CAT-20.5 cho feature fabric: gọi trong giao dịch, sau khi Vải đã ghi ẩn; xem `AdminProductFabricService`. */
@@ -96,14 +106,34 @@ export class ProductService {
     // Tắt Hàng có sẵn thì Storefront không bán Biến thể nào (BR-CAT-01/02): trả mảng rỗng.
     const sellable = product.readyToWearEnabled ? product.variants : [];
     const variants = await this.withEffectivePrices(sellable.map(toVariantResponse));
-    const stats = product.readyToWearEnabled ? await readyToWearStats(this.inventory, variants, (variant) => variant.effectivePrice) : undefined;
+    // Bộ vest không có Biến thể: giá và còn hàng tính từ các món (BR-CAT-26.4, Q3).
+    const suit = product.readyToWearEnabled && product.garmentType === 'SUIT' ? await this.suitComponents(product.id) : null;
+    const stats = product.readyToWearEnabled
+      ? (suit?.stats ?? (await readyToWearStats(this.inventory, variants, (variant) => variant.effectivePrice)))
+      : undefined;
     const response = toProductResponse(product, stats);
     return {
       ...response,
       bespoke: { ...response.bespoke, options: product.bespokeEnabled ? await this.bespokeOptions(product) : null },
       variants,
       images: product.images.map((image) => toImageResponse(image, this.storage)),
+      suitComponents: suit?.components ?? [],
     };
+  }
+
+  /** US-104 AC5, BR-CAT-26.4, Q3: các món đang bán kèm Giá áp dụng, còn hàng; giá Bộ vest là tổng các món. */
+  private async suitComponents(suitId: string): Promise<{ components: SuitComponentDetail[]; stats: SuitStats }> {
+    const { components, inStock } = await this.suits.componentsOnSale(suitId);
+    const variants = await this.withEffectivePrices(components.flatMap(({ product }) => product.variants.map(toVariantResponse)));
+    const details = components.map(({ garmentType, product }) => {
+      const own = variants
+        .filter((variant) => variant.productId === product.id)
+        .map((variant) => ({ ...variant, inStock: inStock.get(variant.id) ?? false }));
+      const stats = { prices: own.map((variant) => variant.effectivePrice), inStock: own.some((variant) => variant.inStock) };
+      const { id, name, slug, readyToWear } = toProductResponse(product, stats);
+      return { detail: { garmentType, id, name, slug, readyToWear, variants: own }, stats };
+    });
+    return { components: details.map(({ detail }) => detail), stats: sumSuitStats(details.map(({ stats }) => stats)) };
   }
 
   /** US-104 AC4, BR-CAT-25.1: chỉ mục đang hiện; Vải lấy từ danh sách của Sản phẩm. */

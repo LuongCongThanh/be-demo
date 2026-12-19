@@ -1,0 +1,11 @@
+{
+  "ac": "AC02-AC03",
+  "test": "BR-CAT-29.2: full links but 2 suit images is 400 though the components have images; 3 images publish without weight [TC-SUIT-004]",
+  "title": "BR-CAT-29.2: full links but 2 suit images is 400 though the components have images; 3 images publish without weight [TC-SUIT-004]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-19T08:55:03.991Z"
+}

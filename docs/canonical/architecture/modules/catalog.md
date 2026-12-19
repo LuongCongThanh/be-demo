@@ -18,6 +18,7 @@ Chi tiết cột, ràng buộc, enum: [`../11-database.md` §4.2](../11-database
 - `size_chart_values` — Bảng số đo theo Loại trang phục × Giới tính (BR-CAT-23, feature `size-chart/`)
 - `product_images` — ảnh theo màu
 - `fabrics` — danh mục Vải (BR-CAT-24, feature `fabric/`); `product_fabrics` — danh sách Vải của Sản phẩm May đo (BR-CAT-25.2)
+- `suit_components` — các món của Bộ vest: tối đa một Áo vest, Quần âu, Gile (BR-CAT-26.2, ADR 0020)
 - `style_options` — Kiểu ve, Kiểu cổ (BR-CAT-25.3, feature `style-option/`)
 - `product_sales_stats` — số liệu bán chạy 30 ngày
 
@@ -50,6 +51,7 @@ Hàm không nhận `tx`: caller bọc lời gọi trong `TransactionRunner.run()
 | `CRUD`                   | `/admin/fabrics`, `/admin/fabrics/:id/image`                   | quyền Tuỳ chọn SP    | BR-CAT-24; Vải đã gắn Sản phẩm chỉ ẩn, xoá → 409                                                                                            |
 | `CRUD`                   | `/admin/lapel-styles`, `/admin/collar-styles` (+ `/:id/image`) | quyền Tuỳ chọn SP    | BR-CAT-25.3                                                                                                                                 |
 | `PUT`                    | `/admin/products/:id/fabrics`                                  | quyền Sản phẩm       | Thay danh sách Vải (BR-CAT-25.2); chi tiết Admin trả `bespoke.fabricIds`, chi tiết công khai trả `bespoke.options` (BR-CAT-25.1)            |
+| `PUT`                    | `/admin/products/:id/suit-components`                          | quyền Sản phẩm       | Thay danh sách món của Bộ vest (BR-CAT-26.2); chi tiết Admin và công khai trả `suitComponents` (US-104 AC5)                                 |
 
 ## 5. Luồng
 

@@ -1,0 +1,11 @@
+{
+  "ac": "AC04",
+  "test": "the same operation is allowed when the suit still has a valid bespoke; the suit then sells bespoke only [TC-SUIT-005]",
+  "title": "the same operation is allowed when the suit still has a valid bespoke; the suit then sells bespoke only [TC-SUIT-005]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-19T08:55:03.991Z"
+}

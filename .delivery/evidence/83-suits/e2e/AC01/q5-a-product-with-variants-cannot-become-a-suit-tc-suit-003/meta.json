@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "Q5: a product with variants cannot become a suit [TC-SUIT-003]",
+  "title": "Q5: a product with variants cannot become a suit [TC-SUIT-003]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-19T08:55:03.991Z"
+}
