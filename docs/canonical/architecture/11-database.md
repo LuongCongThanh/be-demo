@@ -6,21 +6,21 @@
 
 PostgreSQL, 52 bảng chia theo module (xem [`architecture/01-system.md`](01-system.md)). Mỗi bảng chỉ do **một** module ghi. Bảng dưới là nguồn duy nhất cho quyền sở hữu bảng; module khác chỉ đọc/ghi qua service công khai của module sở hữu ([01-system.md §7](01-system.md#7-quyền-sở-hữu-dữ-liệu)). Tên module theo [01-system.md §6](01-system.md#6-danh-sách-module-mục-tiêu); tiêu đề nhóm ở §4 chỉ để chia mục. Ngoại lệ duy nhất: `audit_logs` (chỉ thêm), module khác ghi qua hạ tầng `infrastructure/audit`.
 
-| Module             | Bảng                                                                                                                                                                                                                                     |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| auth               | `users` (cột đăng nhập), `user_auth_providers`, `refresh_tokens`, `auth_email_tokens`, `account_disablements`                                                                                                                            |
-| user-profile       | `users` (cột hồ sơ: họ tên, số điện thoại, ngôn ngữ), `customer_addresses` ([ADR 0023](../adr/0023-split-identity-into-auth-and-user-profile.md))                                                                                        |
-| catalog            | `categories`, `category_translations`, `category_languages`, `products`, `sizes`, `colors`, `product_variants`, `product_images`, `product_sales_stats`; `sale_prices` (feature `pricing/`); `size_chart_values` (feature `size-chart/`) |
-| voucher            | `vouchers`, `voucher_usages`                                                                                                                                                                                                             |
-| cart               | `carts`, `cart_items`                                                                                                                                                                                                                    |
-| inventory          | `warehouses`, `inventory_levels`, `inventory_reservations`, `awaiting_dispatch_items`, `inventory_movements`, `stock_counts`                                                                                                             |
-| ordering           | `checkout_quotes`, `orders`, `order_items`, `order_status_history`, `order_flags`                                                                                                                                                        |
-| payment            | `payments`, `payment_notifications`, `cod_collections`                                                                                                                                                                                   |
-| returns-refunds    | `refunds`, `returns`, `return_items`                                                                                                                                                                                                     |
-| fulfillment        | `provinces`, `wards`, `ghn_ward_mappings`, `shipments`, `shipment_events`                                                                                                                                                                |
-| notification       | `email_logs`                                                                                                                                                                                                                             |
-| administration     | `settings`, `audit_logs`, `consents`, `data_erasure_requests`, `data_erasure_request_orders`, `data_access_logs`                                                                                                                         |
-| hạ tầng dùng chung | `outbox_events` (`infrastructure/outbox`), `idempotency_keys` (`infrastructure/idempotency`)                                                                                                                                             |
+| Module             | Bảng                                                                                                                                                                                                                                                                                                                                              |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| auth               | `users` (cột đăng nhập), `user_auth_providers`, `refresh_tokens`, `auth_email_tokens`, `account_disablements`                                                                                                                                                                                                                                     |
+| user-profile       | `users` (cột hồ sơ: họ tên, số điện thoại, ngôn ngữ), `customer_addresses` ([ADR 0023](../adr/0023-split-identity-into-auth-and-user-profile.md))                                                                                                                                                                                                 |
+| catalog            | `categories`, `category_translations`, `category_languages`, `products`, `sizes`, `colors`, `product_variants`, `product_images`, `product_sales_stats`; `sale_prices` (feature `pricing/`); `size_chart_values` (feature `size-chart/`); `fabrics`, `product_fabrics` (feature `fabric/`, `product/`); `style_options` (feature `style-option/`) |
+| voucher            | `vouchers`, `voucher_usages`                                                                                                                                                                                                                                                                                                                      |
+| cart               | `carts`, `cart_items`                                                                                                                                                                                                                                                                                                                             |
+| inventory          | `warehouses`, `inventory_levels`, `inventory_reservations`, `awaiting_dispatch_items`, `inventory_movements`, `stock_counts`                                                                                                                                                                                                                      |
+| ordering           | `checkout_quotes`, `orders`, `order_items`, `order_status_history`, `order_flags`                                                                                                                                                                                                                                                                 |
+| payment            | `payments`, `payment_notifications`, `cod_collections`                                                                                                                                                                                                                                                                                            |
+| returns-refunds    | `refunds`, `returns`, `return_items`                                                                                                                                                                                                                                                                                                              |
+| fulfillment        | `provinces`, `wards`, `ghn_ward_mappings`, `shipments`, `shipment_events`                                                                                                                                                                                                                                                                         |
+| notification       | `email_logs`                                                                                                                                                                                                                                                                                                                                      |
+| administration     | `settings`, `audit_logs`, `consents`, `data_erasure_requests`, `data_erasure_request_orders`, `data_access_logs`                                                                                                                                                                                                                                  |
+| hạ tầng dùng chung | `outbox_events` (`infrastructure/outbox`), `idempotency_keys` (`infrastructure/idempotency`)                                                                                                                                                                                                                                                      |
 
 ---
 
@@ -61,6 +61,9 @@ erDiagram
     PRODUCTS ||--o{ PRODUCT_IMAGES : ""
     COLORS ||--o{ PRODUCT_IMAGES : "ảnh theo màu"
     PRODUCTS ||--|| PRODUCT_SALES_STATS : ""
+    COLORS ||--o{ FABRICS : ""
+    PRODUCTS ||--o{ PRODUCT_FABRICS : "May đo"
+    FABRICS ||--o{ PRODUCT_FABRICS : ""
     PRODUCT_VARIANTS ||--o{ SALE_PRICES : ""
     VOUCHERS ||--o{ VOUCHER_USAGES : ""
     ORDERS ||--o| VOUCHER_USAGES : ""
@@ -367,6 +370,32 @@ Bảng số đo (BR-CAT-23, US-806): mỗi ô một hàng. Enum `BodyMeasurement
 | created_at, updated_at | timestamptz     | NN                                  |                                        |
 
 PK `(garment_type, gender, size_id, measurement)`.
+
+#### `fabrics`
+
+Danh mục Vải do Admin quản lý (BR-CAT-24, US-807 AC1, [Ticket 81](../../supporting/plan/tasks/done/81-fabrics-and-style-options.md)). Không lưu số mét. Enum `FabricPattern`: `SOLID`, `STRIPE`, `CHECK`, `HERRINGBONE`, `OTHER`; `FabricSeason`: `SPRING_SUMMER`, `AUTUMN_WINTER`, `ALL_SEASON`; `FabricSource`: `IN_STORE`, `SUPPLIER_ORDER`.
+
+| Cột                    | Kiểu         | Ràng buộc                    | Ghi chú                                |
+| ---------------------- | ------------ | ---------------------------- | -------------------------------------- |
+| id                     | uuid         | PK                           |                                        |
+| code                   | varchar(30)  | UK, NN, CHECK `^[A-Z0-9-]+$` | không sửa sau khi tạo                  |
+| name, composition      | text         | NN                           |                                        |
+| super_grade            | int          | nullable, CHECK `80..250`    | cấp Super, chỉ Vải len                 |
+| weight_grams_per_meter | int          | NN, CHECK `> 0`              |                                        |
+| pattern, season        | enum         | NN                           | storefront lọc theo hai cột này và màu |
+| source                 | FabricSource | NN                           | nhãn nguồn                             |
+| color_id               | uuid         | FK → colors RESTRICT, NN     | một màu đang hiện trong bảng màu       |
+| image_storage_key      | text         | nullable                     | `fabrics/<id>/<uuid>`                  |
+| is_hidden              | boolean      | NN, DEFAULT false            | Vải đã gắn Sản phẩm chỉ ẩn, không xoá  |
+| created_at, updated_at | timestamptz  | NN                           |                                        |
+
+#### `product_fabrics`
+
+Danh sách Vải chọn được của Sản phẩm May đo (BR-CAT-25.2). PK `(product_id, fabric_id)`; `product_id` FK → products CASCADE, `fabric_id` FK → fabrics RESTRICT, IX. Ẩn Vải hoặc thay danh sách làm Sản phẩm `active` mất Phương thức bán hợp lệ cuối thì Backend từ chối (BR-CAT-20.3), dưới khoá hàng trong transaction.
+
+#### `style_options`
+
+Kiểu ve và Kiểu cổ chung một bảng (BR-CAT-25.3), phân biệt bằng enum `StyleOptionKind` (`LAPEL`, `COLLAR`): `id` PK, `kind` NN, `name` NN, `image_storage_key` nullable (`style-options/<id>/<uuid>`), `is_hidden` NN, `created_at`, `updated_at`; IX `(kind, is_hidden)`. Chưa nơi nào tham chiếu nên xoá được.
 
 #### `product_variants`
 

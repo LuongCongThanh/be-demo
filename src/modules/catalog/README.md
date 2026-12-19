@@ -17,6 +17,8 @@ catalog/
 ├── product/         Sản phẩm, biến thể, ảnh và truy vấn storefront (models/ services/ data/ api/ admin/ storefront/ testing/)
 ├── product-option/  Kích cỡ và màu sắc dùng cho biến thể
 ├── size-chart/      Bảng số đo theo Loại trang phục × Giới tính
+├── fabric/          Danh mục Vải (BR-CAT-24)
+├── style-option/    Kiểu ve, Kiểu cổ (BR-CAT-25.3)
 ├── pricing/         Giá khuyến mãi của biến thể
 ├── services/        CatalogService (công khai) và contracts/ (port) của nó; models/, data/ của nó
 └── catalog.module.ts Composition root; import CategoryModule, InventoryModule; export CatalogService
@@ -100,8 +102,20 @@ Giá khuyến mãi của Biến thể.
 - `data/` — `prisma-sale-price.repository.ts` và [`active-sale-prices.ts`](./pricing/data/active-sale-prices.ts) (cart còn gọi thẳng đến task 45).
 - `admin/` — `controllers/` và `dto/`.
 
+### `fabric/`
+
+Danh mục Vải: `models/` (enum, `fabric.rules.ts` kiểm cấp Super và g/m), `FabricService` (đọc màu qua `ProductOptionService`; ẩn Vải hỏi `ProductService.assertFabricHideAllowed` trong cùng transaction), `FabricImageService`; `admin/` CRUD và ảnh, `storefront/controllers/` cho `GET /fabrics`.
+
+### `style-option/`
+
+Kiểu ve và Kiểu cổ chung bảng `style_options` theo `kind`. `admin/controllers/admin-style-option.controller.ts` sinh hai controller (`/admin/lapel-styles`, `/admin/collar-styles`) từ một factory.
+
+### Vải của Sản phẩm
+
+Danh sách Vải của Sản phẩm nằm ở `product/` (`AdminProductFabricService`, `PUT /admin/products/:id/fabrics`), để product không phụ thuộc `fabric/`; tuỳ chọn May đo theo Loại trang phục ở `product/models/bespoke-options.ts`.
+
 ## Ghi chú cấu trúc
 
 - Category tách port (`category/services/contracts/`) và adapter theo công nghệ (`category/data/prisma/`, `category/data/translation/`).
-- Mọi feature (category, product, product-option, size-chart, pricing) theo kiến trúc chung: chỉ `data/` dùng Prisma; feature gọi nhau qua `models/`, `api/` và service công khai `services/<feature>.service.ts`.
+- Mọi feature (category, product, product-option, size-chart, fabric, style-option, pricing) theo kiến trúc chung: chỉ `data/` dùng Prisma; feature gọi nhau qua `models/`, `api/` và service công khai `services/<feature>.service.ts`.
 - Các file `*.spec.ts` là kiểm thử cho domain, DTO, client hoặc service tương ứng; `category-test-providers.ts` là helper phục vụ test.

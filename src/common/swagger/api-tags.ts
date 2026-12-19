@@ -36,6 +36,18 @@ export const API_TAGS = {
     name: 'Admin CMS — Sizes & Colors',
     description: 'Manage shared size lists and color palettes — writes gated to ADMIN',
   },
+  STOREFRONT_FABRICS: {
+    name: 'Storefront — Fabrics',
+    description: 'Visible bespoke fabrics, filtered by season, pattern and color',
+  },
+  ADMIN_FABRICS: {
+    name: 'Admin CMS — Fabrics',
+    description: 'Bespoke fabrics with one palette color and one image; hide only once used — reads STAFF/ADMIN, writes ADMIN',
+  },
+  ADMIN_STYLE_OPTIONS: {
+    name: 'Admin CMS — Lapel & collar styles',
+    description: 'Bespoke lapel styles (jackets, suits) and collar styles (shirts) with a model photo — reads STAFF/ADMIN, writes ADMIN',
+  },
   ADMIN_SIZE_CHARTS: {
     name: 'Admin CMS — Size charts',
     description: 'Size chart per garment type and gender (MEN/WOMEN, no SUIT), one row per size in cm — reads STAFF/ADMIN, writes ADMIN',

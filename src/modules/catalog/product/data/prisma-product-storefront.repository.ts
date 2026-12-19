@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
+import type { Fabric } from '#src/modules/catalog/fabric/models/fabric.model.js';
 import type { Prisma } from '#src/generated/prisma/client.js';
 import type { PrismaTransactionHost } from '#src/infrastructure/database/cls-transaction-runner.js';
 import { NEWEST_FIRST } from '#src/common/pagination/paginate.js';
@@ -69,6 +70,27 @@ export class PrismaProductStorefrontRepository extends ProductStorefrontReposito
         variants: { where: VISIBLE_VARIANT, include: VARIANT_INCLUDE, orderBy: [...VARIANT_ORDER] },
         images: { orderBy: [...IMAGE_ORDER] },
       },
+    });
+  }
+
+  findVisibleFabrics(productId: string): Promise<Fabric[]> {
+    return this.txHost.tx.fabric.findMany({
+      where: { isHidden: false, products: { some: { productId } } },
+      select: {
+        id: true,
+        code: true,
+        name: true,
+        composition: true,
+        superGrade: true,
+        weightGramsPerMeter: true,
+        pattern: true,
+        season: true,
+        source: true,
+        imageStorageKey: true,
+        isHidden: true,
+        color: { select: { id: true, code: true, name: true, hex: true } },
+      },
+      orderBy: [{ name: 'asc' }, { code: 'asc' }],
     });
   }
 

@@ -87,8 +87,7 @@ export class AdminProductVariantService {
   private async assertStillPublishable(productId: string): Promise<void> {
     const product = await this.products.findById(productId);
     if (product?.status !== 'ACTIVE') return;
-    const activeVariants = product.readyToWearEnabled ? await this.products.countActiveVariants(productId) : 0;
-    assertPublishable({ ...product, activeVariants });
+    assertPublishable({ ...product, ...(await this.products.publishCounts(product)) });
   }
 
   /** Biến thể mới chỉ được chọn size/màu đang hiển thị; biến thể cũ dùng mục đã ẩn vẫn chạy bình thường. */

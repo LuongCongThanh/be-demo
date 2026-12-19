@@ -1,0 +1,11 @@
+{
+  "ac": "AC04",
+  "test": "BR-CAT-24.3: a hidden fabric cannot be added; one already listed stays when the list is saved again [TC-FAB-006]",
+  "title": "BR-CAT-24.3: a hidden fabric cannot be added; one already listed stays when the list is saved again [TC-FAB-006]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-19T07:59:46.714Z"
+}

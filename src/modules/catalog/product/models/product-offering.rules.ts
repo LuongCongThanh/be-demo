@@ -17,6 +17,8 @@ export interface PublishState extends OfferingFlags {
   fit: Fit | null;
   /** Số Biến thể `ACTIVE` của Sản phẩm. */
   activeVariants: number;
+  /** Số Vải đang hiện trong danh sách Vải của Sản phẩm (BR-CAT-25.2). */
+  visibleFabrics: number;
 }
 
 /** BR-CAT-01, Q3: mọi Sản phẩm, kể cả Nháp, luôn bật ít nhất một Phương thức bán. */
@@ -35,9 +37,12 @@ function readyToWearProblems(state: PublishState): string[] {
   return problems;
 }
 
-/** BR-CAT-20.3, BR-CAT-21: ở ticket 80 May đo chỉ cần Giá từ (Vải thêm ở ticket 81, Q5). */
+/** BR-CAT-20.3, BR-CAT-21: May đo cần Giá từ và ít nhất một Vải đang hiện. */
 function bespokeProblems(state: PublishState): string[] {
-  return state.bespokePriceFrom === null ? ['a price from'] : [];
+  const problems: string[] = [];
+  if (state.bespokePriceFrom === null) problems.push('a price from');
+  if (state.visibleFabrics < 1) problems.push('at least one visible fabric');
+  return problems;
 }
 
 /** Lý do Sản phẩm `ACTIVE` không có Phương thức bán hợp lệ; `null` khi hợp lệ hoặc không phải `ACTIVE`. */

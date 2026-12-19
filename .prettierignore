@@ -50,3 +50,6 @@ docs/openapi/openapi.json
 
 # Playwright MCP session output (local, git-ignored by its own nested .gitignore).
 .playwright-mcp/
+
+# Cargo build output (its .gitignore is nested, which Prettier does not read)
+tools/*/target/

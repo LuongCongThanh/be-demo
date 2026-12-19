@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "BR-CAT-20.5: removing the last visible fabric of an ACTIVE bespoke-only product is 400 and the list stays [TC-FAB-007]",
+  "title": "BR-CAT-20.5: removing the last visible fabric of an ACTIVE bespoke-only product is 400 and the list stays [TC-FAB-007]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-19T07:59:46.714Z"
+}

@@ -29,7 +29,11 @@ import { toImageResponse } from '#src/modules/catalog/product/api/mappers/produc
 import type { VariantResponseDto } from '#src/modules/catalog/product/api/dto/variant-response.dto.js';
 import { toVariantResponse } from '#src/modules/catalog/product/api/mappers/variant-response.mapper.js';
 
-export type ProductDetail = ProductResponseDto & { variants: VariantResponseDto[]; images: ImageResponseDto[] };
+export type ProductDetail = ProductResponseDto & {
+  bespoke: ProductResponseDto['bespoke'] & { fabricIds: string[] };
+  variants: VariantResponseDto[];
+  images: ImageResponseDto[];
+};
 /** Body tạo: các cột Phương thức bán đi qua `readyToWear` / `bespoke`. */
 export type CreateProductInput = Omit<NewProduct, 'slug' | 'readyToWearEnabled' | 'bespokeEnabled' | 'bespokePriceFrom'> & OfferingsInput;
 export type UpdateProductInput = Omit<ProductChanges, 'slug' | 'publishedAt' | 'readyToWearEnabled' | 'bespokeEnabled' | 'bespokePriceFrom'> &
@@ -77,14 +81,17 @@ export class AdminProductService {
   }
 
   async findOne(id: string): Promise<ProductDetail> {
-    const product = await this.products.findWithDetails(id);
-    if (!product) {
+    const found = await this.products.findWithDetails(id);
+    if (!found) {
       throw new NotFoundError(`Product #${id} not found`);
     }
+    const { fabricIds, ...product } = found;
     const variants = product.variants.map(toVariantResponse);
     const stats = product.readyToWearEnabled ? await readyToWearStats(this.inventory, variants, (variant) => variant.price) : undefined;
+    const response = toProductResponse(product, stats);
     return {
-      ...toProductResponse(product, stats),
+      ...response,
+      bespoke: { ...response.bespoke, fabricIds },
       variants,
       images: product.images.map((image) => toImageResponse(image, this.storage)),
     };
@@ -135,8 +142,7 @@ export class AdminProductService {
   private async mustCheckPublishState(current: Product, dto: UpdateProductInput, statusChanged: boolean): Promise<boolean> {
     if (statusChanged) return true;
     if (current.status !== 'ACTIVE' || !touchesPublishConditions(dto)) return false;
-    const activeVariants = current.readyToWearEnabled ? await this.products.countActiveVariants(current.id) : 0;
-    return isPublishable({ ...current, activeVariants });
+    return isPublishable({ ...current, ...(await this.products.publishCounts(current)) });
   }
 
   /** Idempotent: đã ARCHIVED thì trả nguyên trạng. */
@@ -173,8 +179,7 @@ export class AdminProductService {
    */
   private async assertPublishState(next: Product, previous: ProductStatus): Promise<void> {
     if (next.status !== 'ACTIVE') return;
-    const activeVariants = next.readyToWearEnabled ? await this.products.countActiveVariants(next.id) : 0;
-    assertPublishable({ ...next, activeVariants });
+    assertPublishable({ ...next, ...(await this.products.publishCounts(next)) });
     if (previous !== 'ACTIVE') assertEnoughImagesToPublish(await this.products.countImages(next.id));
   }
 

@@ -46,6 +46,7 @@ function setup() {
       update: (...args: unknown[]) => prisma.product.update(...(args as [never])),
     },
     productImage: { findMany: (...args: unknown[]) => prisma.productImage.findMany(...(args as [never])) },
+    productFabric: { count: (...args: unknown[]) => prisma.productFabric.count(...(args as [never])) },
     salePrice: { findFirst: vi.fn().mockResolvedValue(null) },
     $queryRaw: vi.fn().mockResolvedValue([]),
   };
@@ -57,6 +58,8 @@ function setup() {
       count: vi.fn(),
     },
     productVariant: { findUnique: vi.fn(), findFirst: vi.fn(), update: vi.fn(), findUniqueOrThrow: vi.fn(), count: vi.fn().mockResolvedValue(1) },
+    // BR-CAT-20.3 (ticket 81): May đo hợp lệ cần một Vải đang hiện trong danh sách.
+    productFabric: { count: vi.fn().mockResolvedValue(1) },
     productImage: { findMany: vi.fn().mockResolvedValue(imageKeys(3)) },
     inventory: { findMany: vi.fn().mockResolvedValue([]) },
     salePrice: { findFirst: vi.fn().mockResolvedValue(null) },
@@ -128,10 +131,11 @@ describe('AdminProductService — lifecycle (BR-CAT-07, BR-CAT-09)', () => {
     expect(h.prisma.product.findMany.mock.calls[0][0].where).toEqual({ categoryId: 'cat', status: 'DRAFT' });
   });
 
-  it('findOne returns every variant mapped with integer prices', async () => {
-    h.prisma.product.findUnique.mockResolvedValue({ ...product(), variants: [variantRow], images: [] });
+  it('BR-CAT-25.2: findOne returns every variant mapped with integer prices and the fabric list [TC-FAB-006]', async () => {
+    h.prisma.product.findUnique.mockResolvedValue({ ...product(), variants: [variantRow], images: [], fabrics: [{ fabricId: 'f1' }] });
     const result = await h.admin.findOne('p1');
     expect(result.variants[0].price).toBe(100000);
+    expect(result.bespoke.fabricIds).toEqual(['f1']);
   });
 });
 

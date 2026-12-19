@@ -86,13 +86,13 @@ Chi tiết từng tích hợp: [04-data-flows.md](04-data-flows.md#14-nguyên-t�
 
 Module phẳng, mỗi module một seam nghiệp vụ, tên theo [GLOSSARY](../../../GLOSSARY.md). Nhóm **Catalog / Operations / Administration** chỉ là nhóm logic (tên nhóm trong `Permission` enum, tag Swagger, menu CMS), không phải thư mục.
 
-Danh sách dưới đây mô tả module nghiệp vụ của kiến trúc mục tiêu. Hiện source đã triển khai `auth`, `user-profile`, `catalog` (gồm `category`, `product`, `product-option`, `size-chart`, `pricing`), `voucher`, `cart`, `inventory`, `checkout` (phần đặt đơn COD của `ordering`) và `payment` (chưa có route HTTP); các module còn lại là định hướng, chưa phải thư mục cần tạo (§9).
+Danh sách dưới đây mô tả module nghiệp vụ của kiến trúc mục tiêu. Hiện source đã triển khai `auth`, `user-profile`, `catalog` (gồm `category`, `product`, `product-option`, `size-chart`, `fabric`, `style-option`, `pricing`), `voucher`, `cart`, `inventory`, `checkout` (phần đặt đơn COD của `ordering`) và `payment` (chưa có route HTTP); các module còn lại là định hướng, chưa phải thư mục cần tạo (§9).
 
 | Nhóm           | Module            | Trách nhiệm                                                                                                                                                          | Nghiệp vụ                                                                                                                             |
 | -------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | Administration | `auth`            | Xác thực và phân quyền cho cả storefront lẫn back-office (một bộ `/auth/*`): đăng ký, đăng nhập, Google, Phiên đăng nhập, token email, đổi mật khẩu; Vai trò, Quyền  | E5, US-1001, ADR 0005, ADR 0023 — [modules/auth.md](modules/auth.md)                                                                  |
 | Administration | `user-profile`    | Thông tin cá nhân của Tài khoản: Hồ sơ (`/me`), sổ địa chỉ, Admin quản lý Quản lý shop, Quản lý shop/Admin xem và khoá Khách hàng                                    | E5, US-1001, US-1301, ADR 0023 — [modules/user-profile.md](modules/user-profile.md)                                                   |
-| Catalog        | `catalog`         | Danh mục nhiều cấp, Sản phẩm, Biến thể size×màu, Size, Màu, ảnh theo màu, tìm kiếm/lọc, Giá khuyến mãi (`pricing/`)                                                  | BR-CAT-_, BR-PRC-_, E1, E8, ADR 0001 — [modules/catalog.md](modules/catalog.md), [modules/pricing.md](modules/pricing.md)             |
+| Catalog        | `catalog`         | Danh mục nhiều cấp, Sản phẩm, Biến thể size×màu, Size, Màu, ảnh theo màu, Vải, Kiểu ve, Kiểu cổ, tìm kiếm/lọc, Giá khuyến mãi (`pricing/`)                           | BR-CAT-_, BR-PRC-_, E1, E8, ADR 0001 — [modules/catalog.md](modules/catalog.md), [modules/pricing.md](modules/pricing.md)             |
 | Catalog        | `voucher`         | Voucher, điều kiện áp dụng, Lượt dùng Voucher                                                                                                                        | BR-VCH-*, E9 — [modules/pricing.md](modules/pricing.md)                                                                               |
 | Catalog        | `media`           | Upload/xoá ảnh qua `infrastructure/storage`                                                                                                                          | BR-CAT-05                                                                                                                             |
 | Operations     | `cart`            | Giỏ hàng server-side của Khách hàng đã đăng nhập                                                                                                                     | BR-CRT-01, BR-CRT-04–06, E2, ADR 0009, ADR 0027 — [modules/cart.md](modules/cart.md)                                                  |
@@ -177,7 +177,7 @@ src/
 └── modules/
     ├── auth/                # export AuthService, PassportModule
     ├── user-profile/        # không export
-    ├── catalog/             # product/ category/ product-option/ size-chart/ pricing/; export CatalogService
+    ├── catalog/             # product/ category/ product-option/ size-chart/ fabric/ style-option/ pricing/; export CatalogService
     ├── voucher/             # export VoucherService
     ├── media/               # (chưa có)
     ├── cart/                # không export
@@ -197,7 +197,7 @@ Trong một module, giữ các thư mục theo **thực thể**; bên trong mỗ
 
 ```text
 modules/catalog/                           # đã chuyển sang kiến trúc chung (task 43, 44)
-├── catalog.module.ts                      # gốc composition cho product, product-option, size-chart và pricing; export CatalogService
+├── catalog.module.ts                      # gốc composition cho product, product-option, size-chart, fabric, style-option và pricing; export CatalogService
 ├── services/catalog.service.ts            # CatalogService (công khai) + contracts/; models/ và data/ của nó
 ├── product/
 │   ├── models/                            # model, const enum, bộ lọc tìm kiếm
@@ -223,6 +223,13 @@ modules/catalog/                           # đã chuyển sang kiến trúc chu
 │   ├── models/  services/  data/  api/dto/
 │   ├── admin/{controllers,dto}/
 │   └── storefront/controllers/
+├── fabric/                                # Vải (BR-CAT-24)
+│   ├── models/  services/  data/  api/{dto,mappers}/
+│   ├── admin/{controllers,dto}/
+│   └── storefront/{controllers,dto}/
+├── style-option/                          # Kiểu ve, Kiểu cổ (BR-CAT-25.3)
+│   ├── models/  services/  data/  api/{dto,mappers}/
+│   └── admin/{controllers,dto}/
 └── pricing/
     ├── models/  services/  data/          # PricingService công khai trong catalog
     └── admin/{controllers,dto}/

@@ -20,3 +20,10 @@
 - `check-staged` blocks on pre-existing `it.skip` lines of a test file the ticket touched (tasks 70, 72), with no way to accept them; the user had to approve committing past it.
 - Pre-commit failed once: a new `scripts/*.ts` audit must be listed in `APP_SCRIPT` of `scripts/git-policy.mjs`; worth a gotcha next to the audit-script pattern.
 - zsh does not word-split `$VAR` file lists, so a vitest run found no files and wrote an empty JSON report; use `${=VAR}` or arrays.
+
+## 81-fabrics-and-style-options (2026-12-19, full, 3 slices)
+- Plan hit its 8192-char cap after every unplanned file (image DTOs, product-fabric port, bespoke-options, 01-system.md, .prettierignore); each cost a trim + re-run of check-scope.
+- `format:check` (`prettier --check .`) scans `tools/*/target/`: its `.gitignore` is nested, Prettier reads only the root one; fixed in `.prettierignore`.
+- `collect-evidence` reported "test file not found" for titles with `/` (`g/m`); rename titles instead of debugging.
+- Spec review caught a READ COMMITTED race: the fabric hide's `FOR UPDATE ... WHERE status='ACTIVE'` never waits on a DRAFT being published; lock the counted rows (FOR SHARE) on the publish side.
+- `git stash` with `git add -N` files fails silently mid-command and a following `pop` hits an unrelated stash; use a file copy to toggle code for a red-proof run.

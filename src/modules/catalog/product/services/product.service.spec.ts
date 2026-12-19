@@ -21,6 +21,8 @@ describe('ProductService (storefront)', () => {
     productVariant: { findMany: vi.fn(), count: vi.fn(), findFirst: vi.fn() },
     salePrice: { findMany: vi.fn().mockResolvedValue([]) },
     inventory: { findMany: vi.fn().mockResolvedValue([]) },
+    fabric: { findMany: vi.fn().mockResolvedValue([]) },
+    styleOption: { findMany: vi.fn().mockResolvedValue([]) },
   };
   let service: ProductService;
 
@@ -80,7 +82,12 @@ describe('ProductService (storefront)', () => {
     const result = await service.findOne('p1');
 
     expect(result.readyToWear).toEqual({ enabled: false, minPrice: null, maxPrice: null, inStock: null });
-    expect(result.bespoke).toEqual({ enabled: true, priceFrom: 2_000_000 });
+    // Ticket 81 (US-104 AC4): chi tiết công khai có thêm tuỳ chọn May đo; không Loại trang phục thì chỉ Vải.
+    expect(result.bespoke).toEqual({
+      enabled: true,
+      priceFrom: 2_000_000,
+      options: { fabrics: [], fits: null, lapelStyles: null, collarStyles: null },
+    });
     expect(result.variants).toEqual([]);
     expect(prisma.inventory.findMany).not.toHaveBeenCalled();
   });
@@ -114,5 +121,84 @@ describe('ProductService (storefront)', () => {
       product: { status: 'ACTIVE' },
     });
     await expect(service.findOneVariant('p1', 'v2')).rejects.toThrow(NotFoundError);
+  });
+
+  describe('bespoke options (BR-CAT-25.1, US-104 AC4)', () => {
+    const fabricRow = {
+      id: 'f1',
+      code: 'VBC-110',
+      name: 'VBC Super 110',
+      composition: '100% len',
+      superGrade: 110,
+      weightGramsPerMeter: 260,
+      pattern: 'SOLID',
+      season: 'ALL_SEASON',
+      source: 'IN_STORE',
+      imageStorageKey: null,
+      isHidden: false,
+      color: { id: 'c1', code: 'NAVY', name: 'Xanh navy', hex: '#1F2A44' },
+    };
+    const style = { id: 's1', kind: 'LAPEL', name: 'Ve xuôi', imageStorageKey: null, isHidden: false };
+    const bespoke = (garmentType: string | null) => ({
+      id: 'p1',
+      readyToWearEnabled: false,
+      bespokeEnabled: true,
+      bespokePriceFrom: 4_500_000n,
+      garmentType,
+      variants: [],
+      images: [],
+    });
+
+    beforeEach(() => {
+      prisma.fabric.findMany.mockResolvedValue([fabricRow]);
+      prisma.styleOption.findMany.mockResolvedValue([style]);
+    });
+
+    it.each(['JACKET', 'SUIT'])('BR-CAT-25.1: %s offers fabrics, fits and lapel styles [TC-FAB-009]', async (garmentType) => {
+      prisma.product.findFirst.mockResolvedValue(bespoke(garmentType));
+      const { bespoke: block } = await service.findOne('p1');
+      expect(block).toMatchObject({ enabled: true, priceFrom: 4_500_000 });
+      expect(block.options).toEqual({
+        fabrics: [expect.objectContaining({ id: 'f1', code: 'VBC-110', imageUrl: null, color: expect.objectContaining({ code: 'NAVY' }) })],
+        fits: ['SLIM', 'REGULAR', 'LOOSE'],
+        lapelStyles: [{ id: 's1', name: 'Ve xuôi', imageUrl: null, isHidden: false }],
+        collarStyles: null,
+      });
+      expect(prisma.styleOption.findMany.mock.calls[0][0].where).toEqual({ kind: 'LAPEL', isHidden: false });
+    });
+
+    it('BR-CAT-25.1: a shirt offers fabrics, fits and collar styles [TC-FAB-009]', async () => {
+      prisma.product.findFirst.mockResolvedValue(bespoke('SHIRT'));
+      const { options } = (await service.findOne('p1')).bespoke;
+      expect(options).toMatchObject({ fits: ['SLIM', 'REGULAR', 'LOOSE'], lapelStyles: null, collarStyles: [expect.objectContaining({ id: 's1' })] });
+      expect(prisma.styleOption.findMany.mock.calls[0][0].where).toEqual({ kind: 'COLLAR', isHidden: false });
+    });
+
+    it.each(['TROUSERS', 'WAISTCOAT'])('BR-CAT-25.1: %s offers fabrics and fits only [TC-FAB-009]', async (garmentType) => {
+      prisma.product.findFirst.mockResolvedValue(bespoke(garmentType));
+      const { options } = (await service.findOne('p1')).bespoke;
+      expect(options).toMatchObject({ fits: ['SLIM', 'REGULAR', 'LOOSE'], lapelStyles: null, collarStyles: null });
+      expect(prisma.styleOption.findMany).not.toHaveBeenCalled();
+    });
+
+    it('BR-CAT-25.1: a bespoke product without a garment type offers fabrics only [TC-FAB-009]', async () => {
+      prisma.product.findFirst.mockResolvedValue(bespoke(null));
+      const { options } = (await service.findOne('p1')).bespoke;
+      expect(options).toMatchObject({ fits: null, lapelStyles: null, collarStyles: null });
+      expect(options?.fabrics).toHaveLength(1);
+    });
+
+    it('BR-CAT-24.3: only visible fabrics of the product list are asked for [TC-FAB-009]', async () => {
+      prisma.product.findFirst.mockResolvedValue(bespoke('JACKET'));
+      await service.findOne('p1');
+      expect(prisma.fabric.findMany.mock.calls[0][0].where).toEqual({ isHidden: false, products: { some: { productId: 'p1' } } });
+    });
+
+    it('BR-CAT-25.1: bespoke off returns options null and looks nothing up [TC-FAB-009]', async () => {
+      prisma.product.findFirst.mockResolvedValue({ ...bespoke('JACKET'), bespokeEnabled: false, readyToWearEnabled: true });
+      expect((await service.findOne('p1')).bespoke.options).toBeNull();
+      expect(prisma.fabric.findMany).not.toHaveBeenCalled();
+      expect(prisma.styleOption.findMany).not.toHaveBeenCalled();
+    });
   });
 });

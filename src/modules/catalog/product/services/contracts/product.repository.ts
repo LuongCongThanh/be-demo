@@ -60,7 +60,7 @@ export abstract class ProductRepository {
   abstract count(filter: AdminProductFilter): Promise<number>;
   abstract findById(id: string): Promise<Product | null>;
   /** Mọi Biến thể và ảnh, kể cả ARCHIVED. */
-  abstract findWithDetails(id: string): Promise<ProductWithDetails | null>;
+  abstract findWithDetails(id: string): Promise<AdminProductWithDetails | null>;
   abstract update(id: string, changes: ProductChanges): Promise<Product>;
   abstract findVariantIdBySku(sku: string): Promise<string | null>;
   abstract findVariantIdByOptions(productId: string, sizeId: string, colorId: string): Promise<string | null>;
@@ -72,11 +72,28 @@ export abstract class ProductRepository {
   abstract lockVariant(variantId: string): Promise<void>;
   /** `SELECT ... FOR UPDATE` dòng Sản phẩm để các thao tác đổi điều kiện đăng bán (BR-CAT-20.5) nối đuôi nhau; chỉ gọi trong giao dịch. */
   abstract lockProduct(productId: string): Promise<void>;
-  /** Số Biến thể `ACTIVE` của Sản phẩm. */
-  abstract countActiveVariants(productId: string): Promise<number>;
+  /**
+   * Số đếm cho `PublishState`: Biến thể `ACTIVE` khi Hàng có sẵn bật, Vải đang hiện trong danh sách khi May đo bật
+   * (BR-CAT-20.2, 20.3); Phương thức bán tắt thì trả 0 mà không đọc DB.
+   */
+  abstract publishCounts(product: PublishCountsInput): Promise<PublishCounts>;
   /**
    * Số ảnh khác nhau (theo `storageKey`) của Sản phẩm, ảnh chung hay theo màu (BR-CAT-29.1).
    * `excludeImageId`: đếm như thể ảnh đó đã bị xoá.
    */
   abstract countImages(productId: string, excludeImageId?: string): Promise<number>;
 }
+
+export interface PublishCountsInput {
+  id: string;
+  readyToWearEnabled: boolean;
+  bespokeEnabled: boolean;
+}
+
+export interface PublishCounts {
+  activeVariants: number;
+  visibleFabrics: number;
+}
+
+/** Chi tiết Back-office: thêm id Vải trong danh sách của Sản phẩm (BR-CAT-25.2), kể cả Vải ẩn. */
+export type AdminProductWithDetails = ProductWithDetails & { fabricIds: string[] };

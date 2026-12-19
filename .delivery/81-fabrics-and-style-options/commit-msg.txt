@@ -1,0 +1,15 @@
+feat(catalog): add fabrics, lapel and collar styles and product fabric lists (81)
+
+- Fabrics: admin CRUD with composition, Super grade, g/m, pattern, season, source, colour, image;
+  hide only once a product lists one; public GET /fabrics with filters [AC01, AC03, AC07]
+- Lapel and collar styles in one style_options table, admin CRUD and model photo [AC02, AC03]
+- PUT /admin/products/:id/fabrics; admin detail returns bespoke.fabricIds [AC04]
+- Bespoke needs a price from and a visible fabric to publish; hiding or removing the last one of
+  an ACTIVE product is 400; publish share-locks the product's fabrics against a racing hide
+  [AC05, AC06]
+- Public product detail returns bespoke.options by garment type, never metres [AC08]
+- Migration with CHECKs on code, Super grade and weight; OpenAPI +14 paths, +18 schemas [AC09]
+- Tests: unit (rules, services) and e2e (admin, storefront, concurrent hide vs publish);
+  ticket 80 tests follow the new bespoke rule and detail shape [AC10]
+- Docs: database, catalog module, system tree, README; spec, plan, report, state, evidence;
+  .prettierignore skips Cargo build output that format:check scanned

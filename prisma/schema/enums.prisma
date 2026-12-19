@@ -28,6 +28,34 @@ enum Fit {
   LOOSE
 }
 
+// Hoa văn của Vải (BR-CAT-24.1); storefront lọc theo giá trị này.
+enum FabricPattern {
+  SOLID
+  STRIPE
+  CHECK
+  HERRINGBONE
+  OTHER
+}
+
+// Mùa của Vải (BR-CAT-24.1).
+enum FabricSeason {
+  SPRING_SUMMER
+  AUTUMN_WINTER
+  ALL_SEASON
+}
+
+// Nhãn nguồn của Vải: "Có tại tiệm" hoặc "Đặt từ nhà cung cấp" (BR-CAT-24.1).
+enum FabricSource {
+  IN_STORE
+  SUPPLIER_ORDER
+}
+
+// Loại tuỳ chọn kiểu May đo: Kiểu ve hoặc Kiểu cổ (BR-CAT-25.3).
+enum StyleOptionKind {
+  LAPEL
+  COLLAR
+}
+
 // Cột của Bảng số đo: số đo cơ thể (BR-CAT-23).
 enum BodyMeasurement {
   CHEST

@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { StorefrontBespokeResponseDto } from '#src/modules/catalog/product/api/dto/bespoke-options-response.dto.js';
 import { ImageResponseDto } from '#src/modules/catalog/product/api/dto/image-response.dto.js';
 import { ProductResponseDto } from '#src/modules/catalog/product/api/dto/product-response.dto.js';
 import { VariantResponseDto } from '#src/modules/catalog/product/api/dto/variant-response.dto.js';
@@ -22,6 +23,9 @@ export class StorefrontVariantResponseDto extends VariantResponseDto {
 }
 
 export class StorefrontProductDetailResponseDto extends ProductResponseDto {
+  @ApiProperty({ type: StorefrontBespokeResponseDto })
+  declare bespoke: StorefrontBespokeResponseDto;
+
   @ApiProperty({ type: [StorefrontVariantResponseDto], description: 'ACTIVE variants only' })
   variants: StorefrontVariantResponseDto[];
 

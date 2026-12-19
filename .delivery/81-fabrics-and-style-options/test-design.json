@@ -1,0 +1,382 @@
+{
+  "acs": [
+    {
+      "id": "AC01",
+      "traits": [
+        "business-rule",
+        "numeric-boundary",
+        "validation",
+        "endpoint-change"
+      ],
+      "layers": [
+        "component",
+        "service-contract",
+        "unit"
+      ],
+      "techniques": [
+        "boundary-value",
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "boundary-value": [
+          {
+            "variable": "superGrade",
+            "points": [
+              "79",
+              "80",
+              "250",
+              "251"
+            ]
+          },
+          {
+            "variable": "weightGramsPerMeter",
+            "points": [
+              "0",
+              "1"
+            ]
+          }
+        ],
+        "equivalence-partition": {
+          "valid": [
+            "visible color",
+            "superGrade omitted"
+          ],
+          "invalid": [
+            "hidden color",
+            "unknown color",
+            "duplicate code",
+            "unknown pattern or season"
+          ]
+        }
+      },
+      "cases": [
+        "Admin creates, updates and reads a fabric with every BR-CAT-24.1 field and no meters",
+        "A hidden or unknown color is 400; a duplicate code is 409",
+        "An uploaded image is attached via presign + PATCH and cleared with null"
+      ]
+    },
+    {
+      "id": "AC02",
+      "traits": [
+        "endpoint-change"
+      ],
+      "layers": [
+        "component",
+        "service-contract",
+        "unit"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "Admin creates and updates lapel styles and collar styles with a name and a model image",
+        "A lapel style never appears in the collar style list"
+      ]
+    },
+    {
+      "id": "AC03",
+      "traits": [
+        "business-rule",
+        "endpoint-change"
+      ],
+      "layers": [
+        "component",
+        "service-contract",
+        "unit"
+      ],
+      "techniques": [
+        "state-transition"
+      ],
+      "techniqueChecks": {
+        "state-transition": {
+          "valid": [
+            {
+              "from": "visible",
+              "event": "hide",
+              "to": "hidden",
+              "outcome": "200, gone from public lists"
+            },
+            {
+              "from": "hidden",
+              "event": "show",
+              "to": "visible",
+              "outcome": "200"
+            }
+          ],
+          "invalid": [
+            {
+              "from": "used fabric",
+              "event": "delete",
+              "outcome": "409, fabric kept"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "A hidden fabric, lapel or collar style is absent from public APIs",
+        "Deleting a fabric in a product's list is 409; an unused one is deleted",
+        "Without the option permission admin endpoints return 403"
+      ]
+    },
+    {
+      "id": "AC07",
+      "traits": [
+        "endpoint-change"
+      ],
+      "layers": [
+        "component",
+        "service-contract",
+        "unit"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "season only",
+            "pattern only",
+            "color code only",
+            "all three"
+          ],
+          "invalid": [
+            "unknown season value"
+          ]
+        }
+      },
+      "cases": [
+        "GET /fabrics returns visible fabrics filtered by season, pattern and color code, combined with AND",
+        "An unknown filter value is 400"
+      ]
+    },
+    {
+      "id": "AC04",
+      "traits": [
+        "business-rule",
+        "endpoint-change",
+        "validation"
+      ],
+      "layers": [
+        "component",
+        "service-contract",
+        "unit"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "visible fabrics",
+            "hidden fabric already in list",
+            "empty list on a draft"
+          ],
+          "invalid": [
+            "newly added hidden fabric",
+            "unknown fabric id"
+          ]
+        }
+      },
+      "cases": [
+        "PUT replaces a product's fabric list and the admin detail returns bespoke.fabricIds",
+        "Adding a hidden fabric is 400; a hidden fabric already listed stays"
+      ]
+    },
+    {
+      "id": "AC05",
+      "traits": [
+        "business-rule",
+        "multi-condition"
+      ],
+      "layers": [
+        "unit",
+        "component"
+      ],
+      "techniques": [
+        "decision-table"
+      ],
+      "techniqueChecks": {
+        "decision-table": {
+          "conditions": [
+            "priceFrom",
+            "visibleFabrics",
+            "readyToWearValid"
+          ],
+          "rules": [
+            {
+              "when": {
+                "priceFrom": true,
+                "visibleFabrics": true,
+                "readyToWearValid": false
+              },
+              "outcome": "may be ACTIVE"
+            },
+            {
+              "when": {
+                "priceFrom": true,
+                "visibleFabrics": false,
+                "readyToWearValid": false
+              },
+              "outcome": "400"
+            },
+            {
+              "when": {
+                "priceFrom": false,
+                "visibleFabrics": true,
+                "readyToWearValid": false
+              },
+              "outcome": "400"
+            },
+            {
+              "when": {
+                "priceFrom": true,
+                "visibleFabrics": false,
+                "readyToWearValid": true
+              },
+              "outcome": "may be ACTIVE"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "Hiding or removing the last visible fabric of a bespoke-only ACTIVE product is 400 and nothing changes",
+        "The same change is allowed when ready-to-wear stays valid"
+      ]
+    },
+    {
+      "id": "AC06",
+      "traits": [
+        "business-rule",
+        "workflow"
+      ],
+      "layers": [
+        "unit",
+        "component"
+      ],
+      "techniques": [
+        "state-transition"
+      ],
+      "techniqueChecks": {
+        "state-transition": {
+          "valid": [
+            {
+              "from": "DRAFT",
+              "event": "publish bespoke-only with priceFrom, a visible fabric and 3 images",
+              "to": "ACTIVE",
+              "outcome": "200"
+            }
+          ],
+          "invalid": [
+            {
+              "from": "DRAFT",
+              "event": "publish bespoke-only without a visible fabric",
+              "outcome": "400"
+            },
+            {
+              "from": "DRAFT",
+              "event": "publish with 2 product images and fabric images",
+              "outcome": "400"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "A bespoke DRAFT saves without fabrics",
+        "Publishing without a visible fabric or with fewer than 3 product images is 400",
+        "With all of them it publishes with no variant and no weight"
+      ]
+    },
+    {
+      "id": "AC08",
+      "traits": [
+        "business-rule",
+        "endpoint-change",
+        "multi-condition"
+      ],
+      "layers": [
+        "component",
+        "service-contract",
+        "unit"
+      ],
+      "techniques": [
+        "decision-table"
+      ],
+      "techniqueChecks": {
+        "decision-table": {
+          "conditions": [
+            "bespokeEnabled",
+            "garmentType"
+          ],
+          "rules": [
+            {
+              "when": {
+                "bespokeEnabled": true,
+                "garmentType": "JACKET or SUIT"
+              },
+              "outcome": "fabrics, fits, lapelStyles"
+            },
+            {
+              "when": {
+                "bespokeEnabled": true,
+                "garmentType": "SHIRT"
+              },
+              "outcome": "fabrics, fits, collarStyles"
+            },
+            {
+              "when": {
+                "bespokeEnabled": true,
+                "garmentType": "TROUSERS or WAISTCOAT"
+              },
+              "outcome": "fabrics, fits"
+            },
+            {
+              "when": {
+                "bespokeEnabled": true,
+                "garmentType": "none"
+              },
+              "outcome": "fabrics only"
+            },
+            {
+              "when": {
+                "bespokeEnabled": false,
+                "garmentType": "any"
+              },
+              "outcome": "options null"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "Public detail of a bespoke product returns options by garment type with only visible items",
+        "Bespoke off returns options null; no meters in any field"
+      ]
+    },
+    {
+      "id": "AC09",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "OpenAPI is regenerated and matches the code"
+      ]
+    },
+    {
+      "id": "AC10",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "lint, typecheck, unit and e2e pass; migrate diff is empty"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "BR-CAT-20.3: publishing without a visible fabric is 400, even with 3 images [TC-FAB-008]",
+  "title": "BR-CAT-20.3: publishing without a visible fabric is 400, even with 3 images [TC-FAB-008]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-19T07:59:46.714Z"
+}

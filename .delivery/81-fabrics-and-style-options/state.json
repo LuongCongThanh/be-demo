@@ -1,0 +1,181 @@
+{
+  "key": "81-fabrics-and-style-options",
+  "title": "Vải, Kiểu ve, Kiểu cổ và danh sách Vải của mẫu May đo",
+  "type": "story",
+  "phase": "done",
+  "gates": {
+    "g1": "2026-12-19",
+    "g2": "2026-12-19"
+  },
+  "bug": null,
+  "slices": [
+    {
+      "id": "S1",
+      "acs": [
+        "AC01",
+        "AC02",
+        "AC03",
+        "AC07"
+      ],
+      "dependsOn": [],
+      "status": "done",
+      "startedAt": "2026-12-19T07:22:06Z",
+      "handoff": [
+        "Exports: FabricService (list, listVisible(filter), findOrFail, create, update, remove), StyleOptionService (list, listVisible(kind), findOrFail(kind,id)); Fabric model has color {id,code,name,hex}, imageStorageKey; toFabricResponse/toStyleOptionResponse(…, storage).",
+        "Schema: fabrics, product_fabrics (PK product_id+fabric_id, product Cascade, fabric Restrict), style_options(kind); migration 20261219100000 applied to be_demo_test.",
+        "Fabric delete maps FK P2003 to 409; style controllers come from one factory in admin-style-option.controller.ts (unique class names for operationId).",
+        "S2: hide check must go into FabricService.update when isHidden turns true (fabric repo loads PublishState of ACTIVE products listing it, uses isPublishable from product models).",
+        "Fixtures: CatalogFixtures.fabric({colorId,isHidden,season,pattern}) and trackFabric(id); cleanup removes product_fabrics first."
+      ]
+    },
+    {
+      "id": "S2",
+      "acs": [
+        "AC04",
+        "AC05",
+        "AC06"
+      ],
+      "dependsOn": [
+        "S1"
+      ],
+      "status": "done",
+      "startedAt": "2026-12-19T07:31:31Z",
+      "handoff": [
+        "PublishState.visibleFabrics; ProductRepository.publishCounts(product) replaces countActiveVariants (counts only enabled offerings).",
+        "AdminProductFabricService.setFabrics (PUT /admin/products/:id/fabrics, product lock then FOR SHARE on added fabrics) and assertFabricHideAllowed; ProductService.assertFabricHideAllowed is the facade FabricService calls inside its hide transaction.",
+        "Admin detail: bespoke.fabricIds via AdminProductWithDetails (findWithDetails includes product_fabrics); storefront ProductWithDetails unchanged.",
+        "Fixtures: catalog.listFabric(productId) links a new visible fabric; products e2e specs delete prefix fabrics before colors.",
+        "S3: storefront detail bespoke block will change shape (options) — update test/storefront/catalog/products.e2e-spec.ts bespoke toEqual."
+      ]
+    },
+    {
+      "id": "S3",
+      "acs": [
+        "AC08",
+        "AC09",
+        "AC10"
+      ],
+      "dependsOn": [
+        "S1",
+        "S2"
+      ],
+      "status": "done",
+      "startedAt": "2026-12-19T07:41:33Z",
+      "handoff": [
+        "bespokeOptionSet(garmentType) in product/models/bespoke-options.ts; ProductService.findDetail sets bespoke.options (null when bespoke off); storefront repo findVisibleFabrics(productId).",
+        "OpenAPI regenerated: +14 paths, +18 schemas, none removed; docs 11-database, modules/catalog, catalog README updated."
+      ]
+    }
+  ],
+  "approvedMutations": [],
+  "devRecords": [],
+  "blocked": [],
+  "sources": {
+    "ticket": {
+      "kind": "markdown",
+      "version": "34e35d036084",
+      "snapshot": ".delivery/81-fabrics-and-style-options/sources/ticket.md",
+      "sha256": "34e35d0360849785e274f8a9ab09cfd5b629f3aa1034fae3e16062c4234bedcc",
+      "fetchedAt": "2026-12-19T07:09:07.019Z"
+    },
+    "businessRules": {
+      "kind": "file",
+      "version": "2b9d8f437a43",
+      "snapshot": ".delivery/81-fabrics-and-style-options/sources/businessRules.md",
+      "sha256": "2b9d8f437a43f2d5ac62570c07336f618ec385643c323c22ea14a4eaf2c0794c",
+      "fetchedAt": "2026-12-19T07:09:07.024Z"
+    },
+    "userStories": {
+      "kind": "file",
+      "version": "0702d37d82e4",
+      "snapshot": ".delivery/81-fabrics-and-style-options/sources/userStories.md",
+      "sha256": "0702d37d82e44274a408a668e987bb2015ef4a3f6b6a86c7f351fdcece453287",
+      "fetchedAt": "2026-12-19T07:09:07.029Z"
+    },
+    "map": {
+      "kind": "markdown",
+      "version": "529c7fbc09fb",
+      "snapshot": ".delivery/81-fabrics-and-style-options/sources/map.md",
+      "sha256": "529c7fbc09fb73a71ff2632661a61f969ff3495f1b594317951bae32df764cc9",
+      "fetchedAt": "2026-12-19T07:09:07.034Z"
+    }
+  },
+  "sinceRef": null,
+  "respecFrom": null,
+  "delta": null,
+  "userRequested": [],
+  "acceptedPreexisting": [],
+  "acceptedRedTests": [],
+  "notes": {
+    "Q4": "Chưa có gì tham chiếu Kiểu ve/cổ (Yêu cầu tư vấn chờ map consultation-request); cấm xoá luôn sẽ chặn sửa lỗi nhập.",
+    "Q5": "Quyền mới cần migration RBAC và gán vai trò; Vải/Kiểu ve/cổ là dữ liệu tham chiếu như size, màu.",
+    "Q15": "Hai thực thể cùng cột (tên, ảnh, ẩn); một bảng giảm gấp đôi repo/service.",
+    "finalFormat": "script:format RED only from tools/delivery-ticket-updater/target/ (git-ignored local Rust build output, absent in CI); every ticket file passes prettier. migrate-drift checked on be_demo_test."
+  },
+  "commits": [
+    {
+      "sha": "b1dd93143a2a6ed3ed275adb4e41253bde690f01",
+      "date": "2026-12-19T15:03:04+07:00"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "73a67c73-a7bd-4985-ad15-b4ba2b044ca2",
+      "agent": "claude",
+      "since": "2026-12-19T07:11:45.115Z"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "spec",
+      "to": "plan",
+      "at": "2026-12-19T07:11:45.115Z"
+    },
+    {
+      "from": "plan",
+      "to": "g1",
+      "at": "2026-12-19T07:15:02.995Z"
+    },
+    {
+      "from": "g1",
+      "to": "code",
+      "at": "2026-12-19T07:21:53.875Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-19T07:50:22.905Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-19T07:53:22.353Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-19T08:00:30.068Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-19T08:02:12.920Z"
+    },
+    {
+      "from": "ship",
+      "to": "done",
+      "at": "2026-12-19T08:03:12.884Z"
+    }
+  ],
+  "lastTransition": {
+    "from": "ship",
+    "to": "done",
+    "at": "2026-12-19T08:03:12.884Z",
+    "reason": "ticket commit created"
+  },
+  "branch": "feature/81-fabrics-and-style-options",
+  "mode": "full",
+  "pushMode": "one-commit",
+  "next": "delivered",
+  "currentSlice": "S3"
+}

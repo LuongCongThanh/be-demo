@@ -17,6 +17,7 @@ const valid: PublishState = {
   garmentType: null,
   fit: null,
   activeVariants: 1,
+  visibleFabrics: 0,
 };
 const publish = (over: Partial<PublishState>) => () => assertPublishable({ ...valid, ...over });
 
@@ -24,7 +25,7 @@ describe('product offering rules (BR-CAT-20, BR-CAT-22, BR-CAT-28)', () => {
   describe('decision table: ready-to-wear valid x bespoke valid', () => {
     const rtwValid = { readyToWearEnabled: true, weightGrams: 250, activeVariants: 1 };
     const rtwInvalid = { readyToWearEnabled: true, weightGrams: null, activeVariants: 1 };
-    const bespokeValid = { bespokeEnabled: true, bespokePriceFrom: 3_500_000n };
+    const bespokeValid = { bespokeEnabled: true, bespokePriceFrom: 3_500_000n, visibleFabrics: 1 };
     const bespokeInvalid = { bespokeEnabled: true, bespokePriceFrom: null };
 
     it.each([
@@ -72,7 +73,29 @@ describe('product offering rules (BR-CAT-20, BR-CAT-22, BR-CAT-28)', () => {
 
   describe('bespoke conditions', () => {
     it('BR-CAT-21: bespoke on without priceFrom is not valid by itself [TC-OFFER-005]', () => {
-      expect(publish({ readyToWearEnabled: false, bespokeEnabled: true, bespokePriceFrom: null })).toThrow(/price from/i);
+      expect(publish({ readyToWearEnabled: false, bespokeEnabled: true, bespokePriceFrom: null, visibleFabrics: 1 })).toThrow(/price from/i);
+    });
+  });
+
+  describe('decision table: priceFrom x visible fabric x ready-to-wear (BR-CAT-20.3)', () => {
+    const bespokeOnly = { readyToWearEnabled: false, bespokeEnabled: true, activeVariants: 0, weightGrams: null };
+    it.each([
+      ['set', 1, 'off', bespokeOnly, true],
+      ['set', 0, 'off', bespokeOnly, false],
+      ['missing', 1, 'off', bespokeOnly, false],
+      ['set', 0, 'valid', { readyToWearEnabled: true, bespokeEnabled: true }, true],
+    ] as const)('BR-CAT-20.3: priceFrom %s, %i visible fabrics, ready-to-wear %s [TC-FAB-007]', (price, visibleFabrics, _rtw, base, ok) => {
+      const call = publish({ ...base, bespokePriceFrom: price === 'set' ? 3_500_000n : null, visibleFabrics });
+      if (ok) expect(call).not.toThrow();
+      else expect(call).toThrow(InvalidInputError);
+    });
+
+    it('BR-CAT-20.3: the reason names the missing visible fabric [TC-FAB-007]', () => {
+      expect(publish({ readyToWearEnabled: false, bespokeEnabled: true, bespokePriceFrom: 1n, visibleFabrics: 0 })).toThrow(/visible fabric/);
+    });
+
+    it('BR-CAT-28.2: a DRAFT bespoke product without fabrics is never checked [TC-FAB-008]', () => {
+      expect(publish({ status: 'DRAFT', readyToWearEnabled: false, bespokeEnabled: true, bespokePriceFrom: null, visibleFabrics: 0 })).not.toThrow();
     });
   });
 

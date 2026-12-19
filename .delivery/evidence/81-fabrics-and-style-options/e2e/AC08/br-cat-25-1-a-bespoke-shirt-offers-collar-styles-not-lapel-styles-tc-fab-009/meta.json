@@ -1,0 +1,11 @@
+{
+  "ac": "AC08",
+  "test": "BR-CAT-25.1: a bespoke shirt offers collar styles, not lapel styles [TC-FAB-009]",
+  "title": "BR-CAT-25.1: a bespoke shirt offers collar styles, not lapel styles [TC-FAB-009]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-19T07:59:46.714Z"
+}

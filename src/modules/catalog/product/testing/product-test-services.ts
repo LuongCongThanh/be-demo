@@ -2,11 +2,14 @@ import { ImageStorage } from '#src/infrastructure/storage/storage.port.js';
 import { fakeTransactionContext, type TransactionalPrismaMock } from '#src/infrastructure/database/testing/fake-transaction-context.js';
 import { CategoryService } from '#src/modules/catalog/category/services/category.service.js';
 import type { PricingService } from '#src/modules/catalog/pricing/services/pricing.service.js';
+import type { StyleOptionService } from '#src/modules/catalog/style-option/services/style-option.service.js';
 import type { ProductOptionService } from '#src/modules/catalog/product-option/services/product-option.service.js';
+import { AdminProductFabricService } from '#src/modules/catalog/product/services/admin-product-fabric.service.js';
 import { AdminProductImageService } from '#src/modules/catalog/product/services/admin-product-image.service.js';
 import { AdminProductVariantService } from '#src/modules/catalog/product/services/admin-product-variant.service.js';
 import { AdminProductService } from '#src/modules/catalog/product/services/admin-product.service.js';
 import { ProductService } from '#src/modules/catalog/product/services/product.service.js';
+import { PrismaProductFabricRepository } from '#src/modules/catalog/product/data/prisma-product-fabric.repository.js';
 import { PrismaProductImageRepository } from '#src/modules/catalog/product/data/prisma-product-image.repository.js';
 import { PrismaProductStorefrontRepository } from '#src/modules/catalog/product/data/prisma-product-storefront.repository.js';
 import { PrismaProductRepository } from '#src/modules/catalog/product/data/prisma-product.repository.js';
@@ -59,9 +62,14 @@ export function productTestServices(prisma: PrismaMock, storage: Partial<ImageSt
       ((await db().category.findUnique({ where: { id }, select: { id: true } })) as { id: string } | null)?.id ?? null,
     countChildCategories: (id: string) => db().category.count({ where: { parentId: id } }),
   } as unknown as ConstructorParameters<typeof CategoryService>[0]);
+  // Feature style-option giả trên cùng Prisma giả: chỉ `listVisible` được product gọi.
+  const styles = {
+    listVisible: (kind: string) => db().styleOption.findMany({ where: { kind, isHidden: false } }),
+  } as unknown as StyleOptionService;
   const products = new PrismaProductRepository(txHost);
+  const productFabrics = new AdminProductFabricService(products, new PrismaProductFabricRepository(txHost), transactionRunner);
   return {
-    product: new ProductService(new PrismaProductStorefrontRepository(txHost), pricing, imageStorage, inventory),
+    product: new ProductService(new PrismaProductStorefrontRepository(txHost), pricing, imageStorage, inventory, productFabrics, styles),
     admin: new AdminProductService(products, imageStorage, categories, transactionRunner, inventory),
     variants: new AdminProductVariantService(products, options, pricing, inventory, transactionRunner),
     images: new AdminProductImageService(new PrismaProductImageRepository(txHost), products, options, imageStorage, transactionRunner),
