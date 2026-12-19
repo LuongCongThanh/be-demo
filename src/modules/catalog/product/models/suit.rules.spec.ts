@@ -52,7 +52,7 @@ describe('suit rules (BR-CAT-26)', () => {
   });
 
   describe('storefront price of the suit (BR-CAT-26.4)', () => {
-    it('sums the lowest and the highest price of each component; in stock only when every component is [TC-SUIT-007]', () => {
+    it('BR-CAT-26.4: sums the lowest and the highest price of each component; in stock only when every component is [TC-SUIT-007]', () => {
       expect(
         sumSuitStats([
           { prices: [3_000_000, 3_500_000], inStock: true },
@@ -67,7 +67,7 @@ describe('suit rules (BR-CAT-26)', () => {
       ).toBe(false);
     });
 
-    it('no component on sale gives no price [TC-SUIT-007]', () => {
+    it('BR-CAT-26.4: no component on sale gives no price [TC-SUIT-007]', () => {
       expect(sumSuitStats([])).toEqual({ prices: [], inStock: false });
     });
   });
