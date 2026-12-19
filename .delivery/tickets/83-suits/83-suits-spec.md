@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [83-suits](../../../docs/supporting/plan/tasks/todo/83-suits.md) |
+| Ticket | [83-suits](../../../docs/supporting/plan/tasks/done/83-suits.md) |
 | Linked docs | ADR 0020; BR-CAT-06, 20, 26, 28, 29; US-808, US-104 AC5; map product-offerings 04, 05 (snapshot `.delivery/83-suits/sources/`) |
 | API contract | `docs/openapi/openapi.json` (sinh từ code) |
 | External status | — |

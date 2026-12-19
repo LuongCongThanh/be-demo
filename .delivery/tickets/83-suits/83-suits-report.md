@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [83-suits](../../../docs/supporting/plan/tasks/todo/83-suits.md) — Bộ vest liên kết Áo vest, Quần âu và Gile |
+| Ticket | [83-suits](../../../docs/supporting/plan/tasks/done/83-suits.md) — Bộ vest liên kết Áo vest, Quần âu và Gile |
 | Code | `feature/83-suit-links` — commits: `git log --oneline --grep "(83)"` |
 | Date | 2026-12-19 |
 | Mode | full (slices S1–S3) |

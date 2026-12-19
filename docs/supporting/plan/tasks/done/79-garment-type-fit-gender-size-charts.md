@@ -54,5 +54,5 @@ blocked-by: []
 - Sản phẩm có Loại trang phục chỉ nhận Giới tính Nam hoặc Nữ (400 nếu khác). Nháp được thiếu Phom; tạo `ACTIVE` hoặc `unarchive` Sản phẩm có Loại trang phục (trừ Bộ vest) thiếu Phom trả 400. Kiểm khi mở bán lại chạy trên chính bản đọc mà lệnh ghi dùng.
 - Bảng số đo (bảng `size_chart_values`): Admin đọc cả bảng, đặt hoặc xoá từng dòng size theo Loại trang phục × Giới tính; giá trị cm, dương, bội 0,5, tối đa 1000, lưu theo mm; Bộ vest không có bảng. Size đã ẩn giữ dòng và vẫn sửa được; Staff đọc được, ghi bị 403.
 - `GET /products/:id/size-chart` trả bảng của Sản phẩm; không có Loại trang phục, Bộ vest hoặc Sản phẩm không công khai trả 404; bảng chưa nhập trả `rows: []`; size đã ẩn không hiện.
-- Bộ vest đọc bảng của từng món chờ [Ticket 83](../todo/83-suits.md). Phương thức bán và điều kiện đăng bán chung làm ở [Ticket 80](../done/80-product-offerings-publish-rule.md).
+- Bộ vest đọc bảng của từng món chờ [Ticket 83](../done/83-suits.md). Phương thức bán và điều kiện đăng bán chung làm ở [Ticket 80](../done/80-product-offerings-publish-rule.md).
 - Kiểm: unit 186/186 và e2e 63/63 trên các spec của Ticket, TC-GARMENT-001..006 và TC-SIZECHART-001..006 đạt; `prisma migrate diff` rỗng trên DB test; CI PR #317.
