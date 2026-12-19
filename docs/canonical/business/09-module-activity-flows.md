@@ -5,7 +5,7 @@
 
 Tài liệu vẽ luồng Category và Product; với Auth chỉ ghi lưu ý và dẫn tới sơ đồ ở `07`. Đổi trả được bàn riêng. Yêu cầu xoá/ẩn danh dữ liệu vẫn thuộc MVP theo US-1101 và CMP-05, nhưng không nằm trong các sơ đồ ở tài liệu này; luồng nằm tại [08-customer-account.md](./08-customer-account.md).
 
-Các tên trường trong phần Product mô tả dữ liệu nghiệp vụ; không phải hợp đồng request mới. Loại trang phục và Phom đã có (Ticket 79); Phương thức bán và điều kiện đăng bán mới đã có (Ticket 80), trừ danh sách và tìm kiếm Storefront cho Sản phẩm chỉ May đo (Ticket 122); Vải và Bộ vest còn chờ Ticket 81, 83.
+Các tên trường trong phần Product mô tả dữ liệu nghiệp vụ; không phải hợp đồng request mới. Loại trang phục và Phom đã có (Ticket 79); Phương thức bán và điều kiện đăng bán mới đã có (Ticket 80), trừ danh sách và tìm kiếm Storefront cho Sản phẩm chỉ May đo (Ticket 122); Vải, Kiểu ve, Kiểu cổ đã có (Ticket 81); Bộ vest còn chờ Ticket 83.
 
 ## 1. Auth
 
@@ -137,6 +137,6 @@ Trước khi áp dụng quy tắc mới, rà soát Sản phẩm cũ và bổ sun
 | -------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Auth     | US-501/502/503/1001/1201/1202/1203, BR-AUTH                   | [Module Auth](../architecture/modules/auth.md); [Ticket 104: chuyển đổi dữ liệu cũ](../../supporting/plan/tasks/todo/104-legacy-auth-data-conversion.md)                                                                                                                                         |
 | Category | US-801, BR-CAT-10/16/17/18/19/30/32                           | [Module Catalog](../architecture/modules/catalog.md); [Ticket 24](../../supporting/plan/tasks/done/24-category-content.md); [Ticket 118](../../supporting/plan/tasks/done/118-category-tree-leaf-only.md)                                                                                        |
-| Product  | US-802/803/808, BR-CAT-02/05/06/08/14/20/21/22/25/26/28/29/32 | [Ticket 79](../../supporting/plan/tasks/done/79-garment-type-fit-gender-size-charts.md), [80](../../supporting/plan/tasks/done/80-product-offerings-publish-rule.md), [81](../../supporting/plan/tasks/todo/81-fabrics-and-style-options.md), [83](../../supporting/plan/tasks/todo/83-suits.md) |
+| Product  | US-802/803/808, BR-CAT-02/05/06/08/14/20/21/22/25/26/28/29/32 | [Ticket 79](../../supporting/plan/tasks/done/79-garment-type-fit-gender-size-charts.md), [80](../../supporting/plan/tasks/done/80-product-offerings-publish-rule.md), [81](../../supporting/plan/tasks/done/81-fabrics-and-style-options.md), [83](../../supporting/plan/tasks/todo/83-suits.md) |
 
 Sơ đồ Mermaid là bản nguồn duy nhất; GitHub render trực tiếp, không lưu ảnh xuất riêng. Đây là cập nhật tài liệu; không thay code, migration hoặc dữ liệu thật.

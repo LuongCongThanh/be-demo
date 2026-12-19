@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [81-fabrics-and-style-options](../../../docs/supporting/plan/tasks/todo/81-fabrics-and-style-options.md) |
+| Ticket | [81-fabrics-and-style-options](../../../docs/supporting/plan/tasks/done/81-fabrics-and-style-options.md) |
 | Linked docs | BR-CAT-05, 11, 20, 24, 25, 28, 29; US-807, US-104 AC4; map product-offerings ticket 07 (snapshot `.delivery/81-fabrics-and-style-options/sources/`) |
 | API contract | `docs/openapi/openapi.json` (sinh từ code) |
 | External status | — |

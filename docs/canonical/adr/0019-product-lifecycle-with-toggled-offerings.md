@@ -31,4 +31,4 @@ Một Sản phẩm bán Hàng có sẵn, May đo hoặc cả hai, vì cùng mộ
 
 - Đã có: vòng đời Sản phẩm `DRAFT → ACTIVE → ARCHIVED` (`ProductStatus`); Loại trang phục, Phom và kiểm Phom khi mở bán ([Ticket 79](../../supporting/plan/tasks/done/79-garment-type-fit-gender-size-charts.md)).
 - Đã có ([Ticket 80](../../supporting/plan/tasks/done/80-product-offerings-publish-rule.md), PR #318): hai Phương thức bán, Giá từ, cân nặng tuỳ chọn ở Nháp, luật đăng bán BR-CAT-20/28/29 (kể cả khi Admin sửa Sản phẩm, đổi trạng thái Biến thể và xoá ảnh), ảnh chung không gắn màu.
-- Chưa có: danh sách và tìm kiếm storefront cho Sản phẩm chỉ May đo, và giá, `inStock` thật trong mục danh sách ([Ticket 122](../../supporting/plan/tasks/todo/122-storefront-offering-listing.md)); Vải và điều kiện May đo cần Vải đang hiện ở Ticket 81.
+- Chưa có: danh sách và tìm kiếm storefront cho Sản phẩm chỉ May đo, và giá, `inStock` thật trong mục danh sách ([Ticket 122](../../supporting/plan/tasks/todo/122-storefront-offering-listing.md)). Vải và điều kiện May đo cần Vải đang hiện đã có (Ticket 81).
