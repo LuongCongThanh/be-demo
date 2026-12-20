@@ -1,6 +1,6 @@
 # 01: Module payment và adapter VNPay/MoMo
 
-Status: in-progress
+Status: done · PR: [#156](https://github.com/LuongCongThanh/be-demo/pull/156)
 
 - Bảng `payments`, `payment_notifications` (migration `20261129120000_payments`).
 - Module `payment` theo kiến trúc chung; class công khai `PaymentService`: `startAttempt` (lần thử `PENDING`, hạn link = đặt đơn + 10', đóng từ phút 7), `issueLink` (gọi Cổng ngoài giao dịch, retry trả link đã lưu), `receiveNotification` (xác minh chữ ký, inbox chống trùng).

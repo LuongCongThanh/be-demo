@@ -19,15 +19,15 @@ docs/supporting/plan/
 
 | Thư mục                           | Số nhiệm vụ | Ý nghĩa                                                         |
 | --------------------------------- | ----------- | --------------------------------------------------------------- |
-| [tasks/todo/](./tasks/todo)       | 27          | Chưa hoàn tất: 24 `todo`, 3 `in-progress` (29, 102, 104).       |
-| [tasks/done/](./tasks/done)       | 77          | Đã hợp nhất.                                                    |
+| [tasks/todo/](./tasks/todo)       | 23          | Chưa hoàn tất: 22 `todo`, 1 `in-progress` (104).                |
+| [tasks/done/](./tasks/done)       | 82          | Đã hợp nhất.                                                    |
 | [tasks/wontfix/](./tasks/wontfix) | 19          | Không làm hoặc đã gộp vào Ticket khác; lý do trong file Ticket. |
 
 Quy ước:
 
 - `NN` là thứ tự thực hiện. Tên file dùng tiếng Anh theo kiểu kebab-case.
 - Mỗi Ticket là **một file** `tasks/<trạng thái>/NN-<slug>.md` (khuôn ở [docs-structure.md](../../agents/docs-structure.md)): `## Yêu cầu` (vấn đề, phạm vi, tiêu chí hoàn tất), `## Kế hoạch` (thêm khi bắt đầu làm), `## Kết quả` (thêm khi xong, gồm số đo trước và sau). Ticket cũ đã được ghép từ `spec.md`, `plan.md`, `guide.md`, `metric.md`, `report.md`; tên file gốc ghi trong tiêu đề mục con.
-- Việc cần nhiều PR thì chia thành nhiều Ticket nối bằng `blocked-by`, không dùng thư mục `issues/`. Ngoại lệ còn lại: [Ticket 29](./tasks/todo/29-online-payment/spec.md) đang làm dở, vẫn là thư mục có `issues/` cho tới khi được chia.
+- Việc cần nhiều PR thì chia thành nhiều Ticket nối bằng `blocked-by`, không dùng thư mục `issues/`. Ngoại lệ còn lại: [Ticket 29](./tasks/todo/29-online-payment/spec.md) vẫn là thư mục có `issues/` cho tới khi được chia.
 - Trường `status` trong frontmatter nhận một trong các giá trị `todo` | `ready-for-agent` | `in-progress` | `done`. `ready-for-agent` theo [nhãn triage](../../agents/triage-labels.md): task đã đủ đặc tả để agent bắt đầu; chỉ người dùng chuyển `todo` sang `ready-for-agent`. Cập nhật bảng cùng lúc.
 - Chỉ viết đầy đủ nội dung nhiệm vụ khi bắt đầu (sau khi nhiệm vụ trước đã được hợp nhất); trước đó chỉ cần `## Yêu cầu`. Khi bắt đầu phải đối chiếu lại với mã hiện tại.
 - Khi phát sinh việc mới: tạo `tasks/todo/NN-<slug>.md` và thêm một dòng vào bảng của module tương ứng trong mục **Chưa hoàn tất**.
@@ -87,9 +87,9 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 
 #### `payment`
 
-| #   | Nhiệm vụ                                                                | Trạng thái                                                                                | Phụ thuộc                            |
-| --- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------ |
-| 29  | [Thanh toán online và đối soát](./tasks/todo/29-online-payment/spec.md) | in-progress (tạm dừng theo [map COD](./initiatives/five-day-cod-slice/map.md), giữ nhánh) | 28-cod-checkout, 46-migrate-checkout |
+| #   | Nhiệm vụ                                                                | Trạng thái                                                                                          | Phụ thuộc                            |
+| --- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| 29  | [Thanh toán online và đối soát](./tasks/todo/29-online-payment/spec.md) | todo (tạm dừng theo [map COD](./initiatives/five-day-cod-slice/map.md); phần 01 đã merge ở PR #156) | 28-cod-checkout, 46-migrate-checkout |
 
 #### `fulfillment`
 
