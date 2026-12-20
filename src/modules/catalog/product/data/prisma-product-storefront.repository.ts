@@ -31,7 +31,12 @@ interface PricedRow {
   maxPrice: bigint;
   minRegularPrice: bigint;
   maxDiscountPercent: bigint | number;
+  readyToWearMinPrice: bigint | null;
+  readyToWearMaxPrice: bigint | null;
+  stockGroups: string[][] | null;
 }
+
+const toNumberOrNull = (value: bigint | null) => (value === null ? null : Number(value));
 
 @Injectable()
 export class PrismaProductStorefrontRepository extends ProductStorefrontRepository {
@@ -45,12 +50,15 @@ export class PrismaProductStorefrontRepository extends ProductStorefrontReposito
 
   async searchPage(search: ProductSearch, at: Date, skip: number, take: number): Promise<PricedProduct[]> {
     const rows = await this.txHost.tx.$queryRaw<PricedRow[]>(productSearchSql(search, at).page(skip, take));
-    return rows.map(({ id, minPrice, maxPrice, minRegularPrice, maxDiscountPercent }) => ({
-      id,
-      minPrice: Number(minPrice),
-      maxPrice: Number(maxPrice),
-      minRegularPrice: Number(minRegularPrice),
-      maxDiscountPercent: Number(maxDiscountPercent),
+    return rows.map((row) => ({
+      id: row.id,
+      minPrice: Number(row.minPrice),
+      maxPrice: Number(row.maxPrice),
+      minRegularPrice: Number(row.minRegularPrice),
+      maxDiscountPercent: Number(row.maxDiscountPercent),
+      readyToWearMinPrice: toNumberOrNull(row.readyToWearMinPrice),
+      readyToWearMaxPrice: toNumberOrNull(row.readyToWearMaxPrice),
+      stockGroups: row.stockGroups ?? [],
     }));
   }
 

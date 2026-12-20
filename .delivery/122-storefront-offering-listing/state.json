@@ -1,0 +1,160 @@
+{
+  "key": "122-storefront-offering-listing",
+  "title": "Danh sách, tìm kiếm và bộ lọc Storefront cho Phương thức bán",
+  "type": "story",
+  "phase": "done",
+  "gates": {
+    "g1": "2026-12-20",
+    "g2": "2026-12-20"
+  },
+  "bug": null,
+  "slices": [
+    {
+      "id": "S1",
+      "acs": [
+        "AC01",
+        "AC02",
+        "AC03",
+        "AC05"
+      ],
+      "dependsOn": [],
+      "status": "done",
+      "startedAt": "2026-12-20T02:24:00Z",
+      "handoff": [
+        "productSearchSql: WITH readyToWearPricesSql(at) (ready_to_wear CTE), LEFT JOIN r; list price = COALESCE(r.min_price, p.bespoke_price_from).",
+        "PricedProduct adds readyToWearMinPrice/MaxPrice (null when no RTW) and stockGroups (string[][]: one group per product, one per sellable suit component).",
+        "findAll still in ProductService and returns only the 4 list price fields; readyToWear block still placeholder (S2)."
+      ]
+    },
+    {
+      "id": "S2",
+      "acs": [
+        "AC04",
+        "AC06",
+        "AC07"
+      ],
+      "dependsOn": [
+        "S1"
+      ],
+      "status": "done",
+      "startedAt": "2026-12-20T02:27:54Z",
+      "handoff": [
+        "StorefrontProductListService.findAll returns ProductListEntry (domain); ProductController maps with storefront/mappers/product-list-item.mapper.ts.",
+        "isInStock(stockGroups, available) in models/product-search.ts; one InventoryService.getAvailability per page.",
+        "ProductService no longer has findAll."
+      ]
+    }
+  ],
+  "sources": {
+    "ticket": {
+      "kind": "markdown",
+      "version": "e23d09826a36",
+      "snapshot": ".delivery/122-storefront-offering-listing/sources/ticket.md",
+      "sha256": "e23d09826a36757ca5e3ddad38e4b2241ae0f4a67f4eba38774f31916eb4ba9d",
+      "fetchedAt": "2026-12-19T11:19:11.364Z"
+    },
+    "businessRules": {
+      "kind": "file",
+      "version": "b6b25ea9230d",
+      "snapshot": ".delivery/122-storefront-offering-listing/sources/businessRules.md",
+      "sha256": "b6b25ea9230d5e98b719cffe8cab66499ac464e057f2aa10c9196354ccbb06f2",
+      "fetchedAt": "2026-12-19T11:19:11.371Z"
+    },
+    "userStories": {
+      "kind": "file",
+      "version": "780773056e56",
+      "snapshot": ".delivery/122-storefront-offering-listing/sources/userStories.md",
+      "sha256": "780773056e5698e8b5532f08fb880a2e80b20a84605d52556ed6ee60d3753c11",
+      "fetchedAt": "2026-12-19T11:19:11.377Z"
+    },
+    "map": {
+      "kind": "markdown",
+      "version": "529c7fbc09fb",
+      "snapshot": ".delivery/122-storefront-offering-listing/sources/map.md",
+      "sha256": "529c7fbc09fb73a71ff2632661a61f969ff3495f1b594317951bae32df764cc9",
+      "fetchedAt": "2026-12-19T11:19:15.339Z"
+    }
+  },
+  "sinceRef": null,
+  "acceptedPreexisting": [],
+  "notes": {
+    "Q2": "Bộ vest không có Biến thể; size Áo vest và Quần âu khác nhau nên \"size M\" của Bộ vest không rõ nghĩa.",
+    "Q3": "Ticket 19 dòng 23: bestseller để slice C vì cần Đơn hàng; chưa có sort này trong PRODUCT_SORTS."
+  },
+  "commits": [
+    {
+      "sha": "6066046b9bf5d789ed0a7132e51dded0c6bfe835",
+      "date": "2026-12-20T10:03:10+07:00"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "f135e57c-6fab-44a0-9c6f-e04cbc82d605",
+      "agent": "claude",
+      "since": "2026-12-19T11:21:25.258Z"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "spec",
+      "to": "plan",
+      "at": "2026-12-19T11:21:25.258Z"
+    },
+    {
+      "from": "plan",
+      "to": "g1",
+      "at": "2026-12-19T11:23:42.012Z"
+    },
+    {
+      "from": "g1",
+      "to": "code",
+      "at": "2026-12-20T02:23:49.935Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-20T02:32:12.840Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-20T02:35:45.150Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-20T02:39:26.481Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-20T03:02:52.491Z"
+    },
+    {
+      "from": "ship",
+      "to": "done",
+      "at": "2026-12-20T03:03:19.338Z"
+    }
+  ],
+  "lastTransition": {
+    "from": "ship",
+    "to": "done",
+    "at": "2026-12-20T03:03:19.338Z",
+    "reason": "ticket commit created"
+  },
+  "branch": "feature/122-storefront-offering-listing",
+  "mode": "full",
+  "next": "delivered",
+  "blocked": [],
+  "currentSlice": "S2",
+  "pushMode": "one-commit",
+  "deliveryMetrics": {
+    "workers": 2,
+    "unnecessaryDelegations": 0,
+    "reviewFindings": 11,
+    "fixRounds": 1,
+    "firstPass": true
+  },
+  "delta": null,
+  "respecFrom": null
+}

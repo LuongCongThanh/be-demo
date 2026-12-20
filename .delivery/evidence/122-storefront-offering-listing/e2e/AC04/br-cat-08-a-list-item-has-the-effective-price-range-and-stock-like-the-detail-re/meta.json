@@ -1,0 +1,11 @@
+{
+  "ac": "AC04",
+  "test": "BR-CAT-08: a list item has the effective price range and stock like the detail; ready-to-wear off gives null [TC-LIST-004]",
+  "title": "BR-CAT-08: a list item has the effective price range and stock like the detail; ready-to-wear off gives null [TC-LIST-004]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.2,
+  "files": [],
+  "collectedAt": "2026-12-20T02:38:31.962Z"
+}

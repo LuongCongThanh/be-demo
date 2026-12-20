@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "BR-CAT-27: a size or color filter drops bespoke-only products and ready-to-wear turned off [TC-LIST-002]",
+  "title": "BR-CAT-27: a size or color filter drops bespoke-only products and ready-to-wear turned off [TC-LIST-002]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.2,
+  "files": [],
+  "collectedAt": "2026-12-20T02:38:31.962Z"
+}

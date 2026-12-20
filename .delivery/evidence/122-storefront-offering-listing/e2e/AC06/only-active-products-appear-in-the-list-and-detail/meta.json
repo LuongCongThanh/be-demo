@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "only ACTIVE products appear in the list and detail",
+  "title": "only ACTIVE products appear in the list and detail",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-20T02:38:31.962Z"
+}

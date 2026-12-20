@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "BR-CAT-27: price filters and sorts use the price from for bespoke-only and the effective price otherwise [TC-LIST-003]",
+  "title": "BR-CAT-27: price filters and sorts use the price from for bespoke-only and the effective price otherwise [TC-LIST-003]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.2,
+  "files": [],
+  "collectedAt": "2026-12-20T02:38:31.962Z"
+}

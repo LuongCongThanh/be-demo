@@ -1,0 +1,10 @@
+feat(catalog): list bespoke-only products and suits on the storefront (122)
+
+- AC01: GET /products includes bespoke-only products, listed and searched at their price from
+- AC02: size and color filters keep only products with a matching ACTIVE variant of their own
+- AC03: price filters and sorts use the list price: effective price, else the bespoke price from
+- AC04: list items return the real readyToWear price range and inStock, read once per page
+- AC05: suits are listed at the sum of their sellable components; discounts come from them
+- AC06: existing list, filter and search e2e stay green
+- AC07: OpenAPI descriptions updated; no field type changes
+- StorefrontProductListService takes findAll out of ProductService; a storefront mapper builds items

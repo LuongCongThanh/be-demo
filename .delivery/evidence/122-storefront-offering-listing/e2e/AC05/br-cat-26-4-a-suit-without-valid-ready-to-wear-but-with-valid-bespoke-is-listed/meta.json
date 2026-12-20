@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "BR-CAT-26.4: a suit without valid ready-to-wear but with valid bespoke is listed at its price from [TC-LIST-005]",
+  "title": "BR-CAT-26.4: a suit without valid ready-to-wear but with valid bespoke is listed at its price from [TC-LIST-005]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-20T02:38:31.962Z"
+}

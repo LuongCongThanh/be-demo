@@ -3,6 +3,8 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ApiErrorResponses } from '#src/common/swagger/api-error-responses.decorator.js';
 import { API_TAGS } from '#src/common/swagger/api-tags.js';
 import { ProductService } from '#src/modules/catalog/product/services/product.service.js';
+import { StorefrontProductListService } from '#src/modules/catalog/product/services/storefront-product-list.service.js';
+import { toProductListItemResponse } from '#src/modules/catalog/product/storefront/mappers/product-list-item.mapper.js';
 import { ListProductsQueryDto } from '#src/modules/catalog/product/storefront/dto/list-products-query.dto.js';
 import { PaginationDto } from '#src/common/pagination/pagination.dto.js';
 import { StorefrontProductDetailResponseDto } from '#src/modules/catalog/product/storefront/dto/storefront-product-detail-response.dto.js';
@@ -14,18 +16,22 @@ import { PaginatedVariantResponseDto } from '#src/modules/catalog/product/storef
 @ApiTags(API_TAGS.STOREFRONT_PRODUCTS.name)
 @Controller('products')
 export class ProductController {
-  constructor(private readonly productsService: ProductService) {}
+  constructor(
+    private readonly productsService: ProductService,
+    private readonly productList: StorefrontProductListService,
+  ) {}
 
   @Get()
   @ApiOperation({
     summary: 'List ACTIVE products with a price range (paginated, public)',
     description:
-      'Search by name; filter by category (with descendants), gender, size, color, price and onSale; sort by newest, Effective price or discount.',
+      'Search by name; filter by category (with descendants), gender, size, color, price and onSale; sort by newest, list price or discount. Includes bespoke-only products and suits: their price is the bespoke price from, or the sum of the suit components; size and color filters keep only products with a matching ACTIVE variant of their own.',
   })
   @ApiOkResponse({ type: PaginatedProductListResponseDto })
   @ApiErrorResponses(400, [404, 'Category not found or hidden'])
-  findAll(@Query() query: ListProductsQueryDto) {
-    return this.productsService.findAll(query);
+  async findAll(@Query() query: ListProductsQueryDto): Promise<PaginatedProductListResponseDto> {
+    const result = await this.productList.findAll(query);
+    return { ...result, data: result.data.map(toProductListItemResponse) };
   }
 
   @Get('slug/:slug')

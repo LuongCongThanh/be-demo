@@ -3,10 +3,8 @@ import { NotFoundError } from '#src/common/errors/business-errors.js';
 import { paginate, Paginated } from '#src/common/pagination/paginate.js';
 import { InventoryService } from '#src/modules/inventory/services/inventory.service.js';
 import { ImageStorage } from '#src/infrastructure/storage/storage.port.js';
-import { isEffectivelyVisible } from '#src/modules/catalog/category/models/tree/category-tree.js';
 import { PricingService } from '#src/modules/catalog/pricing/services/pricing.service.js';
 import { ProductStorefrontRepository } from '#src/modules/catalog/product/services/contracts/product-storefront.repository.js';
-import type { PricedProduct, ProductSearch } from '#src/modules/catalog/product/models/product-search.js';
 import type { ProductResponseDto } from '#src/modules/catalog/product/api/dto/product-response.dto.js';
 import { toProductResponse } from '#src/modules/catalog/product/api/mappers/product-offering.mapper.js';
 import { readyToWearStats } from '#src/modules/catalog/product/services/ready-to-wear-stats.util.js';
@@ -37,10 +35,9 @@ type ProductDetail = ProductResponseDto & {
   images: ImageResponseDto[];
   suitComponents: SuitComponentDetail[];
 };
-export type ProductListItem = ProductResponseDto & Omit<PricedProduct, 'id'> & { imageUrl: string | null };
 
 /**
- * Storefront (công khai): chỉ thấy sản phẩm ACTIVE cùng biến thể ACTIVE.
+ * Storefront (công khai): chi tiết và Biến thể; danh sách ở `StorefrontProductListService`. Chỉ thấy sản phẩm ACTIVE cùng biến thể ACTIVE.
  * DRAFT/ARCHIVED → 404 như không tồn tại. Back-office đọc qua
  * AdminProductService. Cũng là service công khai của feature cho feature khác (`assertFabricHideAllowed`).
  */
@@ -59,34 +56,6 @@ export class ProductService {
   /** BR-CAT-20.5 cho feature fabric: gọi trong giao dịch, sau khi Vải đã ghi ẩn; xem `AdminProductFabricService`. */
   assertFabricHideAllowed(fabricId: string): Promise<void> {
     return this.productFabrics.assertFabricHideAllowed(fabricId);
-  }
-
-  /** Lọc, tìm kiếm, sắp xếp: xem `productSearchSql`. */
-  async findAll(query: ProductSearch & { page: number; limit: number }): Promise<Paginated<ProductListItem>> {
-    if (query.categoryId) {
-      const categories = await this.products.findCategoryVisibility();
-      if (!isEffectivelyVisible(query.categoryId, new Map(categories.map((c) => [c.id, c])))) {
-        throw new NotFoundError(`Category #${query.categoryId} not found`);
-      }
-    }
-    const at = new Date();
-    return paginate(
-      query.page,
-      query.limit,
-      async ({ skip, take }) => {
-        const rows = await this.products.searchPage(query, at, skip, take);
-        const products = await this.products.findWithCardImage(rows.map((r) => r.id));
-        const byId = new Map(products.map((product) => [product.id, product]));
-        return rows.flatMap(({ id, ...prices }) => {
-          const found = byId.get(id);
-          if (!found) return [];
-          const { images, ...product } = found;
-          const imageUrl = images[0] ? this.storage.publicUrl(images[0].storageKey) : null;
-          return [{ ...toProductResponse(product), ...prices, imageUrl }];
-        });
-      },
-      () => this.products.searchCount(query, at),
-    );
   }
 
   findOne(id: string): Promise<ProductDetail> {

@@ -1,0 +1,307 @@
+{
+  "acs": [
+    {
+      "id": "AC01",
+      "traits": [
+        "business-rule",
+        "endpoint-change"
+      ],
+      "layers": [
+        "unit",
+        "component",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "bespoke-only ACTIVE",
+            "ready-to-wear ACTIVE",
+            "both offerings"
+          ],
+          "invalid": [
+            "bespoke-only DRAFT",
+            "no priced offering"
+          ]
+        }
+      },
+      "cases": [
+        "bespoke-only ACTIVE appears in the list and in q search with its price from",
+        "a DRAFT bespoke-only product stays hidden"
+      ]
+    },
+    {
+      "id": "AC02",
+      "traits": [
+        "business-rule",
+        "multi-condition"
+      ],
+      "layers": [
+        "unit",
+        "component"
+      ],
+      "techniques": [
+        "decision-table"
+      ],
+      "techniqueChecks": {
+        "decision-table": {
+          "conditions": [
+            "ready-to-wear enabled",
+            "has matching ACTIVE variant"
+          ],
+          "rules": [
+            {
+              "when": {
+                "ready-to-wear enabled": true,
+                "has matching ACTIVE variant": true
+              },
+              "outcome": "kept by size/color filter"
+            },
+            {
+              "when": {
+                "ready-to-wear enabled": true,
+                "has matching ACTIVE variant": false
+              },
+              "outcome": "filtered out"
+            },
+            {
+              "when": {
+                "ready-to-wear enabled": false,
+                "has matching ACTIVE variant": true
+              },
+              "outcome": "filtered out (Q5)"
+            },
+            {
+              "when": {
+                "ready-to-wear enabled": false,
+                "has matching ACTIVE variant": false
+              },
+              "outcome": "filtered out (bespoke-only)"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "size or color filter drops bespoke-only products",
+        "a product with ready-to-wear off but leftover variants is dropped",
+        "a matching ready-to-wear product stays"
+      ]
+    },
+    {
+      "id": "AC03",
+      "traits": [
+        "business-rule",
+        "numeric-boundary",
+        "multi-condition"
+      ],
+      "layers": [
+        "unit",
+        "component"
+      ],
+      "techniques": [
+        "boundary-value",
+        "decision-table"
+      ],
+      "techniqueChecks": {
+        "boundary-value": [
+          {
+            "variable": "list price vs minPrice/maxPrice",
+            "points": [
+              "price-1",
+              "price",
+              "price+1"
+            ]
+          }
+        ],
+        "decision-table": {
+          "conditions": [
+            "ready-to-wear on sale",
+            "bespoke priced"
+          ],
+          "rules": [
+            {
+              "when": {
+                "ready-to-wear on sale": true,
+                "bespoke priced": false
+              },
+              "outcome": "list price = lowest effective price"
+            },
+            {
+              "when": {
+                "ready-to-wear on sale": true,
+                "bespoke priced": true
+              },
+              "outcome": "list price = lowest effective price (Q6)"
+            },
+            {
+              "when": {
+                "ready-to-wear on sale": false,
+                "bespoke priced": true
+              },
+              "outcome": "list price = price from (Q4)"
+            },
+            {
+              "when": {
+                "ready-to-wear on sale": false,
+                "bespoke priced": false
+              },
+              "outcome": "not listed"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "minPrice and maxPrice filters keep products at the boundary and drop those beyond",
+        "price_asc and price_desc order bespoke-only and ready-to-wear products together by list price"
+      ]
+    },
+    {
+      "id": "AC04",
+      "traits": [
+        "endpoint-change",
+        "multi-condition"
+      ],
+      "layers": [
+        "unit",
+        "component",
+        "service-contract"
+      ],
+      "techniques": [
+        "decision-table"
+      ],
+      "techniqueChecks": {
+        "decision-table": {
+          "conditions": [
+            "ready-to-wear enabled",
+            "some variant available"
+          ],
+          "rules": [
+            {
+              "when": {
+                "ready-to-wear enabled": true,
+                "some variant available": true
+              },
+              "outcome": "inStock true, prices set"
+            },
+            {
+              "when": {
+                "ready-to-wear enabled": true,
+                "some variant available": false
+              },
+              "outcome": "inStock false, prices set"
+            },
+            {
+              "when": {
+                "ready-to-wear enabled": false,
+                "some variant available": false
+              },
+              "outcome": "readyToWear prices and inStock null"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "readyToWear.minPrice and maxPrice equal the effective price range",
+        "inStock follows available stock",
+        "ready-to-wear off gives null"
+      ]
+    },
+    {
+      "id": "AC05",
+      "traits": [
+        "business-rule",
+        "multi-condition"
+      ],
+      "layers": [
+        "unit",
+        "component"
+      ],
+      "techniques": [
+        "decision-table"
+      ],
+      "techniqueChecks": {
+        "decision-table": {
+          "conditions": [
+            "jacket and trousers sellable",
+            "bespoke priced"
+          ],
+          "rules": [
+            {
+              "when": {
+                "jacket and trousers sellable": true,
+                "bespoke priced": false
+              },
+              "outcome": "listed at the summed component price"
+            },
+            {
+              "when": {
+                "jacket and trousers sellable": false,
+                "bespoke priced": true
+              },
+              "outcome": "listed at price from"
+            },
+            {
+              "when": {
+                "jacket and trousers sellable": true,
+                "bespoke priced": true
+              },
+              "outcome": "listed at the summed component price"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "a valid suit is listed and searchable at the sum of its components",
+        "a suit whose ready-to-wear is invalid but bespoke valid is listed at its price from",
+        "a size filter drops suits (Q2)"
+      ]
+    },
+    {
+      "id": "AC06",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit",
+        "component"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "category with descendants",
+            "gender MEN with UNISEX",
+            "q accent-insensitive",
+            "size and color on one variant",
+            "onSale"
+          ],
+          "invalid": [
+            "DRAFT or ARCHIVED product",
+            "hidden category"
+          ]
+        }
+      },
+      "cases": [
+        "existing US-101, US-102, US-103 list behaviour is unchanged"
+      ]
+    },
+    {
+      "id": "AC07",
+      "traits": [
+        "endpoint-change"
+      ],
+      "layers": [
+        "service-contract"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "OpenAPI regenerated and swagger check green"
+      ]
+    }
+  ]
+}

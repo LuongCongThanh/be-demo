@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "BR-CAT-25.1: bespoke WAISTCOAT offers fabrics and fits only [TC-FAB-009]",
+  "title": "BR-CAT-25.1: bespoke WAISTCOAT offers fabrics and fits only [TC-FAB-009]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-20T02:38:31.962Z"
+}

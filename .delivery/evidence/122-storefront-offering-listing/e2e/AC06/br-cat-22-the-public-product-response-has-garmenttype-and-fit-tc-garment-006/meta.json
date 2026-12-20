@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "BR-CAT-22: the public product response has garmentType and fit [TC-GARMENT-006]",
+  "title": "BR-CAT-22: the public product response has garmentType and fit [TC-GARMENT-006]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-20T02:38:31.962Z"
+}

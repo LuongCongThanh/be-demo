@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "BR-CAT-27: a bespoke-only product is listed and found by search at its price from [TC-LIST-001]",
+  "title": "BR-CAT-27: a bespoke-only product is listed and found by search at its price from [TC-LIST-001]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-20T02:38:31.962Z"
+}

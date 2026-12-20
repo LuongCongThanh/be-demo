@@ -2509,22 +2509,22 @@
             "type": "string"
           },
           "maxDiscountPercent": {
-            "description": "Largest current discount among ACTIVE variants, whole percent rounded down; 0 when none",
+            "description": "Largest current discount among ready-to-wear variants (a suit: of its components), whole percent rounded down; 0 when none or bespoke only",
             "example": 20,
             "type": "number"
           },
           "maxPrice": {
-            "description": "Highest Effective price among ACTIVE variants, integer VND",
+            "description": "Highest Effective price of ready-to-wear (a suit sums its components), else the bespoke price from; integer VND",
             "example": 249000,
             "type": "number"
           },
           "minPrice": {
-            "description": "Lowest Effective price (sale price when active) among ACTIVE variants, integer VND",
+            "description": "List price used by price filters and sorts, integer VND: lowest Effective price of ready-to-wear (a suit sums its components), else the bespoke price from",
             "example": 159000,
             "type": "number"
           },
           "minRegularPrice": {
-            "description": "Lowest regular Price among ACTIVE variants; show it struck through when above minPrice",
+            "description": "Lowest regular Price of ready-to-wear (a suit sums its components), else the bespoke price from; show it struck through when above minPrice",
             "example": 199000,
             "type": "number"
           },
@@ -13885,7 +13885,7 @@
     },
     "/api/v1/products": {
       "get": {
-        "description": "Search by name; filter by category (with descendants), gender, size, color, price and onSale; sort by newest, Effective price or discount.",
+        "description": "Search by name; filter by category (with descendants), gender, size, color, price and onSale; sort by newest, list price or discount. Includes bespoke-only products and suits: their price is the bespoke price from, or the sum of the suit components; size and color filters keep only products with a matching ACTIVE variant of their own.",
         "operationId": "ProductController_findAll_v1",
         "parameters": [
           {
