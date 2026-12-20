@@ -27,7 +27,7 @@ Quy ước:
 
 - `NN` là thứ tự thực hiện. Tên file dùng tiếng Anh theo kiểu kebab-case.
 - Mỗi Ticket là **một file** `tasks/<trạng thái>/NN-<slug>.md` (khuôn ở [docs-structure.md](../../agents/docs-structure.md)): `## Yêu cầu` (vấn đề, phạm vi, tiêu chí hoàn tất), `## Kế hoạch` (thêm khi bắt đầu làm), `## Kết quả` (thêm khi xong, gồm số đo trước và sau). Ticket cũ đã được ghép từ `spec.md`, `plan.md`, `guide.md`, `metric.md`, `report.md`; tên file gốc ghi trong tiêu đề mục con.
-- Việc cần nhiều PR thì chia thành nhiều Ticket nối bằng `blocked-by`, không dùng thư mục `issues/`. Ngoại lệ còn lại: [Ticket 29](./tasks/todo/29-online-payment/spec.md) đã xong phần 01, vẫn là thư mục có `issues/` cho tới khi được chia.
+- Việc cần nhiều PR thì chia thành nhiều Ticket nối bằng `blocked-by`, không dùng thư mục `issues/`. Ngoại lệ còn lại: [Ticket 29](./tasks/todo/29-online-payment/spec.md) vẫn là thư mục có `issues/` cho tới khi được chia.
 - Trường `status` trong frontmatter nhận một trong các giá trị `todo` | `ready-for-agent` | `in-progress` | `done`. `ready-for-agent` theo [nhãn triage](../../agents/triage-labels.md): task đã đủ đặc tả để agent bắt đầu; chỉ người dùng chuyển `todo` sang `ready-for-agent`. Cập nhật bảng cùng lúc.
 - Chỉ viết đầy đủ nội dung nhiệm vụ khi bắt đầu (sau khi nhiệm vụ trước đã được hợp nhất); trước đó chỉ cần `## Yêu cầu`. Khi bắt đầu phải đối chiếu lại với mã hiện tại.
 - Khi phát sinh việc mới: tạo `tasks/todo/NN-<slug>.md` và thêm một dòng vào bảng của module tương ứng trong mục **Chưa hoàn tất**.
