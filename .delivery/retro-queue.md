@@ -34,3 +34,9 @@
 - Two DTO files importing each other gave "Class extends value undefined" at e2e boot; keep nested response DTOs in one file.
 - Full e2e failed on rate-limit specs until Redis was started (`docker compose up -d redis`); products.e2e cleanup order leaked rows into be_demo_test.
 - Adding a mandatory port to a service broke existing mocked specs (suitComponent/suitComponents); grep mocks of the changed repository before the slice gate.
+
+## 122-storefront-offering-listing (2026-12-20, full, 2 slices)
+- check-test-design rejected rule traits without a unit layer; SQL-only rules needed a SQL-builder spec to satisfy it.
+- evidence-map keys must be full test titles; titles containing `/` are read as file paths and FAIL with "test file not found".
+- `openapi:write` failed once on a stale `dist/`; rerunning (nest build) fixed it.
+- Spec review found two AC branches with data set up but no assertion on the readyToWear block; assert every planned branch.

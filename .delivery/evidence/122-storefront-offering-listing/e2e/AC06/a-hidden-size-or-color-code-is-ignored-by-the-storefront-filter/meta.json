@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "a hidden size or color code is ignored by the storefront filter",
+  "title": "a hidden size or color code is ignored by the storefront filter",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-20T02:38:31.962Z"
+}

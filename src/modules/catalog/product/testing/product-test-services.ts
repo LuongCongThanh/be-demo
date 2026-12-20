@@ -12,6 +12,7 @@ import { AdminProductImageService } from '#src/modules/catalog/product/services/
 import { AdminProductVariantService } from '#src/modules/catalog/product/services/admin-product-variant.service.js';
 import { AdminProductService } from '#src/modules/catalog/product/services/admin-product.service.js';
 import { ProductService } from '#src/modules/catalog/product/services/product.service.js';
+import { StorefrontProductListService } from '#src/modules/catalog/product/services/storefront-product-list.service.js';
 import { PrismaProductFabricRepository } from '#src/modules/catalog/product/data/prisma-product-fabric.repository.js';
 import { PrismaProductImageRepository } from '#src/modules/catalog/product/data/prisma-product-image.repository.js';
 import { PrismaProductStorefrontRepository } from '#src/modules/catalog/product/data/prisma-product-storefront.repository.js';
@@ -83,6 +84,7 @@ export function productTestServices(prisma: PrismaMock, storage: Partial<ImageSt
       styles,
       new StorefrontSuitService(storefront, inventory),
     ),
+    list: new StorefrontProductListService(storefront, imageStorage, inventory),
     admin: new AdminProductService(products, imageStorage, categories, transactionRunner, inventory, suits),
     variants: new AdminProductVariantService(products, options, pricing, inventory, transactionRunner, suits),
     images: new AdminProductImageService(new PrismaProductImageRepository(txHost), products, options, imageStorage, transactionRunner),

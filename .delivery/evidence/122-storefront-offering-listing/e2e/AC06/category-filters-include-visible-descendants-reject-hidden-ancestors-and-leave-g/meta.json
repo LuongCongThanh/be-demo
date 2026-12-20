@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "category filters include visible descendants, reject hidden ancestors, and leave global search independent",
+  "title": "category filters include visible descendants, reject hidden ancestors, and leave global search independent",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-20T02:38:31.962Z"
+}

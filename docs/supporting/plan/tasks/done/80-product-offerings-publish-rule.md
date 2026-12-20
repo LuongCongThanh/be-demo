@@ -44,7 +44,7 @@ blocked-by:
 
 ### Phần gộp từ Ticket 84
 
-Ngày 2026-12-18, theo quyết định của người dùng, phần này (danh sách, tìm kiếm và bộ lọc Storefront cho Phương thức bán) tách sang [Ticket 122](../todo/122-storefront-offering-listing.md) để đóng Ticket 80.
+Ngày 2026-12-18, theo quyết định của người dùng, phần này (danh sách, tìm kiếm và bộ lọc Storefront cho Phương thức bán) tách sang [Ticket 122](../done/122-storefront-offering-listing.md) để đóng Ticket 80.
 
 ## Kết quả
 
@@ -58,7 +58,7 @@ Ngày 2026-12-18, theo quyết định của người dùng, phần này (danh s
 
 Còn lại:
 
-- Phần gộp từ Ticket 84 tách sang [Ticket 122](../todo/122-storefront-offering-listing.md): danh sách, tìm kiếm Storefront chưa có Sản phẩm chỉ May đo; từ PR #318, mỗi mục danh sách Storefront trả khối `readyToWear` với `minPrice`, `maxPrice`, `inStock` đều `null` (giá trị giữ chỗ).
+- Phần gộp từ Ticket 84 tách sang [Ticket 122](../done/122-storefront-offering-listing.md): danh sách, tìm kiếm Storefront chưa có Sản phẩm chỉ May đo; từ PR #318, mỗi mục danh sách Storefront trả khối `readyToWear` với `minPrice`, `maxPrice`, `inStock` đều `null` (giá trị giữ chỗ).
 - Thêm vào giỏ chỉ xét trạng thái Biến thể, không xét Sản phẩm: Biến thể của Sản phẩm tắt Hàng có sẵn vẫn vào giỏ được, checkout mới từ chối. Cùng gốc với Ticket 70 (đã gộp vào [Ticket 105](../todo/105-remove-guest-checkout.md)); test `it.skip` ở `test/storefront/cart/cart.e2e-spec.ts`.
 - Hàng có sẵn của Bộ vest hiện vẫn bị đòi cân nặng; BR-CAT-06 miễn cho Bộ vest. Để cho [Ticket 83](../done/83-suits.md).
 - Bước phát hành: chạy `npm run audit:product-images` trên DB thật và bổ sung đủ 3 ảnh trước khi bật quy tắc (BR-CAT-29.4); chưa làm.

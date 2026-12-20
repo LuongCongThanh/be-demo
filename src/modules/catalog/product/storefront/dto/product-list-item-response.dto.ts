@@ -1,25 +1,34 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { ProductResponseDto } from '#src/modules/catalog/product/api/dto/product-response.dto.js';
 
-/** Một dòng trong danh sách storefront: khoảng Giá áp dụng của các Biến thể ACTIVE (BR-PRC-03). */
+/**
+ * Một dòng trong danh sách storefront. Bốn trường giá là giá danh sách dùng để lọc và sắp: Hàng có sẵn khi đang bán (Biến
+ * thể ACTIVE, Bộ vest là tổng các món), không có thì Giá từ của May đo, giảm 0 (BR-CAT-27, ticket 122 Q1).
+ */
 export class ProductListItemResponseDto extends ProductResponseDto {
   @ApiProperty({
-    description: 'Lowest Effective price (sale price when active) among ACTIVE variants, integer VND',
+    description:
+      'List price used by price filters and sorts, integer VND: lowest Effective price of ready-to-wear (a suit sums its components), else the bespoke price from',
     example: 159000,
   })
   minPrice: number;
 
-  @ApiProperty({ description: 'Highest Effective price among ACTIVE variants, integer VND', example: 249000 })
+  @ApiProperty({
+    description: 'Highest Effective price of ready-to-wear (a suit sums its components), else the bespoke price from; integer VND',
+    example: 249000,
+  })
   maxPrice: number;
 
   @ApiProperty({
-    description: 'Lowest regular Price among ACTIVE variants; show it struck through when above minPrice',
+    description:
+      'Lowest regular Price of ready-to-wear (a suit sums its components), else the bespoke price from; show it struck through when above minPrice',
     example: 199000,
   })
   minRegularPrice: number;
 
   @ApiProperty({
-    description: 'Largest current discount among ACTIVE variants, whole percent rounded down; 0 when none',
+    description:
+      'Largest current discount among ready-to-wear variants (a suit: of its components), whole percent rounded down; 0 when none or bespoke only',
     example: 20,
   })
   maxDiscountPercent: number;

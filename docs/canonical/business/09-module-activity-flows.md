@@ -5,7 +5,7 @@
 
 Tài liệu vẽ luồng Category và Product; với Auth chỉ ghi lưu ý và dẫn tới sơ đồ ở `07`. Đổi trả được bàn riêng. Yêu cầu xoá/ẩn danh dữ liệu vẫn thuộc MVP theo US-1101 và CMP-05, nhưng không nằm trong các sơ đồ ở tài liệu này; luồng nằm tại [08-customer-account.md](./08-customer-account.md).
 
-Các tên trường trong phần Product mô tả dữ liệu nghiệp vụ; không phải hợp đồng request mới. Loại trang phục và Phom đã có (Ticket 79); Phương thức bán và điều kiện đăng bán mới đã có (Ticket 80), trừ danh sách và tìm kiếm Storefront cho Sản phẩm chỉ May đo (Ticket 122); Vải, Kiểu ve, Kiểu cổ đã có (Ticket 81); Bộ vest đã có (Ticket 83), trừ danh sách và tìm kiếm Storefront (Ticket 122).
+Các tên trường trong phần Product mô tả dữ liệu nghiệp vụ; không phải hợp đồng request mới. Loại trang phục và Phom đã có (Ticket 79); Phương thức bán và điều kiện đăng bán mới đã có (Ticket 80), danh sách và tìm kiếm Storefront gồm Sản phẩm chỉ May đo và Bộ vest (Ticket 122); Vải, Kiểu ve, Kiểu cổ đã có (Ticket 81); Bộ vest đã có (Ticket 83); sắp xếp bán chạy chưa có.
 
 ## 1. Auth
 

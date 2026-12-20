@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "public option lists only contain visible sizes and colors",
+  "title": "public option lists only contain visible sizes and colors",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-20T02:38:31.962Z"
+}

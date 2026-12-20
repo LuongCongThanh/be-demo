@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "archived variants are omitted from storefront detail and variant routes",
+  "title": "archived variants are omitted from storefront detail and variant routes",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-20T02:38:31.962Z"
+}

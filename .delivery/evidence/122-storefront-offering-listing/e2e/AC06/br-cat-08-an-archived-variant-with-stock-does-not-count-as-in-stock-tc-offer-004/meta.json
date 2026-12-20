@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "BR-CAT-08: an archived variant with stock does not count as in stock [TC-OFFER-004]",
+  "title": "BR-CAT-08: an archived variant with stock does not count as in stock [TC-OFFER-004]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-20T02:38:31.962Z"
+}

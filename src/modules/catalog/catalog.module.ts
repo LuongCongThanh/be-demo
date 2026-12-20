@@ -38,6 +38,7 @@ import { ProductImageRepository } from '#src/modules/catalog/product/services/co
 import { ProductStorefrontRepository } from '#src/modules/catalog/product/services/contracts/product-storefront.repository.js';
 import { ProductRepository } from '#src/modules/catalog/product/services/contracts/product.repository.js';
 import { ProductService } from '#src/modules/catalog/product/services/product.service.js';
+import { StorefrontProductListService } from '#src/modules/catalog/product/services/storefront-product-list.service.js';
 import { PrismaProductFabricRepository } from '#src/modules/catalog/product/data/prisma-product-fabric.repository.js';
 import { PrismaProductImageRepository } from '#src/modules/catalog/product/data/prisma-product-image.repository.js';
 import { PrismaProductStorefrontRepository } from '#src/modules/catalog/product/data/prisma-product-storefront.repository.js';
@@ -90,6 +91,7 @@ import { InventoryModule } from '#src/modules/inventory/inventory.module.js';
     AdminProductFabricService,
     AdminSuitService,
     StorefrontSuitService,
+    StorefrontProductListService,
     ProductOptionService,
     SizeChartService,
     PricingService,
