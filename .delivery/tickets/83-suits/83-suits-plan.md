@@ -29,7 +29,7 @@ Spec: [83-suits-spec.md](83-suits-spec.md) (decisions and questions: spec sectio
 | AC06 | `src/modules/catalog/product/services/storefront-suit.service.ts` (new), `src/modules/catalog/product/services/product.service.ts`, `src/modules/catalog/product/services/contracts/product-storefront.repository.ts`, `src/modules/catalog/product/data/prisma-product-storefront.repository.ts` | nạp món đang bán, Giá áp dụng, `inStock`; `readyToWear` tổng (Q3) | — | `[]` (Q8) |
 | AC06 | `src/modules/catalog/product/storefront/dto/storefront-product-detail-response.dto.ts` | DTO `suitComponents` (cùng file với DTO Biến thể để tránh import vòng) | — | — |
 | AC07 | — | Giỏ hàng, Tính thử, Đơn hàng không đổi; chỉ e2e | — | — |
-| AC08 | `docs/openapi/openapi.json`, `docs/canonical/architecture/11-database.md`, `docs/canonical/adr/0020-suit-links-products-and-cart-holds-only-variants.md`, `docs/canonical/architecture/modules/catalog.md`, `src/modules/catalog/README.md`, `docs/supporting/plan/tasks/todo/122-storefront-offering-listing.md` | Contract; ADR 0020 ghi phần đã có (vẫn `partial` vì danh sách ở ticket 122); bảng `suit_components`; ghi Q7 cho ticket 122 | — | — |
+| AC08 | `docs/openapi/openapi.json`, `docs/canonical/architecture/11-database.md`, `docs/canonical/adr/0020-suit-links-products-and-cart-holds-only-variants.md`, `docs/canonical/architecture/modules/catalog.md`, `src/modules/catalog/README.md`, `docs/supporting/plan/tasks/done/122-storefront-offering-listing.md` | Contract; ADR 0020 ghi phần đã có (vẫn `partial` vì danh sách ở ticket 122); bảng `suit_components`; ghi Q7 cho ticket 122 | — | — |
 
 Shared files (G1 approves each): none (`sharedPaths` trống).
 

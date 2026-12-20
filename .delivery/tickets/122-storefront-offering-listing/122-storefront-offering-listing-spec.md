@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [122-storefront-offering-listing](../../../docs/supporting/plan/tasks/todo/122-storefront-offering-listing.md) |
+| Ticket | [122-storefront-offering-listing](../../../docs/supporting/plan/tasks/done/122-storefront-offering-listing.md) |
 | Linked docs | BR-CAT-08, 12, 13, 27; US-101 AC4; US-102 AC6; US-103; map product-offerings 09 (snapshot `.delivery/122-storefront-offering-listing/sources/`) |
 | API contract | `docs/openapi/openapi.json` (sinh từ code) |
 | External status | — |

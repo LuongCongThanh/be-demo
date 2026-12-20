@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [122-storefront-offering-listing](../../../docs/supporting/plan/tasks/todo/122-storefront-offering-listing.md) — Danh sách, tìm kiếm và bộ lọc Storefront cho Phương thức bán |
+| Ticket | [122-storefront-offering-listing](../../../docs/supporting/plan/tasks/done/122-storefront-offering-listing.md) — Danh sách, tìm kiếm và bộ lọc Storefront cho Phương thức bán |
 | Code | `feature/122-storefront-offering-listing` — commits: `git log --oneline --grep "(122)"` |
 | Date | 2026-12-20 |
 | Mode | full (slices S1–S2) |

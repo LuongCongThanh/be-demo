@@ -1,6 +1,6 @@
 ---
-status: todo
-pr:
+status: done
+pr: #325
 blocked-by:
   - 80-product-offerings-publish-rule
 ---
@@ -31,7 +31,20 @@ Cross-repo blocked by: —
 
 ### Tiêu chí nghiệm thu
 
-- [ ] API e2e: Sản phẩm chỉ May đo xuất hiện trong danh sách và tìm kiếm; biến mất khi lọc size hoặc màu; lọc và sắp xếp giá đúng với cả hai loại.
-- [ ] API e2e: mục danh sách của Sản phẩm có Hàng có sẵn trả `minPrice`, `maxPrice` theo Giá áp dụng và `inStock` đúng tồn khả dụng, không còn `null`.
-- [ ] Không hồi quy US-101, US-102, US-103 hiện có.
-- [ ] `npm run lint`, `typecheck`, `test`, `test:e2e` đạt; OpenAPI diff được rà.
+- [x] API e2e: Sản phẩm chỉ May đo xuất hiện trong danh sách và tìm kiếm; biến mất khi lọc size hoặc màu; lọc và sắp xếp giá đúng với cả hai loại.
+- [x] API e2e: mục danh sách của Sản phẩm có Hàng có sẵn trả `minPrice`, `maxPrice` theo Giá áp dụng và `inStock` đúng tồn khả dụng, không còn `null`.
+- [x] Không hồi quy US-101, US-102, US-103 hiện có.
+- [x] `npm run lint`, `typecheck`, `test`, `test:e2e` đạt; OpenAPI diff được rà.
+
+## Kết quả
+
+- PR #325. `GET /products` gồm Sản phẩm chỉ May đo và Bộ vest. Giá danh sách (lọc `minPrice`/`maxPrice`, sắp giá, `minPrice`, `maxPrice`, `minRegularPrice`, `maxDiscountPercent`) là Giá áp dụng thấp nhất của Hàng có sẵn đang bán (Bộ vest: tổng các món bán được, cần Áo vest và Quần âu), không có thì Giá từ, giảm 0 (Q1). Sản phẩm không có giá nào không hiện.
+- Lọc size/màu chỉ giữ Sản phẩm có Biến thể ACTIVE khớp của chính nó khi bật Hàng có sẵn: Sản phẩm chỉ May đo, Sản phẩm tắt Hàng có sẵn và Bộ vest bị loại (Q2, Q5). `onSale`, `discount_desc` của Bộ vest lấy từ Biến thể các món (Q8).
+- Mục danh sách trả `readyToWear.minPrice`, `maxPrice`, `inStock` thật như chi tiết, tồn đọc một lần mỗi trang; Hàng có sẵn tắt thì `null`. `StorefrontProductListService` nhận `findAll` từ `ProductService`.
+- Contract: kiểu không đổi, giá trị đổi (ghi ở PR mục Breaking Changes); không migration.
+- Kiểm: unit 802/802, e2e 537 passed / 6 skipped, TC-LIST-001..005. Báo cáo giao Ticket: `.delivery/tickets/122-storefront-offering-listing/`.
+
+Còn lại:
+
+- Sắp xếp bán chạy (BR-CAT-12) chưa có (Q3); khi làm, dùng `productSearchSql` để tự gồm Sản phẩm chỉ May đo.
+- CTE giá quét mọi Biến thể ACTIVE mỗi request; đo khi catalog lớn.
