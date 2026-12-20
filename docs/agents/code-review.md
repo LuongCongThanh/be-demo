@@ -89,6 +89,8 @@ Khi review chạy qua một skill (ví dụ `/code-review` với hai trục Stan
 
 - Test có phủ behavior thay đổi và edge cases quan trọng không.
 - Negative cases, authorization boundaries và regression đã được kiểm tra chưa.
+- Mỗi nhánh test đã dựng dữ liệu phải có assert trên kết quả của nhánh đó; dữ liệu dựng xong mà không assert thì test không chứng minh gì (Ticket 122).
+- Fake hoặc mock phải làm đúng hành vi của hàm thật mà test dựa vào: fake của Prisma `upsert` phải áp `update` cho hàng đã có, nếu không test "giữ nguyên dữ liệu" pass dù code sai (Ticket 120).
 - Không claim test pass nếu chưa chạy và pass.
 
 ### I. Deployment and compatibility

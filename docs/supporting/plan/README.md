@@ -64,6 +64,7 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 | 83  | [Bộ vest](./tasks/done/83-suits.md)                                                                                          | done       | 80-product-offerings-publish-rule |
 | 122 | [Danh sách, tìm kiếm và bộ lọc Storefront cho Phương thức bán (tách từ 80)](./tasks/done/122-storefront-offering-listing.md) | done       | 80-product-offerings-publish-rule |
 | 123 | [Dọn tầng và trùng lặp trong feature Product của Catalog](./tasks/todo/123-catalog-product-layering-cleanup.md)              | todo       | —                                 |
+| 124 | [Kiểm ô PASS của bảng traceability bằng script](./tasks/todo/124-traceability-pass-check.md)                                 | todo       | —                                 |
 
 #### `cart`
 

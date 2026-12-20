@@ -5,3 +5,4 @@
 - [2026-12-15 — retro 3](2026-12-15-retro.md): tickets 118, 119, 107, 101; skill delivering-tickets-be-demo 0.1.1
 - [2026-12-15 — retro 4](2026-12-15-retro-4.md): đóng Ticket trong PR của nó; skill delivering-tickets-be-demo 0.1.2
 - [2026-12-16 — retro 5](2026-12-16-retro-5.md): tickets 121, 57, 104; delivering-tickets-be-demo 0.2.0 thành overlay; 5 sửa ở bản dùng chung (delivery-ticket PR #10)
+- [2026-12-20 — retro 6](2026-12-20-retro-6.md): tickets 76, 120, 79, 80, 81, 83, 122; delivering-tickets-be-demo 0.2.4; Redis check ở e2e, migrate-drift đọc `.env.test`; issue delivery-ticket #16–#19
