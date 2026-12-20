@@ -58,13 +58,9 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 
 #### `catalog`
 
-| #   | Nhiệm vụ                                                                                                                     | Trạng thái | Phụ thuộc                         |
-| --- | ---------------------------------------------------------------------------------------------------------------------------- | ---------- | --------------------------------- |
-| 81  | [Vải, Kiểu ve, Kiểu cổ](./tasks/done/81-fabrics-and-style-options.md)                                                        | done       | 80-product-offerings-publish-rule |
-| 83  | [Bộ vest](./tasks/done/83-suits.md)                                                                                          | done       | 80-product-offerings-publish-rule |
-| 122 | [Danh sách, tìm kiếm và bộ lọc Storefront cho Phương thức bán (tách từ 80)](./tasks/done/122-storefront-offering-listing.md) | done       | 80-product-offerings-publish-rule |
-| 123 | [Dọn tầng và trùng lặp trong feature Product của Catalog](./tasks/done/123-catalog-product-layering-cleanup.md)              | done       | —                                 |
-| 124 | [Kiểm ô PASS của bảng traceability bằng script](./tasks/todo/124-traceability-pass-check.md)                                 | todo       | —                                 |
+| #   | Nhiệm vụ                                                                                     | Trạng thái | Phụ thuộc |
+| --- | -------------------------------------------------------------------------------------------- | ---------- | --------- |
+| 124 | [Kiểm ô PASS của bảng traceability bằng script](./tasks/todo/124-traceability-pass-check.md) | todo       | —         |
 
 #### `cart`
 
@@ -126,12 +122,11 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 
 #### Xuyên module
 
-| #   | Nhiệm vụ                                                                                                               | Trạng thái                                                                                | Phụ thuộc       |
-| --- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | --------------- |
-| 25  | [MVP thương mại end-to-end (nhiệm vụ cha)](./tasks/todo/25-mvp-commerce-end-to-end.md)                                 | todo                                                                                      | xem frontmatter |
-| 73  | [Tham số đường dẫn không phải UUID trả 404 hoặc 400, không phải 500 (gộp 74)](./tasks/todo/73-non-uuid-path-params.md) | todo                                                                                      | —               |
-| 86  | [Đưa `Clock` port vào cho luật dựa trên thời gian](./tasks/todo/86-clock-port.md)                                      | todo                                                                                      | —               |
-| 102 | [Chuyển luật của repo sang kiểm tra bằng máy cho mọi agent](./tasks/todo/102-machine-enforced-agent-rules.md)          | in-progress (tạm dừng theo [map COD](./initiatives/five-day-cod-slice/map.md), giữ nhánh) | —               |
+| #   | Nhiệm vụ                                                                                                               | Trạng thái | Phụ thuộc       |
+| --- | ---------------------------------------------------------------------------------------------------------------------- | ---------- | --------------- |
+| 25  | [MVP thương mại end-to-end (nhiệm vụ cha)](./tasks/todo/25-mvp-commerce-end-to-end.md)                                 | todo       | xem frontmatter |
+| 73  | [Tham số đường dẫn không phải UUID trả 404 hoặc 400, không phải 500 (gộp 74)](./tasks/todo/73-non-uuid-path-params.md) | todo       | —               |
+| 86  | [Đưa `Clock` port vào cho luật dựa trên thời gian](./tasks/todo/86-clock-port.md)                                      | todo       | —               |
 
 ### Đã hoàn tất (`tasks/done/`)
 
@@ -195,6 +190,8 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 | 78  | [`npm test` đạt trên Windows](./tasks/done/78-windows-unit-tests.md)                                                                                       | #210      |
 | 79  | [Loại trang phục, Phom, luật Giới tính và Bảng số đo (gộp 82)](./tasks/done/79-garment-type-fit-gender-size-charts.md)                                     | #317      |
 | 80  | [Phương thức bán và điều kiện đăng bán (danh sách Storefront tách sang 122)](./tasks/done/80-product-offerings-publish-rule.md)                            | #318      |
+| 81  | [Vải, Kiểu ve, Kiểu cổ](./tasks/done/81-fabrics-and-style-options.md)                                                                                      | #323      |
+| 83  | [Bộ vest](./tasks/done/83-suits.md)                                                                                                                        | #324      |
 | 85  | [Chuẩn hoá ADR và sửa tài liệu chính thống lệch với code](./tasks/done/85-docs-normalization.md)                                                           | #227      |
 | 93  | [Tài liệu cấu hình, hợp đồng lỗi và request pipeline theo code hiện tại](./tasks/done/93-as-built-api-config-docs.md)                                      | #229      |
 | 94  | [Thay RBAC tuỳ biến bằng hai Vai trò cố định](./tasks/done/94-two-fixed-roles.md)                                                                          | #249      |
@@ -205,6 +202,7 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 | 100 | [`/me` dùng chung, đổi mật khẩu và thu hồi phiên](./tasks/done/100-me-for-every-account.md)                                                                | #266      |
 | 99  | [Từ chối sai loại Tài khoản lúc đăng nhập bằng `X-Client-Surface`](./tasks/done/99-client-surface-header.md)                                               | #247      |
 | 101 | [Xem và khoá Khách hàng ở back-office](./tasks/done/101-back-office-customers.md)                                                                          | #285      |
+| 102 | [Chuyển luật của repo sang kiểm tra bằng máy cho mọi agent](./tasks/done/102-machine-enforced-agent-rules.md)                                              | #233      |
 | 103 | [Đăng ký, kích hoạt và bằng chứng đồng ý](./tasks/done/103-signup-activation-and-consent.md)                                                               | #252      |
 | 107 | [Rate limit dùng store Redis chung cho mọi instance](./tasks/done/107-shared-rate-limit-store.md)                                                          | #283      |
 | 108 | [Typecheck không dùng `.d.ts` cũ trong `dist/` khi file nguồn đã xoá](./tasks/done/108-typecheck-ignores-stale-dist.md)                                    | #263      |
@@ -214,6 +212,8 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 | 119 | [Chuyển mọi module sang bố cục thư mục của ADR 0024](./tasks/done/119-migrate-all-modules-to-plain-layout.md)                                              | #281      |
 | 120 | [Seed cây Danh mục mặc định](./tasks/done/120-default-category-tree-seed.md)                                                                               | #307      |
 | 121 | [Chuyển race test của Staff sang `test/system`](./tasks/done/121-staff-race-tests-to-system.md)                                                            | #289      |
+| 122 | [Danh sách, tìm kiếm và bộ lọc Storefront cho Phương thức bán (tách từ 80)](./tasks/done/122-storefront-offering-listing.md)                               | #325      |
+| 123 | [Dọn tầng và trùng lặp trong feature Product của Catalog](./tasks/done/123-catalog-product-layering-cleanup.md)                                            | #327      |
 
 Ghi chú:
 
@@ -224,7 +224,7 @@ Ghi chú:
 
 ## Thứ tự thực hiện
 
-Cập nhật ngày 2026-12-16. Phase là nhóm thứ tự trong repo này. Trạng thái chỉ ghi trong frontmatter của file Ticket. Agent chạy song song tối đa năm worktree. Lát cắt COD đi theo [map quyết định](./initiatives/five-day-cod-slice/map.md); 29 và 102 tạm dừng theo map đó.
+Cập nhật ngày 2026-12-21. Phase là nhóm thứ tự trong repo này. Trạng thái chỉ ghi trong frontmatter của file Ticket. Agent chạy song song tối đa năm worktree. Lát cắt COD đi theo [map quyết định](./initiatives/five-day-cod-slice/map.md); 29 tạm dừng theo map đó; 102 đã xong (PR #233).
 
 **Phase 0 (Foundation): đã xong** (52, 57, 58–64, 66–68).
 
