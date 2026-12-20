@@ -25,7 +25,7 @@ docs/supporting/plan/
 
 Quy ước:
 
-- `NN` là thứ tự thực hiện. Tên file dùng tiếng Anh theo kiểu kebab-case.
+- `NN` là thứ tự thực hiện, trừ khi đoạn **Thứ tự ưu tiên hiện tại** ở mục Chưa hoàn tất ghi khác. Tên file dùng tiếng Anh theo kiểu kebab-case.
 - Mỗi Ticket là **một file** `tasks/<trạng thái>/NN-<slug>.md` (khuôn ở [docs-structure.md](../../agents/docs-structure.md)): `## Yêu cầu` (vấn đề, phạm vi, tiêu chí hoàn tất), `## Kế hoạch` (thêm khi bắt đầu làm), `## Kết quả` (thêm khi xong, gồm số đo trước và sau). Ticket cũ đã được ghép từ `spec.md`, `plan.md`, `guide.md`, `metric.md`, `report.md`; tên file gốc ghi trong tiêu đề mục con.
 - Việc cần nhiều PR thì chia thành nhiều Ticket nối bằng `blocked-by`, không dùng thư mục `issues/`. Ngoại lệ còn lại: [Ticket 29](./tasks/todo/29-online-payment/spec.md) vẫn là thư mục có `issues/` cho tới khi được chia.
 - Trường `status` trong frontmatter nhận một trong các giá trị `todo` | `ready-for-agent` | `in-progress` | `done`. `ready-for-agent` theo [nhãn triage](../../agents/triage-labels.md): task đã đủ đặc tả để agent bắt đầu; chỉ người dùng chuyển `todo` sang `ready-for-agent`. Cập nhật bảng cùng lúc.
@@ -48,7 +48,7 @@ Lát cắt COD trong 5 ngày (lịch, hai track song song, luật chống confli
 
 ### Chưa hoàn tất (`tasks/todo/`)
 
-**Thứ tự ưu tiên hiện tại** (chốt 21/12/2026, chi tiết ở [map COD mục 14](./initiatives/five-day-cod-slice/map.md)): 124 → 105 ∥ 51 → 55 → 30 → 53, rồi 89 → 116 → 112 → 86 → 73 → 88. Ticket 104 chỉ chờ đợt phát hành; 29 và các ticket phụ thuộc nó vẫn tạm dừng.
+**Thứ tự ưu tiên hiện tại** (chốt 2026-12-21, ghi đè thứ tự `NN` cho tới khi đổi lại; chi tiết ở [map COD mục 14](./initiatives/five-day-cod-slice/map.md)): 124 → 105 (song song với 51) → 55 → 30 → 53, rồi 89 → 116 → 112 → 86 → 73 → 88.
 
 Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-system.md#7-quyền-sở-hữu-dữ-liệu); ticket chạm nhiều module xếp theo module sở hữu bảng chính mà nó ghi vào. Trong mỗi nhóm, `NN` vẫn là thứ tự thực hiện.
 
