@@ -1,5 +1,6 @@
 import { InvalidInputError } from '#src/common/errors/business-errors.js';
 import { GarmentType, type Gender } from '#src/modules/catalog/product/models/product.model.js';
+import type { ReadyToWearStats } from '#src/modules/catalog/product/models/ready-to-wear-stats.js';
 
 /** Loại trang phục của các món một Bộ vest liên kết (BR-CAT-26.2); mỗi loại tối đa một món. */
 export const SUIT_COMPONENT_TYPES = [GarmentType.JACKET, GarmentType.TROUSERS, GarmentType.WAISTCOAT] as const;
@@ -57,17 +58,11 @@ export function assertSuitComponents(suit: SuitTarget, ids: string[], found: Sui
   return links;
 }
 
-/** Giá và tồn của Hàng có sẵn, cùng hình dạng với `ReadyToWearStats` của mapper. */
-export interface SuitStats {
-  prices: number[];
-  inStock: boolean;
-}
-
 /**
  * BR-CAT-26.4, Q3: giá Bộ vest bằng tổng giá các món đang bán; thấp nhất = tổng giá thấp nhất, cao nhất = tổng giá cao nhất.
  * Còn hàng khi mọi món đang bán còn hàng.
  */
-export function sumSuitStats(components: SuitStats[]): SuitStats {
+export function sumSuitStats(components: ReadyToWearStats[]): ReadyToWearStats {
   const priced = components.filter((component) => component.prices.length > 0);
   if (priced.length === 0) return { prices: [], inStock: false };
   const sum = (pick: (prices: number[]) => number) => priced.reduce((total, component) => total + pick(component.prices), 0);

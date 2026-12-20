@@ -5,6 +5,7 @@ import type { SuitComponentState } from '#src/modules/catalog/product/models/pro
 import type { Product } from '#src/modules/catalog/product/models/product.model.js';
 import type { SuitCandidate } from '#src/modules/catalog/product/models/suit.rules.js';
 import { AdminSuitService } from '#src/modules/catalog/product/services/admin-suit.service.js';
+import { ProductPublishStateService } from '#src/modules/catalog/product/services/product-publish-state.service.js';
 import type { ProductRepository } from '#src/modules/catalog/product/services/contracts/product.repository.js';
 import type { SuitComponentRepository } from '#src/modules/catalog/product/services/contracts/suit-component.repository.js';
 
@@ -40,8 +41,10 @@ function setup(products: Product[], options: { candidates?: SuitCandidate[]; com
   const calls: string[] = [];
   const byId = new Map(products.map((p) => [p.id, p]));
   const repo = {
-    findById: vi.fn(async (id: string) => byId.get(id) ?? null),
-    lockProduct: vi.fn(async (id: string) => void calls.push(`lock ${id}`)),
+    findById: vi.fn(async (id: string, lock?: { lockForUpdate?: boolean }) => {
+      if (lock?.lockForUpdate) calls.push(`lock ${id}`);
+      return byId.get(id) ?? null;
+    }),
     publishCounts: vi.fn(async () => ({ activeVariants: 0, visibleFabrics: options.visibleFabrics ?? 0, suitComponents: options.components ?? [] })),
   };
   const suits = {
@@ -54,7 +57,8 @@ function setup(products: Product[], options: { candidates?: SuitCandidate[]; com
     lockActiveReadyToWearSuitsUsing: vi.fn(async () => products.filter((p) => p.garmentType === 'SUIT').map((p) => p.id)),
   };
   const runner = { run: (work: () => Promise<unknown>) => work() } as unknown as TransactionRunner;
-  const service = new AdminSuitService(repo as unknown as ProductRepository, suits as unknown as SuitComponentRepository, runner);
+  const productRepo = repo as unknown as ProductRepository;
+  const service = new AdminSuitService(productRepo, suits as unknown as SuitComponentRepository, runner, new ProductPublishStateService(productRepo));
   return { service, suits, calls };
 }
 

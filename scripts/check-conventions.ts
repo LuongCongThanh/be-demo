@@ -70,13 +70,13 @@ export function checkFileNames(root: string): string[] {
   const errors: string[] = [];
   const roleSuffixes: Array<[RegExp, RegExp]> = [
     [/\/(?:services\/contracts)\//, /\.(?:repository|verifier|port)\.ts$/],
-    [/\/(?:controllers)\//, /\.(?:controller|decorator|util|spec)\.ts$/],
+    [/\/(?:controllers)\//, /\.(?:controller|decorator|spec)\.ts$/],
     [/\/dto\//, /\.(?:dto|decorator|spec)\.ts$/],
     [/\/(?:guards)\//, /\.(?:guard|strategy|spec)\.ts$/],
     [/\/(?:decorators)\//, /\.(?:decorator|spec)\.ts$/],
     [/\/(?:strategies)\//, /\.(?:strategy|spec)\.ts$/],
     [/\/(?:mappers)\//, /\.(?:mapper|spec)\.ts$/],
-    [/\/(?:services)\//, /\.(?:service|util|spec)\.ts$/],
+    [/\/(?:services)\//, /\.(?:service|spec)\.ts$/],
   ];
   for (const file of filesUnder(src, (path) => path.endsWith('.ts'))) {
     const rel = relative(root, file).replace(/\\/g, '/');

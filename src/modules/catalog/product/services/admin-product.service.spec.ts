@@ -1,10 +1,10 @@
 import { ConflictError, InvalidInputError, NotFoundError } from '#src/common/errors/business-errors.js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AdminProductService } from '#src/modules/catalog/product/services/admin-product.service.js';
+import type { ProductResponseServices } from '#src/modules/catalog/product/testing/product-response-services.js';
 import { productTestServices } from '#src/modules/catalog/product/testing/product-test-services.js';
 
 describe('AdminProductService', () => {
-  let service: AdminProductService;
+  let service: ProductResponseServices['admin'];
   const prismaMock = {
     category: { findUnique: vi.fn(), count: vi.fn() },
     product: {

@@ -6,10 +6,8 @@ import { PricingService } from '#src/modules/catalog/pricing/services/pricing.se
 import { ProductOptionService } from '#src/modules/catalog/product-option/services/product-option.service.js';
 import { ProductRepository, type NewVariant } from '#src/modules/catalog/product/services/contracts/product.repository.js';
 import { AdminSuitService } from '#src/modules/catalog/product/services/admin-suit.service.js';
-import { assertPublishable } from '#src/modules/catalog/product/models/product-offering.rules.js';
-import type { ProductVariant, VariantStatus } from '#src/modules/catalog/product/models/product.model.js';
-import type { VariantResponseDto } from '#src/modules/catalog/product/api/dto/variant-response.dto.js';
-import { toVariantResponse } from '#src/modules/catalog/product/api/mappers/variant-response.mapper.js';
+import { ProductPublishStateService } from '#src/modules/catalog/product/services/product-publish-state.service.js';
+import type { ProductVariant, VariantStatus, VariantWithOptions } from '#src/modules/catalog/product/models/product.model.js';
 
 export type CreateVariantInput = Omit<NewVariant, 'productId'>;
 export interface UpdateVariantInput {
@@ -27,9 +25,10 @@ export class AdminProductVariantService {
     private readonly inventory: InventoryService,
     private readonly transactionRunner: TransactionRunner,
     private readonly suits: AdminSuitService,
+    private readonly publishState: ProductPublishStateService,
   ) {}
 
-  async createVariant(productId: string, dto: CreateVariantInput): Promise<VariantResponseDto> {
+  async createVariant(productId: string, dto: CreateVariantInput): Promise<VariantWithOptions> {
     await this.findProductOrThrow(productId);
     await this.assertSelectable(dto.sizeId, dto.colorId);
 
@@ -43,51 +42,47 @@ export class AdminProductVariantService {
     if (comboTaken) throw new ConflictError('This product already has a variant with this size and color');
 
     // Variant và inventory (quantity=0) phải cùng tồn tại hoặc cùng không.
-    const variant = await this.transactionRunner.run(async () => {
+    return this.transactionRunner.run(async () => {
       // Khoá Sản phẩm: lần đổi sang Bộ vest đồng thời thấy Biến thể này hoặc lần tạo này thấy Bộ vest (BR-CAT-26.1).
-      await this.products.lockProduct(productId);
-      if ((await this.products.findById(productId))?.garmentType === 'SUIT') {
+      if ((await this.products.findById(productId, { lockForUpdate: true }))?.garmentType === 'SUIT') {
         throw new InvalidInputError('A suit has no variants of its own: add variants to its jacket, trousers or waistcoat');
       }
       const created = await this.products.createVariant({ ...dto, productId });
       await this.inventory.createEmptyLevel(created.id);
       return created;
     });
-    return toVariantResponse(variant);
   }
 
-  async updateVariant(productId: string, variantId: string, dto: UpdateVariantInput): Promise<VariantResponseDto> {
+  async updateVariant(productId: string, variantId: string, dto: UpdateVariantInput): Promise<VariantWithOptions> {
     const current = await this.findVariantOrThrow(productId, variantId);
     // where chỉ theo variantId: findVariantOrThrow() đã xác nhận đúng cặp
     // (variantId, productId) và không route nào đổi được productId của variant.
     const { price, status } = dto;
     const statusChanged = status !== undefined && status !== current.status;
-    if (price === undefined && !statusChanged) return toVariantResponse(await this.products.updateVariant(variantId, dto));
+    if (price === undefined && !statusChanged) return this.products.updateVariant(variantId, dto);
 
     // Đổi trạng thái đi qua cùng đường khoá với setVariantStatus: BR-CAT-20.5 kiểm trên đúng dữ liệu sẽ ghi.
-    const variant = await this.transactionRunner.run(async () => {
-      if (statusChanged) await this.products.lockProduct(productId);
+    return this.transactionRunner.run(async () => {
+      if (statusChanged) await this.products.findById(productId, { lockForUpdate: true });
       if (price !== undefined) {
-        await this.products.lockVariant(variantId);
+        await this.products.findVariant(productId, variantId, { lockForUpdate: true });
         await this.pricing.assertPriceAboveSalePrices(variantId, price, new Date());
       }
       const result = await this.products.updateVariant(variantId, dto);
       if (status === 'ARCHIVED' && statusChanged) await this.assertStillPublishable(productId);
       return result;
     });
-    return toVariantResponse(variant);
   }
 
-  async setVariantStatus(productId: string, variantId: string, status: VariantStatus): Promise<VariantResponseDto> {
+  async setVariantStatus(productId: string, variantId: string, status: VariantStatus): Promise<VariantWithOptions> {
     const variant = await this.findVariantOrThrow(productId, variantId);
-    if (variant.status === status) return toVariantResponse(await this.products.findVariantWithOptions(variantId));
-    const updated = await this.transactionRunner.run(async () => {
-      await this.products.lockProduct(productId);
+    if (variant.status === status) return this.products.findVariantWithOptions(variantId);
+    return this.transactionRunner.run(async () => {
+      await this.products.findById(productId, { lockForUpdate: true });
       const result = await this.products.updateVariant(variantId, { status });
       if (status === 'ARCHIVED') await this.assertStillPublishable(productId);
       return result;
     });
-    return toVariantResponse(updated);
   }
 
   /**
@@ -96,7 +91,7 @@ export class AdminProductVariantService {
    */
   private async assertStillPublishable(productId: string): Promise<void> {
     const product = await this.products.findById(productId);
-    if (product?.status === 'ACTIVE') assertPublishable({ ...product, ...(await this.products.publishCounts(product)) });
+    if (product) await this.publishState.assertPublishable(product);
     await this.suits.assertSuitsStillPublishable(productId);
   }
 

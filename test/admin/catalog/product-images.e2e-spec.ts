@@ -253,7 +253,8 @@ describe('Product images — presign, attach, primary per color, remove (e2e)', 
     it('BR-CAT-29: deleting an image that leaves an ACTIVE product with fewer than 3 is 400, a 4th image can go [TC-OFFER-007]', async () => {
       const productId = await catalog.activeProduct(undefined, { publishable: true });
       const extra = await attached(productId, null);
-      const [first] = await rows(productId);
+      // rows() không sắp xếp: lấy ảnh khác ảnh sắp xoá, nếu không lần xoá thứ hai trả 404 thay vì 400.
+      const first = (await rows(productId)).find((image) => image.id !== extra.id)!;
 
       await remove(productId, extra.id).expect(204);
       await remove(productId, first.id).expect(400);

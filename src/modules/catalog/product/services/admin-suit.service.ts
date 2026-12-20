@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { InvalidInputError, NotFoundError } from '#src/common/errors/business-errors.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
-import { assertPublishable, isPublishable } from '#src/modules/catalog/product/models/product-offering.rules.js';
 import { GarmentType, type Gender, type Product } from '#src/modules/catalog/product/models/product.model.js';
 import { assertSuitComponents, type SuitComponentLink } from '#src/modules/catalog/product/models/suit.rules.js';
 import { ProductRepository } from '#src/modules/catalog/product/services/contracts/product.repository.js';
 import { SuitComponentRepository } from '#src/modules/catalog/product/services/contracts/suit-component.repository.js';
+import { ProductPublishStateService } from '#src/modules/catalog/product/services/product-publish-state.service.js';
 
 /**
  * Món của Bộ vest (BR-CAT-26, ADR 0020). Thứ tự khoá: món rồi Bộ vest, ở cả lần liên kết (món `FOR SHARE`) lẫn thao tác
@@ -17,6 +17,7 @@ export class AdminSuitService {
     private readonly products: ProductRepository,
     private readonly suits: SuitComponentRepository,
     private readonly transactionRunner: TransactionRunner,
+    private readonly publishState: ProductPublishStateService,
   ) {}
 
   /** Thay cả danh sách món (Q1); Nháp được thiếu món (BR-CAT-28.2), món đã nhập vẫn phải đúng loại, Giới tính. */
@@ -24,12 +25,11 @@ export class AdminSuitService {
     const wanted = [...new Set(productIds)];
     return this.transactionRunner.run(async () => {
       const candidates = await this.suits.lockCandidatesForShare(wanted);
-      await this.products.lockProduct(suitId);
-      const suit = await this.products.findById(suitId);
+      const suit = await this.products.findById(suitId, { lockForUpdate: true });
       if (!suit) throw new NotFoundError(`Product #${suitId} not found`);
       await this.suits.replace(suitId, assertSuitComponents(suit, wanted, candidates));
       // BR-CAT-20.5: gỡ món làm Bộ vest `ACTIVE` mất Phương thức bán hợp lệ cuối bị từ chối; giao dịch hoàn tác lần ghi.
-      if (suit.status === 'ACTIVE') assertPublishable({ ...suit, ...(await this.products.publishCounts(suit)) });
+      await this.publishState.assertPublishable(suit);
       return this.suits.listLinks(suitId);
     });
   }
@@ -42,7 +42,7 @@ export class AdminSuitService {
     const losing: string[] = [];
     for (const suitId of await this.suits.lockActiveReadyToWearSuitsUsing(componentId)) {
       const suit = await this.products.findById(suitId);
-      if (suit && !isPublishable({ ...suit, ...(await this.products.publishCounts(suit)) })) losing.push(suitId);
+      if (suit && !(await this.publishState.isPublishable(suit))) losing.push(suitId);
     }
     if (losing.length > 0) {
       throw new InvalidInputError(

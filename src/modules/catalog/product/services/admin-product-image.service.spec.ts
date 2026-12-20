@@ -1,7 +1,7 @@
 import { ConflictError, InvalidInputError, NotFoundError } from '#src/common/errors/business-errors.js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Prisma } from '#src/generated/prisma/client.js';
-import type { AdminProductImageService } from '#src/modules/catalog/product/services/admin-product-image.service.js';
+import type { ProductResponseServices } from '#src/modules/catalog/product/testing/product-response-services.js';
 import { imageKeys, productTestServices } from '#src/modules/catalog/product/testing/product-test-services.js';
 
 const storage = {
@@ -24,7 +24,7 @@ describe('AdminProductImageService', () => {
     productImage: { findFirst: vi.fn() },
     $transaction: vi.fn((fn: (t: typeof tx) => unknown) => fn(tx)),
   };
-  let service: AdminProductImageService;
+  let service: ProductResponseServices['images'];
 
   beforeEach(() => {
     vi.clearAllMocks();

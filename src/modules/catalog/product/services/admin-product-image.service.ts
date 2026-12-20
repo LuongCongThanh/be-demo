@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { Injectable, Logger } from '@nestjs/common';
 import { InvalidInputError, NotFoundError, UnprocessableError } from '#src/common/errors/business-errors.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
-import { ImageStorage } from '#src/infrastructure/storage/storage.port.js';
+import { ImageStorage, type SignedUpload } from '#src/infrastructure/storage/storage.port.js';
 import { ProductOptionService } from '#src/modules/catalog/product-option/services/product-option.service.js';
 import {
   ProductImageRepository,
@@ -13,9 +13,6 @@ import { IMAGE_FORMATS, IMAGE_MAX_BYTES, imageKeyPrefix, isImageKeyOf } from '#s
 import { ProductRepository } from '#src/modules/catalog/product/services/contracts/product.repository.js';
 import { assertEnoughImagesToPublish } from '#src/modules/catalog/product/models/product-offering.rules.js';
 import type { ProductImage } from '#src/modules/catalog/product/models/product.model.js';
-import type { ImageResponseDto } from '#src/modules/catalog/product/api/dto/image-response.dto.js';
-import type { PresignedImageUploadResponseDto } from '#src/modules/catalog/product/api/dto/presigned-image-upload-response.dto.js';
-import { toImageResponse } from '#src/modules/catalog/product/api/mappers/product-image.mapper.js';
 
 export type CreateImageInput = Omit<NewProductImage, 'productId'>;
 
@@ -41,13 +38,13 @@ export class AdminProductImageService {
   ) {}
 
   /** `contentType`/`size` chỉ là lời khai của client; `create` kiểm lại trên file thật. */
-  async presign(productId: string, _dto: unknown): Promise<PresignedImageUploadResponseDto> {
+  async presign(productId: string, _dto: unknown): Promise<SignedUpload & { storageKey: string }> {
     await this.assertProduct(productId);
     const storageKey = `${imageKeyPrefix(productId)}${randomUUID()}`;
     return { ...this.storage.signUpload(storageKey, IMAGE_FORMATS), storageKey };
   }
 
-  async create(productId: string, dto: CreateImageInput): Promise<ImageResponseDto> {
+  async create(productId: string, dto: CreateImageInput): Promise<ProductImage> {
     const colorId = dto.colorId ?? null;
     const [, color] = await Promise.all([this.assertProduct(productId), colorId ? this.options.findColor(colorId) : null]);
     if (colorId && !color) throw new InvalidInputError(`Color #${colorId} does not exist`);
@@ -56,20 +53,18 @@ export class AdminProductImageService {
     }
     await this.assertUploaded(dto.storageKey);
 
-    const image = await this.transactionRunner.run(async () => {
+    return this.transactionRunner.run(async () => {
       if (dto.isPrimary) await this.images.demotePrimary(productId, colorId);
       return this.images.create({ ...dto, colorId, productId });
     });
-    return toImageResponse(image, this.storage);
   }
 
-  async update(productId: string, imageId: string, dto: ProductImageChanges): Promise<ImageResponseDto> {
+  async update(productId: string, imageId: string, dto: ProductImageChanges): Promise<ProductImage> {
     const image = await this.findOrThrow(productId, imageId);
-    const updated = await this.transactionRunner.run(async () => {
+    return this.transactionRunner.run(async () => {
       if (dto.isPrimary && !image.isPrimary) await this.images.demotePrimary(productId, image.colorId);
       return this.images.update(imageId, dto);
     });
-    return toImageResponse(updated, this.storage);
   }
 
   /** Xoá bản ghi trước; xoá file trong kho là best-effort (lỗi chỉ log, file mồ côi dọn sau). */
@@ -77,8 +72,7 @@ export class AdminProductImageService {
     const image = await this.findOrThrow(productId, imageId);
     const count = await this.transactionRunner.run(async () => {
       // BR-CAT-20.5, Q12: xoá ảnh làm Sản phẩm `active` còn dưới 3 ảnh bị từ chối; đếm dưới khoá dòng Sản phẩm.
-      await this.products.lockProduct(productId);
-      if ((await this.products.findById(productId))?.status === 'ACTIVE') {
+      if ((await this.products.findById(productId, { lockForUpdate: true }))?.status === 'ACTIVE') {
         assertEnoughImagesToPublish(await this.products.countImages(productId, imageId));
       }
       return this.images.delete(productId, imageId);

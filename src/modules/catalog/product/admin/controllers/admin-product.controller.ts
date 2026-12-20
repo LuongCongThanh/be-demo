@@ -21,6 +21,11 @@ import { ProductResponseDto } from '#src/modules/catalog/product/api/dto/product
 import { ProductDetailResponseDto } from '#src/modules/catalog/product/admin/dto/product-detail-response.dto.js';
 import { PaginatedProductResponseDto } from '#src/modules/catalog/product/admin/dto/paginated-product-response.dto.js';
 import { VariantResponseDto } from '#src/modules/catalog/product/api/dto/variant-response.dto.js';
+import { ImageStorage } from '#src/infrastructure/storage/storage.port.js';
+import { toImageResponse } from '#src/modules/catalog/product/api/mappers/product-image.mapper.js';
+import { toProductResponse } from '#src/modules/catalog/product/api/mappers/product-offering.mapper.js';
+import { toVariantResponse } from '#src/modules/catalog/product/api/mappers/variant-response.mapper.js';
+import { toAdminProductDetailResponse } from '#src/modules/catalog/product/admin/mappers/admin-product-detail.mapper.js';
 
 const PRODUCT_NOT_FOUND: [404, string] = [404, 'Product not found'];
 const VARIANT_NOT_FOUND: [404, string] = [404, 'Variant not found on this product'];
@@ -37,22 +42,24 @@ export class AdminProductController {
     private readonly service: AdminProductService,
     private readonly images: AdminProductImageService,
     private readonly variants: AdminProductVariantService,
+    private readonly storage: ImageStorage,
   ) {}
 
   @Get()
   @ApiOperation({ summary: 'List products of any status (paginated, filterable by category/status, STAFF/ADMIN)' })
   @ApiOkResponse({ type: PaginatedProductResponseDto })
   @ApiErrorResponses(400, 401, 403)
-  findAll(@Query() query: AdminListProductsQueryDto) {
-    return this.service.findAll(query);
+  async findAll(@Query() query: AdminListProductsQueryDto): Promise<PaginatedProductResponseDto> {
+    const result = await this.service.findAll(query);
+    return { ...result, data: result.data.map((product) => toProductResponse(product)) };
   }
 
   @Get(':id')
   @ApiOperation({ summary: 'Get a product of any status with all its variants (STAFF/ADMIN)' })
   @ApiOkResponse({ type: ProductDetailResponseDto })
   @ApiErrorResponses(400, 401, 403, PRODUCT_NOT_FOUND)
-  findOne(@Param('id', ParseUUIDPipe) id: string) {
-    return this.service.findOne(id);
+  async findOne(@Param('id', ParseUUIDPipe) id: string): Promise<ProductDetailResponseDto> {
+    return toAdminProductDetailResponse(await this.service.findOne(id), this.storage);
   }
 
   @Post()
@@ -66,8 +73,8 @@ export class AdminProductController {
     [404, 'Category not found'],
     [409, 'Product name already exists'],
   )
-  create(@Body() dto: CreateProductDto) {
-    return this.service.create(dto);
+  async create(@Body() dto: CreateProductDto): Promise<ProductResponseDto> {
+    return toProductResponse(await this.service.create(dto));
   }
 
   @Patch(':id')
@@ -83,8 +90,8 @@ export class AdminProductController {
     [404, 'Product or category not found'],
     [409, 'Product name already exists'],
   )
-  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateProductDto) {
-    return this.service.update(id, dto);
+  async update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateProductDto): Promise<ProductResponseDto> {
+    return toProductResponse(await this.service.update(id, dto));
   }
 
   @Post(':id/archive')
@@ -93,8 +100,8 @@ export class AdminProductController {
   @ApiOperation({ summary: 'Archive a product instead of deleting it; idempotent (ADMIN only)' })
   @ApiOkResponse({ type: ProductResponseDto })
   @ApiErrorResponses(400, 401, 403, PRODUCT_NOT_FOUND)
-  archive(@Param('id', ParseUUIDPipe) id: string) {
-    return this.service.archive(id);
+  async archive(@Param('id', ParseUUIDPipe) id: string): Promise<ProductResponseDto> {
+    return toProductResponse(await this.service.archive(id));
   }
 
   @Post(':id/unarchive')
@@ -103,8 +110,8 @@ export class AdminProductController {
   @ApiOperation({ summary: 'Bring an archived product back to ACTIVE; idempotent (ADMIN only)' })
   @ApiOkResponse({ type: ProductResponseDto })
   @ApiErrorResponses([400, 'Product is still DRAFT'], 401, 403, PRODUCT_NOT_FOUND)
-  unarchive(@Param('id', ParseUUIDPipe) id: string) {
-    return this.service.unarchive(id);
+  async unarchive(@Param('id', ParseUUIDPipe) id: string): Promise<ProductResponseDto> {
+    return toProductResponse(await this.service.unarchive(id));
   }
 
   @Post(':id/variants')
@@ -112,8 +119,8 @@ export class AdminProductController {
   @ApiOperation({ summary: 'Create a variant, atomically creating its inventory row (ADMIN only)' })
   @ApiCreatedResponse({ type: VariantResponseDto })
   @ApiErrorResponses(400, 401, 403, PRODUCT_NOT_FOUND, [409, 'SKU already exists'])
-  createVariant(@Param('id', ParseUUIDPipe) productId: string, @Body() dto: CreateVariantDto) {
-    return this.variants.createVariant(productId, dto);
+  async createVariant(@Param('id', ParseUUIDPipe) productId: string, @Body() dto: CreateVariantDto): Promise<VariantResponseDto> {
+    return toVariantResponse(await this.variants.createVariant(productId, dto));
   }
 
   @Patch(':id/variants/:variantId')
@@ -121,8 +128,12 @@ export class AdminProductController {
   @ApiOperation({ summary: 'Update a variant (ADMIN only)' })
   @ApiOkResponse({ type: VariantResponseDto })
   @ApiErrorResponses(400, 401, 403, VARIANT_NOT_FOUND, [409, 'Price at or below a current or upcoming sale price (BR-PRC-05)'])
-  updateVariant(@Param('id', ParseUUIDPipe) productId: string, @Param('variantId', ParseUUIDPipe) variantId: string, @Body() dto: UpdateVariantDto) {
-    return this.variants.updateVariant(productId, variantId, dto);
+  async updateVariant(
+    @Param('id', ParseUUIDPipe) productId: string,
+    @Param('variantId', ParseUUIDPipe) variantId: string,
+    @Body() dto: UpdateVariantDto,
+  ): Promise<VariantResponseDto> {
+    return toVariantResponse(await this.variants.updateVariant(productId, variantId, dto));
   }
 
   @Post(':id/variants/:variantId/archive')
@@ -131,8 +142,11 @@ export class AdminProductController {
   @ApiOperation({ summary: 'Archive a variant (stop selling it); idempotent (ADMIN only)' })
   @ApiOkResponse({ type: VariantResponseDto })
   @ApiErrorResponses(400, 401, 403, VARIANT_NOT_FOUND)
-  archiveVariant(@Param('id', ParseUUIDPipe) productId: string, @Param('variantId', ParseUUIDPipe) variantId: string) {
-    return this.variants.setVariantStatus(productId, variantId, 'ARCHIVED');
+  async archiveVariant(
+    @Param('id', ParseUUIDPipe) productId: string,
+    @Param('variantId', ParseUUIDPipe) variantId: string,
+  ): Promise<VariantResponseDto> {
+    return toVariantResponse(await this.variants.setVariantStatus(productId, variantId, 'ARCHIVED'));
   }
 
   @Post(':id/variants/:variantId/unarchive')
@@ -141,8 +155,11 @@ export class AdminProductController {
   @ApiOperation({ summary: 'Bring an archived variant back to ACTIVE; idempotent (ADMIN only)' })
   @ApiOkResponse({ type: VariantResponseDto })
   @ApiErrorResponses(400, 401, 403, VARIANT_NOT_FOUND)
-  unarchiveVariant(@Param('id', ParseUUIDPipe) productId: string, @Param('variantId', ParseUUIDPipe) variantId: string) {
-    return this.variants.setVariantStatus(productId, variantId, 'ACTIVE');
+  async unarchiveVariant(
+    @Param('id', ParseUUIDPipe) productId: string,
+    @Param('variantId', ParseUUIDPipe) variantId: string,
+  ): Promise<VariantResponseDto> {
+    return toVariantResponse(await this.variants.setVariantStatus(productId, variantId, 'ACTIVE'));
   }
 
   @Post(':id/images/presign')
@@ -154,7 +171,7 @@ export class AdminProductController {
   })
   @ApiCreatedResponse({ type: PresignedImageUploadResponseDto })
   @ApiErrorResponses(400, 401, 403, PRODUCT_NOT_FOUND, [503, 'Image storage is not configured or unavailable'])
-  presignImage(@Param('id', ParseUUIDPipe) productId: string, @Body() dto: PresignImageDto) {
+  presignImage(@Param('id', ParseUUIDPipe) productId: string, @Body() dto: PresignImageDto): Promise<PresignedImageUploadResponseDto> {
     return this.images.presign(productId, dto);
   }
 
@@ -173,8 +190,8 @@ export class AdminProductController {
     [422, 'Image not uploaded, larger than 5 MB, or not JPEG/PNG/WebP'],
     [503, 'Image storage is not configured or unavailable'],
   )
-  createImage(@Param('id', ParseUUIDPipe) productId: string, @Body() dto: CreateImageDto) {
-    return this.images.create(productId, dto);
+  async createImage(@Param('id', ParseUUIDPipe) productId: string, @Body() dto: CreateImageDto): Promise<ImageResponseDto> {
+    return toImageResponse(await this.images.create(productId, dto), this.storage);
   }
 
   @Patch(':id/images/:imageId')
@@ -182,8 +199,12 @@ export class AdminProductController {
   @ApiOperation({ summary: 'Update image metadata or make it the primary image of its color or of the shared images' })
   @ApiOkResponse({ type: ImageResponseDto })
   @ApiErrorResponses(400, 401, 403, [404, 'Image not found on this product'])
-  updateImage(@Param('id', ParseUUIDPipe) productId: string, @Param('imageId', ParseUUIDPipe) imageId: string, @Body() dto: UpdateImageDto) {
-    return this.images.update(productId, imageId, dto);
+  async updateImage(
+    @Param('id', ParseUUIDPipe) productId: string,
+    @Param('imageId', ParseUUIDPipe) imageId: string,
+    @Body() dto: UpdateImageDto,
+  ): Promise<ImageResponseDto> {
+    return toImageResponse(await this.images.update(productId, imageId, dto), this.storage);
   }
 
   @Delete(':id/images/:imageId')

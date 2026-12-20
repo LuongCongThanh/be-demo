@@ -1,15 +1,8 @@
 import type { ProductResponseDto } from '#src/modules/catalog/product/api/dto/product-response.dto.js';
 import type { BespokeResponseDto, ProductOfferingsResponseDto } from '#src/modules/catalog/product/api/dto/product-offering-response.dto.js';
-import type { OfferingColumns } from '#src/modules/catalog/product/models/product-offering-input.rules.js';
+import type { OfferingColumns } from '#src/modules/catalog/product/models/product-offering-input.js';
 import type { Product } from '#src/modules/catalog/product/models/product.model.js';
-
-/** Giá và tồn của các Biến thể ACTIVE; chưa nạp thì bỏ trống để khối Hàng có sẵn trả `null`. */
-export interface ReadyToWearStats {
-  /** Giá của từng Biến thể ACTIVE (Giá áp dụng ở storefront, Giá bán ở Admin), VND số nguyên. */
-  prices: number[];
-  /** Có ít nhất một Biến thể ACTIVE còn tồn khả dụng > 0. */
-  inStock: boolean;
-}
+import type { ReadyToWearStats } from '#src/modules/catalog/product/models/ready-to-wear-stats.js';
 
 /**
  * Hai khối Phương thức bán của một Sản phẩm (ADR 0019). Hàng có sẵn tắt hoặc chưa nạp `stats`: giá và `inStock` là `null`,
@@ -31,7 +24,7 @@ export function toProductOfferings(
   };
 }
 
-export function toBespoke({ bespokeEnabled, bespokePriceFrom }: Pick<OfferingColumns, 'bespokeEnabled' | 'bespokePriceFrom'>): BespokeResponseDto {
+function toBespoke({ bespokeEnabled, bespokePriceFrom }: Pick<OfferingColumns, 'bespokeEnabled' | 'bespokePriceFrom'>): BespokeResponseDto {
   return { enabled: bespokeEnabled, priceFrom: bespokePriceFrom === null ? null : Number(bespokePriceFrom) };
 }
 

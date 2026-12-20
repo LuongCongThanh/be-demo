@@ -24,6 +24,20 @@ Request của Người mua không chờ tác dụng phụ không thiết yếu (
 - Số tiền là số nguyên VND; không dùng số thực (BR-CAT-04, BR-VCH-10).
 - Thời điểm so hạn dùng `clock_timestamp()`, không dùng `now()` (cố định từ đầu transaction, sai khi phải chờ lock).
 
+### 1.1. Thứ tự khoá của Sản phẩm
+
+Mọi thao tác đổi điều kiện đăng bán (BR-CAT-20.5) khoá dòng `products` bằng `ProductRepository.findById(id, { lockForUpdate: true })` rồi mới đọc và kiểm, nên các thao tác trên cùng Sản phẩm nối đuôi nhau. Thứ tự khoá theo luồng:
+
+| Luồng                                                                         | Thứ tự khoá                                                                                                                                                                                                                     |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sửa Sản phẩm đổi Danh mục (`AdminProductService.update`)                      | `products` → khoá cây Danh mục (advisory lock, [ADR 0033](../adr/0033-category-leaf-only-enforced-with-tree-lock.md)). Tạo Sản phẩm chỉ lấy khoá cây.                                                                           |
+| Đổi giá hoặc trạng thái Biến thể (`AdminProductVariantService.updateVariant`) | `products` (khi đổi trạng thái) → `product_variants` (`findVariant(…, { lockForUpdate: true })`, khi đổi giá) → Bộ vest đang dùng món (`products … FOR UPDATE OF p`, theo id).                                                  |
+| Đổi trạng thái Sản phẩm, archive Biến thể                                     | `products` → Bộ vest `ACTIVE` đang dùng Sản phẩm làm món (`FOR UPDATE OF p`, theo id).                                                                                                                                          |
+| Tạo Biến thể, xoá ảnh                                                         | Chỉ `products`.                                                                                                                                                                                                                 |
+| Đăng bán hoặc giữ `ACTIVE` khi May đo bật (`publishCounts`)                   | `products` → mọi Vải trong danh sách của Sản phẩm `FOR SHARE`. Thay danh sách Vải (`AdminProductFabricService.setFabrics`) cũng khoá Vải mới thêm `FOR SHARE` sau `products`.                                                   |
+| Ẩn Vải (`FabricService.update`)                                               | `fabrics` (dòng được ghi ẩn) → Sản phẩm `ACTIVE` bật May đo đang dùng Vải (`FOR UPDATE OF p`, theo id). Ngược chiều hàng trên: hai luồng chạy cùng lúc trên cùng Sản phẩm và Vải có thể deadlock; PostgreSQL huỷ một giao dịch. |
+| Liên kết món vào Bộ vest (`AdminSuitService.setComponents`)                   | món `FOR SHARE` (theo id) → Bộ vest `products`. Thao tác trên món khoá món rồi Bộ vest, cùng chiều.                                                                                                                             |
+
 ## 2. Ba đại lượng Tồn kho
 
 | Đại lượng           | Ý nghĩa                                                                                               | Nguồn                                                                              |

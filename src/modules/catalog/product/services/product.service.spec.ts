@@ -1,6 +1,6 @@
 import { NotFoundError } from '#src/common/errors/business-errors.js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ProductService } from '#src/modules/catalog/product/services/product.service.js';
+import type { ProductResponseServices } from '#src/modules/catalog/product/testing/product-response-services.js';
 import { productTestServices } from '#src/modules/catalog/product/testing/product-test-services.js';
 
 const variant = {
@@ -24,7 +24,7 @@ describe('ProductService (storefront)', () => {
     fabric: { findMany: vi.fn().mockResolvedValue([]) },
     styleOption: { findMany: vi.fn().mockResolvedValue([]) },
   };
-  let service: ProductService;
+  let service: ProductResponseServices['product'];
 
   beforeEach(() => {
     vi.clearAllMocks();

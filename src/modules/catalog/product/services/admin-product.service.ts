@@ -3,8 +3,6 @@ import { ConflictError, InvalidInputError, NotFoundError } from '#src/common/err
 import { paginate, Paginated } from '#src/common/pagination/paginate.js';
 import { toSlug } from '#src/common/utils/slug.util.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
-import { InventoryService } from '#src/modules/inventory/services/inventory.service.js';
-import { ImageStorage } from '#src/infrastructure/storage/storage.port.js';
 import { CategoryService } from '#src/modules/catalog/category/services/category.service.js';
 import {
   ProductRepository,
@@ -13,34 +11,17 @@ import {
   type ProductChanges,
 } from '#src/modules/catalog/product/services/contracts/product.repository.js';
 import { assertGarmentGender } from '#src/modules/catalog/product/models/product-garment.rules.js';
-import {
-  assertEnoughImagesToPublish,
-  assertOfferingSelected,
-  assertPublishable,
-  isPublishable,
-} from '#src/modules/catalog/product/models/product-offering.rules.js';
+import { assertEnoughImagesToPublish, assertOfferingSelected } from '#src/modules/catalog/product/models/product-offering.rules.js';
 import type { Product, ProductStatus } from '#src/modules/catalog/product/models/product.model.js';
-import type { ProductResponseDto } from '#src/modules/catalog/product/api/dto/product-response.dto.js';
-import { toProductResponse } from '#src/modules/catalog/product/api/mappers/product-offering.mapper.js';
-import { toOfferingColumns, type OfferingsInput } from '#src/modules/catalog/product/models/product-offering-input.rules.js';
-import { readyToWearStats } from '#src/modules/catalog/product/services/ready-to-wear-stats.util.js';
-import type { SuitComponentLink } from '#src/modules/catalog/product/models/suit.rules.js';
+import { toOfferingColumns, type OfferingColumns, type OfferingsInput } from '#src/modules/catalog/product/models/product-offering-input.js';
+import { ReadyToWearStatsService } from '#src/modules/catalog/product/services/ready-to-wear-stats.service.js';
+import type { AdminProductDetail } from '#src/modules/catalog/product/models/product-detail.js';
 import { AdminSuitService } from '#src/modules/catalog/product/services/admin-suit.service.js';
-import type { ImageResponseDto } from '#src/modules/catalog/product/api/dto/image-response.dto.js';
-import { toImageResponse } from '#src/modules/catalog/product/api/mappers/product-image.mapper.js';
-import type { VariantResponseDto } from '#src/modules/catalog/product/api/dto/variant-response.dto.js';
-import { toVariantResponse } from '#src/modules/catalog/product/api/mappers/variant-response.mapper.js';
+import { ProductPublishStateService } from '#src/modules/catalog/product/services/product-publish-state.service.js';
 
-export type ProductDetail = ProductResponseDto & {
-  bespoke: ProductResponseDto['bespoke'] & { fabricIds: string[] };
-  variants: VariantResponseDto[];
-  images: ImageResponseDto[];
-  suitComponents: SuitComponentLink[];
-};
 /** Body tạo: các cột Phương thức bán đi qua `readyToWear` / `bespoke`. */
-export type CreateProductInput = Omit<NewProduct, 'slug' | 'readyToWearEnabled' | 'bespokeEnabled' | 'bespokePriceFrom'> & OfferingsInput;
-export type UpdateProductInput = Omit<ProductChanges, 'slug' | 'publishedAt' | 'readyToWearEnabled' | 'bespokeEnabled' | 'bespokePriceFrom'> &
-  OfferingsInput;
+export type CreateProductInput = Omit<NewProduct, 'slug' | keyof OfferingColumns> & OfferingsInput;
+export type UpdateProductInput = Omit<ProductChanges, 'slug' | 'publishedAt' | keyof OfferingColumns> & OfferingsInput;
 
 /**
  * Back-office catalog (STAFF đọc, ADMIN ghi). Không có xoá cứng: "xoá" là
@@ -54,66 +35,53 @@ export type UpdateProductInput = Omit<ProductChanges, 'slug' | 'publishedAt' | '
 export class AdminProductService {
   constructor(
     private readonly products: ProductRepository,
-    private readonly storage: ImageStorage,
     private readonly categories: CategoryService,
     private readonly transactionRunner: TransactionRunner,
-    private readonly inventory: InventoryService,
+    private readonly readyToWearStats: ReadyToWearStatsService,
     private readonly suits: AdminSuitService,
+    private readonly publishState: ProductPublishStateService,
   ) {}
 
   /** Gán Sản phẩm chỉ vào Danh mục lá, dưới khoá cây Danh mục (ADR 0033). */
-  async create({ readyToWear, bespoke, ...dto }: CreateProductInput): Promise<ProductResponseDto> {
+  async create({ readyToWear, bespoke, ...dto }: CreateProductInput): Promise<Product> {
     assertGarmentGender({ garmentType: dto.garmentType ?? null, gender: dto.gender });
     // Mặc định của cột: Hàng có sẵn bật, May đo tắt. Nháp cũng phải giữ ít nhất một Phương thức bán (Q3).
     assertOfferingSelected({ readyToWearEnabled: readyToWear?.enabled ?? true, bespokeEnabled: bespoke?.enabled ?? false });
     // Hàng có sẵn bật mặc định (DEFAULT của cột) để client chưa gửi Phương thức bán vẫn tạo được như trước.
-    const created = await this.transactionRunner.run(async () => {
+    return this.transactionRunner.run(async () => {
       await this.categories.lockLeafForAssignment(dto.categoryId);
       const slug = await this.uniqueSlug(dto.name);
       return this.products.create({ ...dto, ...toOfferingColumns({ readyToWear, bespoke }), slug });
     });
-    return toProductResponse(created);
   }
 
-  findAll({ page, limit, ...filter }: AdminProductFilter & { page: number; limit: number }): Promise<Paginated<ProductResponseDto>> {
+  findAll({ page, limit, ...filter }: AdminProductFilter & { page: number; limit: number }): Promise<Paginated<Product>> {
     return paginate(
       page,
       limit,
-      async ({ skip, take }) => (await this.products.findPage(filter, skip, take)).map((product) => toProductResponse(product)),
+      ({ skip, take }) => this.products.findPage(filter, skip, take),
       () => this.products.count(filter),
     );
   }
 
-  async findOne(id: string): Promise<ProductDetail> {
-    const found = await this.products.findWithDetails(id);
-    if (!found) {
+  async findOne(id: string): Promise<AdminProductDetail> {
+    const product = await this.products.findWithDetails(id);
+    if (!product) {
       throw new NotFoundError(`Product #${id} not found`);
     }
-    const { fabricIds, suitComponents, ...product } = found;
-    const variants = product.variants.map(toVariantResponse);
-    const stats = product.readyToWearEnabled ? await readyToWearStats(this.inventory, variants, (variant) => variant.price) : undefined;
-    const response = toProductResponse(product, stats);
-    return {
-      ...response,
-      bespoke: { ...response.bespoke, fabricIds },
-      variants,
-      images: product.images.map((image) => toImageResponse(image, this.storage)),
-      suitComponents,
-    };
+    const stats = product.readyToWearEnabled ? await this.readyToWearStats.of(product.variants, (variant) => Number(variant.price)) : undefined;
+    return { ...product, stats };
   }
 
   /** Chỉ kiểm Danh mục lá khi body có `categoryId` (dữ liệu cũ do script rà soát dọn). */
-  async update(id: string, dto: UpdateProductInput): Promise<ProductResponseDto> {
+  async update(id: string, dto: UpdateProductInput): Promise<Product> {
     const { categoryId } = dto;
-    return toProductResponse(
-      await this.transactionRunner.run(async () => {
-        // Khoá dòng Sản phẩm: các thao tác đổi điều kiện đăng bán nối đuôi nhau, kiểm trên đúng dữ liệu sẽ ghi (BR-CAT-20.5).
-        await this.products.lockProduct(id);
-        const current = await this.findProductOrThrow(id);
-        if (categoryId !== undefined) await this.categories.lockLeafForAssignment(categoryId);
-        return this.applyUpdate(current, dto);
-      }),
-    );
+    return this.transactionRunner.run(async () => {
+      // Khoá dòng Sản phẩm: các thao tác đổi điều kiện đăng bán nối đuôi nhau, kiểm trên đúng dữ liệu sẽ ghi (BR-CAT-20.5).
+      const current = await this.findProductOrThrow(id, { lockForUpdate: true });
+      if (categoryId !== undefined) await this.categories.lockLeafForAssignment(categoryId);
+      return this.applyUpdate(current, dto);
+    });
   }
 
   private async applyUpdate(current: Product, dto: UpdateProductInput): Promise<Product> {
@@ -152,21 +120,21 @@ export class AdminProductService {
   private async mustCheckPublishState(current: Product, dto: UpdateProductInput, statusChanged: boolean): Promise<boolean> {
     if (statusChanged) return true;
     if (current.status !== 'ACTIVE' || !touchesPublishConditions(dto)) return false;
-    return isPublishable({ ...current, ...(await this.products.publishCounts(current)) });
+    return this.publishState.isPublishable(current);
   }
 
   /** Idempotent: đã ARCHIVED thì trả nguyên trạng. */
-  async archive(id: string): Promise<ProductResponseDto> {
-    return toProductResponse(await this.transition(id, 'ARCHIVED'));
+  archive(id: string): Promise<Product> {
+    return this.transition(id, 'ARCHIVED');
   }
 
   /** ARCHIVED → ACTIVE; đã ACTIVE thì trả nguyên trạng. DRAFT → 400 (phải publish). */
-  async unarchive(id: string): Promise<ProductResponseDto> {
+  async unarchive(id: string): Promise<Product> {
     const current = await this.findProductOrThrow(id);
     if (current.status === 'DRAFT') {
       throw new InvalidInputError('A DRAFT product is not archived — publish it by setting status ACTIVE');
     }
-    return toProductResponse(await this.transition(id, 'ACTIVE'));
+    return this.transition(id, 'ACTIVE');
   }
 
   /** Kiểm BR-CAT-20/22/29 trên đúng lần đọc dùng để ghi, để không sang ACTIVE theo dữ liệu cũ. */
@@ -175,8 +143,7 @@ export class AdminProductService {
   }
 
   private async transitionLocked(id: string, status: ProductStatus): Promise<Product> {
-    await this.products.lockProduct(id);
-    const current = await this.findProductOrThrow(id);
+    const current = await this.findProductOrThrow(id, { lockForUpdate: true });
     if (current.status === status) return current;
     const changes = this.statusChange(current, status);
     await this.assertPublishState({ ...current, status }, current.status);
@@ -191,7 +158,7 @@ export class AdminProductService {
    */
   private async assertPublishState(next: Product, previous: ProductStatus): Promise<void> {
     if (next.status !== 'ACTIVE') return;
-    assertPublishable({ ...next, ...(await this.products.publishCounts(next)) });
+    await this.publishState.assertPublishable(next);
     if (previous !== 'ACTIVE') assertEnoughImagesToPublish(await this.products.countImages(next.id));
   }
 
@@ -206,8 +173,8 @@ export class AdminProductService {
     };
   }
 
-  private async findProductOrThrow(id: string): Promise<Product> {
-    const product = await this.products.findById(id);
+  private async findProductOrThrow(id: string, options?: { lockForUpdate?: boolean }): Promise<Product> {
+    const product = await this.products.findById(id, options);
     if (!product) {
       throw new NotFoundError(`Product #${id} not found`);
     }

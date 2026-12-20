@@ -1,7 +1,7 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsBoolean, IsInt, IsOptional, Max, Min, ValidateIf, ValidateNested } from 'class-validator';
-import type { OfferingsInput } from '#src/modules/catalog/product/models/product-offering-input.rules.js';
+import type { OfferingsInput } from '#src/modules/catalog/product/models/product-offering-input.js';
 
 /** Hàng có sẵn: bật/tắt (ADR 0019). Vắng = không đổi (khi tạo: bật). */
 export class ReadyToWearInputDto {
