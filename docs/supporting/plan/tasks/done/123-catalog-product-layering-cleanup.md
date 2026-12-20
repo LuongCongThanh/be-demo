@@ -46,4 +46,4 @@ Cross-repo blocked by: —
 Còn lại:
 
 - Đổi danh sách Vải và đăng bán May đo khoá Sản phẩm rồi Vải; ẩn Vải khoá Vải rồi Sản phẩm: có thể deadlock (có từ trước, ghi ở 04-data-flows.md §1.1). Cần Ticket riêng.
-- Câu hỏi mở Q7 ở trên chưa quyết.
+- Câu hỏi mở Q7 ở trên: G1 (2026-12-18) chọn giữ hành vi hiện tại cho cả ba thao tác; đổi chính sách là việc riêng.
