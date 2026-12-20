@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [123-catalog-product-layering-cleanup](../../../docs/supporting/plan/tasks/todo/123-catalog-product-layering-cleanup.md) — Dọn tầng và trùng lặp trong feature Product của Catalog |
+| Ticket | [123-catalog-product-layering-cleanup](../../../docs/supporting/plan/tasks/done/123-catalog-product-layering-cleanup.md) — Dọn tầng và trùng lặp trong feature Product của Catalog |
 | Code | `chore/123-product-layering-rework` — commits: `git log --oneline --grep "(123)"` |
 | Date | 2026-12-20 |
 | Mode | full (slices S1–S3) |

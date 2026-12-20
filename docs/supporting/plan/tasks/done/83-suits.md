@@ -42,4 +42,4 @@ blocked-by:
 Còn lại:
 
 - Bộ vest chưa có trong danh sách, tìm kiếm Storefront: [Ticket 122](../done/122-storefront-offering-listing.md) (Q7).
-- `admin-product.service.ts` ở 194/200 dòng; tách khi dọn tầng ở [Ticket 123](../todo/123-catalog-product-layering-cleanup.md).
+- `admin-product.service.ts` ở 194/200 dòng; tách khi dọn tầng ở [Ticket 123](./123-catalog-product-layering-cleanup.md).

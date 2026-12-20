@@ -63,7 +63,7 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 | 81  | [Vải, Kiểu ve, Kiểu cổ](./tasks/done/81-fabrics-and-style-options.md)                                                        | done       | 80-product-offerings-publish-rule |
 | 83  | [Bộ vest](./tasks/done/83-suits.md)                                                                                          | done       | 80-product-offerings-publish-rule |
 | 122 | [Danh sách, tìm kiếm và bộ lọc Storefront cho Phương thức bán (tách từ 80)](./tasks/done/122-storefront-offering-listing.md) | done       | 80-product-offerings-publish-rule |
-| 123 | [Dọn tầng và trùng lặp trong feature Product của Catalog](./tasks/todo/123-catalog-product-layering-cleanup.md)              | todo       | —                                 |
+| 123 | [Dọn tầng và trùng lặp trong feature Product của Catalog](./tasks/done/123-catalog-product-layering-cleanup.md)              | done       | —                                 |
 | 124 | [Kiểm ô PASS của bảng traceability bằng script](./tasks/todo/124-traceability-pass-check.md)                                 | todo       | —                                 |
 
 #### `cart`
@@ -232,7 +232,7 @@ Cập nhật ngày 2026-12-16. Phase là nhóm thứ tự trong repo này. Trạ
 
 **Phase 2:** [30 Khách hàng xem đơn và huỷ đơn COD](./tasks/todo/30-buyer-orders-view-and-cod-cancel.md) sau 51; [53 Staff xử lý đơn COD](./tasks/todo/53-staff-cod-order-operations.md) sau 51.
 
-**Phase 2, Hàng có sẵn và May đo** ([map quyết định](./initiatives/product-offerings/map.md)): [79 kèm Bảng số đo](./tasks/done/79-garment-type-fit-gender-size-charts.md) (xong, PR #317) → [80](./tasks/done/80-product-offerings-publish-rule.md) (xong, PR #318; Breaking Change, Contract Version `openapi-v0.16.0`; CMS và Storefront tự nâng bản pin) → [81](./tasks/done/81-fabrics-and-style-options.md) (xong, PR #323; Breaking Change ở chi tiết Sản phẩm) → [83](./tasks/done/83-suits.md) (xong, PR #324) → [122 danh sách Storefront](./tasks/done/122-storefront-offering-listing.md) (xong, PR #325; tách từ 80). [123 dọn tầng feature Product](./tasks/todo/123-catalog-product-layering-cleanup.md) không chờ Ticket nào, làm song song được với các Ticket trên.
+**Phase 2, Hàng có sẵn và May đo** ([map quyết định](./initiatives/product-offerings/map.md)): [79 kèm Bảng số đo](./tasks/done/79-garment-type-fit-gender-size-charts.md) (xong, PR #317) → [80](./tasks/done/80-product-offerings-publish-rule.md) (xong, PR #318; Breaking Change, Contract Version `openapi-v0.16.0`; CMS và Storefront tự nâng bản pin) → [81](./tasks/done/81-fabrics-and-style-options.md) (xong, PR #323; Breaking Change ở chi tiết Sản phẩm) → [83](./tasks/done/83-suits.md) (xong, PR #324) → [122 danh sách Storefront](./tasks/done/122-storefront-offering-listing.md) (xong, PR #325; tách từ 80). [123 dọn tầng feature Product](./tasks/done/123-catalog-product-layering-cleanup.md) (xong, PR #327).
 
 **Phase 2, Định danh theo ADR 0022 và ADR 0026** ([ADR 0022](../../canonical/adr/0022-two-fixed-roles-and-link-based-activation.md), [rà soát 2026-12-09](../../canonical/adr/0026-auth-legacy-consent-and-coordinated-release.md)):
 

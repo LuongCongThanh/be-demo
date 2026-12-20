@@ -1,6 +1,6 @@
 {
   "key": "123-catalog-product-layering-cleanup",
-  "url": "docs/supporting/plan/tasks/todo/123-catalog-product-layering-cleanup.md",
+  "url": "docs/supporting/plan/tasks/done/123-catalog-product-layering-cleanup.md",
   "title": "Dọn tầng và trùng lặp trong feature Product của Catalog",
   "type": "story",
   "branch": "chore/123-product-layering-rework",
@@ -91,7 +91,7 @@
   "sources": {
     "ticket": {
       "kind": "markdown",
-      "ref": "docs/supporting/plan/tasks/todo/123-catalog-product-layering-cleanup.md",
+      "ref": "docs/supporting/plan/tasks/done/123-catalog-product-layering-cleanup.md",
       "version": "cac03e5e9873f874b904b001cb8080867514cecc2488cb80b0428971beb85708",
       "snapshot": ".delivery/123-catalog-product-layering-cleanup/sources/ticket-cac03e5e9873f874b904b001cb8080867514cecc2488cb80b0428971beb85708.md"
     },
