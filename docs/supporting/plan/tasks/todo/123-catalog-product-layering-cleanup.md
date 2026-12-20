@@ -27,7 +27,7 @@ Cross-repo blocked by: —
 
 **Chỉ ghi nhận, không sửa.** Lệnh cuối của migration `20261218100000_product_offerings` (`UPDATE "products" SET "ready_to_wear_enabled" = true, "bespoke_enabled" = false;`) ghi lại mọi dòng dù trùng giá trị mặc định của cột. Migration đã phát hành thì không sửa.
 
-**Ngoài phạm vi.** Đổi hành vi API, response hay Contract; chính sách Q7 ở trên; phần danh sách Storefront ([Ticket 122](122-storefront-offering-listing.md)).
+**Ngoài phạm vi.** Đổi hành vi API, response hay Contract; chính sách Q7 ở trên; phần danh sách Storefront ([Ticket 122](../done/122-storefront-offering-listing.md)).
 
 **Tiêu chí hoàn tất.**
 
