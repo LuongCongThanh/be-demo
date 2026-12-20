@@ -109,6 +109,7 @@ Commit, tiêu đề PR và PR body không được nhắc tên công cụ AI, mo
 - Branch → `dev`: **Squash and merge**. Lịch sử `dev` mỗi PR một commit.
 - `dev` → `main`: **Create a merge commit**, để giữ mốc release.
 - GitHub tự xoá branch sau khi merge.
+- Merge xong PR mà người dùng bảo merge thì dọn luôn, không chờ nhắc: `git switch dev && git pull --ff-only`, rồi xoá branch local bằng `git branch -D <branch>` sau khi `gh pr view <N> --json state` trả `MERGED` (squash merge làm `git branch -d` không nhận ra branch đã merge). PR có thư mục mới trong `prisma/migrations/` thì hỏi người dùng trước khi chạy `npm run db:sync` (ghi vào DB dev).
 
 ## 8. Release
 

@@ -55,10 +55,10 @@
     { "name": "format", "command": "npm run format:check", "phase": "verify", "required": true },
     {
       "name": "migrate-drift",
-      "command": "npx prisma migrate diff --config prisma7.config.ts --from-config-datasource --to-schema prisma/schema --exit-code",
+      "command": "set -a && . ./.env.test && set +a && case \"$DATABASE_URL\" in *_test|*_test\\?*) ;; *) echo \"DATABASE_URL in .env.test is not a *_test DB\" >&2; exit 1;; esac && npx prisma migrate diff --config prisma7.config.ts --from-config-datasource --to-schema prisma/schema --exit-code",
       "phase": "verify",
       "required": true,
-      "note": "same check as the CI e2e job; DATABASE_URL must point at the migrated *_test DB that e2e uses"
+      "note": "loads .env.test and stops when its DATABASE_URL is not a *_test DB, so the gate never reads the dev DB; same diff as the CI e2e job"
     },
     {
       "name": "tooling-tests",

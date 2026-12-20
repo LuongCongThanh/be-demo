@@ -2,6 +2,12 @@
 
 All changes to this skill. Versions follow semver; the `version` in `SKILL.md` frontmatter matches the latest entry.
 
+## 0.2.4
+
+### Added: phase 2 reads the test-design gotcha (retro 6)
+
+- Phase 2 reads `.delivery/gotchas/test-design.md` before writing `test-design.json`. `check-test-design` rejected the test table on tickets 79, 80 and 122 because supertest e2e specs are the `service-contract` layer and the `business-rule` trait needs a `unit` layer; the base reads gotchas only from phase 3 on.
+
 ## 0.2.3
 
 ### Changed: runs on delivering-tickets 0.5.0

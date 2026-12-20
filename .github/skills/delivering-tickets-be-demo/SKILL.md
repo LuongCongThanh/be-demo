@@ -2,7 +2,7 @@
 name: delivering-tickets-be-demo
 description: Deliver or resume one be-demo ticket end to end, spec through PR, by running the shared delivering-tickets skill with this repository's rules on top. Use it instead of delivering-tickets whenever the user names a ticket to work on in this repository ("làm ticket 104", "làm tiếp #45", "deliver docs/supporting/plan/tasks/todo/<file>.md"). A code review with no ticket to deliver is out of scope.
 argument-hint: <ticket-url-or-key-or-file> [spec|plan|code|test-real|verify|review|ship|done] [--lite|--full] [--onboard] | --update
-version: 0.2.3
+version: 0.2.4
 ---
 
 # delivering-tickets-be-demo
@@ -27,6 +27,8 @@ The **base** skill `delivering-tickets` holds the whole flow: phases, gates, sta
 **Workflow.** While a ticket is delivered, the base's phases replace `docs/agents/execution-workflow.md` (config `docs.executionWorkflow`): do not run its grill, spec or implement steps on top. That workflow stays for work that is not a ticket.
 
 **Ticket source.** Tickets live in `docs/supporting/plan/tasks/{todo,done,wontfix}/`, exactly one file per ticket number (`pr-policy` R15). Phase 1 reads the ticket file and its status the way `docs/agents/issue-tracker.md` (config `docs.issueTracker`) describes; the file changes status only by `docs/agents/ticket-flow.md`, in phase 6. The skill's spec, plan and report go to `.delivery/tickets/<KEY>/` (config `paths.tickets`).
+
+**Test design (phase 2).** Read `.delivery/gotchas/test-design.md` before writing `test-design.json`: the base reads gotchas only from phase 3 on, and this project maps its supertest e2e specs to a layer the base does not expect.
 
 **Throwaway worktree (phase 3, a red test outside the slice).** `AGENTS.md` → *Git Worktree Policy* comes first: ask the user (*Needs user*) before `git worktree add`, with the failing test and its output. On a no, the user decides from that evidence whether the test goes to `state.acceptedRedTests`.
 
