@@ -44,7 +44,11 @@ export class PrismaProductRepository extends ProductRepository {
     return this.txHost.tx.product.count({ where: adminWhere(filter) });
   }
 
-  findById(id: string): Promise<Product | null> {
+  async findById(id: string, options?: { lockForUpdate?: boolean }): Promise<Product | null> {
+    if (options?.lockForUpdate) {
+      this.assertTransaction();
+      await this.txHost.tx.$queryRaw`SELECT id FROM products WHERE id = ${id}::uuid FOR UPDATE`;
+    }
     return this.txHost.tx.product.findUnique({ where: { id } });
   }
 
@@ -98,7 +102,11 @@ export class PrismaProductRepository extends ProductRepository {
     }
   }
 
-  findVariant(productId: string, variantId: string): Promise<ProductVariant | null> {
+  async findVariant(productId: string, variantId: string, options?: { lockForUpdate?: boolean }): Promise<ProductVariant | null> {
+    if (options?.lockForUpdate) {
+      this.assertTransaction();
+      await this.txHost.tx.$queryRaw`SELECT id FROM product_variants WHERE id = ${variantId}::uuid FOR UPDATE`;
+    }
     return this.txHost.tx.productVariant.findFirst({ where: { id: variantId, productId } });
   }
 
@@ -110,18 +118,10 @@ export class PrismaProductRepository extends ProductRepository {
     return this.txHost.tx.productVariant.update({ where: { id: variantId }, data: changes, include: VARIANT_INCLUDE });
   }
 
-  async lockVariant(variantId: string): Promise<void> {
+  private assertTransaction(): void {
     if (!this.txHost.isTransactionActive()) {
-      throw new Error('lockVariant requires an active transaction: call it inside TransactionRunner.run()');
+      throw new Error('lockForUpdate requires an active transaction: call it inside TransactionRunner.run()');
     }
-    await this.txHost.tx.$queryRaw`SELECT id FROM product_variants WHERE id = ${variantId}::uuid FOR UPDATE`;
-  }
-
-  async lockProduct(productId: string): Promise<void> {
-    if (!this.txHost.isTransactionActive()) {
-      throw new Error('lockProduct requires an active transaction: call it inside TransactionRunner.run()');
-    }
-    await this.txHost.tx.$queryRaw`SELECT id FROM products WHERE id = ${productId}::uuid FOR UPDATE`;
   }
 
   async publishCounts({ id: productId, readyToWearEnabled, bespokeEnabled, garmentType }: PublishCountsInput): Promise<PublishCounts> {

@@ -1,0 +1,14 @@
+{
+  "src/modules/catalog/product/services/product.service.spec.ts": "AC01",
+  "test/admin/catalog/products.e2e-spec.ts": "AC01",
+  "test/storefront/catalog/products.e2e-spec.ts": "AC01",
+  "src/modules/catalog/product/services/ready-to-wear-stats.service.spec.ts": "AC02",
+  "scripts/check-conventions.spec.ts": "AC03",
+  "src/modules/catalog/product/services/product-publish-state.service.spec.ts": "AC04",
+  "src/modules/catalog/product/models/product-offering-input.spec.ts": "AC05-AC06",
+  "src/modules/catalog/product/api/mappers/product-offering.mapper.spec.ts": "AC07",
+  "src/modules/catalog/product/services/admin-product.service-lifecycle.spec.ts": "AC08",
+  "step:script:conventions": "AC03",
+  "step:cap:boundaries": "AC09",
+  "step:script:swagger": "AC09"
+}

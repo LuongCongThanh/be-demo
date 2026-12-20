@@ -1,0 +1,256 @@
+{
+  "acs": [
+    {
+      "id": "AC01",
+      "traits": [
+        "validation"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "service trả kiểu thuần, controller map ra response cũ"
+          ],
+          "invalid": [
+            "service import DTO hoặc mapper: lint boundaries và grep báo"
+          ]
+        }
+      },
+      "cases": [
+        "TC-LAYER-001: response Admin và Storefront của Sản phẩm giữ nguyên"
+      ]
+    },
+    {
+      "id": "AC02",
+      "traits": [
+        "validation"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "Hàng có sẵn bật, có Biến thể ACTIVE: giá và tồn"
+          ],
+          "invalid": [
+            "Hàng có sẵn tắt: không gọi tồn, readyToWear null"
+          ]
+        }
+      },
+      "cases": [
+        "TC-LAYER-002: chi tiết Sản phẩm có readyToWear như trước"
+      ]
+    },
+    {
+      "id": "AC03",
+      "traits": [
+        "validation"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "*.service.ts trong services/, *.controller.ts trong controllers/"
+          ],
+          "invalid": [
+            "*.util.ts trong services/ hoặc controllers/"
+          ]
+        }
+      },
+      "cases": [
+        "check-conventions báo .util.ts trong services/ và controllers/"
+      ]
+    },
+    {
+      "id": "AC04",
+      "traits": [
+        "business-rule",
+        "multi-condition"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "decision-table"
+      ],
+      "techniqueChecks": {
+        "decision-table": {
+          "conditions": [
+            "productActive",
+            "meetsPublishConditions"
+          ],
+          "rules": [
+            {
+              "when": {
+                "productActive": true,
+                "meetsPublishConditions": true
+              },
+              "outcome": "chấp nhận"
+            },
+            {
+              "when": {
+                "productActive": true,
+                "meetsPublishConditions": false
+              },
+              "outcome": "từ chối với thông báo cũ"
+            },
+            {
+              "when": {
+                "productActive": false,
+                "meetsPublishConditions": false
+              },
+              "outcome": "không kiểm"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "TC-LAYER-003: đăng bán, archive Biến thể, ẩn Vải, đổi món Bộ vest giữ hành vi cũ"
+      ]
+    },
+    {
+      "id": "AC05",
+      "traits": [
+        "validation"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "input đủ ba trường Phương thức bán"
+          ],
+          "invalid": [
+            "kiểu input liệt kê tay trường Phương thức bán: typecheck báo khi thiếu"
+          ]
+        }
+      },
+      "cases": [
+        "toOfferingColumns đổi input sang cột như cũ"
+      ]
+    },
+    {
+      "id": "AC06",
+      "traits": [
+        "validation"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "import theo tên file mới"
+          ],
+          "invalid": [
+            "import tên cũ: typecheck báo"
+          ]
+        }
+      },
+      "cases": [
+        "TC-LAYER-004: spec chạy ở tên file mới"
+      ]
+    },
+    {
+      "id": "AC07",
+      "traits": [
+        "validation"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "toBespoke dùng trong mapper"
+          ],
+          "invalid": [
+            "import toBespoke từ file khác: typecheck báo"
+          ]
+        }
+      },
+      "cases": [
+        "mapper trả bespoke như cũ"
+      ]
+    },
+    {
+      "id": "AC08",
+      "traits": [
+        "validation"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "gọi khoá trong giao dịch: FOR UPDATE dòng Sản phẩm"
+          ],
+          "invalid": [
+            "gọi khoá ngoài giao dịch: lỗi như cũ"
+          ]
+        }
+      },
+      "cases": [
+        "TC-LAYER-005: khoá dòng Sản phẩm trước khi kiểm; race e2e hiện có đạt"
+      ]
+    },
+    {
+      "id": "AC09",
+      "traits": [
+        "validation"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "openapi.json trùng bản trên dev"
+          ],
+          "invalid": [
+            "openapi.json khác: git diff --exit-code đỏ"
+          ]
+        }
+      },
+      "cases": [
+        "TC-LAYER-006: openapi.json không đổi; full test và e2e đạt"
+      ]
+    }
+  ]
+}

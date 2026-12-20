@@ -60,20 +60,21 @@ export abstract class ProductRepository {
   abstract create(input: NewProduct): Promise<Product>;
   abstract findPage(filter: AdminProductFilter, skip: number, take: number): Promise<Product[]>;
   abstract count(filter: AdminProductFilter): Promise<number>;
-  abstract findById(id: string): Promise<Product | null>;
+  /**
+   * Với `lockForUpdate`, khoá dòng `products` (`SELECT ... FOR UPDATE`) trước khi đọc, để các thao tác đổi điều kiện đăng
+   * bán (BR-CAT-20.5) nối đuôi nhau; chỉ gọi trong `TransactionRunner.run()`.
+   */
+  abstract findById(id: string, options?: { lockForUpdate?: boolean }): Promise<Product | null>;
   /** Mọi Biến thể và ảnh, kể cả ARCHIVED. */
   abstract findWithDetails(id: string): Promise<AdminProductWithDetails | null>;
   abstract update(id: string, changes: ProductChanges): Promise<Product>;
   abstract findVariantIdBySku(sku: string): Promise<string | null>;
   abstract findVariantIdByOptions(productId: string, sizeId: string, colorId: string): Promise<string | null>;
   abstract createVariant(input: NewVariant): Promise<VariantWithOptions>;
-  abstract findVariant(productId: string, variantId: string): Promise<ProductVariant | null>;
+  /** Với `lockForUpdate`, khoá dòng `product_variants` trước khi đọc; chỉ gọi trong `TransactionRunner.run()`. */
+  abstract findVariant(productId: string, variantId: string, options?: { lockForUpdate?: boolean }): Promise<ProductVariant | null>;
   abstract findVariantWithOptions(variantId: string): Promise<VariantWithOptions>;
   abstract updateVariant(variantId: string, changes: VariantChanges): Promise<VariantWithOptions>;
-  /** `SELECT ... FOR UPDATE` dòng Biến thể; chỉ gọi trong `TransactionRunner.run()`. */
-  abstract lockVariant(variantId: string): Promise<void>;
-  /** `SELECT ... FOR UPDATE` dòng Sản phẩm để các thao tác đổi điều kiện đăng bán (BR-CAT-20.5) nối đuôi nhau; chỉ gọi trong giao dịch. */
-  abstract lockProduct(productId: string): Promise<void>;
   /**
    * Số đếm cho `PublishState`: Biến thể `ACTIVE` khi Hàng có sẵn bật, Vải đang hiện trong danh sách khi May đo bật
    * (BR-CAT-20.2, 20.3), trạng thái các món khi Bộ vest bật Hàng có sẵn (BR-CAT-26.3); Phương thức bán tắt thì trả 0 / rỗng

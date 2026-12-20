@@ -1,0 +1,16 @@
+refactor(catalog): map products in controllers and centralise publish checks (123)
+
+- Product services return records; controllers map to DTOs [AC01]
+- ReadyToWearStatsService replaces ready-to-wear-stats.util.ts;
+  ReadyToWearStats moves to models/ [AC02]
+- check-conventions rejects *.util.ts in services/ and controllers/ [AC03]
+- ProductPublishStateService holds the publish check for the product, variant,
+  fabric and suit services [AC04]
+- Product input types omit keyof OfferingColumns; product-offering-input.rules renamed [AC05, AC06]
+- toBespoke is no longer exported [AC07]
+- lockProduct/lockVariant become findById/findVariant(..., { lockForUpdate: true });
+  04-data-flows.md 1.1 records every product lock order [AC08]
+- No behaviour or openapi.json change; no existing assertion edited; flaky TC-OFFER-007 fixed [AC09]
+- Tests: ready-to-wear-stats and product-publish-state service specs, check-conventions util case,
+  two lock-order unit tests
+- Docs: spec, plan, report, state, evidence

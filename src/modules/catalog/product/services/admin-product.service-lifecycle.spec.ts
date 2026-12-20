@@ -36,6 +36,7 @@ function setup() {
   const tx = {
     productVariant: {
       create: vi.fn(),
+      findFirst: (...args: unknown[]) => prisma.productVariant.findFirst(...(args as [never])),
       update: (...args: unknown[]) => prisma.productVariant.update(...(args as [never])),
       count: (...args: unknown[]) => prisma.productVariant.count(...(args as [never])),
     },
@@ -100,6 +101,15 @@ describe('AdminProductService — lifecycle (BR-CAT-07, BR-CAT-09)', () => {
   it.each(['ACTIVE', 'ARCHIVED'])('moving %s back to DRAFT is a 400', async (status) => {
     h.prisma.product.findUnique.mockResolvedValue(product({ status }));
     await expect(h.admin.update('p1', { status: 'DRAFT' })).rejects.toThrow(InvalidInputError);
+  });
+
+  it('BR-CAT-20.5: a status change locks the products row FOR UPDATE before it reads and checks it [TC-LAYER-005]', async () => {
+    h.prisma.product.findUnique.mockResolvedValue(product({ status: 'ACTIVE' }));
+    await h.admin.archive('p1');
+
+    const [sql] = h.tx.$queryRaw.mock.calls[0] as [TemplateStringsArray];
+    expect(sql.join('?')).toContain('FROM products WHERE id = ?::uuid FOR UPDATE');
+    expect(h.tx.$queryRaw.mock.invocationCallOrder[0]).toBeLessThan(h.prisma.product.findUnique.mock.invocationCallOrder[0]!);
   });
 
   it('archive is idempotent: an ARCHIVED product is returned untouched', async () => {
@@ -233,6 +243,17 @@ describe('AdminProductService — variant rules (BR-CAT-02..04)', () => {
   it('updateVariant 404s for a variant of another product', async () => {
     h.prisma.productVariant.findFirst.mockResolvedValue(null);
     await expect(h.variants.updateVariant('p2', 'v1', { price: 1 })).rejects.toThrow(NotFoundError);
+  });
+
+  it('BR-PRC-05: a price change locks the product_variants row FOR UPDATE before it writes the price [TC-LAYER-005]', async () => {
+    h.prisma.productVariant.findFirst.mockResolvedValue(variantRow);
+    h.prisma.productVariant.update.mockResolvedValue({ ...variantRow, price: 120000n });
+
+    await h.variants.updateVariant('p1', 'v1', { price: 120000 });
+
+    const [sql] = h.tx.$queryRaw.mock.calls[0] as [TemplateStringsArray];
+    expect(sql.join('?')).toContain('FROM product_variants WHERE id = ?::uuid FOR UPDATE');
+    expect(h.tx.$queryRaw.mock.invocationCallOrder[0]).toBeLessThan(h.prisma.productVariant.update.mock.invocationCallOrder[0]!);
   });
 
   it('updateVariant writes only price/status and returns an integer price', async () => {

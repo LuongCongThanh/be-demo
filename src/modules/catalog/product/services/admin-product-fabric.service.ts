@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { InvalidInputError, NotFoundError } from '#src/common/errors/business-errors.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
-import { assertPublishable, isPublishable } from '#src/modules/catalog/product/models/product-offering.rules.js';
 import type { Product } from '#src/modules/catalog/product/models/product.model.js';
 import { ProductFabricRepository } from '#src/modules/catalog/product/services/contracts/product-fabric.repository.js';
 import { ProductRepository } from '#src/modules/catalog/product/services/contracts/product.repository.js';
+import { ProductPublishStateService } from '#src/modules/catalog/product/services/product-publish-state.service.js';
 
 /**
  * Danh sách Vải của Sản phẩm May đo (BR-CAT-25.2, Q7–Q9). Thứ tự khoá: Sản phẩm rồi các Vải mới thêm (`FOR SHARE`);
@@ -16,20 +16,20 @@ export class AdminProductFabricService {
     private readonly products: ProductRepository,
     private readonly productFabrics: ProductFabricRepository,
     private readonly transactionRunner: TransactionRunner,
+    private readonly publishState: ProductPublishStateService,
   ) {}
 
   /** Thay cả danh sách. Vải mới thêm phải tồn tại và đang hiện; Vải ẩn đã có giữ được (BR-CAT-24.3). */
   setFabrics(productId: string, fabricIds: string[]): Promise<string[]> {
     const wanted = [...new Set(fabricIds)];
     return this.transactionRunner.run(async () => {
-      await this.products.lockProduct(productId);
-      const product = await this.findProduct(productId);
+      const product = await this.findLockedProduct(productId);
       const current = new Set(await this.productFabrics.listFabricIds(productId));
       const added = wanted.filter((id) => !current.has(id));
       assertSelectable(added, await this.productFabrics.lockFabricsForShare(added));
       await this.productFabrics.replace(productId, wanted);
       // BR-CAT-20.5: gỡ Vải hiện cuối của Sản phẩm `ACTIVE` chỉ còn May đo bị từ chối; giao dịch hoàn tác lần ghi.
-      if (product.status === 'ACTIVE') assertPublishable({ ...product, ...(await this.products.publishCounts(product)) });
+      await this.publishState.assertPublishable(product);
       return this.productFabrics.listFabricIds(productId);
     });
   }
@@ -42,7 +42,7 @@ export class AdminProductFabricService {
     const losing: string[] = [];
     for (const productId of await this.productFabrics.lockActiveBespokeProductsListing(fabricId)) {
       const product = await this.products.findById(productId);
-      if (product && !isPublishable({ ...product, ...(await this.products.publishCounts(product)) })) losing.push(productId);
+      if (product && !(await this.publishState.isPublishable(product))) losing.push(productId);
     }
     if (losing.length > 0) {
       throw new InvalidInputError(
@@ -51,8 +51,8 @@ export class AdminProductFabricService {
     }
   }
 
-  private async findProduct(productId: string): Promise<Product> {
-    const product = await this.products.findById(productId);
+  private async findLockedProduct(productId: string): Promise<Product> {
+    const product = await this.products.findById(productId, { lockForUpdate: true });
     if (!product) throw new NotFoundError(`Product #${productId} not found`);
     return product;
   }

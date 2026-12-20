@@ -39,6 +39,8 @@ import { ProductStorefrontRepository } from '#src/modules/catalog/product/servic
 import { ProductRepository } from '#src/modules/catalog/product/services/contracts/product.repository.js';
 import { ProductService } from '#src/modules/catalog/product/services/product.service.js';
 import { StorefrontProductListService } from '#src/modules/catalog/product/services/storefront-product-list.service.js';
+import { ReadyToWearStatsService } from '#src/modules/catalog/product/services/ready-to-wear-stats.service.js';
+import { ProductPublishStateService } from '#src/modules/catalog/product/services/product-publish-state.service.js';
 import { PrismaProductFabricRepository } from '#src/modules/catalog/product/data/prisma-product-fabric.repository.js';
 import { PrismaProductImageRepository } from '#src/modules/catalog/product/data/prisma-product-image.repository.js';
 import { PrismaProductStorefrontRepository } from '#src/modules/catalog/product/data/prisma-product-storefront.repository.js';
@@ -92,6 +94,8 @@ import { InventoryModule } from '#src/modules/inventory/inventory.module.js';
     AdminSuitService,
     StorefrontSuitService,
     StorefrontProductListService,
+    ReadyToWearStatsService,
+    ProductPublishStateService,
     ProductOptionService,
     SizeChartService,
     PricingService,

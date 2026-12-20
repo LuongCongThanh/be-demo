@@ -1,0 +1,191 @@
+{
+  "key": "123-catalog-product-layering-cleanup",
+  "url": "docs/supporting/plan/tasks/done/123-catalog-product-layering-cleanup.md",
+  "title": "Dọn tầng và trùng lặp trong feature Product của Catalog",
+  "type": "story",
+  "branch": "chore/123-product-layering-rework",
+  "phase": "done",
+  "gates": {
+    "g1": "2026-12-20",
+    "g2": "2026-12-20"
+  },
+  "bug": null,
+  "slices": [
+    {
+      "id": "S1",
+      "acs": [
+        "AC01",
+        "AC02",
+        "AC07"
+      ],
+      "dependsOn": [],
+      "status": "done",
+      "startedAt": "2026-12-20T06:18:13Z",
+      "handoff": {
+        "exports": [
+          "ReadyToWearStatsService.of(variants, priceOf)",
+          "models/product-detail.ts: AdminProductDetail, StorefrontProductDetail, PricedVariant",
+          "admin/mappers/admin-product-detail.mapper.ts, storefront/mappers/product-detail.mapper.ts"
+        ],
+        "decisions": [
+          "services return records; controllers call mappers",
+          "testing/product-response-services.ts wraps services with the same mappers so spec assertions stay"
+        ],
+        "forNext": [
+          "S2/S3 keep returning records from services"
+        ]
+      }
+    },
+    {
+      "id": "S2",
+      "acs": [
+        "AC04",
+        "AC05",
+        "AC06"
+      ],
+      "dependsOn": [
+        "S1"
+      ],
+      "status": "done",
+      "startedAt": "2026-12-20T13:45:33Z",
+      "handoff": {
+        "exports": [
+          "ProductPublishStateService.isPublishable/assertPublishable(product): non-ACTIVE skips counting"
+        ],
+        "decisions": [
+          "4 services inject ProductPublishStateService; fabric FOR SHARE lock stays in publishCounts adapter",
+          "models/product-offering-input.ts (renamed, README link fixed)"
+        ],
+        "forNext": [
+          "S3 lock refactor touches the same 6 services; keep publishState param last"
+        ]
+      }
+    },
+    {
+      "id": "S3",
+      "acs": [
+        "AC03",
+        "AC08",
+        "AC09"
+      ],
+      "dependsOn": [
+        "S1",
+        "S2"
+      ],
+      "status": "done",
+      "startedAt": "2026-12-20T13:49:42Z",
+      "handoff": {
+        "exports": [
+          "ProductRepository.findById/findVariant(…, { lockForUpdate: true })"
+        ],
+        "decisions": [
+          "lockProduct/lockVariant removed; locked read merged with the read that followed",
+          "04-data-flows §1.1 documents product lock orders incl. pre-existing fabric-hide vs setFabrics opposite order"
+        ],
+        "forNext": [
+          "verify: full gate with --trace"
+        ]
+      }
+    }
+  ],
+  "sources": {
+    "ticket": {
+      "kind": "markdown",
+      "ref": "docs/supporting/plan/tasks/done/123-catalog-product-layering-cleanup.md",
+      "version": "cac03e5e9873f874b904b001cb8080867514cecc2488cb80b0428971beb85708",
+      "snapshot": ".delivery/123-catalog-product-layering-cleanup/sources/ticket-cac03e5e9873f874b904b001cb8080867514cecc2488cb80b0428971beb85708.md"
+    },
+    "apiContract": null
+  },
+  "sinceRef": null,
+  "respecFrom": null,
+  "delta": null,
+  "userRequested": [
+    {
+      "date": "2026-12-20",
+      "request": "fix flaky TC-OFFER-007 image e2e: rows() unordered, first could be the image removed first",
+      "files": [
+        "test/admin/catalog/product-images.e2e-spec.ts"
+      ]
+    }
+  ],
+  "acceptedPreexisting": [],
+  "acceptedRedTests": [],
+  "notes": {
+    "Q3": "fabric and suit services repeat the same publishCounts+assert pattern; added by tickets 81, 83 after ticket 123 was written",
+    "Q5": "product.service imports toFabricResponse and toStyleOptionResponse since ticket 81"
+  },
+  "commits": [
+    {
+      "sha": "29adcb7b7549bf89612f8bc886f70dcd3ec6b0a2",
+      "date": "2026-12-20T23:41:56+07:00"
+    }
+  ],
+  "pushMode": "one-commit",
+  "sessions": [
+    {
+      "id": "f135e57c-6fab-44a0-9c6f-e04cbc82d605",
+      "agent": "claude",
+      "since": "2026-12-20T06:15:42.285Z"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "spec",
+      "to": "plan",
+      "at": "2026-12-20T06:15:42.285Z"
+    },
+    {
+      "from": "plan",
+      "to": "g1",
+      "at": "2026-12-20T06:17:20.635Z"
+    },
+    {
+      "from": "g1",
+      "to": "code",
+      "at": "2026-12-20T06:18:07.340Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-20T13:54:10.078Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-20T14:00:20.595Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-20T14:06:05.488Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-20T16:41:39.939Z"
+    },
+    {
+      "from": "ship",
+      "to": "done",
+      "at": "2026-12-20T16:42:11.068Z"
+    }
+  ],
+  "lastTransition": {
+    "from": "ship",
+    "to": "done",
+    "at": "2026-12-20T16:42:11.068Z",
+    "reason": "ticket commit created"
+  },
+  "mode": "full",
+  "next": "delivered",
+  "blocked": [],
+  "currentSlice": "S3",
+  "deliveryMetrics": {
+    "workers": 2,
+    "unnecessaryDelegations": 0,
+    "reviewFindings": 9,
+    "fixRounds": 1,
+    "firstPass": false
+  }
+}

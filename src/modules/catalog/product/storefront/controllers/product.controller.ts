@@ -11,6 +11,9 @@ import { StorefrontProductDetailResponseDto } from '#src/modules/catalog/product
 import { PaginatedProductListResponseDto } from '#src/modules/catalog/product/storefront/dto/paginated-product-list-response.dto.js';
 import { VariantResponseDto } from '#src/modules/catalog/product/api/dto/variant-response.dto.js';
 import { PaginatedVariantResponseDto } from '#src/modules/catalog/product/storefront/dto/paginated-variant-response.dto.js';
+import { ImageStorage } from '#src/infrastructure/storage/storage.port.js';
+import { toVariantResponse } from '#src/modules/catalog/product/api/mappers/variant-response.mapper.js';
+import { toStorefrontProductDetailResponse } from '#src/modules/catalog/product/storefront/mappers/product-detail.mapper.js';
 
 /** Storefront — công khai, chỉ đọc, chỉ thấy sản phẩm/biến thể ACTIVE. */
 @ApiTags(API_TAGS.STOREFRONT_PRODUCTS.name)
@@ -19,6 +22,7 @@ export class ProductController {
   constructor(
     private readonly productsService: ProductService,
     private readonly productList: StorefrontProductListService,
+    private readonly storage: ImageStorage,
   ) {}
 
   @Get()
@@ -38,31 +42,35 @@ export class ProductController {
   @ApiOperation({ summary: 'Get an ACTIVE product by slug with its ACTIVE variants (public)' })
   @ApiOkResponse({ type: StorefrontProductDetailResponseDto })
   @ApiErrorResponses([404, 'Product not found'])
-  findOneBySlug(@Param('slug') slug: string) {
-    return this.productsService.findOneBySlug(slug);
+  async findOneBySlug(@Param('slug') slug: string): Promise<StorefrontProductDetailResponseDto> {
+    return toStorefrontProductDetailResponse(await this.productsService.findOneBySlug(slug), this.storage);
   }
 
   @Get(':id')
   @ApiOperation({ summary: 'Get an ACTIVE product with its ACTIVE variants (public)' })
   @ApiOkResponse({ type: StorefrontProductDetailResponseDto })
   @ApiErrorResponses(400, [404, 'Product not found'])
-  findOne(@Param('id', ParseUUIDPipe) id: string) {
-    return this.productsService.findOne(id);
+  async findOne(@Param('id', ParseUUIDPipe) id: string): Promise<StorefrontProductDetailResponseDto> {
+    return toStorefrontProductDetailResponse(await this.productsService.findOne(id), this.storage);
   }
 
   @Get(':id/variants')
   @ApiOperation({ summary: 'List ACTIVE variants of an ACTIVE product (paginated, public)' })
   @ApiOkResponse({ type: PaginatedVariantResponseDto })
   @ApiErrorResponses(400, [404, 'Product not found'])
-  findAllVariants(@Param('id', ParseUUIDPipe) productId: string, @Query() pagination: PaginationDto) {
-    return this.productsService.findAllVariants(productId, pagination);
+  async findAllVariants(@Param('id', ParseUUIDPipe) productId: string, @Query() pagination: PaginationDto): Promise<PaginatedVariantResponseDto> {
+    const result = await this.productsService.findAllVariants(productId, pagination);
+    return { ...result, data: result.data.map(toVariantResponse) };
   }
 
   @Get(':id/variants/:variantId')
   @ApiOperation({ summary: 'Get an ACTIVE variant of an ACTIVE product (public)' })
   @ApiOkResponse({ type: VariantResponseDto })
   @ApiErrorResponses(400, [404, 'Variant not found on this product'])
-  findOneVariant(@Param('id', ParseUUIDPipe) productId: string, @Param('variantId', ParseUUIDPipe) variantId: string) {
-    return this.productsService.findOneVariant(productId, variantId);
+  async findOneVariant(
+    @Param('id', ParseUUIDPipe) productId: string,
+    @Param('variantId', ParseUUIDPipe) variantId: string,
+  ): Promise<VariantResponseDto> {
+    return toVariantResponse(await this.productsService.findOneVariant(productId, variantId));
   }
 }

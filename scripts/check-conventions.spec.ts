@@ -86,6 +86,19 @@ describe('R4/R5/R7 structure', () => {
     expect(errors).toContain('R7: source file name is missing its role suffix: src/modules/x/admin/controllers/widget.ts');
   });
 
+  it('rejects a .util.ts file in services/ or controllers/: helpers belong in utils/', () => {
+    const root = fixture({
+      'src/modules/x/services/widget-stats.util.ts': 'export {};',
+      'src/modules/x/admin/controllers/widget-query.util.ts': 'export {};',
+      'src/modules/x/services/widget.service.ts': 'export {};',
+      'src/modules/x/utils/widget-stats.util.ts': 'export {};',
+    });
+    expect(checkFileNames(root).sort()).toEqual([
+      'R7: source file name is missing its role suffix: src/modules/x/admin/controllers/widget-query.util.ts',
+      'R7: source file name is missing its role suffix: src/modules/x/services/widget-stats.util.ts',
+    ]);
+  });
+
   it('accepts correct names and leaves generated files alone', () => {
     const root = fixture({
       'src/generated/prisma/BadName.ts': 'export {};',

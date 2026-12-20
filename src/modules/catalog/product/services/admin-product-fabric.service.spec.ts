@@ -4,6 +4,7 @@ import { fakeTransactionContext } from '#src/infrastructure/database/testing/fak
 import { PrismaProductFabricRepository } from '#src/modules/catalog/product/data/prisma-product-fabric.repository.js';
 import { PrismaProductRepository } from '#src/modules/catalog/product/data/prisma-product.repository.js';
 import { AdminProductFabricService } from '#src/modules/catalog/product/services/admin-product-fabric.service.js';
+import { ProductPublishStateService } from '#src/modules/catalog/product/services/product-publish-state.service.js';
 
 const BESPOKE_ONLY = {
   id: 'p1',
@@ -33,7 +34,13 @@ describe('AdminProductFabricService', () => {
     db.$queryRaw.mockReset();
     const prisma = { ...db, $transaction: (work: (tx: unknown) => Promise<unknown>) => work(db) };
     const { txHost, transactionRunner } = fakeTransactionContext(prisma);
-    service = new AdminProductFabricService(new PrismaProductRepository(txHost), new PrismaProductFabricRepository(txHost), transactionRunner);
+    const products = new PrismaProductRepository(txHost);
+    service = new AdminProductFabricService(
+      products,
+      new PrismaProductFabricRepository(txHost),
+      transactionRunner,
+      new ProductPublishStateService(products),
+    );
     inTransaction = (work) => transactionRunner.run(work);
     db.product.findUnique.mockResolvedValue({ ...BESPOKE_ONLY, status: 'DRAFT' });
     db.productFabric.findMany.mockResolvedValue([]);
