@@ -1,6 +1,6 @@
 ---
-status: in-progress
-pr:
+status: done
+pr: #233
 blocked-by: []
 ---
 
@@ -8,7 +8,7 @@ blocked-by: []
 
 Cross-repo blocked by: —
 
-> Đây là **kế hoạch**, chưa triển khai. Mục "Câu hỏi cho agent" ở cuối dùng để hỏi Codex và GitHub Copilot xem chúng có thực hiện được kế hoạch này không, trước khi chọn agent làm.
+> Ban đầu là **kế hoạch**; phần đã làm ghi ở mục Kết quả. Mục "Câu hỏi cho agent" ở cuối dùng để hỏi Codex và GitHub Copilot xem chúng có thực hiện được kế hoạch này không, trước khi chọn agent làm.
 
 ## Yêu cầu
 
@@ -71,14 +71,14 @@ Ghi các luật này thành checklist ngắn trong `.github/pull_request_templat
 
 **Phạm vi.**
 
-- [ ] Bước 1. Đối chiếu lại hai bảng trên với repo; sửa chỗ sai trước khi làm.
-- [ ] Bước 2. R14: viết hướng dẫn cấu hình ruleset GitHub cho `dev` và `main` (danh sách job CI bắt buộc), để chủ repo bật tay.
-- [ ] Bước 3. R1, R6, R9: luật oxlint. Thêm vào `scripts/generate-oxlint-boundaries.ts` hoặc `oxlint.json` theo đúng cách repo đang sinh config; thêm probe vào `scripts/oxlint-boundaries/boundaries.spec.ts` cho mỗi luật.
-- [ ] Bước 4. R2, R4, R5, R7, R11: một script kiểm cấu trúc (ví dụ `scripts/check-conventions.ts`), mỗi luật một hàm, có test; thêm `npm run conventions:check` và chạy trong CI.
-- [ ] Bước 5. R8: tách logic của `check-swagger-completeness.sh` thành script dùng chung cho hook và CI.
-- [ ] Bước 6. R3, R10, R12, R13: thêm các bước vào `.github/workflows/ci.yml`.
-- [ ] Bước 7. Checklist review cho các luật không kiểm được bằng máy.
-- [ ] Bước 8. Ghi vào mỗi file `.claude/rules/*.md` dòng "Kiểm bằng: …" cạnh luật đã có máy kiểm, để agent biết luật nào sẽ bị CI chặn.
+- [x] Bước 1. Đối chiếu lại hai bảng trên với repo; sửa chỗ sai trước khi làm.
+- [x] Bước 2. R14: viết hướng dẫn cấu hình ruleset GitHub cho `dev` và `main` (danh sách job CI bắt buộc), để chủ repo bật tay.
+- [x] Bước 3. R1, R6, R9: luật oxlint. Thêm vào `scripts/generate-oxlint-boundaries.ts` hoặc `oxlint.json` theo đúng cách repo đang sinh config; thêm probe vào `scripts/oxlint-boundaries/boundaries.spec.ts` cho mỗi luật.
+- [x] Bước 4. R2, R4, R5, R7, R11: một script kiểm cấu trúc (ví dụ `scripts/check-conventions.ts`), mỗi luật một hàm, có test; thêm `npm run conventions:check` và chạy trong CI.
+- [x] Bước 5. R8: tách logic của `check-swagger-completeness.sh` thành script dùng chung cho hook và CI.
+- [x] Bước 6. R3, R10, R12, R13: thêm các bước vào `.github/workflows/ci.yml`.
+- [x] Bước 7. Checklist review cho các luật không kiểm được bằng máy.
+- [x] Bước 8. Ghi vào mỗi file `.claude/rules/*.md` dòng "Kiểm bằng: …" cạnh luật đã có máy kiểm, để agent biết luật nào sẽ bị CI chặn.
 
 **Ngoài phạm vi.**
 
@@ -88,10 +88,10 @@ Ghi các luật này thành checklist ngắn trong `.github/pull_request_templat
 
 **Tiêu chí hoàn tất.**
 
-- [ ] Mỗi luật R1–R13 có kiểm tra chạy trong CI và có test chứng minh luật bắt được vi phạm (một ví dụ sai bị chặn, một ví dụ đúng được qua).
-- [ ] Không thay đổi hành vi app; OpenAPI không có diff.
-- [ ] `npm run lint`, `typecheck`, `test`, `lint:boundaries:check`, `agents:check` đạt; CI xanh.
-- [ ] Hướng dẫn R14 và checklist review đã có.
+- [x] Mỗi luật R1–R13 có kiểm tra chạy trong CI và có test chứng minh luật bắt được vi phạm (một ví dụ sai bị chặn, một ví dụ đúng được qua).
+- [x] Không thay đổi hành vi app; OpenAPI không có diff.
+- [x] `npm run lint`, `typecheck`, `test`, `lint:boundaries:check`, `agents:check` đạt; CI xanh.
+- [x] Hướng dẫn R14 và checklist review đã có.
 
 ## Câu hỏi cho agent
 
@@ -99,7 +99,7 @@ Dùng phần này để hỏi Codex và GitHub Copilot **trước khi giao việ
 
 Câu gửi cho agent:
 
-> Đọc `docs/supporting/plan/tasks/todo/102-machine-enforced-agent-rules.md`. Chỉ đánh giá, không sửa gì. Trả lời theo mẫu ở cuối file.
+> Đọc `docs/supporting/plan/tasks/done/102-machine-enforced-agent-rules.md`. Chỉ đánh giá, không sửa gì. Trả lời theo mẫu ở cuối file.
 
 Mẫu trả lời:
 
@@ -126,7 +126,7 @@ Agent: <Codex | Copilot> (<CLI / VS Code / cloud>, <model nếu biết>)
 
 ## Kết quả
 
-_Đang triển khai._
+Xong qua PR #233 (merge 2026-12-09); format toàn repo ở PR #234. R14 (ruleset GitHub) do chủ repo bật theo hướng dẫn ở `docs/agents/git-flow.md` §10.
 
 ### Đã thêm
 
