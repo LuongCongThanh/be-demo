@@ -48,6 +48,8 @@ Lát cắt COD trong 5 ngày (lịch, hai track song song, luật chống confli
 
 ### Chưa hoàn tất (`tasks/todo/`)
 
+**Thứ tự ưu tiên hiện tại** (chốt 21/12/2026, chi tiết ở [map COD mục 14](./initiatives/five-day-cod-slice/map.md)): 124 → 105 ∥ 51 → 55 → 30 → 53, rồi 89 → 116 → 112 → 86 → 73 → 88. Ticket 104 chỉ chờ đợt phát hành; 29 và các ticket phụ thuộc nó vẫn tạm dừng.
+
 Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-system.md#7-quyền-sở-hữu-dữ-liệu); ticket chạm nhiều module xếp theo module sở hữu bảng chính mà nó ghi vào. Trong mỗi nhóm, `NN` vẫn là thứ tự thực hiện.
 
 #### `auth`
