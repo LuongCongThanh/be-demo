@@ -52,7 +52,7 @@ Không dùng `git push --force`.
 
 Khi người dùng bảo commit hoặc push, việc chỉ xong khi branch đã push **và** có PR mở vào `dev` (tạo mới hoặc cập nhật PR đang mở của branch), body qua được kiểm tra ở mục 6. Thay đổi cùng chủ đề đi tiếp vào PR đang mở của branch hiện tại; chỉ tách PR mới khi khác repository, khác Ticket, hoặc mục 4 bắt tách vì hai lý do ngang nhau.
 
-Trước khi commit, agent bắt buộc chạy test và lint của phần vừa sửa (`vitest run <file test>`, `eslint <file>` hoặc lệnh lint theo file của repo); bộ test và lint đầy đủ chạy trên CI. Mở PR xong, agent báo link kèm một dòng thời gian từng bước (commit, push, tạo PR) rồi dừng, không ngồi chờ CI. Khi người dùng bảo merge, agent mới xem check: xanh thì merge, đỏ thì sửa.
+Trước khi commit, agent bắt buộc chạy test và lint của phần vừa sửa (`vitest run <file test>`, `eslint <file>` hoặc lệnh lint theo file của repo); bộ test và lint đầy đủ chạy trên CI. Khi giao Ticket bằng `delivering-tickets-be-demo`, mở PR xong agent theo dõi CI tới khi PR sẵn sàng merge và sửa lỗi do Ticket gây ra (bước _Monitor_ của skill), rồi báo link. Việc khác: mở PR xong, agent báo link kèm một dòng thời gian từng bước (commit, push, tạo PR) rồi dừng, không ngồi chờ CI. Khi người dùng bảo merge, agent mới xem check: xanh thì merge, đỏ thì sửa.
 
 ## 4. Commit
 

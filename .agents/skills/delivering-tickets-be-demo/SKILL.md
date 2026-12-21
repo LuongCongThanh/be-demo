@@ -1,8 +1,8 @@
 ---
 name: delivering-tickets-be-demo
 description: Deliver or resume one be-demo ticket end to end, spec through PR, by running the shared delivering-tickets skill with this repository's rules on top. Use it instead of delivering-tickets whenever the user names a ticket to work on in this repository ("làm ticket 104", "làm tiếp #45", "deliver docs/supporting/plan/tasks/todo/<file>.md"). A code review with no ticket to deliver is out of scope.
-argument-hint: <ticket-url-or-key-or-file> [spec|plan|code|test-real|verify|review|ship|done] [--lite|--full] [--onboard] | --update
-version: 0.2.6
+argument-hint: <ticket-url-or-key-or-file> [spec|plan|code|test-real|verify|review|ship|publish|done] [--lite|--full] [--onboard] | --update
+version: 0.3.0
 ---
 
 # delivering-tickets-be-demo
@@ -12,7 +12,7 @@ The **base** skill `delivering-tickets` holds the whole flow: phases, gates, sta
 ## Base
 
 1. The base lives at `~/.agents/skills/delivering-tickets/` (Windows: `%USERPROFILE%\.agents\skills\delivering-tickets\`). Read its `SKILL.md` and run it as written, with `<skill>` meaning that folder, never this one.
-2. Its frontmatter `version` must be 0.5.0 or newer. Folder missing → ask the user to install the base globally and start again:
+2. Its frontmatter `version` must be 0.6.0 or newer. Folder missing → ask the user to install the base globally and start again:
 
    ```bash
    curl -fsSL https://raw.githubusercontent.com/LuongCongThanh/delivery-ticket/main/install.sh | bash
@@ -26,20 +26,20 @@ The **base** skill `delivering-tickets` holds the whole flow: phases, gates, sta
 
 **Workflow.** While a ticket is delivered, the base's phases replace `docs/agents/execution-workflow.md` (config `docs.executionWorkflow`): do not run its grill, spec or implement steps on top. That workflow stays for work that is not a ticket.
 
-**Ticket source.** Tickets live in `docs/supporting/plan/tasks/{todo,done,wontfix}/`, exactly one file per ticket number (`pr-policy` R15). Phase 1 reads the ticket file and its status the way `docs/agents/issue-tracker.md` (config `docs.issueTracker`) describes; the file changes status only by `docs/agents/ticket-flow.md`, in phase 6. The skill's spec, plan and report go to `.delivery/tickets/<KEY>/` (config `paths.tickets`).
+**Ticket source.** Tickets live in `docs/supporting/plan/tasks/{todo,done,wontfix}/`, exactly one file per ticket number (`pr-policy` R15). The spec phase reads the ticket file and its status the way `docs/agents/issue-tracker.md` (config `docs.issueTracker`) describes; the file changes status only by `docs/agents/ticket-flow.md` step 9, the `docs.ticketFlow` step of the publish phase's PR step. The skill's spec, plan and report go to `.delivery/tickets/<KEY>/` (config `paths.tickets`).
 
-**Test design (phase 2).** Read `.delivery/gotchas/test-design.md` before writing `test-design.json`: the base reads gotchas only from phase 3 on, and this project maps its supertest e2e specs to a layer the base does not expect.
+**Test design (plan).** Read `.delivery/gotchas/test-design.md` before writing `test-design.json`: the base reads gotchas only from the code phase on, and this project maps its supertest e2e specs to a layer the base does not expect.
 
-**Throwaway worktree (phase 3, a red test outside the slice).** `AGENTS.md` → *Git Worktree Policy* comes first: ask the user (*Needs user*) before `git worktree add`, with the failing test and its output. On a no, the user decides from that evidence whether the test goes to `state.acceptedRedTests`.
+**Throwaway worktree (code, a red test outside the slice).** `AGENTS.md` → *Git Worktree Policy* comes first: ask the user (*Needs user*) before `git worktree add`, with the failing test and its output. On a no, the user decides from that evidence whether the test goes to `state.acceptedRedTests`.
 
-**Review (phase 5).** `docs/agents/code-review.md` governs every review; it overrides the `code-review` companion where they conflict.
+**Review.** `docs/agents/code-review.md` governs every review; it overrides the `code-review` companion where they conflict.
 
-**Commit and branch (phases 6–7).** Read `docs/agents/git-flow.md` (config `docs.gitFlow`) before the first commit of phase 6: it governs the branch name, commit subject, AI attribution, rebase and push. On top of it:
+**Commit and branch (ship, publish).** Read `docs/agents/git-flow.md` (config `docs.gitFlow`) before the ship commit: it governs the branch name, commit subject, AI attribution, rebase and push. On top of it:
 
 - The commit subject ends with the ticket number in parentheses so the base's `check-ship` finds it: `feat(catalog): reject non-leaf category on product create (118)`.
 - After `git-flow.md` §3's rebase onto `origin/dev` (before opening the PR), rerun the slice check on files the rebase touched.
 
-**PR (phase 6, `git.flow: "pr"`).** Title type follows the code, never `docs` or `test`: the PR carries `.delivery/` files, which `scripts/git-policy.mjs` counts as code. Body and its check follow `docs/agents/git-flow.md` §6. CI's `pr-policy` (R12–R16) checks the branch, the commits and the ticket file; R16 warns while the ticket is not `done`: the base's closing commit clears it, and only a PR that delivers part of the ticket keeps it.
+**PR and CI (publish, delivery target `pr`).** Title type follows the code, never `docs` or `test`: the PR carries `.delivery/` files, which `scripts/git-policy.mjs` counts as code. Body and its check follow `docs/agents/git-flow.md` §6. CI's `pr-policy` (R12–R16) checks the branch, the commits and the ticket file; R16 warns while the ticket is not `done`: the base's closing commit clears it, and only a PR that delivers part of the ticket keeps it. After the PR opens, the base's *Monitor* follows CI to `ready-to-merge` and repairs failures the ticket caused, as `git-flow.md` §3 expects. Merge waits for the user to name the PR (`git-flow.md` §7), then squash merges into `dev`.
 
 - Before the first GitHub write, `gh auth status` must show the account the user intends; otherwise stop and ask.
 
