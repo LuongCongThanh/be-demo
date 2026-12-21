@@ -1,16 +1,13 @@
 /** Trạng thái giỏ; cùng tập giá trị với enum `CartStatus` của Prisma. */
-export type CartStatus = 'ACTIVE' | 'CHECKED_OUT' | 'MERGED';
+export type CartStatus = 'ACTIVE' | 'CHECKED_OUT';
 
-/** Giỏ Khách vãng lai sống 30 ngày kể từ lần đọc/tạo gần nhất. */
-export const CART_TTL_MS = 30 * 24 * 60 * 60_000;
 /** Số lượng tối đa của một Biến thể trong giỏ. */
 export const MAX_ITEM_QUANTITY = 10;
 
+/** Giỏ của một Khách hàng (BR-CRT-01); không có hạn lưu (BR-CRT-02 bỏ). */
 export interface Cart {
   id: string;
-  sessionId: string | null;
   status: CartStatus;
-  expiresAt: Date | null;
 }
 
 export interface CartItem {
@@ -37,15 +34,7 @@ export interface CartItemView {
 /** Giỏ trả cho Người mua; tiền là `number` như response hiện tại. */
 export interface CartView {
   id: string;
-  sessionId: string | null;
   status: CartStatus;
-  expiresAt: Date | null;
   items: CartItemView[];
   subtotal: number;
-}
-
-export interface MergeWarning {
-  variantId: string;
-  reason: 'Variant unavailable' | 'Quantity capped';
-  quantity: number;
 }

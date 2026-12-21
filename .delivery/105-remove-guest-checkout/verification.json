@@ -1,0 +1,132 @@
+{
+  "fingerprint": "0175c67fc508800867e70d1f1cccf2a68193b22c1ffa8981a69dc5c7a0cb06ef",
+  "checks": [
+    {
+      "name": "lint",
+      "status": "PASS",
+      "required": true,
+      "exitCode": 0,
+      "durationMs": 247,
+      "reason": "",
+      "evidence": "logs/gate/verify/summary.md"
+    },
+    {
+      "name": "typecheck",
+      "status": "PASS",
+      "required": true,
+      "exitCode": 0,
+      "durationMs": 1828,
+      "reason": "",
+      "evidence": "logs/gate/verify/summary.md"
+    },
+    {
+      "name": "tests",
+      "status": "PASS",
+      "required": true,
+      "exitCode": 0,
+      "durationMs": 1124,
+      "reason": "",
+      "evidence": "logs/gate/verify/summary.md"
+    },
+    {
+      "name": "e2e",
+      "status": "NOT_RUN",
+      "required": false,
+      "exitCode": null,
+      "durationMs": 0,
+      "reason": "changed specs not run, pass them with --specs: test/admin/inventory/inventory.e2e-spec.ts, test/storefront/cart/cart.e2e-spec.ts, test/storefront/catalog/suits.e2e-spec.ts, test/storefront/checkout/checkout.e2e-spec.ts, test/system/checkout-race.e2e-spec.ts, test/system/contract-operation-recorder.e2e-spec.ts",
+      "evidence": "logs/gate/verify/summary.md"
+    },
+    {
+      "name": "cap:boundaries",
+      "status": "PASS",
+      "required": true,
+      "exitCode": 0,
+      "durationMs": 546,
+      "reason": "",
+      "evidence": "logs/gate/verify/summary.md"
+    },
+    {
+      "name": "script:conventions",
+      "status": "PASS",
+      "required": true,
+      "exitCode": 0,
+      "durationMs": 383,
+      "reason": "",
+      "evidence": "logs/gate/verify/summary.md"
+    },
+    {
+      "name": "script:boundaries-config",
+      "status": "PASS",
+      "required": true,
+      "exitCode": 0,
+      "durationMs": 532,
+      "reason": "",
+      "evidence": "logs/gate/verify/summary.md"
+    },
+    {
+      "name": "script:swagger",
+      "status": "PASS",
+      "required": true,
+      "exitCode": 0,
+      "durationMs": 638,
+      "reason": "",
+      "evidence": "logs/gate/verify/summary.md"
+    },
+    {
+      "name": "script:secrets",
+      "status": "PASS",
+      "required": true,
+      "exitCode": 0,
+      "durationMs": 1430,
+      "reason": "",
+      "evidence": "logs/gate/verify/summary.md"
+    },
+    {
+      "name": "script:format",
+      "status": "PASS",
+      "required": true,
+      "exitCode": 0,
+      "durationMs": 7354,
+      "reason": "",
+      "evidence": "logs/gate/verify/summary.md"
+    },
+    {
+      "name": "script:migrate-drift",
+      "status": "PASS",
+      "required": true,
+      "exitCode": 0,
+      "durationMs": 881,
+      "reason": "",
+      "evidence": "logs/gate/verify/summary.md"
+    },
+    {
+      "name": "scope",
+      "status": "PASS",
+      "required": true,
+      "exitCode": null,
+      "durationMs": 20,
+      "reason": "ok",
+      "evidence": "logs/gate/verify/summary.md"
+    },
+    {
+      "name": "ac-trace",
+      "status": "PASS",
+      "required": true,
+      "exitCode": 0,
+      "durationMs": 57,
+      "reason": "",
+      "evidence": "logs/gate/verify/summary.md"
+    },
+    {
+      "name": "script:e2e-contract-report",
+      "status": "PASS",
+      "required": true,
+      "exitCode": 0,
+      "durationMs": 186,
+      "reason": "",
+      "evidence": "logs/gate/verify/summary.md"
+    }
+  ],
+  "summaryHash": "fa3d2b49f7343f44ec7e76245da586b74eb3a3f8dd905736f90910f3a6bd9026"
+}

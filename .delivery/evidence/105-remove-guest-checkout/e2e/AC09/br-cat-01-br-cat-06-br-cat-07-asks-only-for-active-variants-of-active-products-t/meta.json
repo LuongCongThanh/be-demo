@@ -1,0 +1,11 @@
+{
+  "ac": "AC09",
+  "test": "BR-CAT-01, BR-CAT-06, BR-CAT-07: asks only for ACTIVE variants of ACTIVE products that sell ready-to-wear and have a weight [TC-CART-005]",
+  "title": "BR-CAT-01, BR-CAT-06, BR-CAT-07: asks only for ACTIVE variants of ACTIVE products that sell ready-to-wear and have a weight [TC-CART-005]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-21T06:13:52.445Z"
+}

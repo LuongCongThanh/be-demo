@@ -261,92 +261,8 @@
         ],
         "type": "object"
       },
-      "CartMergeResponseDto": {
-        "properties": {
-          "expiresAt": {
-            "description": "Guest cart expiry; null for a Customer cart",
-            "format": "date-time",
-            "nullable": true,
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/CartItemResponseDto"
-            },
-            "type": "array"
-          },
-          "sessionId": {
-            "description": "Guest cart session; send it back in the cart session request header. Null for a Customer cart.",
-            "nullable": true,
-            "type": "string"
-          },
-          "status": {
-            "enum": [
-              "ACTIVE",
-              "CHECKED_OUT",
-              "MERGED"
-            ],
-            "type": "string"
-          },
-          "subtotal": {
-            "description": "Sum of the line totals; integer VND",
-            "type": "number"
-          },
-          "warnings": {
-            "items": {
-              "$ref": "#/components/schemas/CartMergeWarningResponseDto"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "id",
-          "sessionId",
-          "status",
-          "expiresAt",
-          "items",
-          "subtotal",
-          "warnings"
-        ],
-        "type": "object"
-      },
-      "CartMergeWarningResponseDto": {
-        "properties": {
-          "quantity": {
-            "minimum": 0,
-            "type": "number"
-          },
-          "reason": {
-            "enum": [
-              "Variant unavailable",
-              "Quantity capped"
-            ],
-            "type": "string"
-          },
-          "variantId": {
-            "format": "uuid",
-            "type": "string"
-          }
-        },
-        "required": [
-          "variantId",
-          "reason",
-          "quantity"
-        ],
-        "type": "object"
-      },
       "CartResponseDto": {
         "properties": {
-          "expiresAt": {
-            "description": "Guest cart expiry; null for a Customer cart",
-            "format": "date-time",
-            "nullable": true,
-            "type": "string"
-          },
           "id": {
             "format": "uuid",
             "type": "string"
@@ -357,16 +273,10 @@
             },
             "type": "array"
           },
-          "sessionId": {
-            "description": "Guest cart session; send it back in the cart session request header. Null for a Customer cart.",
-            "nullable": true,
-            "type": "string"
-          },
           "status": {
             "enum": [
               "ACTIVE",
-              "CHECKED_OUT",
-              "MERGED"
+              "CHECKED_OUT"
             ],
             "type": "string"
           },
@@ -377,9 +287,7 @@
         },
         "required": [
           "id",
-          "sessionId",
           "status",
-          "expiresAt",
           "items",
           "subtotal"
         ],
@@ -13222,208 +13130,6 @@
         ]
       }
     },
-    "/api/v1/cart": {
-      "get": {
-        "operationId": "CartController_getGuest_v1",
-        "parameters": [
-          {
-            "description": "The `sessionId` returned by a previous guest cart response. Without it the Backend creates a new guest cart and returns its new `sessionId`.",
-            "in": "header",
-            "name": "X-Cart-Session",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CartResponseDto"
-                }
-              }
-            },
-            "description": ""
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Rate limit exceeded — retry after the window resets"
-          }
-        },
-        "summary": "Get or create a guest cart",
-        "tags": [
-          "Cart"
-        ]
-      }
-    },
-    "/api/v1/cart/items": {
-      "post": {
-        "operationId": "CartController_addGuest_v1",
-        "parameters": [
-          {
-            "description": "The `sessionId` returned by a previous guest cart response. Without it the Backend creates a new guest cart and returns its new `sessionId`.",
-            "in": "header",
-            "name": "X-Cart-Session",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AddCartItemDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CartResponseDto"
-                }
-              }
-            },
-            "description": ""
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Rate limit exceeded — retry after the window resets"
-          }
-        },
-        "summary": "Add a variant to a guest cart",
-        "tags": [
-          "Cart"
-        ]
-      }
-    },
-    "/api/v1/cart/items/{itemId}": {
-      "delete": {
-        "operationId": "CartController_deleteGuest_v1",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "itemId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "The `sessionId` returned by a previous guest cart response. Without it the Backend creates a new guest cart and returns its new `sessionId`.",
-            "in": "header",
-            "name": "X-Cart-Session",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CartResponseDto"
-                }
-              }
-            },
-            "description": ""
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Rate limit exceeded — retry after the window resets"
-          }
-        },
-        "summary": "Remove a guest cart item",
-        "tags": [
-          "Cart"
-        ]
-      },
-      "patch": {
-        "operationId": "CartController_updateGuest_v1",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "itemId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "The `sessionId` returned by a previous guest cart response. Without it the Backend creates a new guest cart and returns its new `sessionId`.",
-            "in": "header",
-            "name": "X-Cart-Session",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateCartItemDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CartResponseDto"
-                }
-              }
-            },
-            "description": ""
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Rate limit exceeded — retry after the window resets"
-          }
-        },
-        "summary": "Update a guest cart item quantity",
-        "tags": [
-          "Cart"
-        ]
-      }
-    },
     "/api/v1/cart/me": {
       "get": {
         "operationId": "CartController_getCustomer_v1",
@@ -13438,6 +13144,26 @@
               }
             },
             "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
           },
           "429": {
             "content": {
@@ -13486,6 +13212,56 @@
             },
             "description": ""
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Active variant not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Variant out of stock or cart quantity capped"
+          },
           "429": {
             "content": {
               "application/json": {
@@ -13531,6 +13307,46 @@
               }
             },
             "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Cart item not found"
           },
           "429": {
             "content": {
@@ -13586,6 +13402,56 @@
             },
             "description": ""
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Cart item not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Variant out of stock or cart quantity capped"
+          },
           "429": {
             "content": {
               "application/json": {
@@ -13603,63 +13469,6 @@
           }
         ],
         "summary": "Update a signed-in Customer cart item quantity",
-        "tags": [
-          "Cart"
-        ]
-      }
-    },
-    "/api/v1/cart/merge": {
-      "post": {
-        "operationId": "CartController_merge_v1",
-        "parameters": [
-          {
-            "description": "The `sessionId` of the guest cart to merge into the signed-in Customer cart.",
-            "in": "header",
-            "name": "X-Cart-Session",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CartMergeResponseDto"
-                }
-              }
-            },
-            "description": "The signed-in Customer cart after the merge, with a warning per capped or unavailable line"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "X-Cart-Session header is missing"
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "Rate limit exceeded — retry after the window resets"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Merge a guest cart into the signed-in Customer cart",
         "tags": [
           "Cart"
         ]
@@ -13911,6 +13720,11 @@
             "description": "Rate limit exceeded — retry after the window resets"
           }
         },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Place a COD order from a valid quote and decrement inventory atomically",
         "tags": [
           "Storefront — Checkout"
@@ -13993,6 +13807,11 @@
             "description": "Rate limit exceeded — retry after the window resets"
           }
         },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Calculate a 15-minute checkout quote without reserving inventory",
         "tags": [
           "Storefront — Checkout"
@@ -15206,7 +15025,7 @@
       "name": "Storefront — Products"
     },
     {
-      "description": "Short-lived checkout quotes and idempotent COD order placement for guests and customers",
+      "description": "Short-lived checkout quotes and idempotent COD order placement for signed-in customers",
       "name": "Storefront — Checkout"
     },
     {

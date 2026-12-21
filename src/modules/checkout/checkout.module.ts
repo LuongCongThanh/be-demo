@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { PassportModule } from '@nestjs/passport';
 import { IdempotencyModule } from '#src/infrastructure/idempotency/idempotency.module.js';
+import { AuthModule } from '#src/modules/auth/auth.module.js';
 import { CatalogModule } from '#src/modules/catalog/catalog.module.js';
 import { CheckoutCalculatorService } from '#src/modules/checkout/services/checkout-calculator.service.js';
 import { CheckoutQuoteService } from '#src/modules/checkout/services/checkout-quote.service.js';
@@ -10,20 +10,18 @@ import { OrderRepository } from '#src/modules/checkout/services/contracts/order.
 import { PrismaCheckoutQuoteRepository } from '#src/modules/checkout/data/prisma-checkout-quote.repository.js';
 import { PrismaOrderRepository } from '#src/modules/checkout/data/prisma-order.repository.js';
 import { CheckoutController } from '#src/modules/checkout/storefront/controllers/checkout.controller.js';
-import { OptionalCustomerAuthGuard } from '#src/modules/checkout/storefront/guards/optional-customer-auth.guard.js';
 import { InventoryModule } from '#src/modules/inventory/inventory.module.js';
 import { PaymentModule } from '#src/modules/payment/payment.module.js';
 import { VoucherModule } from '#src/modules/voucher/voucher.module.js';
 
 /** Tính thử và đặt đơn COD (ADR-0013). Đọc Catalog/Inventory/Voucher qua class công khai của từng module. */
 @Module({
-  imports: [PassportModule.register({}), IdempotencyModule, CatalogModule, InventoryModule, PaymentModule, VoucherModule],
+  imports: [AuthModule, IdempotencyModule, CatalogModule, InventoryModule, PaymentModule, VoucherModule],
   controllers: [CheckoutController],
   providers: [
     CheckoutCalculatorService,
     CheckoutQuoteService,
     PlaceCodOrderService,
-    OptionalCustomerAuthGuard,
     PrismaCheckoutQuoteRepository,
     PrismaOrderRepository,
     { provide: CheckoutQuoteRepository, useExisting: PrismaCheckoutQuoteRepository },

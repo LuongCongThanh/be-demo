@@ -1,0 +1,11 @@
+{
+  "ac": "AC09",
+  "test": "BR-CAT-07: a Variant of a DRAFT Product cannot be added (404) and the cart stays empty [TC-CART-006]",
+  "title": "BR-CAT-07: a Variant of a DRAFT Product cannot be added (404) and the cart stays empty [TC-CART-006]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.2,
+  "files": [],
+  "collectedAt": "2026-12-21T06:13:52.445Z"
+}

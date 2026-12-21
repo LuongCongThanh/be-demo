@@ -10,7 +10,7 @@ Nguồn: `src/bootstrap/configure-app.ts`, `src/main.ts`, `src/app.module.ts`.
 flowchart TD
     Req(["Request"]) --> MW["Middleware<br/>cookie-parser · CLS (nestjs-cls) · RequestIdMiddleware"]
     MW --> TH["RateLimitGuard toàn cục (token ThrottlerGuard)<br/>bộ đếm Redis, 20 request/phút"]
-    TH --> G["Guard của controller, rồi của route<br/>OptionalCustomerAuthGuard · @Authorize · @AuthorizeAccountType · EmailThrottlerGuard"]
+    TH --> G["Guard của controller, rồi của route<br/>@Authorize · @AuthorizeAccountType · EmailThrottlerGuard"]
     G --> MI["MetricsInterceptor"]
     MI --> VP["ValidationPipe<br/>whitelist + forbidNonWhitelisted + transform"]
     VP --> C["Controller"] --> S["Service"] --> DB[("PostgreSQL")]
@@ -48,19 +48,18 @@ flowchart TD
 
 **Guard.** Nest chạy guard toàn cục, rồi guard gắn ở controller, rồi guard gắn ở method. Không có guard xác thực toàn cục: route không gắn guard là route công khai.
 
-| Decorator / guard                                                                        | Guard chạy                                                 | Lỗi                                                                                                                       |
-| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `@Authorize(...Permission)` (back-office, `GET`/`PATCH /me`, `PUT /me/password`, logout) | `JwtAuthGuard` → `PermissionsGuard`                        | Token thiếu/sai/hết hạn → 401; thiếu một Quyền đã khai → 403 `Forbidden resource`. Không truyền Quyền = chỉ cần đăng nhập |
-| `@AuthorizeAccountType('CUSTOMER')` (`/me/addresses*`, `/cart/me*`)                      | `JwtAuthGuard` → `AccountTypeGuard`                        | 401; sai loại tài khoản → 403 `Forbidden resource`                                                                        |
-| `OptionalCustomerAuthGuard` (cả `CheckoutController`)                                    | Không có header `Authorization` → cho qua; có thì kiểm JWT | Token sai → 401; tài khoản không phải `CUSTOMER` → 403                                                                    |
-| `EmailThrottlerGuard`                                                                    | Xem bảng rate limit                                        | 429                                                                                                                       |
+| Decorator / guard                                                                        | Guard chạy                          | Lỗi                                                                                                                       |
+| ---------------------------------------------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `@Authorize(...Permission)` (back-office, `GET`/`PATCH /me`, `PUT /me/password`, logout) | `JwtAuthGuard` → `PermissionsGuard` | Token thiếu/sai/hết hạn → 401; thiếu một Quyền đã khai → 403 `Forbidden resource`. Không truyền Quyền = chỉ cần đăng nhập |
+| `@AuthorizeAccountType('CUSTOMER')` (`/me/addresses*`, `/cart/me*`)                      | `JwtAuthGuard` → `AccountTypeGuard` | 401; sai loại tài khoản → 403 `Forbidden resource`                                                                        |
+| `EmailThrottlerGuard`                                                                    | Xem bảng rate limit                 | 429                                                                                                                       |
 
 Quyền tính từ loại Tài khoản (`accountType`, claim `role` của access token) qua hằng số `permissionsOf` (`src/security/contracts/role-permissions.ts`), không đọc DB mỗi request và không đọc Quyền trong token. `OwnershipGuard` và `@OwnedResource` có code (`src/security/authorization/ownership/`) nhưng chưa route nào gắn.
 
 **Khác thiết kế mục tiêu:**
 
 - Đăng nhập chưa có khoá giới hạn IP + email, chỉ theo IP ([05-auth-security.md](./05-auth-security.md)).
-- Code hiện tại vẫn cho phép một số route giỏ/checkout chưa đăng nhập; đây là khoảng cách triển khai cần đóng theo [Ticket 105](../../supporting/plan/tasks/todo/105-remove-guest-checkout.md). Thiết kế mục tiêu chỉ cho Khách hàng Hoạt động đã đăng nhập dùng giỏ và checkout.
+- Giỏ (`/cart/me*`) và checkout (`CheckoutController`) chỉ cho Khách hàng Hoạt động đã đăng nhập: `@AuthorizeAccountType('CUSTOMER')`, không token → 401, sai loại Tài khoản → 403 (ADR 0027).
 - Chưa có route IPN VNPay/MoMo và webhook GHN. Khi có, chúng xác thực bằng chữ ký riêng ([04-data-flows.md](04-data-flows.md#14-nguyên-tắc-tích-hợp-bên-ngoài)).
 - Chi tiết xác thực và phiên: [05-auth-security.md](./05-auth-security.md).
 

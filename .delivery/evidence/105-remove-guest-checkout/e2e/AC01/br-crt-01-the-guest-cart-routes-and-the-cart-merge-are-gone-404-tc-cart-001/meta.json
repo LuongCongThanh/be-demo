@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "BR-CRT-01: the guest cart routes and the cart merge are gone (404) [TC-CART-001]",
+  "title": "BR-CRT-01: the guest cart routes and the cart merge are gone (404) [TC-CART-001]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-21T06:13:52.445Z"
+}

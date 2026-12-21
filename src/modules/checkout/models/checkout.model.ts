@@ -79,7 +79,8 @@ export interface CheckoutQuote {
 }
 
 export interface NewCheckoutQuote {
-  userId: string | null;
+  /** Tính thử mới luôn có chủ (BR-ORD-12); `CheckoutQuote.userId` null chỉ còn ở dữ liệu lịch sử. */
+  userId: string;
   input: CheckoutInput;
   lines: CheckoutLine[];
   subtotal: bigint;
@@ -106,7 +107,8 @@ export interface NewOrderItem {
 export interface NewOrder {
   orderNumber: string;
   quoteId: string;
-  userId: string | null;
+  /** Đơn mới luôn gắn Tài khoản đặt (BR-ORD-12); `orders.user_id` vẫn nullable cho Đơn hàng lịch sử. */
+  userId: string;
   status: OrderStatus;
   paymentMethod: PaymentMethod;
   contactName: string;

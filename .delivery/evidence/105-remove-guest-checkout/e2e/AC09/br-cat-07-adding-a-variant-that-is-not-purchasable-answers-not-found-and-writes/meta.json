@@ -1,0 +1,11 @@
+{
+  "ac": "AC09",
+  "test": "BR-CAT-07: adding a Variant that is not purchasable answers not found and writes nothing [TC-CART-010]",
+  "title": "BR-CAT-07: adding a Variant that is not purchasable answers not found and writes nothing [TC-CART-010]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-21T06:13:52.445Z"
+}

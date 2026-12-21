@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ConflictError, InvalidInputError } from '#src/common/errors/business-errors.js';
+import { ConflictError, ForbiddenError, InvalidInputError } from '#src/common/errors/business-errors.js';
 import type { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import type { IdempotencyStore } from '#src/infrastructure/idempotency/idempotency.port.js';
 import type { CatalogService } from '#src/modules/catalog/services/catalog.service.js';
@@ -22,6 +22,8 @@ const request: CheckoutRequest = {
   shippingWardCode: '26734',
   shippingAddress: '123 Nguyen Hue',
 };
+
+const BUYER = 'customer-1';
 
 const variant = {
   id: 'variant-1',
@@ -84,11 +86,11 @@ describe('Checkout quote and COD placement', () => {
 
   /** Tính thử rồi cho `findById` trả đúng Tính thử vừa lưu (như đọc lại từ DB). */
   async function storedQuote() {
-    await quoteService.quote(request);
+    await quoteService.quote(request, BUYER);
     const saved = quotes.create.mock.calls[0][0] as NewCheckoutQuote;
     quotes.findById.mockResolvedValue({
       id: 'quote-1',
-      userId: null,
+      userId: BUYER,
       input: saved.input,
       fingerprint: saved.fingerprint,
       expiresAt: saved.expiresAt,
@@ -98,7 +100,7 @@ describe('Checkout quote and COD placement', () => {
   it('quotes the effective price and available stock for fifteen minutes without reserving inventory', async () => {
     catalog.getPurchasableVariants.mockResolvedValue([{ ...variant, salePrice: 80_000n }]);
 
-    const result = await quoteService.quote(request);
+    const result = await quoteService.quote(request, BUYER);
 
     expect(result.calculation.lines[0]).toMatchObject({
       listPrice: 100_000,
@@ -115,21 +117,21 @@ describe('Checkout quote and COD placement', () => {
   it('rejects quote totals that cannot be represented exactly in the numeric API contract', async () => {
     catalog.getPurchasableVariants.mockResolvedValue([{ ...variant, price: BigInt(Number.MAX_SAFE_INTEGER) }]);
 
-    await expect(quoteService.quote(request)).rejects.toThrow(InvalidInputError);
+    await expect(quoteService.quote(request, BUYER)).rejects.toThrow(InvalidInputError);
     expect(quotes.create).not.toHaveBeenCalled();
   });
 
   it('rejects shipment weights that exceed the database integer range', async () => {
     catalog.getPurchasableVariants.mockResolvedValue([{ ...variant, weightGrams: 2_147_483_647 }]);
 
-    await expect(quoteService.quote(request)).rejects.toThrow(InvalidInputError);
+    await expect(quoteService.quote(request, BUYER)).rejects.toThrow(InvalidInputError);
     expect(quotes.create).not.toHaveBeenCalled();
   });
 
   it('places a COD order and decrements stock in the same transaction', async () => {
     await storedQuote();
 
-    const result = await placeService.placeCod({ quoteId: 'quote-1' }, 'key-1');
+    const result = await placeService.placeCod({ quoteId: 'quote-1' }, 'key-1', BUYER);
 
     expect(result).toMatchObject({ id: 'order-1', paymentMethod: 'COD', total: 230_000 });
     expect(inventory.commitStockForOrder).toHaveBeenCalledWith('order-1', [{ variantId: 'variant-1', quantity: 2 }]);
@@ -141,7 +143,7 @@ describe('Checkout quote and COD placement', () => {
     await storedQuote();
     catalog.getPurchasableVariants.mockResolvedValue([{ ...variant, salePrice: 90_000n }]);
 
-    await expect(placeService.placeCod({ quoteId: 'quote-1' }, 'key-2')).rejects.toThrow(ConflictError);
+    await expect(placeService.placeCod({ quoteId: 'quote-1' }, 'key-2', BUYER)).rejects.toThrow(ConflictError);
     expect(inventory.commitStockForOrder).not.toHaveBeenCalled();
     expect(orders.create).not.toHaveBeenCalled();
   });
@@ -150,7 +152,7 @@ describe('Checkout quote and COD placement', () => {
     await storedQuote();
     inventory.getAvailability.mockResolvedValue([{ variantId: 'variant-1', quantity: 3, reservedQuantity: 0, availableQuantity: 3 }]);
 
-    const result = await placeService.placeCod({ quoteId: 'quote-1' }, 'key-stock-moved');
+    const result = await placeService.placeCod({ quoteId: 'quote-1' }, 'key-stock-moved', BUYER);
 
     expect(result).toMatchObject({ id: 'order-1' });
     expect(inventory.commitStockForOrder).toHaveBeenCalledWith('order-1', [{ variantId: 'variant-1', quantity: 2 }]);
@@ -160,16 +162,16 @@ describe('Checkout quote and COD placement', () => {
     await storedQuote();
     inventory.getAvailability.mockResolvedValue([{ variantId: 'variant-1', quantity: 1, reservedQuantity: 0, availableQuantity: 1 }]);
 
-    await expect(placeService.placeCod({ quoteId: 'quote-1' }, 'key-stock-short')).rejects.toThrow(ConflictError);
+    await expect(placeService.placeCod({ quoteId: 'quote-1' }, 'key-stock-short', BUYER)).rejects.toThrow(ConflictError);
     expect(inventory.commitStockForOrder).not.toHaveBeenCalled();
     expect(orders.create).not.toHaveBeenCalled();
   });
 
   it('gives the same fingerprint for the same quote whatever the stock level', async () => {
-    const first = await calculator.calculate(request, undefined, new Date(), 'quote');
+    const first = await calculator.calculate(request, BUYER, new Date(), 'quote');
     inventory.getAvailability.mockResolvedValue([{ variantId: 'variant-1', quantity: 9, reservedQuantity: 2, availableQuantity: 7 }]);
 
-    const second = await calculator.calculate(request, undefined, new Date(), 'quote');
+    const second = await calculator.calculate(request, BUYER, new Date(), 'quote');
 
     expect(second.fingerprint).toBe(first.fingerprint);
     expect(second.lines[0]?.availableQuantity).toBe(7);
@@ -188,13 +190,38 @@ describe('Checkout quote and COD placement', () => {
       placedAt: new Date(),
     };
     idempotency.find.mockResolvedValue({
-      requestHash: fingerprint({ body: { quoteId: 'quote-1' }, userId: null }),
+      requestHash: fingerprint({ body: { quoteId: 'quote-1' }, userId: BUYER }),
       responseStatus: 201,
       response,
     });
 
-    await expect(placeService.placeCod({ quoteId: 'quote-1' }, 'key-3')).resolves.toEqual(response);
-    await expect(placeService.placeCod({ quoteId: 'quote-2' }, 'key-3')).rejects.toThrow(ConflictError);
+    await expect(placeService.placeCod({ quoteId: 'quote-1' }, 'key-3', BUYER)).resolves.toEqual(response);
+    await expect(placeService.placeCod({ quoteId: 'quote-2' }, 'key-3', BUYER)).rejects.toThrow(ConflictError);
     expect(transactionRunner.run).not.toHaveBeenCalled();
+  });
+
+  it('BR-ORD-12: the new order and its voucher usage carry the buyer account [TC-CHK-004]', async () => {
+    vouchers.evaluate.mockResolvedValue({ id: 'voucher-1', code: 'SALE20', type: 'FIXED', value: 20_000, maxDiscount: null, minSubtotal: 0 });
+    await quoteService.quote({ ...request, voucherCode: 'SALE20' }, BUYER);
+    expect(quotes.create.mock.calls[0][0]).toMatchObject({ userId: BUYER });
+    const saved = quotes.create.mock.calls[0][0] as NewCheckoutQuote;
+    quotes.findById.mockResolvedValue({
+      id: 'quote-1',
+      userId: BUYER,
+      input: saved.input,
+      fingerprint: saved.fingerprint,
+      expiresAt: saved.expiresAt,
+    });
+
+    await placeService.placeCod({ quoteId: 'quote-1' }, 'key-buyer', BUYER);
+
+    expect(orders.create.mock.calls[0][0]).toMatchObject({ userId: BUYER });
+    expect(vouchers.recordUsage).toHaveBeenCalledWith('voucher-1', 'order-1', { phone: request.contactPhone, userId: BUYER }, expect.anything());
+  });
+
+  it('BR-ORD-12: a quote of another account cannot be placed', async () => {
+    await storedQuote();
+
+    await expect(placeService.placeCod({ quoteId: 'quote-1' }, 'key-other', 'customer-2')).rejects.toThrow(ForbiddenError);
   });
 });

@@ -14,7 +14,7 @@ blocked-by: []
 
 **Blocked by:** —
 
-**Nguồn:** phát hiện ở ticket [62](../done/62-identity-e2e-gaps.md); cùng loại lỗi với [72](105-remove-guest-checkout.md) và phần inventory ở [51](../done/51-order-stock-movements-and-inventory-history.md).
+**Nguồn:** phát hiện ở ticket [62](../done/62-identity-e2e-gaps.md); cùng loại lỗi với [72](../done/105-remove-guest-checkout.md) và phần inventory ở [51](../done/51-order-stock-movements-and-inventory-history.md).
 
 **Lỗi:** `PATCH /me/addresses/not-a-uuid` và `DELETE /me/addresses/not-a-uuid` trả 500: `me.controller.ts` không có `ParseUUIDPipe` cho `addressId`.
 

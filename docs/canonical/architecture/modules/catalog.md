@@ -97,7 +97,7 @@ Nguồn: [Ticket 24](../../../supporting/plan/tasks/done/24-category-content.md)
 
 Route đang có: [API Contract `openapi.json`](../../../openapi/openapi.json). Code dùng tên thư mục của ADR 0024 (`models/`, `services/`, `data/`, `api/`). Chỗ còn khác thiết kế mục tiêu:
 
-- `CatalogService` chỉ có `getPurchasableVariants` và `getVariantSummaries`; chưa có `assertVariantSellable` ([Ticket 105 (gộp 70)](../../../supporting/plan/tasks/todo/105-remove-guest-checkout.md)) và `markSkuLocked`.
+- `CatalogService` có `getPurchasableVariants`, `getVariantSummaries` và `assertVariantSellable` (giỏ dùng, [Ticket 105 (gộp 70)](../../../supporting/plan/tasks/done/105-remove-guest-checkout.md)); chưa có `markSkuLocked`.
 - Danh sách và chi tiết Sản phẩm hỏi `InventoryService.getAvailability` để trả `readyToWear.inStock` (BR-CAT-08; danh sách một lần mỗi trang); tạo Biến thể gọi `InventoryService.createEmptyLevel` trong cùng giao dịch.
 - Chưa có sắp xếp `best_selling` (BR-CAT-12): `sort` chỉ có `newest`, `price_asc`, `price_desc`, `discount_desc`.
 - Không có `DELETE` Sản phẩm, Size, Màu: Sản phẩm và Biến thể đổi trạng thái qua `archive`/`unarchive`; chưa có `publish`. Có thêm `GET /products/:id` và route đọc Biến thể riêng ngoài `/products/slug/:slug`.

@@ -21,6 +21,8 @@ describe('Checkout — concurrent COD placement (e2e)', () => {
   let vouchers: VoucherFixtures;
   let admin: TestAccount;
   const quoteIds: string[] = [];
+  /** Token of the Customer who made each quote: only that account may place it (BR-ORD-12). */
+  const owners = new Map<string, string>();
 
   beforeAll(async () => {
     const created = await createTestApp();
@@ -58,9 +60,12 @@ describe('Checkout — concurrent COD placement (e2e)', () => {
     return catalog.variant(productId, { stock, price: 150_000 });
   }
 
+  /** A quote by a new Customer, so each quote is another buyer. */
   async function quote(variantId: string, options: { phone?: string; voucherCode?: string; quantity?: number } = {}): Promise<string> {
+    const { token } = await accounts.create('CUSTOMER');
     const res = await request(server())
       .post('/api/v1/checkout/quote')
+      .set('Authorization', `Bearer ${token}`)
       .send({
         items: [{ variantId, quantity: options.quantity ?? 1 }],
         contactName: 'Race Test',
@@ -72,11 +77,16 @@ describe('Checkout — concurrent COD placement (e2e)', () => {
       })
       .expect(201);
     quoteIds.push(res.body.quoteId as string);
+    owners.set(res.body.quoteId as string, token);
     return res.body.quoteId as string;
   }
 
   const place = (quoteId: string, idempotencyKey = key()) =>
-    request(server()).post('/api/v1/checkout/orders/COD').set('Idempotency-Key', idempotencyKey).send({ quoteId });
+    request(server())
+      .post('/api/v1/checkout/orders/COD')
+      .set('Authorization', `Bearer ${owners.get(quoteId)}`)
+      .set('Idempotency-Key', idempotencyKey)
+      .send({ quoteId });
 
   const stock = async (variantId: string) => (await prisma.inventory.findUniqueOrThrow({ where: { variantId } })).quantity;
   const ordersOf = (variantId: string) => prisma.orderItem.count({ where: { variantId } });

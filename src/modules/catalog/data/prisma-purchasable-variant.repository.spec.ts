@@ -22,7 +22,7 @@ function setup(rows: ReturnType<typeof variant>[]) {
 }
 
 describe('PrismaPurchasableVariantRepository — product without weight (BR-CAT-06)', () => {
-  it('BR-CAT-01/06: asks only for variants of products that sell ready-to-wear and have a weight', async () => {
+  it('BR-CAT-01, BR-CAT-06, BR-CAT-07: asks only for ACTIVE variants of ACTIVE products that sell ready-to-wear and have a weight [TC-CART-005]', async () => {
     const { prisma, repository } = setup([]);
 
     await repository.findPurchasable(['v1'], new Date(), { lockForUpdate: false });

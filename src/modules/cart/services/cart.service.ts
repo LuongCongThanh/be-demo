@@ -1,10 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { randomUUID } from 'node:crypto';
 import { ConflictError, NotFoundError } from '#src/common/errors/business-errors.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import { CartViewService } from '#src/modules/cart/services/cart-view.service.js';
 import { CartRepository } from '#src/modules/cart/services/contracts/cart.repository.js';
-import { CART_TTL_MS, MAX_ITEM_QUANTITY, type Cart, type CartView } from '#src/modules/cart/models/cart.model.js';
+import { MAX_ITEM_QUANTITY, type Cart, type CartView } from '#src/modules/cart/models/cart.model.js';
 import { CatalogService } from '#src/modules/catalog/services/catalog.service.js';
 import { InventoryService } from '#src/modules/inventory/services/inventory.service.js';
 
@@ -18,28 +17,9 @@ export class CartService {
     private readonly transactionRunner: TransactionRunner,
   ) {}
 
-  async getGuestCart(sessionId?: string): Promise<CartView> {
-    if (!sessionId) return this.view.forCart(await this.createGuestCart());
-    const cart = (await this.carts.findActiveGuest(sessionId, new Date())) ?? (await this.createGuestCart(sessionId));
-    await this.carts.setExpiresAt(cart.id, new Date(Date.now() + CART_TTL_MS));
-    return this.view.forCart(cart);
-  }
-
   async getCustomerCart(userId: string): Promise<CartView> {
     const cart = (await this.carts.findActiveCustomer(userId)) ?? (await this.carts.createCustomer(userId));
     return this.view.forCart(cart);
-  }
-
-  async addGuestItem(sessionId: string | undefined, variantId: string, quantity: number): Promise<CartView> {
-    return this.addItem((await this.ensureGuestCart(sessionId)).id, variantId, quantity);
-  }
-
-  async updateGuestItem(sessionId: string | undefined, itemId: string, quantity: number): Promise<CartView> {
-    return this.updateItem((await this.ensureGuestCart(sessionId)).id, itemId, quantity);
-  }
-
-  async deleteGuestItem(sessionId: string | undefined, itemId: string): Promise<CartView> {
-    return this.deleteItem((await this.ensureGuestCart(sessionId)).id, itemId);
   }
 
   async addCustomerItem(userId: string, variantId: string, quantity: number): Promise<CartView> {
@@ -54,15 +34,6 @@ export class CartService {
     return this.deleteItem((await this.ensureCustomerCart(userId)).id, itemId);
   }
 
-  private createGuestCart(sessionId: string = randomUUID()): Promise<Cart> {
-    return this.carts.createGuest(sessionId, new Date(Date.now() + CART_TTL_MS));
-  }
-
-  private async ensureGuestCart(sessionId?: string): Promise<Cart> {
-    if (!sessionId) return this.createGuestCart();
-    return (await this.carts.findActiveGuest(sessionId, new Date())) ?? this.createGuestCart(sessionId);
-  }
-
   private async ensureCustomerCart(userId: string): Promise<Cart> {
     return (await this.carts.findActiveCustomer(userId)) ?? this.carts.createCustomer(userId);
   }
@@ -72,7 +43,7 @@ export class CartService {
     return availability?.availableQuantity ?? 0;
   }
 
-  /** Khoá giỏ rồi đọc lại trạng thái: giỏ có thể đã được gộp hoặc thanh toán trong lúc chờ khoá. */
+  /** Khoá giỏ rồi đọc lại trạng thái: giỏ có thể đã được thanh toán trong lúc chờ khoá. */
   private async lockActiveCart(cartId: string): Promise<void> {
     await this.carts.lockCarts([cartId]);
     const cart = await this.carts.findById(cartId);
@@ -83,8 +54,9 @@ export class CartService {
   private async addItem(cartId: string, variantId: string, quantity: number): Promise<CartView> {
     await this.transactionRunner.run(async () => {
       await this.lockActiveCart(cartId);
+      await this.catalog.assertVariantSellable(variantId);
       const [variant] = await this.catalog.getVariantSummaries([variantId]);
-      if (!variant || variant.status !== 'ACTIVE') throw new NotFoundError('Active variant not found');
+      if (!variant) throw new NotFoundError('Active variant not found');
       const available = await this.availableQuantity(variantId);
       if (available <= 0) throw new ConflictError('Variant is out of stock');
 

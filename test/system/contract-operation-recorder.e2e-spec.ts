@@ -27,9 +27,9 @@ describe('Contract operation recorder (e2e)', () => {
 
   it('records the route template with its parameters and the response status', async () => {
     const itemId = randomUUID();
-    const res = await request(app.getHttpServer()).patch(`/api/v1/cart/items/${itemId}`).send({ quantity: 1 });
+    const res = await request(app.getHttpServer()).patch(`/api/v1/cart/me/items/${itemId}`).send({ quantity: 1 });
 
-    expect(recorded()).toContainEqual({ method: 'patch', route: '/api/v1/cart/items/:itemId', status: res.status });
+    expect(recorded()).toContainEqual({ method: 'patch', route: '/api/v1/cart/me/items/:itemId', status: res.status });
     expect(recorded().some((call) => call.route.includes(itemId))).toBe(false);
   });
 

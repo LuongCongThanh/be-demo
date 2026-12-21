@@ -1,0 +1,13 @@
+feat(cart): require a signed-in Customer for cart and checkout, drop the guest cart (105)
+
+- Cart keeps only /cart/me*; drop X-Cart-Session, guest routes, POST /cart/merge, TTL [AC01, AC04]
+- Checkout quote and COD placement need a signed-in active CUSTOMER; drop the optional guard [AC02]
+- Migrations: delete guest carts, carts.user_id NOT NULL, drop MERGED; CHECK NOT VALID on new
+  checkout quotes; drop consent channel CHECKOUT (stops if a row uses it) [AC03, AC04]
+- New orders and voucher usages always carry the buyer account; history stays unlinked [AC03]
+- Cart refuses a Variant checkout cannot sell (CatalogService.assertVariantSellable) [AC09]
+- A non-UUID cart itemId answers 400 instead of 500 [AC10]
+- Tests: cart and checkout e2e for signed-in Customers, 401, 403, deactivated account; race,
+  inventory and contract recorder specs moved to Customers; cart-merge spec removed [AC07]
+- Docs: architecture account-only, ADR 0027 implementation done, openapi.json [AC05, AC08, AC11]
+- Ticket spec, plan, report, state, evidence

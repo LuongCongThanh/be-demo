@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "BR-ORD-12: the new order and its voucher usage carry the buyer account [TC-CHK-004]",
+  "title": "BR-ORD-12: the new order and its voucher usage carry the buyer account [TC-CHK-004]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-21T06:13:52.445Z"
+}

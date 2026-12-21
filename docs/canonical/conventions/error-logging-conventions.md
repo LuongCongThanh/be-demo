@@ -51,15 +51,14 @@ Lỗi nghiệp vụ (`src/common/errors/business-errors.ts`), đổi sang HTTP �
 
 Lỗi HTTP ném ở tầng HTTP (không phải `BusinessError`) giữ status của Nest:
 
-| Nguồn                                                            | HTTP | `message`                                                          |
-| ---------------------------------------------------------------- | ---- | ------------------------------------------------------------------ |
-| `ValidationPipe` (DTO sai, field lạ)                             | 400  | Mảng lỗi field                                                     |
-| `JwtAuthGuard`, `OptionalCustomerAuthGuard`                      | 401  | `Unauthorized`                                                     |
-| `PermissionsGuard`, `AccountTypeGuard` trả `false`               | 403  | `Forbidden resource`                                               |
-| `ThrottlerGuard`                                                 | 429  | `ThrottlerException: Too Many Requests`                            |
-| `EmailThrottlerGuard`                                            | 429  | `Too many requests`                                                |
-| `CloudinaryClient` (`ServiceUnavailableException`)               | 503  | `Image storage is not configured` / `Image storage is unavailable` |
-| `cart.controller.ts` thiếu `X-Cart-Session` ở `POST /cart/merge` | 400  | `X-Cart-Session is required`                                       |
+| Nguồn                                              | HTTP | `message`                                                          |
+| -------------------------------------------------- | ---- | ------------------------------------------------------------------ |
+| `ValidationPipe` (DTO sai, field lạ)               | 400  | Mảng lỗi field                                                     |
+| `JwtAuthGuard`                                     | 401  | `Unauthorized`                                                     |
+| `PermissionsGuard`, `AccountTypeGuard` trả `false` | 403  | `Forbidden resource`                                               |
+| `ThrottlerGuard`                                   | 429  | `ThrottlerException: Too Many Requests`                            |
+| `EmailThrottlerGuard`                              | 429  | `Too many requests`                                                |
+| `CloudinaryClient` (`ServiceUnavailableException`) | 503  | `Image storage is not configured` / `Image storage is unavailable` |
 
 ## 3. Log level — khi nào log gì
 

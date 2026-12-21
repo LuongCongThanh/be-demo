@@ -20,3 +20,14 @@
 - lint-staged failed with "command line is too long" on 73 absolute paths (long evidence names);
   committed code first, then amended the `.delivery/` files. Keep evidence folder names shorter.
 - evidence-map keys must be full test titles and gate steps map `step:<name>` → AC, not AC → step.
+
+## 105-remove-guest-checkout (2026-12-21, full, 3 slices)
+- e2e global setup does not migrate: a new migration failed e2e until `prisma migrate deploy` ran
+  on be_demo_test. Fix: run migrate deploy (guarded to `_test`) right after writing a migration.
+- Evidence-map keys must be exact titles or start with the ID, and a key with `/` is a file key;
+  two renames made verification stale. Fix: write titles without `/`, map them before verify.
+- Only the full e2e run found 8 failures in specs outside the plan (checkout-race, inventory,
+  contract recorder) still calling cart/checkout without a login. Fix: grep every caller of a
+  route before narrowing an endpoint's auth.
+- check-staged flags a pre-existing `it.skip` in any staged file, not only added lines; Husky
+  passed. Fix: base issue — scan only added lines.

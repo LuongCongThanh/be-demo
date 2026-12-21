@@ -1,0 +1,11 @@
+{
+  "ac": "AC07",
+  "test": "BR-ORD-12: a deactivated Customer cannot quote or place an order (401) [TC-CHK-006]",
+  "title": "BR-ORD-12: a deactivated Customer cannot quote or place an order (401) [TC-CHK-006]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-21T06:13:52.445Z"
+}

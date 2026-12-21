@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "BR-CRT-01: a cart without an owner is refused by the database [TC-CART-009]",
+  "title": "BR-CRT-01: a cart without an owner is refused by the database [TC-CART-009]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-21T06:13:52.445Z"
+}

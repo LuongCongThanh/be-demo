@@ -22,7 +22,7 @@ export const API_TAGS = {
   },
   STOREFRONT_CHECKOUT: {
     name: 'Storefront — Checkout',
-    description: 'Short-lived checkout quotes and idempotent COD order placement for guests and customers',
+    description: 'Short-lived checkout quotes and idempotent COD order placement for signed-in customers',
   },
   ADMIN_PRODUCTS: {
     name: 'Admin CMS — Products',

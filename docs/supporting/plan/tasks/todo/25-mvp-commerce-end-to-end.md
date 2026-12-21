@@ -30,7 +30,7 @@ blocked-by:
 
 Chỉ đánh dấu nhiệm vụ này hoàn tất khi các nhiệm vụ con 26–37, 53, 105 và 106 đã hoàn tất, các kiểm thử end-to-end tổng thể nêu trong phần Testing Decisions đã đạt, và mọi khoảng trống trong phạm vi MVP đã được xử lý bằng nhiệm vụ con có tiêu chí nghiệm thu và phụ thuộc rõ ràng.
 
-> Ghi chú 2026-12-12: [ADR 0027](../../../../canonical/adr/0027-customer-account-required-to-buy.md) bắt buộc có Tài khoản Khách hàng cho đơn mới. Các user story về Khách vãng lai (1, 5, 7, 31, 32, 33, 39) được giữ số để không vỡ tham chiếu nhưng đánh dấu bỏ; "Guest or Customer" đọc là Khách hàng. [Ticket 105](105-remove-guest-checkout.md) gỡ phần vãng lai trong code; Đơn hàng lịch sử chưa gắn Tài khoản được giữ nguyên và yêu cầu hỗ trợ ẩn danh theo CMP-05.9 / [Ticket 114 (gộp 115)](114-data-erasure-requests.md). Phần huỷ đơn online của Ticket 31 tách sang [Ticket 106](106-buyer-cancellation-online.md). Trạng thái lát cắt COD hiện tại: [map](../../initiatives/five-day-cod-slice/map.md).
+> Ghi chú 2026-12-12: [ADR 0027](../../../../canonical/adr/0027-customer-account-required-to-buy.md) bắt buộc có Tài khoản Khách hàng cho đơn mới. Các user story về Khách vãng lai (1, 5, 7, 31, 32, 33, 39) được giữ số để không vỡ tham chiếu nhưng đánh dấu bỏ; "Guest or Customer" đọc là Khách hàng. [Ticket 105](../done/105-remove-guest-checkout.md) gỡ phần vãng lai trong code; Đơn hàng lịch sử chưa gắn Tài khoản được giữ nguyên và yêu cầu hỗ trợ ẩn danh theo CMP-05.9 / [Ticket 114 (gộp 115)](114-data-erasure-requests.md). Phần huỷ đơn online của Ticket 31 tách sang [Ticket 106](106-buyer-cancellation-online.md). Trạng thái lát cắt COD hiện tại: [map](../../initiatives/five-day-cod-slice/map.md).
 
 ### Problem Statement
 

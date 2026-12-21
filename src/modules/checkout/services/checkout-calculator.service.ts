@@ -22,7 +22,7 @@ export class CheckoutCalculatorService {
     private readonly vouchers: VoucherService,
   ) {}
 
-  async calculate(input: CheckoutInput, userId: string | undefined, now: Date, step: CheckoutStep): Promise<CheckoutCalculation> {
+  async calculate(input: CheckoutInput, userId: string, now: Date, step: CheckoutStep): Promise<CheckoutCalculation> {
     const placement = step === 'placement';
     const ids = input.items.map(({ variantId }) => variantId);
     const variants = await this.catalog.getPurchasableVariants(ids, { lockForUpdate: placement, at: now });
@@ -81,16 +81,10 @@ export class CheckoutCalculatorService {
   }
 
   /** `VoucherService` báo `InvalidInputError` (400); lúc đặt đơn cùng message đổi sang 409. */
-  private async findVoucher(
-    input: CheckoutInput,
-    userId: string | undefined,
-    subtotal: number,
-    now: Date,
-    placement: boolean,
-  ): Promise<CheckoutVoucher | null> {
+  private async findVoucher(input: CheckoutInput, userId: string, subtotal: number, now: Date, placement: boolean): Promise<CheckoutVoucher | null> {
     if (!input.voucherCode) return null;
     try {
-      return await this.vouchers.evaluate(input.voucherCode, { phone: input.contactPhone, ...(userId ? { userId } : {}) }, subtotal, {
+      return await this.vouchers.evaluate(input.voucherCode, { phone: input.contactPhone, userId }, subtotal, {
         lockForUpdate: placement,
         now,
       });
