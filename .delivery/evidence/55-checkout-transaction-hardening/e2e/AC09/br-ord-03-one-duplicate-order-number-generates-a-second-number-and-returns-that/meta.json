@@ -1,0 +1,11 @@
+{
+  "ac": "AC09",
+  "test": "BR-ORD-03: one duplicate order number: generates a second number and returns that order [TC-ORDNO-001]",
+  "title": "BR-ORD-03: one duplicate order number: generates a second number and returns that order [TC-ORDNO-001]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-21T11:01:22.122Z"
+}

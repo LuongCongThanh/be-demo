@@ -15,6 +15,8 @@ class FakeCartRepository extends CartRepository {
   findActiveCustomer = vi.fn().mockResolvedValue({ id: CART, status: 'ACTIVE' });
   createCustomer = vi.fn();
   lockCarts = vi.fn();
+  markCheckedOut = vi.fn();
+  setItemQuantities = vi.fn();
   listItems = vi.fn().mockResolvedValue([]);
   findItem = vi.fn();
   findItemByVariant = vi.fn();
@@ -71,5 +73,55 @@ describe('CartService', () => {
     carts.deleteItem.mockResolvedValue(false);
 
     await expect(service.deleteCustomerItem(CUSTOMER, '44444444-4444-4444-8444-444444444444')).rejects.toThrow(NotFoundError);
+  });
+
+  describe('checkOutOrderedItems (ADR 0009)', () => {
+    const OTHER = '55555555-5555-4555-8555-555555555555';
+    const item = (id: string, variantId: string, quantity: number) => ({ id, cartId: CART, variantId, quantity, priceSnapshot: 100_000n });
+
+    it('ADR 0009: the cart holds only the ordered lines: they are removed and the cart becomes CHECKED_OUT [TC-CART-011]', async () => {
+      const { service, carts } = setup();
+      carts.listItems.mockResolvedValue([item('item-1', VARIANT, 2)]);
+
+      await service.checkOutOrderedItems(CUSTOMER, [{ variantId: VARIANT, quantity: 2 }]);
+
+      expect(carts.lockCarts).toHaveBeenCalledWith([CART]);
+      expect(carts.setItemQuantities).toHaveBeenCalledWith(CART, [{ itemId: 'item-1', quantity: 0 }]);
+      expect(carts.markCheckedOut).toHaveBeenCalledWith(CART);
+      expect(carts.lockCarts.mock.invocationCallOrder[0]).toBeLessThan(carts.listItems.mock.invocationCallOrder[0]);
+    });
+
+    it('a buyer without an ACTIVE cart: nothing is locked or written [TC-CART-012]', async () => {
+      const { service, carts } = setup();
+      carts.findActiveCustomer.mockResolvedValue(null);
+
+      await service.checkOutOrderedItems(CUSTOMER, [{ variantId: VARIANT, quantity: 1 }]);
+
+      expect(carts.lockCarts).not.toHaveBeenCalled();
+      expect(carts.setItemQuantities).not.toHaveBeenCalled();
+      expect(carts.markCheckedOut).not.toHaveBeenCalled();
+      expect(carts.createCustomer).not.toHaveBeenCalled();
+    });
+
+    it('a cart closed by another placement while waiting for the lock is left as it is [TC-CART-013]', async () => {
+      const { service, carts } = setup();
+      carts.findById.mockResolvedValue({ id: CART, status: 'CHECKED_OUT' });
+
+      await service.checkOutOrderedItems(CUSTOMER, [{ variantId: VARIANT, quantity: 1 }]);
+
+      expect(carts.lockCarts).toHaveBeenCalledWith([CART]);
+      expect(carts.setItemQuantities).not.toHaveBeenCalled();
+      expect(carts.markCheckedOut).not.toHaveBeenCalled();
+    });
+
+    it('ADR 0009: lines not in the order stay, a larger cart quantity is reduced, and the cart stays ACTIVE [TC-CART-014]', async () => {
+      const { service, carts } = setup();
+      carts.listItems.mockResolvedValue([item('item-1', VARIANT, 3), item('item-2', OTHER, 1)]);
+
+      await service.checkOutOrderedItems(CUSTOMER, [{ variantId: VARIANT, quantity: 2 }]);
+
+      expect(carts.setItemQuantities).toHaveBeenCalledWith(CART, [{ itemId: 'item-1', quantity: 1 }]);
+      expect(carts.markCheckedOut).not.toHaveBeenCalled();
+    });
   });
 });

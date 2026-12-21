@@ -2,20 +2,27 @@ import { Injectable } from '@nestjs/common';
 import { ConflictError, ForbiddenError, NotFoundError } from '#src/common/errors/business-errors.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import { IdempotencyStore, type IdempotencyJson } from '#src/infrastructure/idempotency/idempotency.port.js';
+import { CartService } from '#src/modules/cart/services/cart.service.js';
 import { InventoryService } from '#src/modules/inventory/services/inventory.service.js';
 import { VoucherService } from '#src/modules/voucher/services/voucher.service.js';
 import { CheckoutCalculatorService } from '#src/modules/checkout/services/checkout-calculator.service.js';
 import { CheckoutQuoteRepository } from '#src/modules/checkout/services/contracts/checkout-quote.repository.js';
+import { OrderNumberGenerator } from '#src/modules/checkout/services/contracts/order-number.port.js';
 import { OrderRepository } from '#src/modules/checkout/services/contracts/order.repository.js';
-import { buildOrderItems, newOrderNumber, normalizeIdempotencyKey, toOrderConfirmation } from '#src/modules/checkout/models/checkout-input.js';
+import {
+  MAX_ORDER_NUMBER_ATTEMPTS,
+  buildOrderItems,
+  normalizeIdempotencyKey,
+  toOrderConfirmation,
+} from '#src/modules/checkout/models/checkout-input.js';
 import { DEFAULT_COD_LIMIT, fingerprint } from '#src/modules/checkout/models/checkout-pricing.js';
-import { OrderStatus, PaymentMethod, type OrderConfirmation } from '#src/modules/checkout/models/checkout.model.js';
+import { OrderStatus, PaymentMethod, type NewOrder, type OrderConfirmation, type PlacedOrder } from '#src/modules/checkout/models/checkout.model.js';
 
 const IDEMPOTENCY_SCOPE = 'checkout.place-order';
 
 /**
- * Đặt đơn COD từ một Tính thử còn hạn, trong một giao dịch: khoá Tính thử → Biến thể → tồn kho → Voucher,
- * tính lại và so dấu vân tay (ADR-0013), tạo đơn, trừ tồn + hàng chờ xuất, ghi lượt dùng Voucher.
+ * Đặt đơn COD từ một Tính thử còn hạn, trong một giao dịch: khoá Tính thử → giỏ (bỏ dòng đã đặt, ADR 0009) → Biến thể
+ * → tồn kho → Voucher, tính lại và so dấu vân tay (ADR-0013), tạo đơn, trừ tồn + hàng chờ xuất, ghi lượt dùng Voucher.
  * `Idempotency-Key` bắt buộc: cùng key cùng body trả lại đúng response đã lưu.
  */
 @Injectable()
@@ -24,8 +31,10 @@ export class PlaceCodOrderService {
     private readonly calculator: CheckoutCalculatorService,
     private readonly quotes: CheckoutQuoteRepository,
     private readonly orders: OrderRepository,
+    private readonly orderNumbers: OrderNumberGenerator,
     private readonly inventory: InventoryService,
     private readonly vouchers: VoucherService,
+    private readonly cart: CartService,
     private readonly idempotency: IdempotencyStore,
     private readonly transactionRunner: TransactionRunner,
   ) {}
@@ -55,6 +64,8 @@ export class PlaceCodOrderService {
       }
 
       const { input } = quote;
+      // Khoá giỏ ngay sau Tính thử: thao tác sửa giỏ cùng lúc chờ đơn này; giỏ chỉ đóng khi hết dòng.
+      await this.cart.checkOutOrderedItems(userId, input.items);
       const calculation = await this.calculator.calculate(input, userId, new Date(), 'placement');
       if (calculation.fingerprint !== quote.fingerprint) {
         throw new ConflictError('Price, stock, voucher, or shipping changed; request a new quote');
@@ -64,8 +75,7 @@ export class PlaceCodOrderService {
         throw new ConflictError(`COD is unavailable above ${DEFAULT_COD_LIMIT} VND`);
       }
 
-      const order = await this.orders.create({
-        orderNumber: newOrderNumber(),
+      const order = await this.createOrder({
         quoteId: quote.id,
         userId,
         status: OrderStatus.PLACED,
@@ -96,6 +106,15 @@ export class PlaceCodOrderService {
       await this.idempotency.complete(IDEMPOTENCY_SCOPE, key, 201, toJson(response));
       return response;
     });
+  }
+
+  /** Trùng Mã đơn → sinh mã khác, tối đa `MAX_ORDER_NUMBER_ATTEMPTS` lần; hết lượt là lỗi 500 (BR-ORD-03). */
+  private async createOrder(order: Omit<NewOrder, 'orderNumber'>): Promise<PlacedOrder> {
+    for (let attempt = 0; attempt < MAX_ORDER_NUMBER_ATTEMPTS; attempt++) {
+      const result = await this.orders.create({ ...order, orderNumber: this.orderNumbers.next() });
+      if (result.kind === 'created') return result.order;
+    }
+    throw new Error(`No unique order number after ${MAX_ORDER_NUMBER_ATTEMPTS} attempts`);
   }
 }
 

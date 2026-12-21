@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "ADR 0009: after a COD order the buyer reads a new empty cart and the old cart is CHECKED_OUT [TC-CHK-007]",
+  "title": "ADR 0009: after a COD order the buyer reads a new empty cart and the old cart is CHECKED_OUT [TC-CHK-007]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.2,
+  "files": [],
+  "collectedAt": "2026-12-21T11:01:22.122Z"
+}

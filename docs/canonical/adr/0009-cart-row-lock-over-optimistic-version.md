@@ -1,7 +1,7 @@
 ---
 status: accepted
 date: 2026-09-18
-implementation: partial
+implementation: done
 supersedes: []
 superseded-by: [0027]
 ---
@@ -28,5 +28,5 @@ ADR gốc không ghi riêng mục này.
 
 ## Trạng thái triển khai
 
-- Đã có: mọi thao tác sửa giỏ khoá dòng `carts` (`CartService`, hàm private `lockActiveCart`); gộp giỏ khoá cả hai giỏ theo `id` tăng dần (`PrismaCartRepository.lockCarts`, `CartMergeService`).
-- Code làm khác: checkout không khoá giỏ. `PlaceCodOrderService` chỉ khoá dòng Tính thử (`checkout/application/place-cod-order.service.ts:57`); Tính thử nhận dòng hàng từ client, không đọc giỏ. Không chỗ nào đặt `CHECKED_OUT`, nên giỏ vẫn `ACTIVE` và còn đủ dòng sau khi đặt đơn. Theo dõi: [Ticket 55 (gộp 87)](../../supporting/plan/tasks/todo/55-checkout-transaction-hardening.md).
+- Đã có: mọi thao tác sửa giỏ khoá dòng `carts` (`CartService`, hàm private `lockActiveCart`). Gộp giỏ đã bỏ theo ADR 0027.
+- Checkout ([Ticket 55](../../supporting/plan/tasks/done/55-checkout-transaction-hardening.md)): `PlaceCodOrderService` gọi `CartService.checkOutOrderedItems` ngay sau khi khoá Tính thử; giỏ `ACTIVE` của người mua bị khoá, mỗi Biến thể của Tính thử bị trừ đúng số lượng đã đặt (về 0 thì xoá dòng), và giỏ chỉ chuyển `CHECKED_OUT` khi hết dòng, trong transaction tạo Order. Dòng không có trong đơn ở lại giỏ; không có giỏ `ACTIVE` thì đặt đơn như cũ.

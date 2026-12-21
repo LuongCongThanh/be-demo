@@ -22,7 +22,7 @@ export class PrismaSalePriceRepository extends SalePriceRepository {
       throw new Error('lockVariants requires an active transaction: call it inside TransactionRunner.run()');
     }
     await this.txHost.tx
-      .$queryRaw`SELECT id FROM product_variants WHERE id IN (${Prisma.join(variantIds.map((id) => Prisma.sql`${id}::uuid`))}) FOR UPDATE`;
+      .$queryRaw`SELECT id FROM product_variants WHERE id IN (${Prisma.join(variantIds.map((id) => Prisma.sql`${id}::uuid`))}) ORDER BY id FOR UPDATE`;
   }
 
   async productExists(productId: string): Promise<boolean> {

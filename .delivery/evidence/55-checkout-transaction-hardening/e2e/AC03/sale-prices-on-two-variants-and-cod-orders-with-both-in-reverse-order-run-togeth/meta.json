@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "sale prices on two variants and COD orders with both in reverse order run together without a deadlock [TC-LOCK-002]",
+  "title": "sale prices on two variants and COD orders with both in reverse order run together without a deadlock [TC-LOCK-002]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.7,
+  "files": [],
+  "collectedAt": "2026-12-21T11:01:22.122Z"
+}

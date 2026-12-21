@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "ADR 0009: lines not in the order stay, a larger cart quantity is reduced, and the cart stays ACTIVE [TC-CART-014]",
+  "title": "ADR 0009: lines not in the order stay, a larger cart quantity is reduced, and the cart stays ACTIVE [TC-CART-014]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-21T11:01:22.122Z"
+}

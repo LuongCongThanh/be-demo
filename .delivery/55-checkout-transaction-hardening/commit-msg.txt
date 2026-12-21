@@ -1,0 +1,14 @@
+fix(checkout): lock variants in id order, close the cart, retry order numbers (55)
+
+- Sale price locks product_variants ORDER BY id, the same order as checkout [AC01-AC03]
+- COD placement locks the buyer's ACTIVE cart after the Idempotency-Key and sets it
+  CHECKED_OUT in the order transaction; CartModule exports CartService [AC05-AC07]
+- A duplicate order_number rolls back to a savepoint and a new number is drawn, up to 3
+  times; then 500 and nothing written; duplicate quote_id stays 409 [AC09, AC10]
+- CheckoutModule no longer imports PaymentModule [AC12]
+- API, routes and Swagger unchanged [AC04]
+- Tests: unit (cart service, checkout service), e2e system specs for lock order, cart
+  close race and order number collisions, storefront checkout cart read-back
+- Docs: ADR 0009 done, 04-data-flows sections 4 and 7, ordering, cart, 01-system,
+  module conventions (checkout -> cart), 12-configuration [AC08, AC11]
+- Delivery: spec, plan, report, state and evidence under .delivery/

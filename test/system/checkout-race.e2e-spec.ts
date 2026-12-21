@@ -23,6 +23,8 @@ describe('Checkout — concurrent COD placement (e2e)', () => {
   const quoteIds: string[] = [];
   /** Token of the Customer who made each quote: only that account may place it (BR-ORD-12). */
   const owners = new Map<string, string>();
+  /** Customers whose carts a test creates: cart_items block deleting the Variants. */
+  const cartOwners: string[] = [];
 
   beforeAll(async () => {
     const created = await createTestApp();
@@ -46,6 +48,7 @@ describe('Checkout — concurrent COD placement (e2e)', () => {
     await prisma.order.deleteMany({ where: { id: { in: orderIds } } });
     await prisma.idempotencyKey.deleteMany({ where: { key: { startsWith: IDEMPOTENCY_PREFIX } } });
     await prisma.checkoutQuote.deleteMany({ where: { id: { in: quoteIds } } });
+    await prisma.cart.deleteMany({ where: { userId: { in: cartOwners } } });
     await catalog.cleanup();
     await accounts.cleanup();
     await app.close();
@@ -173,5 +176,44 @@ describe('Checkout — concurrent COD placement (e2e)', () => {
 
     expect(statuses(results)).toEqual([201, 409]);
     expect(await prisma.voucherUsage.count({ where: { voucherId: voucher.id } })).toBe(1);
+  });
+
+  it('ADR 0009: adding to the cart while placing an order: the order lines equal the quote lines and only the quoted line leaves the cart [TC-CHK-009]', async () => {
+    const quoted = await variant(10);
+    const added = await variant(10);
+    for (let round = 0; round < 3; round++) {
+      const buyer = await accounts.create('CUSTOMER');
+      cartOwners.push(buyer.id);
+      const cart = (path: string) => request(server()).post(`/api/v1/cart/me${path}`).set('Authorization', `Bearer ${buyer.token}`);
+      await cart('/items').send({ variantId: quoted, quantity: 1 }).expect(201);
+      const quoteRes = await request(server())
+        .post('/api/v1/checkout/quote')
+        .set('Authorization', `Bearer ${buyer.token}`)
+        .send({
+          items: [{ variantId: quoted, quantity: 1 }],
+          contactName: 'Race Test',
+          contactPhone: phone(),
+          shippingProvinceCode: '79',
+          shippingWardCode: '26734',
+          shippingAddress: '1 Le Loi',
+        })
+        .expect(201);
+      const quoteId = quoteRes.body.quoteId as string;
+      quoteIds.push(quoteId);
+      owners.set(quoteId, buyer.token);
+
+      const [edit, placed] = await Promise.all([cart('/items').send({ variantId: added, quantity: 2 }), place(quoteId)]);
+
+      expect(placed.status).toBe(201);
+      expect([201, 404]).toContain(edit.status);
+      const order = await prisma.order.findUniqueOrThrow({ where: { quoteId }, include: { items: true } });
+      expect(order.items.map(({ variantId, quantity }) => ({ variantId, quantity }))).toEqual([{ variantId: quoted, quantity: 1 }]);
+      const carts = await prisma.cart.findMany({ where: { userId: buyer.id }, include: { items: true }, orderBy: { createdAt: 'asc' } });
+      const active = carts.filter(({ status }) => status === 'ACTIVE');
+      expect(active.length).toBeLessThanOrEqual(1);
+      const activeLines = active.flatMap(({ items }) => items.map(({ variantId, quantity }) => ({ variantId, quantity })));
+      expect(activeLines).toEqual(edit.status === 201 ? [{ variantId: added, quantity: 2 }] : []);
+      if (edit.status !== 201) expect(carts[0].status).toBe('CHECKED_OUT');
+    }
   });
 });

@@ -181,7 +181,7 @@ src/
     ├── catalog/             # product/ category/ product-option/ size-chart/ fabric/ style-option/ pricing/; export CatalogService
     ├── voucher/             # export VoucherService
     ├── media/               # (chưa có)
-    ├── cart/                # không export
+    ├── cart/                # export CartService (checkout bỏ dòng đã đặt khỏi giỏ)
     ├── inventory/           # export InventoryService
     ├── checkout/            # phần đặt đơn COD của ordering; không export
     ├── ordering/            # (chưa có) phần còn lại của ordering
