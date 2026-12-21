@@ -21,6 +21,7 @@ import { RequestIdMiddleware } from '#src/http/middleware/request-id.middleware.
 import { CartModule } from '#src/modules/cart/cart.module.js';
 import { InventoryModule } from '#src/modules/inventory/inventory.module.js';
 import { ConsentEvidenceModule } from '#src/composition/consent-evidence.module.js';
+import { InventoryDirectoriesModule } from '#src/composition/inventory-directories.module.js';
 
 @Module({
   imports: [
@@ -49,6 +50,7 @@ import { ConsentEvidenceModule } from '#src/composition/consent-evidence.module.
     CartModule,
     InventoryModule,
     ConsentEvidenceModule,
+    InventoryDirectoriesModule,
   ],
   providers: [
     // `useExisting` (not `useClass`) so `ThrottlerGuard` is also reachable as

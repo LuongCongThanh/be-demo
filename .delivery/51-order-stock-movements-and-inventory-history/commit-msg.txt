@@ -1,0 +1,20 @@
+feat(inventory): record order stock movements and list stock and history (51)
+
+- COD order writes one SALE movement per Variant with order_id and a null actor, in the same
+  transaction as the stock decrement [AC01]
+- GET /admin/inventory: search SKU or product name ignoring case and accents, availableBelow,
+  paging in the database [AC06]
+- GET /admin/inventory/movements: filter by Variant, from/to and type, with SKU and actor
+  name [AC07]
+- inventory reads catalog and user-profile through VariantDirectory and ActorDirectory ports bound
+  in src/composition (ADR 0035) [AC03]
+- adjust reason becomes RECEIPT, DAMAGED, SAMPLE, COUNT_CORRECTION or OTHER with a note; existing
+  movements are migrated [AC04]
+- level response renames onShelfQuantity to stockQuantity [AC05]; OPERATIONS_INVENTORY_VIEW and
+  OPERATIONS_INVENTORY_MANAGE granted to Staff [AC08]; non-UUID ids return 400 [AC12]
+- checkout contract unchanged [AC02]; OpenAPI regenerated [AC10]; inventory, system and
+  traceability docs updated [AC11]
+- migrate-drift gate runs scripts/check-migrate-drift.sh, since dt runs commands through cmd.exe
+  on Windows
+- tests: unit for movements, DTO, overview service and catalog SQL; e2e TC-INV-001..011
+- docs: spec, plan, report, state, evidence

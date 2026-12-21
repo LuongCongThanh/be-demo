@@ -1,13 +1,23 @@
 import { Injectable } from '@nestjs/common';
+import type { Paginated } from '#src/common/pagination/paginate.js';
 import { PurchasableVariantRepository } from '#src/modules/catalog/services/contracts/purchasable-variant.repository.js';
+import { VariantCardRepository } from '#src/modules/catalog/services/contracts/variant-card.repository.js';
 import type { PurchasableVariant, VariantSummary } from '#src/modules/catalog/models/purchasable-variant.model.js';
+import type { VariantCard, VariantCardSearch } from '#src/modules/catalog/models/variant-card.model.js';
 
 export type { PurchasableVariant, VariantSummary } from '#src/modules/catalog/models/purchasable-variant.model.js';
+export type { VariantCard, VariantCardSearch } from '#src/modules/catalog/models/variant-card.model.js';
 
-/** Class công khai duy nhất của `CatalogModule`: chỉ chứa hàm module khác (cart, checkout) cần. */
+/**
+ * Class công khai duy nhất của `CatalogModule`: chỉ chứa hàm module khác cần (cart, checkout; màn Tồn kho của
+ * `inventory` qua Port `VariantDirectory`, ADR 0035).
+ */
 @Injectable()
 export class CatalogService {
-  constructor(private readonly variants: PurchasableVariantRepository) {}
+  constructor(
+    private readonly variants: PurchasableVariantRepository,
+    private readonly variantCards: VariantCardRepository,
+  ) {}
 
   /**
    * Biến thể đang bán trong `variantIds` (Biến thể ACTIVE và Sản phẩm ACTIVE, cùng điều kiện với checkout):
@@ -31,5 +41,18 @@ export class CatalogService {
   getVariantSummaries(variantIds: string[], options?: { at?: Date }): Promise<VariantSummary[]> {
     if (variantIds.length === 0) return Promise.resolve([]);
     return this.variants.findSummaries(variantIds, options?.at ?? new Date());
+  }
+
+  /**
+   * Biến thể kèm Sản phẩm, size, màu, mọi trạng thái: `q` là chuỗi con của SKU hoặc tên Sản phẩm (không phân biệt hoa
+   * thường và dấu), `variantIds` giới hạn tập tìm. Sắp `sku` rồi `id`, phân trang trong DB.
+   */
+  searchVariantCards(query: VariantCardSearch): Promise<Paginated<VariantCard>> {
+    return this.variantCards.search(query);
+  }
+
+  /** Biến thể kèm Sản phẩm, size, màu theo id, mọi trạng thái; id không tồn tại không có trong kết quả. */
+  getVariantCards(variantIds: string[]): Promise<VariantCard[]> {
+    return this.variantCards.findByIds(variantIds);
   }
 }

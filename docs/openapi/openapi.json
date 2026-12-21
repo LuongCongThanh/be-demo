@@ -50,12 +50,23 @@
       "AdjustInventoryDto": {
         "properties": {
           "delta": {
-            "example": -5,
+            "description": "Non-zero integer; positive with RECEIPT is a stock receipt",
+            "example": 10,
             "type": "number"
           },
-          "reason": {
-            "example": "Damaged stock count",
+          "note": {
+            "description": "Required when reason is OTHER",
+            "example": "Gift for a partner",
+            "maxLength": 500,
             "type": "string"
+          },
+          "reason": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InventoryAdjustmentReason"
+              }
+            ],
+            "example": "RECEIPT"
           }
         },
         "required": [
@@ -1797,6 +1808,228 @@
         ],
         "type": "object"
       },
+      "InventoryAdjustmentReason": {
+        "enum": [
+          "RECEIPT",
+          "DAMAGED",
+          "SAMPLE",
+          "COUNT_CORRECTION",
+          "OTHER"
+        ],
+        "type": "string"
+      },
+      "InventoryLevelResponseDto": {
+        "properties": {
+          "availableQuantity": {
+            "description": "Stock minus active reservations (BR-INV-02)",
+            "example": 10,
+            "type": "number"
+          },
+          "maximumDecrease": {
+            "description": "Largest allowed decrease (BR-INV-11)",
+            "example": 10,
+            "type": "number"
+          },
+          "reservedQuantity": {
+            "example": 2,
+            "type": "number"
+          },
+          "stockQuantity": {
+            "description": "Stock (Tồn kho): sold units are already deducted",
+            "example": 12,
+            "type": "number"
+          }
+        },
+        "required": [
+          "stockQuantity",
+          "reservedQuantity",
+          "availableQuantity",
+          "maximumDecrease"
+        ],
+        "type": "object"
+      },
+      "InventoryMovementDto": {
+        "properties": {
+          "actorName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "actorUserId": {
+            "description": "Null for a movement the system created",
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "afterQuantity": {
+            "example": 10,
+            "type": "number"
+          },
+          "beforeQuantity": {
+            "example": 12,
+            "type": "number"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "note": {
+            "nullable": true,
+            "type": "string"
+          },
+          "orderId": {
+            "description": "Order of a SALE movement",
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "quantityDelta": {
+            "example": -2,
+            "type": "number"
+          },
+          "reason": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InventoryAdjustmentReason"
+              }
+            ],
+            "nullable": true
+          },
+          "sku": {
+            "example": "SHIRT-WHT-M",
+            "nullable": true,
+            "type": "string"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InventoryMovementType"
+              }
+            ]
+          },
+          "variantId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "variantId",
+          "sku",
+          "type",
+          "quantityDelta",
+          "beforeQuantity",
+          "afterQuantity",
+          "reason",
+          "note",
+          "orderId",
+          "actorUserId",
+          "actorName"
+        ],
+        "type": "object"
+      },
+      "InventoryMovementType": {
+        "enum": [
+          "RECEIPT",
+          "ADJUSTMENT",
+          "STOCK_COUNT",
+          "SALE",
+          "CANCEL_RESTOCK",
+          "RETURN_RESTOCK",
+          "RETURN_TO_SENDER"
+        ],
+        "type": "string"
+      },
+      "InventoryStockRowDto": {
+        "properties": {
+          "availableQuantity": {
+            "description": "Stock minus active reservations, never negative (BR-INV-02)",
+            "example": 10,
+            "type": "number"
+          },
+          "awaitingDispatchQuantity": {
+            "description": "Sold, not yet handed over (BR-INV-10)",
+            "example": 3,
+            "type": "number"
+          },
+          "color": {
+            "$ref": "#/components/schemas/InventoryVariantOptionDto"
+          },
+          "productId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "productName": {
+            "example": "Áo sơ mi trắng",
+            "type": "string"
+          },
+          "reservedQuantity": {
+            "example": 2,
+            "type": "number"
+          },
+          "size": {
+            "$ref": "#/components/schemas/InventoryVariantOptionDto"
+          },
+          "sku": {
+            "example": "SHIRT-WHT-M",
+            "type": "string"
+          },
+          "status": {
+            "description": "Variant status",
+            "example": "ACTIVE",
+            "type": "string"
+          },
+          "stockQuantity": {
+            "description": "Stock (Tồn kho)",
+            "example": 12,
+            "type": "number"
+          },
+          "variantId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "variantId",
+          "sku",
+          "productId",
+          "productName",
+          "status",
+          "size",
+          "color",
+          "stockQuantity",
+          "reservedQuantity",
+          "awaitingDispatchQuantity",
+          "availableQuantity"
+        ],
+        "type": "object"
+      },
+      "InventoryVariantOptionDto": {
+        "properties": {
+          "code": {
+            "example": "M",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "example": "M",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name"
+        ],
+        "type": "object"
+      },
       "LastDisablementResponseDto": {
         "properties": {
           "disabledAt": {
@@ -1988,6 +2221,42 @@
         ],
         "type": "object"
       },
+      "PaginatedInventoryMovementsDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/InventoryMovementDto"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
+      "PaginatedInventoryStockDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/InventoryStockRowDto"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
       "PaginatedProductListResponseDto": {
         "properties": {
           "data": {
@@ -2125,6 +2394,8 @@
           "PRICING_SALE_PRICE_MANAGE",
           "PRICING_VOUCHER_VIEW",
           "PRICING_VOUCHER_MANAGE",
+          "OPERATIONS_INVENTORY_VIEW",
+          "OPERATIONS_INVENTORY_MANAGE",
           "ADMINISTRATION_INTERNAL_ACCOUNT_VIEW",
           "ADMINISTRATION_INTERNAL_ACCOUNT_MANAGE",
           "ADMINISTRATION_CUSTOMER_ACCOUNT_VIEW",
@@ -3237,6 +3508,59 @@
           "invitationExpiresAt",
           "createdAt",
           "updatedAt"
+        ],
+        "type": "object"
+      },
+      "StockCountResponseDto": {
+        "properties": {
+          "actorUserId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "awaitingAtCount": {
+            "example": 3,
+            "type": "number"
+          },
+          "confirmedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "discrepancy": {
+            "example": 0,
+            "type": "number"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "onShelfAtCount": {
+            "example": 45,
+            "type": "number"
+          },
+          "physicalCount": {
+            "example": 48,
+            "type": "number"
+          },
+          "variantId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "variantId",
+          "actorUserId",
+          "physicalCount",
+          "onShelfAtCount",
+          "awaitingAtCount",
+          "discrepancy",
+          "confirmedAt",
+          "createdAt"
         ],
         "type": "object"
       },
@@ -7267,6 +7591,119 @@
         ]
       }
     },
+    "/api/v1/admin/inventory": {
+      "get": {
+        "operationId": "InventoryController_list_v1",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "example": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "example": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Part of the SKU or the product name; case and accents ignored",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "example": "ao so mi",
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only Variants whose available quantity is below this number; omitted means no filter (US-702 AC2)",
+            "in": "query",
+            "name": "availableBelow",
+            "required": false,
+            "schema": {
+              "example": 5,
+              "minimum": 0,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedInventoryStockDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List stock per Variant, searchable by SKU or product name and filterable by available quantity below a threshold",
+        "tags": [
+          "Inventory"
+        ]
+      }
+    },
     "/api/v1/admin/inventory/counts/{countId}/confirm": {
       "post": {
         "operationId": "InventoryController_confirmCount_v1",
@@ -7285,11 +7722,61 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/StockCountResponseDto"
                 }
               }
             },
             "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Stock count not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "The correction exceeds the maximum decrease"
           },
           "429": {
             "content": {
@@ -7313,6 +7800,142 @@
         ]
       }
     },
+    "/api/v1/admin/inventory/movements": {
+      "get": {
+        "operationId": "InventoryController_movements_v1",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "example": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "example": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "variantId",
+            "required": false,
+            "schema": {
+              "example": "3f8b5c1e-2d4a-4b6c-9e7f-1a2b3c4d5e6f",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Inclusive start",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "example": "2026-12-01T00:00:00.000Z",
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Exclusive end",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "example": "2027-01-01T00:00:00.000Z",
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/InventoryMovementType"
+                }
+              ],
+              "example": "SALE"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedInventoryMovementsDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the stock movement ledger, newest first, filtered by Variant, date range and type",
+        "tags": [
+          "Inventory"
+        ]
+      }
+    },
     "/api/v1/admin/inventory/{variantId}": {
       "get": {
         "operationId": "InventoryController_get_v1",
@@ -7331,11 +7954,51 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/InventoryLevelResponseDto"
                 }
               }
             },
             "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Inventory not found"
           },
           "429": {
             "content": {
@@ -7353,7 +8016,7 @@
             "bearer": []
           }
         ],
-        "summary": "Get variant inventory availability",
+        "summary": "Get the stock, reserved and available quantity of a Variant, with the largest allowed decrease",
         "tags": [
           "Inventory"
         ]
@@ -7387,11 +8050,61 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/InventoryLevelResponseDto"
                 }
               }
             },
             "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Inventory not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Delta is zero or the decrease exceeds the maximum"
           },
           "429": {
             "content": {
@@ -7409,7 +8122,7 @@
             "bearer": []
           }
         ],
-        "summary": "Adjust variant inventory with an auditable movement",
+        "summary": "Adjust the stock of a Variant with a fixed reason (RECEIPT for a stock receipt) and record a movement",
         "tags": [
           "Inventory"
         ]
@@ -7443,11 +8156,51 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/StockCountResponseDto"
                 }
               }
             },
             "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Inventory not found"
           },
           "429": {
             "content": {
@@ -14499,6 +15252,10 @@
     {
       "description": "Back-office customer accounts — list, search, view (needs ADMINISTRATION_CUSTOMER_ACCOUNT_VIEW), disable and enable (needs ADMINISTRATION_CUSTOMER_ACCOUNT_MANAGE)",
       "name": "Admin CMS — Customer Accounts"
+    },
+    {
+      "description": "Back-office stock per Variant, movement ledger, adjustments and stock counts (needs OPERATIONS_INVENTORY_VIEW to read, OPERATIONS_INVENTORY_MANAGE to change)",
+      "name": "Inventory"
     },
     {
       "description": "Liveness/readiness probes — public, readiness depends on Postgres only",

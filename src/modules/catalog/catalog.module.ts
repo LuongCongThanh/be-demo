@@ -12,6 +12,8 @@ import { FabricImageService } from '#src/modules/catalog/fabric/services/fabric-
 import { FabricService } from '#src/modules/catalog/fabric/services/fabric.service.js';
 import { FabricController } from '#src/modules/catalog/fabric/storefront/controllers/fabric.controller.js';
 import { PrismaPurchasableVariantRepository } from '#src/modules/catalog/data/prisma-purchasable-variant.repository.js';
+import { PrismaVariantCardRepository } from '#src/modules/catalog/data/prisma-variant-card.repository.js';
+import { VariantCardRepository } from '#src/modules/catalog/services/contracts/variant-card.repository.js';
 import { AdminSalePriceController } from '#src/modules/catalog/pricing/admin/controllers/admin-sale-price.controller.js';
 import { AdminSalePriceService } from '#src/modules/catalog/pricing/services/admin-sale-price.service.js';
 import { SalePriceRepository } from '#src/modules/catalog/pricing/services/contracts/sale-price.repository.js';
@@ -105,6 +107,7 @@ import { InventoryModule } from '#src/modules/inventory/inventory.module.js';
     StyleOptionService,
     StyleOptionImageService,
     PrismaPurchasableVariantRepository,
+    PrismaVariantCardRepository,
     PrismaProductRepository,
     PrismaProductStorefrontRepository,
     PrismaProductImageRepository,
@@ -116,6 +119,7 @@ import { InventoryModule } from '#src/modules/inventory/inventory.module.js';
     PrismaFabricRepository,
     PrismaStyleOptionRepository,
     { provide: PurchasableVariantRepository, useExisting: PrismaPurchasableVariantRepository },
+    { provide: VariantCardRepository, useExisting: PrismaVariantCardRepository },
     { provide: ProductRepository, useExisting: PrismaProductRepository },
     { provide: ProductStorefrontRepository, useExisting: PrismaProductStorefrontRepository },
     { provide: ProductImageRepository, useExisting: PrismaProductImageRepository },

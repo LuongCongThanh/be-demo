@@ -10,11 +10,11 @@ blocked-by: []
 
 > Gộp ngày 2026-12-15: Ticket 74 (cùng module, phạm vi nhỏ).
 >
-> Tách ngày 2026-12-21: phần `inventory.controller.ts` chuyển sang [Ticket 51](51-order-stock-movements-and-inventory-history.md#phần-gộp-từ-ticket-73-variantid-và-countid-không-phải-uuid) vì 51 sửa cùng controller ([map COD quyết định 15](../../initiatives/five-day-cod-slice/map.md)). Ticket này chỉ còn phần `identity`, không sửa chung file với ticket đang mở nào, nên làm xen giữa được khi chờ review.
+> Tách ngày 2026-12-21: phần `inventory.controller.ts` chuyển sang [Ticket 51](../done/51-order-stock-movements-and-inventory-history.md#phần-gộp-từ-ticket-73-variantid-và-countid-không-phải-uuid) vì 51 sửa cùng controller ([map COD quyết định 15](../../initiatives/five-day-cod-slice/map.md)). Ticket này chỉ còn phần `identity`, không sửa chung file với ticket đang mở nào, nên làm xen giữa được khi chờ review.
 
 **Blocked by:** —
 
-**Nguồn:** phát hiện ở ticket [62](../done/62-identity-e2e-gaps.md); cùng loại lỗi với [72](105-remove-guest-checkout.md) và phần inventory ở [51](51-order-stock-movements-and-inventory-history.md).
+**Nguồn:** phát hiện ở ticket [62](../done/62-identity-e2e-gaps.md); cùng loại lỗi với [72](105-remove-guest-checkout.md) và phần inventory ở [51](../done/51-order-stock-movements-and-inventory-history.md).
 
 **Lỗi:** `PATCH /me/addresses/not-a-uuid` và `DELETE /me/addresses/not-a-uuid` trả 500: `me.controller.ts` không có `ParseUUIDPipe` cho `addressId`.
 

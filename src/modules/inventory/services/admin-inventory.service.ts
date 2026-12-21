@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ConflictError, NotFoundError } from '#src/common/errors/business-errors.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import { InventoryRepository } from '#src/modules/inventory/services/contracts/inventory.repository.js';
-import type { InventoryLevel } from '#src/modules/inventory/models/inventory.model.js';
+import { adjustmentMovementType, type AdjustmentReason, type InventoryLevel } from '#src/modules/inventory/models/inventory.model.js';
 
 @Injectable()
 export class AdminInventoryService {
@@ -15,7 +15,7 @@ export class AdminInventoryService {
     return this.availability(await this.requireLevel(variantId));
   }
 
-  async adjust(variantId: string, actorUserId: string, dto: { delta: number; reason: string }) {
+  async adjust(variantId: string, actorUserId: string, dto: { delta: number; reason: AdjustmentReason; note?: string }) {
     if (!Number.isInteger(dto.delta) || dto.delta === 0) {
       // 409 is kept on purpose to preserve the existing status (refactor-only).
       throw new ConflictError('Delta must be a non-zero integer');
@@ -32,8 +32,11 @@ export class AdminInventoryService {
       await this.inventory.setQuantity(variantId, afterQuantity);
       await this.inventory.addMovement({
         variantId,
+        type: adjustmentMovementType(dto.reason),
         actorUserId,
         reason: dto.reason,
+        note: dto.note ?? null,
+        orderId: null,
         quantityDelta: dto.delta,
         beforeQuantity: inventory.quantity,
         afterQuantity,
@@ -97,8 +100,11 @@ export class AdminInventoryService {
       await this.inventory.setQuantity(count.variantId, inventory.quantity + delta);
       await this.inventory.addMovement({
         variantId: count.variantId,
+        type: 'STOCK_COUNT',
         actorUserId,
-        reason: `Stock count confirmation ${count.id}`,
+        reason: 'COUNT_CORRECTION',
+        note: `Stock count confirmation ${count.id}`,
+        orderId: null,
         quantityDelta: delta,
         beforeQuantity: inventory.quantity,
         afterQuantity: inventory.quantity + delta,
@@ -116,11 +122,13 @@ export class AdminInventoryService {
   }
 
   private availability(inventory: { quantity: number; reservedQuantity: number }) {
+    // BR-INV-02: Số lượng bán được không bao giờ âm; cũng là mức giảm tối đa (BR-INV-11).
+    const available = Math.max(0, inventory.quantity - inventory.reservedQuantity);
     return {
-      onShelfQuantity: inventory.quantity,
+      stockQuantity: inventory.quantity,
       reservedQuantity: inventory.reservedQuantity,
-      availableQuantity: inventory.quantity - inventory.reservedQuantity,
-      maximumDecrease: Math.max(0, inventory.quantity - inventory.reservedQuantity),
+      availableQuantity: available,
+      maximumDecrease: available,
     };
   }
 }

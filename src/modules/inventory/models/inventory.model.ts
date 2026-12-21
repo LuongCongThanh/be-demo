@@ -34,11 +34,35 @@ export interface StockCountConfirmation {
   confirmedAt: Date;
 }
 
-/** Một dòng sổ biến động tồn kho (chỉ thêm). */
+/** Loại một dòng sổ biến động (11-database §4.5). */
+export const INVENTORY_MOVEMENT_TYPES = [
+  'RECEIPT',
+  'ADJUSTMENT',
+  'STOCK_COUNT',
+  'SALE',
+  'CANCEL_RESTOCK',
+  'RETURN_RESTOCK',
+  'RETURN_TO_SENDER',
+] as const;
+export type InventoryMovementType = (typeof INVENTORY_MOVEMENT_TYPES)[number];
+
+/** Lý do cố định của Điều chỉnh tồn kho (US-701 AC2); `OTHER` bắt buộc kèm ghi chú. */
+export const ADJUSTMENT_REASONS = ['RECEIPT', 'DAMAGED', 'SAMPLE', 'COUNT_CORRECTION', 'OTHER'] as const;
+export type AdjustmentReason = (typeof ADJUSTMENT_REASONS)[number];
+
+/** Loại movement của một lần Điều chỉnh tồn kho: Nhập kho là lý do `RECEIPT`, mọi lý do khác là `ADJUSTMENT`. */
+export function adjustmentMovementType(reason: AdjustmentReason): InventoryMovementType {
+  return reason === 'RECEIPT' ? 'RECEIPT' : 'ADJUSTMENT';
+}
+
+/** Một dòng sổ biến động tồn kho (chỉ thêm). `actorUserId` null khi hệ thống tạo (bán hàng khi đặt đơn). */
 export interface NewInventoryMovement {
   variantId: string;
-  actorUserId: string;
-  reason: string;
+  type: InventoryMovementType;
+  actorUserId: string | null;
+  reason: AdjustmentReason | null;
+  note: string | null;
+  orderId: string | null;
   quantityDelta: number;
   beforeQuantity: number;
   afterQuantity: number;

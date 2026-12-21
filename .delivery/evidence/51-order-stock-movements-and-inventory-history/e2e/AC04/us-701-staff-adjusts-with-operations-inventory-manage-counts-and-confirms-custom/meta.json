@@ -1,0 +1,11 @@
+{
+  "ac": "AC04",
+  "test": "US-701: Staff adjusts with OPERATIONS_INVENTORY_MANAGE, counts and confirms; Customer is 403 [TC-INV-004]",
+  "title": "US-701: Staff adjusts with OPERATIONS_INVENTORY_MANAGE, counts and confirms; Customer is 403 [TC-INV-004]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-21T06:46:40.861Z"
+}

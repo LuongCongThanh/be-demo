@@ -1,3 +1,5 @@
+import type { Paginated } from '#src/common/pagination/paginate.js';
+import type { InventoryMovement, MovementQuery } from '#src/modules/inventory/models/inventory-overview.model.js';
 import type {
   InventoryLevel,
   NewInventoryMovement,
@@ -18,9 +20,15 @@ export abstract class InventoryRepository {
   abstract decrementIfSufficient(variantId: string, quantity: number, reservedQuantity: number): Promise<boolean>;
   abstract addMovement(movement: NewInventoryMovement): Promise<void>;
   abstract sumAwaitingQuantity(variantId: string): Promise<number>;
+  /** Tổng Hàng chờ xuất theo Biến thể; Biến thể không có hàng chờ không có khoá. */
+  abstract sumAwaitingQuantities(variantIds: string[]): Promise<Map<string, number>>;
   abstract addAwaitingDispatch(orderId: string, lines: StockLine[]): Promise<void>;
   abstract createStockCount(count: NewStockCount): Promise<StockCount>;
   abstract findStockCount(id: string): Promise<StockCount | null>;
   /** Xác nhận phiếu nếu còn `confirmedAt IS NULL`; trả `null` khi phiếu đã được xác nhận trước đó. */
   abstract confirmStockCount(id: string, confirmation: StockCountConfirmation): Promise<StockCount | null>;
+  /** Id Biến thể có Số lượng bán được (không âm) nhỏ hơn `threshold`. */
+  abstract findVariantIdsAvailableBelow(threshold: number): Promise<string[]>;
+  /** Sổ biến động theo bộ lọc, mới nhất trước (tie-breaker `id`), phân trang trong DB. */
+  abstract findMovements(query: MovementQuery): Promise<Paginated<InventoryMovement>>;
 }

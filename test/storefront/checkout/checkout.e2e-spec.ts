@@ -53,6 +53,7 @@ describe('Checkout — COD (e2e)', () => {
       select: { id: true },
     });
     const orderIds = orders.map(({ id }) => id);
+    await prisma.inventoryMovement.deleteMany({ where: { orderId: { in: orderIds } } });
     await prisma.awaitingDispatchItem.deleteMany({ where: { orderId: { in: orderIds } } });
     await prisma.voucherUsage.deleteMany({ where: { orderId: { in: orderIds } } });
     await vouchers.cleanup();
@@ -208,7 +209,7 @@ describe('Checkout — COD (e2e)', () => {
       await request(server())
         .post(`/api/v1/admin/inventory/${variantId}/adjust`)
         .set(auth(adminToken))
-        .send({ delta: -4, reason: 'Damaged after quote' })
+        .send({ delta: -4, reason: 'DAMAGED', note: 'Damaged after quote' })
         .expect(201);
 
       await expectRefused(quote.quoteId, variantId, 409);

@@ -1,0 +1,345 @@
+{
+  "acs": [
+    {
+      "id": "AC01",
+      "traits": [
+        "business-rule",
+        "multi-condition"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "decision-table"
+      ],
+      "techniqueChecks": {
+        "decision-table": {
+          "conditions": [
+            "allLinesInStock",
+            "lineCount"
+          ],
+          "rules": [
+            {
+              "when": {
+                "allLinesInStock": true,
+                "lineCount": 2
+              },
+              "outcome": "two SALE movements with orderId, negative delta, before/after, null actor"
+            },
+            {
+              "when": {
+                "allLinesInStock": true,
+                "lineCount": 1
+              },
+              "outcome": "one SALE movement"
+            },
+            {
+              "when": {
+                "allLinesInStock": false,
+                "lineCount": 2
+              },
+              "outcome": "409, no movement and no stock change"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "a COD order of two variants writes exactly two SALE movements",
+        "an order refused for insufficient stock writes no movement"
+      ]
+    },
+    {
+      "id": "AC02",
+      "traits": [
+        "endpoint-change"
+      ],
+      "layers": [
+        "service-contract"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "existing checkout e2e still pass and the checkout part of openapi.json is unchanged"
+      ]
+    },
+    {
+      "id": "AC03",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "ADR 0035 records the port decision before code"
+      ]
+    },
+    {
+      "id": "AC04",
+      "traits": [
+        "validation",
+        "multi-condition",
+        "endpoint-change"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "decision-table",
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "decision-table": {
+          "conditions": [
+            "reason",
+            "notePresent"
+          ],
+          "rules": [
+            {
+              "when": {
+                "reason": "OTHER",
+                "notePresent": false
+              },
+              "outcome": "400"
+            },
+            {
+              "when": {
+                "reason": "OTHER",
+                "notePresent": true
+              },
+              "outcome": "201, type ADJUSTMENT"
+            },
+            {
+              "when": {
+                "reason": "RECEIPT",
+                "notePresent": false
+              },
+              "outcome": "201, type RECEIPT"
+            },
+            {
+              "when": {
+                "reason": "DAMAGED",
+                "notePresent": false
+              },
+              "outcome": "201, type ADJUSTMENT"
+            }
+          ]
+        },
+        "equivalence-partition": {
+          "valid": [
+            "RECEIPT",
+            "DAMAGED",
+            "SAMPLE",
+            "COUNT_CORRECTION",
+            "OTHER"
+          ],
+          "invalid": [
+            "free text",
+            "missing reason"
+          ]
+        }
+      },
+      "cases": [
+        "a reason outside the list is 400",
+        "OTHER without note is 400",
+        "Staff can adjust",
+        "a confirmed count writes STOCK_COUNT with COUNT_CORRECTION"
+      ]
+    },
+    {
+      "id": "AC05",
+      "traits": [
+        "endpoint-change"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "GET and adjust return stockQuantity and maximumDecrease, no onShelfQuantity"
+      ]
+    },
+    {
+      "id": "AC06",
+      "traits": [
+        "business-rule",
+        "numeric-boundary",
+        "endpoint-change"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "boundary-value",
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "boundary-value": [
+          {
+            "variable": "availableQuantity vs availableBelow=5",
+            "points": [
+              "4",
+              "5",
+              "6"
+            ]
+          }
+        ],
+        "equivalence-partition": {
+          "valid": [
+            "q by SKU part",
+            "q by product name with accents",
+            "q by name without accents"
+          ],
+          "invalid": [
+            "availableBelow negative",
+            "limit 101"
+          ]
+        }
+      },
+      "cases": [
+        "available 4 is listed under 5, 5 is not",
+        "reserved stock lowers the available quantity",
+        "awaiting dispatch comes from a real COD order",
+        "pages do not repeat or skip rows"
+      ]
+    },
+    {
+      "id": "AC07",
+      "traits": [
+        "endpoint-change"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "filter variantId",
+            "from inclusive",
+            "to exclusive",
+            "filter type"
+          ],
+          "invalid": [
+            "variantId not a UUID",
+            "from not a date-time"
+          ]
+        }
+      },
+      "cases": [
+        "the ledger has adjust, stock count and COD order movements",
+        "filters by variantId, date range and type",
+        "actorName is filled and null for SALE"
+      ]
+    },
+    {
+      "id": "AC08",
+      "traits": [
+        "business-rule",
+        "endpoint-change"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "Admin",
+            "Staff"
+          ],
+          "invalid": [
+            "no token",
+            "Customer"
+          ]
+        }
+      },
+      "cases": [
+        "Staff has both inventory permissions",
+        "401 without token",
+        "403 for Customer"
+      ]
+    },
+    {
+      "id": "AC09",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "overview service tested with fake ports"
+      ]
+    },
+    {
+      "id": "AC10",
+      "traits": [
+        "endpoint-change"
+      ],
+      "layers": [
+        "service-contract"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "openapi.json matches openapi:write",
+        "contract report lists no uncovered new operation"
+      ]
+    },
+    {
+      "id": "AC11",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "inventory.md and traceability rows updated"
+      ]
+    },
+    {
+      "id": "AC12",
+      "traits": [
+        "endpoint-change"
+      ],
+      "layers": [
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "UUID"
+          ],
+          "invalid": [
+            "not-a-uuid"
+          ]
+        }
+      },
+      "cases": [
+        "four existing routes and /movements?variantId return 400 for a non-UUID"
+      ]
+    }
+  ]
+}

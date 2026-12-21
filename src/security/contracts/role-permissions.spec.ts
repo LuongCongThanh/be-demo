@@ -5,7 +5,7 @@ import { ADMIN_PERMISSIONS, STAFF_PERMISSIONS, permissionsOf } from '#src/securi
 /**
  * Ma trận back-office ở docs/canonical/business/02-actors-permissions.md §3.2, ánh xạ sang enum `Permission`
  * đang có. Mỗi dòng "—" của Quản lý shop là một Quyền `STAFF` không có. Dòng ✅ chưa có route/Quyền (đơn
- * hàng, kiểm kê...) thêm vào đây khi ticket tương ứng thêm Quyền (53, 65).
+ * hàng) thêm vào đây khi ticket tương ứng thêm Quyền (53).
  */
 const STAFF_DENIED_BY_MATRIX: ReadonlyArray<[row: string, permission: Permission]> = [
   ['Tạo, sửa, ẩn Sản phẩm và Biến thể', Permission.CATALOG_PRODUCT_MANAGE],
@@ -25,6 +25,8 @@ const STAFF_GRANTED = [
   Permission.CATALOG_CATEGORY_VIEW,
   Permission.CATALOG_PRODUCT_OPTION_VIEW,
   Permission.CATALOG_PRODUCT_VIEW,
+  Permission.OPERATIONS_INVENTORY_VIEW,
+  Permission.OPERATIONS_INVENTORY_MANAGE,
   Permission.ADMINISTRATION_CUSTOMER_ACCOUNT_VIEW,
   Permission.ADMINISTRATION_CUSTOMER_ACCOUNT_MANAGE,
 ];
@@ -41,6 +43,17 @@ describe('role permissions', () => {
       expect(permissionsOf('ADMIN')).toContain(permission);
       expect(permissionsOf('CUSTOMER')).not.toContain(permission);
     }
+  });
+
+  it.each([
+    ['Nhập kho, điều chỉnh Tồn kho (có ghi lý do)', Permission.OPERATIONS_INVENTORY_MANAGE],
+    ['Kiểm kê', Permission.OPERATIONS_INVENTORY_MANAGE],
+    ['Nhập kho, điều chỉnh Tồn kho (có ghi lý do)', Permission.OPERATIONS_INVENTORY_VIEW],
+    ['Kiểm kê', Permission.OPERATIONS_INVENTORY_VIEW],
+  ])('US-701, US-702, US-703: STAFF and ADMIN hold the permission of the ✅ row "%s" (%s), CUSTOMER does not', (_row, permission) => {
+    expect(permissionsOf('STAFF')).toContain(permission);
+    expect(permissionsOf('ADMIN')).toContain(permission);
+    expect(permissionsOf('CUSTOMER')).not.toContain(permission);
   });
 
   it('STAFF holds exactly the read permissions it needs to operate the shop', () => {

@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "BR-INV-02: returns stock, reserved, available and maximum decrease; 404 without a stock row; 401, 403 Customer, 200 Staff [TC-INV-005]",
+  "title": "BR-INV-02: returns stock, reserved, available and maximum decrease; 404 without a stock row; 401, 403 Customer, 200 Staff [TC-INV-005]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-21T06:46:40.861Z"
+}

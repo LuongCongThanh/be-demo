@@ -1,0 +1,11 @@
+{
+  "ac": "AC12",
+  "test": "a variantId or countId that is not a UUID is 400, never a server error [TC-INV-006]",
+  "title": "a variantId or countId that is not a UUID is 400, never a server error [TC-INV-006]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-21T06:46:40.861Z"
+}

@@ -77,9 +77,9 @@ Code: `GET` cần `CATALOG_PRODUCT_VIEW`, ba route ghi cần `CATALOG_PRODUCT_MA
 
 #### Lỗi tìm thấy
 
-| Task                                                                                                                            | Route và input                                                                       | Thực tế | Đúng         |
-| ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------- | ------------ |
-| [73 → 51](../todo/51-order-stock-movements-and-inventory-history.md#phần-gộp-từ-ticket-73-variantid-và-countid-không-phải-uuid) | `GET /admin/inventory/not-a-uuid`, `/adjust`, `/counts`, `counts/not-a-uuid/confirm` | 500     | 404 hoặc 400 |
+| Task                                                                                                                    | Route và input                                                                       | Thực tế | Đúng         |
+| ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------- | ------------ |
+| [73 → 51](51-order-stock-movements-and-inventory-history.md#phần-gộp-từ-ticket-73-variantid-và-countid-không-phải-uuid) | `GET /admin/inventory/not-a-uuid`, `/adjust`, `/counts`, `counts/not-a-uuid/confirm` | 500     | 404 hoặc 400 |
 
 #### Kiểm tra
 

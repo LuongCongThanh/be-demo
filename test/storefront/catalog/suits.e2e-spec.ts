@@ -36,6 +36,7 @@ describe('Storefront — suit detail, cart and COD (e2e)', () => {
 
   afterAll(async () => {
     const orderIds = (await prisma.order.findMany({ where: { quoteId: { in: quoteIds } }, select: { id: true } })).map(({ id }) => id);
+    await prisma.inventoryMovement.deleteMany({ where: { orderId: { in: orderIds } } });
     await prisma.awaitingDispatchItem.deleteMany({ where: { orderId: { in: orderIds } } });
     await prisma.orderItem.deleteMany({ where: { orderId: { in: orderIds } } });
     await prisma.order.deleteMany({ where: { id: { in: orderIds } } });
