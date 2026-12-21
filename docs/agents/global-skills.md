@@ -38,6 +38,10 @@ The base skill `delivering-tickets` and its companions install with their own co
 
 A plugin can ship its own skill under a name in this list, shown with the plugin's prefix (`superpowers:systematic-debugging`, `agentic-awesome-skills:verification-before-completion`, `mattpocock-skills:tdd`). Use the unprefixed skill, installed from the source above; if only a prefixed copy exists, install the unprefixed one first. Never mix a competing family into a step the workflow already covers (for example Superpowers `writing-plans`, `executing-plans`, `test-driven-development`).
 
+## Limits on what a skill may do
+
+`prisma-cli`: run a Prisma command that writes to a database (`db execute`, `db push`, `db seed`, `migrate dev`, `migrate reset`, `migrate deploy`) only after the user approves that command in the current turn; Prisma's own consent check covers only the reset and data-loss flags. Read the connection string from neither `.env` nor the environment: to check that a database works, run `npx prisma migrate status` and read its result.
+
 ## Changing the list
 
 Add, remove or move a skill → edit this file and every instruction that names it in the same change. Skills are not pinned: `npx skills update -g` takes the latest upstream version, so read a skill's changes when an update changes how a workflow behaves.
