@@ -2,7 +2,7 @@
 name: delivering-tickets-be-demo
 description: Deliver or resume one be-demo ticket end to end, spec through PR, by running the shared delivering-tickets skill with this repository's rules on top. Use it instead of delivering-tickets whenever the user names a ticket to work on in this repository ("làm ticket 104", "làm tiếp #45", "deliver docs/supporting/plan/tasks/todo/<file>.md"). A code review with no ticket to deliver is out of scope.
 argument-hint: <ticket-url-or-key-or-file> [spec|plan|code|test-real|verify|review|ship|done] [--lite|--full] [--onboard] | --update
-version: 0.2.5
+version: 0.2.6
 ---
 
 # delivering-tickets-be-demo
@@ -41,9 +41,13 @@ The **base** skill `delivering-tickets` holds the whole flow: phases, gates, sta
 
 **PR (phase 6, `git.flow: "pr"`).** Title type follows the code, never `docs` or `test`: the PR carries `.delivery/` files, which `scripts/git-policy.mjs` counts as code. Body and its check follow `docs/agents/git-flow.md` §6. CI's `pr-policy` (R12–R16) checks the branch, the commits and the ticket file; R16 warns while the ticket is not `done`: the base's closing commit clears it, and only a PR that delivers part of the ticket keeps it.
 
+- Before the first GitHub write, `gh auth status` must show the account the user intends; otherwise stop and ask.
+
 **Guards.** The project's Husky hooks (commit-msg, pre-commit, pre-push) are the guards, so config `guards.gitHooks` is empty: leave `dt install-hooks` and the base's agent hooks uninstalled (`.delivery/onboarding.md` §4). `dt onboard --verify` reports `FAIL block` for `CLAUDE.md` and `.github/copilot-instructions.md`; that is expected, both read the block in `AGENTS.md`.
 
-**Verification by path.** Config `gate.verification` makes `script:tooling-tests` required when `scripts/` or `.husky/` changes, `script:agents` when a skill or agent config changes, and `script:e2e-contract-report` when a controller or DTO changes; each runs only then.
+**Verification by path.** Config `gate.verification` makes `script:tooling-tests` required when `scripts/` or `.husky/` changes, and `script:e2e-contract-report` when a controller or DTO changes; each runs only then.
+
+**Skills.** The companions and every other third-party skill are installed globally, not in this repository: names, sources and the install command are in `docs/agents/global-skills.md`. A skill the flow needs is missing → install it from there and ask the user to restart the session.
 
 **Local database.** `db-seed` and `db-sync` (config `projectScripts`) write the local database: ask before each run.
 
@@ -55,4 +59,4 @@ Sort each lesson by where it belongs (base ADR 0006):
 - A be-demo rule the flow must follow → this file, with a `CHANGELOG.md` entry and a version bump.
 - A flaw in the flow that any project would hit → an issue or PR on `LuongCongThanh/delivery-ticket`; it reaches this repository through `dt update`.
 
-Edit this skill only under `.agents/skills/`; `npm run agents:sync` mirrors it to `.claude/skills/` and `.github/skills/`.
+Edit this skill only under `.agents/skills/` (Codex, Copilot), then copy the folder over `.claude/skills/delivering-tickets-be-demo/` (Claude Code) in the same commit: nothing else keeps the two copies identical.

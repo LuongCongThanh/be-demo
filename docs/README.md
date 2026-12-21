@@ -48,7 +48,7 @@ Trong nội dung, **[Giả định · kiểm chứng: …]** đánh dấu điề
 ```text
 docs/
 ├── README.md
-├── agents/             # execution workflow, flows/, workflows/, issue tracker, code review
+├── agents/             # execution workflow, global skills, workflows/, issue tracker, code review
 ├── canonical/          # TÀI LIỆU CHÍNH THỐNG
 │   ├── adr/            # quyết định đã chấp nhận
 │   ├── architecture/   # 7 tài liệu hệ thống, 12 tài liệu module, README chung
@@ -69,6 +69,6 @@ docs/
 - [`openapi/openapi.json`](openapi/openapi.json) là API Contract, nằm ngoài hai nhóm. Workflow tag Contract Version (`openapi-version.yml`) và client bên ngoài (CMS, Storefront, pin theo tag `openapi-vX.Y.Z`) đọc đúng đường dẫn này; không di chuyển. Repo là độc lập: [ADR 0028](canonical/adr/0028-standalone-repository.md).
 - `canonical/business/` là nguồn ưu tiên khi mâu thuẫn với `canonical/architecture/`, `canonical/adr/` hoặc `canonical/conventions/`.
 - `canonical/architecture/` gồm 7 tài liệu hệ thống và 12 tài liệu module trong `modules/`; một [mục lục chung](canonical/architecture/README.md) hướng dẫn đọc. Số đầu tên file là mã chủ đề, không đánh lại số khi gộp.
-- `agents/` có thư mục con `flows/` (flow dùng chung `feature`, `ship`) và `workflows/` (adapter theo nền tảng); xem [ADR 0014](canonical/adr/0014-shared-agent-flow-native-adapters.md).
+- `agents/` có `global-skills.md` (danh sách skill cài toàn cục, kèm lệnh cài) và thư mục con `workflows/` (adapter theo nền tảng); xem [ADR 0034](canonical/adr/0034-global-third-party-skills.md).
 - `supporting/reports/` chia theo loại báo cáo: `module/` (báo cáo hiện trạng một module), `retro/` (retrospective) và `audit/` (kiểm tra một phần của repo). Vòng đời báo cáo theo [docs-structure](agents/docs-structure.md#loại-tài-liệu).
 - Ticket 29 (tạm dừng) vẫn là thư mục có `issues/` tới khi được chia thành nhiều Ticket; mọi Ticket khác là một file ([plan/README](supporting/plan/README.md#cấu-trúc)).

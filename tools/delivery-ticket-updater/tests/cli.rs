@@ -126,10 +126,6 @@ fn create_project(temp: &TempDir, overlay_version: &str, base_version: &str) -> 
         &overlay.join("CHANGELOG.md"),
         &overlay_changelog(overlay_version),
     );
-    write(
-        &project.join("package.json"),
-        r#"{"scripts":{"agents:sync":"echo sync","agents:check":"echo check"}}"#,
-    );
     commit_all(&project, "initial project");
     project
 }
@@ -276,6 +272,19 @@ fn apply_updates_base_and_overlay_when_base_version_changes() {
     .expect("read changelog");
     assert!(changelog.contains("## 0.2.4"));
     assert!(changelog.contains("delivering-tickets 0.6.0"));
+
+    let claude = fixture.project.join(".claude/skills/delivering-tickets-be-demo");
+    for name in ["SKILL.md", "CHANGELOG.md"] {
+        let copy = fs::read_to_string(claude.join(name)).expect("read Claude copy");
+        let source = fs::read_to_string(
+            fixture
+                .project
+                .join(".agents/skills/delivering-tickets-be-demo")
+                .join(name),
+        )
+        .expect("read overlay source");
+        assert_eq!(copy, source, "{name} copied to .claude/skills");
+    }
 }
 
 #[test]

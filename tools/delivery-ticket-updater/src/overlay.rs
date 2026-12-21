@@ -36,6 +36,31 @@ pub fn update(project_root: &Path, base_version: &Version) -> Result<(), String>
     Ok(())
 }
 
+/// Claude Code reads only `.claude/skills/`, so the overlay is copied there from `.agents/skills/`.
+pub fn copy_to_claude(project_root: &Path) -> Result<(), String> {
+    let source = project_root
+        .join(".agents")
+        .join("skills")
+        .join("delivering-tickets-be-demo");
+    let target = project_root
+        .join(".claude")
+        .join("skills")
+        .join("delivering-tickets-be-demo");
+    fs::create_dir_all(&target)
+        .map_err(|error| format!("cannot create {}: {error}", target.display()))?;
+    let entries = fs::read_dir(&source)
+        .map_err(|error| format!("cannot read {}: {error}", source.display()))?;
+    for entry in entries {
+        let entry = entry.map_err(|error| format!("cannot read {}: {error}", source.display()))?;
+        if entry.path().is_file() {
+            fs::copy(entry.path(), target.join(entry.file_name())).map_err(|error| {
+                format!("cannot copy {} to {}: {error}", entry.path().display(), target.display())
+            })?;
+        }
+    }
+    Ok(())
+}
+
 fn read_version(path: &Path) -> Result<Version, String> {
     let text = fs::read_to_string(path)
         .map_err(|error| format!("cannot read {}: {error}", path.display()))?;

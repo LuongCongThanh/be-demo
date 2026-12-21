@@ -5,12 +5,12 @@ This file is a quick-start summary. The linked sources are canonical: when this 
 ## Repository workflow
 
 - Follow root [`AGENTS.md`](../AGENTS.md) for repository policy and [`docs/agents/execution-workflow.md`](../docs/agents/execution-workflow.md) for analysis, implementation, docs, Git, and GitHub work.
-- Use project skills from `.github/skills/` and file-scoped rules from `.github/instructions/`.
+- Use the project skill `delivering-tickets-be-demo` from `.agents/skills/`, the global skills listed in [`docs/agents/global-skills.md`](../docs/agents/global-skills.md), and file-scoped rules from `.github/instructions/`.
 - For Copilot-specific behavior, follow [`docs/agents/workflows/copilot.md`](../docs/agents/workflows/copilot.md).
 - Read `GLOSSARY.md`, then business rules under `docs/canonical/business/`, architecture under `docs/canonical/architecture/`, ADRs, and conventions in `docs/canonical/conventions/` before changing a domain behavior. Resource-specific implementation status belongs in `docs/canonical/architecture/modules/<module>.md`.
 - Before a code review, follow the read-only review policy in [`AGENTS.md`](../AGENTS.md#shared-ai-code-review).
 - Repository hooks are registered once in `.claude/settings.json`; do not add `.github/hooks/*.json`.
-- Shared agent configuration must stay mirrored. Run `npm run agents:check` after changing skills, rules, hooks, or MCP configuration.
+- Shared agent configuration is mirrored by hand: change every copy of a skill, rule, hook, or MCP server in the same commit ([`AGENTS.md`](../AGENTS.md#agent-configuration-synchronization)).
 
 ## Setup and commands
 
@@ -45,7 +45,6 @@ PostgreSQL is local in the documented setup, not started by Docker Compose. The 
 | Architecture boundary lint        | `npm run lint:boundaries:check`                                                            |
 | Convention/OpenAPI/secrets checks | `npm run conventions:check`, `npm run swagger:check`, `npm run secrets:check`              |
 | Prisma Client                     | `npm run prisma:generate`                                                                  |
-| Agent configuration               | `npm run agents:check`                                                                     |
 
 E2E tests require a running PostgreSQL database and normally use the seeded database; test app overrides throttling, email/image/Google adapters, and uses `test/support/create-test-app.ts`.
 

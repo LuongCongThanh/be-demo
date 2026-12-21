@@ -39,5 +39,5 @@ source ~/.zshrc
 - Nếu local base skill đã ở cùng commit, exit với `UP TO DATE`.
 - Nếu base skill hoặc project overlay có dirty changes, từ chối update.
 - Khi base `version` thay đổi, bump overlay patch version, cập nhật changelog,
-  sync mirror và chạy `npm run agents:check`.
+  rồi chép overlay sang `.claude/skills/`.
 - Khi chỉ commit thay đổi mà base `version` giữ nguyên, không bump overlay.

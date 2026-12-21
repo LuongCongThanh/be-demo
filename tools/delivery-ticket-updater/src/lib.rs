@@ -1,6 +1,5 @@
 mod cli;
 mod git;
-mod npm;
 mod overlay;
 mod version;
 
@@ -41,7 +40,6 @@ where
         &[
             ".agents/skills/delivering-tickets-be-demo",
             ".claude/skills/delivering-tickets-be-demo",
-            ".github/skills/delivering-tickets-be-demo",
         ],
     )?;
 
@@ -57,9 +55,8 @@ where
 
     if old_base_version != new_base_version {
         overlay::update(&config.project_root, &new_base_version)?;
-        npm::run(&config.project_root, "agents:sync")?;
+        overlay::copy_to_claude(&config.project_root)?;
     }
-    npm::run(&config.project_root, "agents:check")?;
 
     println!("UPDATED {local_head} -> {remote_head}");
     Ok(())

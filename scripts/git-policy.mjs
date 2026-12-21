@@ -171,7 +171,7 @@ export function needsE2e(files) {
 }
 
 // Files outside TOOLING_PATH that the tooling specs read.
-const TOOLING_INPUT = /^\.github\/(pull_request_template\.md|(skills|instructions|hooks)\/)/;
+const TOOLING_INPUT = /^\.github\/(pull_request_template\.md|(instructions|hooks)\/)/;
 // Root config (package.json, lockfile, tsconfig, .nvmrc, ...) and the CI workflow itself can affect every job.
 const affectsEveryJob = (path) => path === '.github/workflows/ci.yml' || (!path.includes('/') && changeGroupOf(path) === 'code');
 

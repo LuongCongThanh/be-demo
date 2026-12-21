@@ -246,7 +246,7 @@ test('ciScope turns on only the jobs that the changed files can affect', () => {
   // Read by the hook specs.
   assert.deepEqual(ciScope(['.github/pull_request_template.md']), { ...none, tooling: true });
   // Symlinked or copied skill mirrors and agent rules, Markdown included.
-  assert.deepEqual(ciScope(['.github/skills/tdd/SKILL.md']), { ...none, tooling: true });
+  assert.deepEqual(ciScope(['.github/instructions/api-conventions.instructions.md']), { ...none, tooling: true });
   assert.deepEqual(ciScope(['.claude/rules/git-workflow.md']), { ...none, tooling: true });
   // Root config and the CI workflow itself can affect every job.
   for (const file of ['package.json', 'package-lock.json', 'tsconfig.json', '.nvmrc', '.github/workflows/ci.yml']) {

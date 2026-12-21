@@ -14,11 +14,11 @@
 
 Với Claude Code, skill của plugin có thể gọi theo dạng `/mattpocock-skills:<skill>`. Skill `user-invoked` cần được gọi trực tiếp; skill `model-invocable` có thể được agent tự chọn khi phù hợp. Skill misc và in-progress không nằm trong plugin, cần cài riêng ở mức global bằng `npx skills@latest add mattpocock/skills --skill=<tên> -g`. Skill của repo thì theo quy trình trong `AGENTS.md`.
 
-Skill được cài trong repo dùng được ở cả ba agent: gọi `/<skill>` trong Claude Code và Copilot, `$<skill>` trong Codex. Skill global chỉ có trên máy đã cài. `claude-handoff` và `git-guardrails-claude-code` chỉ dành cho Claude Code.
+Skill cài toàn cục theo `docs/agents/global-skills.md` dùng được ở cả ba agent: gọi `/<skill>` trong Claude Code và Copilot, `$<skill>` trong Codex. Máy chưa cài thì chưa có. `claude-handoff` và `git-guardrails-claude-code` chỉ dành cho Claude Code.
 
 ## Thay đổi trên `main` sau 1.3.2
 
-Plugin 1.3.2 chưa có các thay đổi này. Những skill được cài trong repo (xem `skills-lock.json`) đã có thay đổi tương ứng.
+Plugin 1.3.2 chưa có các thay đổi này. Bản cài toàn cục bằng `npx skills` (xem `docs/agents/global-skills.md`) đã có thay đổi tương ứng.
 
 **Thêm, đổi tên, gỡ bỏ**
 
@@ -50,7 +50,7 @@ Plugin 1.3.2 chưa có các thay đổi này. Những skill được cài trong 
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | Chốt yêu cầu cho feature ecommerce     | `grill-with-docs` làm rõ lựa chọn, thuật ngữ và quyết định; sau đó ghi glossary/ADR khi cần.                  |
 | Chia feature lớn thành công việc       | `to-spec` tạo spec; `to-tickets` tạo các lát cắt dọc và ghi rõ blocker.                                       |
-| Implement ticket đã rõ                 | `implement` làm theo TDD tại public seam, chạy kiểm tra; chỉ commit khi được yêu cầu, review đầy đủ ở `ship`. |
+| Implement ticket đã rõ                 | `implement` làm theo TDD tại public seam, chạy kiểm tra; chỉ commit khi được yêu cầu; review đầy đủ trước PR. |
 | Thực hiện cả spec nhiều ticket         | `implement-spec` điều phối task graph, worktree và tích hợp trên một nhánh.                                   |
 | Bug khó tái hiện                       | `diagnosing-bugs` xác lập reproduction loop, thu hẹp lỗi và kiểm chứng fix.                                   |
 | Chuẩn bị PR                            | `code-review` đánh giá Standards/Spec; `pr` viết Summary, Evidence và Merge Danger.                           |
@@ -58,7 +58,7 @@ Plugin 1.3.2 chưa có các thay đổi này. Những skill được cài trong 
 
 ## Backend skills trong `be-demo`
 
-Các skill sau đã có trong project. Dùng prompt tự nhiên theo chủ đề; `AGENTS.md` định tuyến tới skill tương ứng nếu agent hiện tại có skill đó. `domain-modeling` là skill của Matt Pocock, được cài trong project và pin trong `skills-lock.json`.
+Các skill sau được cài toàn cục (danh sách và lệnh cài ở `docs/agents/global-skills.md`). Dùng prompt tự nhiên theo chủ đề; `AGENTS.md` định tuyến tới skill tương ứng nếu agent hiện tại có skill đó. `domain-modeling` là skill của Matt Pocock, cài toàn cục từ `mattpocock/skills`.
 
 | Skill                              | Chức năng và lúc dùng                                                                                                                                                                                                       | Prompt mẫu                                                                                                          |
 | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -77,7 +77,7 @@ Skill `prisma-database-setup` đã được gỡ khỏi repo; dùng `prisma-cli`
 
 ### Cách dùng 3 skill bổ sung (cài 2026-12-06)
 
-Gọi trực tiếp bằng `/<tên-skill>` hoặc chỉ cần mô tả nhu cầu, vì `AGENTS.md` đã định tuyến sẵn. Nguồn được pin trong `skills-lock.json`; skill canonical nằm ở `.agents/skills/` và được mirror sang `.claude/skills/` và `.github/skills/` bằng `npm run agents:sync`. Không sửa nội dung skill vendored.
+Gọi trực tiếp bằng `/<tên-skill>` hoặc chỉ cần mô tả nhu cầu, vì `AGENTS.md` đã định tuyến sẵn. Skill cài toàn cục ở `~/.agents/skills/` và `~/.claude/skills/`, không còn trong repo; cập nhật bằng `npx skills update -g`. Không sửa nội dung skill bên thứ ba.
 
 **`supabase-postgres-best-practices`**: 31 rule chia theo 8 nhóm (`query-`, `conn-`, `security-`, `schema-`, `lock-`, `data-`, `monitor-`, `advanced-`) trong `references/`.
 

@@ -96,7 +96,7 @@ Commit, tiêu đề PR và PR body không được nhắc tên công cụ AI, mo
 
 - Feature, fix, chore, docs nhắm vào `dev`; release và hotfix nhắm vào `main`.
 - Tiêu đề PR theo Conventional Commits và không chứa tên công cụ AI (`pr-title.yml`), vì squash dùng nó làm commit message.
-- Body theo `.github/pull_request_template.md` (`pr-body.yml`). PR `chore`, `docs`, `ci`, `test`, `style`, `build`, `revert` chỉ cần `# Pull Request`, `## 1. Type`, `## 2. Summary` và `## 5. Verification`; các type khác phải đủ các mục `# Pull Request`, `## 1. Type` (tick đúng một ô, trùng type trong tiêu đề), `## 2. Summary`, `## 3. Input / Output` (`### Input`, `### Output`), `## 4. Changes`, `## 5. Verification` (có dòng `- [x] Code review: <kết quả>`). Kiểm ở máy: `BODY="$(cat body.md)" TITLE="<tiêu đề PR>" bash scripts/check-pr-body.sh`. Với agent, hook PreToolUse `check-pr-command.sh` (logic ở `scripts/check-pr-command.mjs`, đăng ký trong `.claude/settings.json` và `.codex/hooks.json`) tự chạy kiểm tra này trước `gh pr create` / `gh pr edit` và chặn lệnh khi body sai, nên body phải nằm trong file và truyền bằng `--body-file`.
+- Body theo `.github/pull_request_template.md` (`pr-body.yml`). PR `chore`, `docs`, `ci`, `test`, `style`, `build`, `revert` chỉ cần `# Pull Request`, `## 1. Type`, `## 2. Summary` và `## 5. Verification`; các type khác phải đủ các mục `# Pull Request`, `## 1. Type` (tick đúng một ô, trùng type trong tiêu đề), `## 2. Summary`, `## 3. Input / Output` (`### Input`, `### Output`), `## 4. Changes`, `## 5. Verification` (có dòng `- [x] Code review: <kết quả>`). Kiểm ở máy: `BODY="$(cat body.md)" TITLE="<tiêu đề PR>" bash scripts/check-pr-body.sh`. Với agent, hook PreToolUse `check-pr-command.sh` (logic ở `scripts/check-pr-command.mjs`, đăng ký trong `.claude/settings.json` và `.codex/hooks.json`) tự chạy kiểm tra này trước `gh pr create` / `gh pr edit` và chặn lệnh khi body sai, nên body phải nằm trong file và truyền bằng `--body-file <đường dẫn tuyệt đối viết thẳng>`, không dùng biến shell (hook đọc chữ của lệnh, không mở `$VAR`) và không dùng `--fill`.
 - Mở PR ở trạng thái ready for review. Chỉ để draft khi người dùng yêu cầu.
 - Workflow `PR metadata` áp dụng cho PR do người dùng mở từ nhánh cùng repo, kể cả draft. Khi PR được mở, mở lại, chỉnh sửa hoặc cập nhật nhánh, workflow gán tác giả nếu chưa có assignee và thêm label GitHub `type:<type>` theo tiêu đề. Workflow giữ các label đã gắn, kể cả khi loại trong tiêu đề thay đổi. Tạo các label `type:*` trong từng repository trước khi bật workflow.
 - Merge khi không còn conflict, review không còn yêu cầu sửa và mọi check bắt buộc xanh.
@@ -143,7 +143,7 @@ CMS và Storefront là client bên ngoài: mỗi bên pin một Contract Version
 
 | Hook         | Chạy                                                                                                                           | Chặn khi                                                                         |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
-| `pre-commit` | `agents:check`, `git-policy:test`, `lint-staged`                                                                               | Cấu hình agent lệch, policy hỏng, file staged không qua lint/format              |
+| `pre-commit` | `git-policy:test`, `lint-staged`                                                                                               | Policy hỏng, file staged không qua lint/format                                   |
 | `commit-msg` | `commitlint` (gọi thẳng `node node_modules/@commitlint/cli/cli.js`, vì `npx` trên Windows có thể chạy shim `.CMD` sai thư mục) | Sai Conventional Commits, tiêu đề > 90 ký tự, có AI attribution                  |
 | `pre-push`   | Kiểm tra đích và tên branch, `typecheck` (bỏ qua khi nhóm thay đổi là `docs` hoặc `ci`; test chạy trên CI)                     | Push branch thẳng vào `main`/`dev`/`master`; tên branch sai mục 2; typecheck lỗi |
 
@@ -163,13 +163,13 @@ Kiểm tra nào cần chạy được quyết định theo **file thay đổi**,
 
 Với PR, job `changes` của `ci.yml` đọc danh sách file (`scripts/ci-scope.sh`) và chỉ bật các job cần chạy:
 
-| Job                                    | Chạy khi PR đụng                                                                                   |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `lint`, `docs-links`, policy           | Mọi PR; `lint` gồm cả format và `agents:check`                                                     |
-| `typecheck`                            | `test`, `tooling` hoặc `code`                                                                      |
-| `unit-test`, `e2e-test`                | `test` hoặc `code`                                                                                 |
-| `build`, `openapi-contract`            | `code`                                                                                             |
-| `agent-config`, `agent-config-windows` | Thư mục của nhóm `tooling` (kể cả `*.md`), `.github/{skills,instructions,hooks}/` hoặc PR template |
+| Job                                    | Chạy khi PR đụng                                                                            |
+| -------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `lint`, `docs-links`, policy           | Mọi PR; `lint` gồm cả format                                                                |
+| `typecheck`                            | `test`, `tooling` hoặc `code`                                                               |
+| `unit-test`, `e2e-test`                | `test` hoặc `code`                                                                          |
+| `build`, `openapi-contract`            | `code`                                                                                      |
+| `agent-config`, `agent-config-windows` | Thư mục của nhóm `tooling` (kể cả `*.md`), `.github/{instructions,hooks}/` hoặc PR template |
 
 Mọi job đều chạy khi: push lên `dev`/`main`; PR đụng file config ở root, `ci.yml` hoặc chính luật phân loại (`ci-scope.sh`, `git-policy.mjs`); PR chồng lên branch khác, vì đổi base sau đó không chạy lại CI; hoặc job `changes` lỗi. GitHub tính job bị bỏ qua là đạt.
 
