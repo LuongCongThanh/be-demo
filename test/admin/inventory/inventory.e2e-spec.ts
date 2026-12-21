@@ -100,7 +100,11 @@ describe('Inventory — Back-office over HTTP (e2e)', () => {
   }
 
   const placeOrder = (quoteId: string) =>
-    request(server()).post('/api/v1/checkout/orders/COD').set(as(customer)).set('Idempotency-Key', `${IDEMPOTENCY_PREFIX}${randomUUID()}`).send({ quoteId });
+    request(server())
+      .post('/api/v1/checkout/orders/COD')
+      .set(as(customer))
+      .set('Idempotency-Key', `${IDEMPOTENCY_PREFIX}${randomUUID()}`)
+      .send({ quoteId });
 
   describe('COD order', () => {
     it('BR-INV-09: a COD order of two Variants writes exactly one SALE movement per Variant, tied to the order [TC-INV-001]', async () => {

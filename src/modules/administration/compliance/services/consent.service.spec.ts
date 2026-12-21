@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, expectTypeOf, it, vi } from 'vitest';
+import type { ConsentChannel } from '#src/modules/administration/compliance/models/consent.model.js';
 import { ConsentService } from '#src/modules/administration/compliance/services/consent.service.js';
 
 function setup(latest: boolean | null = null) {
@@ -8,6 +9,10 @@ function setup(latest: boolean | null = null) {
 }
 
 describe('ConsentService', () => {
+  it('the consent channel type allows only SIGNUP and ACCOUNT', () => {
+    expectTypeOf<ConsentChannel>().toEqualTypeOf<'SIGNUP' | 'ACCOUNT'>();
+  });
+
   it.each([
     [true, true],
     [false, false],
