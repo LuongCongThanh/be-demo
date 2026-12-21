@@ -4,7 +4,7 @@
   "title": "Gia cố transaction đặt đơn: thứ tự khoá, khoá và đóng giỏ, sinh lại Mã đơn, bỏ import thừa",
   "type": "story",
   "branch": "fix/55-checkout-transaction-hardening",
-  "phase": "ship",
+  "phase": "publish",
   "sources": {
     "ticket": {
       "kind": "markdown",
@@ -29,6 +29,14 @@
     {
       "sha": "4f8ad1ff0d980e1245248df380e27cd0812809b5",
       "date": "2026-12-21T17:30:35+07:00"
+    },
+    {
+      "sha": "8a983a284569f02fafd5e8c823788d36466d8780",
+      "date": "2026-12-21T17:40:34+07:00"
+    },
+    {
+      "sha": "efc32063948974180af48ab3341e571a8246c54d",
+      "date": "2026-12-21T17:41:06+07:00"
     }
   ],
   "blocked": [],
@@ -105,7 +113,7 @@
   ],
   "deliveryTarget": "pr",
   "mode": "full",
-  "next": "phase 6: follow-up commit for repair and ticket close",
+  "next": "monitor PR #338",
   "sessions": [
     {
       "id": "0fb15b27-60e1-48b7-ac35-a8bb07f7cab7",
@@ -114,10 +122,10 @@
     }
   ],
   "lastTransition": {
-    "from": "g2",
-    "to": "ship",
-    "at": "2026-12-21T10:39:20.779Z",
-    "reason": "G2: delivery target pr; repair adds one test, all checks green"
+    "from": "ship",
+    "to": "publish",
+    "at": "2026-12-21T10:42:19.686Z",
+    "reason": "repair test and ticket close committed"
   },
   "transitions": [
     {
@@ -184,6 +192,11 @@
       "from": "g2",
       "to": "ship",
       "at": "2026-12-21T10:39:20.779Z"
+    },
+    {
+      "from": "ship",
+      "to": "publish",
+      "at": "2026-12-21T10:42:19.686Z"
     }
   ],
   "currentSlice": "S3",
