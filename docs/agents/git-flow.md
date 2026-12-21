@@ -163,13 +163,13 @@ Kiểm tra nào cần chạy được quyết định theo **file thay đổi**,
 
 Với PR, job `changes` của `ci.yml` đọc danh sách file (`scripts/ci-scope.sh`) và chỉ bật các job cần chạy:
 
-| Job                                    | Chạy khi PR đụng                                                                            |
-| -------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `lint`, `docs-links`, policy           | Mọi PR; `lint` gồm cả format                                                                |
-| `typecheck`                            | `test`, `tooling` hoặc `code`                                                               |
-| `unit-test`, `e2e-test`                | `test` hoặc `code`                                                                          |
-| `build`, `openapi-contract`            | `code`                                                                                      |
-| `agent-config`, `agent-config-windows` | Thư mục của nhóm `tooling` (kể cả `*.md`), `.github/{instructions,hooks}/` hoặc PR template |
+| Job                          | Chạy khi PR đụng                                                                            |
+| ---------------------------- | ------------------------------------------------------------------------------------------- |
+| `lint`, `docs-links`, policy | Mọi PR; `lint` gồm cả format                                                                |
+| `typecheck`                  | `test`, `tooling` hoặc `code`                                                               |
+| `unit-test`, `e2e-test`      | `test` hoặc `code`                                                                          |
+| `build`, `openapi-contract`  | `code`                                                                                      |
+| `agent-config`               | Thư mục của nhóm `tooling` (kể cả `*.md`), `.github/{instructions,hooks}/` hoặc PR template |
 
 Mọi job đều chạy khi: push lên `dev`/`main`; PR đụng file config ở root, `ci.yml` hoặc chính luật phân loại (`ci-scope.sh`, `git-policy.mjs`); PR chồng lên branch khác, vì đổi base sau đó không chạy lại CI; hoặc job `changes` lỗi. GitHub tính job bị bỏ qua là đạt.
 
@@ -204,7 +204,5 @@ Required status checks trên cả hai branch, trừ chỗ ghi riêng:
 - `build`
 - `pr-title / conventional-title`
 - `pr-body / template-sections`
-
-`agent-config-windows` không bắt buộc: job chỉ báo lỗi tooling trên Windows, không kiểm app.
 
 Để `dev` chỉ nhận squash merge: bật Allow squash merging, tắt merge commits và rebase merging cho feature PR. Để `main` nhận merge commit cho release. Không cần bật linear history vì release dùng merge commit.

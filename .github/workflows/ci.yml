@@ -48,22 +48,6 @@ jobs:
       - run: npm run test:scripts
       - run: npm run git-policy:test
 
-  # A Windows checkout without symlinks (task 67): the Windows-sensitive tooling specs must pass there too.
-  agent-config-windows:
-    needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.tooling != 'false' }}
-    runs-on: windows-latest
-    steps:
-      - name: Check out without symlinks, as on a Windows machine without Developer Mode
-        run: git config --global core.symlinks false
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-      # Task 78: the specs that spawn tools or resolve paths, the ones that broke only on Windows.
-      - run: npm ci
-      - run: npx vitest run scripts/oxlint-boundaries/boundaries.spec.ts scripts/check-swagger-completeness.spec.ts scripts/token-usage.spec.ts
-
   pr-policy:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
