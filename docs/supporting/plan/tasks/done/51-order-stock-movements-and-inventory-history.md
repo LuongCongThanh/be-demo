@@ -89,7 +89,7 @@ Ticket 03 "Xử lý chỗ thiếu của Tier 1":
 
 > Gộp ngày 2026-12-21 theo [map COD quyết định 15](../../initiatives/five-day-cod-slice/map.md): cùng sửa `inventory.controller.ts` với ticket này. Phần `addressId` vẫn ở [Ticket 73](../todo/73-non-uuid-path-params.md).
 
-**Nguồn:** phát hiện ở ticket [61](61-inventory-http-e2e.md); cùng loại lỗi với [72](../todo/105-remove-guest-checkout.md).
+**Nguồn:** phát hiện ở ticket [61](61-inventory-http-e2e.md); cùng loại lỗi với [72](105-remove-guest-checkout.md).
 
 **Lỗi:** `GET /admin/inventory/not-a-uuid`, `POST /admin/inventory/not-a-uuid/adjust`, `POST /admin/inventory/not-a-uuid/counts`, `POST /admin/inventory/counts/not-a-uuid/confirm` trả 500: `inventory.controller.ts` không có `ParseUUIDPipe` cho `variantId` và `countId`, Prisma ném lỗi định dạng UUID.
 
