@@ -141,12 +141,11 @@ Theo [testing/strategy.md](../../../../canonical/testing/strategy.md): không th
 ## Kết quả
 
 - PR #338. Giá khuyến mãi khoá `product_variants` theo `ORDER BY id`, cùng thứ tự với checkout. Rà `FOR UPDATE` trên `product_variants` và `inventory_levels`: chỉ `PrismaSalePriceRepository.lockVariants` thiếu thứ tự; `findPurchasable` theo `id`, `findLevels` theo `variant_id`, `findVariant` một dòng.
-- Đặt đơn COD gọi `CartService.checkOutActiveCart` ngay sau Idempotency-Key, trước khoá Tính thử: khoá giỏ `ACTIVE` của người mua, đọc lại, đặt `CHECKED_OUT` trong cùng giao dịch. Không so dòng giỏ với Tính thử (Tính thử vẫn nhận `items` từ client). [ADR 0009](../../../../canonical/adr/0009-cart-row-lock-over-optimistic-version.md) bỏ trạng thái "partial".
+- Đặt đơn COD gọi `CartService.checkOutOrderedItems` ngay sau khoá Tính thử: khoá giỏ `ACTIVE` của người mua, đọc lại, trừ đúng số lượng từng Biến thể đã đặt (về 0 thì xoá dòng); giỏ hết dòng thì `CHECKED_OUT`, trong cùng giao dịch. Dòng không có trong đơn ở lại giỏ. [ADR 0009](../../../../canonical/adr/0009-cart-row-lock-over-optimistic-version.md) bỏ trạng thái "partial".
 - Mã đơn sinh qua Port `OrderNumberGenerator` (mặc định `RandomOrderNumberGenerator`). `PrismaOrderRepository.create` đặt savepoint `create_order`; trùng `order_number` lùi về savepoint và trả `duplicate-order-number`; `PlaceCodOrderService` thử tối đa 3 lần, hết lượt là 500 không ghi gì. Trùng `quote_id` vẫn 409. [04-data-flows](../../../../canonical/architecture/04-data-flows.md) §4, §7 sửa theo.
 - `CheckoutModule` bỏ `PaymentModule`, import `CartModule`; app khởi động không cần biến VNPay/MoMo.
-- Kiểm: unit 843/843, e2e 550 passed / 2 skipped; TC-LOCK-001..002, TC-CHK-007..009, TC-CART-011..013, TC-ORDNO-001..006. Báo cáo giao Ticket: `.delivery/tickets/55-checkout-transaction-hardening/`.
+- Kiểm: unit 843/843, e2e 550 passed / 2 skipped; TC-LOCK-001..002, TC-CHK-007..010, TC-CART-011..014, TC-ORDNO-001..006. Báo cáo giao Ticket: `.delivery/tickets/55-checkout-transaction-hardening/`.
 
 Còn lại:
 
-- Đóng giỏ khi đơn không gồm đủ dòng giỏ: dòng giỏ còn lại mất theo. Nối Tính thử với giỏ là việc sau (Ticket 26).
 - TC-LOCK-002 không tái hiện deadlock ổn định trên code cũ; TC-LOCK-001 là test đỏ cho thứ tự khoá.

@@ -21,7 +21,7 @@ import { OrderStatus, PaymentMethod, type NewOrder, type OrderConfirmation, type
 const IDEMPOTENCY_SCOPE = 'checkout.place-order';
 
 /**
- * Đặt đơn COD từ một Tính thử còn hạn, trong một giao dịch: khoá giỏ (đóng giỏ `ACTIVE`, ADR 0009) → Tính thử → Biến thể
+ * Đặt đơn COD từ một Tính thử còn hạn, trong một giao dịch: khoá Tính thử → giỏ (bỏ dòng đã đặt, ADR 0009) → Biến thể
  * → tồn kho → Voucher, tính lại và so dấu vân tay (ADR-0013), tạo đơn, trừ tồn + hàng chờ xuất, ghi lượt dùng Voucher.
  * `Idempotency-Key` bắt buộc: cùng key cùng body trả lại đúng response đã lưu.
  */
@@ -54,8 +54,6 @@ export class PlaceCodOrderService {
         return replay(raced.requestHash, requestHash, raced.response);
       }
 
-      // Khoá đầu tiên sau Idempotency-Key: thao tác sửa giỏ cùng lúc chờ đơn này, rồi thấy giỏ đã đóng.
-      await this.cart.checkOutActiveCart(userId);
       const quote = await this.quotes.findById(dto.quoteId, { lockForUpdate: true });
       if (!quote) throw new NotFoundError('Checkout quote not found');
       if (quote.userId !== userId) {
@@ -66,6 +64,8 @@ export class PlaceCodOrderService {
       }
 
       const { input } = quote;
+      // Khoá giỏ ngay sau Tính thử: thao tác sửa giỏ cùng lúc chờ đơn này; giỏ chỉ đóng khi hết dòng.
+      await this.cart.checkOutOrderedItems(userId, input.items);
       const calculation = await this.calculator.calculate(input, userId, new Date(), 'placement');
       if (calculation.fingerprint !== quote.fingerprint) {
         throw new ConflictError('Price, stock, voucher, or shipping changed; request a new quote');

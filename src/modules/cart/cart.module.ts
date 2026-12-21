@@ -8,7 +8,7 @@ import { CatalogModule } from '#src/modules/catalog/catalog.module.js';
 import { AuthModule } from '#src/modules/auth/auth.module.js';
 import { InventoryModule } from '#src/modules/inventory/inventory.module.js';
 
-/** Giỏ hàng của Khách hàng đã đăng nhập (BR-CRT-01, ADR 0027). Export `CartService` cho checkout đóng giỏ khi đặt đơn (ADR 0009). */
+/** Giỏ hàng của Khách hàng đã đăng nhập (BR-CRT-01, ADR 0027). Export `CartService` cho checkout bỏ dòng đã đặt khỏi giỏ (ADR 0009). */
 @Module({
   imports: [CatalogModule, InventoryModule, AuthModule],
   controllers: [CartController],

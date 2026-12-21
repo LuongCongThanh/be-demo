@@ -178,7 +178,7 @@ describe('Checkout — concurrent COD placement (e2e)', () => {
     expect(await prisma.voucherUsage.count({ where: { voucherId: voucher.id } })).toBe(1);
   });
 
-  it('ADR 0009: adding to the cart while placing an order: the order lines equal the quote lines and the cart ends CHECKED_OUT [TC-CHK-009]', async () => {
+  it('ADR 0009: adding to the cart while placing an order: the order lines equal the quote lines and only the quoted line leaves the cart [TC-CHK-009]', async () => {
     const quoted = await variant(10);
     const added = await variant(10);
     for (let round = 0; round < 3; round++) {
@@ -209,8 +209,11 @@ describe('Checkout — concurrent COD placement (e2e)', () => {
       const order = await prisma.order.findUniqueOrThrow({ where: { quoteId }, include: { items: true } });
       expect(order.items.map(({ variantId, quantity }) => ({ variantId, quantity }))).toEqual([{ variantId: quoted, quantity: 1 }]);
       const carts = await prisma.cart.findMany({ where: { userId: buyer.id }, include: { items: true }, orderBy: { createdAt: 'asc' } });
-      expect(carts[0].status).toBe('CHECKED_OUT');
-      expect(carts.filter(({ status }) => status === 'ACTIVE').length).toBeLessThanOrEqual(1);
+      const active = carts.filter(({ status }) => status === 'ACTIVE');
+      expect(active.length).toBeLessThanOrEqual(1);
+      const activeLines = active.flatMap(({ items }) => items.map(({ variantId, quantity }) => ({ variantId, quantity })));
+      expect(activeLines).toEqual(edit.status === 201 ? [{ variantId: added, quantity: 2 }] : []);
+      if (edit.status !== 201) expect(carts[0].status).toBe('CHECKED_OUT');
     }
   });
 });

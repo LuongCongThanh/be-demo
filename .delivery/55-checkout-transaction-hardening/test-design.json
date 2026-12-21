@@ -87,7 +87,8 @@
         }
       },
       "cases": [
-        "TC-CHK-007: after a COD order the buyer reads a new empty cart and the old cart is CHECKED_OUT"
+        "TC-CHK-007: after a COD order the buyer reads a new empty cart and the old cart is CHECKED_OUT",
+        "TC-CHK-010: a COD order removes only the ordered quantity; other lines stay and the cart stays ACTIVE"
       ]
     },
     {
@@ -106,25 +107,26 @@
           "valid": [
             {
               "from": "ACTIVE",
-              "event": "checkOutActiveCart",
+              "event": "checkOutOrderedItems",
               "to": "CHECKED_OUT",
-              "outcome": "cart closed in the placement transaction"
+              "outcome": "every cart line was ordered: lines removed, cart closed in the placement transaction"
             }
           ],
           "invalid": [
             {
               "from": "CHECKED_OUT",
-              "event": "checkOutActiveCart",
+              "event": "checkOutOrderedItems",
               "outcome": "no write"
             }
           ]
         }
       },
       "cases": [
-        "TC-CART-011: the buyer's ACTIVE cart is locked, then CHECKED_OUT",
+        "TC-CART-011: the cart holds only the ordered lines: they are removed and the cart becomes CHECKED_OUT",
         "TC-CART-012: a buyer without an ACTIVE cart: nothing is written",
         "TC-CART-013: a cart closed while waiting for the lock is left as it is",
-        "TC-CHK-008: placement closes the cart after the Idempotency-Key and before the quote lock"
+        "TC-CHK-008: placement removes the quoted lines from the cart after the quote lock and before the order is written",
+        "TC-CART-014: lines not in the order stay, a larger cart quantity is reduced, and the cart stays ACTIVE"
       ]
     },
     {
@@ -138,7 +140,7 @@
       "techniques": [],
       "techniqueChecks": {},
       "cases": [
-        "TC-CHK-009: adding to the cart while placing an order: order lines equal the quote lines; the cart ends CHECKED_OUT"
+        "TC-CHK-009: adding to the cart while placing an order: order lines equal the quote lines; only the quoted line leaves the cart"
       ]
     },
     {

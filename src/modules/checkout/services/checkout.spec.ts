@@ -60,7 +60,7 @@ describe('Checkout quote and COD placement', () => {
   const orders = { create: vi.fn() };
   const orderNumbers = { next: vi.fn() };
   const idempotency = { find: vi.fn(), start: vi.fn(), complete: vi.fn() };
-  const cart = { checkOutActiveCart: vi.fn() };
+  const cart = { checkOutOrderedItems: vi.fn() };
   const transactionRunner = { run: vi.fn(<T>(work: () => Promise<T>) => work()) };
 
   const calculator = new CheckoutCalculatorService(
@@ -236,15 +236,15 @@ describe('Checkout quote and COD placement', () => {
     await expect(placeService.placeCod({ quoteId: 'quote-1' }, 'key-other', 'customer-2')).rejects.toThrow(ForbiddenError);
   });
 
-  it("ADR 0009: placement closes the buyer's cart after the Idempotency-Key and before the quote lock [TC-CHK-008]", async () => {
+  it('ADR 0009: placement removes the quoted lines from the cart after the quote lock and before the order is written [TC-CHK-008]', async () => {
     await storedQuote();
 
     await placeService.placeCod({ quoteId: 'quote-1' }, 'key-cart', BUYER);
 
-    expect(cart.checkOutActiveCart).toHaveBeenCalledWith(BUYER);
-    const closed = cart.checkOutActiveCart.mock.invocationCallOrder[0];
-    expect(idempotency.start.mock.invocationCallOrder[0]).toBeLessThan(closed);
-    expect(closed).toBeLessThan(quotes.findById.mock.invocationCallOrder[0]);
+    expect(cart.checkOutOrderedItems).toHaveBeenCalledWith(BUYER, [{ variantId: 'variant-1', quantity: 2 }]);
+    const removed = cart.checkOutOrderedItems.mock.invocationCallOrder[0];
+    expect(quotes.findById.mock.invocationCallOrder[0]).toBeLessThan(removed);
+    expect(removed).toBeLessThan(orders.create.mock.invocationCallOrder[0]);
   });
 
   describe('BR-ORD-03: order number retry', () => {

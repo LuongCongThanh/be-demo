@@ -20,9 +20,9 @@ Hàm không nhận `tx`: caller bọc lời gọi trong `TransactionRunner.run()
 
 `CartModule` export `CartService`; `checkout` gọi:
 
-| Hàm                          | Dùng bởi                                                                                  | Hiện tại                                                                                                                                                                                                |
-| ---------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `checkOutActiveCart(userId)` | `checkout` (đặt đơn, [ADR 0009](../../adr/0009-cart-row-lock-over-optimistic-version.md)) | Khoá giỏ `ACTIVE` (`FOR UPDATE`), đọc lại, đặt `CHECKED_OUT`; không có giỏ, hoặc giỏ vừa bị đóng, thì không ghi ([Ticket 55](../../../supporting/plan/tasks/done/55-checkout-transaction-hardening.md)) |
+| Hàm                                   | Dùng bởi                                                                                  | Hiện tại                                                                                                                                                                                                                                                                         |
+| ------------------------------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `checkOutOrderedItems(userId, items)` | `checkout` (đặt đơn, [ADR 0009](../../adr/0009-cart-row-lock-over-optimistic-version.md)) | Khoá giỏ `ACTIVE` (`FOR UPDATE`), đọc lại, trừ đúng số lượng từng Biến thể đã đặt (về 0 thì xoá dòng), giỏ hết dòng thì `CHECKED_OUT`; không có giỏ, hoặc giỏ vừa bị đóng, thì không ghi ([Ticket 55](../../../supporting/plan/tasks/done/55-checkout-transaction-hardening.md)) |
 
 Module gồm `CartService` (đọc/sửa dòng giỏ), `CartViewService`, port `CartRepository` và adapter `PrismaCartRepository`. Biến thể thêm vào giỏ phải qua `CatalogService.assertVariantSellable` (cùng điều kiện với checkout); tên, SKU, giá đọc qua `CatalogService.getVariantSummaries`, tồn kho qua `InventoryService.getAvailability`. Thao tác sửa giỏ và checkout khoá dòng `carts` theo ADR 0009.
 
@@ -41,7 +41,7 @@ Các route `/cart/me*` dùng `@AuthorizeAccountType('CUSTOMER')`; `:itemId` qua 
 
 ### 5.1. Thao tác Giỏ hàng và checkout
 
-Mỗi thao tác đọc/ghi chỉ truy cập giỏ active thuộc Khách hàng đã đăng nhập đó. Checkout khoá giỏ bằng `SELECT ... FOR UPDATE` và chuyển giỏ sang `checked_out` cùng transaction tạo Đơn hàng (ADR 0009, Ticket 55); số lượng và trạng thái Biến thể được kiểm lại theo Tính thử, không theo dòng giỏ. Thao tác sửa giỏ đang chờ khoá thấy giỏ đã đóng thì trả `404 Cart not found`; lần sửa sau tạo giỏ mới.
+Mỗi thao tác đọc/ghi chỉ truy cập giỏ active thuộc Khách hàng đã đăng nhập đó. Checkout khoá giỏ bằng `SELECT ... FOR UPDATE`, bỏ khỏi giỏ các dòng vừa đặt và chuyển giỏ sang `checked_out` khi hết dòng, cùng transaction tạo Đơn hàng (ADR 0009, Ticket 55); số lượng và trạng thái Biến thể được kiểm lại theo Tính thử, không theo dòng giỏ. Thao tác sửa giỏ đang chờ khoá thấy giỏ đã đóng thì trả `404 Cart not found`; lần sửa sau tạo giỏ mới.
 
 ## 6. Sự kiện
 

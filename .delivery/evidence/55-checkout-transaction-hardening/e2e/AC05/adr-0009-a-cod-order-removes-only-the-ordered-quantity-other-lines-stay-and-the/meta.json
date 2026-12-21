@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "ADR 0009: a COD order removes only the ordered quantity; other lines stay and the cart stays ACTIVE [TC-CHK-010]",
+  "title": "ADR 0009: a COD order removes only the ordered quantity; other lines stay and the cart stays ACTIVE [TC-CHK-010]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.2,
+  "files": [],
+  "collectedAt": "2026-12-21T11:01:22.122Z"
+}

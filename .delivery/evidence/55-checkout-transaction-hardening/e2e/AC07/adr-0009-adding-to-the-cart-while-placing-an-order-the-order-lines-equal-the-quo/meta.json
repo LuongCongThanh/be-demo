@@ -1,11 +1,11 @@
 {
   "ac": "AC07",
-  "test": "ADR 0009: adding to the cart while placing an order: the order lines equal the quote lines and the cart ends CHECKED_OUT [TC-CHK-009]",
-  "title": "ADR 0009: adding to the cart while placing an order: the order lines equal the quote lines and the cart ends CHECKED_OUT [TC-CHK-009]",
+  "test": "ADR 0009: adding to the cart while placing an order: the order lines equal the quote lines and only the quoted line leaves the cart [TC-CHK-009]",
+  "title": "ADR 0009: adding to the cart while placing an order: the order lines equal the quote lines and only the quoted line leaves the cart [TC-CHK-009]",
   "kind": "e2e",
   "result": "PASS",
   "error": "",
-  "seconds": 0.4,
+  "seconds": 0.3,
   "files": [],
-  "collectedAt": "2026-12-21T10:37:55.968Z"
+  "collectedAt": "2026-12-21T11:01:22.122Z"
 }

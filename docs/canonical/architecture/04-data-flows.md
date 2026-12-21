@@ -93,8 +93,8 @@ Job huỷ đơn quá hạn (T4) cũng khoá dòng Order và chỉ huỷ khi vẫ
 ## 4. Giỏ hàng
 
 - Checkout và mọi thao tác sửa giỏ đều `SELECT ... FOR UPDATE` dòng `carts` và yêu cầu `status='active'` ([ADR 0009](../adr/0009-cart-row-lock-over-optimistic-version.md)). Checkout chuyển `active → checked_out` trong cùng transaction tạo Order, nên checkout thứ hai trên cùng giỏ (khác Idempotency-Key) thua.
-  - Thứ tự khoá khi đặt đơn COD: Idempotency-Key → `carts` → `checkout_quotes` → `product_variants` (`id` tăng dần) → `inventory` (`variant_id` tăng dần) → `vouchers`. Thao tác sửa giỏ chỉ khoá `carts`; sửa Giá khuyến mãi khoá `product_variants` theo `id` tăng dần, nên không chờ vòng với đặt đơn.
-  - Tính thử nhận dòng hàng từ client, không đọc giỏ: checkout đóng giỏ `ACTIVE` mà không so dòng giỏ với Tính thử; không có giỏ thì bỏ qua. Lần đặt thứ hai trên cùng Tính thử (khác Idempotency-Key) thua nhờ unique `orders.quote_id`.
+  - Thứ tự khoá khi đặt đơn COD: Idempotency-Key → `checkout_quotes` → `carts` → `product_variants` (`id` tăng dần) → `inventory` (`variant_id` tăng dần) → `vouchers`. Thao tác sửa giỏ chỉ khoá `carts`; sửa Giá khuyến mãi khoá `product_variants` theo `id` tăng dần, nên không chờ vòng với đặt đơn.
+  - Tính thử nhận dòng hàng từ client, không đọc giỏ: checkout trừ khỏi giỏ `ACTIVE` đúng Biến thể và số lượng của Tính thử (về 0 thì xoá dòng) và chỉ đóng giỏ (`CHECKED_OUT`) khi hết dòng; không có giỏ thì bỏ qua. Lần đặt thứ hai trên cùng Tính thử (khác Idempotency-Key) thua nhờ unique `orders.quote_id`.
 - Một Khách hàng chỉ có một giỏ `active`; không có luồng gộp giỏ theo ADR 0027. Giỏ của Khách hàng không có TTL được quy định trong business; chưa thêm cơ chế hết hạn tự động.
 - Ràng buộc unique `(cart_id, variant_id)`; số lượng 1..10.
 

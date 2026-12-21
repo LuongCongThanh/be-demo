@@ -29,4 +29,4 @@ ADR gốc không ghi riêng mục này.
 ## Trạng thái triển khai
 
 - Đã có: mọi thao tác sửa giỏ khoá dòng `carts` (`CartService`, hàm private `lockActiveCart`). Gộp giỏ đã bỏ theo ADR 0027.
-- Checkout ([Ticket 55](../../supporting/plan/tasks/done/55-checkout-transaction-hardening.md)): `PlaceCodOrderService` gọi `CartService.checkOutActiveCart` ngay sau khi giữ Idempotency-Key, trước khi khoá Tính thử; giỏ `ACTIVE` của người mua bị khoá rồi chuyển `CHECKED_OUT` trong transaction tạo Order. Tính thử vẫn nhận dòng hàng từ client, nên giỏ đóng cả khi đơn không gồm đủ dòng giỏ; không có giỏ `ACTIVE` thì đặt đơn như cũ.
+- Checkout ([Ticket 55](../../supporting/plan/tasks/done/55-checkout-transaction-hardening.md)): `PlaceCodOrderService` gọi `CartService.checkOutOrderedItems` ngay sau khi khoá Tính thử; giỏ `ACTIVE` của người mua bị khoá, mỗi Biến thể của Tính thử bị trừ đúng số lượng đã đặt (về 0 thì xoá dòng), và giỏ chỉ chuyển `CHECKED_OUT` khi hết dòng, trong transaction tạo Order. Dòng không có trong đơn ở lại giỏ; không có giỏ `ACTIVE` thì đặt đơn như cũ.

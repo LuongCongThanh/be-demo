@@ -4,7 +4,7 @@
   "title": "Gia cố transaction đặt đơn: thứ tự khoá, khoá và đóng giỏ, sinh lại Mã đơn, bỏ import thừa",
   "type": "story",
   "branch": "fix/55-checkout-transaction-hardening",
-  "phase": "publish",
+  "phase": "ship",
   "sources": {
     "ticket": {
       "kind": "markdown",
@@ -17,7 +17,32 @@
   "sinceRef": null,
   "respecFrom": null,
   "delta": null,
-  "userRequested": [],
+  "userRequested": [
+    {
+      "date": "2026-12-21",
+      "request": "checkout removes only the ordered variants and quantities from the cart; CHECKED_OUT only when empty",
+      "acs": [
+        "AC05",
+        "AC06",
+        "AC07"
+      ],
+      "tests": [
+        "TC-CART-011",
+        "TC-CART-012",
+        "TC-CART-013",
+        "TC-CART-014",
+        "TC-CHK-007",
+        "TC-CHK-008",
+        "TC-CHK-009"
+      ],
+      "files": [
+        "src/modules/cart/services/cart.service.ts",
+        "src/modules/cart/services/contracts/cart.repository.ts",
+        "src/modules/cart/data/prisma-cart.repository.ts",
+        "src/modules/checkout/services/place-cod-order.service.ts"
+      ]
+    }
+  ],
   "acceptedPreexisting": [],
   "acceptedRedTests": [],
   "notes": {
@@ -78,7 +103,8 @@
         ],
         "decisions": [
           "no separate cart service: lint rule 5 allows only services/cart.service.js",
-          "PlaceCodOrderService ctor gains cart: CartService after vouchers; called after idempotency.start, before quote lock"
+          "PlaceCodOrderService ctor gains cart: CartService after vouchers; called after idempotency.start, before quote lock",
+          "Q1 new: checkOutOrderedItems(userId, quote items) after the quote lock; subtract quantities, delete at 0, CHECKED_OUT only when empty"
         ],
         "forNext": [
           "S3 edits checkout.module.ts imports and place-cod-order.service.ts again"
@@ -113,7 +139,7 @@
   ],
   "deliveryTarget": "pr",
   "mode": "full",
-  "next": "monitor PR #338",
+  "next": "commit S2 rework",
   "sessions": [
     {
       "id": "0fb15b27-60e1-48b7-ac35-a8bb07f7cab7",
@@ -122,10 +148,10 @@
     }
   ],
   "lastTransition": {
-    "from": "ship",
-    "to": "publish",
-    "at": "2026-12-21T10:42:19.686Z",
-    "reason": "repair test and ticket close committed"
+    "from": "g2",
+    "to": "ship",
+    "at": "2026-12-21T11:04:47.287Z",
+    "reason": "G2: user requested change at PR #338; all checks green"
   },
   "transitions": [
     {
@@ -197,9 +223,44 @@
       "from": "ship",
       "to": "publish",
       "at": "2026-12-21T10:42:19.686Z"
+    },
+    {
+      "from": "publish",
+      "to": "code",
+      "at": "2026-12-21T10:54:52.841Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-21T10:59:23.651Z"
+    },
+    {
+      "from": "verify",
+      "to": "code",
+      "at": "2026-12-21T10:59:37.640Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-21T11:00:14.031Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-21T11:04:07.548Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-21T11:04:46.878Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-21T11:04:47.287Z"
     }
   ],
-  "currentSlice": "S3",
+  "currentSlice": "S2",
   "pushMode": "one-commit",
   "gates": {
     "g1": "2026-12-21",
@@ -212,6 +273,6 @@
     "fixRounds": 1,
     "firstPass": true
   },
-  "shipStart": 1,
-  "shipBase": "37f12685e87b55ae4e9c7c0d2d667a0156acf7fb"
+  "shipStart": 3,
+  "shipBase": "1f94df090335609292ee8de907aced7318307e22"
 }

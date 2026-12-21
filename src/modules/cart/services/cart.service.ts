@@ -35,16 +35,24 @@ export class CartService {
   }
 
   /**
-   * Đóng giỏ `ACTIVE` của người mua khi đặt đơn (ADR 0009): khoá dòng `carts`, đọc lại, đặt `CHECKED_OUT`.
-   * Chỉ gọi trong giao dịch đặt đơn; không có giỏ, hoặc giỏ vừa được đơn khác đóng, thì không ghi gì.
-   * Không so dòng giỏ với Tính thử (Ticket 55, Q1).
+   * Bỏ khỏi giỏ `ACTIVE` của người mua đúng Biến thể và số lượng vừa đặt (ADR 0009): khoá dòng `carts`, đọc lại,
+   * trừ số lượng (về 0 thì xoá dòng); giỏ hết dòng thì `CHECKED_OUT`. Chỉ gọi trong giao dịch đặt đơn.
+   * Không có giỏ, hoặc giỏ vừa được đơn khác đóng, thì không ghi gì (Ticket 55, Q1).
    */
-  async checkOutActiveCart(userId: string): Promise<void> {
+  async checkOutOrderedItems(userId: string, ordered: { variantId: string; quantity: number }[]): Promise<void> {
     const cart = await this.carts.findActiveCustomer(userId);
     if (!cart) return;
     await this.carts.lockCarts([cart.id]);
     if ((await this.carts.findById(cart.id))?.status !== 'ACTIVE') return;
-    await this.carts.markCheckedOut(cart.id);
+
+    const orderedQuantity = new Map(ordered.map(({ variantId, quantity }) => [variantId, quantity]));
+    const items = await this.carts.listItems(cart.id);
+    const updates = items
+      .filter(({ variantId }) => orderedQuantity.has(variantId))
+      .map(({ id, variantId, quantity }) => ({ itemId: id, quantity: Math.max(0, quantity - (orderedQuantity.get(variantId) ?? 0)) }));
+    if (updates.length > 0) await this.carts.setItemQuantities(cart.id, updates);
+    const remaining = items.length - updates.filter(({ quantity }) => quantity === 0).length;
+    if (remaining === 0) await this.carts.markCheckedOut(cart.id);
   }
 
   private async ensureCustomerCart(userId: string): Promise<Cart> {
