@@ -7,6 +7,7 @@
   "ADR 0009: adding to the cart while placing an order: the order lines equal the quote lines and the cart ends CHECKED_OUT [TC-CHK-009]": "AC07",
   "step:script:conventions": "AC08, AC11",
   "BR-ORD-03: one duplicate order number: generates a second number and returns that order [TC-ORDNO-001]": "AC09",
+  "BR-ORD-03: the default generator gives FS<YYMM>- and 6 random characters, not sequential [TC-ORDNO-006]": "AC09",
   "BR-ORD-03: the first order number collides with an existing order: 201 with another number, one row each [TC-ORDNO-004]": "AC10",
   "step:e2e": "AC12"
 }

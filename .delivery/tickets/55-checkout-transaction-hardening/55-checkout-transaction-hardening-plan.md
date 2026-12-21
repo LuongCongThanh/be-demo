@@ -8,7 +8,7 @@ Spec: [55-checkout-transaction-hardening-spec.md](55-checkout-transaction-harden
 | --- | --- | --- | --- | --- | --- |
 | S1 | AC01, AC02, AC03, AC04 | `prisma-sale-price.repository.ts`, `sale-price.repository.ts` | — | TC-LOCK-001..002 | — |
 | S2 | AC05, AC06, AC07, AC08 | `cart.service.ts`, `cart.repository.ts`, `prisma-cart.repository.ts`, `cart.module.ts`, `checkout.module.ts`, `place-cod-order.service.ts`, docs | `cart.service.spec.ts`, `checkout.spec.ts` | TC-CHK-007, TC-CHK-009 | — |
-| S3 | AC09, AC10, AC11, AC12 | `order-number.port.ts`, `random-order-number.generator.ts`, `order.repository.ts`, `prisma-order.repository.ts`, `place-cod-order.service.ts`, `checkout.module.ts`, `create-test-app.ts`, `04-data-flows.md` | `checkout.spec.ts` | TC-ORDNO-004..005 | S2 |
+| S3 | AC09, AC10, AC11, AC12 | `order-number.port.ts`, `random-order-number.generator.ts`, `order.repository.ts`, `prisma-order.repository.ts`, `place-cod-order.service.ts`, `checkout.module.ts`, `create-test-app.ts`, `04-data-flows.md` | `checkout.spec.ts`, `random-order-number.generator.spec.ts` | TC-ORDNO-004..005 | S2 |
 
 ## 1. Changes per AC
 
@@ -47,7 +47,7 @@ Test design: `.delivery/55-checkout-transaction-hardening/test-design.json`.
 | AC06 | `src/modules/cart/services/cart.service.spec.ts`: TC-CART-011 khoá rồi đóng giỏ `ACTIVE`; TC-CART-012 không có giỏ → không ghi; TC-CART-013 giỏ đã đóng khi chờ khoá → không ghi. `src/modules/checkout/services/checkout.spec.ts`: TC-CHK-008 đóng giỏ sau Idempotency-Key, trước khoá Tính thử | — | — | — |
 | AC07 | `test/system/checkout-race.e2e-spec.ts`: TC-CHK-009 thêm dòng giỏ và đặt đơn cùng lúc: dòng đơn = dòng Tính thử; giỏ `CHECKED_OUT`; sửa giỏ trả 201 hoặc 404 | — | — | — |
 | AC08 | review Spec: ADR 0009 `implementation: done`, không còn ghi chú "chưa khoá giỏ" | — | — | — |
-| AC09 | `src/modules/checkout/services/checkout.spec.ts`: TC-ORDNO-001 trùng một lần → bộ sinh gọi hai lần, trả đơn thứ hai; TC-ORDNO-002 trùng ba lần → lỗi, không trừ tồn, không ghi Voucher, không lưu idempotency; TC-ORDNO-003 trùng `quote_id` → 409, không thử lại | — | — | — |
+| AC09 | `src/modules/checkout/services/checkout.spec.ts`: TC-ORDNO-001 trùng một lần → bộ sinh gọi hai lần, trả đơn thứ hai; TC-ORDNO-002 trùng ba lần → lỗi, không trừ tồn, không ghi Voucher, không lưu idempotency; TC-ORDNO-003 trùng `quote_id` → 409, không thử lại; `random-order-number.generator.spec.ts`: TC-ORDNO-006 bộ sinh mặc định cho `FS<YYMM>-` + 6 ký tự ngẫu nhiên, không tuần tự (dòng traceability BR-ORD-03, thêm khi đóng Ticket) | — | — | — |
 | AC10 | `test/system/checkout-order-number.e2e-spec.ts`: TC-ORDNO-004 Mã đơn đầu trùng đơn có sẵn → 201 Mã khác; Order, `voucher_usages`, `awaiting_dispatch_items`, `idempotency_keys` mỗi thứ một; TC-ORDNO-005 trùng 3 lần → 500, không Order, Hàng chờ xuất, lượt Voucher, Tồn kho đổi | — | — | — |
 | AC11 | review Spec: §7 ghi 3 lần, không còn "chưa thử lại" | — | — | — |
 | AC12 | `grep -rn PaymentModule src/modules/checkout` rỗng; e2e khởi động app với `.env.test` không có biến VNPay/MoMo | — | — | — |

@@ -200,7 +200,8 @@
       "cases": [
         "TC-ORDNO-001: one duplicate order number: the generator runs twice and the second order is returned",
         "TC-ORDNO-002: three duplicates: an error, no stock, voucher or idempotency write",
-        "TC-ORDNO-003: duplicate quote_id: 409 without a retry"
+        "TC-ORDNO-003: duplicate quote_id: 409 without a retry",
+        "TC-ORDNO-006: the default generator gives FS<YYMM>- and 6 random characters, not sequential"
       ]
     },
     {

@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [55](../../../docs/supporting/plan/tasks/todo/55-checkout-transaction-hardening.md) |
+| Ticket | [55](../../../docs/supporting/plan/tasks/done/55-checkout-transaction-hardening.md) |
 | Linked docs | ADR 0009, 0027; `architecture/04-data-flows.md` §4, §7; `modules/{ordering,cart}.md` |
 | API contract | `docs/openapi/openapi.json` (sinh từ code; không đổi) |
 | External status | — |

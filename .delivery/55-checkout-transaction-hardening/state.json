@@ -4,7 +4,7 @@
   "title": "Gia cố transaction đặt đơn: thứ tự khoá, khoá và đóng giỏ, sinh lại Mã đơn, bỏ import thừa",
   "type": "story",
   "branch": "fix/55-checkout-transaction-hardening",
-  "phase": "publish",
+  "phase": "ship",
   "sources": {
     "ticket": {
       "kind": "markdown",
@@ -96,7 +96,8 @@
         ],
         "decisions": [
           "savepoint create_order in PrismaOrderRepository.create works with Prisma interactive tx",
-          "PaymentModule removed from CheckoutModule"
+          "PaymentModule removed from CheckoutModule",
+          "TC-ORDNO-006 format test in data/random-order-number.generator.spec.ts (repair for traceability BR-ORD-03)"
         ],
         "forNext": []
       }
@@ -104,7 +105,7 @@
   ],
   "deliveryTarget": "pr",
   "mode": "full",
-  "next": "finish saved delivery target",
+  "next": "phase 6: follow-up commit for repair and ticket close",
   "sessions": [
     {
       "id": "0fb15b27-60e1-48b7-ac35-a8bb07f7cab7",
@@ -113,10 +114,10 @@
     }
   ],
   "lastTransition": {
-    "from": "ship",
-    "to": "publish",
-    "at": "2026-12-21T10:30:45.753Z",
-    "reason": "current ticket commit created"
+    "from": "g2",
+    "to": "ship",
+    "at": "2026-12-21T10:39:20.779Z",
+    "reason": "G2: delivery target pr; repair adds one test, all checks green"
   },
   "transitions": [
     {
@@ -158,6 +159,31 @@
       "from": "ship",
       "to": "publish",
       "at": "2026-12-21T10:30:45.753Z"
+    },
+    {
+      "from": "publish",
+      "to": "code",
+      "at": "2026-12-21T10:34:53.374Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-21T10:36:57.043Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-21T10:38:25.399Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-21T10:39:20.480Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-21T10:39:20.779Z"
     }
   ],
   "currentSlice": "S3",
@@ -173,6 +199,6 @@
     "fixRounds": 1,
     "firstPass": true
   },
-  "shipStart": 0,
-  "shipBase": "b5fa2136b7b5a7f61f1306417a50af6e52ea54fc"
+  "shipStart": 1,
+  "shipBase": "37f12685e87b55ae4e9c7c0d2d667a0156acf7fb"
 }

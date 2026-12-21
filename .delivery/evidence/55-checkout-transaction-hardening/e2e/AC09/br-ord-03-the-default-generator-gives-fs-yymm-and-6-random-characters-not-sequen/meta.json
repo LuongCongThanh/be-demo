@@ -1,0 +1,11 @@
+{
+  "ac": "AC09",
+  "test": "BR-ORD-03: the default generator gives FS<YYMM>- and 6 random characters, not sequential [TC-ORDNO-006]",
+  "title": "BR-ORD-03: the default generator gives FS<YYMM>- and 6 random characters, not sequential [TC-ORDNO-006]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-21T10:37:55.968Z"
+}

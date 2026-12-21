@@ -2,11 +2,11 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [55-checkout-transaction-hardening](../../../docs/supporting/plan/tasks/todo/55-checkout-transaction-hardening.md) — Gia cố transaction đặt đơn: thứ tự khoá, khoá và đóng giỏ, sinh lại Mã đơn, bỏ import thừa |
+| Ticket | [55-checkout-transaction-hardening](../../../docs/supporting/plan/tasks/done/55-checkout-transaction-hardening.md) — Gia cố transaction đặt đơn: thứ tự khoá, khoá và đóng giỏ, sinh lại Mã đơn, bỏ import thừa |
 | Code | `fix/55-checkout-transaction-hardening` — commits: `git log --oneline --grep "(55)"` |
 | Date | 2026-12-21 |
 | Mode | full (slices S1–S3) |
-| Results | unit 842/842 · e2e 550/552 (2 skipped có từ trước) · real API — |
+| Results | unit 843/843 · e2e 550/552 (2 skipped có từ trước) · real API — |
 
 ## 1. Summary
 
@@ -24,7 +24,7 @@ Cả 12 AC đạt. Giá khuyến mãi khoá `product_variants` theo `ORDER BY id
 | AC06 | Checkout khoá `carts` theo ADR 0009 rồi `CHECKED_OUT` | `cart.service.spec.ts` TC-CART-011..013; `checkout.spec.ts` TC-CHK-008 | — | ✅ | `evidence/55-checkout-transaction-hardening/e2e/AC06/` |
 | AC07 | Sửa giỏ và đặt đơn cùng lúc không lệch quote | `test/system/checkout-race.e2e-spec.ts`: TC-CHK-009 (3 vòng) | `be_demo_test` | ✅ | `evidence/55-checkout-transaction-hardening/e2e/AC07/` |
 | AC08 | Bỏ "partial" của ADR 0009 | `step:script:conventions`; review Spec | — | ✅ | `docs/canonical/adr/0009-cart-row-lock-over-optimistic-version.md` |
-| AC09 | Bộ sinh qua provider; repo báo riêng trùng `order_number`; thử ≤ 3 lần | `checkout.spec.ts` TC-ORDNO-001..003 | — | ✅ | `evidence/55-checkout-transaction-hardening/e2e/AC09/` |
+| AC09 | Bộ sinh qua provider; repo báo riêng trùng `order_number`; thử ≤ 3 lần | `checkout.spec.ts` TC-ORDNO-001..003; `random-order-number.generator.spec.ts` TC-ORDNO-006 (định dạng, BR-ORD-03) | — | ✅ | `evidence/55-checkout-transaction-hardening/e2e/AC09/` |
 | AC10 | Trùng lần đầu → 201 mã khác; 3 lần → lỗi, không ghi gì; `quote_id` vẫn 409 | `test/system/checkout-order-number.e2e-spec.ts` TC-ORDNO-004..005; TC-ORDNO-003 | `be_demo_test` | ✅ | `evidence/55-checkout-transaction-hardening/e2e/AC10/` |
 | AC11 | Sửa 04-data-flows §7 | `step:script:conventions`; review Spec | — | ✅ | `docs/canonical/architecture/04-data-flows.md` §7 |
 | AC12 | Bỏ `PaymentModule` khỏi `CheckoutModule`; app khởi động thiếu env cổng | `grep -rn PaymentModule src/modules/checkout` rỗng; `step:e2e` (`.env.test` không có biến VNPay/MoMo) | — | ✅ | `logs/gate/verify/summary.md` |
@@ -69,7 +69,7 @@ Mode `main`: hai lượt Standards và Spec riêng trong phiên chính, không w
 | AC06 | TC-CART-011..013, TC-CHK-008 | yes | unit; DB qua TC-CHK-007/009 |
 | AC07 | TC-CHK-009 | yes | 3 vòng song song |
 | AC08, AC11 | `step:script:conventions` + đọc diff tài liệu | yes | |
-| AC09 | TC-ORDNO-001..003 | yes | |
+| AC09 | TC-ORDNO-001..003, TC-ORDNO-006 | yes | TC-ORDNO-006 thêm khi đóng Ticket cho dòng traceability BR-ORD-03 |
 | AC10 | TC-ORDNO-004..005, TC-ORDNO-003 | yes | Postgres thật, savepoint |
 | AC12 | `step:e2e`, grep | yes | |
 
@@ -81,7 +81,7 @@ Mode `main`: hai lượt Standards và Spec riêng trong phiên chính, không w
 
 | Date | Request | Files | Tests |
 | --- | --- | --- | --- |
-| — | — | — | — |
+| 2026-12-21 | Repair khi đóng Ticket: dòng traceability BR-ORD-03 (P0) cần test định dạng Mã đơn; review hai trục trên diff repair, 0 finding | `src/modules/checkout/data/random-order-number.generator.spec.ts` | TC-ORDNO-006 |
 
 ## 5. Risks and open items
 
