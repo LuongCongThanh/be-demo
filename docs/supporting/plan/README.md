@@ -77,7 +77,7 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 | 30  | [Khách hàng xem đơn và huỷ đơn COD (gộp 31)](./tasks/todo/30-buyer-orders-view-and-cod-cancel.md)                                                                           | todo       | 28-cod-checkout, 37-customer-identity-profile, 51-order-stock-movements-and-inventory-history                                                          |
 | 33  | [Nghiệp vụ Staff xử lý đơn](./tasks/todo/33-staff-order-operations.md)                                                                                                      | todo       | 27-inventory-availability, 41-migrate-inventory, 32-ghn-fulfillment, 94-two-fixed-roles, 52-after-delivery-rules-design, 53-staff-cod-order-operations |
 | 53  | [Staff xử lý đơn COD cơ bản](./tasks/todo/53-staff-cod-order-operations.md)                                                                                                 | todo       | 94-two-fixed-roles, 27-inventory-availability, 28-cod-checkout, 41-migrate-inventory, 51-order-stock-movements-and-inventory-history                   |
-| 55  | [Gia cố transaction đặt đơn: thứ tự khoá, khoá và đóng giỏ, sinh lại Mã đơn, bỏ import `PaymentModule` (gộp 87, 91, 92)](./tasks/todo/55-checkout-transaction-hardening.md) | todo       | —                                                                                                                                                      |
+| 55  | [Gia cố transaction đặt đơn: thứ tự khoá, khoá và đóng giỏ, sinh lại Mã đơn, bỏ import `PaymentModule` (gộp 87, 91, 92)](./tasks/done/55-checkout-transaction-hardening.md) | done       | —                                                                                                                                                      |
 | 106 | [Huỷ đơn online của Khách hàng và nghĩa vụ hoàn tiền](./tasks/todo/106-buyer-cancellation-online.md)                                                                        | todo       | 29-online-payment, 30-buyer-orders-view-and-cod-cancel                                                                                                 |
 
 #### `payment`
@@ -225,7 +225,7 @@ Cập nhật ngày 2026-12-21. Phase là nhóm thứ tự trong repo này. Trạ
 
 **Phase 0 (Foundation): đã xong** (52, 57, 58–64, 66–68).
 
-**Phase 1:** [51 movement khi trừ kho, danh sách Tồn kho và lịch sử biến động](./tasks/done/51-order-stock-movements-and-inventory-history.md); [55 gia cố transaction đặt đơn](./tasks/todo/55-checkout-transaction-hardening.md); [73 `addressId` không phải UUID](./tasks/todo/73-non-uuid-path-params.md).
+**Phase 1:** [51 movement khi trừ kho, danh sách Tồn kho và lịch sử biến động](./tasks/done/51-order-stock-movements-and-inventory-history.md); [55 gia cố transaction đặt đơn](./tasks/done/55-checkout-transaction-hardening.md); [73 `addressId` không phải UUID](./tasks/todo/73-non-uuid-path-params.md).
 
 **Phase 2:** [30 Khách hàng xem đơn và huỷ đơn COD](./tasks/todo/30-buyer-orders-view-and-cod-cancel.md) sau 51; [53 Staff xử lý đơn COD](./tasks/todo/53-staff-cod-order-operations.md) sau 51.
 

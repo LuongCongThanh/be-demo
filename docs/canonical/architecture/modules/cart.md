@@ -22,7 +22,7 @@ Hàm không nhận `tx`: caller bọc lời gọi trong `TransactionRunner.run()
 
 | Hàm                          | Dùng bởi                                                                                  | Hiện tại                                                                                                                                                                                                |
 | ---------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `checkOutActiveCart(userId)` | `checkout` (đặt đơn, [ADR 0009](../../adr/0009-cart-row-lock-over-optimistic-version.md)) | Khoá giỏ `ACTIVE` (`FOR UPDATE`), đọc lại, đặt `CHECKED_OUT`; không có giỏ, hoặc giỏ vừa bị đóng, thì không ghi ([Ticket 55](../../../supporting/plan/tasks/todo/55-checkout-transaction-hardening.md)) |
+| `checkOutActiveCart(userId)` | `checkout` (đặt đơn, [ADR 0009](../../adr/0009-cart-row-lock-over-optimistic-version.md)) | Khoá giỏ `ACTIVE` (`FOR UPDATE`), đọc lại, đặt `CHECKED_OUT`; không có giỏ, hoặc giỏ vừa bị đóng, thì không ghi ([Ticket 55](../../../supporting/plan/tasks/done/55-checkout-transaction-hardening.md)) |
 
 Module gồm `CartService` (đọc/sửa dòng giỏ), `CartViewService`, port `CartRepository` và adapter `PrismaCartRepository`. Biến thể thêm vào giỏ phải qua `CatalogService.assertVariantSellable` (cùng điều kiện với checkout); tên, SKU, giá đọc qua `CatalogService.getVariantSummaries`, tồn kho qua `InventoryService.getAvailability`. Thao tác sửa giỏ và checkout khoá dòng `carts` theo ADR 0009.
 
