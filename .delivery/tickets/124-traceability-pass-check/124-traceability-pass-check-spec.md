@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [124](../../../docs/supporting/plan/tasks/todo/124-traceability-pass-check.md) |
+| Ticket | [124](../../../docs/supporting/plan/tasks/done/124-traceability-pass-check.md) |
 | Linked docs | traceability.md §Ghi PASS; strategy.md §Tên test; gotcha git-policy.md / — |
 | API contract | — |
 | External status | — |

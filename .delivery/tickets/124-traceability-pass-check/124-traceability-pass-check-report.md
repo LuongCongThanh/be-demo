@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [124-traceability-pass-check](../../../docs/supporting/plan/tasks/todo/124-traceability-pass-check.md) — Kiểm ô PASS của bảng traceability bằng script |
+| Ticket | [124-traceability-pass-check](../../../docs/supporting/plan/tasks/done/124-traceability-pass-check.md) — Kiểm ô PASS của bảng traceability bằng script |
 | Code | `chore/124-traceability-pass-check` — commits: `git log --oneline --grep "(124)"` |
 | Date | 2026-12-21 |
 | Mode | full (slice S1) |
