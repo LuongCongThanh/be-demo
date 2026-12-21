@@ -9,7 +9,7 @@ blocked-by:
 
 ## Yêu cầu
 
-> Gộp ngày 2026-12-15: Ticket 65 (cùng module, phạm vi nhỏ). Phần riêng của Ticket 51 giữ nguyên ở đầu mục; phần gộp ở cuối mục.
+> Gộp ngày 2026-12-15: Ticket 65; ngày 2026-12-21: phần inventory của Ticket 73 (cùng module, phạm vi nhỏ). Phần riêng của Ticket 51 giữ nguyên ở đầu mục; phần gộp ở cuối mục.
 
 **Blocked by:** 46-migrate-checkout
 
@@ -84,3 +84,17 @@ Ticket 03 "Xử lý chỗ thiếu của Tier 1":
 - [ ] `docs/openapi/openapi.json` khớp `openapi:write`; không có Breaking Change ngoài enum lý do và Quyền đã chốt.
 - [ ] `npm run build`, `typecheck`, `lint`, `lint:boundaries:check`, `test`, `test:e2e`, `format:check` đạt.
 - [ ] `report.md` ghi quyết định bước 1, các Breaking Change (enum lý do, Quyền) và kết quả.
+
+### Phần gộp từ Ticket 73: `variantId` và `countId` không phải UUID
+
+> Gộp ngày 2026-12-21 theo [map COD quyết định 15](../../initiatives/five-day-cod-slice/map.md): cùng sửa `inventory.controller.ts` với ticket này. Phần `addressId` vẫn ở [Ticket 73](73-non-uuid-path-params.md).
+
+**Nguồn:** phát hiện ở ticket [61](../done/61-inventory-http-e2e.md); cùng loại lỗi với [72](105-remove-guest-checkout.md).
+
+**Lỗi:** `GET /admin/inventory/not-a-uuid`, `POST /admin/inventory/not-a-uuid/adjust`, `POST /admin/inventory/not-a-uuid/counts`, `POST /admin/inventory/counts/not-a-uuid/confirm` trả 500: `inventory.controller.ts` không có `ParseUUIDPipe` cho `variantId` và `countId`, Prisma ném lỗi định dạng UUID.
+
+**Việc cần làm:** thêm `ParseUUIDPipe` cho hai param (hoặc map lỗi định dạng thành 404 theo quy ước API), cập nhật contract nếu response đổi. Bỏ `it.skip` của case "a variantId or countId that is not a UUID…" trong `test/admin/inventory/inventory.e2e-spec.ts` (sửa kỳ vọng nếu chọn 400). Áp dụng cho cả route mới `GET /admin/inventory/movements` (`variantId` trong query).
+
+#### Tiêu chí nghiệm thu
+
+- [ ] Case e2e trên đạt; `npm run lint`, `typecheck`, `test`, `test:e2e` đạt.

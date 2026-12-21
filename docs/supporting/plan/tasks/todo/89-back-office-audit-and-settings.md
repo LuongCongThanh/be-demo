@@ -4,6 +4,7 @@ pr:
 blocked-by:
   - 94-two-fixed-roles
   - 28-cod-checkout
+  - 51-order-stock-movements-and-inventory-history
 ---
 
 # Audit back-office, Cấu hình vận hành và lịch sử thay đổi
@@ -12,7 +13,7 @@ blocked-by:
 
 > Gộp ngày 2026-12-15: Ticket 113 (cùng module, phạm vi nhỏ). Phần riêng của Ticket 89 giữ nguyên ở đầu mục; phần gộp ở cuối mục.
 
-**Blocked by:** —
+**Blocked by:** 51-order-stock-movements-and-inventory-history (cùng sửa các route `/admin/inventory/...`; map COD quyết định 15)
 
 **Nguồn:** [ADR 0005](../../../../canonical/adr/0005-four-actor-authorization-model.md) mục Hệ quả: "mọi thao tác ghi back-office được ghi audit (ai, lúc nào, trước/sau)". Ticket 85 phát hiện chỉ `identity` ghi.
 
