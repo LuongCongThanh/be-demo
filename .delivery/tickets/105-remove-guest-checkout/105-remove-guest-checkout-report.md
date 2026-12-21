@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [105-remove-guest-checkout](../../../docs/supporting/plan/tasks/todo/105-remove-guest-checkout.md) — Bỏ giỏ và checkout cho Khách vãng lai, sửa hai lỗi còn lại của giỏ |
+| Ticket | [105-remove-guest-checkout](../../../docs/supporting/plan/tasks/done/105-remove-guest-checkout.md) — Bỏ giỏ và checkout cho Khách vãng lai, sửa hai lỗi còn lại của giỏ |
 | Code | `feature/105-remove-guest-checkout` — commits: `git log --oneline --grep "(105)"` |
 | Date | 2026-12-21 |
 | Mode | full (slices S1–S3) |

@@ -13,7 +13,7 @@ blocked-by:
 
 ## Yêu cầu
 
-> Gộp ngày 2026-12-15: Ticket 115 (cùng module, phạm vi nhỏ). Phần 115 còn chờ [Ticket 105](105-remove-guest-checkout.md); phần xoá dữ liệu Tài khoản làm được không cần chờ 105. Phần riêng của Ticket 114 giữ nguyên ở đầu mục; phần gộp ở cuối mục.
+> Gộp ngày 2026-12-15: Ticket 115 (cùng module, phạm vi nhỏ). Phần 115 còn chờ [Ticket 105](../done/105-remove-guest-checkout.md); phần xoá dữ liệu Tài khoản làm được không cần chờ 105. Phần riêng của Ticket 114 giữ nguyên ở đầu mục; phần gộp ở cuối mục.
 
 **Nguồn:** US-1101 AC1–6, CMP-05.1–05.8, Ticket 36.
 

@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [105](../../../docs/supporting/plan/tasks/todo/105-remove-guest-checkout.md) |
+| Ticket | [105](../../../docs/supporting/plan/tasks/done/105-remove-guest-checkout.md) |
 | Linked docs | ADR 0027, 0032; business 04, 06; `modules/cart.md`, `catalog.md` §11 |
 | API contract | `docs/openapi/openapi.json` (sinh từ code) |
 | External status | Storefront bắt đăng nhập, phát hành cùng đợt (chưa rõ) |

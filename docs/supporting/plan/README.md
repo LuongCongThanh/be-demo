@@ -19,8 +19,8 @@ docs/supporting/plan/
 
 | Thư mục                           | Số nhiệm vụ | Ý nghĩa                                                         |
 | --------------------------------- | ----------- | --------------------------------------------------------------- |
-| [tasks/todo/](./tasks/todo)       | 22          | Chưa hoàn tất: 21 `todo`, 1 `in-progress` (104).                |
-| [tasks/done/](./tasks/done)       | 83          | Đã hợp nhất.                                                    |
+| [tasks/todo/](./tasks/todo)       | 21          | Chưa hoàn tất: 20 `todo`, 1 `in-progress` (104).                |
+| [tasks/done/](./tasks/done)       | 84          | Đã hợp nhất.                                                    |
 | [tasks/wontfix/](./tasks/wontfix) | 19          | Không làm hoặc đã gộp vào Ticket khác; lý do trong file Ticket. |
 
 Quy ước:
@@ -60,9 +60,8 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 
 #### `cart`
 
-| #   | Nhiệm vụ                                                                                                                                   | Trạng thái | Phụ thuộc |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------ | ---------- | --------- |
-| 105 | [Bỏ giỏ và checkout cho Khách vãng lai theo ADR 0027, sửa hai lỗi còn lại của giỏ (gộp 70, 72)](./tasks/todo/105-remove-guest-checkout.md) | todo       | —         |
+| #   | Nhiệm vụ | Trạng thái | Phụ thuộc |
+| --- | -------- | ---------- | --------- |
 
 #### `inventory`
 
@@ -200,6 +199,7 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 | 101 | [Xem và khoá Khách hàng ở back-office](./tasks/done/101-back-office-customers.md)                                                                          | #285      |
 | 102 | [Chuyển luật của repo sang kiểm tra bằng máy cho mọi agent](./tasks/done/102-machine-enforced-agent-rules.md)                                              | #233      |
 | 103 | [Đăng ký, kích hoạt và bằng chứng đồng ý](./tasks/done/103-signup-activation-and-consent.md)                                                               | #252      |
+| 105 | [Bỏ giỏ và checkout cho Khách vãng lai theo ADR 0027, sửa hai lỗi còn lại của giỏ (gộp 70, 72)](./tasks/done/105-remove-guest-checkout.md)                 | #334      |
 | 107 | [Rate limit dùng store Redis chung cho mọi instance](./tasks/done/107-shared-rate-limit-store.md)                                                          | #283      |
 | 108 | [Typecheck không dùng `.d.ts` cũ trong `dist/` khi file nguồn đã xoá](./tasks/done/108-typecheck-ignores-stale-dist.md)                                    | #263      |
 | 110 | [Bỏ `policyVersion` khỏi request; Backend ghi phiên bản đang hiệu lực](./tasks/done/110-drop-policy-version-from-requests.md)                              | #267      |
