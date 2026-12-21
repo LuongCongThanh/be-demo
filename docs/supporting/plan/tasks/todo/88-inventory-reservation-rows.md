@@ -1,14 +1,16 @@
 ---
 status: todo
 pr:
-blocked-by: []
+blocked-by:
+  - 51-order-stock-movements-and-inventory-history
+  - 55-checkout-transaction-hardening
 ---
 
 # Giữ hàng bằng bản ghi `inventory_reservations`, bỏ bộ đếm `reserved_quantity`
 
 ## Yêu cầu
 
-**Blocked by:** —
+**Blocked by:** 51-order-stock-movements-and-inventory-history, 55-checkout-transaction-hardening (cùng sửa `inventory`, `checkout` và `schema.prisma`; map COD quyết định 15)
 
 **Nguồn:** [ADR 0003](../../../../canonical/adr/0003-inventory-reservations-and-transactional-outbox.md). Ticket 85 ghi lại rằng code dùng bộ đếm, đúng phương án ADR đã loại; người dùng chốt ngày 2026-12-07: code theo ADR.
 

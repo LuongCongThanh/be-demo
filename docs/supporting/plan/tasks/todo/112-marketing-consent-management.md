@@ -4,6 +4,7 @@ pr:
 blocked-by:
   - 103-signup-activation-and-consent
   - 98-google-login-links-pending-account
+  - 105-remove-guest-checkout
 ---
 
 # Hoàn thiện lựa chọn email marketing

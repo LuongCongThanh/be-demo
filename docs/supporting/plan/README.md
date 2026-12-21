@@ -48,7 +48,7 @@ Lát cắt COD trong 5 ngày (lịch, hai track song song, luật chống confli
 
 ### Chưa hoàn tất (`tasks/todo/`)
 
-**Thứ tự ưu tiên hiện tại** (chốt 2026-12-21, ghi đè thứ tự `NN` cho tới khi đổi lại; chi tiết ở [map COD mục 14](./initiatives/five-day-cod-slice/map.md)): 124 → 105 (song song với 51) → 55 → 30 → 53, rồi 89 → 116 → 112 → 86 → 73 → 88.
+**Thứ tự ưu tiên hiện tại** (chốt 2026-12-21, ghi đè thứ tự `NN` cho tới khi đổi lại; chi tiết ở [map COD mục 14](./initiatives/five-day-cod-slice/map.md)): 124 → 105 (song song với 51) → 55 → 30 → 53, rồi 89 → 116 → 112 → 86 → 73 → 88. Chỉ 73 làm xen giữa khi chờ review; 86 chỉ làm sau khi 55 merge. Ticket nào chạy độc lập được: [map COD mục 15](./initiatives/five-day-cod-slice/map.md).
 
 Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-system.md#7-quyền-sở-hữu-dữ-liệu); ticket chạm nhiều module xếp theo module sở hữu bảng chính mà nó ghi vào. Trong mỗi nhóm, `NN` vẫn là thứ tự thực hiện.
 
@@ -66,10 +66,10 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 
 #### `inventory`
 
-| #   | Nhiệm vụ                                                                                                                                        | Trạng thái | Phụ thuộc           |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------- |
-| 51  | [Movement khi trừ kho cho đơn, danh sách Tồn kho và lịch sử biến động (gộp 65)](./tasks/todo/51-order-stock-movements-and-inventory-history.md) | todo       | 46-migrate-checkout |
-| 88  | [Giữ hàng bằng bản ghi `inventory_reservations`, bỏ bộ đếm `reserved_quantity`](./tasks/todo/88-inventory-reservation-rows.md)                  | todo       | —                   |
+| #   | Nhiệm vụ                                                                                                                                                               | Trạng thái | Phụ thuộc                                                                         |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------- |
+| 51  | [Movement khi trừ kho cho đơn, danh sách Tồn kho và lịch sử biến động (gộp 65, phần inventory của 73)](./tasks/todo/51-order-stock-movements-and-inventory-history.md) | todo       | 46-migrate-checkout                                                               |
+| 88  | [Giữ hàng bằng bản ghi `inventory_reservations`, bỏ bộ đếm `reserved_quantity`](./tasks/todo/88-inventory-reservation-rows.md)                                         | todo       | 51-order-stock-movements-and-inventory-history, 55-checkout-transaction-hardening |
 
 #### `ordering`
 
@@ -110,19 +110,19 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 | #   | Nhiệm vụ                                                                                                                   | Trạng thái | Phụ thuộc                                                                                                                        |
 | --- | -------------------------------------------------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | 36  | [Đồng ý dữ liệu, vận hành và báo cáo (nhiệm vụ cha)](./tasks/todo/36-compliance-operations-reporting.md)                   | todo       | —                                                                                                                                |
-| 89  | [Audit back-office, Cấu hình vận hành và lịch sử thay đổi (gộp 113)](./tasks/todo/89-back-office-audit-and-settings.md)    | todo       | 94-two-fixed-roles, 28-cod-checkout                                                                                              |
-| 112 | [Hoàn thiện lựa chọn email marketing](./tasks/todo/112-marketing-consent-management.md)                                    | todo       | 103-signup-activation-and-consent, 98-google-login-links-pending-account                                                         |
+| 89  | [Audit back-office, Cấu hình vận hành và lịch sử thay đổi (gộp 113)](./tasks/todo/89-back-office-audit-and-settings.md)    | todo       | 94-two-fixed-roles, 28-cod-checkout, 51-order-stock-movements-and-inventory-history                                              |
+| 112 | [Hoàn thiện lựa chọn email marketing](./tasks/todo/112-marketing-consent-management.md)                                    | todo       | 103-signup-activation-and-consent, 98-google-login-links-pending-account, 105-remove-guest-checkout                              |
 | 114 | [Yêu cầu xoá dữ liệu cho Tài khoản và đơn lịch sử chưa gắn Tài khoản (gộp 115)](./tasks/todo/114-data-erasure-requests.md) | todo       | 98-google-login-links-pending-account, 28-cod-checkout, 33-staff-order-operations, 34-returns-refunds, 101-back-office-customers |
 | 116 | [Ghi lịch sử truy cập dữ liệu cá nhân](./tasks/todo/116-personal-data-access-logs.md)                                      | todo       | 53-staff-cod-order-operations, 101-back-office-customers                                                                         |
 | 117 | [Báo cáo doanh thu và xuất dữ liệu kế toán](./tasks/todo/117-accounting-reports-exports.md)                                | todo       | 28-cod-checkout, 29-online-payment, 33-staff-order-operations, 34-returns-refunds                                                |
 
 #### Xuyên module
 
-| #   | Nhiệm vụ                                                                                                               | Trạng thái | Phụ thuộc       |
-| --- | ---------------------------------------------------------------------------------------------------------------------- | ---------- | --------------- |
-| 25  | [MVP thương mại end-to-end (nhiệm vụ cha)](./tasks/todo/25-mvp-commerce-end-to-end.md)                                 | todo       | xem frontmatter |
-| 73  | [Tham số đường dẫn không phải UUID trả 404 hoặc 400, không phải 500 (gộp 74)](./tasks/todo/73-non-uuid-path-params.md) | todo       | —               |
-| 86  | [Đưa `Clock` port vào cho luật dựa trên thời gian](./tasks/todo/86-clock-port.md)                                      | todo       | —               |
+| #   | Nhiệm vụ                                                                                                                                        | Trạng thái | Phụ thuộc       |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | --------------- |
+| 25  | [MVP thương mại end-to-end (nhiệm vụ cha)](./tasks/todo/25-mvp-commerce-end-to-end.md)                                                          | todo       | xem frontmatter |
+| 73  | [`addressId` không phải UUID trả 404 hoặc 400, không phải 500 (gộp 74; phần inventory chuyển sang 51)](./tasks/todo/73-non-uuid-path-params.md) | todo       | —               |
+| 86  | [Đưa `Clock` port vào cho luật dựa trên thời gian](./tasks/todo/86-clock-port.md)                                                               | todo       | —               |
 
 ### Đã hoàn tất (`tasks/done/`)
 
@@ -225,7 +225,7 @@ Cập nhật ngày 2026-12-21. Phase là nhóm thứ tự trong repo này. Trạ
 
 **Phase 0 (Foundation): đã xong** (52, 57, 58–64, 66–68).
 
-**Phase 1:** [51 movement khi trừ kho, danh sách Tồn kho và lịch sử biến động](./tasks/todo/51-order-stock-movements-and-inventory-history.md); [55 gia cố transaction đặt đơn](./tasks/todo/55-checkout-transaction-hardening.md); [73 tham số không phải UUID](./tasks/todo/73-non-uuid-path-params.md).
+**Phase 1:** [51 movement khi trừ kho, danh sách Tồn kho và lịch sử biến động](./tasks/todo/51-order-stock-movements-and-inventory-history.md); [55 gia cố transaction đặt đơn](./tasks/todo/55-checkout-transaction-hardening.md); [73 `addressId` không phải UUID](./tasks/todo/73-non-uuid-path-params.md).
 
 **Phase 2:** [30 Khách hàng xem đơn và huỷ đơn COD](./tasks/todo/30-buyer-orders-view-and-cod-cancel.md) sau 51; [53 Staff xử lý đơn COD](./tasks/todo/53-staff-cod-order-operations.md) sau 51.
 
