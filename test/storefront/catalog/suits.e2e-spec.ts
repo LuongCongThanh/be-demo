@@ -9,7 +9,6 @@ import { TestAccounts } from '../../support/test-accounts.js';
 
 const CODE_PREFIX = 'E2SSUIT';
 const EMAIL_DOMAIN = '@storefront-suits.e2e-test.local';
-const SESSION_HEADER = 'X-Cart-Session';
 const PHONE = '09990083001';
 const IDEMPOTENCY_PREFIX = 'suit-cod-e2e-';
 
@@ -20,7 +19,7 @@ describe('Storefront — suit detail, cart and COD (e2e)', () => {
   let catalog: CatalogFixtures;
   let adminId: string;
   let adminToken: string;
-  const sessions: string[] = [];
+  let customerToken: string;
   const quoteIds: string[] = [];
 
   beforeAll(async () => {
@@ -31,6 +30,7 @@ describe('Storefront — suit detail, cart and COD (e2e)', () => {
     const admin = await accounts.create('ADMIN');
     adminId = admin.id;
     adminToken = admin.token;
+    customerToken = (await accounts.create('CUSTOMER')).token;
     catalog = new CatalogFixtures(app, prisma, admin.token, CODE_PREFIX);
   });
 
@@ -42,7 +42,7 @@ describe('Storefront — suit detail, cart and COD (e2e)', () => {
     await prisma.order.deleteMany({ where: { id: { in: orderIds } } });
     await prisma.idempotencyKey.deleteMany({ where: { scope: 'checkout.place-order', key: { startsWith: IDEMPOTENCY_PREFIX } } });
     await prisma.checkoutQuote.deleteMany({ where: { id: { in: quoteIds } } });
-    const carts = { sessionId: { in: sessions } };
+    const carts = { user: { email: { endsWith: EMAIL_DOMAIN } } };
     await prisma.cartItem.deleteMany({ where: { cart: carts } });
     await prisma.cart.deleteMany({ where: carts });
     await catalog.cleanup();
@@ -120,20 +120,19 @@ describe('Storefront — suit detail, cart and COD (e2e)', () => {
     const detail = await request(server()).get(`/api/v1/products/${suitId}`).expect(200);
     const [jacketVariant, , waistcoatVariant] = detail.body.suitComponents.map((c: { variants: { id: string }[] }) => c.variants[0].id);
 
-    const cart = await request(server()).get('/api/v1/cart').expect(200);
-    const sessionId = cart.body.sessionId as string;
-    sessions.push(sessionId);
+    const auth = `Bearer ${customerToken}`;
     for (const variantId of [jacketVariant, waistcoatVariant]) {
-      await request(server()).post('/api/v1/cart/items').set(SESSION_HEADER, sessionId).send({ variantId, quantity: 1 }).expect(201);
+      await request(server()).post('/api/v1/cart/me/items').set('Authorization', auth).send({ variantId, quantity: 1 }).expect(201);
     }
-    await request(server()).post('/api/v1/cart/items').set(SESSION_HEADER, sessionId).send({ variantId: suitId, quantity: 1 }).expect(404);
-    const lines = (await request(server()).get('/api/v1/cart').set(SESSION_HEADER, sessionId).expect(200)).body.items as {
+    await request(server()).post('/api/v1/cart/me/items').set('Authorization', auth).send({ variantId: suitId, quantity: 1 }).expect(404);
+    const lines = (await request(server()).get('/api/v1/cart/me').set('Authorization', auth).expect(200)).body.items as {
       variantId: string;
       quantity: number;
     }[];
 
     const quote = await request(server())
       .post('/api/v1/checkout/quote')
+      .set('Authorization', auth)
       .send({
         items: lines.map(({ variantId, quantity }) => ({ variantId, quantity })),
         contactName: 'Suit Buyer',
@@ -146,6 +145,7 @@ describe('Storefront — suit detail, cart and COD (e2e)', () => {
     quoteIds.push(quote.body.quoteId as string);
     await request(server())
       .post('/api/v1/checkout/orders/COD')
+      .set('Authorization', auth)
       .set('Idempotency-Key', `${IDEMPOTENCY_PREFIX}${randomUUID()}`)
       .send({ quoteId: quote.body.quoteId })
       .expect(201);

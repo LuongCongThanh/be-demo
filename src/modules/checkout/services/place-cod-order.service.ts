@@ -30,9 +30,9 @@ export class PlaceCodOrderService {
     private readonly transactionRunner: TransactionRunner,
   ) {}
 
-  async placeCod(dto: { quoteId: string }, idempotencyKey: string | undefined, userId?: string): Promise<OrderConfirmation> {
+  async placeCod(dto: { quoteId: string }, idempotencyKey: string | undefined, userId: string): Promise<OrderConfirmation> {
     const key = normalizeIdempotencyKey(idempotencyKey);
-    const requestHash = fingerprint({ body: dto, userId: userId ?? null });
+    const requestHash = fingerprint({ body: dto, userId });
     const previous = await this.idempotency.find(IDEMPOTENCY_SCOPE, key);
     if (previous) return replay(previous.requestHash, requestHash, previous.response);
 
@@ -47,7 +47,7 @@ export class PlaceCodOrderService {
 
       const quote = await this.quotes.findById(dto.quoteId, { lockForUpdate: true });
       if (!quote) throw new NotFoundError('Checkout quote not found');
-      if (quote.userId !== (userId ?? null)) {
+      if (quote.userId !== userId) {
         throw new ForbiddenError('Checkout quote belongs to a different buyer');
       }
       if (quote.expiresAt <= new Date()) {
@@ -67,7 +67,7 @@ export class PlaceCodOrderService {
       const order = await this.orders.create({
         orderNumber: newOrderNumber(),
         quoteId: quote.id,
-        userId: quote.userId,
+        userId,
         status: OrderStatus.PLACED,
         paymentMethod: PaymentMethod.COD,
         contactName: input.contactName,
@@ -89,12 +89,7 @@ export class PlaceCodOrderService {
         calculation.lines.map(({ variantId, quantity }) => ({ variantId, quantity })),
       );
       if (calculation.voucher) {
-        await this.vouchers.recordUsage(
-          calculation.voucher.id,
-          order.id,
-          { phone: input.contactPhone, ...(quote.userId ? { userId: quote.userId } : {}) },
-          calculation.discount,
-        );
+        await this.vouchers.recordUsage(calculation.voucher.id, order.id, { phone: input.contactPhone, userId }, calculation.discount);
       }
 
       const response = toOrderConfirmation(order);

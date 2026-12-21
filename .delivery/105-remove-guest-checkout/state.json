@@ -1,0 +1,176 @@
+{
+  "key": "105-remove-guest-checkout",
+  "url": "docs/supporting/plan/tasks/todo/105-remove-guest-checkout.md",
+  "title": "Bỏ giỏ và checkout cho Khách vãng lai, sửa hai lỗi còn lại của giỏ",
+  "type": "story",
+  "branch": "feature/105-remove-guest-checkout",
+  "phase": "done",
+  "sources": {
+    "ticket": {
+      "kind": "markdown",
+      "ref": "docs/supporting/plan/tasks/todo/105-remove-guest-checkout.md",
+      "version": "55c846a4e959233c985e0e3f2465444cb3b3ddb3001edf3a99cb84eb823f7443",
+      "snapshot": ".delivery/105-remove-guest-checkout/sources/ticket-55c846a4e959233c985e0e3f2465444cb3b3ddb3001edf3a99cb84eb823f7443.md"
+    },
+    "apiContract": null
+  },
+  "sinceRef": null,
+  "respecFrom": null,
+  "delta": null,
+  "userRequested": [],
+  "acceptedPreexisting": [],
+  "acceptedRedTests": [],
+  "notes": {},
+  "commits": [
+    {
+      "sha": "a80e65e4f1dafa70c5ce86eb89e0fd73b7e4caf1",
+      "date": "2026-12-21T13:09:43+07:00"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "3b1759a0-9a34-48c9-aa5f-975f52c3fa6d",
+      "agent": "claude",
+      "since": "2026-12-21T00:16:24.231Z"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "spec",
+      "to": "plan",
+      "at": "2026-12-21T00:16:24.231Z"
+    },
+    {
+      "from": "plan",
+      "to": "g1",
+      "at": "2026-12-21T00:19:36.365Z"
+    },
+    {
+      "from": "g1",
+      "to": "code",
+      "at": "2026-12-21T00:26:12.602Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-21T00:35:37.087Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-21T00:44:15.461Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-21T00:47:47.142Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-21T06:09:21.924Z"
+    },
+    {
+      "from": "ship",
+      "to": "done",
+      "at": "2026-12-21T06:10:05.313Z"
+    }
+  ],
+  "mode": "full",
+  "next": "delivered",
+  "blocked": [],
+  "slices": [
+    {
+      "id": "S1",
+      "acs": [
+        "AC01",
+        "AC04",
+        "AC09",
+        "AC10"
+      ],
+      "dependsOn": [],
+      "status": "done",
+      "startedAt": "2026-12-21T00:26:17Z",
+      "handoff": {
+        "exports": [
+          "CatalogService.assertVariantSellable(variantId) throws NotFoundError (uses findPurchasable)"
+        ],
+        "decisions": [
+          "carts.user_id NOT NULL; session_id, expires_at, MERGED dropped (migration 20261221120000_account_only_carts)",
+          "only /cart/me* routes; itemId ParseUUIDPipe → 400"
+        ],
+        "forNext": [
+          "e2e must run prisma migrate deploy on be_demo_test after each new migration"
+        ]
+      }
+    },
+    {
+      "id": "S2",
+      "acs": [
+        "AC02",
+        "AC03",
+        "AC07"
+      ],
+      "dependsOn": [
+        "S1"
+      ],
+      "status": "done",
+      "startedAt": "2026-12-21T00:30:22Z",
+      "handoff": {
+        "exports": [
+          "quote(dto, userId: string), placeCod(dto, key, userId: string)"
+        ],
+        "decisions": [
+          "checkout controller @AuthorizeAccountType('CUSTOMER'); OptionalCustomerAuthGuard removed",
+          "migration 20261221130000_account_only_checkout: quote CHECK NOT VALID, ConsentChannel without CHECKOUT"
+        ],
+        "forNext": [
+          "docs: ConsentChannel CHECKOUT, guest checkout, session_id"
+        ]
+      }
+    },
+    {
+      "id": "S3",
+      "acs": [
+        "AC05",
+        "AC06",
+        "AC08",
+        "AC11"
+      ],
+      "dependsOn": [
+        "S1",
+        "S2"
+      ],
+      "status": "done",
+      "startedAt": "2026-12-21T00:33:43Z",
+      "handoff": {
+        "exports": [],
+        "decisions": [
+          "docs: account-only as target; ADR 0027 implementation done; openapi regenerated"
+        ],
+        "forNext": [
+          "closing commit: traceability PASS BR-CRT-01, BR-ORD-08, BR-ORD-12 with the ticket sha; links tasks/todo/105 → done"
+        ]
+      }
+    }
+  ],
+  "pushMode": "one-commit",
+  "gates": {
+    "g1": "2026-12-21",
+    "g2": "2026-12-21"
+  },
+  "lastTransition": {
+    "from": "ship",
+    "to": "done",
+    "at": "2026-12-21T06:10:05.313Z",
+    "reason": "committed a80e65e4"
+  },
+  "currentSlice": "S3",
+  "deliveryMetrics": {
+    "workers": 3,
+    "unnecessaryDelegations": 0,
+    "reviewFindings": 8,
+    "fixRounds": 1,
+    "firstPass": false
+  }
+}

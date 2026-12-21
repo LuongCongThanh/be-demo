@@ -33,43 +33,12 @@ export class CartResponseDto {
   @ApiProperty({ format: 'uuid' })
   id: string;
 
-  @ApiProperty({
-    type: String,
-    nullable: true,
-    description: 'Guest cart session; send it back in the cart session request header. Null for a Customer cart.',
-  })
-  sessionId: string | null;
-
-  @ApiProperty({ enum: ['ACTIVE', 'CHECKED_OUT', 'MERGED'] })
+  @ApiProperty({ enum: ['ACTIVE', 'CHECKED_OUT'] })
   status: string;
-
-  @ApiProperty({
-    type: String,
-    format: 'date-time',
-    nullable: true,
-    description: 'Guest cart expiry; null for a Customer cart',
-  })
-  expiresAt: Date | null;
 
   @ApiProperty({ type: [CartItemResponseDto] })
   items: CartItemResponseDto[];
 
   @ApiProperty({ description: 'Sum of the line totals; integer VND' })
   subtotal: number;
-}
-
-export class CartMergeWarningResponseDto {
-  @ApiProperty({ format: 'uuid' })
-  variantId: string;
-
-  @ApiProperty({ enum: ['Variant unavailable', 'Quantity capped'] })
-  reason: string;
-
-  @ApiProperty({ minimum: 0 })
-  quantity: number;
-}
-
-export class CartMergeResponseDto extends CartResponseDto {
-  @ApiProperty({ type: [CartMergeWarningResponseDto] })
-  warnings: CartMergeWarningResponseDto[];
 }

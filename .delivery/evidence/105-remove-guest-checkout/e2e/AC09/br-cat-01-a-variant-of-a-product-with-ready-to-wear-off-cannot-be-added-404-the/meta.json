@@ -1,0 +1,11 @@
+{
+  "ac": "AC09",
+  "test": "BR-CAT-01: a Variant of a product with ready-to-wear off cannot be added (404); the cart stays empty [TC-CART-007]",
+  "title": "BR-CAT-01: a Variant of a product with ready-to-wear off cannot be added (404); the cart stays empty [TC-CART-007]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.2,
+  "files": [],
+  "collectedAt": "2026-12-21T06:13:52.445Z"
+}

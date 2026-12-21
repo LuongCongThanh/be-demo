@@ -1,0 +1,274 @@
+{
+  "acs": [
+    {
+      "id": "AC01",
+      "traits": [
+        "endpoint-change"
+      ],
+      "layers": [
+        "service-contract"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "TC-CART-001: guest routes and /cart/merge answer 404",
+        "TC-CART-002: /cart/me routes without a token answer 401",
+        "TC-CART-003: a staff token on /cart/me answers 403"
+      ]
+    },
+    {
+      "id": "AC02",
+      "traits": [
+        "endpoint-change"
+      ],
+      "layers": [
+        "service-contract"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "TC-CHK-001: quote without a token answers 401",
+        "TC-CHK-002: COD placement without a token answers 401",
+        "TC-CHK-003: a staff token answers 403"
+      ]
+    },
+    {
+      "id": "AC03",
+      "traits": [
+        "business-rule",
+        "endpoint-change"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "TC-CHK-004: the new order and its voucher usage carry the buyer's userId",
+        "TC-CHK-005: orders and voucher_usages rows of a new order have user_id",
+        "TC-CART-009: inserting a cart with user_id null is rejected by the database"
+      ]
+    },
+    {
+      "id": "AC04",
+      "traits": [
+        "endpoint-change"
+      ],
+      "layers": [
+        "service-contract"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "TC-CART-004: the cart response has no sessionId and no expiresAt"
+      ]
+    },
+    {
+      "id": "AC05",
+      "traits": [
+        "validation"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "as-built notes of ticket 105 removed; account-only target contract"
+          ],
+          "invalid": [
+            "a target-contract sentence still describes guest cart or merge"
+          ]
+        }
+      },
+      "cases": [
+        "architecture docs no longer carry 'Ticket 105 will remove' as-built notes (review)"
+      ]
+    },
+    {
+      "id": "AC06",
+      "traits": [
+        "validation"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "traceability rows for BR-CRT-01 and BR-ORD-12 name tests titled with their code"
+          ],
+          "invalid": [
+            "a PASS cell without a titled test"
+          ]
+        }
+      },
+      "cases": [
+        "npm run conventions:check is green on the updated traceability table"
+      ]
+    },
+    {
+      "id": "AC07",
+      "traits": [
+        "endpoint-change"
+      ],
+      "layers": [
+        "service-contract"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "TC-CHK-006: a deactivated account cannot quote or place an order (401)"
+      ]
+    },
+    {
+      "id": "AC08",
+      "traits": [
+        "validation"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "ADR 0027 implementation: done"
+          ],
+          "invalid": [
+            "implementation: not-started"
+          ]
+        }
+      },
+      "cases": [
+        "ADR 0027 states implementation: done (review)"
+      ]
+    },
+    {
+      "id": "AC09",
+      "traits": [
+        "business-rule",
+        "multi-condition",
+        "endpoint-change"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "decision-table"
+      ],
+      "techniqueChecks": {
+        "decision-table": {
+          "conditions": [
+            "variantActive",
+            "productActive",
+            "readyToWearEnabled",
+            "hasWeight"
+          ],
+          "rules": [
+            {
+              "when": {
+                "variantActive": true,
+                "productActive": true,
+                "readyToWearEnabled": true,
+                "hasWeight": true
+              },
+              "outcome": "sellable"
+            },
+            {
+              "when": {
+                "variantActive": false,
+                "productActive": true,
+                "readyToWearEnabled": true,
+                "hasWeight": true
+              },
+              "outcome": "404"
+            },
+            {
+              "when": {
+                "variantActive": true,
+                "productActive": false,
+                "readyToWearEnabled": true,
+                "hasWeight": true
+              },
+              "outcome": "404"
+            },
+            {
+              "when": {
+                "variantActive": true,
+                "productActive": true,
+                "readyToWearEnabled": false,
+                "hasWeight": true
+              },
+              "outcome": "404"
+            },
+            {
+              "when": {
+                "variantActive": true,
+                "productActive": true,
+                "readyToWearEnabled": true,
+                "hasWeight": false
+              },
+              "outcome": "404"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "TC-CART-005: only an ACTIVE variant of an ACTIVE product with ready-to-wear on and a weight is purchasable",
+        "TC-CART-006: a variant of a DRAFT product answers 404 and the cart stays empty",
+        "TC-CART-007: a variant of a product with ready-to-wear off answers 404 and the cart stays empty",
+        "TC-CART-010: addItem of a variant that is not purchasable answers 404 and writes nothing"
+      ]
+    },
+    {
+      "id": "AC10",
+      "traits": [
+        "endpoint-change"
+      ],
+      "layers": [
+        "service-contract"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "TC-CART-008: PATCH and DELETE /cart/me/items/not-a-uuid answer 400"
+      ]
+    },
+    {
+      "id": "AC11",
+      "traits": [
+        "validation"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "openapi.json without X-Cart-Session and /cart/merge"
+          ],
+          "invalid": [
+            "either still present"
+          ]
+        }
+      },
+      "cases": [
+        "openapi.json has no X-Cart-Session and no /cart/merge; swagger check green"
+      ]
+    }
+  ]
+}

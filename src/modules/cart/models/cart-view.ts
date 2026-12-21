@@ -32,9 +32,7 @@ export function buildCartView(cart: Cart, items: CartItem[], variants: Map<strin
   }
   return {
     id: cart.id,
-    sessionId: cart.sessionId,
     status: cart.status,
-    expiresAt: cart.expiresAt,
     items: lines,
     subtotal: lines.reduce((sum, line) => sum + line.lineTotal, 0),
   };

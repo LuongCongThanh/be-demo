@@ -1,0 +1,11 @@
+{
+  "ac": "AC10",
+  "test": "an itemId that is not a UUID is 400 on PATCH and DELETE, never a server error [TC-CART-008]",
+  "title": "an itemId that is not a UUID is 400 on PATCH and DELETE, never a server error [TC-CART-008]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-21T06:13:52.445Z"
+}

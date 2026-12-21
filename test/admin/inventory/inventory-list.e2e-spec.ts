@@ -82,6 +82,7 @@ describe('Inventory — stock list and movement ledger over HTTP (e2e)', () => {
   async function codOrder(variantId: string, quantity: number) {
     const quote = await request(server())
       .post('/api/v1/checkout/quote')
+      .set(as(customer))
       .send({
         items: [{ variantId, quantity }],
         contactName: 'Inventory List Test',
@@ -94,6 +95,7 @@ describe('Inventory — stock list and movement ledger over HTTP (e2e)', () => {
     quoteIds.push(quote.body.quoteId as string);
     await request(server())
       .post('/api/v1/checkout/orders/COD')
+      .set(as(customer))
       .set('Idempotency-Key', `${IDEMPOTENCY_PREFIX}${randomUUID()}`)
       .send({ quoteId: quote.body.quoteId })
       .expect(201);

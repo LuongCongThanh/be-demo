@@ -25,7 +25,7 @@ Hiện `CartModule` không export gì; chưa module nào gọi vào `cart`. Thi�
 | `lockActiveCart(owner)` → giỏ + dòng | `ordering` (đặt đơn, [ADR 0009](../../adr/0009-cart-row-lock-over-optimistic-version.md)) | Chưa có: `lockActiveCart` là hàm private của `CartService`, chỉ dùng khi sửa giỏ ([Ticket 55 (gộp 87)](../../../supporting/plan/tasks/todo/55-checkout-transaction-hardening.md)) |
 | `markCheckedOut(cartId)`             | `ordering`                                                                                | Chưa có ([Ticket 55 (gộp 87)](../../../supporting/plan/tasks/todo/55-checkout-transaction-hardening.md))                                                                          |
 
-Code hiện tại (task 45) vẫn có `CartMergeService` và các nhánh giỏ vãng lai; [Ticket 105](../../../supporting/plan/tasks/todo/105-remove-guest-checkout.md) sẽ gỡ chúng. Thiết kế mục tiêu giữ `CartService` (đọc/sửa dòng giỏ), `CartViewService`, port `CartRepository` và adapter `PrismaCartRepository`. Tên, SKU, giá đọc qua `CatalogService.getVariantSummaries`, tồn kho qua `InventoryService.getAvailability`. Thao tác sửa giỏ và checkout khoá dòng `carts` theo ADR 0009.
+Module gồm `CartService` (đọc/sửa dòng giỏ), `CartViewService`, port `CartRepository` và adapter `PrismaCartRepository`. Biến thể thêm vào giỏ phải qua `CatalogService.assertVariantSellable` (cùng điều kiện với checkout); tên, SKU, giá đọc qua `CatalogService.getVariantSummaries`, tồn kho qua `InventoryService.getAvailability`. Thao tác sửa giỏ và checkout khoá dòng `carts` theo ADR 0009.
 
 ## 4. API
 
@@ -36,7 +36,7 @@ Code hiện tại (task 45) vẫn có `CartMergeService` và các nhánh giỏ v
 | `PATCH`  | `/cart/me/items/:itemId` | customer |         |
 | `DELETE` | `/cart/me/items/:itemId` | customer |         |
 
-Các route `/cart/me*` mục tiêu dùng `@AuthorizeAccountType('CUSTOMER')`. Hiện source vẫn có các route giỏ vãng lai qua `X-Cart-Session`; Ticket 105 gỡ chúng và giữ các route `/cart/me*` hiện có. Các lỗi/chi tiết triển khai được giữ trong lịch sử ticket 66/69/71/90, không còn là hợp đồng mục tiêu.
+Các route `/cart/me*` dùng `@AuthorizeAccountType('CUSTOMER')`; `:itemId` qua `ParseUUIDPipe` (sai định dạng → 400). Giỏ vãng lai (`X-Cart-Session`) và `POST /cart/merge` đã gỡ ở [Ticket 105](../../../supporting/plan/tasks/done/105-remove-guest-checkout.md); chi tiết cũ chỉ còn trong lịch sử ticket 66/69/71/90.
 
 ## 5. Luồng
 
@@ -50,7 +50,7 @@ Không phát, không nghe.
 
 ## 7. Job
 
-Chưa có job nào. Business chưa quy định TTL hay thời hạn lưu Giỏ hàng của Khách hàng; không thêm tự hết hạn, xóa nền hoặc trạng thái `expired` cho tới khi quyết định này được chốt. Source hiện tại còn TTL cho giỏ vãng lai; Ticket 105 gỡ hành vi đó cùng luồng giỏ vãng lai.
+Chưa có job nào. Business chưa quy định TTL hay thời hạn lưu Giỏ hàng của Khách hàng; không thêm tự hết hạn, xóa nền hoặc trạng thái `expired` cho tới khi quyết định này được chốt.
 
 ## 8. Bao phủ
 

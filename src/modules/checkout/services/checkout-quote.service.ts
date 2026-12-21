@@ -14,7 +14,7 @@ export class CheckoutQuoteService {
     private readonly quotes: CheckoutQuoteRepository,
   ) {}
 
-  async quote(dto: CheckoutRequest, userId?: string): Promise<CheckoutQuoteResult> {
+  async quote(dto: CheckoutRequest, userId: string): Promise<CheckoutQuoteResult> {
     const input = normalizeInput(dto);
     const now = new Date();
     const calculation = await this.calculator.calculate(input, userId, now, 'quote');
@@ -22,7 +22,7 @@ export class CheckoutQuoteService {
 
     const expiresAt = new Date(now.getTime() + CHECKOUT_QUOTE_TTL_MS);
     const quote = await this.quotes.create({
-      userId: userId ?? null,
+      userId,
       input,
       lines: calculation.lines,
       subtotal: BigInt(calculation.subtotal),

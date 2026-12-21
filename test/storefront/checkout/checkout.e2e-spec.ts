@@ -70,6 +70,8 @@ describe('Checkout — COD (e2e)', () => {
 
   const server = () => app.getHttpServer();
   const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
+  /** COD placement by `token`'s Customer (default: the suite Customer). */
+  const place = (token = customerToken) => request(server()).post('/api/v1/checkout/orders/COD').set(auth(token));
 
   async function createVariant(price = 150_000) {
     const productId = await catalog.activeProduct(categoryId);
@@ -87,31 +89,29 @@ describe('Checkout — COD (e2e)', () => {
     };
   }
 
-  async function createQuote(variantId: string, token?: string) {
-    const req = request(server()).post('/api/v1/checkout/quote');
-    if (token) req.set(auth(token));
-    const response = await req.send(quoteBody(variantId)).expect(201);
+  async function createQuote(variantId: string, token = customerToken) {
+    const response = await request(server()).post('/api/v1/checkout/quote').set(auth(token)).send(quoteBody(variantId)).expect(201);
     quoteIds.push(response.body.quoteId as string);
     return response.body as { quoteId: string; total: number; expiresAt: string };
   }
 
-  it('creates a guest COD order atomically and replays idempotently', async () => {
+  it('BR-ORD-08, BR-ORD-12: creates a Customer COD order atomically and replays idempotently', async () => {
     const variantId = await createVariant();
     const quote = await createQuote(variantId);
 
-    await request(server()).post('/api/v1/checkout/orders/COD').send({ quoteId: quote.quoteId }).expect(400);
+    await place().send({ quoteId: quote.quoteId }).expect(400);
 
     const idempotencyKey = `${IDEMPOTENCY_PREFIX}${randomUUID()}`;
     const [first, retry] = await Promise.all([
-      request(server()).post('/api/v1/checkout/orders/COD').set('Idempotency-Key', idempotencyKey).send({ quoteId: quote.quoteId }).expect(201),
-      request(server()).post('/api/v1/checkout/orders/COD').set('Idempotency-Key', idempotencyKey).send({ quoteId: quote.quoteId }).expect(201),
+      place().set('Idempotency-Key', idempotencyKey).send({ quoteId: quote.quoteId }).expect(201),
+      place().set('Idempotency-Key', idempotencyKey).send({ quoteId: quote.quoteId }).expect(201),
     ]);
 
     expect(retry.body).toEqual(first.body);
-    await request(server()).post('/api/v1/checkout/orders/COD').set('Idempotency-Key', idempotencyKey).send({ quoteId: randomUUID() }).expect(409);
+    await place().set('Idempotency-Key', idempotencyKey).send({ quoteId: randomUUID() }).expect(409);
 
     const order = await prisma.order.findUniqueOrThrow({ where: { quoteId: quote.quoteId } });
-    expect(order).toMatchObject({ userId: null, paymentMethod: 'COD', status: 'PLACED', total: BigInt(330_000) });
+    expect(order).toMatchObject({ userId: customerId, paymentMethod: 'COD', status: 'PLACED', total: BigInt(330_000) });
     expect(await prisma.inventory.findUniqueOrThrow({ where: { variantId } })).toMatchObject({ quantity: 3 });
     expect(
       await prisma.awaitingDispatchItem.findUniqueOrThrow({
@@ -125,11 +125,7 @@ describe('Checkout — COD (e2e)', () => {
     const quote = await createQuote(variantId);
     await prisma.productVariant.update({ where: { id: variantId }, data: { price: 160_000n } });
 
-    await request(server())
-      .post('/api/v1/checkout/orders/COD')
-      .set('Idempotency-Key', `${IDEMPOTENCY_PREFIX}${randomUUID()}`)
-      .send({ quoteId: quote.quoteId })
-      .expect(409);
+    await place().set('Idempotency-Key', `${IDEMPOTENCY_PREFIX}${randomUUID()}`).send({ quoteId: quote.quoteId }).expect(409);
 
     expect(await prisma.order.findUnique({ where: { quoteId: quote.quoteId } })).toBeNull();
     expect(await prisma.inventory.findUniqueOrThrow({ where: { variantId } })).toMatchObject({ quantity: 5 });
@@ -139,37 +135,33 @@ describe('Checkout — COD (e2e)', () => {
     const variantId = await createVariant();
     const quote = await createQuote(variantId, customerToken);
 
-    const order = await request(server())
-      .post('/api/v1/checkout/orders/COD')
-      .set(auth(customerToken))
-      .set('Idempotency-Key', `${IDEMPOTENCY_PREFIX}${randomUUID()}`)
-      .send({ quoteId: quote.quoteId })
-      .expect(201);
+    const order = await place().set('Idempotency-Key', `${IDEMPOTENCY_PREFIX}${randomUUID()}`).send({ quoteId: quote.quoteId }).expect(201);
 
     expect(await prisma.order.findUniqueOrThrow({ where: { id: order.body.id } })).toMatchObject({
       userId: customerId,
     });
   });
 
-  it('records voucher usage with the order and rejects COD over the default limit', async () => {
+  it('BR-ORD-08, BR-ORD-12: records voucher usage with the order and the buyer account, and rejects COD over the default limit [TC-CHK-005]', async () => {
     const voucher = await vouchers.create(adminId);
     const code = voucher.code;
 
     const discountedVariant = await createVariant();
     const discountedQuoteResponse = await request(server())
       .post('/api/v1/checkout/quote')
+      .set(auth(customerToken))
       .send({ ...quoteBody(discountedVariant), voucherCode: code })
       .expect(201);
     quoteIds.push(discountedQuoteResponse.body.quoteId as string);
     expect(discountedQuoteResponse.body.discount).toBe(10_000);
 
-    const placed = await request(server())
-      .post('/api/v1/checkout/orders/COD')
+    const placed = await place()
       .set('Idempotency-Key', `${IDEMPOTENCY_PREFIX}${randomUUID()}`)
       .send({ quoteId: discountedQuoteResponse.body.quoteId })
       .expect(201);
     expect(await prisma.voucherUsage.findFirst({ where: { orderId: placed.body.id } })).toMatchObject({
       voucherId: voucher.id,
+      userId: customerId,
       discount: 10_000n,
     });
     expect((await prisma.voucher.findUniqueOrThrow({ where: { id: voucher.id } })).usedCount).toBe(1);
@@ -177,25 +169,51 @@ describe('Checkout — COD (e2e)', () => {
     const overLimitVariant = await createVariant(6_000_000);
     const overLimitQuote = await createQuote(overLimitVariant);
     expect(overLimitQuote.total).toBeGreaterThan(10_000_000);
-    await request(server())
-      .post('/api/v1/checkout/orders/COD')
-      .set('Idempotency-Key', `${IDEMPOTENCY_PREFIX}${randomUUID()}`)
-      .send({ quoteId: overLimitQuote.quoteId })
-      .expect(409);
+    await place().set('Idempotency-Key', `${IDEMPOTENCY_PREFIX}${randomUUID()}`).send({ quoteId: overLimitQuote.quoteId }).expect(409);
     expect(await prisma.order.findUnique({ where: { quoteId: overLimitQuote.quoteId } })).toBeNull();
+  });
+
+  describe('access (BR-ORD-12, ADR 0027)', () => {
+    it('BR-ORD-12: quote and COD placement are 401 without a token [TC-CHK-001, TC-CHK-002] and 403 for Staff [TC-CHK-003]', async () => {
+      const variantId = await createVariant();
+      const staff = await accounts.create('STAFF');
+      const cod = { quoteId: randomUUID() };
+      const key = () => `${IDEMPOTENCY_PREFIX}${randomUUID()}`;
+
+      await request(server()).post('/api/v1/checkout/quote').send(quoteBody(variantId)).expect(401);
+      await request(server()).post('/api/v1/checkout/orders/COD').set('Idempotency-Key', key()).send(cod).expect(401);
+      await request(server()).post('/api/v1/checkout/quote').set(auth(staff.token)).send(quoteBody(variantId)).expect(403);
+      await place(staff.token).set('Idempotency-Key', key()).send(cod).expect(403);
+    });
+
+    it('BR-ORD-12: a deactivated Customer cannot quote or place an order (401) [TC-CHK-006]', async () => {
+      const variantId = await createVariant();
+      const buyer = await accounts.create('CUSTOMER');
+      const quote = await createQuote(variantId, buyer.token);
+      await prisma.user.update({ where: { id: buyer.id }, data: { status: 'DISABLED' } });
+
+      await request(server()).post('/api/v1/checkout/quote').set(auth(buyer.token)).send(quoteBody(variantId)).expect(401);
+      await place(buyer.token).set('Idempotency-Key', `${IDEMPOTENCY_PREFIX}${randomUUID()}`).send({ quoteId: quote.quoteId }).expect(401);
+      expect(await prisma.order.findUnique({ where: { quoteId: quote.quoteId } })).toBeNull();
+    });
+
+    it('BR-ORD-12: a new quote without an owner is refused by the database', async () => {
+      await expect(
+        prisma.$executeRaw`INSERT INTO checkout_quotes (id, user_id, input, lines, subtotal, shipping_fee, total, fingerprint, expires_at)
+          VALUES (${randomUUID()}::uuid, NULL, '{}'::jsonb, '[]'::jsonb, 1, 0, 1, ${'0'.repeat(64)}, now())`,
+      ).rejects.toThrow();
+    });
   });
 
   describe('stale quotes (sequential)', () => {
     /** Places a COD order and checks a refusal left orders, stock and awaiting dispatch as they were. */
-    async function expectRefused(quoteId: string, variantId: string, status: number, token?: string) {
+    async function expectRefused(quoteId: string, variantId: string, status: number, token = customerToken) {
       const before = {
         orders: await prisma.order.count({ where: { quoteId } }),
         stock: (await prisma.inventory.findUniqueOrThrow({ where: { variantId } })).quantity,
         awaiting: await prisma.awaitingDispatchItem.count({ where: { variantId } }),
       };
-      const req = request(server()).post('/api/v1/checkout/orders/COD');
-      if (token) req.set(auth(token));
-      await req.set('Idempotency-Key', `${IDEMPOTENCY_PREFIX}${randomUUID()}`).send({ quoteId }).expect(status);
+      await place(token).set('Idempotency-Key', `${IDEMPOTENCY_PREFIX}${randomUUID()}`).send({ quoteId }).expect(status);
       expect({
         orders: await prisma.order.count({ where: { quoteId } }),
         stock: (await prisma.inventory.findUniqueOrThrow({ where: { variantId } })).quantity,
@@ -228,11 +246,7 @@ describe('Checkout — COD (e2e)', () => {
       await expectRefused(stale.quoteId, variantId, 409);
 
       const fresh = await createQuote(variantId);
-      const placed = await request(server())
-        .post('/api/v1/checkout/orders/COD')
-        .set('Idempotency-Key', `${IDEMPOTENCY_PREFIX}${randomUUID()}`)
-        .send({ quoteId: fresh.quoteId })
-        .expect(201);
+      const placed = await place().set('Idempotency-Key', `${IDEMPOTENCY_PREFIX}${randomUUID()}`).send({ quoteId: fresh.quoteId }).expect(201);
       expect(await prisma.orderItem.findFirstOrThrow({ where: { orderId: placed.body.id as string } })).toMatchObject({
         unitPrice: 120_000n,
       });
@@ -266,11 +280,7 @@ describe('Checkout — COD (e2e)', () => {
       const customerB = await accounts.create('CUSTOMER');
 
       await expectRefused(quoteOfA.quoteId, variantId, 403, customerB.token);
-      await request(server())
-        .post('/api/v1/checkout/orders/COD')
-        .set('Idempotency-Key', `${IDEMPOTENCY_PREFIX}${randomUUID()}`)
-        .send({ quoteId: randomUUID() })
-        .expect(404);
+      await place().set('Idempotency-Key', `${IDEMPOTENCY_PREFIX}${randomUUID()}`).send({ quoteId: randomUUID() }).expect(404);
     });
   });
 });

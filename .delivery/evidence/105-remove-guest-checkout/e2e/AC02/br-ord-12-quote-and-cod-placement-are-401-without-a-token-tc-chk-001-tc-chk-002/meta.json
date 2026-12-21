@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "BR-ORD-12: quote and COD placement are 401 without a token [TC-CHK-001, TC-CHK-002] and 403 for Staff [TC-CHK-003]",
+  "title": "BR-ORD-12: quote and COD placement are 401 without a token [TC-CHK-001, TC-CHK-002] and 403 for Staff [TC-CHK-003]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-21T06:13:52.445Z"
+}

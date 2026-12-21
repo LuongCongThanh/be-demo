@@ -1,0 +1,18 @@
+{
+  "BR-CRT-01: the guest cart routes and the cart merge are gone (404) [TC-CART-001]": "AC01",
+  "BR-CRT-01: every cart route is 401 without a token [TC-CART-002] and 403 for Staff and Admin [TC-CART-003]": "AC01",
+  "BR-CRT-01: a cart without an owner is refused by the database [TC-CART-009]": "AC03",
+  "BR-CRT-01: the first cart read creates the cart once; a second login sees the same cart, with no session or expiry [TC-CART-004]": "AC04",
+  "BR-CAT-01: a Variant of a product with ready-to-wear off cannot be added (404); the cart stays empty [TC-CART-007]": "AC09",
+  "BR-CAT-07: a Variant of a DRAFT Product cannot be added (404) and the cart stays empty [TC-CART-006]": "AC09",
+  "an itemId that is not a UUID is 400 on PATCH and DELETE, never a server error [TC-CART-008]": "AC10",
+  "BR-ORD-08, BR-ORD-12: records voucher usage with the order and the buyer account, and rejects COD over the default limit [TC-CHK-005]": "AC03",
+  "BR-ORD-12: quote and COD placement are 401 without a token [TC-CHK-001, TC-CHK-002] and 403 for Staff [TC-CHK-003]": "AC02",
+  "BR-ORD-12: a deactivated Customer cannot quote or place an order (401) [TC-CHK-006]": "AC07",
+  "BR-CAT-07: adding a Variant that is not purchasable answers not found and writes nothing [TC-CART-010]": "AC09",
+  "BR-ORD-12: the new order and its voucher usage carry the buyer account [TC-CHK-004]": "AC03",
+  "BR-CAT-01, BR-CAT-06, BR-CAT-07: asks only for ACTIVE variants of ACTIVE products that sell ready-to-wear and have a weight [TC-CART-005]": "AC09",
+  "step:script:conventions": "AC05-AC06",
+  "step:typecheck": "AC08",
+  "step:script:swagger": "AC11"
+}

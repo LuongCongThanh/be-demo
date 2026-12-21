@@ -87,7 +87,7 @@ Các mục 1–8 là thiết kế mục tiêu. Cơ chế dùng chung chưa có h
 - `OwnedResource`/`OwnershipGuard` có code và unit spec nhưng chưa route nào gắn.
 - Chỉ Tài khoản `ACTIVE` được đăng nhập, refresh (refresh khoá dòng `users` rồi đọc lại trạng thái và `session_version`) và dùng access token (`JwtStrategy`); `PENDING` là Chờ kích hoạt, chưa có mật khẩu. Đăng ký, gửi lại Link kích hoạt và quên mật khẩu phát link `auth_email_tokens` dùng ở `POST /auth/set-password` (Ticket 96, 103); mã 6 chữ số đã gỡ. Chống dò email ở các route này chỉ dựa trên phản hồi giống nhau và `EmailThrottlerGuard` (Redis). Kiểm `session_version` đọc thẳng PostgreSQL, chưa có cache Redis.
 - Luồng xác thực còn chạy theo cách trước [ADR 0022](../adr/0022-two-fixed-roles-and-link-based-activation.md) (chuyển dữ liệu cũ, Google chưa thu đồng ý...): danh sách duy nhất ở [modules/auth.md §10](./modules/auth.md#10-hiện-trạng-triển-khai-as-built).
-- Source hiện tại còn cho phép luồng giỏ/checkout chưa đăng nhập; [Ticket 105](../../supporting/plan/tasks/todo/105-remove-guest-checkout.md) đóng khoảng cách này. Việc xoá luồng mới không gán Tài khoản cho Đơn hàng lịch sử chưa gắn.
+- Giỏ và checkout chỉ cho Khách hàng đã đăng nhập ([Ticket 105](../../supporting/plan/tasks/done/105-remove-guest-checkout.md) gỡ giỏ vãng lai, Gộp giỏ và checkout chưa đăng nhập). Việc gỡ không gán Tài khoản cho Đơn hàng lịch sử chưa gắn.
 
 ## 10. Sơ đồ
 

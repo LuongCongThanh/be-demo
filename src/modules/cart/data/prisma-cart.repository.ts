@@ -10,7 +10,7 @@ type SameValues<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : fal
 /** Lỗi biên dịch khi enum Prisma và kiểu trong domain lệch nhau. */
 export const cartStatusMatchesPrisma: SameValues<PrismaCartStatus, CartStatus> = true;
 
-const CART_SELECT = { id: true, sessionId: true, status: true, expiresAt: true } as const;
+const CART_SELECT = { id: true, status: true } as const;
 
 @Injectable()
 export class PrismaCartRepository extends CartRepository {
@@ -22,31 +22,12 @@ export class PrismaCartRepository extends CartRepository {
     return this.txHost.tx.cart.findUnique({ where: { id: cartId }, select: CART_SELECT });
   }
 
-  findActiveGuest(sessionId: string, now: Date): Promise<Cart | null> {
-    return this.txHost.tx.cart.findFirst({
-      where: { sessionId, status: 'ACTIVE', expiresAt: { gt: now } },
-      select: CART_SELECT,
-    });
-  }
-
   findActiveCustomer(userId: string): Promise<Cart | null> {
     return this.txHost.tx.cart.findFirst({ where: { userId, status: 'ACTIVE' }, select: CART_SELECT });
   }
 
-  createGuest(sessionId: string, expiresAt: Date): Promise<Cart> {
-    return this.txHost.tx.cart.create({ data: { sessionId, expiresAt }, select: CART_SELECT });
-  }
-
   createCustomer(userId: string): Promise<Cart> {
     return this.txHost.tx.cart.create({ data: { userId }, select: CART_SELECT });
-  }
-
-  async setExpiresAt(cartId: string, expiresAt: Date): Promise<void> {
-    await this.txHost.tx.cart.update({ where: { id: cartId }, data: { expiresAt } });
-  }
-
-  async markMerged(cartId: string, now: Date): Promise<void> {
-    await this.txHost.tx.cart.update({ where: { id: cartId }, data: { status: 'MERGED', expiresAt: now } });
   }
 
   async lockCarts(cartIds: string[]): Promise<void> {

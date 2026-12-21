@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "BR-CRT-01: every cart route is 401 without a token [TC-CART-002] and 403 for Staff and Admin [TC-CART-003]",
+  "title": "BR-CRT-01: every cart route is 401 without a token [TC-CART-002] and 403 for Staff and Admin [TC-CART-003]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-21T06:13:52.445Z"
+}

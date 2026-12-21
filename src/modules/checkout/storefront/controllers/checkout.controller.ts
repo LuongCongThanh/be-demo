@@ -1,4 +1,4 @@
-import { Body, Controller, Headers, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Headers, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ApiErrorResponses } from '#src/common/swagger/api-error-responses.decorator.js';
 import { API_TAGS } from '#src/common/swagger/api-tags.js';
@@ -9,13 +9,14 @@ import { CheckoutQuoteResponseDto } from '#src/modules/checkout/storefront/dto/c
 import { PlaceCodOrderDto } from '#src/modules/checkout/storefront/dto/place-cod-order.dto.js';
 import { PlacedOrderResponseDto } from '#src/modules/checkout/storefront/dto/placed-order-response.dto.js';
 import { toOrderResponse, toQuoteResponse } from '#src/modules/checkout/storefront/mappers/checkout-response.mapper.js';
-import { OptionalCustomerAuthGuard } from '#src/modules/checkout/storefront/guards/optional-customer-auth.guard.js';
+import { AuthorizeAccountType } from '#src/security/authorization/account-type/authorize-account-type.decorator.js';
 import { CurrentUser } from '#src/security/authentication/current-user.decorator.js';
 import type { JwtPayload } from '#src/security/contracts/jwt-payload.js';
 
+/** Tính thử và đặt đơn chỉ cho Khách hàng Hoạt động đang đăng nhập (BR-ORD-12, ADR 0027). */
 @ApiTags(API_TAGS.STOREFRONT_CHECKOUT.name)
 @Controller('checkout')
-@UseGuards(OptionalCustomerAuthGuard)
+@AuthorizeAccountType('CUSTOMER')
 export class CheckoutController {
   constructor(
     private readonly quotes: CheckoutQuoteService,
@@ -26,8 +27,8 @@ export class CheckoutController {
   @ApiOperation({ summary: 'Calculate a 15-minute checkout quote without reserving inventory' })
   @ApiCreatedResponse({ type: CheckoutQuoteResponseDto })
   @ApiErrorResponses(400, 401, 403, [404, 'Variant not found'])
-  async quote(@Body() dto: CreateCheckoutQuoteDto, @CurrentUser() user?: JwtPayload): Promise<CheckoutQuoteResponseDto> {
-    return toQuoteResponse(await this.quotes.quote(dto, user?.sub));
+  async quote(@Body() dto: CreateCheckoutQuoteDto, @CurrentUser() user: JwtPayload): Promise<CheckoutQuoteResponseDto> {
+    return toQuoteResponse(await this.quotes.quote(dto, user.sub));
   }
 
   @Post('orders/COD')
@@ -43,8 +44,8 @@ export class CheckoutController {
   async placeCod(
     @Body() dto: PlaceCodOrderDto,
     @Headers('idempotency-key') idempotencyKey: string | undefined,
-    @CurrentUser() user?: JwtPayload,
+    @CurrentUser() user: JwtPayload,
   ): Promise<PlacedOrderResponseDto> {
-    return toOrderResponse(await this.orders.placeCod(dto, idempotencyKey, user?.sub));
+    return toOrderResponse(await this.orders.placeCod(dto, idempotencyKey, user.sub));
   }
 }

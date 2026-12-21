@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "BR-ORD-08, BR-ORD-12: records voucher usage with the order and the buyer account, and rejects COD over the default limit [TC-CHK-005]",
+  "title": "BR-ORD-08, BR-ORD-12: records voucher usage with the order and the buyer account, and rejects COD over the default limit [TC-CHK-005]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-21T06:13:52.445Z"
+}

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { NotFoundError } from '#src/common/errors/business-errors.js';
 import type { Paginated } from '#src/common/pagination/paginate.js';
 import { PurchasableVariantRepository } from '#src/modules/catalog/services/contracts/purchasable-variant.repository.js';
 import { VariantCardRepository } from '#src/modules/catalog/services/contracts/variant-card.repository.js';
@@ -31,6 +32,15 @@ export class CatalogService {
     return this.variants.findPurchasable(variantIds, options?.at ?? new Date(), {
       lockForUpdate: options?.lockForUpdate ?? false,
     });
+  }
+
+  /**
+   * Ném `NotFoundError` khi Biến thể không mua được: cùng điều kiện với checkout (`getPurchasableVariants`), nên giỏ
+   * không nhận Biến thể của Sản phẩm `DRAFT`/`ARCHIVED`, đã tắt Hàng có sẵn hoặc chưa có cân nặng (BR-CAT-01, BR-CAT-07).
+   */
+  async assertVariantSellable(variantId: string): Promise<void> {
+    const [variant] = await this.getPurchasableVariants([variantId]);
+    if (!variant) throw new NotFoundError('Active variant not found');
   }
 
   /**

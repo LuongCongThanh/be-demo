@@ -4,10 +4,9 @@ enum ConsentPurpose {
   MARKETING_EMAIL
 }
 
-// Kênh thu đồng ý: đăng ký mới, đặt đơn, hoặc bù/đổi từ Tài khoản (ADR 0026).
+// Kênh thu đồng ý: đăng ký mới, hoặc bù/đổi từ Tài khoản (ADR 0026); checkout không hỏi (CMP-01, ADR 0027).
 enum ConsentChannel {
   SIGNUP
-  CHECKOUT
   ACCOUNT
 }
 
