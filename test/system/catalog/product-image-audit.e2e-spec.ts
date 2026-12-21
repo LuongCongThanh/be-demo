@@ -26,7 +26,7 @@ describe('Product image audit script on PostgreSQL (e2e, AC07, BR-CAT-29.4)', ()
     }
   });
 
-  it('BR-CAT-29: lists ACTIVE and ARCHIVED products with fewer than 3 images, keeps their status and writes nothing [TC-OFFER-009]', async () => {
+  it('BR-CAT-29.4: lists ACTIVE and ARCHIVED products with fewer than 3 images, keeps their status and writes nothing [TC-OFFER-009]', async () => {
     const category = await createCategoryFixture(prisma, PREFIX, { label: suffix });
     const make = async (label: string, status: 'DRAFT' | 'ACTIVE' | 'ARCHIVED', images: number) => {
       const name = `${PREFIX} ${label} ${suffix}`;

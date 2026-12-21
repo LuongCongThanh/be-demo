@@ -1,0 +1,150 @@
+{
+  "key": "124-traceability-pass-check",
+  "url": "docs/supporting/plan/tasks/todo/124-traceability-pass-check.md",
+  "title": "Kiểm ô PASS của bảng traceability bằng script",
+  "type": "story",
+  "branch": "feature/124-traceability-pass-check",
+  "phase": "done",
+  "sources": {
+    "ticket": {
+      "kind": "markdown",
+      "ref": "docs/supporting/plan/tasks/todo/124-traceability-pass-check.md",
+      "version": "46a39ea6cb902abf8caf694d41c320bde6fa3cba35d61152c3922110a6e175a4",
+      "snapshot": ".delivery/124-traceability-pass-check/sources/ticket-46a39ea6cb902abf8caf694d41c320bde6fa3cba35d61152c3922110a6e175a4.md"
+    },
+    "apiContract": null
+  },
+  "sinceRef": null,
+  "respecFrom": null,
+  "delta": null,
+  "userRequested": [],
+  "acceptedPreexisting": [],
+  "acceptedRedTests": [],
+  "notes": {},
+  "commits": [
+    {
+      "sha": "74438f8193d8ced4ecec2e779b01bd0a4caf48bb",
+      "date": "2026-12-21T07:09:30+07:00"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "3b1759a0-9a34-48c9-aa5f-975f52c3fa6d",
+      "agent": "claude",
+      "since": "2026-12-20T18:03:16.042Z"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "spec",
+      "to": "plan",
+      "at": "2026-12-20T18:03:16.042Z"
+    },
+    {
+      "from": "plan",
+      "to": "g1",
+      "at": "2026-12-20T18:04:21.887Z"
+    },
+    {
+      "from": "g1",
+      "to": "code",
+      "at": "2026-12-20T18:11:00.605Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-20T18:18:33.011Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-20T18:20:27.920Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-20T18:26:18.178Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-20T18:52:54.042Z"
+    },
+    {
+      "from": "ship",
+      "to": "code",
+      "at": "2026-12-20T18:53:44.327Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-20T18:54:38.819Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-20T18:55:34.752Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-20T18:55:42.208Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-21T00:09:30.210Z"
+    },
+    {
+      "from": "ship",
+      "to": "done",
+      "at": "2026-12-21T00:09:43.562Z"
+    }
+  ],
+  "lastTransition": {
+    "from": "ship",
+    "to": "done",
+    "at": "2026-12-21T00:09:43.562Z",
+    "reason": "ticket commit created"
+  },
+  "mode": "full",
+  "next": "delivered",
+  "blocked": [],
+  "slices": [
+    {
+      "id": "S1",
+      "acs": [
+        "AC01",
+        "AC02",
+        "AC03",
+        "AC04",
+        "AC05"
+      ],
+      "dependsOn": [],
+      "status": "done",
+      "startedAt": "2026-12-20T18:11:09Z",
+      "handoff": {
+        "exports": [
+          "checkTraceability(root, tablePath), leadingCodes(title) in scripts/check-traceability.ts"
+        ],
+        "decisions": [
+          "evidence = <path> @ <sha> groups; title codes = items before the colon"
+        ],
+        "forNext": []
+      }
+    }
+  ],
+  "currentSlice": "S1",
+  "pushMode": "one-commit",
+  "gates": {
+    "g1": "2026-12-20",
+    "g2": "2026-12-21"
+  },
+  "deliveryMetrics": {
+    "workers": 2,
+    "unnecessaryDelegations": 0,
+    "reviewFindings": 11,
+    "fixRounds": 1,
+    "firstPass": true
+  }
+}

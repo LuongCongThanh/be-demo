@@ -1,0 +1,162 @@
+{
+  "acs": [
+    {
+      "id": "AC01",
+      "traits": [
+        "business-rule",
+        "multi-condition"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [
+        "decision-table"
+      ],
+      "techniqueChecks": {
+        "decision-table": {
+          "conditions": [
+            "fileExists",
+            "titleStartsWithRowCode"
+          ],
+          "rules": [
+            {
+              "when": {
+                "fileExists": true,
+                "titleStartsWithRowCode": true
+              },
+              "outcome": "no error"
+            },
+            {
+              "when": {
+                "fileExists": true,
+                "titleStartsWithRowCode": false
+              },
+              "outcome": "error: no test titled with the row code"
+            },
+            {
+              "when": {
+                "fileExists": false,
+                "titleStartsWithRowCode": false
+              },
+              "outcome": "error: test file missing"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "TC-TRACE-001: a valid PASS cell gives no error",
+        "TC-TRACE-006: BR-CAT-26.4 counts for row BR-CAT-26; BR-CAT-20 does not count for row BR-CAT-2",
+        "TC-TRACE-007: a title 'BR-CAT-20.3, 25.1:' counts for row BR-CAT-25",
+        "TC-TRACE-008: a PASS cell without a '<path> @ <sha>' group is an error",
+        "TC-TRACE-010: a skipped or todo test, or one in a comment, does not count",
+        "TC-TRACE-011: each with parentheses in its data, a tagged-template each and .concurrent count",
+        "TC-TRACE-012: a table file without a Mã and Test header is an error"
+      ]
+    },
+    {
+      "id": "AC02",
+      "traits": [
+        "validation"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "row with several codes, the second one titles a test",
+            "PASS part valid, path in the Not assessed note unchecked"
+          ],
+          "invalid": [
+            "referenced file missing",
+            "file has no test titled with the code"
+          ]
+        }
+      },
+      "cases": [
+        "TC-TRACE-002: a missing file names the line, code and file",
+        "TC-TRACE-003: a file without a titled test names the line, code and file",
+        "TC-TRACE-004: a row with several codes passes when one code titles a test",
+        "TC-TRACE-005: a cell with PASS and Not assessed checks only the PASS evidence"
+      ]
+    },
+    {
+      "id": "AC03",
+      "traits": [
+        "validation"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "clean table: exit 0"
+          ],
+          "invalid": [
+            "violation: errors printed, exit 1"
+          ]
+        }
+      },
+      "cases": [
+        "TC-TRACE-009: running the file prints the errors and exits non-zero"
+      ]
+    },
+    {
+      "id": "AC04",
+      "traits": [
+        "validation"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "every PASS reference titled with its row code"
+          ],
+          "invalid": [
+            "a PASS reference without a titled test"
+          ]
+        }
+      },
+      "cases": [
+        "npm run conventions:check is green on the repository table"
+      ]
+    },
+    {
+      "id": "AC05",
+      "traits": [
+        "validation"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "lint, typecheck, conventions, tooling tests green"
+          ],
+          "invalid": [
+            "any of them red"
+          ]
+        }
+      },
+      "cases": [
+        "verify gate: lint, typecheck, script:conventions, script:tooling-tests PASS"
+      ]
+    }
+  ]
+}
