@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "BR-INV-09: a COD order of two Variants writes exactly one SALE movement per Variant, tied to the order [TC-INV-001]",
+  "title": "BR-INV-09: a COD order of two Variants writes exactly one SALE movement per Variant, tied to the order [TC-INV-001]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.3,
+  "files": [],
+  "collectedAt": "2026-12-21T06:46:40.861Z"
+}

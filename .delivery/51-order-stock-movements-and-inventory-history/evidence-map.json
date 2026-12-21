@@ -1,0 +1,18 @@
+{
+  "US-702: lists a Variant with SKU, product, stock and available; q matches the name with or without accents, and the SKU [TC-INV-007]": "AC06",
+  "BR-INV-02: availableBelow keeps only Variants whose available quantity (after reservations) is below it, and counts Awaiting Dispatch from COD orders [TC-INV-008]": "AC06",
+  "pages in the database by SKU with no duplicate and no gap [TC-INV-009]": "AC06",
+  "US-703: the ledger shows adjust, stock count and COD order newest first with SKU and actor name; filters by Variant, type and range [TC-INV-010]": "AC07",
+  "US-702: no token is 401, a Customer is 403, a bad limit, threshold, date or type is 400 [TC-INV-011]": "AC08",
+  "BR-INV-09: a COD order of two Variants writes exactly one SALE movement per Variant, tied to the order [TC-INV-001]": "AC01",
+  "BR-INV-09: an order refused for insufficient stock writes no movement and keeps the stock [TC-INV-002]": "AC01",
+  "BR-INV-02: returns stock, reserved, available and maximum decrease; 404 without a stock row; 401, 403 Customer, 200 Staff [TC-INV-005]": "AC05",
+  "US-701 AC2: a missing reason, a reason outside the list, OTHER without a note and a non-integer delta are 400; delta 0 is 409 [TC-INV-003]": "AC04",
+  "US-701: Staff adjusts with OPERATIONS_INVENTORY_MANAGE, counts and confirms; Customer is 403 [TC-INV-004]": "AC04",
+  "a variantId or countId that is not a UUID is 400, never a server error [TC-INV-006]": "AC12",
+  "step:e2e": "AC02",
+  "step:cap:boundaries": "AC03",
+  "step:tests": "AC09",
+  "step:script:swagger": "AC10",
+  "step:script:conventions": "AC11"
+}

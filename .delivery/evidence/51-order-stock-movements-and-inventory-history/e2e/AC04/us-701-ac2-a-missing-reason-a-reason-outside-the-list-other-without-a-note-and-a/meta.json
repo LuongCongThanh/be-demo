@@ -1,0 +1,11 @@
+{
+  "ac": "AC04",
+  "test": "US-701 AC2: a missing reason, a reason outside the list, OTHER without a note and a non-integer delta are 400; delta 0 is 409 [TC-INV-003]",
+  "title": "US-701 AC2: a missing reason, a reason outside the list, OTHER without a note and a non-integer delta are 400; delta 0 is 409 [TC-INV-003]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-21T06:46:40.861Z"
+}

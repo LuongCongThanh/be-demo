@@ -1,0 +1,197 @@
+{
+  "key": "51-order-stock-movements-and-inventory-history",
+  "url": "docs/supporting/plan/tasks/todo/51-order-stock-movements-and-inventory-history.md",
+  "title": "Movement khi trừ kho cho đơn, danh sách Tồn kho và lịch sử biến động",
+  "type": "story",
+  "branch": "feature/51-order-stock-movements-and-inventory-history",
+  "phase": "publish",
+  "sources": {
+    "ticket": {
+      "kind": "markdown",
+      "ref": "docs/supporting/plan/tasks/todo/51-order-stock-movements-and-inventory-history.md",
+      "version": "356e46daf812053bc409c83afc1abffe8e121e283b16c15193493757c273d6ff",
+      "snapshot": ".delivery/51-order-stock-movements-and-inventory-history/sources/ticket-356e46daf812053bc409c83afc1abffe8e121e283b16c15193493757c273d6ff.md"
+    },
+    "apiContract": null
+  },
+  "sinceRef": null,
+  "respecFrom": null,
+  "delta": null,
+  "userRequested": [
+    {
+      "date": "2026-12-21",
+      "request": "fix the migrate-drift gate command inside ticket 51 (dt runs commands through cmd.exe on Windows)",
+      "files": [
+        "delivery.config.json",
+        "scripts/check-migrate-drift.sh"
+      ]
+    }
+  ],
+  "acceptedPreexisting": [],
+  "acceptedRedTests": [],
+  "notes": {
+    "Q1": "(c) chosen: endpoints stay in inventory; ports avoid catalog→user-profile and catalog serving inventory screen; mirrors ADR 0026; matches 01-system §8 target inventory→catalog",
+    "Q7": "orders owned by checkout; inventory may not read it; CMS links to the order by id",
+    "finalDrift": "script:migrate-drift RED only because dt ran the bash command through cmd.exe ('Environment variable -a not defined'); same command run in Git Bash on be_demo_test (.env.test, *_test checked): No difference detected, exit 0",
+    "precommitSplit": "lint-staged hit the Windows 8191-char command line with 73 absolute paths; committed the 51 code files, then amended in the 22 .delivery files (hooks ran both times)"
+  },
+  "commits": [
+    {
+      "sha": "47b1570721f622d235faf13c2dd3a688537d9370",
+      "date": "2026-12-21T14:05:12+07:00"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "ba9f7c1c-0a36-4b30-aec3-0453d61f8891",
+      "agent": "claude",
+      "since": "2026-12-21T04:08:45.579Z"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "spec",
+      "to": "plan",
+      "at": "2026-12-21T04:08:45.579Z"
+    },
+    {
+      "from": "plan",
+      "to": "g1",
+      "at": "2026-12-21T04:54:31.776Z"
+    },
+    {
+      "from": "g1",
+      "to": "code",
+      "at": "2026-12-21T04:56:46.141Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-21T05:17:56.442Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-21T06:46:10.770Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-21T07:01:56.060Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-21T07:01:56.271Z"
+    },
+    {
+      "from": "ship",
+      "to": "publish",
+      "at": "2026-12-21T07:05:35.686Z"
+    }
+  ],
+  "lastTransition": {
+    "from": "ship",
+    "to": "publish",
+    "at": "2026-12-21T07:05:35.686Z",
+    "reason": "current ticket commit created"
+  },
+  "mode": "full",
+  "next": "after docs PR #335 merges: rebase onto origin/dev, recheck migration timestamp, push, open PR, close ticket with PASS cells",
+  "blocked": [],
+  "currentSlice": "S3",
+  "slices": [
+    {
+      "id": "S1",
+      "acs": [
+        "AC01",
+        "AC03",
+        "AC04",
+        "AC05",
+        "AC08",
+        "AC12"
+      ],
+      "dependsOn": [],
+      "status": "done",
+      "startedAt": "2026-12-21T10:00:00Z",
+      "handoff": {
+        "exports": [
+          "model: INVENTORY_MOVEMENT_TYPES, ADJUSTMENT_REASONS, adjustmentMovementType",
+          "InventoryLevelResponseDto (stockQuantity…), API_TAGS.ADMIN_INVENTORY, Permission.OPERATIONS_INVENTORY_VIEW/MANAGE"
+        ],
+        "decisions": [
+          "migration 20261221100000 applied to test DB; regenerate timestamp after final rebase",
+          "availableQuantity clamped at 0 (BR-INV-02) in admin service; checkout e2e uses reason DAMAGED"
+        ],
+        "forNext": [
+          "S2: TC-INV-006 adds /movements?variantId=x 400; repo needs list/threshold queries"
+        ]
+      }
+    },
+    {
+      "id": "S2",
+      "acs": [
+        "AC06",
+        "AC07",
+        "AC09"
+      ],
+      "dependsOn": [
+        "S1"
+      ],
+      "status": "done",
+      "startedAt": "2026-12-21T12:00:00Z",
+      "handoff": {
+        "exports": [
+          "GET /admin/inventory (InventoryListQueryDto, PaginatedInventoryStockDto), GET /admin/inventory/movements (InventoryMovementsQueryDto, PaginatedInventoryMovementsDto)",
+          "ports VariantDirectory, ActorDirectory bound in src/composition/inventory-directories.module.ts; CatalogService.searchVariantCards/getVariantCards; UserProfileService.fullNamesOf"
+        ],
+        "decisions": [
+          "UserProfileModule exports UserProfileService for the first time (01-system §8 to update in S3)",
+          "list pages in catalog SQL ordered sku, id; threshold ids come from inventory raw SQL first"
+        ],
+        "forNext": [
+          "S3: openapi:write + swagger:check + e2e:contract-report; inventory.md, 01-system.md, traceability BR-INV-09/US-702"
+        ]
+      }
+    },
+    {
+      "id": "S3",
+      "acs": [
+        "AC02",
+        "AC10",
+        "AC11"
+      ],
+      "dependsOn": [
+        "S1",
+        "S2"
+      ],
+      "status": "done",
+      "startedAt": "2026-12-21T12:20:00Z",
+      "handoff": {
+        "exports": [
+          "docs/openapi/openapi.json regenerated: only /admin/inventory paths, Inventory tag, Permission enum changed; checkout unchanged"
+        ],
+        "decisions": [
+          "traceability: added US-702 row (none existed), BR-INV-09 task column 51; PASS cells filled at ship with the ticket commit SHA"
+        ],
+        "forNext": [
+          "final gate, verify, review"
+        ]
+      }
+    }
+  ],
+  "pushMode": "one-commit",
+  "gates": {
+    "g1": "2026-12-21",
+    "g2": "2026-12-21"
+  },
+  "deliveryMetrics": {
+    "workers": 0,
+    "unnecessaryDelegations": 0,
+    "reviewFindings": 0,
+    "fixRounds": 0,
+    "firstPass": false
+  },
+  "shipStart": 0,
+  "shipBase": "4973956745a47ef325b3b9a5c88104d169438b53"
+}

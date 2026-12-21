@@ -40,7 +40,7 @@ Demo dừng ở **Đang đóng gói**. Bàn giao, giao hàng và các bước sa
 
 - **Track A (`auth`) hoàn tất:** 95, 94, 99, 96, 103 đều ở `tasks/done/`.
 - **Track B (`cart`/`ordering`) chưa bắt đầu:** Ticket [105](../../tasks/todo/105-remove-guest-checkout.md) vẫn `todo`; các lát cắt sau chờ theo `blocked-by` trong từng task.
-- **Ticket 51 (`inventory`) vẫn `todo`** theo [plan README](../../README.md); đây là phụ thuộc của Ticket 30 (đã gộp 31) và 53, không phải phần đã hoàn tất của Track A.
+- **Ticket 51 (`inventory`) đã `done`** (PR #336); đây là phụ thuộc của Ticket 30 (đã gộp 31) và 53.
 - **Ticket 104 chờ đợt phát hành:** xem [Ticket 104](../../tasks/todo/104-legacy-auth-data-conversion.md#kết-quả).
 - Không giữ lịch 5 ngày cũ như cam kết tiến độ; dùng trạng thái task và phụ thuộc trong repository làm nguồn chuẩn.
 

@@ -1,7 +1,7 @@
 import { ConflictError } from '#src/common/errors/business-errors.js';
-import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import { AdminInventoryService } from '#src/modules/inventory/services/admin-inventory.service.js';
 import { InventoryRepository } from '#src/modules/inventory/services/contracts/inventory.repository.js';
+import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 
 class FakeInventoryRepository extends InventoryRepository {
   findLevels = vi.fn();
@@ -10,10 +10,13 @@ class FakeInventoryRepository extends InventoryRepository {
   decrementIfSufficient = vi.fn();
   addMovement = vi.fn();
   sumAwaitingQuantity = vi.fn();
+  sumAwaitingQuantities = vi.fn();
   addAwaitingDispatch = vi.fn();
   createStockCount = vi.fn();
   findStockCount = vi.fn();
   confirmStockCount = vi.fn();
+  findVariantIdsAvailableBelow = vi.fn();
+  findMovements = vi.fn();
 }
 
 class FakeTransactionRunner extends TransactionRunner {
@@ -35,7 +38,7 @@ describe('AdminInventoryService', () => {
     await expect(
       service.adjust('11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222', {
         delta: -4,
-        reason: 'Damaged',
+        reason: 'DAMAGED',
       }),
     ).rejects.toThrow(new ConflictError('Maximum decrease is 3'));
     expect(tx.setQuantity).not.toHaveBeenCalled();
@@ -47,11 +50,49 @@ describe('AdminInventoryService', () => {
 
     const result = await service.adjust('11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222', {
       delta: 5,
-      reason: 'Received stock',
+      reason: 'RECEIPT',
     });
 
-    expect(tx.addMovement).toHaveBeenCalledWith(expect.objectContaining({ quantityDelta: 5, beforeQuantity: 10, afterQuantity: 15 }));
-    expect(result.availableQuantity).toBe(13);
+    expect(tx.addMovement).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'RECEIPT',
+        reason: 'RECEIPT',
+        note: null,
+        orderId: null,
+        quantityDelta: 5,
+        beforeQuantity: 10,
+        afterQuantity: 15,
+      }),
+    );
+    expect(result).toEqual({ stockQuantity: 15, reservedQuantity: 2, availableQuantity: 13, maximumDecrease: 13 });
+  });
+
+  it.each([
+    ['DAMAGED', undefined, 'ADJUSTMENT', null],
+    ['SAMPLE', undefined, 'ADJUSTMENT', null],
+    ['COUNT_CORRECTION', undefined, 'ADJUSTMENT', null],
+    ['OTHER', 'Gift', 'ADJUSTMENT', 'Gift'],
+  ] as const)('BR-INV-09: reason %s writes a movement of type %s with its note', async (reason, note, type, storedNote) => {
+    const { service, tx } = setup();
+    tx.findLevels.mockResolvedValue([{ variantId: '11111111-1111-4111-8111-111111111111', quantity: 10, reservedQuantity: 0 }]);
+
+    await service.adjust('11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222', { delta: -1, reason, note });
+
+    expect(tx.addMovement).toHaveBeenCalledWith(
+      expect.objectContaining({ type, reason, note: storedNote, actorUserId: '22222222-2222-4222-8222-222222222222' }),
+    );
+  });
+
+  it('BR-INV-02: reading a level returns stock, reserved, available and the maximum decrease', async () => {
+    const { service, tx } = setup();
+    tx.findLevels.mockResolvedValue([{ variantId: '11111111-1111-4111-8111-111111111111', quantity: 5, reservedQuantity: 7 }]);
+
+    await expect(service.getAvailability('11111111-1111-4111-8111-111111111111')).resolves.toEqual({
+      stockQuantity: 5,
+      reservedQuantity: 7,
+      availableQuantity: 0,
+      maximumDecrease: 0,
+    });
   });
 
   it('recalculates discrepancy from on-shelf plus awaiting-dispatch quantity at confirmation', async () => {
@@ -69,7 +110,16 @@ describe('AdminInventoryService', () => {
     await service.confirmCount('33333333-3333-4333-8333-333333333333', '22222222-2222-4222-8222-222222222222');
 
     expect(tx.setQuantity).toHaveBeenCalledWith('11111111-1111-4111-8111-111111111111', 17);
-    expect(tx.addMovement).toHaveBeenCalledWith(expect.objectContaining({ quantityDelta: 2, beforeQuantity: 15, afterQuantity: 17 }));
+    expect(tx.addMovement).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'STOCK_COUNT',
+        reason: 'COUNT_CORRECTION',
+        note: 'Stock count confirmation 33333333-3333-4333-8333-333333333333',
+        quantityDelta: 2,
+        beforeQuantity: 15,
+        afterQuantity: 17,
+      }),
+    );
     expect(tx.confirmStockCount).toHaveBeenCalledWith(
       '33333333-3333-4333-8333-333333333333',
       expect.objectContaining({ onShelfAtCount: 15, awaitingAtCount: 3, discrepancy: 2 }),

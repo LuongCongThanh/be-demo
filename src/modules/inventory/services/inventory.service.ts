@@ -45,7 +45,7 @@ export class InventoryService {
   }
 
   /**
-   * Trừ tồn có điều kiện đủ hàng rồi ghi hàng chờ xuất của đơn, trong một giao dịch.
+   * Trừ tồn có điều kiện đủ hàng, ghi một movement `SALE` mỗi Biến thể, rồi ghi hàng chờ xuất của đơn, trong một giao dịch.
    * Khoá các dòng theo `variant_id` tăng dần. Thiếu hàng ném `ConflictError`; `quantity` không phải
    * số nguyên dương hoặc `variantId` trùng trong `lines` ném `InvalidInputError`.
    */
@@ -63,10 +63,26 @@ export class InventoryService {
         lines.map((line) => line.variantId),
         { lockForUpdate: true },
       );
-      const reserved = new Map(levels.map((level) => [level.variantId, level.reservedQuantity]));
+      const byVariant = new Map(levels.map((level) => [level.variantId, level]));
       for (const line of lines) {
-        const done = await this.inventory.decrementIfSufficient(line.variantId, line.quantity, reserved.get(line.variantId) ?? 0);
-        if (!done) throw new ConflictError(`Insufficient stock for variant ${line.variantId}`);
+        const level = byVariant.get(line.variantId);
+        const reserved = level?.reservedQuantity ?? 0;
+        const done = level ? await this.inventory.decrementIfSufficient(line.variantId, line.quantity, reserved) : false;
+        if (!level || !done) throw new ConflictError(`Insufficient stock for variant ${line.variantId}`);
+        // BR-INV-09: mỗi lần trừ Tồn kho cho đơn ghi một movement SALE gắn đơn, trong cùng giao dịch.
+        await this.inventory.addMovement({
+          variantId: line.variantId,
+          type: 'SALE',
+          orderId,
+          actorUserId: null,
+          reason: null,
+          note: null,
+          quantityDelta: -line.quantity,
+          beforeQuantity: level.quantity,
+          afterQuantity: level.quantity - line.quantity,
+          beforeReserved: reserved,
+          afterReserved: reserved,
+        });
       }
       await this.inventory.addAwaitingDispatch(orderId, lines);
     });

@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "US-702: lists a Variant with SKU, product, stock and available; q matches the name with or without accents, and the SKU [TC-INV-007]",
+  "title": "US-702: lists a Variant with SKU, product, stock and available; q matches the name with or without accents, and the SKU [TC-INV-007]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.3,
+  "files": [],
+  "collectedAt": "2026-12-21T06:46:40.861Z"
+}

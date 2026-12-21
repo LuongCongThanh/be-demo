@@ -1,7 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import { Prisma } from '#src/generated/prisma/client.js';
+import { NEWEST_FIRST, paginate, type Paginated } from '#src/common/pagination/paginate.js';
 import type { PrismaTransactionHost } from '#src/infrastructure/database/cls-transaction-runner.js';
+import type { InventoryMovement, MovementQuery } from '#src/modules/inventory/models/inventory-overview.model.js';
 import { InventoryRepository } from '#src/modules/inventory/services/contracts/inventory.repository.js';
 import type {
   InventoryLevel,
@@ -61,6 +63,57 @@ export class PrismaInventoryRepository extends InventoryRepository {
       _sum: { quantity: true },
     });
     return awaiting._sum.quantity ?? 0;
+  }
+
+  async sumAwaitingQuantities(variantIds: string[]): Promise<Map<string, number>> {
+    if (variantIds.length === 0) return new Map();
+    const groups = await this.txHost.tx.awaitingDispatchItem.groupBy({
+      by: ['variantId'],
+      where: { variantId: { in: variantIds } },
+      _sum: { quantity: true },
+    });
+    return new Map(groups.map((group) => [group.variantId, group._sum.quantity ?? 0]));
+  }
+
+  async findVariantIdsAvailableBelow(threshold: number): Promise<string[]> {
+    const rows = await this.txHost.tx.$queryRaw<{ variant_id: string }[]>`
+      SELECT variant_id FROM inventories WHERE GREATEST(quantity - reserved_quantity, 0) < ${threshold}
+    `;
+    return rows.map((row) => row.variant_id);
+  }
+
+  findMovements({ variantId, from, to, type, page, limit }: MovementQuery): Promise<Paginated<InventoryMovement>> {
+    const where: Prisma.InventoryMovementWhereInput = {
+      ...(variantId ? { variantId } : {}),
+      ...(type ? { type } : {}),
+      ...(from || to ? { createdAt: { ...(from ? { gte: from } : {}), ...(to ? { lt: to } : {}) } } : {}),
+    };
+    const { tx } = this.txHost;
+    return paginate(
+      page,
+      limit,
+      ({ skip, take }) =>
+        tx.inventoryMovement.findMany({
+          where,
+          orderBy: [...NEWEST_FIRST],
+          skip,
+          take,
+          select: {
+            id: true,
+            createdAt: true,
+            variantId: true,
+            type: true,
+            quantityDelta: true,
+            beforeQuantity: true,
+            afterQuantity: true,
+            reason: true,
+            note: true,
+            orderId: true,
+            actorUserId: true,
+          },
+        }),
+      () => tx.inventoryMovement.count({ where }),
+    );
   }
 
   async addAwaitingDispatch(orderId: string, lines: StockLine[]): Promise<void> {

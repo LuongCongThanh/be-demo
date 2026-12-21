@@ -33,44 +33,47 @@ Hàm không nhận `tx`: module gọi bọc lời gọi trong `TransactionRunner
 | `clearAwaitingDispatch(orderId)`              | T10                                                                                                                    |
 | `restockReturned(orderId                      | returnId, lines)`                                                                                                      | Staff xác nhận hàng về Kho (BR-INV-08): theo `orderId` (Hoàn hàng T12) → movement `return_to_sender`; theo `returnId` (Đổi trả, gọi khi Staff `decide`, không phải khi `receive`) → movement `return_restock` |
 
-### 3.1. Đã triển khai (task 41)
+### 3.1. Đã triển khai (task 41, Ticket 51)
 
 `InventoryModule` export duy nhất `InventoryService` (`src/modules/inventory/services/inventory.service.ts`), hiện gồm:
 
-| Hàm                                               | Ý nghĩa                                                                                                                                                                                                                             |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `getAvailability(variantIds, { lockForUpdate? })` | Mỗi variant: `quantity`, `reservedQuantity`, `availableQuantity` (không âm); variant chưa có dòng tồn kho tính 0. `lockForUpdate` khoá dòng `inventory` theo `variant_id` tăng dần, chỉ có tác dụng trong `TransactionRunner.run()` |
-| `createEmptyLevel(variantId)`                     | Tạo dòng `inventory` 0/0 cho Biến thể mới; catalog gọi trong cùng `TransactionRunner.run()` với việc tạo Biến thể (task 44).                                                                                                        |
-| `commitStockForOrder(orderId, lines)`             | Trừ tồn có điều kiện đủ hàng (`quantity >= số lượng + giữ hàng`) và tạo `awaiting_dispatch_items`; thiếu hàng ném `ConflictError` `Insufficient stock for variant <id>`                                                             |
+| Hàm                                               | Ý nghĩa                                                                                                                                                                                                                                                                    |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `getAvailability(variantIds, { lockForUpdate? })` | Mỗi variant: `quantity`, `reservedQuantity`, `availableQuantity` (không âm); variant chưa có dòng tồn kho tính 0. `lockForUpdate` khoá dòng `inventory` theo `variant_id` tăng dần, chỉ có tác dụng trong `TransactionRunner.run()`                                        |
+| `createEmptyLevel(variantId)`                     | Tạo dòng `inventory` 0/0 cho Biến thể mới; catalog gọi trong cùng `TransactionRunner.run()` với việc tạo Biến thể (task 44).                                                                                                                                               |
+| `commitStockForOrder(orderId, lines)`             | Trừ tồn có điều kiện đủ hàng (`quantity >= số lượng + giữ hàng`), ghi mỗi Biến thể một movement `SALE` gắn `order_id`, `actor_user_id` null (BR-INV-09, Ticket 51), và tạo `awaiting_dispatch_items`; thiếu hàng ném `ConflictError` `Insufficient stock for variant <id>` |
 
 Các hàm còn lại trong bảng trên chưa có. Nơi gọi hiện tại:
 
 - `catalog` gọi `createEmptyLevel` khi tạo Biến thể (task 44).
 - `cart` gọi `getAvailability` để kẹp số lượng khi thêm hoặc sửa dòng giỏ (`cart.service.ts`, hàm `availableQuantity`).
+- Ngược chiều, `inventory` đọc Biến thể của `catalog` và tên người thao tác của `user-profile` qua Port `VariantDirectory`, `ActorDirectory` trong `services/contracts/`, ghép ở `src/composition/inventory-directories.module.ts` ([ADR 0035](../../adr/0035-inventory-reads-catalog-and-profile-through-ports.md)); `inventory` không import module nghiệp vụ nào.
 - `checkout` gọi `getAvailability` khi Tính thử, và với `lockForUpdate: true` khi đặt đơn (`checkout-calculator.service.ts`); sau khi tạo đơn COD gọi `commitStockForOrder` trong cùng giao dịch (`place-cod-order.service.ts`).
 
 ## 4. API
 
-Route hiện có (`admin/controllers/inventory.controller.ts`). Module chưa có Quyền riêng: các route dùng lại Quyền của Sản phẩm `CATALOG_PRODUCT_VIEW` và `CATALOG_PRODUCT_MANAGE`.
+Route hiện có (`admin/controllers/inventory.controller.ts`, Swagger tag `Inventory`). Quyền riêng `OPERATIONS_INVENTORY_VIEW` và `OPERATIONS_INVENTORY_MANAGE`, cấp cho Admin và Staff (Ticket 51). `variantId`, `countId` không phải UUID → 400.
 
-| Method | Path                                       | Quyền                    | Ghi chú                                                                                                                              |
-| ------ | ------------------------------------------ | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `GET`  | `/admin/inventory/:variantId`              | `CATALOG_PRODUCT_VIEW`   | Tồn kho, Giữ hàng, Số lượng bán được của một Biến thể                                                                                |
-| `POST` | `/admin/inventory/:variantId/adjust`       | `CATALOG_PRODUCT_MANAGE` | Body `delta` (số nguyên khác 0), `reason` (chuỗi tự do, ít nhất 3 ký tự); giảm quá Số lượng bán được → 409 (BR-INV-11); ghi movement |
-| `POST` | `/admin/inventory/:variantId/counts`       | `CATALOG_PRODUCT_MANAGE` | Body `physicalCount` (số nguyên ≥ 0); tạo phiếu Kiểm kê                                                                              |
-| `POST` | `/admin/inventory/counts/:countId/confirm` | `CATALOG_PRODUCT_MANAGE` | Xác nhận phiếu Kiểm kê (§5.1)                                                                                                        |
+| Method | Path                                       | Quyền                         | Ghi chú                                                                                                                                                                                                                                                                                                                                                 |
+| ------ | ------------------------------------------ | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`  | `/admin/inventory`                         | `OPERATIONS_INVENTORY_VIEW`   | Danh sách Tồn kho (US-702): `q` (một phần SKU hoặc tên Sản phẩm, không phân biệt hoa thường, dấu), `availableBelow` (số nguyên ≥ 0, chỉ Biến thể có Số lượng bán được nhỏ hơn số này), `page`, `limit`; sắp `sku`, `id`. Dòng: SKU, Sản phẩm, Size, Màu, `status`, `stockQuantity`, `reservedQuantity`, `awaitingDispatchQuantity`, `availableQuantity` |
+| `GET`  | `/admin/inventory/movements`               | `OPERATIONS_INVENTORY_VIEW`   | Sổ biến động (US-703), mới nhất trước: lọc `variantId`, `from`, `to` (không tính), `type`; dòng có `sku`, `reason`, `note`, `orderId`, `actorUserId`, `actorName` (null khi hệ thống ghi)                                                                                                                                                               |
+| `GET`  | `/admin/inventory/:variantId`              | `OPERATIONS_INVENTORY_VIEW`   | `stockQuantity`, `reservedQuantity`, `availableQuantity` (không âm), `maximumDecrease` của một Biến thể                                                                                                                                                                                                                                                 |
+| `POST` | `/admin/inventory/:variantId/adjust`       | `OPERATIONS_INVENTORY_MANAGE` | Body `delta` (số nguyên khác 0), `reason` ∈ `RECEIPT`/`DAMAGED`/`SAMPLE`/`COUNT_CORRECTION`/`OTHER`, `note` (tối đa 500 ký tự, bắt buộc khi `OTHER`); giảm quá Số lượng bán được → 409 (BR-INV-11); ghi movement `RECEIPT` khi lý do `RECEIPT`, còn lại `ADJUSTMENT`                                                                                    |
+| `POST` | `/admin/inventory/:variantId/counts`       | `OPERATIONS_INVENTORY_MANAGE` | Body `physicalCount` (số nguyên ≥ 0); tạo phiếu Kiểm kê                                                                                                                                                                                                                                                                                                 |
+| `POST` | `/admin/inventory/counts/:countId/confirm` | `OPERATIONS_INVENTORY_MANAGE` | Xác nhận phiếu Kiểm kê (§5.1)                                                                                                                                                                                                                                                                                                                           |
 
-Thiết kế đích còn thiếu: danh sách Tồn kho lọc dưới ngưỡng (US-702) và lịch sử biến động ([Ticket 51 (gộp 65)](../../../supporting/plan/tasks/todo/51-order-stock-movements-and-inventory-history.md)); lý do điều chỉnh theo danh sách cố định (§9); Quyền riêng cho Tồn kho.
+Route `movements` khai trước `:variantId`. Thiết kế đích còn thiếu các movement `CANCEL_RESTOCK`, `RETURN_RESTOCK`, `RETURN_TO_SENDER`: enum đã có, chưa luồng nào ghi.
 
 ### 4.1. Cấu trúc source
 
-`src/modules/inventory/`: `inventory.module.ts`; `models/inventory.model.ts` (type thuần); `services/` (`admin-inventory.service.ts` cho Back-office, không export; `inventory.service.ts` công khai; `contracts/inventory.repository.ts` là `abstract class` cho `inventory`, `inventory_movements`, `inventory_stock_counts`, `awaiting_dispatch_items`); `data/prisma-inventory.repository.ts` (dùng `TransactionHost`, chứa khoá `FOR UPDATE`); `admin/controllers/inventory.controller.ts` (`/admin/inventory`) và `admin/dto/inventory.dto.ts`. Giao dịch mở bằng `TransactionRunner.run()`, lỗi ném `NotFoundError`/`ConflictError`.
+`src/modules/inventory/`: `inventory.module.ts`; `models/inventory.model.ts` (type thuần); `services/` (`admin-inventory.service.ts` cho Back-office, không export; `inventory.service.ts` công khai; `contracts/inventory.repository.ts` là `abstract class` cho `inventory`, `inventory_movements`, `inventory_stock_counts`, `awaiting_dispatch_items`); `data/prisma-inventory.repository.ts` (dùng `TransactionHost`, chứa khoá `FOR UPDATE`); `services/inventory-overview.service.ts` (danh sách Tồn kho, sổ biến động) với Port `contracts/variant-directory.port.ts`, `contracts/actor-directory.port.ts`; `models/inventory-overview.model.ts`; `admin/controllers/inventory.controller.ts` (`/admin/inventory`) và `admin/dto/` (`inventory.dto.ts`, `inventory-list.dto.ts`, `inventory-movements.dto.ts`). Giao dịch mở bằng `TransactionRunner.run()`, lỗi ném `NotFoundError`/`ConflictError`.
 
 ## 5. Luồng
 
 ### 5.1. Kiểm kê (BR-INV-12)
 
-Mỗi thay đổi Tồn kho ghi một dòng `inventory_movements` với `type` ∈ `receipt`/`adjustment`/`stock_count`/`sale`/`cancel_restock`/`return_restock`/`return_to_sender`.
+Mỗi thay đổi Tồn kho ghi một dòng `inventory_movements` với `type` ∈ `RECEIPT`/`ADJUSTMENT`/`STOCK_COUNT`/`SALE`/`CANCEL_RESTOCK`/`RETURN_RESTOCK`/`RETURN_TO_SENDER`, `reason` và `note` khi có, `order_id` khi đơn gây ra, `actor_user_id` null khi hệ thống ghi. Xác nhận Kiểm kê ghi `STOCK_COUNT` với lý do `COUNT_CORRECTION`.
 
 Preview không khoá. Xác nhận: khoá dòng `inventory` → đọc lại phiếu sau khoá (phiếu đã xác nhận, kể cả do request song song vừa xác nhận, thì trả phiếu đó, không điều chỉnh lần hai) → chênh lệch = số đếm − (`quantity` + Hàng chờ xuất của Biến thể) tính **lúc xác nhận** → nếu giảm vượt Số lượng bán được thì `409` (`ConflictError`) kèm số tối đa → xác nhận phiếu có điều kiện `confirmed_at IS NULL` (không cập nhật được dòng nào thì phiếu đã xác nhận, trả phiếu đó) → cập nhật `quantity`, ghi `inventory_stock_counts` và movement `stock_count`.
 
@@ -97,4 +100,4 @@ BR-INV-01–12; US-701–703; ADR 0003, ADR 0010.
 
 ## 9. Câu hỏi mở
 
-- ~~Danh sách lý do điều chỉnh cố định hay Quản lý shop nhập tự do?~~ Chốt 2026-12-02: danh sách cố định `RECEIPT`, `DAMAGED`, `SAMPLE`, `COUNT_CORRECTION`, `OTHER` (bắt buộc ghi chú); Nhập kho là lý do `RECEIPT` của Điều chỉnh tồn kho, không có operation riêng. Làm trong task 65.
+- ~~Danh sách lý do điều chỉnh cố định hay Quản lý shop nhập tự do?~~ Chốt 2026-12-02: danh sách cố định `RECEIPT`, `DAMAGED`, `SAMPLE`, `COUNT_CORRECTION`, `OTHER` (bắt buộc ghi chú); Nhập kho là lý do `RECEIPT` của Điều chỉnh tồn kho, không có operation riêng. Đã làm trong Ticket 51 (gộp 65); movement cũ được chuyển trong migration `inventory_movement_type_and_order`.

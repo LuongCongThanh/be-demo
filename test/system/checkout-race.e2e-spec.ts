@@ -36,6 +36,7 @@ describe('Checkout — concurrent COD placement (e2e)', () => {
     const orderIds = (await prisma.order.findMany({ where: { contactPhone: { startsWith: PHONE_PREFIX } }, select: { id: true } })).map(
       ({ id }) => id,
     );
+    await prisma.inventoryMovement.deleteMany({ where: { orderId: { in: orderIds } } });
     await prisma.awaitingDispatchItem.deleteMany({ where: { orderId: { in: orderIds } } });
     await prisma.voucherUsage.deleteMany({ where: { orderId: { in: orderIds } } });
     await vouchers.cleanup();

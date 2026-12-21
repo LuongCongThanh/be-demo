@@ -19,11 +19,15 @@ import { PrismaStaffAccountRepository } from '#src/modules/user-profile/data/pri
 import { MeController } from '#src/modules/user-profile/api/controllers/me.controller.js';
 import { MeAddressesController } from '#src/modules/user-profile/storefront/controllers/me-addresses.controller.js';
 import { MyAccountService } from '#src/modules/user-profile/services/my-account.service.js';
+import { UserProfileService } from '#src/modules/user-profile/services/user-profile.service.js';
+import { AccountNameRepository } from '#src/modules/user-profile/services/contracts/account-name.repository.js';
+import { PrismaAccountNameRepository } from '#src/modules/user-profile/data/prisma-account-name.repository.js';
 
 /**
  * Thông tin cá nhân của Tài khoản: Hồ sơ và sổ địa chỉ của Khách hàng (`/me*`), Admin quản lý
  * Tài khoản Quản lý shop (`/admin/staff*`), Quản lý shop và Admin xem Tài khoản Khách hàng (`/admin/customers*`). Sở hữu cột hồ sơ của `users` và `customer_addresses`;
- * mọi thay đổi về đăng nhập, Trạng thái hay Phiên đăng nhập đi qua `AuthService`.
+ * mọi thay đổi về đăng nhập, Trạng thái hay Phiên đăng nhập đi qua `AuthService`. Export `UserProfileService` (họ tên
+ * theo id) cho composition root (ADR 0035).
  */
 @Module({
   imports: [AuthModule, AuditModule],
@@ -32,6 +36,9 @@ import { MyAccountService } from '#src/modules/user-profile/services/my-account.
     CustomerProfileService,
     CustomerAccountService,
     MyAccountService,
+    UserProfileService,
+    PrismaAccountNameRepository,
+    { provide: AccountNameRepository, useExisting: PrismaAccountNameRepository },
     StaffAccountService,
     StaffInvitationService,
     StaffStatusService,
@@ -45,5 +52,6 @@ import { MyAccountService } from '#src/modules/user-profile/services/my-account.
     // Ticket 116 thay adapter no-op bằng bản ghi lịch sử truy cập thật.
     { provide: PersonalDataAccessLog, useExisting: NoopPersonalDataAccessLog },
   ],
+  exports: [UserProfileService],
 })
 export class UserProfileModule {}

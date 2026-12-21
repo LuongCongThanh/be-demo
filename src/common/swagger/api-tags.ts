@@ -72,6 +72,11 @@ export const API_TAGS = {
     description:
       'Back-office customer accounts — list, search, view (needs ADMINISTRATION_CUSTOMER_ACCOUNT_VIEW), disable and enable (needs ADMINISTRATION_CUSTOMER_ACCOUNT_MANAGE)',
   },
+  ADMIN_INVENTORY: {
+    name: 'Inventory',
+    description:
+      'Back-office stock per Variant, movement ledger, adjustments and stock counts (needs OPERATIONS_INVENTORY_VIEW to read, OPERATIONS_INVENTORY_MANAGE to change)',
+  },
   HEALTH: {
     name: 'Health',
     description: 'Liveness/readiness probes — public, readiness depends on Postgres only',

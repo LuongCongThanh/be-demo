@@ -68,7 +68,7 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 
 | #   | Nhiệm vụ                                                                                                                                                               | Trạng thái | Phụ thuộc                                                                         |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------- |
-| 51  | [Movement khi trừ kho cho đơn, danh sách Tồn kho và lịch sử biến động (gộp 65, phần inventory của 73)](./tasks/todo/51-order-stock-movements-and-inventory-history.md) | todo       | 46-migrate-checkout                                                               |
+| 51  | [Movement khi trừ kho cho đơn, danh sách Tồn kho và lịch sử biến động (gộp 65, phần inventory của 73)](./tasks/done/51-order-stock-movements-and-inventory-history.md) | done       | 46-migrate-checkout                                                               |
 | 88  | [Giữ hàng bằng bản ghi `inventory_reservations`, bỏ bộ đếm `reserved_quantity`](./tasks/todo/88-inventory-reservation-rows.md)                                         | todo       | 51-order-stock-movements-and-inventory-history, 55-checkout-transaction-hardening |
 
 #### `ordering`
@@ -225,7 +225,7 @@ Cập nhật ngày 2026-12-21. Phase là nhóm thứ tự trong repo này. Trạ
 
 **Phase 0 (Foundation): đã xong** (52, 57, 58–64, 66–68).
 
-**Phase 1:** [51 movement khi trừ kho, danh sách Tồn kho và lịch sử biến động](./tasks/todo/51-order-stock-movements-and-inventory-history.md); [55 gia cố transaction đặt đơn](./tasks/todo/55-checkout-transaction-hardening.md); [73 `addressId` không phải UUID](./tasks/todo/73-non-uuid-path-params.md).
+**Phase 1:** [51 movement khi trừ kho, danh sách Tồn kho và lịch sử biến động](./tasks/done/51-order-stock-movements-and-inventory-history.md); [55 gia cố transaction đặt đơn](./tasks/todo/55-checkout-transaction-hardening.md); [73 `addressId` không phải UUID](./tasks/todo/73-non-uuid-path-params.md).
 
 **Phase 2:** [30 Khách hàng xem đơn và huỷ đơn COD](./tasks/todo/30-buyer-orders-view-and-cod-cancel.md) sau 51; [53 Staff xử lý đơn COD](./tasks/todo/53-staff-cod-order-operations.md) sau 51.
 

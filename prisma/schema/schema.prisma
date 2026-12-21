@@ -93,13 +93,13 @@ model Product {
   createdAt          DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt          DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  category Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  images   ProductImage[]
-  variants ProductVariant[]
-  fabrics  ProductFabric[]
+  category       Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  images         ProductImage[]
+  variants       ProductVariant[]
+  fabrics        ProductFabric[]
   // Bộ vest: các món nó liên kết; món: các Bộ vest dùng nó (BR-CAT-26.2).
-  suitComponents SuitComponent[] @relation("SuitComponents")
-  usedInSuits    SuitComponent[] @relation("SuitComponentOf")
+  suitComponents SuitComponent[]  @relation("SuitComponents")
+  usedInSuits    SuitComponent[]  @relation("SuitComponentOf")
 
   @@index([categoryId, status, createdAt(sort: Desc)])
   @@map("products")
@@ -343,21 +343,29 @@ model Inventory {
 }
 
 model InventoryMovement {
-  id             String   @id @default(uuid()) @db.Uuid
-  variantId      String   @map("variant_id") @db.Uuid
-  actorUserId    String   @map("actor_user_id") @db.Uuid
-  reason         String   @db.VarChar(500)
-  quantityDelta  Int      @map("quantity_delta")
-  beforeQuantity Int      @map("before_quantity")
-  afterQuantity  Int      @map("after_quantity")
-  beforeReserved Int      @map("before_reserved")
-  afterReserved  Int      @map("after_reserved")
-  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  id             String                     @id @default(uuid()) @db.Uuid
+  variantId      String                     @map("variant_id") @db.Uuid
+  type           InventoryMovementType
+  // Null với movement do hệ thống tạo (bán hàng khi đặt đơn).
+  actorUserId    String?                    @map("actor_user_id") @db.Uuid
+  // Chỉ có với Điều chỉnh tồn kho và Kiểm kê.
+  reason         InventoryAdjustmentReason?
+  note           String?                    @db.VarChar(500)
+  orderId        String?                    @map("order_id") @db.Uuid
+  quantityDelta  Int                        @map("quantity_delta")
+  beforeQuantity Int                        @map("before_quantity")
+  afterQuantity  Int                        @map("after_quantity")
+  beforeReserved Int                        @map("before_reserved")
+  afterReserved  Int                        @map("after_reserved")
+  createdAt      DateTime                   @default(now()) @map("created_at") @db.Timestamptz(6)
 
   variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
-  actor   User           @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
+  actor   User?          @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
+  order   Order?         @relation(fields: [orderId], references: [id], onDelete: Restrict)
 
   @@index([variantId, createdAt(sort: Desc)])
+  @@index([createdAt(sort: Desc)])
+  @@index([orderId])
   @@map("inventory_movements")
 }
 
@@ -440,6 +448,7 @@ model Order {
   items                 OrderItem[]
   voucherUses           VoucherUsage[]
   awaitingDispatchItems AwaitingDispatchItem[]
+  inventoryMovements    InventoryMovement[]
   payments              Payment[]
   consents              Consent[]
 

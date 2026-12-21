@@ -3,7 +3,7 @@
  * Nhóm logic theo tiền tố: CATALOG_*, PRICING_*, OPERATIONS_*, ADMINISTRATION_*. Quyền không lưu trong DB:
  * mỗi Vai trò cố định có hằng số Quyền ở `role-permissions.ts`, tính từ loại Tài khoản (ADR 0022).
  *
- * Hiện chưa có route Vận hành nào (đơn hàng, tồn kho... đến ở slice C), nên chưa có OPERATIONS_*.
+ * OPERATIONS_*: Vận hành; hiện có Tồn kho (Ticket 51), đơn hàng thêm sau.
  * Thêm Quyền mới = thêm giá trị ở đây (Admin tự có) + thêm vào `STAFF_PERMISSIONS` nếu ma trận
  * business/02 §3.2 cho Quản lý shop.
  */
@@ -24,6 +24,10 @@ export enum Permission {
   // Pricing — Voucher (admin/vouchers)
   PRICING_VOUCHER_VIEW = 'PRICING_VOUCHER_VIEW',
   PRICING_VOUCHER_MANAGE = 'PRICING_VOUCHER_MANAGE',
+
+  // Operations — Tồn kho (admin/inventory): xem danh sách, sổ biến động; điều chỉnh, Kiểm kê
+  OPERATIONS_INVENTORY_VIEW = 'OPERATIONS_INVENTORY_VIEW',
+  OPERATIONS_INVENTORY_MANAGE = 'OPERATIONS_INVENTORY_MANAGE',
 
   // Administration — Tài khoản nội bộ (admin/staff)
   ADMINISTRATION_INTERNAL_ACCOUNT_VIEW = 'ADMINISTRATION_INTERNAL_ACCOUNT_VIEW',

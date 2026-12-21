@@ -1,0 +1,11 @@
+{
+  "ac": "AC08",
+  "test": "US-702: no token is 401, a Customer is 403, a bad limit, threshold, date or type is 400 [TC-INV-011]",
+  "title": "US-702: no token is 401, a Customer is 403, a bad limit, threshold, date or type is 400 [TC-INV-011]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-21T06:46:40.861Z"
+}

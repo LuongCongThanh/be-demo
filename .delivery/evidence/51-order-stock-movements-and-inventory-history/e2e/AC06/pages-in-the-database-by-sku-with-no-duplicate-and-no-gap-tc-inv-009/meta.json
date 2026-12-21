@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "pages in the database by SKU with no duplicate and no gap [TC-INV-009]",
+  "title": "pages in the database by SKU with no duplicate and no gap [TC-INV-009]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-21T06:46:40.861Z"
+}

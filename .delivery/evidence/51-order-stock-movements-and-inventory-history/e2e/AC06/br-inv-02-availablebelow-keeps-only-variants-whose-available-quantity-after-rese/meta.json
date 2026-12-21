@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "BR-INV-02: availableBelow keeps only Variants whose available quantity (after reservations) is below it, and counts Awaiting Dispatch from COD orders [TC-INV-008]",
+  "title": "BR-INV-02: availableBelow keeps only Variants whose available quantity (after reservations) is below it, and counts Awaiting Dispatch from COD orders [TC-INV-008]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.2,
+  "files": [],
+  "collectedAt": "2026-12-21T06:46:40.861Z"
+}

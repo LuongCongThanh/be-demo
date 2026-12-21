@@ -46,6 +46,7 @@ describe('Inventory — Back-office over HTTP (e2e)', () => {
     const orderIds = (await prisma.order.findMany({ where: { contactPhone: { startsWith: PHONE_PREFIX } }, select: { id: true } })).map(
       ({ id }) => id,
     );
+    await prisma.inventoryMovement.deleteMany({ where: { orderId: { in: orderIds } } });
     await prisma.awaitingDispatchItem.deleteMany({ where: { orderId: { in: orderIds } } });
     await prisma.orderItem.deleteMany({ where: { orderId: { in: orderIds } } });
     await prisma.order.deleteMany({ where: { id: { in: orderIds } } });
@@ -77,10 +78,15 @@ describe('Inventory — Back-office over HTTP (e2e)', () => {
 
   /** A real COD order for `units` of the Variant: stock moves to Awaiting Dispatch (no hand-made rows). */
   async function codOrder(variantId: string, units: number) {
+    const quoteId = await quoteFor([{ variantId, quantity: units }]);
+    await placeOrder(quoteId).expect(201);
+  }
+
+  async function quoteFor(items: { variantId: string; quantity: number }[]) {
     const quote = await request(server())
       .post('/api/v1/checkout/quote')
       .send({
-        items: [{ variantId, quantity: units }],
+        items,
         contactName: 'Inventory Test',
         contactPhone: `${PHONE_PREFIX}${String(Math.floor(Math.random() * 9000) + 1000)}`,
         shippingProvinceCode: '79',
@@ -89,19 +95,73 @@ describe('Inventory — Back-office over HTTP (e2e)', () => {
       })
       .expect(201);
     quoteIds.push(quote.body.quoteId as string);
-    await request(server())
-      .post('/api/v1/checkout/orders/COD')
-      .set('Idempotency-Key', `${IDEMPOTENCY_PREFIX}${randomUUID()}`)
-      .send({ quoteId: quote.body.quoteId })
-      .expect(201);
+    return quote.body.quoteId as string;
   }
 
+  const placeOrder = (quoteId: string) =>
+    request(server()).post('/api/v1/checkout/orders/COD').set('Idempotency-Key', `${IDEMPOTENCY_PREFIX}${randomUUID()}`).send({ quoteId });
+
+  describe('COD order', () => {
+    it('BR-INV-09: a COD order of two Variants writes exactly one SALE movement per Variant, tied to the order [TC-INV-001]', async () => {
+      const first = await variant(5);
+      const second = await variant(3, 1);
+
+      const quoteId = await quoteFor([
+        { variantId: first, quantity: 2 },
+        { variantId: second, quantity: 1 },
+      ]);
+      const placed = await placeOrder(quoteId).expect(201);
+      const order = await prisma.order.findFirstOrThrow({ where: { quoteId }, select: { id: true } });
+
+      expect(Object.keys(placed.body)).not.toContain('movements');
+      expect(await movements(first)).toEqual([
+        expect.objectContaining({
+          type: 'SALE',
+          orderId: order.id,
+          quantityDelta: -2,
+          beforeQuantity: 5,
+          afterQuantity: 3,
+          actorUserId: null,
+          reason: null,
+        }),
+      ]);
+      expect(await movements(second)).toEqual([
+        expect.objectContaining({
+          type: 'SALE',
+          orderId: order.id,
+          quantityDelta: -1,
+          beforeQuantity: 3,
+          afterQuantity: 2,
+          beforeReserved: 1,
+          afterReserved: 1,
+        }),
+      ]);
+    });
+
+    it('BR-INV-09: an order refused for insufficient stock writes no movement and keeps the stock [TC-INV-002]', async () => {
+      const first = await variant(5);
+      const second = await variant(2);
+      const quoteId = await quoteFor([
+        { variantId: first, quantity: 1 },
+        { variantId: second, quantity: 2 },
+      ]);
+      await adjust(second, { delta: -1, reason: 'DAMAGED' }).expect(201);
+
+      await placeOrder(quoteId).expect(409);
+
+      expect(await quantity(first)).toBe(5);
+      expect(await quantity(second)).toBe(1);
+      expect((await movements(first)).filter((m) => m.type === 'SALE')).toEqual([]);
+      expect((await movements(second)).filter((m) => m.type === 'SALE')).toEqual([]);
+    });
+  });
+
   describe('read', () => {
-    it('BR-INV-02: returns on shelf, reserved, available and maximum decrease; 404 without a stock row; 401, 403 Customer, 200 Staff', async () => {
+    it('BR-INV-02: returns stock, reserved, available and maximum decrease; 404 without a stock row; 401, 403 Customer, 200 Staff [TC-INV-005]', async () => {
       const variantId = await variant(5, 2);
 
       const res = await read(variantId).expect(200);
-      expect(res.body).toEqual({ onShelfQuantity: 5, reservedQuantity: 2, availableQuantity: 3, maximumDecrease: 3 });
+      expect(res.body).toEqual({ stockQuantity: 5, reservedQuantity: 2, availableQuantity: 3, maximumDecrease: 3 });
       await read(randomUUID()).expect(404);
       await request(server()).get(`/api/v1/admin/inventory/${variantId}`).expect(401);
       await read(variantId, customer).expect(403);
@@ -110,15 +170,19 @@ describe('Inventory — Back-office over HTTP (e2e)', () => {
   });
 
   describe('adjust', () => {
-    it('BR-INV-09: an increase adds the delta and writes one movement with the caller as actor', async () => {
+    it('BR-INV-09: a stock receipt adds the delta and writes one RECEIPT movement with the caller as actor', async () => {
       const variantId = await variant(4);
 
-      await adjust(variantId, { delta: 6, reason: 'Supplier delivery' }).expect(201);
+      const res = await adjust(variantId, { delta: 6, reason: 'RECEIPT' }).expect(201);
+      expect(res.body).toEqual({ stockQuantity: 10, reservedQuantity: 0, availableQuantity: 10, maximumDecrease: 10 });
 
       expect(await quantity(variantId)).toBe(10);
       expect(await movements(variantId)).toEqual([
         expect.objectContaining({
-          reason: 'Supplier delivery',
+          type: 'RECEIPT',
+          reason: 'RECEIPT',
+          note: null,
+          orderId: null,
           quantityDelta: 6,
           beforeQuantity: 4,
           afterQuantity: 10,
@@ -127,34 +191,43 @@ describe('Inventory — Back-office over HTTP (e2e)', () => {
       ]);
     });
 
-    it('US-701 AC2: a missing or short reason and a non-integer delta are 400; delta 0 is 409', async () => {
+    it('US-701 AC2: a missing reason, a reason outside the list, OTHER without a note and a non-integer delta are 400; delta 0 is 409 [TC-INV-003]', async () => {
       const variantId = await variant(4);
 
       await adjust(variantId, { delta: 1 }).expect(400);
-      await adjust(variantId, { delta: 1, reason: 'ab' }).expect(400);
-      await adjust(variantId, { delta: 1.5, reason: 'Recount' }).expect(400);
-      await adjust(variantId, { delta: 0, reason: 'Recount' }).expect(409);
+      await adjust(variantId, { delta: 1, reason: 'Supplier delivery' }).expect(400);
+      await adjust(variantId, { delta: 1, reason: 'OTHER' }).expect(400);
+      await adjust(variantId, { delta: 1, reason: 'OTHER', note: '  ' }).expect(400);
+      await adjust(variantId, { delta: 1.5, reason: 'RECEIPT' }).expect(400);
+      await adjust(variantId, { delta: 0, reason: 'RECEIPT' }).expect(409);
       expect(await movements(variantId)).toEqual([]);
+
+      await adjust(variantId, { delta: -1, reason: 'OTHER', note: 'Gift for a partner' }).expect(201);
+      expect(await movements(variantId)).toEqual([expect.objectContaining({ type: 'ADJUSTMENT', reason: 'OTHER', note: 'Gift for a partner' })]);
     });
 
     it('BR-INV-11: stock 5 with 2 reserved refuses −4 naming the maximum 3 and changes nothing; −3 leaves 2', async () => {
       const variantId = await variant(5, 2);
 
-      const refused = await adjust(variantId, { delta: -4, reason: 'Damaged' }).expect(409);
+      const refused = await adjust(variantId, { delta: -4, reason: 'DAMAGED' }).expect(409);
       expect(refused.body.message).toContain('3');
       expect(await quantity(variantId)).toBe(5);
       expect(await movements(variantId)).toEqual([]);
 
-      await adjust(variantId, { delta: -3, reason: 'Damaged' }).expect(201);
+      await adjust(variantId, { delta: -3, reason: 'DAMAGED' }).expect(201);
       expect(await quantity(variantId)).toBe(2);
     });
 
-    it('write permission: Staff is 403 (adjust still needs CATALOG_PRODUCT_MANAGE until ticket 65); Admin succeeds', async () => {
+    it('US-701: Staff adjusts with OPERATIONS_INVENTORY_MANAGE, counts and confirms; Customer is 403 [TC-INV-004]', async () => {
       const variantId = await variant(3);
 
-      await adjust(variantId, { delta: 1, reason: 'Found one' }, staff).expect(403);
-      await adjust(variantId, { delta: 1, reason: 'Found one' }, admin).expect(201);
-      expect(await quantity(variantId)).toBe(4);
+      await adjust(variantId, { delta: 1, reason: 'COUNT_CORRECTION' }, customer).expect(403);
+      await adjust(variantId, { delta: 1, reason: 'COUNT_CORRECTION' }, staff).expect(201);
+      await adjust(variantId, { delta: 1, reason: 'RECEIPT' }, admin).expect(201);
+      expect(await quantity(variantId)).toBe(5);
+      const created = (await count(variantId, 6, staff).expect(201)).body as Count;
+      await confirm(created.id, staff).expect(201);
+      expect((await movements(variantId)).map((m) => m.actorUserId)).toEqual([staff.id, admin.id, staff.id]);
     });
   });
 
@@ -179,14 +252,16 @@ describe('Inventory — Back-office over HTTP (e2e)', () => {
     it('BR-INV-12: the discrepancy uses the stock at confirmation, and the movement names the count', async () => {
       const variantId = await variant(10);
       const created = (await count(variantId, 9).expect(201)).body as Count;
-      await adjust(variantId, { delta: 2, reason: 'Late delivery' }).expect(201);
+      await adjust(variantId, { delta: 2, reason: 'RECEIPT' }).expect(201);
 
       const confirmed = (await confirm(created.id).expect(201)).body as Count;
 
       expect(confirmed).toMatchObject({ onShelfAtCount: 12, discrepancy: -3 });
       expect(await quantity(variantId)).toBe(9);
       expect((await movements(variantId)).at(-1)).toMatchObject({
-        reason: `Stock count confirmation ${created.id}`,
+        type: 'STOCK_COUNT',
+        reason: 'COUNT_CORRECTION',
+        note: `Stock count confirmation ${created.id}`,
         quantityDelta: -3,
       });
     });
@@ -225,19 +300,19 @@ describe('Inventory — Back-office over HTTP (e2e)', () => {
 
       expect(statuses).toEqual([201, 201]);
       expect(await quantity(variantId)).toBe(5);
-      expect((await movements(variantId)).filter((m) => m.reason === `Stock count confirmation ${second.id}`)).toHaveLength(1);
+      expect((await movements(variantId)).filter((m) => m.note === `Stock count confirmation ${second.id}`)).toHaveLength(1);
     });
 
     it('an unknown countId is 404', async () => {
       await confirm(randomUUID()).expect(404);
     });
 
-    // Lỗi: id không phải UUID trả 500 (follow-up task 73).
-    it.skip('a variantId or countId that is not a UUID is a plain not-found, never a server error', async () => {
-      expect((await read('not-a-uuid')).status).toBe(404);
-      expect((await adjust('not-a-uuid', { delta: 1, reason: 'Recount' })).status).toBe(404);
-      expect((await count('not-a-uuid', 1)).status).toBe(404);
-      expect((await confirm('not-a-uuid')).status).toBe(404);
+    it('a variantId or countId that is not a UUID is 400, never a server error [TC-INV-006]', async () => {
+      expect((await read('not-a-uuid')).status).toBe(400);
+      expect((await adjust('not-a-uuid', { delta: 1, reason: 'RECEIPT' })).status).toBe(400);
+      expect((await count('not-a-uuid', 1)).status).toBe(400);
+      expect((await confirm('not-a-uuid')).status).toBe(400);
+      expect((await request(server()).get('/api/v1/admin/inventory/movements?variantId=not-a-uuid').set(as(admin))).status).toBe(400);
     });
   });
 });

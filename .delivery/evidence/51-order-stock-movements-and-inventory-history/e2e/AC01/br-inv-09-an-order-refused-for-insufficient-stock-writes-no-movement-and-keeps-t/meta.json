@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "BR-INV-09: an order refused for insufficient stock writes no movement and keeps the stock [TC-INV-002]",
+  "title": "BR-INV-09: an order refused for insufficient stock writes no movement and keeps the stock [TC-INV-002]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-21T06:46:40.861Z"
+}

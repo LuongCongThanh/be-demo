@@ -13,3 +13,10 @@
 - Fix: build skip/todo/only fixture strings from parts from the start; run check-staged before G2.
 - The evidence regex first missed `*.e2e-spec.ts`, so a test passed with nothing checked; assert
   the checker found a row before asserting it found no error.
+
+## 51-order-stock-movements-and-inventory-history (2026-12-21, full, 3 slices)
+- `script:migrate-drift` was always red on Windows: dt runs gate commands through cmd.exe and the
+  command was bash. Moved it to `scripts/check-migrate-drift.sh` (user decision at verify).
+- lint-staged failed with "command line is too long" on 73 absolute paths (long evidence names);
+  committed code first, then amended the `.delivery/` files. Keep evidence folder names shorter.
+- evidence-map keys must be full test titles and gate steps map `step:<name>` → AC, not AC → step.
