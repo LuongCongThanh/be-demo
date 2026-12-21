@@ -2,6 +2,14 @@
 
 All changes to this skill. Versions follow semver; the `version` in `SKILL.md` frontmatter matches the latest entry.
 
+## 0.3.0
+
+### Changed: runs on delivering-tickets 0.6.0
+
+- Needs the base skill 0.6.0 or newer. The base now splits the old last phase into `ship` (the ticket commit) and `publish` (retro, push, PR and CI), and stops at the saved delivery target; `publish` joins the argument hint.
+- Rules name the base phase (spec, plan, code, review, ship, publish) instead of its number, so a renumbered base keeps them in place. The PR, the closing commit of `ticket-flow.md` step 9 and the commit rules sit in `ship` and `publish`.
+- The PR step follows CI: the base's *Monitor* takes the PR to `ready-to-merge` and repairs failures the ticket caused. `git-flow.md` §3 now says the same for ticket delivery, reversing the 0.2.6 note that left "watch the checks" out. Merge still waits for the user to name the PR.
+
 ## 0.2.6
 
 ### Changed: third-party skills come from the global install
