@@ -1,0 +1,11 @@
+{
+  "ac": "AC10",
+  "test": "BR-ORD-03: the first order number collides with an existing order: 201 with another number, one row each [TC-ORDNO-004]",
+  "title": "BR-ORD-03: the first order number collides with an existing order: 201 with another number, one row each [TC-ORDNO-004]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.4,
+  "files": [],
+  "collectedAt": "2026-12-21T10:28:54.385Z"
+}

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConflictError, ForbiddenError, InvalidInputError } from '#src/common/errors/business-errors.js';
 import type { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import type { IdempotencyStore } from '#src/infrastructure/idempotency/idempotency.port.js';
+import type { CartService } from '#src/modules/cart/services/cart.service.js';
 import type { CatalogService } from '#src/modules/catalog/services/catalog.service.js';
 import type { InventoryService } from '#src/modules/inventory/services/inventory.service.js';
 import type { VoucherService } from '#src/modules/voucher/services/voucher.service.js';
@@ -9,6 +10,7 @@ import { CheckoutCalculatorService } from '#src/modules/checkout/services/checko
 import { CheckoutQuoteService } from '#src/modules/checkout/services/checkout-quote.service.js';
 import { PlaceCodOrderService } from '#src/modules/checkout/services/place-cod-order.service.js';
 import type { CheckoutQuoteRepository } from '#src/modules/checkout/services/contracts/checkout-quote.repository.js';
+import type { OrderNumberGenerator } from '#src/modules/checkout/services/contracts/order-number.port.js';
 import type { OrderRepository } from '#src/modules/checkout/services/contracts/order.repository.js';
 import type { CheckoutRequest } from '#src/modules/checkout/models/checkout-input.js';
 import { fingerprint } from '#src/modules/checkout/models/checkout-pricing.js';
@@ -24,6 +26,20 @@ const request: CheckoutRequest = {
 };
 
 const BUYER = 'customer-1';
+
+function placedOrder(orderNumber: string) {
+  return {
+    id: 'order-1',
+    orderNumber,
+    status: 'PLACED',
+    paymentMethod: 'COD',
+    subtotal: 200_000n,
+    discountAmount: 0n,
+    shippingFee: 30_000n,
+    total: 230_000n,
+    placedAt: new Date(),
+  };
+}
 
 const variant = {
   id: 'variant-1',
@@ -42,7 +58,9 @@ describe('Checkout quote and COD placement', () => {
   const vouchers = { evaluate: vi.fn(), recordUsage: vi.fn() };
   const quotes = { create: vi.fn(), findById: vi.fn() };
   const orders = { create: vi.fn() };
+  const orderNumbers = { next: vi.fn() };
   const idempotency = { find: vi.fn(), start: vi.fn(), complete: vi.fn() };
+  const cart = { checkOutActiveCart: vi.fn() };
   const transactionRunner = { run: vi.fn(<T>(work: () => Promise<T>) => work()) };
 
   const calculator = new CheckoutCalculatorService(
@@ -55,8 +73,10 @@ describe('Checkout quote and COD placement', () => {
     calculator,
     quotes as unknown as CheckoutQuoteRepository,
     orders as unknown as OrderRepository,
+    orderNumbers as unknown as OrderNumberGenerator,
     inventory as unknown as InventoryService,
     vouchers as unknown as VoucherService,
+    cart as unknown as CartService,
     idempotency as unknown as IdempotencyStore,
     transactionRunner as unknown as TransactionRunner,
   );
@@ -71,17 +91,8 @@ describe('Checkout quote and COD placement', () => {
     quotes.create.mockResolvedValue({ id: 'quote-1' });
     idempotency.find.mockResolvedValue(null);
     idempotency.start.mockResolvedValue(true);
-    orders.create.mockResolvedValue({
-      id: 'order-1',
-      orderNumber: 'FS2611-7K3QZD',
-      status: 'PLACED',
-      paymentMethod: 'COD',
-      subtotal: 200_000n,
-      discountAmount: 0n,
-      shippingFee: 30_000n,
-      total: 230_000n,
-      placedAt: new Date(),
-    });
+    orderNumbers.next.mockReset().mockReturnValueOnce('FS2611-AAAAAA').mockReturnValueOnce('FS2611-BBBBBB').mockReturnValueOnce('FS2611-CCCCCC');
+    orders.create.mockResolvedValue({ kind: 'created', order: placedOrder('FS2611-7K3QZD') });
   });
 
   /** Tính thử rồi cho `findById` trả đúng Tính thử vừa lưu (như đọc lại từ DB). */
@@ -223,5 +234,54 @@ describe('Checkout quote and COD placement', () => {
     await storedQuote();
 
     await expect(placeService.placeCod({ quoteId: 'quote-1' }, 'key-other', 'customer-2')).rejects.toThrow(ForbiddenError);
+  });
+
+  it("ADR 0009: placement closes the buyer's cart after the Idempotency-Key and before the quote lock [TC-CHK-008]", async () => {
+    await storedQuote();
+
+    await placeService.placeCod({ quoteId: 'quote-1' }, 'key-cart', BUYER);
+
+    expect(cart.checkOutActiveCart).toHaveBeenCalledWith(BUYER);
+    const closed = cart.checkOutActiveCart.mock.invocationCallOrder[0];
+    expect(idempotency.start.mock.invocationCallOrder[0]).toBeLessThan(closed);
+    expect(closed).toBeLessThan(quotes.findById.mock.invocationCallOrder[0]);
+  });
+
+  describe('BR-ORD-03: order number retry', () => {
+    const duplicate = { kind: 'duplicate-order-number' };
+
+    it('BR-ORD-03: one duplicate order number: generates a second number and returns that order [TC-ORDNO-001]', async () => {
+      await storedQuote();
+      orders.create.mockResolvedValueOnce(duplicate).mockResolvedValueOnce({ kind: 'created', order: placedOrder('FS2611-BBBBBB') });
+
+      const placed = await placeService.placeCod({ quoteId: 'quote-1' }, 'key-retry', BUYER);
+
+      expect(orderNumbers.next).toHaveBeenCalledTimes(2);
+      expect(orders.create.mock.calls.map(([order]) => (order as { orderNumber: string }).orderNumber)).toEqual(['FS2611-AAAAAA', 'FS2611-BBBBBB']);
+      expect(placed.orderNumber).toBe('FS2611-BBBBBB');
+      expect(inventory.commitStockForOrder).toHaveBeenCalledTimes(1);
+      expect(idempotency.complete).toHaveBeenCalledTimes(1);
+    });
+
+    it('BR-ORD-03: three duplicates: an error, no stock, voucher or idempotency write [TC-ORDNO-002]', async () => {
+      await storedQuote();
+      orders.create.mockResolvedValue(duplicate);
+
+      await expect(placeService.placeCod({ quoteId: 'quote-1' }, 'key-exhausted', BUYER)).rejects.toThrow('No unique order number after 3 attempts');
+
+      expect(orders.create).toHaveBeenCalledTimes(3);
+      expect(inventory.commitStockForOrder).not.toHaveBeenCalled();
+      expect(vouchers.recordUsage).not.toHaveBeenCalled();
+      expect(idempotency.complete).not.toHaveBeenCalled();
+    });
+
+    it('BR-ORD-03: duplicate quote_id: 409 without a retry [TC-ORDNO-003]', async () => {
+      await storedQuote();
+      orders.create.mockRejectedValue(new ConflictError('Checkout quote has already been used'));
+
+      await expect(placeService.placeCod({ quoteId: 'quote-1' }, 'key-quote', BUYER)).rejects.toThrow(ConflictError);
+
+      expect(orderNumbers.next).toHaveBeenCalledTimes(1);
+    });
   });
 });

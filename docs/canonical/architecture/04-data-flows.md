@@ -5,7 +5,6 @@
 **Chưa triển khai** (đọc là thiết kế đích, không phải hành vi hiện tại):
 
 - Giữ hàng bằng bản ghi `inventory_reservations` (§2, §2.1, §3): code dùng bộ đếm `inventory.reserved_quantity` và chưa có code nào tăng nó ([ADR 0003](../adr/0003-inventory-reservations-and-transactional-outbox.md) mục Trạng thái triển khai; [Ticket 29](../../supporting/plan/tasks/todo/29-online-payment/spec.md)).
-- Checkout khoá và đóng giỏ (§4): [Ticket 55 (gộp 87)](../../supporting/plan/tasks/todo/55-checkout-transaction-hardening.md).
 - Cuộc đua thanh toán ↔ hết hạn (§3) và Hoàn tiền (§5): chưa có IPN, `refunds` ([Ticket 29](../../supporting/plan/tasks/todo/29-online-payment/spec.md), [Ticket 34](../../supporting/plan/tasks/todo/34-returns-refunds.md)).
 - Outbox, dispatcher, BullMQ và worker (§1, §8, §10–13): chưa có bảng outbox, chưa có thư viện queue, `src/worker.ts` chưa có ([ADR 0007](../adr/0007-outbox-done-means-downstream-ack.md), [Ticket 35](../../supporting/plan/tasks/todo/35-order-notifications.md)). Redis mới dùng cho rate limit ([03-api.md §1](./03-api.md#1-request-pipeline)).
 - Nhận IPN (§9): bảng `payment_notifications` đã có, endpoint và xử lý chưa có ([Ticket 29](../../supporting/plan/tasks/todo/29-online-payment/spec.md)). Webhook GHN và `shipment_events`: [Ticket 32](../../supporting/plan/tasks/todo/32-ghn-fulfillment.md).
@@ -94,7 +93,8 @@ Job huỷ đơn quá hạn (T4) cũng khoá dòng Order và chỉ huỷ khi vẫ
 ## 4. Giỏ hàng
 
 - Checkout và mọi thao tác sửa giỏ đều `SELECT ... FOR UPDATE` dòng `carts` và yêu cầu `status='active'` ([ADR 0009](../adr/0009-cart-row-lock-over-optimistic-version.md)). Checkout chuyển `active → checked_out` trong cùng transaction tạo Order, nên checkout thứ hai trên cùng giỏ (khác Idempotency-Key) thua.
-  - Hiện tại: chỉ thao tác sửa giỏ khoá `carts`. Checkout chỉ khoá dòng `checkout_quotes`, không đọc giỏ và không đặt `CHECKED_OUT` ([Ticket 55 (gộp 87)](../../supporting/plan/tasks/todo/55-checkout-transaction-hardening.md)). Lần đặt thứ hai trên cùng Tính thử (khác Idempotency-Key) thua nhờ unique `orders.quote_id`.
+  - Thứ tự khoá khi đặt đơn COD: Idempotency-Key → `carts` → `checkout_quotes` → `product_variants` (`id` tăng dần) → `inventory` (`variant_id` tăng dần) → `vouchers`. Thao tác sửa giỏ chỉ khoá `carts`; sửa Giá khuyến mãi khoá `product_variants` theo `id` tăng dần, nên không chờ vòng với đặt đơn.
+  - Tính thử nhận dòng hàng từ client, không đọc giỏ: checkout đóng giỏ `ACTIVE` mà không so dòng giỏ với Tính thử; không có giỏ thì bỏ qua. Lần đặt thứ hai trên cùng Tính thử (khác Idempotency-Key) thua nhờ unique `orders.quote_id`.
 - Một Khách hàng chỉ có một giỏ `active`; không có luồng gộp giỏ theo ADR 0027. Giỏ của Khách hàng không có TTL được quy định trong business; chưa thêm cơ chế hết hạn tự động.
 - Ràng buộc unique `(cart_id, variant_id)`; số lượng 1..10.
 
@@ -114,7 +114,7 @@ Job huỷ đơn quá hạn (T4) cũng khoá dòng Order và chỉ huỷ khi vẫ
 ## 7. Mã đơn
 
 - Định dạng `FS<YYMM>-` + 6 ký tự ngẫu nhiên từ bảng chữ không dễ nhầm, sinh bằng CSPRNG (BR-ORD-03). Không dùng sequence (lộ thứ tự/số lượng).
-- Unique index trên `orders.order_number`; trùng (xác suất rất thấp) → sinh lại và thử lại trong cùng request, tối đa vài lần. Hiện tại chưa thử lại: trùng làm request lỗi.
+- Unique index trên `orders.order_number`; trùng (xác suất rất thấp) → sinh lại và thử lại trong cùng request, tối đa 3 lần (`MAX_ORDER_NUMBER_ATTEMPTS`). `PrismaOrderRepository.create` đặt savepoint quanh `INSERT` và lùi về đó khi trùng, nên Idempotency-Key và các khoá đã giữ không mất. Hết 3 lần → `500`, không tạo gì. Trùng `quote_id` vẫn là `409`.
 - Khoá nội bộ vẫn là UUID; Mã đơn chỉ dùng hiển thị. Đơn hàng lịch sử chưa gắn Tài khoản không được gán chủ mới; việc xác minh hồ sơ và yêu cầu ẩn danh theo CMP-05.9.
 
 ## 8. Idempotency

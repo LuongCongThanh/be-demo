@@ -119,7 +119,7 @@ Một cách duy nhất cho toàn app: "hộp giao dịch" dựa trên `AsyncLoca
 - **Chiều gọi một chiều, không vòng:**
 
   ```text
-  checkout     ──> catalog, inventory, voucher, auth (guard)
+  checkout     ──> cart, catalog, inventory, voucher, auth (guard)
   cart         ──> catalog, inventory, auth (guard)
   user-profile ──> auth
   catalog      ──> inventory

@@ -13,7 +13,7 @@ export interface NewSalePrice {
  * đang mở. Ghi trùng khoảng thời gian của cùng Biến thể ném `ConflictError(OVERLAP_MESSAGE)`.
  */
 export abstract class SalePriceRepository {
-  /** `SELECT ... FOR UPDATE` các dòng `product_variants`; chỉ gọi trong `TransactionRunner.run()`. */
+  /** `SELECT ... FOR UPDATE` các dòng `product_variants` theo `id` tăng dần, cùng thứ tự với checkout; chỉ gọi trong `TransactionRunner.run()`. */
   abstract lockVariants(variantIds: string[]): Promise<void>;
   abstract productExists(productId: string): Promise<boolean>;
   abstract findVariantsOfProduct(productId: string, variantIds: string[]): Promise<SaleVariant[]>;

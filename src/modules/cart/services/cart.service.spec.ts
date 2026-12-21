@@ -15,6 +15,7 @@ class FakeCartRepository extends CartRepository {
   findActiveCustomer = vi.fn().mockResolvedValue({ id: CART, status: 'ACTIVE' });
   createCustomer = vi.fn();
   lockCarts = vi.fn();
+  markCheckedOut = vi.fn();
   listItems = vi.fn().mockResolvedValue([]);
   findItem = vi.fn();
   findItemByVariant = vi.fn();
@@ -71,5 +72,39 @@ describe('CartService', () => {
     carts.deleteItem.mockResolvedValue(false);
 
     await expect(service.deleteCustomerItem(CUSTOMER, '44444444-4444-4444-8444-444444444444')).rejects.toThrow(NotFoundError);
+  });
+
+  describe('checkOutActiveCart (ADR 0009)', () => {
+    it("locks the buyer's ACTIVE cart, then marks it CHECKED_OUT [TC-CART-011]", async () => {
+      const { service, carts } = setup();
+
+      await service.checkOutActiveCart(CUSTOMER);
+
+      expect(carts.findActiveCustomer).toHaveBeenCalledWith(CUSTOMER);
+      expect(carts.lockCarts).toHaveBeenCalledWith([CART]);
+      expect(carts.markCheckedOut).toHaveBeenCalledWith(CART);
+      expect(carts.lockCarts.mock.invocationCallOrder[0]).toBeLessThan(carts.markCheckedOut.mock.invocationCallOrder[0]);
+    });
+
+    it('a buyer without an ACTIVE cart: nothing is locked or written [TC-CART-012]', async () => {
+      const { service, carts } = setup();
+      carts.findActiveCustomer.mockResolvedValue(null);
+
+      await service.checkOutActiveCart(CUSTOMER);
+
+      expect(carts.lockCarts).not.toHaveBeenCalled();
+      expect(carts.markCheckedOut).not.toHaveBeenCalled();
+      expect(carts.createCustomer).not.toHaveBeenCalled();
+    });
+
+    it('a cart closed by another placement while waiting for the lock is left as it is [TC-CART-013]', async () => {
+      const { service, carts } = setup();
+      carts.findById.mockResolvedValue({ id: CART, status: 'CHECKED_OUT' });
+
+      await service.checkOutActiveCart(CUSTOMER);
+
+      expect(carts.lockCarts).toHaveBeenCalledWith([CART]);
+      expect(carts.markCheckedOut).not.toHaveBeenCalled();
+    });
   });
 });

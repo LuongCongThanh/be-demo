@@ -1,0 +1,178 @@
+{
+  "key": "55-checkout-transaction-hardening",
+  "url": "docs/supporting/plan/tasks/todo/55-checkout-transaction-hardening.md",
+  "title": "Gia cố transaction đặt đơn: thứ tự khoá, khoá và đóng giỏ, sinh lại Mã đơn, bỏ import thừa",
+  "type": "story",
+  "branch": "fix/55-checkout-transaction-hardening",
+  "phase": "publish",
+  "sources": {
+    "ticket": {
+      "kind": "markdown",
+      "ref": "docs/supporting/plan/tasks/todo/55-checkout-transaction-hardening.md",
+      "version": "9226db88c6184f24ca77afc907e1ab5557825d7609572d621d445dffc2f86f5a",
+      "snapshot": ".delivery/55-checkout-transaction-hardening/sources/ticket-9226db88c6184f24ca77afc907e1ab5557825d7609572d621d445dffc2f86f5a.md"
+    },
+    "apiContract": null
+  },
+  "sinceRef": null,
+  "respecFrom": null,
+  "delta": null,
+  "userRequested": [],
+  "acceptedPreexisting": [],
+  "acceptedRedTests": [],
+  "notes": {
+    "Q1": "Tính thử nhận items từ client; đóng giỏ bất kể dòng; dòng giỏ không có trong đơn cũng đóng theo (user chấp nhận)",
+    "Q2": "savepoint giữ order.create lồng items; ON CONFLICT cần INSERT tay mọi cột + cast enum",
+    "Q6": "AllExceptionsFilter đã log 5xx; rule error-logging cấm log lại ở service"
+  },
+  "commits": [
+    {
+      "sha": "4f8ad1ff0d980e1245248df380e27cd0812809b5",
+      "date": "2026-12-21T17:30:35+07:00"
+    }
+  ],
+  "blocked": [],
+  "slices": [
+    {
+      "id": "S1",
+      "acs": [
+        "AC01",
+        "AC02",
+        "AC03",
+        "AC04"
+      ],
+      "dependsOn": [],
+      "status": "done",
+      "startedAt": "2026-12-21T10:10:23Z",
+      "handoff": {
+        "exports": [],
+        "decisions": [
+          "lockVariants ORDER BY id; TC-LOCK-001 forces seq scan so only ORDER BY keeps order (red on HEAD)",
+          "audit: only lockVariants lacked order; purchasable ORDER BY id, inventory ORDER BY variant_id, findVariant single row"
+        ],
+        "forNext": []
+      }
+    },
+    {
+      "id": "S2",
+      "acs": [
+        "AC05",
+        "AC06",
+        "AC07",
+        "AC08"
+      ],
+      "dependsOn": [],
+      "status": "done",
+      "startedAt": "2026-12-21T10:12:02Z",
+      "handoff": {
+        "exports": [
+          "CartService.checkOutActiveCart(userId) exported by CartModule"
+        ],
+        "decisions": [
+          "no separate cart service: lint rule 5 allows only services/cart.service.js",
+          "PlaceCodOrderService ctor gains cart: CartService after vouchers; called after idempotency.start, before quote lock"
+        ],
+        "forNext": [
+          "S3 edits checkout.module.ts imports and place-cod-order.service.ts again"
+        ]
+      }
+    },
+    {
+      "id": "S3",
+      "acs": [
+        "AC09",
+        "AC10",
+        "AC11",
+        "AC12"
+      ],
+      "dependsOn": [
+        "S2"
+      ],
+      "status": "done",
+      "startedAt": "2026-12-21T10:16:09Z",
+      "handoff": {
+        "exports": [
+          "OrderNumberGenerator port (useClass RandomOrderNumberGenerator); createTestApp option orderNumberGenerator"
+        ],
+        "decisions": [
+          "savepoint create_order in PrismaOrderRepository.create works with Prisma interactive tx",
+          "PaymentModule removed from CheckoutModule"
+        ],
+        "forNext": []
+      }
+    }
+  ],
+  "deliveryTarget": "pr",
+  "mode": "full",
+  "next": "finish saved delivery target",
+  "sessions": [
+    {
+      "id": "0fb15b27-60e1-48b7-ac35-a8bb07f7cab7",
+      "agent": "claude",
+      "since": "2026-12-21T10:07:29.469Z"
+    }
+  ],
+  "lastTransition": {
+    "from": "ship",
+    "to": "publish",
+    "at": "2026-12-21T10:30:45.753Z",
+    "reason": "current ticket commit created"
+  },
+  "transitions": [
+    {
+      "from": "spec",
+      "to": "plan",
+      "at": "2026-12-21T10:07:29.469Z"
+    },
+    {
+      "from": "plan",
+      "to": "g1",
+      "at": "2026-12-21T10:09:56.284Z"
+    },
+    {
+      "from": "g1",
+      "to": "code",
+      "at": "2026-12-21T10:10:06.789Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-21T10:21:12.340Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-21T10:25:57.923Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-21T10:29:41.790Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-21T10:29:52.844Z"
+    },
+    {
+      "from": "ship",
+      "to": "publish",
+      "at": "2026-12-21T10:30:45.753Z"
+    }
+  ],
+  "currentSlice": "S3",
+  "pushMode": "one-commit",
+  "gates": {
+    "g1": "2026-12-21",
+    "g2": "2026-12-21"
+  },
+  "deliveryMetrics": {
+    "workers": 0,
+    "unnecessaryDelegations": 0,
+    "reviewFindings": 3,
+    "fixRounds": 1,
+    "firstPass": true
+  },
+  "shipStart": 0,
+  "shipBase": "b5fa2136b7b5a7f61f1306417a50af6e52ea54fc"
+}

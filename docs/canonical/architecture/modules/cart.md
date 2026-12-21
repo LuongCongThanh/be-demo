@@ -18,12 +18,11 @@ Chi tiết cột, ràng buộc, enum: [`../11-database.md` §4.4](../11-database
 
 Hàm không nhận `tx`: caller bọc lời gọi trong `TransactionRunner.run()` và adapter của module này tự nhập vào giao dịch đang mở ([module-architecture-conventions.md §6](../../conventions/module-architecture-conventions.md#6-transaction)).
 
-Hiện `CartModule` không export gì; chưa module nào gọi vào `cart`. Thiết kế đích:
+`CartModule` export `CartService`; `checkout` gọi:
 
-| Hàm                                  | Dùng bởi                                                                                  | Hiện tại                                                                                                                                                                          |
-| ------------------------------------ | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `lockActiveCart(owner)` → giỏ + dòng | `ordering` (đặt đơn, [ADR 0009](../../adr/0009-cart-row-lock-over-optimistic-version.md)) | Chưa có: `lockActiveCart` là hàm private của `CartService`, chỉ dùng khi sửa giỏ ([Ticket 55 (gộp 87)](../../../supporting/plan/tasks/todo/55-checkout-transaction-hardening.md)) |
-| `markCheckedOut(cartId)`             | `ordering`                                                                                | Chưa có ([Ticket 55 (gộp 87)](../../../supporting/plan/tasks/todo/55-checkout-transaction-hardening.md))                                                                          |
+| Hàm                          | Dùng bởi                                                                                  | Hiện tại                                                                                                                                                                                                |
+| ---------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `checkOutActiveCart(userId)` | `checkout` (đặt đơn, [ADR 0009](../../adr/0009-cart-row-lock-over-optimistic-version.md)) | Khoá giỏ `ACTIVE` (`FOR UPDATE`), đọc lại, đặt `CHECKED_OUT`; không có giỏ, hoặc giỏ vừa bị đóng, thì không ghi ([Ticket 55](../../../supporting/plan/tasks/todo/55-checkout-transaction-hardening.md)) |
 
 Module gồm `CartService` (đọc/sửa dòng giỏ), `CartViewService`, port `CartRepository` và adapter `PrismaCartRepository`. Biến thể thêm vào giỏ phải qua `CatalogService.assertVariantSellable` (cùng điều kiện với checkout); tên, SKU, giá đọc qua `CatalogService.getVariantSummaries`, tồn kho qua `InventoryService.getAvailability`. Thao tác sửa giỏ và checkout khoá dòng `carts` theo ADR 0009.
 
@@ -42,7 +41,7 @@ Các route `/cart/me*` dùng `@AuthorizeAccountType('CUSTOMER')`; `:itemId` qua 
 
 ### 5.1. Thao tác Giỏ hàng và checkout
 
-Mỗi thao tác đọc/ghi chỉ truy cập giỏ active thuộc Khách hàng đã đăng nhập đó. Checkout khoá giỏ bằng `SELECT ... FOR UPDATE`, xác nhận số lượng/trạng thái sản phẩm và chuyển giỏ sang `checked_out` cùng transaction tạo Đơn hàng (ADR 0009, Ticket 87).
+Mỗi thao tác đọc/ghi chỉ truy cập giỏ active thuộc Khách hàng đã đăng nhập đó. Checkout khoá giỏ bằng `SELECT ... FOR UPDATE` và chuyển giỏ sang `checked_out` cùng transaction tạo Đơn hàng (ADR 0009, Ticket 55); số lượng và trạng thái Biến thể được kiểm lại theo Tính thử, không theo dòng giỏ. Thao tác sửa giỏ đang chờ khoá thấy giỏ đã đóng thì trả `404 Cart not found`; lần sửa sau tạo giỏ mới.
 
 ## 6. Sự kiện
 

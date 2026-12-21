@@ -10,6 +10,8 @@ export abstract class CartRepository {
    * Chỉ dùng trong `TransactionRunner.run()`; ngoài giao dịch ném lỗi (lỗi lập trình).
    */
   abstract lockCarts(cartIds: string[]): Promise<void>;
+  /** Đóng giỏ sau khi đặt đơn (`CHECKED_OUT`); gọi sau `lockCarts` trong cùng giao dịch. */
+  abstract markCheckedOut(cartId: string): Promise<void>;
   abstract listItems(cartId: string): Promise<CartItem[]>;
   abstract findItem(cartId: string, itemId: string): Promise<CartItem | null>;
   abstract findItemByVariant(cartId: string, variantId: string): Promise<CartItem | null>;

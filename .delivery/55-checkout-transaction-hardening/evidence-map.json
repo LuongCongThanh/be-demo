@@ -1,0 +1,12 @@
+{
+  "lockVariants waits on the held lower id before it holds the higher id [TC-LOCK-001]": "AC01-AC02",
+  "sale prices on two variants and COD orders with both in reverse order run together without a deadlock [TC-LOCK-002]": "AC03",
+  "step:script:swagger": "AC04",
+  "ADR 0009: after a COD order the buyer reads a new empty cart and the old cart is CHECKED_OUT [TC-CHK-007]": "AC05",
+  "locks the buyer's ACTIVE cart, then marks it CHECKED_OUT [TC-CART-011]": "AC06",
+  "ADR 0009: adding to the cart while placing an order: the order lines equal the quote lines and the cart ends CHECKED_OUT [TC-CHK-009]": "AC07",
+  "step:script:conventions": "AC08, AC11",
+  "BR-ORD-03: one duplicate order number: generates a second number and returns that order [TC-ORDNO-001]": "AC09",
+  "BR-ORD-03: the first order number collides with an existing order: 201 with another number, one row each [TC-ORDNO-004]": "AC10",
+  "step:e2e": "AC12"
+}

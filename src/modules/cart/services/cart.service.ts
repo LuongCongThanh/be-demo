@@ -34,6 +34,19 @@ export class CartService {
     return this.deleteItem((await this.ensureCustomerCart(userId)).id, itemId);
   }
 
+  /**
+   * Đóng giỏ `ACTIVE` của người mua khi đặt đơn (ADR 0009): khoá dòng `carts`, đọc lại, đặt `CHECKED_OUT`.
+   * Chỉ gọi trong giao dịch đặt đơn; không có giỏ, hoặc giỏ vừa được đơn khác đóng, thì không ghi gì.
+   * Không so dòng giỏ với Tính thử (Ticket 55, Q1).
+   */
+  async checkOutActiveCart(userId: string): Promise<void> {
+    const cart = await this.carts.findActiveCustomer(userId);
+    if (!cart) return;
+    await this.carts.lockCarts([cart.id]);
+    if ((await this.carts.findById(cart.id))?.status !== 'ACTIVE') return;
+    await this.carts.markCheckedOut(cart.id);
+  }
+
   private async ensureCustomerCart(userId: string): Promise<Cart> {
     return (await this.carts.findActiveCustomer(userId)) ?? this.carts.createCustomer(userId);
   }

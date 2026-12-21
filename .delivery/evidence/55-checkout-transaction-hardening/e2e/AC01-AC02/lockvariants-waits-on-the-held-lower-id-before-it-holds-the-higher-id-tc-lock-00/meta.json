@@ -1,0 +1,11 @@
+{
+  "ac": "AC01-AC02",
+  "test": "lockVariants waits on the held lower id before it holds the higher id [TC-LOCK-001]",
+  "title": "lockVariants waits on the held lower id before it holds the higher id [TC-LOCK-001]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.2,
+  "files": [],
+  "collectedAt": "2026-12-21T10:28:54.385Z"
+}

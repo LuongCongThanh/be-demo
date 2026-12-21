@@ -41,6 +41,10 @@ export class PrismaCartRepository extends CartRepository {
     `;
   }
 
+  async markCheckedOut(cartId: string): Promise<void> {
+    await this.txHost.tx.cart.update({ where: { id: cartId }, data: { status: 'CHECKED_OUT' } });
+  }
+
   listItems(cartId: string): Promise<CartItem[]> {
     return this.txHost.tx.cartItem.findMany({ where: { cartId } });
   }

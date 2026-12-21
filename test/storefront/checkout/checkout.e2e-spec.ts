@@ -26,6 +26,8 @@ describe('Checkout — COD (e2e)', () => {
   let colorId: string;
   let sizeId: string;
   const quoteIds: string[] = [];
+  /** Customers whose carts this spec creates: cart_items block deleting the Variants. */
+  const cartOwners: string[] = [];
 
   beforeAll(async () => {
     const created = await createTestApp();
@@ -63,6 +65,7 @@ describe('Checkout — COD (e2e)', () => {
       where: { scope: 'checkout.place-order', key: { startsWith: IDEMPOTENCY_PREFIX } },
     });
     await prisma.checkoutQuote.deleteMany({ where: { id: { in: quoteIds } } });
+    await prisma.cart.deleteMany({ where: { userId: { in: cartOwners } } });
     await catalog.cleanup();
     await accounts.cleanup();
     await app.close();
@@ -118,6 +121,22 @@ describe('Checkout — COD (e2e)', () => {
         where: { orderId_variantId: { orderId: order.id, variantId } },
       }),
     ).toMatchObject({ quantity: 2 });
+  });
+
+  it('ADR 0009: after a COD order the buyer reads a new empty cart and the old cart is CHECKED_OUT [TC-CHK-007]', async () => {
+    const buyer = await accounts.create('CUSTOMER');
+    cartOwners.push(buyer.id);
+    const variantId = await createVariant();
+    await request(server()).post('/api/v1/cart/me/items').set(auth(buyer.token)).send({ variantId, quantity: 2 }).expect(201);
+    const before = await request(server()).get('/api/v1/cart/me').set(auth(buyer.token)).expect(200);
+    const quote = await createQuote(variantId, buyer.token);
+
+    await place(buyer.token).set('Idempotency-Key', `${IDEMPOTENCY_PREFIX}${randomUUID()}`).send({ quoteId: quote.quoteId }).expect(201);
+
+    const after = await request(server()).get('/api/v1/cart/me').set(auth(buyer.token)).expect(200);
+    expect(after.body.id).not.toBe(before.body.id);
+    expect(after.body).toMatchObject({ status: 'ACTIVE', items: [], subtotal: 0 });
+    expect(await prisma.cart.findUniqueOrThrow({ where: { id: before.body.id as string } })).toMatchObject({ status: 'CHECKED_OUT' });
   });
 
   it('rejects a stale quote without creating an order or decrementing inventory', async () => {

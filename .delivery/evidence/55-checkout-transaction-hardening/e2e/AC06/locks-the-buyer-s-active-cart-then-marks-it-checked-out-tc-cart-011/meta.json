@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "locks the buyer's ACTIVE cart, then marks it CHECKED_OUT [TC-CART-011]",
+  "title": "locks the buyer's ACTIVE cart, then marks it CHECKED_OUT [TC-CART-011]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-21T10:28:54.385Z"
+}

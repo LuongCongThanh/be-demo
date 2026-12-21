@@ -8,6 +8,7 @@ import { MailSender } from '#src/infrastructure/mail/mail.port.js';
 import { CloudinaryClient } from '#src/infrastructure/storage/cloudinary.client.js';
 import { CategoryTranslationClient } from '#src/modules/catalog/category/data/translation/category-translation.client.js';
 import { GoogleIdentityVerifier } from '#src/modules/auth/services/contracts/google-identity.verifier.js';
+import { OrderNumberGenerator } from '#src/modules/checkout/services/contracts/order-number.port.js';
 import { recordContractOperations } from './contract-operation-recorder.js';
 import { FakeImageStorage } from './fake-image-storage.js';
 
@@ -21,6 +22,8 @@ type TestAppOptions = {
   imageStorage?: FakeImageStorage;
   /** Hộp thư giả (test/support/mail-sink.ts) thay SMTP thật, để spec đọc link trong thư. */
   mailSender?: MailSender;
+  /** Bộ sinh Mã đơn của spec (mặc định bộ sinh ngẫu nhiên thật), để tạo Mã đơn trùng. */
+  orderNumberGenerator?: OrderNumberGenerator;
 };
 
 /**
@@ -55,6 +58,9 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<{ app
   }
   if (options.mailSender) {
     moduleBuilder.overrideProvider(MailSender).useValue(options.mailSender);
+  }
+  if (options.orderNumberGenerator) {
+    moduleBuilder.overrideProvider(OrderNumberGenerator).useValue(options.orderNumberGenerator);
   }
   if (options.googleIdentityVerifier) {
     moduleBuilder.overrideProvider(GoogleIdentityVerifier).useValue(options.googleIdentityVerifier);

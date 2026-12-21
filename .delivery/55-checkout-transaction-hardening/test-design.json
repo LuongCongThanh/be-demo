@@ -1,0 +1,252 @@
+{
+  "acs": [
+    {
+      "id": "AC01",
+      "traits": [
+        "endpoint-change"
+      ],
+      "layers": [
+        "service-contract"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "TC-LOCK-001: lockVariants waits on the held lower id before it holds the higher id"
+      ]
+    },
+    {
+      "id": "AC02",
+      "traits": [
+        "endpoint-change"
+      ],
+      "layers": [
+        "service-contract"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "TC-LOCK-001: the only multi-row product_variants lock without ORDER BY id now locks in id order"
+      ]
+    },
+    {
+      "id": "AC03",
+      "traits": [
+        "endpoint-change"
+      ],
+      "layers": [
+        "service-contract"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "TC-LOCK-002: sale prices on two variants and orders with both variants in reverse order run together without a server error or deadlock"
+      ]
+    },
+    {
+      "id": "AC04",
+      "traits": [
+        "endpoint-change"
+      ],
+      "layers": [
+        "service-contract"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "openapi:write leaves docs/openapi unchanged; existing checkout and sale price API specs stay green"
+      ]
+    },
+    {
+      "id": "AC05",
+      "traits": [
+        "workflow"
+      ],
+      "layers": [
+        "service-contract"
+      ],
+      "techniques": [
+        "state-transition"
+      ],
+      "techniqueChecks": {
+        "state-transition": {
+          "valid": [
+            {
+              "from": "ACTIVE",
+              "event": "place COD order",
+              "to": "CHECKED_OUT",
+              "outcome": "GET /cart/me returns a new empty cart"
+            }
+          ],
+          "invalid": [
+            {
+              "from": "CHECKED_OUT",
+              "event": "edit cart while waiting for the lock",
+              "outcome": "404 Cart not found, cart unchanged"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "TC-CHK-007: after a COD order the buyer reads a new empty cart and the old cart is CHECKED_OUT"
+      ]
+    },
+    {
+      "id": "AC06",
+      "traits": [
+        "workflow"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [
+        "state-transition"
+      ],
+      "techniqueChecks": {
+        "state-transition": {
+          "valid": [
+            {
+              "from": "ACTIVE",
+              "event": "checkOutActiveCart",
+              "to": "CHECKED_OUT",
+              "outcome": "cart closed in the placement transaction"
+            }
+          ],
+          "invalid": [
+            {
+              "from": "CHECKED_OUT",
+              "event": "checkOutActiveCart",
+              "outcome": "no write"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "TC-CART-011: the buyer's ACTIVE cart is locked, then CHECKED_OUT",
+        "TC-CART-012: a buyer without an ACTIVE cart: nothing is written",
+        "TC-CART-013: a cart closed while waiting for the lock is left as it is",
+        "TC-CHK-008: placement closes the cart after the Idempotency-Key and before the quote lock"
+      ]
+    },
+    {
+      "id": "AC07",
+      "traits": [
+        "endpoint-change"
+      ],
+      "layers": [
+        "service-contract"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "TC-CHK-009: adding to the cart while placing an order: order lines equal the quote lines; the cart ends CHECKED_OUT"
+      ]
+    },
+    {
+      "id": "AC08",
+      "traits": [
+        "endpoint-change"
+      ],
+      "layers": [
+        "service-contract"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "ADR 0009 implementation done; no architecture note still says checkout does not lock the cart"
+      ]
+    },
+    {
+      "id": "AC09",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [
+        "decision-table"
+      ],
+      "techniqueChecks": {
+        "decision-table": {
+          "conditions": [
+            "duplicates before success",
+            "conflict index"
+          ],
+          "rules": [
+            {
+              "when": {
+                "duplicates before success": 1,
+                "conflict index": "order_number"
+              },
+              "outcome": "second number used, order placed"
+            },
+            {
+              "when": {
+                "duplicates before success": 3,
+                "conflict index": "order_number"
+              },
+              "outcome": "error after 3 attempts, no stock or voucher write"
+            },
+            {
+              "when": {
+                "duplicates before success": 0,
+                "conflict index": "quote_id"
+              },
+              "outcome": "409 quote already used, no retry"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "TC-ORDNO-001: one duplicate order number: the generator runs twice and the second order is returned",
+        "TC-ORDNO-002: three duplicates: an error, no stock, voucher or idempotency write",
+        "TC-ORDNO-003: duplicate quote_id: 409 without a retry"
+      ]
+    },
+    {
+      "id": "AC10",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "TC-ORDNO-004: the first number collides with an existing order: 201 with another number, one order, voucher usage, awaiting line and idempotency key",
+        "TC-ORDNO-005: three collisions: 500 and no order, awaiting line, voucher usage or stock change",
+        "TC-ORDNO-003: duplicate quote_id stays 409"
+      ]
+    },
+    {
+      "id": "AC11",
+      "traits": [
+        "endpoint-change"
+      ],
+      "layers": [
+        "service-contract"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "04-data-flows §7 states up to 3 attempts and no longer says there is no retry"
+      ]
+    },
+    {
+      "id": "AC12",
+      "traits": [
+        "endpoint-change"
+      ],
+      "layers": [
+        "service-contract"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "no PaymentModule in src/modules/checkout; the e2e app boots without VNPay or MoMo variables"
+      ]
+    }
+  ]
+}

@@ -126,6 +126,9 @@ export interface NewOrder {
   items: NewOrderItem[];
 }
 
+/** Kết quả tạo đơn: trùng `order_number` được báo riêng để sinh Mã đơn khác (BR-ORD-03). */
+export type CreateOrderResult = { kind: 'created'; order: PlacedOrder } | { kind: 'duplicate-order-number' };
+
 export interface PlacedOrder {
   id: string;
   orderNumber: string;

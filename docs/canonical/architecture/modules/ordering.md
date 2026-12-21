@@ -70,20 +70,20 @@ Hai bước theo BR-ORD-07 và [ADR 0013](../../adr/0013-checkout-must-match-con
 
 1. **Tính thử** — backend đọc giỏ, Giá áp dụng (BR-PRC-_), kiểm tra Số lượng bán được (không giữ), Voucher (BR-VCH-_), phí ship GHN theo cân nặng (BR-CAT-06, BR-SHP-*), hạn mức COD (BR-PAY-06), tổng > 0 (BR-ORD-09). Lưu `checkout_quotes` với `fingerprint` = hash chuẩn hoá của (dòng `variant_id`, số lượng, đơn giá, giảm theo dòng, mã Voucher + giảm, phí ship, phương thức, địa chỉ, tổng) và `expires_at`.
 2. **Đặt đơn** — `POST /checkout/orders/COD { quoteId }` với `Idempotency-Key` (đặt đơn online: [Ticket 29](../../../supporting/plan/tasks/todo/29-online-payment/spec.md)). Trong **một transaction**:
-   1. Khoá giỏ qua `cart.lockActiveCart` (`FOR UPDATE`, `status='active'`, ADR 0009); `checkout_quotes` chưa hết hạn và thuộc đúng giỏ/người. Hiện tại: chỉ khoá dòng `checkout_quotes` và kiểm người đặt; chưa khoá giỏ ([Ticket 55 (gộp 87)](../../../supporting/plan/tasks/todo/55-checkout-transaction-hardening.md)).
+   1. Khoá giỏ `active` của người mua qua `CartService.checkOutActiveCart` (`FOR UPDATE`, ADR 0009), rồi khoá `checkout_quotes`: chưa hết hạn và thuộc đúng người đặt.
    2. Tính lại toàn bộ như bước 1 từ dữ liệu hiện tại; so `fingerprint`. **Khác bất kỳ điểm nào → rollback, `409 QUOTE_CHANGED`** kèm Tính thử mới để Người mua xác nhận — kể cả khi tổng không đổi.
    3. Tổng ≤ 0 → `422`, không tạo gì (BR-ORD-09).
    4. Gọi `pricing.recordUsage` (khoá Voucher, ghi `voucher_usages` — §6 của [04-data-flows](../04-data-flows.md)).
    5. Sinh `orders.order_number`; tạo `orders` + `order_items` bản chụp, phân bổ Voucher (§6 dưới).
    6. Giữ hàng (online, T1) hoặc trừ Tồn kho → Hàng chờ xuất (COD, T2), khoá Biến thể theo `variant_id` tăng dần; thiếu → rollback, `409 OUT_OF_STOCK` + danh sách (BR-INV-06).
    7. Gọi `payments.createPending` (online) / `payments.createCodReceivable` (`cod_collections` `pending`).
-   8. Giỏ `active → checked_out` qua `cart.markCheckedOut` (chưa triển khai: [Ticket 55 (gộp 87)](../../../supporting/plan/tasks/todo/55-checkout-transaction-hardening.md)); ghi history + outbox.
+   8. Giỏ `active → checked_out` (cùng lời gọi `checkOutActiveCart` ở bước 1); ghi history + outbox (chưa có outbox).
    9. Commit; lưu response vào bản ghi idempotency.
 3. Online: client gọi `payments` để lấy link VNPay/MoMo (hạn phút 10, không cấp mới từ phút 7 — BR-INV-05).
 
 ### 5.1a. Slice nguồn hiện tại (task 28)
 
-- `POST /api/v1/checkout/quote` nhận các dòng Biến thể trực tiếp, địa chỉ hai cấp, thông tin liên hệ và tối đa một Voucher. Giỏ hàng server-side đã có (Ticket 26, module `cart`), nhưng checkout chưa đọc giỏ: Tính thử vẫn nhận `items` từ client và `CheckoutModule` không import `CartModule`. Nối giỏ vào checkout: [Ticket 55 (gộp 87)](../../../supporting/plan/tasks/todo/55-checkout-transaction-hardening.md).
+- `POST /api/v1/checkout/quote` nhận các dòng Biến thể trực tiếp, địa chỉ hai cấp, thông tin liên hệ và tối đa một Voucher. Tính thử chưa đọc giỏ (Ticket 26, module `cart`): vẫn nhận `items` từ client. Đặt đơn đóng giỏ `active` của người mua qua `CartService.checkOutActiveCart` ([Ticket 55](../../../supporting/plan/tasks/todo/55-checkout-transaction-hardening.md)), không so dòng giỏ với Tính thử.
 - Giá khuyến mãi đang hiệu lực, tồn kho bán được (`quantity - reserved_quantity`), Voucher, miễn phí ship sau giảm và hạn mức COD được tính ở backend. GHN chưa tích hợp trong source; hiện dùng Phí ship dự phòng 30.000đ và đánh dấu trên quote/đơn.
 - `POST /api/v1/checkout/orders/COD` khoá quote, Biến thể, tồn kho và Voucher; đối chiếu fingerprint trong 15 phút; trong một transaction tạo Order + snapshot dòng, trừ tồn và ghi `awaiting_dispatch_items`, ghi Voucher usage và lưu response idempotency. Chỉ phương thức COD được đặt trong slice này.
 - Code nằm ở module `checkout` (kiến trúc chung, task 46): `CheckoutQuoteService` (Tính thử) và `PlaceCodOrderService` (đặt đơn trong `TransactionRunner.run()`) dùng chung `CheckoutCalculatorService`. Checkout chỉ ghi bảng của mình (`checkout_quotes`, `orders`, `order_items`); dữ liệu và thao tác của module khác đi qua `CatalogService.getPurchasableVariants`, `InventoryService.getAvailability` / `commitStockForOrder`, `VoucherService.evaluate` / `recordUsage` và port `IdempotencyStore`.
