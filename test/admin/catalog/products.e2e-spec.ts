@@ -816,7 +816,7 @@ describe('Products — Admin CMS (e2e)', () => {
       await unarchive(product.id).expect(200);
     });
 
-    it('BR-CAT-29: archive and unarchive keep the images, and they still count [TC-OFFER-008]', async () => {
+    it('BR-CAT-29.3: archive and unarchive keep the images, and they still count [TC-OFFER-008]', async () => {
       const product = await createProduct();
       await publish(product.id);
       const before = (await prisma.productImage.findMany({ where: { productId: product.id }, select: { id: true } })).map((i) => i.id).sort();

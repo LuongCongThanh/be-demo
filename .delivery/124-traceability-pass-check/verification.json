@@ -1,0 +1,132 @@
+{
+  "fingerprint": "ef31e47d545b5b76e6a25bdafd4679ac410c58d8fbf01327926549aa29ee247e",
+  "checks": [
+    {
+      "name": "lint",
+      "status": "PASS",
+      "required": true,
+      "exitCode": 0,
+      "durationMs": 248,
+      "reason": "",
+      "evidence": "logs/gate/verify/summary.md"
+    },
+    {
+      "name": "typecheck",
+      "status": "PASS",
+      "required": true,
+      "exitCode": 0,
+      "durationMs": 1779,
+      "reason": "",
+      "evidence": "logs/gate/verify/summary.md"
+    },
+    {
+      "name": "tests",
+      "status": "PASS",
+      "required": true,
+      "exitCode": 0,
+      "durationMs": 20093,
+      "reason": "",
+      "evidence": "logs/gate/verify/summary.md"
+    },
+    {
+      "name": "e2e",
+      "status": "PASS",
+      "required": true,
+      "exitCode": 0,
+      "durationMs": 4667,
+      "reason": "",
+      "evidence": "logs/gate/verify/summary.md"
+    },
+    {
+      "name": "cap:boundaries",
+      "status": "PASS",
+      "required": true,
+      "exitCode": 0,
+      "durationMs": 544,
+      "reason": "",
+      "evidence": "logs/gate/verify/summary.md"
+    },
+    {
+      "name": "script:conventions",
+      "status": "PASS",
+      "required": true,
+      "exitCode": 0,
+      "durationMs": 375,
+      "reason": "",
+      "evidence": "logs/gate/verify/summary.md"
+    },
+    {
+      "name": "script:boundaries-config",
+      "status": "PASS",
+      "required": true,
+      "exitCode": 0,
+      "durationMs": 536,
+      "reason": "",
+      "evidence": "logs/gate/verify/summary.md"
+    },
+    {
+      "name": "script:swagger",
+      "status": "PASS",
+      "required": true,
+      "exitCode": 0,
+      "durationMs": 634,
+      "reason": "",
+      "evidence": "logs/gate/verify/summary.md"
+    },
+    {
+      "name": "script:secrets",
+      "status": "PASS",
+      "required": true,
+      "exitCode": 0,
+      "durationMs": 1433,
+      "reason": "",
+      "evidence": "logs/gate/verify/summary.md"
+    },
+    {
+      "name": "script:format",
+      "status": "PASS",
+      "required": true,
+      "exitCode": 0,
+      "durationMs": 7487,
+      "reason": "",
+      "evidence": "logs/gate/verify/summary.md"
+    },
+    {
+      "name": "script:migrate-drift",
+      "status": "PASS",
+      "required": true,
+      "exitCode": 0,
+      "durationMs": 863,
+      "reason": "",
+      "evidence": "logs/gate/verify/summary.md"
+    },
+    {
+      "name": "scope",
+      "status": "PASS",
+      "required": true,
+      "exitCode": null,
+      "durationMs": 23,
+      "reason": "ok",
+      "evidence": "logs/gate/verify/summary.md"
+    },
+    {
+      "name": "ac-trace",
+      "status": "PASS",
+      "required": true,
+      "exitCode": 0,
+      "durationMs": 37,
+      "reason": "",
+      "evidence": "logs/gate/verify/summary.md"
+    },
+    {
+      "name": "script:tooling-tests",
+      "status": "PASS",
+      "required": true,
+      "exitCode": 0,
+      "durationMs": 15995,
+      "reason": "",
+      "evidence": "logs/gate/verify/summary.md"
+    }
+  ],
+  "summaryHash": "a24dc2b7909ad0b24c7881bba985fc4d7eac90599692326059ac8df4e4dd02ee"
+}

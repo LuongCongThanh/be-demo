@@ -1,0 +1,10 @@
+feat(testing): check traceability PASS cells name tests titled with the row code (124)
+
+- Add scripts/check-traceability.ts: each `<test path> @ <sha>` group of a PASS cell must name an
+  existing file with a running it/test titled with a code of the row [AC01]
+- Codes before the title's colon all count; a sub-code counts for its row [AC01]
+- Run it from npm run conventions:check, so the CI lint job fails on a violation [AC03]
+- Retitle three tests to BR-CAT-29.1, 29.3 and 29.4; drop product-images.e2e-spec.ts from the
+  BR-CAT-29.1/29.2 PASS evidence, as it tests another scenario [AC04]
+- Tests: scripts/check-traceability.spec.ts, TC-TRACE-001..012 [AC02]
+- Docs: rule noted in traceability.md and strategy.md; ticket spec, plan, report, state, evidence

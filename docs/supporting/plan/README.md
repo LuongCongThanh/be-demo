@@ -19,8 +19,8 @@ docs/supporting/plan/
 
 | Thư mục                           | Số nhiệm vụ | Ý nghĩa                                                         |
 | --------------------------------- | ----------- | --------------------------------------------------------------- |
-| [tasks/todo/](./tasks/todo)       | 23          | Chưa hoàn tất: 22 `todo`, 1 `in-progress` (104).                |
-| [tasks/done/](./tasks/done)       | 82          | Đã hợp nhất.                                                    |
+| [tasks/todo/](./tasks/todo)       | 22          | Chưa hoàn tất: 21 `todo`, 1 `in-progress` (104).                |
+| [tasks/done/](./tasks/done)       | 83          | Đã hợp nhất.                                                    |
 | [tasks/wontfix/](./tasks/wontfix) | 19          | Không làm hoặc đã gộp vào Ticket khác; lý do trong file Ticket. |
 
 Quy ước:
@@ -57,12 +57,6 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 | #   | Nhiệm vụ                                                                                                       | Trạng thái  | Phụ thuộc                                                                  |
 | --- | -------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------- |
 | 104 | [Chuyển dữ liệu Auth cũ, bảo toàn mật khẩu chưa rõ nguồn gốc](./tasks/todo/104-legacy-auth-data-conversion.md) | in-progress | 96-shared-email-tokens-and-set-password, 103-signup-activation-and-consent |
-
-#### `catalog`
-
-| #   | Nhiệm vụ                                                                                     | Trạng thái | Phụ thuộc |
-| --- | -------------------------------------------------------------------------------------------- | ---------- | --------- |
-| 124 | [Kiểm ô PASS của bảng traceability bằng script](./tasks/todo/124-traceability-pass-check.md) | todo       | —         |
 
 #### `cart`
 
@@ -216,6 +210,7 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 | 121 | [Chuyển race test của Staff sang `test/system`](./tasks/done/121-staff-race-tests-to-system.md)                                                            | #289      |
 | 122 | [Danh sách, tìm kiếm và bộ lọc Storefront cho Phương thức bán (tách từ 80)](./tasks/done/122-storefront-offering-listing.md)                               | #325      |
 | 123 | [Dọn tầng và trùng lặp trong feature Product của Catalog](./tasks/done/123-catalog-product-layering-cleanup.md)                                            | #327      |
+| 124 | [Kiểm ô PASS của bảng traceability bằng script](./tasks/done/124-traceability-pass-check.md)                                                               | #331      |
 
 Ghi chú:
 

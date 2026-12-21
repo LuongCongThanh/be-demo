@@ -58,7 +58,7 @@ Mọi module theo kiến trúc phân lớp ([ADR 0015](../adr/0015-one-layered-a
 
 ### Tên test
 
-Test mới hoặc test được sửa bắt đầu bằng mã luật mà nó kiểm, ví dụ `it('T9: từ chối huỷ khi Vận đơn đang tạo')`, `it('BR-VCH-10: làm tròn xuống trước khi áp mức giảm tối đa')`. Mã phải đúng luật mà test kiểm, không mượn mã của luật gần giống. Test cũ chưa theo quy ước được đổi tên khi có người sửa nó, không đổi hàng loạt.
+Test mới hoặc test được sửa bắt đầu bằng mã luật mà nó kiểm, ví dụ `it('T9: từ chối huỷ khi Vận đơn đang tạo')`, `it('BR-VCH-10: làm tròn xuống trước khi áp mức giảm tối đa')`. Mã phải đúng luật mà test kiểm, không mượn mã của luật gần giống; test của ô `PASS` trong traceability phải mang mã của dòng, `npm run conventions:check` kiểm việc này. Test cũ chưa theo quy ước được đổi tên khi có người sửa nó, không đổi hàng loạt.
 
 Tìm test của một dòng traceability:
 

@@ -1,0 +1,9 @@
+{
+  "scripts/check-traceability.spec.ts": "AC01-AC02",
+  "TC-TRACE-009": "AC03",
+  "src/modules/catalog/product/models/product-offering.rules.spec.ts": "AC04",
+  "test/admin/catalog/products.e2e-spec.ts": "AC04",
+  "test/system/catalog/product-image-audit.e2e-spec.ts": "AC04",
+  "step:script:conventions": "AC03-AC04",
+  "step:typecheck": "AC05"
+}

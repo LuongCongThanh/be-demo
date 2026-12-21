@@ -168,7 +168,7 @@ describe('product offering rules (BR-CAT-20, BR-CAT-22, BR-CAT-28)', () => {
       [MIN_PUBLISH_IMAGES - 1, false],
       [MIN_PUBLISH_IMAGES, true],
       [4, true],
-    ])('BR-CAT-29: %s images ok=%s [TC-OFFER-007]', (count, ok) => {
+    ])('BR-CAT-29.1: %s images ok=%s [TC-OFFER-007]', (count, ok) => {
       const call = () => assertEnoughImagesToPublish(count);
       if (ok) expect(call).not.toThrow();
       else expect(call).toThrow(InvalidInputError);

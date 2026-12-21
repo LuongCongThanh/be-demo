@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "TC-TRACE-009",
+  "title": "TC-TRACE-009: exits 1 and prints the errors, 0 when the table is clean",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-20T18:55:34.695Z"
+}
