@@ -123,7 +123,7 @@ Giới hạn kích thước file (150/200 dòng, miễn trừ): [module-architec
 
 ## 13. Automated quality gate
 
-Ưu tiên script và công cụ đã có trong repo: format (`npm run format:check`), lint (oxlint), type-check (`npm run typecheck`), unit/e2e (Vitest), build, `agents:check`, CI. Dependency boundary tự động hoá bằng luật lint ở [module-architecture-conventions.md §9](module-architecture-conventions.md#9-bộ-luật-lint) (script sinh và `max-lines` có từ task 40; trước đó review thủ công).
+Ưu tiên script và công cụ đã có trong repo: format (`npm run format:check`), lint (oxlint), type-check (`npm run typecheck`), unit/e2e (Vitest), build, CI. Dependency boundary tự động hoá bằng luật lint ở [module-architecture-conventions.md §9](module-architecture-conventions.md#9-bộ-luật-lint) (script sinh và `max-lines` có từ task 40; trước đó review thủ công).
 
 1. Không cài thêm công cụ chỉ để làm đẹp danh sách khi không có lợi ích rõ ràng.
 2. Kiểm tra bắt buộc phải nằm trong package script/CI.

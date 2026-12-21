@@ -12,7 +12,7 @@
 | Nhóm         | Mục                       | Tìm thấy ở                                                                    | Kết luận               | Lý do                                                                                   |
 | ------------ | ------------------------- | ----------------------------------------------------------------------------- | ---------------------- | --------------------------------------------------------------------------------------- |
 | instructions | Hướng dẫn agent           | `AGENTS.md`, `CLAUDE.md`, `.claude/rules/`, `.github/copilot-instructions.md` | dùng                   | `AGENTS.md` là nguồn chung; `CLAUDE.md` trỏ tới nó                                      |
-| instructions | Hook agent                | `.claude/settings.json`, `.claude/hooks/`, `.codex/hooks.json`                | dùng, không đổi        | Hook phải đồng bộ giữa các agent (`agents:check`, `hook-parity.spec.ts`)                |
+| instructions | Hook agent                | `.claude/settings.json`, `.claude/hooks/`, `.codex/hooks.json`                | dùng, không đổi        | `.codex/hooks/` chép tay từ `.claude/hooks/` trong cùng commit (ADR 0034)               |
 | domain       | Glossary                  | `GLOSSARY.md`                                                                 | dùng                   |                                                                                         |
 | domain       | ADR                       | `docs/canonical/adr/`                                                         | dùng                   | Lần quét không nhận ra vì đường dẫn khác mặc định                                       |
 | standards    | Quy ước                   | `CONTRIBUTING.md`, `docs/canonical/conventions/`                              | dùng                   |                                                                                         |
@@ -37,7 +37,7 @@
 | test / testFiles | `npm run test` / `npx vitest run {files}`                                                      | dự án |
 | e2e / e2eSpecs   | `npm run test:e2e` / `npx vitest run --config ./vitest.config.e2e.ts {specs}`                  | dự án |
 | verify           | `conventions:check`, `lint:boundaries:check`, `swagger:check`, `secrets:check`, `format:check` | dự án |
-| verify, khi cần  | `agents:check`, `e2e:contract-report`, `prisma:generate`                                       | dự án |
+| verify, khi cần  | `e2e:contract-report`, `prisma:generate`                                                       | dự án |
 
 Chỉ tham khảo (không chạy nếu chưa được phép trong lượt đó): `db:seed`, `db:sync`.
 
@@ -58,7 +58,7 @@ Chỉ tham khảo (không chạy nếu chưa được phép trong lượt đó):
 | Guard                     | Hook dự án hiện có                                       | Hook skill                      | Quyết định    | Lý do                                                                                                            |
 | ------------------------- | -------------------------------------------------------- | ------------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------- |
 | commit-msg                | commitlint: type-enum, header ≤ 100, `no-ai-attribution` | `commit-msg.mjs`                | giữ của dự án | Format `<KEY>: …` của skill trái Conventional Commits; regex `\bclaude\b` chặn nhầm commit hợp lệ                |
-| pre-commit                | `agents:check`, `git-policy:test`, lint-staged           | `pre-commit.mjs`                | giữ của dự án | Repo có 5 `it.skip` hợp lệ; `.env*` đã bị ignore; `secrets:check` chạy ở CI; Vitest CI làm đỏ `.only`            |
+| pre-commit                | `git-policy:test`, lint-staged                           | `pre-commit.mjs`                | giữ của dự án | Repo có 5 `it.skip` hợp lệ; `.env*` đã bị ignore; `secrets:check` chạy ở CI; Vitest CI làm đỏ `.only`            |
 | pre-push                  | chặn `main/dev/master`, kiểm tên branch, typecheck       | `pre-push.mjs`                  | giữ của dự án | Skill chặn force push, mà git-flow yêu cầu `--force-with-lease` sau khi rebase                                   |
 | Claude Stop / PostToolUse | `check-swagger-completeness`, `after-pr-create`          | `track-edits`, `verify-on-stop` | không cài     | Xung đột với bước RED của TDD và lúc dừng ở gate; phải mirror sang Codex; slice-gate và verify đã chạy lint/test |
 

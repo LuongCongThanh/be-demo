@@ -2,6 +2,17 @@
 
 All changes to this skill. Versions follow semver; the `version` in `SKILL.md` frontmatter matches the latest entry.
 
+## 0.2.6
+
+### Changed: third-party skills come from the global install
+
+- The companions and the other third-party skills are no longer vendored: `docs/agents/global-skills.md` lists them with the install command, and a missing one is installed from there.
+- The mirrors are copied by hand: edit under `.agents/skills/`, copy to `.claude/skills/` in the same commit. `.github/skills/`, `agents:sync` and `agents:check` are gone, and so is the `script:agents` rule of *Verification by path*.
+
+### Added: a PR step taken over from the removed `ship` flow
+
+- `gh auth status` before the first GitHub write. The rest of `ship` was already in the base phases 4–7 and `git-flow.md`; its "watch the checks" step is left out, since `git-flow.md` §3 has the agent stop after opening the PR.
+
 ## 0.2.5
 
 ### Added: verification by changed paths

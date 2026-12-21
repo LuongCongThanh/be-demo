@@ -18,21 +18,18 @@ When using Codex, also follow [`docs/agents/workflows/codex.md`](docs/agents/wor
 Apply this routing to ordinary prompts; the user does not need to type a slash command. If the user says “continue”, “tiếp tục đi”, “go on”, or similar, resume the latest active request at its first unfinished phase. Use the conversation and current worktree as state; do not restart completed phases or ask the user to repeat settled requirements.
 
 - Unclear requirements or behavior → `grill-with-docs`.
-- Requirements clarified but a medium/large change still needs a single spec → `to-spec`.
-- A large change needs several vertical slices → `to-tickets`.
-- Implementation is authorized and ready → `implement`, using `tdd` for behavior-changing work.
-- A refactor is requested → first preserve the existing behavior and classify its scope. For a clear, local refactor, use the quick execution path; use `implement` and focused tests for larger changes, adding `tdd` when behavior or regression risk warrants it. Use `grill-with-docs`/`to-spec` only when the goal or scope is genuinely unclear or consequential.
+- Implementing a feature, behavior change, or fix → a ticket delivered with `delivering-tickets-be-demo` (see _Ticket delivery_ below); with no ticket yet, write one with `to-tickets` first. The path choice, including the Quick path for small local changes, is in [`docs/agents/execution-workflow.md`](docs/agents/execution-workflow.md) §0.
+- A refactor is requested → first preserve the existing behavior and classify its scope. A clear, local refactor takes the Quick path; a larger one is a ticket, with `tdd` when behavior or regression risk warrants it.
 - A bug has an unclear technical root cause → `diagnosing-bugs`.
 - A code review is requested → `code-review`, subject to the read-only policy below.
-- Implementing a feature, behavior change, or fix → the `feature` skill, which runs [`docs/agents/flows/feature.md`](docs/agents/flows/feature.md).
-- An explicitly requested PR → the `ship` skill, which runs [`docs/agents/flows/ship.md`](docs/agents/flows/ship.md). “Continue” alone never authorizes GitHub writes.
+- An explicitly requested PR for work without a ticket → `docs/agents/execution-workflow.md` §0. “Continue” alone never authorizes GitHub writes.
 - API authentication/authorization or OWASP API security review → `api-security-review` for read-only code/spec review. Active testing requires explicit authorization and a scoped, controlled test environment.
 - Ambiguous domain terms, entity boundaries, or relationships → `domain-modeling`, with `docs/agents/domain.md` for this repository's layout.
 - Designing or changing an HTTP endpoint contract, DTO shape, error format, pagination, or idempotency → `api-and-interface-design`. The repository's `api-rules.md` convention (see `docs/canonical/conventions`) wins where they differ.
 - Apply `supabase-postgres-best-practices` through Prisma schema and migrations; its Supabase-only notes (RLS via `auth.uid()`, the dashboard) do not apply.
 - `github-actions-hardening` reports findings; fixes wait for the user's approval. For fork-originated `pull_request` workflows, verify the repository's Actions fork-PR settings and effective token permissions.
 
-Continue the current skill if its phase is still unresolved; otherwise select the next unfinished phase. Skip phases already completed, and skip the full pipeline for quick, well-specified work. If there is no active request, or multiple plausible requests to continue, ask one focused question. Invoke a named skill only if the active agent actually has it; otherwise follow the equivalent repository workflow and do not claim the skill was invoked.
+Continue the current skill if its phase is still unresolved; otherwise select the next unfinished phase. Skip phases already completed, and skip the full pipeline for quick, well-specified work. If there is no active request, or multiple plausible requests to continue, ask one focused question. Every skill named here except `delivering-tickets-be-demo` is installed globally: [`docs/agents/global-skills.md`](docs/agents/global-skills.md) lists each with its source and install command. A named skill missing from the agent's skill list → install it from there and ask the user to restart the session; until then follow the equivalent repository workflow and do not claim the skill was invoked. When a plugin ships a copy with the same name (`superpowers:…`, `agentic-awesome-skills:…`), use the unprefixed skill.
 
 ### Issue tracker
 
@@ -74,14 +71,12 @@ Index: `docs/README.md`. Business requirements (`docs/canonical/business/`) take
 
 Shared repository policy lives in this file and `docs/agents/` / `docs/canonical/conventions/`; platform files are entrypoints or adapters. Edit the shared source instead of duplicating a rule in a platform file.
 
-- `.agents/skills/` is canonical for every project skill, mirrored byte-for-byte to `.github/skills/` (Copilot) and `.claude/skills/` (Claude Code); Codex reads `.agents/skills/` directly. Vendored skills are pinned in `skills-lock.json` and must not be edited locally.
-- `feature` and `ship` are defined once in `docs/agents/flows/`; their entry skills only point there. A shared flow may name only skills vendored in `.agents/skills/`, and no agent keeps a private copy of a flow (for example a Claude `.claude/commands/` file). See [ADR 0014](docs/canonical/adr/0014-shared-agent-flow-native-adapters.md).
-- `.claude/hooks/` is canonical for the byte-for-byte `.codex/hooks/` mirror. Claude Code and Copilot in VS Code both run them from `.claude/settings.json`; Codex runs the mirror from `.codex/hooks.json`. Do not add `.github/hooks/*.json` (Copilot would run every hook twice). `scripts/hooks/hook-parity.spec.ts` checks that all three agents reach the same allow/block decision for the same action.
+- The only project skill is `delivering-tickets-be-demo`: `.agents/skills/` is its source (Codex and Copilot read it), copied byte-for-byte to `.claude/skills/` (Claude Code) in the same commit. Third-party skills are global, listed in [`docs/agents/global-skills.md`](docs/agents/global-skills.md); see [ADR 0034](docs/canonical/adr/0034-global-third-party-skills.md). No agent keeps a private copy of a workflow (for example a Claude `.claude/commands/` file).
+- `.claude/hooks/` is the source of the byte-for-byte `.codex/hooks/` copy: change both in the same commit. Claude Code and Copilot in VS Code both run them from `.claude/settings.json`; Codex runs the copy from `.codex/hooks.json`. Do not add `.github/hooks/*.json` (Copilot would run every hook twice).
 - `.claude/settings.json`, `.codex/config.toml`, hook registries, and `.github/instructions/` keep their native formats. Do not copy agent-specific permissions or settings such as `.claude/settings.local.json` between agents.
-- Project MCP servers are the same for every agent, each in its native file: `.mcp.json` (Claude Code), `.codex/config.toml` (Codex), and `.vscode/mcp.json` (Copilot in VS Code). Add or remove a server in all three; `agents:check` compares the server names.
-- File-scoped rules live in `.claude/rules/` (Claude Code `paths:`). Each scoped rule is also linked from a `.github/instructions/*.instructions.md` file (Copilot `applyTo`) and from the nested `AGENTS.md` for its directory (`src/`, `prisma/`, `test/`) for Codex; `agents:check` rejects a scoped rule either adapter misses.
-- Run `npm run agents:watch` to propagate a single edit in a mirrored file immediately. If two copies of that file change differently, the watcher stops with a conflict; resolve it and run `npm run agents:sync -- --from <mirror-root>` to choose the intended copy. `npm run agents:sync -- --force` explicitly overwrites target files from the canonical source. `npm run agents:check` detects drift, and `npm run agents:test` verifies sync and conflict behavior.
-- The pre-commit hook and CI run `agents:check`; CI also runs `agents:test` when a pull request changes tooling, and on every push to `dev`. This enforces mirrored-file, hook-registration, shared-flow, MCP-server, and file-scoped-rule consistency, not every natural-language decision made by an agent.
+- Project MCP servers are the same for every agent, each in its native file: `.mcp.json` (Claude Code), `.codex/config.toml` (Codex), and `.vscode/mcp.json` (Copilot in VS Code). Add or remove a server in all three.
+- File-scoped rules live in `.claude/rules/` (Claude Code `paths:`). Each scoped rule is also linked from a `.github/instructions/*.instructions.md` file (Copilot `applyTo`) and from the nested `AGENTS.md` for its directory (`src/`, `prisma/`, `test/`) for Codex; add or remove all three links together.
+- Nothing checks these copies and links automatically: before committing, compare each pair you changed (`diff -r .agents/skills .claude/skills`, `diff -r .claude/hooks .codex/hooks`).
 
 ## Shared AI Code Review
 

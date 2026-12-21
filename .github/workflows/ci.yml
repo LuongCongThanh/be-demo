@@ -33,7 +33,7 @@ jobs:
           scope=$(bash scripts/ci-scope.sh)
           printf '%s\n' "$scope" | tee -a "$GITHUB_OUTPUT"
 
-  # Tests of the tooling itself; the `lint` job checks the agent configuration of every PR.
+  # Tests of the tooling itself. The job keeps its name: `agent-config` is a required status check.
   agent-config:
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.tooling != 'false' }}
@@ -45,27 +45,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run agents:test
+      - run: npm run test:scripts
       - run: npm run git-policy:test
-
-  # A Windows checkout without symlinks (task 67): agents:check, the sync script tests (symlink-stub fixtures)
-  # and the Windows-sensitive specs must pass there too.
-  agent-config-windows:
-    needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.tooling != 'false' }}
-    runs-on: windows-latest
-    steps:
-      - name: Check out without symlinks, as on a Windows machine without Developer Mode
-        run: git config --global core.symlinks false
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-      - run: node --test scripts/sync-agent-configs.test.mjs
-      - run: npm run agents:check
-      # Task 78: the specs that spawn tools or resolve paths, the ones that broke only on Windows.
-      - run: npm ci
-      - run: npx vitest run scripts/oxlint-boundaries/boundaries.spec.ts scripts/hooks/hook-parity.spec.ts scripts/check-swagger-completeness.spec.ts scripts/token-usage.spec.ts
 
   pr-policy:
     if: github.event_name == 'pull_request'
@@ -128,7 +109,6 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run agents:check
       - run: npm run lint
       - run: npm run lint:boundaries:check
       - run: npm run conventions:check

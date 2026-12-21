@@ -1,49 +1,9 @@
 docs/openapi/openapi.json
 
-# Vendored skills stay byte-identical to their upstream release (see skills-lock.json)
-# and across the .agents/.github/.claude mirrors. Only the repository-owned
-# flow entry skills are formatted.
-.agents/skills/*/
-.github/skills/*/
-.claude/skills/*/
-!.agents/skills/feature/
-!.github/skills/feature/
-!.claude/skills/feature/
-!.agents/skills/ship/
-!.github/skills/ship/
-!.claude/skills/ship/
-
-# Upstream skills (skills-lock.json): keep identical to upstream.
-.agents/skills/code-review/
-.claude/skills/code-review/
-.github/skills/code-review/
-.agents/skills/codebase-design/
-.claude/skills/codebase-design/
-.github/skills/codebase-design/
-.agents/skills/diagnosing-bugs/
-.claude/skills/diagnosing-bugs/
-.github/skills/diagnosing-bugs/
-.agents/skills/domain-modeling/
-.claude/skills/domain-modeling/
-.github/skills/domain-modeling/
-.agents/skills/grilling/
-.claude/skills/grilling/
-.github/skills/grilling/
-.agents/skills/grill-with-docs/
-.claude/skills/grill-with-docs/
-.github/skills/grill-with-docs/
-.agents/skills/tdd/
-.claude/skills/tdd/
-.github/skills/tdd/
-.agents/skills/to-spec/
-.claude/skills/to-spec/
-.github/skills/to-spec/
-.agents/skills/to-tickets/
-.claude/skills/to-tickets/
-.github/skills/to-tickets/
-.agents/skills/api-security-review/
-.claude/skills/api-security-review/
-.github/skills/api-security-review/
+# The project skill is copied by hand from .agents/skills/ to .claude/skills/:
+# keep both copies byte-identical instead of letting Prettier rewrap one of them.
+.agents/skills/
+.claude/skills/
 
 # Delivery state: source snapshots must stay byte-identical (sha256), ticket docs have size caps.
 .delivery/

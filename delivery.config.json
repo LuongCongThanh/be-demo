@@ -67,7 +67,6 @@
       "required": false,
       "note": "only when scripts/ or a hook changes"
     },
-    { "name": "agents", "command": "npm run agents:check", "phase": "verify", "required": false, "note": "only when agent config or skills change" },
     {
       "name": "e2e-contract-report",
       "command": "npm run e2e:contract-report",
@@ -88,10 +87,6 @@
   "gate": {
     "verification": [
       { "pattern": "^(scripts/|\\.husky/)", "check": "script:tooling-tests" },
-      {
-        "pattern": "^(\\.agents/|\\.claude/|\\.codex/|\\.github/(skills|instructions)/|\\.github/copilot-instructions\\.md$|\\.mcp\\.json$|\\.vscode/mcp\\.json$|skills-lock\\.json$|([^/]+/)*AGENTS\\.md$|CLAUDE\\.md$)",
-        "check": "script:agents"
-      },
       { "pattern": "^src/.*\\.(controller|dto)\\.ts$", "check": "script:e2e-contract-report" }
     ]
   },

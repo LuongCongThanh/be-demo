@@ -26,7 +26,7 @@ Tài liệu cho **dev tự đọc và tự viết code**, không phải ngữ c�
 17. Swagger / OpenAPI
 18. Testing
 19. Lint / Format / Build
-20. PR                        — /ship
+20. PR                        — Ticket: /delivering-tickets-be-demo; không Ticket: execution-workflow §0
 ```
 
 Với CRUD đơn giản nhiều bước co lại (§01–04 vài câu, §05/§12 thường bỏ qua) — nhưng **thứ tự tư duy luôn từ Requirement xuống Database**, không ngược lại. Bắt đầu từ "cần bảng nào" dễ biến API nghiệp vụ (`cancelOrder`) thành "update 1 field", bỏ sót rule.

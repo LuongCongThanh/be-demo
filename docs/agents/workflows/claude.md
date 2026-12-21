@@ -10,14 +10,13 @@ This is the Claude-specific entrypoint. Follow [`../execution-workflow.md`](../e
 
 ## Choose the workflow
 
-- Use the `feature` skill (`/feature`) for a feature, behavior change, or fix; it runs [`../flows/feature.md`](../flows/feature.md).
-- Use the `ship` skill (`/ship`) only when the user asks to ship or open a PR; it runs [`../flows/ship.md`](../flows/ship.md), including its authorization rule.
+- Choose the path in [`../execution-workflow.md`](../execution-workflow.md) §0: a feature, behavior change, or fix is a ticket delivered with `/delivering-tickets-be-demo <KEY>`; a PR for work without a ticket only when the user asks for it.
 - For code review, follow the [repository review policy](../../../AGENTS.md#shared-ai-code-review) and keep the review read-only.
-- Call project skills by their plain names (`tdd`, `to-spec`, …). Prefer them over user-global plugin copies such as `mattpocock-skills:tdd`, so Claude runs the same pinned version as Codex and Copilot.
+- Call global skills by their plain names (`tdd`, `grill-with-docs`, …) as listed in [`../global-skills.md`](../global-skills.md), not plugin copies such as `superpowers:systematic-debugging`.
 
 ## Use Claude controls accurately
 
-- `.claude/skills/` mirrors every project skill from `.agents/skills/`, including `feature` and `ship`; `.claude/rules/` applies file-scoped conventions.
+- `.claude/skills/` holds the copy of `delivering-tickets-be-demo` from `.agents/skills/`; other skills come from `~/.claude/skills/`. `.claude/rules/` applies file-scoped conventions.
 - `.claude/skill-guide/` is an inventory of this user's global Claude skills and MCP setup, not a guarantee that another machine or harness has those tools installed.
 - `.claude/settings.json` registers hooks for specific tool events. Follow a blocking hook and report the blocker; do not bypass it to force completion.
 - Hooks are not proof that unrelated checks passed and do not protect every file or every command path. Inspect the final diff yourself.
