@@ -577,7 +577,8 @@ model AuditLog {
   actorUserId String?  @map("actor_user_id") @db.Uuid
   action      String
   entityType  String   @map("entity_type")
-  entityId    String   @map("entity_id") @db.Uuid
+  /// text: khoá không phải uuid (locale, settings.key) cũng ghi được (Ticket 89).
+  entityId    String   @map("entity_id")
   before      Json?
   after       Json?
   reason      String?
@@ -590,6 +591,20 @@ model AuditLog {
   @@index([entityType, entityId])
   @@index([createdAt])
   @@map("audit_logs")
+}
+
+/// Cấu hình vận hành do Admin sửa (11-database §4.12, Ticket 89). Thiếu dòng → giá trị mặc định trong code;
+/// mỗi lần sửa ghi `audit_logs` (`entity_type = setting`, `entity_id = key`).
+model Setting {
+  key       String   @id
+  value     Json
+  updatedBy String?  @map("updated_by") @db.Uuid
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  updater User? @relation(fields: [updatedBy], references: [id], onDelete: Restrict)
+
+  @@index([updatedBy])
+  @@map("settings")
 }
 
 /// Mỗi lần thử thanh toán online là một dòng (BR-PAY-01). Bảng của module `payment`.

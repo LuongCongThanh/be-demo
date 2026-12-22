@@ -2,6 +2,8 @@ import { Body, Controller, Param, ParseEnumPipe, ParseUUIDPipe, Patch, Post } fr
 import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Authorize } from '#src/security/authorization/permissions/authorize.decorator.js';
 import { Permission } from '#src/security/contracts/permission.enum.js';
+import { CurrentUser } from '#src/security/authentication/current-user.decorator.js';
+import type { JwtPayload } from '#src/security/contracts/jwt-payload.js';
 import { API_TAGS } from '#src/common/swagger/api-tags.js';
 import { ApiErrorResponses } from '#src/common/swagger/api-error-responses.decorator.js';
 import { AdminCategoryImageService } from '#src/modules/catalog/category/services/admin-category-image.service.js';
@@ -41,7 +43,8 @@ export class AdminCategoryImageController {
     @Param('id', ParseUUIDPipe) id: string,
     @Param('slot', new ParseEnumPipe(CategoryImageSlot)) slot: CategoryImageSlot,
     @Body() dto: SetCategoryImageDto,
+    @CurrentUser() user: JwtPayload,
   ) {
-    return this.images.set(id, slot, dto.storageKey).then((category) => adminCategory(category, this.storage));
+    return this.images.set(id, slot, dto.storageKey, user.sub).then((category) => adminCategory(category, this.storage));
   }
 }

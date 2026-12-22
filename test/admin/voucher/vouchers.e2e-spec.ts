@@ -188,4 +188,41 @@ describe('Vouchers — Back-office (e2e)', () => {
       expect(await prisma.voucher.findUnique({ where: { id: unused.id } })).toBeNull();
     });
   });
+
+  describe('audit (ADR 0005, ticket 89)', () => {
+    /** Các dòng audit của một bản ghi, theo thứ tự ghi. */
+    const auditRows = (entityId: string) => prisma.auditLog.findMany({ where: { entityId }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] });
+
+    it('TC-AUD-012: create, update and delete each add one row naming the actor; the use counter is not recorded', async () => {
+      const created = await post(body({ value: 20_000 }));
+      expect(created.status).toBe(201);
+      const id = created.body.id as string;
+      await request(server()).patch(`/api/v1/admin/vouchers/${id}`).set(as(admin)).send({ value: 25_000, isActive: false }).expect(200);
+      await request(server()).delete(`/api/v1/admin/vouchers/${id}`).set(as(admin)).expect(204);
+
+      const rows = await auditRows(id);
+      expect(rows.map(({ entityType, action }) => `${entityType}:${action}`)).toEqual([
+        'voucher:voucher.create',
+        'voucher:voucher.update',
+        'voucher:voucher.delete',
+      ]);
+      expect(rows.every((row) => row.actorUserId === admin.id && typeof row.requestId === 'string')).toBe(true);
+      expect(rows[0].after).toMatchObject({ code: created.body.code, type: 'FIXED', value: 20_000, isActive: true });
+      expect(rows[0].after).not.toHaveProperty('usedCount');
+      expect(rows[1]).toMatchObject({ before: { value: 20_000, isActive: true }, after: { value: 25_000, isActive: false } });
+      expect(rows[2].before).toMatchObject({ value: 25_000, isActive: false });
+    });
+
+    it('TC-AUD-013: a duplicate code (409) and a Staff write (403) add no row', async () => {
+      const first = await post(body());
+      expect(first.status).toBe(201);
+      const count = () => prisma.auditLog.count({ where: { entityType: 'voucher', actor: { email: { endsWith: EMAIL_DOMAIN } } } });
+      const before = await count();
+
+      expect((await post(body({ code: first.body.code }))).status).toBe(409);
+      expect((await post(body(), staff)).status).toBe(403);
+
+      expect(await count()).toBe(before);
+    });
+  });
 });

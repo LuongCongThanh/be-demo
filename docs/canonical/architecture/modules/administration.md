@@ -1,10 +1,10 @@
 # Module `administration`
 
-> Trạng thái: **Nháp** cho cấu hình vận hành/audit (§1); **Đã chốt cho MVP** cho tuân thủ (§2), trừ các mục **[Cần xác minh trước go-live]**. Hai phần là các feature của `administration`, không phải hai module độc lập. Ranh giới: [hệ thống](../01-system.md#6-danh-sách-module-mục-tiêu).
+> Trạng thái: **Đã chốt cho MVP** cho cấu hình vận hành/audit (§1, Ticket 89); **Đã chốt cho MVP** cho tuân thủ (§2), trừ các mục **[Cần xác minh trước go-live]**. Hai phần là các feature của `administration`, không phải hai module độc lập. Ranh giới: [hệ thống](../01-system.md#6-danh-sách-module-mục-tiêu).
 
 ## 1. Cấu hình vận hành và audit
 
-> Trạng thái phần này: **Nháp** ([quy ước](../../../README.md#trạng-thái-tài-liệu)). Bảng: [`../11-database.md`](../11-database.md). Ranh giới: [`../01-system.md`](../01-system.md). Nguồn nghiệp vụ: [business/03](../../business/03-user-stories.md) US-1002, [business/02](../../business/02-actors-permissions.md) §4.
+> Trạng thái phần này: **Đã chốt cho MVP**, đã triển khai ở Ticket 89 ([quy ước](../../../README.md#trạng-thái-tài-liệu)). Bảng: [`../11-database.md`](../11-database.md). Ranh giới: [`../01-system.md`](../01-system.md). Nguồn nghiệp vụ: [business/03](../../business/03-user-stories.md) US-1002, [business/02](../../business/02-actors-permissions.md) §4.
 
 ### 1.1. Trách nhiệm
 
@@ -15,7 +15,7 @@
 
 Chi tiết cột, ràng buộc, enum: [`../11-database.md` §4.12](../11-database.md#412-admin-config).
 
-- `settings` — giá trị cấu hình do Admin chỉnh: `key` text tự do (vd. `cod.max_order_total`), `value` jsonb; danh sách key hợp lệ và schema giá trị validate ở service
+- `settings` — giá trị cấu hình do Admin chỉnh: `key` text (PK), `value` jsonb, `updated_by`, `updated_at`. Service chỉ nhận ba key `shipping.fallback_fee`, `shipping.free_threshold`, `cod.max_order_total` (`settings/models/setting-keys.ts`); giá trị là số nguyên VND từ 0 tới `Number.MAX_SAFE_INTEGER`, sai thì `400`. Thiếu dòng thì dùng giá trị mặc định 30 000 / 500 000 / 10 000 000, đúng hằng số checkout dùng trước Ticket 89.
 
 `audit_logs` (nhật ký thao tác back-office, [§4.1](../11-database.md#41-identity)) cũng thuộc module này.
 
@@ -23,10 +23,10 @@ Chi tiết cột, ràng buộc, enum: [`../11-database.md` §4.12](../11-databas
 
 Hàm không nhận `tx`: caller bọc lời gọi trong `TransactionRunner.run()` và adapter của module này tự nhập vào giao dịch đang mở ([module-architecture-conventions.md §6](../../conventions/module-architecture-conventions.md#6-transaction)).
 
-| Hàm                                              | Dùng bởi                                                                                                                                                               |
-| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `getSetting(key)` (cache ngắn, nguồn PostgreSQL) | `ordering` (hạn mức COD), `fulfillment` (phí dự phòng, ngưỡng miễn phí)                                                                                                |
-| `audit(entry)`                                   | Mọi thao tác **ghi** của module back-office, `identity` (CLI, `actor_user_id = null`). Lượt xem dữ liệu cá nhân không ghi ở đây mà ở `data_access_logs` (`compliance`) |
+| Hàm                                                                      | Dùng bởi                                                                                                                                                                                                      |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `getOperationalSettings()` (đọc DB mỗi lần, không cache)                 | `checkout` qua Port `CheckoutSettings`, ghép ở `src/composition/checkout-settings.module.ts` ([ADR 0036](../../adr/0036-checkout-reads-settings-through-port.md)): phí dự phòng, ngưỡng miễn phí, hạn mức COD |
+| `audit(entry)` (Port `AuditLog` dùng chung, `src/infrastructure/audit/`) | Mọi thao tác **ghi** của module back-office, `identity` (CLI, `actor_user_id = null`). Lượt xem dữ liệu cá nhân không ghi ở đây mà ở `data_access_logs` (`compliance`)                                        |
 
 ### 1.4. API
 
@@ -37,11 +37,13 @@ Hàm không nhận `tx`: caller bọc lời gọi trong `TransactionRunner.run()
 | `GET`   | `/admin/settings/history` | admin | Xem lịch sử thay đổi cấu hình                 |
 | `GET`   | `/admin/audit-logs`       | admin | Lọc theo actor, đối tượng, thời gian          |
 
-Xem cấu hình và lịch sử cần Quyền `ADMINISTRATION_SETTINGS_VIEW`; sửa cần `ADMINISTRATION_SETTINGS_MANAGE` (tên chốt 2026-12-02). Chỉ Vai trò Admin có hai Quyền này.
+Xem cấu hình và lịch sử cần Quyền `ADMINISTRATION_SETTINGS_VIEW`; sửa cần `ADMINISTRATION_SETTINGS_MANAGE` (tên chốt 2026-12-02). Xem audit log cần `ADMINISTRATION_AUDIT_LOG_VIEW` (Ticket 89 Q2). Chỉ Vai trò Admin có ba Quyền này.
+
+`GET /admin/audit-logs` nhận `actorUserId`, `entityType`, `entityId`, `from` (tính cả), `to` (không tính), `page`, `limit`; mọi điều kiện là AND, mới nhất trước. Đọc không ghi audit. `GET /admin/settings/history` là các dòng `entity_type = setting`, mỗi dòng `{ key, before, after, actorUserId, changedAt }`; `before`/`after` là `null` khi lần sửa giữ nguyên giá trị.
 
 ### 1.5. Luồng
 
-Sửa cấu hình: một transaction cập nhật `settings` + ghi `audit_logs`; xoá cache. Giá trị mới chỉ áp dụng cho Tính thử tạo sau đó; Tính thử cũ lệch sẽ bị `409 QUOTE_CHANGED` (ADR 0013).
+Sửa cấu hình: một transaction khoá dòng của key (tạo dòng mặc định nếu chưa có), cập nhật `settings` và ghi một dòng `audit_logs` (`action = setting.update`, `entity_id` = key, `before`/`after` = `{ value }`). Không có cache. Giá trị mới chỉ áp dụng cho Tính thử tạo sau đó: ba giá trị thuộc fingerprint của Tính thử, nên Tính thử cũ đặt đơn bị `409` (ADR 0013, ADR 0036).
 
 ### 1.6. Sự kiện
 
@@ -53,11 +55,11 @@ Không có. Thời hạn lưu audit log theo [business/06](../../business/06-com
 
 ### 1.8. Bao phủ
 
-US-1002; business/02 §4; BR-PAY-06; [Ticket 89 (gộp 113)](../../../supporting/plan/tasks/todo/89-back-office-audit-and-settings.md).
+US-1002; business/02 §4; BR-PAY-06; [Ticket 89 (gộp 113)](../../../supporting/plan/tasks/done/89-back-office-audit-and-settings.md).
 
 ### 1.9. Câu hỏi mở
 
-Không còn câu hỏi mở cho MVP. Quản lý shop không xem `/admin/settings` (chốt 2026-12-02, Ticket 36; triển khai ở Ticket 113).
+Không còn câu hỏi mở cho MVP. Quản lý shop không xem `/admin/settings` hay `/admin/audit-logs` (chốt 2026-12-02, Ticket 36; triển khai ở Ticket 89, gộp 113).
 
 ## 2. Tuân thủ và dữ liệu cá nhân
 

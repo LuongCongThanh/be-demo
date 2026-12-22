@@ -1,0 +1,11 @@
+{
+  "ac": "AC04",
+  "test": "TC-AUD-010",
+  "title": "TC-AUD-010: create (one row per sale price), update, end and delete each add a row naming the actor",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-22T06:39:45.809Z"
+}

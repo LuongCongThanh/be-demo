@@ -263,6 +263,24 @@
               {
                 "group": ["#src/modules/voucher/**", "!#src/modules/voucher/voucher.module.js", "!#src/modules/voucher/services/voucher.service.js"],
                 "message": "Luật 5: administration chỉ import voucher.module.js và services/voucher.service.js của module voucher."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/settings/**",
+                  "!#src/modules/administration/settings/models/**",
+                  "!#src/modules/administration/settings/api/**",
+                  "!#src/modules/administration/settings/services/settings.service.js"
+                ],
+                "message": "Luật 6: feature compliance chỉ import models/, api/ và services/settings.service.js của feature settings."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/audit/**",
+                  "!#src/modules/administration/audit/models/**",
+                  "!#src/modules/administration/audit/api/**",
+                  "!#src/modules/administration/audit/services/audit.service.js"
+                ],
+                "message": "Luật 6: feature compliance chỉ import models/, api/ và services/audit.service.js của feature audit."
               }
             ]
           }
@@ -365,6 +383,24 @@
               {
                 "group": ["#src/modules/voucher/**", "!#src/modules/voucher/voucher.module.js", "!#src/modules/voucher/services/voucher.service.js"],
                 "message": "Luật 5: administration chỉ import voucher.module.js và services/voucher.service.js của module voucher."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/settings/**",
+                  "!#src/modules/administration/settings/models/**",
+                  "!#src/modules/administration/settings/api/**",
+                  "!#src/modules/administration/settings/services/settings.service.js"
+                ],
+                "message": "Luật 6: feature compliance chỉ import models/, api/ và services/settings.service.js của feature settings."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/audit/**",
+                  "!#src/modules/administration/audit/models/**",
+                  "!#src/modules/administration/audit/api/**",
+                  "!#src/modules/administration/audit/services/audit.service.js"
+                ],
+                "message": "Luật 6: feature compliance chỉ import models/, api/ và services/audit.service.js của feature audit."
               },
               {
                 "group": ["@nestjs/**", "#src/infrastructure/**", "#src/generated/**"],
@@ -475,6 +511,24 @@
               {
                 "group": ["#src/modules/voucher/**", "!#src/modules/voucher/voucher.module.js", "!#src/modules/voucher/services/voucher.service.js"],
                 "message": "Luật 5: administration chỉ import voucher.module.js và services/voucher.service.js của module voucher."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/settings/**",
+                  "!#src/modules/administration/settings/models/**",
+                  "!#src/modules/administration/settings/api/**",
+                  "!#src/modules/administration/settings/services/settings.service.js"
+                ],
+                "message": "Luật 6: feature compliance chỉ import models/, api/ và services/settings.service.js của feature settings."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/audit/**",
+                  "!#src/modules/administration/audit/models/**",
+                  "!#src/modules/administration/audit/api/**",
+                  "!#src/modules/administration/audit/services/audit.service.js"
+                ],
+                "message": "Luật 6: feature compliance chỉ import models/, api/ và services/audit.service.js của feature audit."
               },
               {
                 "group": ["#src/generated/**", "nestjs-cls", "@nestjs-cls/**"],
@@ -596,6 +650,24 @@
                 "message": "Luật 5: administration chỉ import voucher.module.js và services/voucher.service.js của module voucher."
               },
               {
+                "group": [
+                  "#src/modules/administration/settings/**",
+                  "!#src/modules/administration/settings/models/**",
+                  "!#src/modules/administration/settings/api/**",
+                  "!#src/modules/administration/settings/services/settings.service.js"
+                ],
+                "message": "Luật 6: feature compliance chỉ import models/, api/ và services/settings.service.js của feature settings."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/audit/**",
+                  "!#src/modules/administration/audit/models/**",
+                  "!#src/modules/administration/audit/api/**",
+                  "!#src/modules/administration/audit/services/audit.service.js"
+                ],
+                "message": "Luật 6: feature compliance chỉ import models/, api/ và services/audit.service.js của feature audit."
+              },
+              {
                 "group": ["nestjs-cls", "@nestjs-cls/**"],
                 "message": "Luật 2: services/ không import nestjs-cls; đi qua Port."
               }
@@ -682,6 +754,24 @@
                 "message": "Luật 5: administration chỉ import voucher.module.js và services/voucher.service.js của module voucher."
               },
               {
+                "group": [
+                  "#src/modules/administration/settings/**",
+                  "!#src/modules/administration/settings/models/**",
+                  "!#src/modules/administration/settings/api/**",
+                  "!#src/modules/administration/settings/services/settings.service.js"
+                ],
+                "message": "Luật 6: feature compliance chỉ import models/, api/ và services/settings.service.js của feature settings."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/audit/**",
+                  "!#src/modules/administration/audit/models/**",
+                  "!#src/modules/administration/audit/api/**",
+                  "!#src/modules/administration/audit/services/audit.service.js"
+                ],
+                "message": "Luật 6: feature compliance chỉ import models/, api/ và services/audit.service.js của feature audit."
+              },
+              {
                 "group": ["#src/generated/**"],
                 "message": "Luật 4: admin/, storefront/, api/ không import Prisma generated."
               }
@@ -761,10 +851,1400 @@
               },
               {
                 "group": [
+                  "#src/modules/administration/settings/**",
+                  "!#src/modules/administration/settings/models/**",
+                  "!#src/modules/administration/settings/api/**",
+                  "!#src/modules/administration/settings/services/settings.service.js"
+                ],
+                "message": "Luật 6: feature compliance chỉ import models/, api/ và services/settings.service.js của feature settings."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/audit/**",
+                  "!#src/modules/administration/audit/models/**",
+                  "!#src/modules/administration/audit/api/**",
+                  "!#src/modules/administration/audit/services/audit.service.js"
+                ],
+                "message": "Luật 6: feature compliance chỉ import models/, api/ và services/audit.service.js của feature audit."
+              },
+              {
+                "group": [
                   "#src/modules/administration/compliance/api/**",
                   "#src/modules/administration/compliance/admin/**",
                   "#src/modules/administration/compliance/storefront/**",
                   "#src/modules/administration/compliance/data/**"
+                ],
+                "message": "Luật 8: utils/ không import api/, admin/, storefront/ hay data/ của chính module (ADR 0029 luật 4)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/modules/administration/settings/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "#src/security/authorization/permissions/permissions.guard.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "#src/security/authorization/permissions/permissions.decorator.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^\\.{1,2}(/|$)",
+                "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: administration chỉ import auth.module.js và services/auth.service.js của module auth."
+              },
+              {
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/services/cart.service.js"],
+                "message": "Luật 5: administration chỉ import cart.module.js và services/cart.service.js của module cart."
+              },
+              {
+                "group": ["#src/modules/catalog/**", "!#src/modules/catalog/catalog.module.js", "!#src/modules/catalog/services/catalog.service.js"],
+                "message": "Luật 5: administration chỉ import catalog.module.js và services/catalog.service.js của module catalog."
+              },
+              {
+                "group": [
+                  "#src/modules/checkout/**",
+                  "!#src/modules/checkout/checkout.module.js",
+                  "!#src/modules/checkout/services/checkout.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import checkout.module.js và services/checkout.service.js của module checkout."
+              },
+              {
+                "group": [
+                  "#src/modules/inventory/**",
+                  "!#src/modules/inventory/inventory.module.js",
+                  "!#src/modules/inventory/services/inventory.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import inventory.module.js và services/inventory.service.js của module inventory."
+              },
+              {
+                "group": ["#src/modules/payment/**", "!#src/modules/payment/payment.module.js", "!#src/modules/payment/services/payment.service.js"],
+                "message": "Luật 5: administration chỉ import payment.module.js và services/payment.service.js của module payment."
+              },
+              {
+                "group": [
+                  "#src/modules/user-profile/**",
+                  "!#src/modules/user-profile/user-profile.module.js",
+                  "!#src/modules/user-profile/services/user-profile.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import user-profile.module.js và services/user-profile.service.js của module user-profile."
+              },
+              {
+                "group": ["#src/modules/voucher/**", "!#src/modules/voucher/voucher.module.js", "!#src/modules/voucher/services/voucher.service.js"],
+                "message": "Luật 5: administration chỉ import voucher.module.js và services/voucher.service.js của module voucher."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/compliance/**",
+                  "!#src/modules/administration/compliance/models/**",
+                  "!#src/modules/administration/compliance/api/**",
+                  "!#src/modules/administration/compliance/services/compliance.service.js"
+                ],
+                "message": "Luật 6: feature settings chỉ import models/, api/ và services/compliance.service.js của feature compliance."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/audit/**",
+                  "!#src/modules/administration/audit/models/**",
+                  "!#src/modules/administration/audit/api/**",
+                  "!#src/modules/administration/audit/services/audit.service.js"
+                ],
+                "message": "Luật 6: feature settings chỉ import models/, api/ và services/audit.service.js của feature audit."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/modules/administration/settings/models/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "#src/security/authorization/permissions/permissions.guard.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "#src/security/authorization/permissions/permissions.decorator.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
+              },
+              {
+                "name": "@nestjs/common",
+                "importNames": [
+                  "HttpException",
+                  "BadGatewayException",
+                  "BadRequestException",
+                  "ConflictException",
+                  "ForbiddenException",
+                  "GatewayTimeoutException",
+                  "GoneException",
+                  "HttpVersionNotSupportedException",
+                  "ImATeapotException",
+                  "InternalServerErrorException",
+                  "MethodNotAllowedException",
+                  "MisdirectedException",
+                  "NotAcceptableException",
+                  "NotFoundException",
+                  "NotImplementedException",
+                  "PayloadTooLargeException",
+                  "PreconditionFailedException",
+                  "RequestTimeoutException",
+                  "ServiceUnavailableException",
+                  "UnauthorizedException",
+                  "UnprocessableEntityException",
+                  "UnsupportedMediaTypeException"
+                ],
+                "message": "Luật 3: models/ và services/ ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^\\.{1,2}(/|$)",
+                "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: administration chỉ import auth.module.js và services/auth.service.js của module auth."
+              },
+              {
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/services/cart.service.js"],
+                "message": "Luật 5: administration chỉ import cart.module.js và services/cart.service.js của module cart."
+              },
+              {
+                "group": ["#src/modules/catalog/**", "!#src/modules/catalog/catalog.module.js", "!#src/modules/catalog/services/catalog.service.js"],
+                "message": "Luật 5: administration chỉ import catalog.module.js và services/catalog.service.js của module catalog."
+              },
+              {
+                "group": [
+                  "#src/modules/checkout/**",
+                  "!#src/modules/checkout/checkout.module.js",
+                  "!#src/modules/checkout/services/checkout.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import checkout.module.js và services/checkout.service.js của module checkout."
+              },
+              {
+                "group": [
+                  "#src/modules/inventory/**",
+                  "!#src/modules/inventory/inventory.module.js",
+                  "!#src/modules/inventory/services/inventory.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import inventory.module.js và services/inventory.service.js của module inventory."
+              },
+              {
+                "group": ["#src/modules/payment/**", "!#src/modules/payment/payment.module.js", "!#src/modules/payment/services/payment.service.js"],
+                "message": "Luật 5: administration chỉ import payment.module.js và services/payment.service.js của module payment."
+              },
+              {
+                "group": [
+                  "#src/modules/user-profile/**",
+                  "!#src/modules/user-profile/user-profile.module.js",
+                  "!#src/modules/user-profile/services/user-profile.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import user-profile.module.js và services/user-profile.service.js của module user-profile."
+              },
+              {
+                "group": ["#src/modules/voucher/**", "!#src/modules/voucher/voucher.module.js", "!#src/modules/voucher/services/voucher.service.js"],
+                "message": "Luật 5: administration chỉ import voucher.module.js và services/voucher.service.js của module voucher."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/compliance/**",
+                  "!#src/modules/administration/compliance/models/**",
+                  "!#src/modules/administration/compliance/api/**",
+                  "!#src/modules/administration/compliance/services/compliance.service.js"
+                ],
+                "message": "Luật 6: feature settings chỉ import models/, api/ và services/compliance.service.js của feature compliance."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/audit/**",
+                  "!#src/modules/administration/audit/models/**",
+                  "!#src/modules/administration/audit/api/**",
+                  "!#src/modules/administration/audit/services/audit.service.js"
+                ],
+                "message": "Luật 6: feature settings chỉ import models/, api/ và services/audit.service.js của feature audit."
+              },
+              {
+                "group": ["@nestjs/**", "#src/infrastructure/**", "#src/generated/**"],
+                "message": "Luật 1: models/ thuần, không import @nestjs, infrastructure hay generated."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/modules/administration/settings/services/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "#src/security/authorization/permissions/permissions.guard.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "#src/security/authorization/permissions/permissions.decorator.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
+              },
+              {
+                "name": "#src/infrastructure/database/prisma.service.js",
+                "message": "Luật 2: services/ không import PrismaService; đi qua Port."
+              },
+              {
+                "name": "@nestjs/common",
+                "importNames": [
+                  "HttpException",
+                  "BadGatewayException",
+                  "BadRequestException",
+                  "ConflictException",
+                  "ForbiddenException",
+                  "GatewayTimeoutException",
+                  "GoneException",
+                  "HttpVersionNotSupportedException",
+                  "ImATeapotException",
+                  "InternalServerErrorException",
+                  "MethodNotAllowedException",
+                  "MisdirectedException",
+                  "NotAcceptableException",
+                  "NotFoundException",
+                  "NotImplementedException",
+                  "PayloadTooLargeException",
+                  "PreconditionFailedException",
+                  "RequestTimeoutException",
+                  "ServiceUnavailableException",
+                  "UnauthorizedException",
+                  "UnprocessableEntityException",
+                  "UnsupportedMediaTypeException"
+                ],
+                "message": "Luật 3: models/ và services/ ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^\\.{1,2}(/|$)",
+                "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: administration chỉ import auth.module.js và services/auth.service.js của module auth."
+              },
+              {
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/services/cart.service.js"],
+                "message": "Luật 5: administration chỉ import cart.module.js và services/cart.service.js của module cart."
+              },
+              {
+                "group": ["#src/modules/catalog/**", "!#src/modules/catalog/catalog.module.js", "!#src/modules/catalog/services/catalog.service.js"],
+                "message": "Luật 5: administration chỉ import catalog.module.js và services/catalog.service.js của module catalog."
+              },
+              {
+                "group": [
+                  "#src/modules/checkout/**",
+                  "!#src/modules/checkout/checkout.module.js",
+                  "!#src/modules/checkout/services/checkout.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import checkout.module.js và services/checkout.service.js của module checkout."
+              },
+              {
+                "group": [
+                  "#src/modules/inventory/**",
+                  "!#src/modules/inventory/inventory.module.js",
+                  "!#src/modules/inventory/services/inventory.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import inventory.module.js và services/inventory.service.js của module inventory."
+              },
+              {
+                "group": ["#src/modules/payment/**", "!#src/modules/payment/payment.module.js", "!#src/modules/payment/services/payment.service.js"],
+                "message": "Luật 5: administration chỉ import payment.module.js và services/payment.service.js của module payment."
+              },
+              {
+                "group": [
+                  "#src/modules/user-profile/**",
+                  "!#src/modules/user-profile/user-profile.module.js",
+                  "!#src/modules/user-profile/services/user-profile.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import user-profile.module.js và services/user-profile.service.js của module user-profile."
+              },
+              {
+                "group": ["#src/modules/voucher/**", "!#src/modules/voucher/voucher.module.js", "!#src/modules/voucher/services/voucher.service.js"],
+                "message": "Luật 5: administration chỉ import voucher.module.js và services/voucher.service.js của module voucher."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/compliance/**",
+                  "!#src/modules/administration/compliance/models/**",
+                  "!#src/modules/administration/compliance/api/**",
+                  "!#src/modules/administration/compliance/services/compliance.service.js"
+                ],
+                "message": "Luật 6: feature settings chỉ import models/, api/ và services/compliance.service.js của feature compliance."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/audit/**",
+                  "!#src/modules/administration/audit/models/**",
+                  "!#src/modules/administration/audit/api/**",
+                  "!#src/modules/administration/audit/services/audit.service.js"
+                ],
+                "message": "Luật 6: feature settings chỉ import models/, api/ và services/audit.service.js của feature audit."
+              },
+              {
+                "group": ["#src/generated/**", "nestjs-cls", "@nestjs-cls/**"],
+                "message": "Luật 2: services/ không import Prisma generated hay nestjs-cls; đi qua Port."
+              },
+              {
+                "group": [
+                  "#src/infrastructure/**",
+                  "!#src/infrastructure/**/*.port.js",
+                  "#src/modules/administration/settings/data/**",
+                  "!#src/modules/administration/settings/data/**/*.port.js"
+                ],
+                "message": "Luật 2: services/ chỉ import port dùng chung (*.port.js) từ infrastructure/, không import adapter."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/modules/administration/settings/services/**/*.spec.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "#src/security/authorization/permissions/permissions.guard.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "#src/security/authorization/permissions/permissions.decorator.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
+              },
+              {
+                "name": "#src/infrastructure/database/prisma.service.js",
+                "message": "Luật 2: services/ không import PrismaService; đi qua Port."
+              },
+              {
+                "name": "@nestjs/common",
+                "importNames": [
+                  "HttpException",
+                  "BadGatewayException",
+                  "BadRequestException",
+                  "ConflictException",
+                  "ForbiddenException",
+                  "GatewayTimeoutException",
+                  "GoneException",
+                  "HttpVersionNotSupportedException",
+                  "ImATeapotException",
+                  "InternalServerErrorException",
+                  "MethodNotAllowedException",
+                  "MisdirectedException",
+                  "NotAcceptableException",
+                  "NotFoundException",
+                  "NotImplementedException",
+                  "PayloadTooLargeException",
+                  "PreconditionFailedException",
+                  "RequestTimeoutException",
+                  "ServiceUnavailableException",
+                  "UnauthorizedException",
+                  "UnprocessableEntityException",
+                  "UnsupportedMediaTypeException"
+                ],
+                "message": "Luật 3: models/ và services/ ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^\\.{1,2}(/|$)",
+                "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: administration chỉ import auth.module.js và services/auth.service.js của module auth."
+              },
+              {
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/services/cart.service.js"],
+                "message": "Luật 5: administration chỉ import cart.module.js và services/cart.service.js của module cart."
+              },
+              {
+                "group": ["#src/modules/catalog/**", "!#src/modules/catalog/catalog.module.js", "!#src/modules/catalog/services/catalog.service.js"],
+                "message": "Luật 5: administration chỉ import catalog.module.js và services/catalog.service.js của module catalog."
+              },
+              {
+                "group": [
+                  "#src/modules/checkout/**",
+                  "!#src/modules/checkout/checkout.module.js",
+                  "!#src/modules/checkout/services/checkout.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import checkout.module.js và services/checkout.service.js của module checkout."
+              },
+              {
+                "group": [
+                  "#src/modules/inventory/**",
+                  "!#src/modules/inventory/inventory.module.js",
+                  "!#src/modules/inventory/services/inventory.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import inventory.module.js và services/inventory.service.js của module inventory."
+              },
+              {
+                "group": ["#src/modules/payment/**", "!#src/modules/payment/payment.module.js", "!#src/modules/payment/services/payment.service.js"],
+                "message": "Luật 5: administration chỉ import payment.module.js và services/payment.service.js của module payment."
+              },
+              {
+                "group": [
+                  "#src/modules/user-profile/**",
+                  "!#src/modules/user-profile/user-profile.module.js",
+                  "!#src/modules/user-profile/services/user-profile.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import user-profile.module.js và services/user-profile.service.js của module user-profile."
+              },
+              {
+                "group": ["#src/modules/voucher/**", "!#src/modules/voucher/voucher.module.js", "!#src/modules/voucher/services/voucher.service.js"],
+                "message": "Luật 5: administration chỉ import voucher.module.js và services/voucher.service.js của module voucher."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/compliance/**",
+                  "!#src/modules/administration/compliance/models/**",
+                  "!#src/modules/administration/compliance/api/**",
+                  "!#src/modules/administration/compliance/services/compliance.service.js"
+                ],
+                "message": "Luật 6: feature settings chỉ import models/, api/ và services/compliance.service.js của feature compliance."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/audit/**",
+                  "!#src/modules/administration/audit/models/**",
+                  "!#src/modules/administration/audit/api/**",
+                  "!#src/modules/administration/audit/services/audit.service.js"
+                ],
+                "message": "Luật 6: feature settings chỉ import models/, api/ và services/audit.service.js của feature audit."
+              },
+              {
+                "group": ["nestjs-cls", "@nestjs-cls/**"],
+                "message": "Luật 2: services/ không import nestjs-cls; đi qua Port."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/modules/administration/settings/admin/**",
+        "src/modules/administration/settings/storefront/**",
+        "src/modules/administration/settings/api/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "#src/security/authorization/permissions/permissions.guard.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "#src/security/authorization/permissions/permissions.decorator.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
+              },
+              {
+                "name": "#src/infrastructure/database/prisma.service.js",
+                "message": "Luật 4: admin/, storefront/, api/ không import PrismaService."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^\\.{1,2}(/|$)",
+                "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: administration chỉ import auth.module.js và services/auth.service.js của module auth."
+              },
+              {
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/services/cart.service.js"],
+                "message": "Luật 5: administration chỉ import cart.module.js và services/cart.service.js của module cart."
+              },
+              {
+                "group": ["#src/modules/catalog/**", "!#src/modules/catalog/catalog.module.js", "!#src/modules/catalog/services/catalog.service.js"],
+                "message": "Luật 5: administration chỉ import catalog.module.js và services/catalog.service.js của module catalog."
+              },
+              {
+                "group": [
+                  "#src/modules/checkout/**",
+                  "!#src/modules/checkout/checkout.module.js",
+                  "!#src/modules/checkout/services/checkout.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import checkout.module.js và services/checkout.service.js của module checkout."
+              },
+              {
+                "group": [
+                  "#src/modules/inventory/**",
+                  "!#src/modules/inventory/inventory.module.js",
+                  "!#src/modules/inventory/services/inventory.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import inventory.module.js và services/inventory.service.js của module inventory."
+              },
+              {
+                "group": ["#src/modules/payment/**", "!#src/modules/payment/payment.module.js", "!#src/modules/payment/services/payment.service.js"],
+                "message": "Luật 5: administration chỉ import payment.module.js và services/payment.service.js của module payment."
+              },
+              {
+                "group": [
+                  "#src/modules/user-profile/**",
+                  "!#src/modules/user-profile/user-profile.module.js",
+                  "!#src/modules/user-profile/services/user-profile.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import user-profile.module.js và services/user-profile.service.js của module user-profile."
+              },
+              {
+                "group": ["#src/modules/voucher/**", "!#src/modules/voucher/voucher.module.js", "!#src/modules/voucher/services/voucher.service.js"],
+                "message": "Luật 5: administration chỉ import voucher.module.js và services/voucher.service.js của module voucher."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/compliance/**",
+                  "!#src/modules/administration/compliance/models/**",
+                  "!#src/modules/administration/compliance/api/**",
+                  "!#src/modules/administration/compliance/services/compliance.service.js"
+                ],
+                "message": "Luật 6: feature settings chỉ import models/, api/ và services/compliance.service.js của feature compliance."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/audit/**",
+                  "!#src/modules/administration/audit/models/**",
+                  "!#src/modules/administration/audit/api/**",
+                  "!#src/modules/administration/audit/services/audit.service.js"
+                ],
+                "message": "Luật 6: feature settings chỉ import models/, api/ và services/audit.service.js của feature audit."
+              },
+              {
+                "group": ["#src/generated/**"],
+                "message": "Luật 4: admin/, storefront/, api/ không import Prisma generated."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/modules/administration/settings/utils/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "#src/security/authorization/permissions/permissions.guard.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "#src/security/authorization/permissions/permissions.decorator.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^\\.{1,2}(/|$)",
+                "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: administration chỉ import auth.module.js và services/auth.service.js của module auth."
+              },
+              {
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/services/cart.service.js"],
+                "message": "Luật 5: administration chỉ import cart.module.js và services/cart.service.js của module cart."
+              },
+              {
+                "group": ["#src/modules/catalog/**", "!#src/modules/catalog/catalog.module.js", "!#src/modules/catalog/services/catalog.service.js"],
+                "message": "Luật 5: administration chỉ import catalog.module.js và services/catalog.service.js của module catalog."
+              },
+              {
+                "group": [
+                  "#src/modules/checkout/**",
+                  "!#src/modules/checkout/checkout.module.js",
+                  "!#src/modules/checkout/services/checkout.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import checkout.module.js và services/checkout.service.js của module checkout."
+              },
+              {
+                "group": [
+                  "#src/modules/inventory/**",
+                  "!#src/modules/inventory/inventory.module.js",
+                  "!#src/modules/inventory/services/inventory.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import inventory.module.js và services/inventory.service.js của module inventory."
+              },
+              {
+                "group": ["#src/modules/payment/**", "!#src/modules/payment/payment.module.js", "!#src/modules/payment/services/payment.service.js"],
+                "message": "Luật 5: administration chỉ import payment.module.js và services/payment.service.js của module payment."
+              },
+              {
+                "group": [
+                  "#src/modules/user-profile/**",
+                  "!#src/modules/user-profile/user-profile.module.js",
+                  "!#src/modules/user-profile/services/user-profile.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import user-profile.module.js và services/user-profile.service.js của module user-profile."
+              },
+              {
+                "group": ["#src/modules/voucher/**", "!#src/modules/voucher/voucher.module.js", "!#src/modules/voucher/services/voucher.service.js"],
+                "message": "Luật 5: administration chỉ import voucher.module.js và services/voucher.service.js của module voucher."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/compliance/**",
+                  "!#src/modules/administration/compliance/models/**",
+                  "!#src/modules/administration/compliance/api/**",
+                  "!#src/modules/administration/compliance/services/compliance.service.js"
+                ],
+                "message": "Luật 6: feature settings chỉ import models/, api/ và services/compliance.service.js của feature compliance."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/audit/**",
+                  "!#src/modules/administration/audit/models/**",
+                  "!#src/modules/administration/audit/api/**",
+                  "!#src/modules/administration/audit/services/audit.service.js"
+                ],
+                "message": "Luật 6: feature settings chỉ import models/, api/ và services/audit.service.js của feature audit."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/settings/api/**",
+                  "#src/modules/administration/settings/admin/**",
+                  "#src/modules/administration/settings/storefront/**",
+                  "#src/modules/administration/settings/data/**"
+                ],
+                "message": "Luật 8: utils/ không import api/, admin/, storefront/ hay data/ của chính module (ADR 0029 luật 4)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/modules/administration/audit/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "#src/security/authorization/permissions/permissions.guard.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "#src/security/authorization/permissions/permissions.decorator.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^\\.{1,2}(/|$)",
+                "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: administration chỉ import auth.module.js và services/auth.service.js của module auth."
+              },
+              {
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/services/cart.service.js"],
+                "message": "Luật 5: administration chỉ import cart.module.js và services/cart.service.js của module cart."
+              },
+              {
+                "group": ["#src/modules/catalog/**", "!#src/modules/catalog/catalog.module.js", "!#src/modules/catalog/services/catalog.service.js"],
+                "message": "Luật 5: administration chỉ import catalog.module.js và services/catalog.service.js của module catalog."
+              },
+              {
+                "group": [
+                  "#src/modules/checkout/**",
+                  "!#src/modules/checkout/checkout.module.js",
+                  "!#src/modules/checkout/services/checkout.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import checkout.module.js và services/checkout.service.js của module checkout."
+              },
+              {
+                "group": [
+                  "#src/modules/inventory/**",
+                  "!#src/modules/inventory/inventory.module.js",
+                  "!#src/modules/inventory/services/inventory.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import inventory.module.js và services/inventory.service.js của module inventory."
+              },
+              {
+                "group": ["#src/modules/payment/**", "!#src/modules/payment/payment.module.js", "!#src/modules/payment/services/payment.service.js"],
+                "message": "Luật 5: administration chỉ import payment.module.js và services/payment.service.js của module payment."
+              },
+              {
+                "group": [
+                  "#src/modules/user-profile/**",
+                  "!#src/modules/user-profile/user-profile.module.js",
+                  "!#src/modules/user-profile/services/user-profile.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import user-profile.module.js và services/user-profile.service.js của module user-profile."
+              },
+              {
+                "group": ["#src/modules/voucher/**", "!#src/modules/voucher/voucher.module.js", "!#src/modules/voucher/services/voucher.service.js"],
+                "message": "Luật 5: administration chỉ import voucher.module.js và services/voucher.service.js của module voucher."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/compliance/**",
+                  "!#src/modules/administration/compliance/models/**",
+                  "!#src/modules/administration/compliance/api/**",
+                  "!#src/modules/administration/compliance/services/compliance.service.js"
+                ],
+                "message": "Luật 6: feature audit chỉ import models/, api/ và services/compliance.service.js của feature compliance."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/settings/**",
+                  "!#src/modules/administration/settings/models/**",
+                  "!#src/modules/administration/settings/api/**",
+                  "!#src/modules/administration/settings/services/settings.service.js"
+                ],
+                "message": "Luật 6: feature audit chỉ import models/, api/ và services/settings.service.js của feature settings."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/modules/administration/audit/models/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "#src/security/authorization/permissions/permissions.guard.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "#src/security/authorization/permissions/permissions.decorator.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
+              },
+              {
+                "name": "@nestjs/common",
+                "importNames": [
+                  "HttpException",
+                  "BadGatewayException",
+                  "BadRequestException",
+                  "ConflictException",
+                  "ForbiddenException",
+                  "GatewayTimeoutException",
+                  "GoneException",
+                  "HttpVersionNotSupportedException",
+                  "ImATeapotException",
+                  "InternalServerErrorException",
+                  "MethodNotAllowedException",
+                  "MisdirectedException",
+                  "NotAcceptableException",
+                  "NotFoundException",
+                  "NotImplementedException",
+                  "PayloadTooLargeException",
+                  "PreconditionFailedException",
+                  "RequestTimeoutException",
+                  "ServiceUnavailableException",
+                  "UnauthorizedException",
+                  "UnprocessableEntityException",
+                  "UnsupportedMediaTypeException"
+                ],
+                "message": "Luật 3: models/ và services/ ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^\\.{1,2}(/|$)",
+                "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: administration chỉ import auth.module.js và services/auth.service.js của module auth."
+              },
+              {
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/services/cart.service.js"],
+                "message": "Luật 5: administration chỉ import cart.module.js và services/cart.service.js của module cart."
+              },
+              {
+                "group": ["#src/modules/catalog/**", "!#src/modules/catalog/catalog.module.js", "!#src/modules/catalog/services/catalog.service.js"],
+                "message": "Luật 5: administration chỉ import catalog.module.js và services/catalog.service.js của module catalog."
+              },
+              {
+                "group": [
+                  "#src/modules/checkout/**",
+                  "!#src/modules/checkout/checkout.module.js",
+                  "!#src/modules/checkout/services/checkout.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import checkout.module.js và services/checkout.service.js của module checkout."
+              },
+              {
+                "group": [
+                  "#src/modules/inventory/**",
+                  "!#src/modules/inventory/inventory.module.js",
+                  "!#src/modules/inventory/services/inventory.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import inventory.module.js và services/inventory.service.js của module inventory."
+              },
+              {
+                "group": ["#src/modules/payment/**", "!#src/modules/payment/payment.module.js", "!#src/modules/payment/services/payment.service.js"],
+                "message": "Luật 5: administration chỉ import payment.module.js và services/payment.service.js của module payment."
+              },
+              {
+                "group": [
+                  "#src/modules/user-profile/**",
+                  "!#src/modules/user-profile/user-profile.module.js",
+                  "!#src/modules/user-profile/services/user-profile.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import user-profile.module.js và services/user-profile.service.js của module user-profile."
+              },
+              {
+                "group": ["#src/modules/voucher/**", "!#src/modules/voucher/voucher.module.js", "!#src/modules/voucher/services/voucher.service.js"],
+                "message": "Luật 5: administration chỉ import voucher.module.js và services/voucher.service.js của module voucher."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/compliance/**",
+                  "!#src/modules/administration/compliance/models/**",
+                  "!#src/modules/administration/compliance/api/**",
+                  "!#src/modules/administration/compliance/services/compliance.service.js"
+                ],
+                "message": "Luật 6: feature audit chỉ import models/, api/ và services/compliance.service.js của feature compliance."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/settings/**",
+                  "!#src/modules/administration/settings/models/**",
+                  "!#src/modules/administration/settings/api/**",
+                  "!#src/modules/administration/settings/services/settings.service.js"
+                ],
+                "message": "Luật 6: feature audit chỉ import models/, api/ và services/settings.service.js của feature settings."
+              },
+              {
+                "group": ["@nestjs/**", "#src/infrastructure/**", "#src/generated/**"],
+                "message": "Luật 1: models/ thuần, không import @nestjs, infrastructure hay generated."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/modules/administration/audit/services/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "#src/security/authorization/permissions/permissions.guard.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "#src/security/authorization/permissions/permissions.decorator.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
+              },
+              {
+                "name": "#src/infrastructure/database/prisma.service.js",
+                "message": "Luật 2: services/ không import PrismaService; đi qua Port."
+              },
+              {
+                "name": "@nestjs/common",
+                "importNames": [
+                  "HttpException",
+                  "BadGatewayException",
+                  "BadRequestException",
+                  "ConflictException",
+                  "ForbiddenException",
+                  "GatewayTimeoutException",
+                  "GoneException",
+                  "HttpVersionNotSupportedException",
+                  "ImATeapotException",
+                  "InternalServerErrorException",
+                  "MethodNotAllowedException",
+                  "MisdirectedException",
+                  "NotAcceptableException",
+                  "NotFoundException",
+                  "NotImplementedException",
+                  "PayloadTooLargeException",
+                  "PreconditionFailedException",
+                  "RequestTimeoutException",
+                  "ServiceUnavailableException",
+                  "UnauthorizedException",
+                  "UnprocessableEntityException",
+                  "UnsupportedMediaTypeException"
+                ],
+                "message": "Luật 3: models/ và services/ ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^\\.{1,2}(/|$)",
+                "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: administration chỉ import auth.module.js và services/auth.service.js của module auth."
+              },
+              {
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/services/cart.service.js"],
+                "message": "Luật 5: administration chỉ import cart.module.js và services/cart.service.js của module cart."
+              },
+              {
+                "group": ["#src/modules/catalog/**", "!#src/modules/catalog/catalog.module.js", "!#src/modules/catalog/services/catalog.service.js"],
+                "message": "Luật 5: administration chỉ import catalog.module.js và services/catalog.service.js của module catalog."
+              },
+              {
+                "group": [
+                  "#src/modules/checkout/**",
+                  "!#src/modules/checkout/checkout.module.js",
+                  "!#src/modules/checkout/services/checkout.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import checkout.module.js và services/checkout.service.js của module checkout."
+              },
+              {
+                "group": [
+                  "#src/modules/inventory/**",
+                  "!#src/modules/inventory/inventory.module.js",
+                  "!#src/modules/inventory/services/inventory.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import inventory.module.js và services/inventory.service.js của module inventory."
+              },
+              {
+                "group": ["#src/modules/payment/**", "!#src/modules/payment/payment.module.js", "!#src/modules/payment/services/payment.service.js"],
+                "message": "Luật 5: administration chỉ import payment.module.js và services/payment.service.js của module payment."
+              },
+              {
+                "group": [
+                  "#src/modules/user-profile/**",
+                  "!#src/modules/user-profile/user-profile.module.js",
+                  "!#src/modules/user-profile/services/user-profile.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import user-profile.module.js và services/user-profile.service.js của module user-profile."
+              },
+              {
+                "group": ["#src/modules/voucher/**", "!#src/modules/voucher/voucher.module.js", "!#src/modules/voucher/services/voucher.service.js"],
+                "message": "Luật 5: administration chỉ import voucher.module.js và services/voucher.service.js của module voucher."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/compliance/**",
+                  "!#src/modules/administration/compliance/models/**",
+                  "!#src/modules/administration/compliance/api/**",
+                  "!#src/modules/administration/compliance/services/compliance.service.js"
+                ],
+                "message": "Luật 6: feature audit chỉ import models/, api/ và services/compliance.service.js của feature compliance."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/settings/**",
+                  "!#src/modules/administration/settings/models/**",
+                  "!#src/modules/administration/settings/api/**",
+                  "!#src/modules/administration/settings/services/settings.service.js"
+                ],
+                "message": "Luật 6: feature audit chỉ import models/, api/ và services/settings.service.js của feature settings."
+              },
+              {
+                "group": ["#src/generated/**", "nestjs-cls", "@nestjs-cls/**"],
+                "message": "Luật 2: services/ không import Prisma generated hay nestjs-cls; đi qua Port."
+              },
+              {
+                "group": [
+                  "#src/infrastructure/**",
+                  "!#src/infrastructure/**/*.port.js",
+                  "#src/modules/administration/audit/data/**",
+                  "!#src/modules/administration/audit/data/**/*.port.js"
+                ],
+                "message": "Luật 2: services/ chỉ import port dùng chung (*.port.js) từ infrastructure/, không import adapter."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/modules/administration/audit/services/**/*.spec.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "#src/security/authorization/permissions/permissions.guard.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "#src/security/authorization/permissions/permissions.decorator.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
+              },
+              {
+                "name": "#src/infrastructure/database/prisma.service.js",
+                "message": "Luật 2: services/ không import PrismaService; đi qua Port."
+              },
+              {
+                "name": "@nestjs/common",
+                "importNames": [
+                  "HttpException",
+                  "BadGatewayException",
+                  "BadRequestException",
+                  "ConflictException",
+                  "ForbiddenException",
+                  "GatewayTimeoutException",
+                  "GoneException",
+                  "HttpVersionNotSupportedException",
+                  "ImATeapotException",
+                  "InternalServerErrorException",
+                  "MethodNotAllowedException",
+                  "MisdirectedException",
+                  "NotAcceptableException",
+                  "NotFoundException",
+                  "NotImplementedException",
+                  "PayloadTooLargeException",
+                  "PreconditionFailedException",
+                  "RequestTimeoutException",
+                  "ServiceUnavailableException",
+                  "UnauthorizedException",
+                  "UnprocessableEntityException",
+                  "UnsupportedMediaTypeException"
+                ],
+                "message": "Luật 3: models/ và services/ ném lỗi nghiệp vụ từ #src/common/errors, không ném HTTP exception."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^\\.{1,2}(/|$)",
+                "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: administration chỉ import auth.module.js và services/auth.service.js của module auth."
+              },
+              {
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/services/cart.service.js"],
+                "message": "Luật 5: administration chỉ import cart.module.js và services/cart.service.js của module cart."
+              },
+              {
+                "group": ["#src/modules/catalog/**", "!#src/modules/catalog/catalog.module.js", "!#src/modules/catalog/services/catalog.service.js"],
+                "message": "Luật 5: administration chỉ import catalog.module.js và services/catalog.service.js của module catalog."
+              },
+              {
+                "group": [
+                  "#src/modules/checkout/**",
+                  "!#src/modules/checkout/checkout.module.js",
+                  "!#src/modules/checkout/services/checkout.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import checkout.module.js và services/checkout.service.js của module checkout."
+              },
+              {
+                "group": [
+                  "#src/modules/inventory/**",
+                  "!#src/modules/inventory/inventory.module.js",
+                  "!#src/modules/inventory/services/inventory.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import inventory.module.js và services/inventory.service.js của module inventory."
+              },
+              {
+                "group": ["#src/modules/payment/**", "!#src/modules/payment/payment.module.js", "!#src/modules/payment/services/payment.service.js"],
+                "message": "Luật 5: administration chỉ import payment.module.js và services/payment.service.js của module payment."
+              },
+              {
+                "group": [
+                  "#src/modules/user-profile/**",
+                  "!#src/modules/user-profile/user-profile.module.js",
+                  "!#src/modules/user-profile/services/user-profile.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import user-profile.module.js và services/user-profile.service.js của module user-profile."
+              },
+              {
+                "group": ["#src/modules/voucher/**", "!#src/modules/voucher/voucher.module.js", "!#src/modules/voucher/services/voucher.service.js"],
+                "message": "Luật 5: administration chỉ import voucher.module.js và services/voucher.service.js của module voucher."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/compliance/**",
+                  "!#src/modules/administration/compliance/models/**",
+                  "!#src/modules/administration/compliance/api/**",
+                  "!#src/modules/administration/compliance/services/compliance.service.js"
+                ],
+                "message": "Luật 6: feature audit chỉ import models/, api/ và services/compliance.service.js của feature compliance."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/settings/**",
+                  "!#src/modules/administration/settings/models/**",
+                  "!#src/modules/administration/settings/api/**",
+                  "!#src/modules/administration/settings/services/settings.service.js"
+                ],
+                "message": "Luật 6: feature audit chỉ import models/, api/ và services/settings.service.js của feature settings."
+              },
+              {
+                "group": ["nestjs-cls", "@nestjs-cls/**"],
+                "message": "Luật 2: services/ không import nestjs-cls; đi qua Port."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/modules/administration/audit/admin/**",
+        "src/modules/administration/audit/storefront/**",
+        "src/modules/administration/audit/api/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "#src/security/authorization/permissions/permissions.guard.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "#src/security/authorization/permissions/permissions.decorator.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
+              },
+              {
+                "name": "#src/infrastructure/database/prisma.service.js",
+                "message": "Luật 4: admin/, storefront/, api/ không import PrismaService."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^\\.{1,2}(/|$)",
+                "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: administration chỉ import auth.module.js và services/auth.service.js của module auth."
+              },
+              {
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/services/cart.service.js"],
+                "message": "Luật 5: administration chỉ import cart.module.js và services/cart.service.js của module cart."
+              },
+              {
+                "group": ["#src/modules/catalog/**", "!#src/modules/catalog/catalog.module.js", "!#src/modules/catalog/services/catalog.service.js"],
+                "message": "Luật 5: administration chỉ import catalog.module.js và services/catalog.service.js của module catalog."
+              },
+              {
+                "group": [
+                  "#src/modules/checkout/**",
+                  "!#src/modules/checkout/checkout.module.js",
+                  "!#src/modules/checkout/services/checkout.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import checkout.module.js và services/checkout.service.js của module checkout."
+              },
+              {
+                "group": [
+                  "#src/modules/inventory/**",
+                  "!#src/modules/inventory/inventory.module.js",
+                  "!#src/modules/inventory/services/inventory.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import inventory.module.js và services/inventory.service.js của module inventory."
+              },
+              {
+                "group": ["#src/modules/payment/**", "!#src/modules/payment/payment.module.js", "!#src/modules/payment/services/payment.service.js"],
+                "message": "Luật 5: administration chỉ import payment.module.js và services/payment.service.js của module payment."
+              },
+              {
+                "group": [
+                  "#src/modules/user-profile/**",
+                  "!#src/modules/user-profile/user-profile.module.js",
+                  "!#src/modules/user-profile/services/user-profile.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import user-profile.module.js và services/user-profile.service.js của module user-profile."
+              },
+              {
+                "group": ["#src/modules/voucher/**", "!#src/modules/voucher/voucher.module.js", "!#src/modules/voucher/services/voucher.service.js"],
+                "message": "Luật 5: administration chỉ import voucher.module.js và services/voucher.service.js của module voucher."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/compliance/**",
+                  "!#src/modules/administration/compliance/models/**",
+                  "!#src/modules/administration/compliance/api/**",
+                  "!#src/modules/administration/compliance/services/compliance.service.js"
+                ],
+                "message": "Luật 6: feature audit chỉ import models/, api/ và services/compliance.service.js của feature compliance."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/settings/**",
+                  "!#src/modules/administration/settings/models/**",
+                  "!#src/modules/administration/settings/api/**",
+                  "!#src/modules/administration/settings/services/settings.service.js"
+                ],
+                "message": "Luật 6: feature audit chỉ import models/, api/ và services/settings.service.js của feature settings."
+              },
+              {
+                "group": ["#src/generated/**"],
+                "message": "Luật 4: admin/, storefront/, api/ không import Prisma generated."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/modules/administration/audit/utils/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "#src/security/authorization/permissions/permissions.guard.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "#src/security/authorization/permissions/permissions.decorator.js",
+                "message": "Dùng @Authorize(...) từ #src/security/authorization/permissions/authorize.decorator.js thay vì RequirePermissions/PermissionsGuard trực tiếp."
+              },
+              {
+                "name": "@nestjs/mapped-types",
+                "message": "R6: PartialType/OmitType/PickType phải import từ @nestjs/swagger."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^\\.{1,2}(/|$)",
+                "message": "Luật 7: không import tương đối; dùng alias #src/... (nếu không luật 5 và 6 bị lách)."
+              },
+              {
+                "group": ["#src/modules/auth/**", "!#src/modules/auth/auth.module.js", "!#src/modules/auth/services/auth.service.js"],
+                "message": "Luật 5: administration chỉ import auth.module.js và services/auth.service.js của module auth."
+              },
+              {
+                "group": ["#src/modules/cart/**", "!#src/modules/cart/cart.module.js", "!#src/modules/cart/services/cart.service.js"],
+                "message": "Luật 5: administration chỉ import cart.module.js và services/cart.service.js của module cart."
+              },
+              {
+                "group": ["#src/modules/catalog/**", "!#src/modules/catalog/catalog.module.js", "!#src/modules/catalog/services/catalog.service.js"],
+                "message": "Luật 5: administration chỉ import catalog.module.js và services/catalog.service.js của module catalog."
+              },
+              {
+                "group": [
+                  "#src/modules/checkout/**",
+                  "!#src/modules/checkout/checkout.module.js",
+                  "!#src/modules/checkout/services/checkout.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import checkout.module.js và services/checkout.service.js của module checkout."
+              },
+              {
+                "group": [
+                  "#src/modules/inventory/**",
+                  "!#src/modules/inventory/inventory.module.js",
+                  "!#src/modules/inventory/services/inventory.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import inventory.module.js và services/inventory.service.js của module inventory."
+              },
+              {
+                "group": ["#src/modules/payment/**", "!#src/modules/payment/payment.module.js", "!#src/modules/payment/services/payment.service.js"],
+                "message": "Luật 5: administration chỉ import payment.module.js và services/payment.service.js của module payment."
+              },
+              {
+                "group": [
+                  "#src/modules/user-profile/**",
+                  "!#src/modules/user-profile/user-profile.module.js",
+                  "!#src/modules/user-profile/services/user-profile.service.js"
+                ],
+                "message": "Luật 5: administration chỉ import user-profile.module.js và services/user-profile.service.js của module user-profile."
+              },
+              {
+                "group": ["#src/modules/voucher/**", "!#src/modules/voucher/voucher.module.js", "!#src/modules/voucher/services/voucher.service.js"],
+                "message": "Luật 5: administration chỉ import voucher.module.js và services/voucher.service.js của module voucher."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/compliance/**",
+                  "!#src/modules/administration/compliance/models/**",
+                  "!#src/modules/administration/compliance/api/**",
+                  "!#src/modules/administration/compliance/services/compliance.service.js"
+                ],
+                "message": "Luật 6: feature audit chỉ import models/, api/ và services/compliance.service.js của feature compliance."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/settings/**",
+                  "!#src/modules/administration/settings/models/**",
+                  "!#src/modules/administration/settings/api/**",
+                  "!#src/modules/administration/settings/services/settings.service.js"
+                ],
+                "message": "Luật 6: feature audit chỉ import models/, api/ và services/settings.service.js của feature settings."
+              },
+              {
+                "group": [
+                  "#src/modules/administration/audit/api/**",
+                  "#src/modules/administration/audit/admin/**",
+                  "#src/modules/administration/audit/storefront/**",
+                  "#src/modules/administration/audit/data/**"
                 ],
                 "message": "Luật 8: utils/ không import api/, admin/, storefront/ hay data/ của chính module (ADR 0029 luật 4)."
               }

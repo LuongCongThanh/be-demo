@@ -55,8 +55,8 @@ export class AdminVoucherController {
   })
   @ApiOkResponse({ type: VoucherResponseDto })
   @ApiErrorResponses(400, 401, 403, NOT_FOUND, [409, 'Field locked after first use'])
-  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateVoucherDto) {
-    return this.service.update(id, dto);
+  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateVoucherDto, @CurrentUser() user: JwtPayload) {
+    return this.service.update(id, dto, user.sub);
   }
 
   @Delete(':id')
@@ -65,7 +65,7 @@ export class AdminVoucherController {
   @ApiOperation({ summary: 'Delete an unused voucher; a used one can only be deactivated' })
   @ApiNoContentResponse()
   @ApiErrorResponses(400, 401, 403, NOT_FOUND, [409, 'Already used'])
-  remove(@Param('id', ParseUUIDPipe) id: string) {
-    return this.service.remove(id);
+  remove(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: JwtPayload) {
+    return this.service.remove(id, user.sub);
   }
 }

@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ConflictError, InvalidInputError, NotFoundError } from '#src/common/errors/business-errors.js';
+import { auditChanges, auditSnapshot } from '#src/common/utils/audit-changes.util.js';
+import { AuditLog, type AuditEntry } from '#src/infrastructure/audit/audit-log.port.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import { InventoryService } from '#src/modules/inventory/services/inventory.service.js';
 import { PricingService } from '#src/modules/catalog/pricing/services/pricing.service.js';
@@ -8,6 +10,7 @@ import { ProductRepository, type NewVariant } from '#src/modules/catalog/product
 import { AdminSuitService } from '#src/modules/catalog/product/services/admin-suit.service.js';
 import { ProductPublishStateService } from '#src/modules/catalog/product/services/product-publish-state.service.js';
 import type { ProductVariant, VariantStatus, VariantWithOptions } from '#src/modules/catalog/product/models/product.model.js';
+import { VARIANT_AUDIT_ENTITY, VARIANT_AUDIT_FIELDS } from '#src/modules/catalog/product/models/product-audit.js';
 
 export type CreateVariantInput = Omit<NewVariant, 'productId'>;
 export interface UpdateVariantInput {
@@ -26,9 +29,10 @@ export class AdminProductVariantService {
     private readonly transactionRunner: TransactionRunner,
     private readonly suits: AdminSuitService,
     private readonly publishState: ProductPublishStateService,
+    private readonly audit: AuditLog,
   ) {}
 
-  async createVariant(productId: string, dto: CreateVariantInput): Promise<VariantWithOptions> {
+  async createVariant(productId: string, dto: CreateVariantInput, actorUserId: string): Promise<VariantWithOptions> {
     await this.findProductOrThrow(productId);
     await this.assertSelectable(dto.sizeId, dto.colorId);
 
@@ -49,40 +53,56 @@ export class AdminProductVariantService {
       }
       const created = await this.products.createVariant({ ...dto, productId });
       await this.inventory.createEmptyLevel(created.id);
+      await this.recordAudit(actorUserId, 'variant.create', created.id, { after: auditSnapshot(created, VARIANT_AUDIT_FIELDS) });
       return created;
     });
   }
 
-  async updateVariant(productId: string, variantId: string, dto: UpdateVariantInput): Promise<VariantWithOptions> {
+  async updateVariant(productId: string, variantId: string, dto: UpdateVariantInput, actorUserId: string): Promise<VariantWithOptions> {
     const current = await this.findVariantOrThrow(productId, variantId);
     // where chỉ theo variantId: findVariantOrThrow() đã xác nhận đúng cặp
     // (variantId, productId) và không route nào đổi được productId của variant.
     const { price, status } = dto;
     const statusChanged = status !== undefined && status !== current.status;
-    if (price === undefined && !statusChanged) return this.products.updateVariant(variantId, dto);
 
     // Đổi trạng thái đi qua cùng đường khoá với setVariantStatus: BR-CAT-20.5 kiểm trên đúng dữ liệu sẽ ghi.
+    // Mọi lần sửa trong giao dịch để dòng audit cùng commit (ticket 89).
     return this.transactionRunner.run(async () => {
       if (statusChanged) await this.products.findById(productId, { lockForUpdate: true });
+      let before: ProductVariant = current;
       if (price !== undefined) {
-        await this.products.findVariant(productId, variantId, { lockForUpdate: true });
+        before = (await this.products.findVariant(productId, variantId, { lockForUpdate: true })) ?? current;
         await this.pricing.assertPriceAboveSalePrices(variantId, price, new Date());
       }
       const result = await this.products.updateVariant(variantId, dto);
       if (status === 'ARCHIVED' && statusChanged) await this.assertStillPublishable(productId);
+      await this.recordAudit(actorUserId, 'variant.update', variantId, auditChanges(before, result, VARIANT_AUDIT_FIELDS));
       return result;
     });
   }
 
-  async setVariantStatus(productId: string, variantId: string, status: VariantStatus): Promise<VariantWithOptions> {
+  async setVariantStatus(productId: string, variantId: string, status: VariantStatus, actorUserId: string): Promise<VariantWithOptions> {
     const variant = await this.findVariantOrThrow(productId, variantId);
-    if (variant.status === status) return this.products.findVariantWithOptions(variantId);
+    const action = status === 'ARCHIVED' ? 'variant.archive' : 'variant.unarchive';
     return this.transactionRunner.run(async () => {
-      await this.products.findById(productId, { lockForUpdate: true });
-      const result = await this.products.updateVariant(variantId, { status });
-      if (status === 'ARCHIVED') await this.assertStillPublishable(productId);
+      // Đã ở trạng thái đích: không ghi Biến thể, vẫn một dòng audit với diff rỗng (Q12).
+      const result =
+        variant.status === status ? await this.products.findVariantWithOptions(variantId) : await this.applyStatus(productId, variantId, status);
+      await this.recordAudit(actorUserId, action, variantId, auditChanges(variant, result, VARIANT_AUDIT_FIELDS));
       return result;
     });
+  }
+
+  private async applyStatus(productId: string, variantId: string, status: VariantStatus): Promise<VariantWithOptions> {
+    await this.products.findById(productId, { lockForUpdate: true });
+    const result = await this.products.updateVariant(variantId, { status });
+    if (status === 'ARCHIVED') await this.assertStillPublishable(productId);
+    return result;
+  }
+
+  /** Một dòng `audit_logs` cho Biến thể, trong giao dịch đang mở (ADR 0005, ticket 89). */
+  private recordAudit(actorUserId: string, action: string, entityId: string, changes: Pick<AuditEntry, 'before' | 'after'>): Promise<void> {
+    return this.audit.record({ actorUserId, action, entityType: VARIANT_AUDIT_ENTITY, entityId, ...changes });
   }
 
   /**

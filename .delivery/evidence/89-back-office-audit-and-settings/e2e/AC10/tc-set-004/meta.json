@@ -1,0 +1,11 @@
+{
+  "ac": "AC10",
+  "test": "TC-SET-004",
+  "title": "TC-SET-004: an Admin lists rows newest first and filters them by actor, entity and time window",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-22T06:39:45.809Z"
+}

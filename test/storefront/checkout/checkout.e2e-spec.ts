@@ -50,6 +50,8 @@ describe('Checkout — COD (e2e)', () => {
   });
 
   afterAll(async () => {
+    // TC-SET-007 sửa Cấu hình vận hành: xoá để spec sau đọc lại giá trị mặc định (FK `updated_by` → users).
+    await prisma.setting.deleteMany();
     const orders = await prisma.order.findMany({
       where: { contactPhone: { startsWith: '0999000' } },
       select: { id: true },
@@ -263,6 +265,25 @@ describe('Checkout — COD (e2e)', () => {
         awaiting: await prisma.awaitingDispatchItem.count({ where: { variantId } }),
       }).toEqual(before);
     }
+
+    it('TC-SET-007: a quote uses the fallback fee an Admin set; editing it after the quote makes placing 409', async () => {
+      const setFee = (value: number) =>
+        request(server()).patch('/api/v1/admin/settings/shipping.fallback_fee').set(auth(adminToken)).send({ value }).expect(200);
+      const variantId = await createVariant();
+      await setFee(45_000);
+
+      const quote = await createQuote(variantId);
+      expect(quote.total).toBe(345_000);
+
+      await setFee(40_000);
+      await expectRefused(quote.quoteId, variantId, 409);
+
+      const fresh = await createQuote(variantId);
+      expect(fresh.total).toBe(340_000);
+      await place().set('Idempotency-Key', `${IDEMPOTENCY_PREFIX}${randomUUID()}`).send({ quoteId: fresh.quoteId }).expect(201);
+      expect(await prisma.order.findUniqueOrThrow({ where: { quoteId: fresh.quoteId } })).toMatchObject({ shippingFee: BigInt(40_000) });
+      await prisma.setting.deleteMany();
+    });
 
     it('stock dropping below the quoted quantity after the quote is 409', async () => {
       const variantId = await createVariant();

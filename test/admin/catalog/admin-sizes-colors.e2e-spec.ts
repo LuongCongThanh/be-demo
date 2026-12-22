@@ -36,6 +36,8 @@ describe('Admin — sizes & colors (e2e)', () => {
     await prisma.category.deleteMany({ where: { name: { startsWith: NAME_PREFIX } } });
     await prisma.size.deleteMany({ where: { code: { startsWith: CODE_PREFIX } } });
     await prisma.color.deleteMany({ where: { code: { startsWith: CODE_PREFIX } } });
+    // Thao tác ghi back-office để lại audit với actor là user test; FK RESTRICT nên xoá audit trước (ticket 89).
+    await prisma.auditLog.deleteMany({ where: { actor: { email: { endsWith: TEST_EMAIL_DOMAIN } } } });
     await prisma.user.deleteMany({ where: { email: { endsWith: TEST_EMAIL_DOMAIN } } });
     await app.close();
   });
@@ -183,6 +185,41 @@ describe('Admin — sizes & colors (e2e)', () => {
       expect(publicSizes.body.map((s: { code: string }) => s.code)).not.toContain(size.body.code);
 
       await expect(prisma.size.delete({ where: { id: size.body.id } })).rejects.toMatchObject({ code: 'P2003' });
+    });
+  });
+
+  describe('ADR 0005: every Size and Color write leaves one audit row (ticket 89)', () => {
+    it('TC-AUD-008: creating and updating a size and a color each add one row naming the actor', async () => {
+      const admin = await prisma.user.findFirstOrThrow({ where: { email: { endsWith: TEST_EMAIL_DOMAIN }, role: 'ADMIN' } });
+      const size = await createSize({ code: code(), name: 'Audit S', sortOrder: 5 }).expect(201);
+      await request(server()).patch(`/api/v1/admin/sizes/${size.body.id}`).set(auth(adminToken)).send({ isHidden: true }).expect(200);
+      const color = await createColor({ code: code(), name: 'Audit C', hex: '#123456' }).expect(201);
+      await request(server()).patch(`/api/v1/admin/colors/${color.body.id}`).set(auth(adminToken)).send({ name: 'Audit C2' }).expect(200);
+
+      const rows = await prisma.auditLog.findMany({
+        where: { entityId: { in: [size.body.id, color.body.id] } },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      });
+      expect(rows.map(({ action, entityType }) => `${entityType}:${action}`)).toEqual([
+        'size:size.create',
+        'size:size.update',
+        'color:color.create',
+        'color:color.update',
+      ]);
+      expect(rows.every((row) => row.actorUserId === admin.id && typeof row.requestId === 'string')).toBe(true);
+      expect(rows[1]).toMatchObject({ before: { isHidden: false }, after: { isHidden: true } });
+      expect(rows[3]).toMatchObject({ before: { name: 'Audit C' }, after: { name: 'Audit C2' } });
+    });
+
+    it('TC-AUD-009: a duplicate code (409) and a STAFF write (403) add no row', async () => {
+      const c = code();
+      await createColor({ code: c, name: 'Dup', hex: '#000000' }).expect(201);
+      const before = await prisma.auditLog.count({ where: { entityType: 'color', actor: { email: { endsWith: TEST_EMAIL_DOMAIN } } } });
+
+      await createColor({ code: c, name: 'Dup 2', hex: '#000001' }).expect(409);
+      await createColor({ code: code(), name: 'Staff', hex: '#000002' }, staffToken).expect(403);
+
+      expect(await prisma.auditLog.count({ where: { entityType: 'color', actor: { email: { endsWith: TEST_EMAIL_DOMAIN } } } })).toBe(before);
     });
   });
 });

@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ConflictError, InvalidInputError, NotFoundError } from '#src/common/errors/business-errors.js';
+import { auditChanges, auditSnapshot } from '#src/common/utils/audit-changes.util.js';
+import { AuditLog, type AuditEntry } from '#src/infrastructure/audit/audit-log.port.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import { SalePriceRepository } from '#src/modules/catalog/pricing/services/contracts/sale-price.repository.js';
 import { priceAfterPercentOff, salePriceStatus } from '#src/modules/catalog/pricing/models/sale-price-status.js';
@@ -19,6 +21,10 @@ export interface UpdateSalePriceInput {
   endsAt?: Date;
 }
 
+/** `audit_logs.entity_type` của Giá khuyến mãi; mỗi Giá khuyến mãi tạo ra là một dòng (ticket 89, Q8). */
+const SALE_PRICE_AUDIT_ENTITY = 'sale-price';
+const SALE_PRICE_AUDIT_FIELDS = ['variantId', 'price', 'startsAt', 'endsAt'] as const satisfies readonly (keyof SalePrice)[];
+
 /** A start this far in the past is treated as "now" (form submit and clock skew), not rejected. */
 const START_GRACE_MS = 5 * 60_000;
 
@@ -32,6 +38,7 @@ export class AdminSalePriceService {
   constructor(
     private readonly salePrices: SalePriceRepository,
     private readonly transactionRunner: TransactionRunner,
+    private readonly audit: AuditLog,
   ) {}
 
   async listForProduct(productId: string): Promise<SalePriceView[]> {
@@ -75,14 +82,18 @@ export class AdminSalePriceService {
         throw new ConflictError(`${OVERLAP_MESSAGE}: ${[...new Set(overlapping)].join(', ')}`);
       }
 
-      return Promise.all(
+      const rows = await Promise.all(
         planned.map(({ variantId, price }) => this.salePrices.create({ variantId, price, startsAt, endsAt: dto.endsAt, createdById })),
       );
+      for (const row of rows) {
+        await this.recordAudit(createdById, 'sale-price.create', row.id, { after: auditSnapshot(row, SALE_PRICE_AUDIT_FIELDS) });
+      }
+      return rows;
     });
     return created.map((row) => toSalePriceView(row, now));
   }
 
-  async update(id: string, dto: UpdateSalePriceInput): Promise<SalePriceView> {
+  async update(id: string, dto: UpdateSalePriceInput, actorUserId: string): Promise<SalePriceView> {
     const current = await this.findOrThrow(id);
     const now = new Date();
     const status = salePriceStatus(current, now);
@@ -104,13 +115,15 @@ export class AdminSalePriceService {
       if (price >= variantPrice) {
         throw new InvalidInputError(`Sale price must be below the variant price ${Number(variantPrice)}`);
       }
-      return this.salePrices.update(id, { price, startsAt, endsAt });
+      const saved = await this.salePrices.update(id, { price, startsAt, endsAt });
+      await this.recordAudit(actorUserId, 'sale-price.update', id, auditChanges(current, saved, SALE_PRICE_AUDIT_FIELDS));
+      return saved;
     });
     return toSalePriceView(updated, now);
   }
 
   /** Kết thúc ngay một Giá khuyến mãi đang hiệu lực. */
-  async end(id: string): Promise<SalePriceView> {
+  async end(id: string, actorUserId: string): Promise<SalePriceView> {
     const current = await this.findOrThrow(id);
     const now = new Date();
     if (salePriceStatus(current, now) !== 'ACTIVE') throw new ConflictError('Only an active sale price can be ended');
@@ -119,18 +132,28 @@ export class AdminSalePriceService {
       const fresh = await this.salePrices.findById(id);
       if (!fresh) throw new NotFoundError(`Sale price #${id} not found`);
       if (salePriceStatus(fresh, now) !== 'ACTIVE') throw new ConflictError('Only an active sale price can be ended');
-      return this.salePrices.update(id, { endsAt: now });
+      const ended = await this.salePrices.update(id, { endsAt: now });
+      await this.recordAudit(actorUserId, 'sale-price.end', id, auditChanges(fresh, ended, ['endsAt']));
+      return ended;
     });
     return toSalePriceView(updated, now);
   }
 
   /** Chỉ xoá được Giá khuyến mãi chưa bắt đầu; cái đã bắt đầu là lịch sử. */
-  async remove(id: string): Promise<void> {
+  async remove(id: string, actorUserId: string): Promise<void> {
     const current = await this.findOrThrow(id);
     if (salePriceStatus(current, new Date()) !== 'UPCOMING') {
       throw new ConflictError('Only an upcoming sale price can be deleted');
     }
-    await this.salePrices.delete(id);
+    await this.transactionRunner.run(async () => {
+      await this.salePrices.delete(id);
+      await this.recordAudit(actorUserId, 'sale-price.delete', id, { before: auditSnapshot(current, SALE_PRICE_AUDIT_FIELDS) });
+    });
+  }
+
+  /** Một dòng `audit_logs` cho một Giá khuyến mãi, trong giao dịch đang mở. */
+  private recordAudit(actorUserId: string, action: string, entityId: string, changes: Pick<AuditEntry, 'before' | 'after'>): Promise<void> {
+    return this.audit.record({ actorUserId, action, entityType: SALE_PRICE_AUDIT_ENTITY, entityId, ...changes });
   }
 
   private async findOrThrow(id: string): Promise<SalePrice> {

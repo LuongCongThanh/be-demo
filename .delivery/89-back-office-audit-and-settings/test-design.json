@@ -1,0 +1,367 @@
+{
+  "acs": [
+    {
+      "id": "AC01",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "successful write"
+          ],
+          "invalid": [
+            "400 validation",
+            "403 missing permission",
+            "409 conflict",
+            "failure after record in the same transaction"
+          ]
+        }
+      },
+      "cases": [
+        "each Category, Category image and translation write route adds exactly one audit row naming the actor",
+        "a rejected Category write adds no audit row",
+        "a failure after the audit row is written rolls the audit row back with the change"
+      ]
+    },
+    {
+      "id": "AC02",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "product create/update/archive/unarchive",
+            "variant create/update/archive/unarchive",
+            "image create/update/delete"
+          ],
+          "invalid": [
+            "image presign",
+            "rejected product write"
+          ]
+        }
+      },
+      "cases": [
+        "each Product, Variant and Product image write adds one audit row with only the changed fields",
+        "presign and rejected writes add no audit row"
+      ]
+    },
+    {
+      "id": "AC03",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "size create/update",
+            "color create/update"
+          ],
+          "invalid": [
+            "duplicate code 409"
+          ]
+        }
+      },
+      "cases": [
+        "each Size and Color write adds one audit row",
+        "a duplicate Size or Color adds no audit row"
+      ]
+    },
+    {
+      "id": "AC04",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "sale price create/update/end/delete"
+          ],
+          "invalid": [
+            "overlapping window 409"
+          ]
+        }
+      },
+      "cases": [
+        "each Sale price write adds one audit row",
+        "a rejected Sale price write adds no audit row"
+      ]
+    },
+    {
+      "id": "AC05",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "voucher create/update/delete"
+          ],
+          "invalid": [
+            "duplicate code 409"
+          ]
+        }
+      },
+      "cases": [
+        "each Voucher write adds one audit row",
+        "a rejected Voucher write adds no audit row"
+      ]
+    },
+    {
+      "id": "AC06",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "enabling or disabling a Category language writes an audit row whose entity_id is the locale"
+      ]
+    },
+    {
+      "id": "AC07",
+      "traits": [
+        "endpoint-change"
+      ],
+      "layers": [
+        "service-contract"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "the generated OpenAPI keeps every existing operation unchanged and only adds the four new operations"
+      ]
+    },
+    {
+      "id": "AC08",
+      "traits": [
+        "endpoint-change"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "Admin views",
+            "Admin edits"
+          ],
+          "invalid": [
+            "Staff 403",
+            "Customer 403",
+            "no token 401"
+          ]
+        }
+      },
+      "cases": [
+        "an Admin sees the three settings, with the current defaults before any edit, and edits one",
+        "a Staff member or Customer is refused 403"
+      ]
+    },
+    {
+      "id": "AC09",
+      "traits": [
+        "endpoint-change"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "after an edit the settings history shows the previous and new value, the actor and the time, newest first"
+      ]
+    },
+    {
+      "id": "AC10",
+      "traits": [
+        "endpoint-change"
+      ],
+      "layers": [
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "no filter",
+            "actorUserId",
+            "entityType and entityId",
+            "from and to window"
+          ],
+          "invalid": [
+            "actorUserId not a UUID",
+            "from not a date",
+            "Staff caller"
+          ]
+        }
+      },
+      "cases": [
+        "an Admin lists audit rows newest first and filters them by actor, entity and time",
+        "reading audit logs adds no audit row",
+        "a Staff member is refused 403 and bad filters are 400"
+      ]
+    },
+    {
+      "id": "AC11",
+      "traits": [
+        "business-rule",
+        "workflow"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "state-transition"
+      ],
+      "techniqueChecks": {
+        "state-transition": {
+          "valid": [
+            {
+              "from": "quote made after the edit",
+              "event": "place COD order",
+              "to": "PLACED",
+              "outcome": "order uses the new values"
+            }
+          ],
+          "invalid": [
+            {
+              "from": "quote made before the edit",
+              "event": "place COD order",
+              "outcome": "409, request a new quote"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "a quote uses the configured fallback fee, free shipping threshold and COD limit",
+        "a quote made before a settings edit that changes its result cannot be placed (409)"
+      ]
+    },
+    {
+      "id": "AC12",
+      "traits": [
+        "validation",
+        "numeric-boundary"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "boundary-value",
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "boundary-value": [
+          {
+            "variable": "value",
+            "points": [
+              "-1",
+              "0",
+              "1",
+              "MAX_SAFE_INTEGER",
+              "MAX_SAFE_INTEGER+1"
+            ]
+          }
+        ],
+        "equivalence-partition": {
+          "valid": [
+            "shipping.fallback_fee",
+            "shipping.free_threshold",
+            "cod.max_order_total"
+          ],
+          "invalid": [
+            "hold.minutes",
+            "company.name",
+            "non-integer value"
+          ]
+        }
+      },
+      "cases": [
+        "only the three settings keys can be edited; any other key is 400",
+        "a negative, fractional or unsafe value is 400"
+      ]
+    },
+    {
+      "id": "AC13",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "fabric create/update/delete/image",
+            "style option create/update/delete/image",
+            "size chart row upsert/delete",
+            "suit components set",
+            "product fabrics set"
+          ],
+          "invalid": [
+            "image presign",
+            "rejected write"
+          ]
+        }
+      },
+      "cases": [
+        "each Fabric, Style option, Size chart, Suit and Product fabric write adds one audit row",
+        "presign and rejected writes add no audit row"
+      ]
+    }
+  ]
+}

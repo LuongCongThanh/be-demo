@@ -4,7 +4,8 @@ import { CatalogService } from '#src/modules/catalog/services/catalog.service.js
 import { InventoryService } from '#src/modules/inventory/services/inventory.service.js';
 import { VoucherService } from '#src/modules/voucher/services/voucher.service.js';
 import { safeAmount } from '#src/modules/checkout/models/checkout-input.js';
-import { calculateShippingFee, calculateVoucherDiscount, DEFAULT_SHIPPING_FEE, fingerprint } from '#src/modules/checkout/models/checkout-pricing.js';
+import { calculateShippingFee, calculateVoucherDiscount, fingerprint } from '#src/modules/checkout/models/checkout-pricing.js';
+import { CheckoutSettings } from '#src/modules/checkout/services/contracts/checkout-settings.port.js';
 import type { CheckoutCalculation, CheckoutInput, CheckoutLine, CheckoutVoucher } from '#src/modules/checkout/models/checkout.model.js';
 
 /**
@@ -20,6 +21,7 @@ export class CheckoutCalculatorService {
     private readonly catalog: CatalogService,
     private readonly inventory: InventoryService,
     private readonly vouchers: VoucherService,
+    private readonly settings: CheckoutSettings,
   ) {}
 
   async calculate(input: CheckoutInput, userId: string, now: Date, step: CheckoutStep): Promise<CheckoutCalculation> {
@@ -64,13 +66,15 @@ export class CheckoutCalculatorService {
     const subtotal = safeAmount(lines.reduce((sum, line) => sum + BigInt(line.lineTotal), 0n));
     const voucher = await this.findVoucher(input, userId, subtotal, now, placement);
     const discount = calculateVoucherDiscount(subtotal, voucher);
-    const shippingFee = calculateShippingFee(subtotal, discount, DEFAULT_SHIPPING_FEE);
+    // Cấu hình vận hành đọc mỗi lần (Ticket 89 AC11): giá trị thuộc kết quả nên đổi cấu hình làm lệch fingerprint (409).
+    const { shippingFallbackFee, freeShippingThreshold, codMaxOrderTotal: codLimit } = await this.settings.getOperationalSettings();
+    const shippingFee = calculateShippingFee(subtotal, discount, shippingFallbackFee, freeShippingThreshold);
     const total = safeAmount(BigInt(subtotal) - BigInt(discount) + BigInt(shippingFee));
     const totalWeightGrams = lines.reduce((sum, line) => sum + line.weightGrams * line.quantity, 0);
     if (totalWeightGrams > 2_147_483_647) {
       throw new InvalidInputError('Total shipment weight exceeds the supported range');
     }
-    const result = { lines, voucher, subtotal, discount, shippingFee, shippingFeeFallback: true as const, total };
+    const result = { lines, voucher, subtotal, discount, shippingFee, shippingFeeFallback: true as const, total, codLimit };
     return {
       ...result,
       totalWeightGrams,

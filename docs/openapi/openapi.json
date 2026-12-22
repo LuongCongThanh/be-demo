@@ -375,6 +375,68 @@
         ],
         "type": "object"
       },
+      "AuditLogResponseDto": {
+        "properties": {
+          "action": {
+            "example": "product.update",
+            "type": "string"
+          },
+          "actorUserId": {
+            "description": "null for writes made outside the HTTP API (CLI)",
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "after": {
+            "description": "Changed fields after the write; the whole record on create",
+            "nullable": true,
+            "type": "object"
+          },
+          "before": {
+            "description": "Changed fields before the write; the whole record on delete",
+            "nullable": true,
+            "type": "object"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "entityId": {
+            "description": "A uuid, a locale or a setting key",
+            "example": "3f8b5c1e-2d4a-4b6c-9e7f-1a2b3c4d5e6f",
+            "type": "string"
+          },
+          "entityType": {
+            "example": "product",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "reason": {
+            "nullable": true,
+            "type": "string"
+          },
+          "requestId": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "actorUserId",
+          "action",
+          "entityType",
+          "entityId",
+          "before",
+          "after",
+          "reason",
+          "requestId",
+          "createdAt"
+        ],
+        "type": "object"
+      },
       "AuthUserResponseDto": {
         "properties": {
           "email": {
@@ -2673,6 +2735,24 @@
         ],
         "type": "object"
       },
+      "PaginatedAuditLogsResponseDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/AuditLogResponseDto"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
       "PaginatedBuyerOrdersResponseDto": {
         "properties": {
           "data": {
@@ -2799,6 +2879,24 @@
         ],
         "type": "object"
       },
+      "PaginatedSettingChangesResponseDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/SettingChangeDto"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
       "PaginatedStaffResponseDto": {
         "properties": {
           "data": {
@@ -2907,7 +3005,10 @@
           "ADMINISTRATION_INTERNAL_ACCOUNT_VIEW",
           "ADMINISTRATION_INTERNAL_ACCOUNT_MANAGE",
           "ADMINISTRATION_CUSTOMER_ACCOUNT_VIEW",
-          "ADMINISTRATION_CUSTOMER_ACCOUNT_MANAGE"
+          "ADMINISTRATION_CUSTOMER_ACCOUNT_MANAGE",
+          "ADMINISTRATION_SETTINGS_VIEW",
+          "ADMINISTRATION_SETTINGS_MANAGE",
+          "ADMINISTRATION_AUDIT_LOG_VIEW"
         ],
         "type": "string"
       },
@@ -3796,6 +3897,80 @@
         },
         "required": [
           "productIds"
+        ],
+        "type": "object"
+      },
+      "SettingChangeDto": {
+        "properties": {
+          "actorUserId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "after": {
+            "description": "null when the edit kept the same value",
+            "example": 800000,
+            "nullable": true,
+            "type": "number"
+          },
+          "before": {
+            "description": "null when the edit kept the same value",
+            "example": 500000,
+            "nullable": true,
+            "type": "number"
+          },
+          "changedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "key": {
+            "example": "shipping.free_threshold",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "before",
+          "after",
+          "actorUserId",
+          "changedAt"
+        ],
+        "type": "object"
+      },
+      "SettingResponseDto": {
+        "properties": {
+          "key": {
+            "enum": [
+              "shipping.fallback_fee",
+              "shipping.free_threshold",
+              "cod.max_order_total"
+            ],
+            "example": "shipping.free_threshold",
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "null while the value is the default",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "updatedBy": {
+            "description": "Admin who edited it last; null while the value is the default",
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "value": {
+            "description": "Whole VND; the default until an Admin edits it",
+            "example": 500000,
+            "type": "number"
+          }
+        },
+        "required": [
+          "key",
+          "value",
+          "updatedAt",
+          "updatedBy"
         ],
         "type": "object"
       },
@@ -4887,6 +5062,21 @@
         },
         "type": "object"
       },
+      "UpdateSettingDto": {
+        "properties": {
+          "value": {
+            "description": "Whole VND, 0 or more",
+            "example": 800000,
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "value"
+        ],
+        "type": "object"
+      },
       "UpdateSizeDto": {
         "properties": {
           "isHidden": {
@@ -5231,6 +5421,150 @@
   },
   "openapi": "3.0.0",
   "paths": {
+    "/api/v1/admin/audit-logs": {
+      "get": {
+        "operationId": "AdminAuditLogsController_list_v1",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "example": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "example": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Rows written by this account",
+            "in": "query",
+            "name": "actorUserId",
+            "required": false,
+            "schema": {
+              "example": "3f8b5c1e-2d4a-4b6c-9e7f-1a2b3c4d5e6f",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Exact entity type, e.g. product, variant, category, voucher, setting",
+            "in": "query",
+            "name": "entityType",
+            "required": false,
+            "schema": {
+              "example": "product",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Exact entity id: a uuid, a locale or a setting key",
+            "in": "query",
+            "name": "entityId",
+            "required": false,
+            "schema": {
+              "example": "shipping.free_threshold",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Inclusive start of createdAt",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "example": "2026-12-01T00:00:00.000Z",
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Exclusive end of createdAt",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "example": "2027-01-01T00:00:00.000Z",
+              "format": "date-time",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedAuditLogsResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List back-office writes newest first, filtered by actor, entity type and id, and a createdAt window",
+        "tags": [
+          "Admin CMS — Audit logs"
+        ]
+      }
+    },
     "/api/v1/admin/categories": {
       "get": {
         "operationId": "AdminCategoryController_findAll_v1",
@@ -12195,6 +12529,243 @@
         ]
       }
     },
+    "/api/v1/admin/settings": {
+      "get": {
+        "operationId": "AdminSettingsController_list_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SettingResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the fallback shipping fee, free shipping threshold and COD limit, each at its default until edited",
+        "tags": [
+          "Admin CMS — Settings"
+        ]
+      }
+    },
+    "/api/v1/admin/settings/history": {
+      "get": {
+        "operationId": "AdminSettingsController_history_v1",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "example": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "example": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedSettingChangesResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List settings edits newest first, with the value before and after, the Admin and the time",
+        "tags": [
+          "Admin CMS — Settings"
+        ]
+      }
+    },
+    "/api/v1/admin/settings/{key}": {
+      "patch": {
+        "operationId": "AdminSettingsController_update_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSettingDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Unknown setting key, or a value that is not a whole number of VND from 0"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set one setting; it applies to checkout quotes made afterwards, older quotes are refused 409 when placed",
+        "tags": [
+          "Admin CMS — Settings"
+        ]
+      }
+    },
     "/api/v1/admin/size-charts/{garmentType}/{gender}": {
       "get": {
         "operationId": "AdminSizeChartController_getChart_v1",
@@ -16660,6 +17231,14 @@
     {
       "description": "Back-office stock per Variant, movement ledger, adjustments and stock counts (needs OPERATIONS_INVENTORY_VIEW to read, OPERATIONS_INVENTORY_MANAGE to change)",
       "name": "Inventory"
+    },
+    {
+      "description": "Operational settings: fallback shipping fee, free shipping threshold and COD limit; every edit audited, history newest first (needs ADMINISTRATION_SETTINGS_VIEW to read, ADMINISTRATION_SETTINGS_MANAGE to change)",
+      "name": "Admin CMS — Settings"
+    },
+    {
+      "description": "Back-office write log: who changed what, before and after, filtered by actor, entity and time (needs ADMINISTRATION_AUDIT_LOG_VIEW)",
+      "name": "Admin CMS — Audit logs"
     },
     {
       "description": "Liveness/readiness probes — public, readiness depends on Postgres only",

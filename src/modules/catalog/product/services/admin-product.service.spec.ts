@@ -1,6 +1,6 @@
 import { ConflictError, InvalidInputError, NotFoundError } from '#src/common/errors/business-errors.js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ProductResponseServices } from '#src/modules/catalog/product/testing/product-response-services.js';
+import { PRODUCT_TEST_ACTOR, type ProductResponseServices } from '#src/modules/catalog/product/testing/product-response-services.js';
 import { productTestServices } from '#src/modules/catalog/product/testing/product-test-services.js';
 
 describe('AdminProductService', () => {
@@ -163,5 +163,154 @@ describe('AdminProductService', () => {
       await expect(service.update('p1', { name: '!!!' })).rejects.toThrow(InvalidInputError);
       expect(prismaMock.product.update).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe('ADR 0005: every Product and Variant write is audited (ticket 89)', () => {
+  const product = (over: Record<string, unknown> = {}) => ({
+    id: 'p1',
+    categoryId: 'cat-1',
+    name: 'Áo',
+    slug: 'ao',
+    description: null,
+    weightGrams: 250,
+    gender: 'MEN',
+    garmentType: null,
+    fit: null,
+    status: 'DRAFT',
+    readyToWearEnabled: true,
+    bespokeEnabled: false,
+    bespokePriceFrom: null,
+    publishedAt: null,
+    ...over,
+  });
+  const variant = (over: Record<string, unknown> = {}) => ({
+    id: 'v1',
+    productId: 'p1',
+    sku: 'AO-M',
+    sizeId: 's1',
+    colorId: 'c1',
+    price: 100000n,
+    status: 'ACTIVE',
+    size: { id: 's1', code: 'M', name: 'M' },
+    color: { id: 'c1', code: 'WHT', name: 'Trắng', hex: '#FFFFFF' },
+    ...over,
+  });
+
+  function setup() {
+    const prisma = {
+      category: { findUnique: vi.fn().mockResolvedValue({ id: 'cat-1' }), count: vi.fn().mockResolvedValue(0) },
+      product: { findUnique: vi.fn(), create: vi.fn(), update: vi.fn(), count: vi.fn() },
+      productVariant: { findUnique: vi.fn().mockResolvedValue(null), findFirst: vi.fn(), create: vi.fn(), update: vi.fn(), count: vi.fn() },
+      productImage: { findMany: vi.fn().mockResolvedValue([]) },
+      productFabric: { count: vi.fn().mockResolvedValue(0) },
+      suitComponent: { count: vi.fn().mockResolvedValue(0), findMany: vi.fn().mockResolvedValue([]) },
+      inventory: { create: vi.fn() },
+      size: { findUnique: vi.fn().mockResolvedValue({ id: 's1', isHidden: false }) },
+      color: { findUnique: vi.fn().mockResolvedValue({ id: 'c1', isHidden: false }) },
+      $queryRaw: vi.fn().mockResolvedValue([]),
+      $transaction: vi.fn(),
+    };
+    prisma.$transaction.mockImplementation((callback: (tx: unknown) => unknown) => callback(prisma));
+    return { prisma, ...productTestServices(prisma) };
+  }
+
+  it('create records the new Product with the actor', async () => {
+    const h = setup();
+    h.prisma.product.findUnique.mockResolvedValue(null);
+    h.prisma.product.create.mockResolvedValue(product());
+
+    await h.admin.create({ name: 'Áo', categoryId: 'cat-1', weightGrams: 250, gender: 'MEN' });
+
+    expect(h.audit.entries).toEqual([
+      expect.objectContaining({ actorUserId: PRODUCT_TEST_ACTOR, action: 'product.create', entityType: 'product', entityId: 'p1' }),
+    ]);
+    expect(h.audit.entries[0].after).toMatchObject({ name: 'Áo', slug: 'ao', status: 'DRAFT', categoryId: 'cat-1' });
+  });
+
+  it('update records only the changed fields', async () => {
+    const h = setup();
+    h.prisma.product.findUnique.mockResolvedValue(product());
+    h.prisma.product.update.mockResolvedValue(product({ description: 'Vải lanh' }));
+
+    await h.admin.update('p1', { description: 'Vải lanh' });
+
+    expect(h.audit.entries).toEqual([
+      expect.objectContaining({ action: 'product.update', entityId: 'p1', before: { description: null }, after: { description: 'Vải lanh' } }),
+    ]);
+  });
+
+  it('archive records the status change; archiving an ARCHIVED product still records one row with empty changes (Q12)', async () => {
+    const h = setup();
+    h.prisma.product.findUnique.mockResolvedValueOnce(product()).mockResolvedValue(product({ status: 'ARCHIVED' }));
+    h.prisma.product.update.mockResolvedValue(product({ status: 'ARCHIVED' }));
+
+    await h.admin.archive('p1');
+    await h.admin.archive('p1');
+
+    expect(h.audit.entries.map(({ action, before, after }) => ({ action, before, after }))).toEqual([
+      { action: 'product.archive', before: { status: 'DRAFT' }, after: { status: 'ARCHIVED' } },
+      { action: 'product.archive', before: {}, after: {} },
+    ]);
+  });
+
+  it('a rejected Product write (404, 400) records nothing', async () => {
+    const h = setup();
+    h.prisma.product.findUnique
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce(product())
+      .mockResolvedValue(product({ status: 'ACTIVE' }));
+
+    await expect(h.admin.archive('missing')).rejects.toThrow(NotFoundError);
+    await expect(h.admin.unarchive('p1')).rejects.toThrow(InvalidInputError);
+    await expect(h.admin.update('p1', { status: 'DRAFT' })).rejects.toThrow(InvalidInputError);
+    expect(h.audit.entries).toEqual([]);
+  });
+
+  it('variant create, price change and archive each record one row on the variant', async () => {
+    const h = setup();
+    h.prisma.product.findUnique.mockResolvedValue(product());
+    h.prisma.productVariant.create.mockResolvedValue(variant());
+    h.prisma.productVariant.findFirst.mockResolvedValue(variant());
+    h.prisma.productVariant.update.mockResolvedValueOnce(variant({ price: 120000n })).mockResolvedValueOnce(variant({ status: 'ARCHIVED' }));
+
+    await h.variants.createVariant('p1', { sku: 'AO-M', sizeId: 's1', colorId: 'c1', price: 100000 });
+    await h.variants.updateVariant('p1', 'v1', { price: 120000 });
+    await h.variants.setVariantStatus('p1', 'v1', 'ARCHIVED');
+
+    expect(h.audit.entries.map(({ action, entityType, entityId, before, after }) => ({ action, entityType, entityId, before, after }))).toEqual([
+      expect.objectContaining({ action: 'variant.create', entityType: 'variant', entityId: 'v1' }),
+      { action: 'variant.update', entityType: 'variant', entityId: 'v1', before: { price: 100000 }, after: { price: 120000 } },
+      { action: 'variant.archive', entityType: 'variant', entityId: 'v1', before: { status: 'ACTIVE' }, after: { status: 'ARCHIVED' } },
+    ]);
+    expect(h.audit.entries[0].after).toMatchObject({ sku: 'AO-M', price: 100000, status: 'ACTIVE' });
+  });
+
+  it('variant unarchive records one variant.unarchive row with the status change', async () => {
+    const h = setup();
+    h.prisma.product.findUnique.mockResolvedValue(product());
+    h.prisma.productVariant.findFirst.mockResolvedValue(variant({ status: 'ARCHIVED' }));
+    h.prisma.productVariant.update.mockResolvedValue(variant());
+
+    await h.variants.setVariantStatus('p1', 'v1', 'ACTIVE');
+
+    expect(h.audit.entries).toEqual([
+      expect.objectContaining({
+        action: 'variant.unarchive',
+        entityType: 'variant',
+        entityId: 'v1',
+        before: { status: 'ARCHIVED' },
+        after: { status: 'ACTIVE' },
+      }),
+    ]);
+  });
+
+  it('a duplicate SKU (409) records nothing', async () => {
+    const h = setup();
+    h.prisma.product.findUnique.mockResolvedValue(product());
+    h.prisma.productVariant.findUnique.mockResolvedValueOnce({ id: 'other' });
+
+    await expect(h.variants.createVariant('p1', { sku: 'AO-M', sizeId: 's1', colorId: 'c1', price: 100000 })).rejects.toThrow(ConflictError);
+    expect(h.audit.entries).toEqual([]);
   });
 });

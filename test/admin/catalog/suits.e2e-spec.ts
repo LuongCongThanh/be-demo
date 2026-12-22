@@ -228,4 +228,25 @@ describe('Admin — suits linking jacket, trousers and waistcoat (e2e)', () => {
       expect(detail.body.suitComponents).toEqual([]);
     });
   });
+
+  describe('audit (ADR 0005, ticket 89)', () => {
+    /** Các dòng audit của một bản ghi, theo thứ tự ghi. */
+    const auditRows = (entityId: string) => prisma.auditLog.findMany({ where: { entityId }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] });
+    const adminId = async () => (await prisma.user.findFirstOrThrow({ where: { email: { endsWith: EMAIL_DOMAIN }, role: 'ADMIN' } })).id;
+
+    it('TC-AUD-017: replacing the components adds one row on the suit; a refused list adds none', async () => {
+      const { jacket, trousers } = await sellableParts();
+      const suitId = await catalog.suit();
+      await catalog.linkSuit(suitId, [jacket.productId]).expect(200);
+      await catalog.linkSuit(suitId, [trousers.productId, jacket.productId]).expect(200);
+      await catalog.linkSuit(suitId, [suitId]).expect(400);
+
+      const rows = (await auditRows(suitId)).filter(({ action }) => action === 'suit.components-set');
+      expect(rows).toHaveLength(2);
+      const actor = await adminId();
+      expect(rows.every((row) => row.entityType === 'product' && row.actorUserId === actor)).toBe(true);
+      expect(rows[0]).toMatchObject({ before: { componentIds: [] }, after: { componentIds: [jacket.productId] } });
+      expect(rows[1]).toMatchObject({ after: { componentIds: [jacket.productId, trousers.productId].sort() } });
+    });
+  });
 });

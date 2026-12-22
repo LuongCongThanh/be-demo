@@ -261,4 +261,48 @@ describe('Sale Prices — Back-office (e2e)', () => {
       expect((await prisma.productVariant.findUniqueOrThrow({ where: { id: upcoming } })).price).toBe(200_000n);
     });
   });
+
+  describe('audit (ADR 0005, ticket 89)', () => {
+    /** Các dòng audit của một bản ghi, theo thứ tự ghi. */
+    const auditRows = (entityId: string) => prisma.auditLog.findMany({ where: { entityId }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] });
+
+    it('TC-AUD-010: create (one row per sale price), update, end and delete each add a row naming the actor', async () => {
+      const { productId, variantIds } = await product(300_000, 250_000);
+      const created = (await create(productId, { variantIds, price: 200_000, startsAt: iso(DAY), endsAt: iso(2 * DAY) }).expect(201)).body as Sale[];
+      const [upcoming, other] = created as [Sale, Sale];
+      await request(server()).patch(`/api/v1/admin/sale-prices/${upcoming.id}`).set(as(admin)).send({ price: 190_000 }).expect(200);
+      await request(server()).delete(`/api/v1/admin/sale-prices/${upcoming.id}`).set(as(admin)).expect(204);
+      const active = await sale(productId, variantIds[1] as string, { endsAt: iso(HOUR) });
+      await request(server()).post(`/api/v1/admin/sale-prices/${active.id}/end`).set(as(admin)).expect(200);
+
+      const rows = [...(await auditRows(upcoming.id)), ...(await auditRows(other.id)), ...(await auditRows(active.id))];
+      expect(rows.map(({ entityType, action }) => `${entityType}:${action}`)).toEqual([
+        'sale-price:sale-price.create',
+        'sale-price:sale-price.update',
+        'sale-price:sale-price.delete',
+        'sale-price:sale-price.create',
+        'sale-price:sale-price.create',
+        'sale-price:sale-price.end',
+      ]);
+      expect(rows.every((row) => row.actorUserId === admin.id && typeof row.requestId === 'string')).toBe(true);
+      expect(rows[1]).toMatchObject({ before: { price: 200_000 }, after: { price: 190_000 } });
+      // Thứ tự Giá khuyến mãi trong response tạo không cố định: so với Biến thể của chính bản ghi bị xoá.
+      expect(rows[2]).toMatchObject({ before: { variantId: upcoming.variantId, price: 190_000 } });
+      expect(rows[5]).toMatchObject({ before: { endsAt: active.endsAt } });
+    });
+
+    it('TC-AUD-011: an overlapping period (409) and a Staff write (403) add no row', async () => {
+      const { productId, variantIds } = await product(300_000);
+      const variantId = variantIds[0] as string;
+      await sale(productId, variantId, { startsAt: iso(DAY), endsAt: iso(3 * DAY) });
+      const count = () => prisma.auditLog.count({ where: { entityType: 'sale-price', actorUserId: admin.id } });
+      const before = await count();
+
+      await create(productId, { variantIds: [variantId], price: 150_000, startsAt: iso(2 * DAY), endsAt: iso(4 * DAY) }).expect(409);
+      await create(productId, { variantIds: [variantId], price: 150_000, startsAt: iso(5 * DAY), endsAt: iso(6 * DAY) }, staff).expect(403);
+
+      expect(await count()).toBe(before);
+      expect(await prisma.auditLog.count({ where: { actorUserId: staff.id } })).toBe(0);
+    });
+  });
 });

@@ -65,3 +65,11 @@
   Windows command line (8191) overflowed; the ticket commit was split in three. Fix: add
   `--max-arg-length 7000` to `.husky/pre-commit` (needs its own chore PR).
 - First evidence map used TC ids again (0 rows). Fix: generate it from the runner JSON at plan time.
+
+## 89-back-office-audit-and-settings (2026-12-22, full, 6 slices)
+- pre-commit overflowed the Windows command line again (164 paths, lint-staged); committed in two
+  batches then amend. Same fix as 53: `--max-arg-length` in `.husky/pre-commit` (chore PR).
+- Moving `@ApiOperation` into an `applyDecorators` helper turned `swagger:check` R8 red only at
+  the final gate. Fix: keep `@ApiOperation` and the typed success response on the route.
+- Evidence map wrote the swagger step as `"AC07": "step:…"`; dt reads `"step:<name>": "<AC>"`.
+- oxlint finds no file in a slice of only `.json`/`.md`: run that slice gate without `--files`.

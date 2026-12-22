@@ -94,4 +94,45 @@ describe('Admin — lapel and collar styles (e2e)', () => {
     await create('lapel-styles', 'staff', staffToken).expect(403);
     await request(server()).post('/api/v1/admin/lapel-styles').set(auth(adminToken)).send({ name: '  ' }).expect(400);
   });
+
+  describe('audit (ADR 0005, ticket 89)', () => {
+    /** Các dòng audit của một bản ghi, theo thứ tự ghi. */
+    const auditRows = (entityId: string) => prisma.auditLog.findMany({ where: { entityId }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] });
+    const adminId = async () => (await prisma.user.findFirstOrThrow({ where: { email: { endsWith: EMAIL_DOMAIN }, role: 'ADMIN' } })).id;
+
+    it.each(['lapel-styles', 'collar-styles'])('TC-AUD-015: create, update, image and delete of a %s each add one row', async (path) => {
+      const id = (await create(path, 'Audit').expect(201)).body.id as string;
+      await request(server()).patch(`/api/v1/admin/${path}/${id}`).set(auth(adminToken)).send({ isHidden: true }).expect(200);
+      const signed = await request(server())
+        .post(`/api/v1/admin/${path}/${id}/image/presign`)
+        .set(auth(adminToken))
+        .send({ contentType: 'image/jpeg', size: 2048 })
+        .expect(201);
+      await request(server())
+        .patch(`/api/v1/admin/${path}/${id}/image`)
+        .set(auth(adminToken))
+        .send({ storageKey: signed.body.storageKey })
+        .expect(200);
+      await request(server()).delete(`/api/v1/admin/${path}/${id}`).set(auth(adminToken)).expect(204);
+
+      const rows = await auditRows(id);
+      expect(rows.map(({ action }) => action)).toEqual([
+        'style-option.create',
+        'style-option.update',
+        'style-option.image-update',
+        'style-option.delete',
+      ]);
+      const actor = await adminId();
+      expect(rows.every((row) => row.entityType === 'style-option' && row.actorUserId === actor)).toBe(true);
+      expect(rows[0].after).toMatchObject({ kind: path === 'lapel-styles' ? 'LAPEL' : 'COLLAR' });
+      expect(rows[1]).toMatchObject({ before: { isHidden: false }, after: { isHidden: true } });
+    });
+
+    it('TC-AUD-019: a lapel id on the collar routes (404) adds no row', async () => {
+      const lapel = (await create('lapel-styles', 'Audit 404').expect(201)).body.id as string;
+      await request(server()).patch(`/api/v1/admin/collar-styles/${lapel}`).set(auth(adminToken)).send({ isHidden: true }).expect(404);
+      await request(server()).delete(`/api/v1/admin/collar-styles/${lapel}`).set(auth(adminToken)).expect(404);
+      expect((await auditRows(lapel)).map(({ action }) => action)).toEqual(['style-option.create']);
+    });
+  });
 });

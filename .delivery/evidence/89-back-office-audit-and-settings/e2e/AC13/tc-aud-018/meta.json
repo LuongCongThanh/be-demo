@@ -1,0 +1,11 @@
+{
+  "ac": "AC13",
+  "test": "TC-AUD-018",
+  "title": "TC-AUD-018: replacing the fabric list adds one row on the product; the same list again records empty changes",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-22T06:39:45.809Z"
+}

@@ -86,6 +86,16 @@ export const API_TAGS = {
     description:
       'Back-office stock per Variant, movement ledger, adjustments and stock counts (needs OPERATIONS_INVENTORY_VIEW to read, OPERATIONS_INVENTORY_MANAGE to change)',
   },
+  ADMIN_SETTINGS: {
+    name: 'Admin CMS — Settings',
+    description:
+      'Operational settings: fallback shipping fee, free shipping threshold and COD limit; every edit audited, history newest first (needs ADMINISTRATION_SETTINGS_VIEW to read, ADMINISTRATION_SETTINGS_MANAGE to change)',
+  },
+  ADMIN_AUDIT_LOGS: {
+    name: 'Admin CMS — Audit logs',
+    description:
+      'Back-office write log: who changed what, before and after, filtered by actor, entity and time (needs ADMINISTRATION_AUDIT_LOG_VIEW)',
+  },
   HEALTH: {
     name: 'Health',
     description: 'Liveness/readiness probes — public, readiness depends on Postgres only',

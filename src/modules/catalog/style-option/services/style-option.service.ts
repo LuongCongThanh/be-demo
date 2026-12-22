@@ -1,5 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { NotFoundError } from '#src/common/errors/business-errors.js';
+import { auditChanges, auditSnapshot } from '#src/common/utils/audit-changes.util.js';
+import { AuditLog, type AuditEntry } from '#src/infrastructure/audit/audit-log.port.js';
+import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import { StyleOptionRepository } from '#src/modules/catalog/style-option/services/contracts/style-option.repository.js';
 import type {
   NewStyleOption,
@@ -7,6 +10,8 @@ import type {
   StyleOptionChanges,
   StyleOptionKind,
 } from '#src/modules/catalog/style-option/models/style-option.model.js';
+
+import { STYLE_OPTION_AUDIT_ENTITY, STYLE_OPTION_AUDIT_FIELDS } from '#src/modules/catalog/style-option/models/style-option-audit.js';
 
 const LABEL: Record<StyleOptionKind, string> = { LAPEL: 'Lapel style', COLLAR: 'Collar style' };
 
@@ -16,7 +21,11 @@ const LABEL: Record<StyleOptionKind, string> = { LAPEL: 'Lapel style', COLLAR: '
  */
 @Injectable()
 export class StyleOptionService {
-  constructor(private readonly styles: StyleOptionRepository) {}
+  constructor(
+    private readonly styles: StyleOptionRepository,
+    private readonly transactionRunner: TransactionRunner,
+    private readonly audit: AuditLog,
+  ) {}
 
   list(kind: StyleOptionKind): Promise<StyleOption[]> {
     return this.styles.list(kind, true);
@@ -32,17 +41,33 @@ export class StyleOptionService {
     return style;
   }
 
-  create(kind: StyleOptionKind, input: NewStyleOption): Promise<StyleOption> {
-    return this.styles.create(kind, input);
+  create(kind: StyleOptionKind, input: NewStyleOption, actorUserId: string): Promise<StyleOption> {
+    return this.transactionRunner.run(async () => {
+      const created = await this.styles.create(kind, input);
+      await this.recordAudit(actorUserId, 'style-option.create', created.id, { after: auditSnapshot(created, STYLE_OPTION_AUDIT_FIELDS) });
+      return created;
+    });
   }
 
-  async update(kind: StyleOptionKind, id: string, changes: StyleOptionChanges): Promise<StyleOption> {
-    await this.findOrFail(kind, id);
-    return this.styles.update(id, changes);
+  update(kind: StyleOptionKind, id: string, changes: StyleOptionChanges, actorUserId: string): Promise<StyleOption> {
+    return this.transactionRunner.run(async () => {
+      const current = await this.findOrFail(kind, id);
+      const updated = await this.styles.update(id, changes);
+      await this.recordAudit(actorUserId, 'style-option.update', id, auditChanges(current, updated, STYLE_OPTION_AUDIT_FIELDS));
+      return updated;
+    });
   }
 
-  async remove(kind: StyleOptionKind, id: string): Promise<void> {
-    await this.findOrFail(kind, id);
-    await this.styles.delete(id);
+  remove(kind: StyleOptionKind, id: string, actorUserId: string): Promise<void> {
+    return this.transactionRunner.run(async () => {
+      const current = await this.findOrFail(kind, id);
+      await this.styles.delete(id);
+      await this.recordAudit(actorUserId, 'style-option.delete', id, { before: auditSnapshot(current, STYLE_OPTION_AUDIT_FIELDS) });
+    });
+  }
+
+  /** Một dòng `audit_logs` cho Kiểu ve/Kiểu cổ, trong giao dịch đang mở; ảnh (StyleOptionImageService) cũng ghi qua đây. */
+  recordAudit(actorUserId: string, action: string, entityId: string, changes: Pick<AuditEntry, 'before' | 'after'>): Promise<void> {
+    return this.audit.record({ actorUserId, action, entityType: STYLE_OPTION_AUDIT_ENTITY, entityId, ...changes });
   }
 }

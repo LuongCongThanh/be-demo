@@ -206,4 +206,52 @@ describe('Admin — fabrics (e2e)', () => {
       await request(server()).get('/api/v1/admin/fabrics').expect(401);
     });
   });
+
+  describe('audit (ADR 0005, ticket 89)', () => {
+    /** Các dòng audit của một bản ghi, theo thứ tự ghi. */
+    const auditRows = (entityId: string) => prisma.auditLog.findMany({ where: { entityId }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] });
+    const adminId = async () => (await prisma.user.findFirstOrThrow({ where: { email: { endsWith: EMAIL_DOMAIN }, role: 'ADMIN' } })).id;
+
+    it('TC-AUD-014: create, update, image and delete of a fabric each add one row naming the actor', async () => {
+      const id = (await createFabric()).body.id as string;
+      await request(server()).patch(`/api/v1/admin/fabrics/${id}`).set(auth(adminToken)).send({ name: 'Đổi tên audit' }).expect(200);
+      const signed = await request(server())
+        .post(`/api/v1/admin/fabrics/${id}/image/presign`)
+        .set(auth(adminToken))
+        .send({ contentType: 'image/webp', size: 1024 })
+        .expect(201);
+      await request(server())
+        .patch(`/api/v1/admin/fabrics/${id}/image`)
+        .set(auth(adminToken))
+        .send({ storageKey: signed.body.storageKey })
+        .expect(200);
+      await request(server()).delete(`/api/v1/admin/fabrics/${id}`).set(auth(adminToken)).expect(204);
+
+      const rows = await auditRows(id);
+      expect(rows.map(({ entityType, action }) => `${entityType}:${action}`)).toEqual([
+        'fabric:fabric.create',
+        'fabric:fabric.update',
+        'fabric:fabric.image-update',
+        'fabric:fabric.delete',
+      ]);
+      const actor = await adminId();
+      expect(rows.every((row) => row.actorUserId === actor && typeof row.requestId === 'string')).toBe(true);
+      expect(rows[1]).toMatchObject({ before: { name: 'Vitale Barberis Canonico' }, after: { name: 'Đổi tên audit' } });
+      expect(rows[2]).toMatchObject({ before: { imageStorageKey: null }, after: { imageStorageKey: signed.body.storageKey } });
+    });
+
+    it('TC-AUD-019: a duplicate code (409), a STAFF write (403) and a delete of a listed fabric (409) add no row', async () => {
+      const first = await createFabric();
+      const used = await catalog.fabric();
+      await prisma.productFabric.create({ data: { productId: await catalog.draftProduct(), fabricId: used } });
+      const count = () => prisma.auditLog.count({ where: { entityType: 'fabric', actor: { email: { endsWith: EMAIL_DOMAIN } } } });
+      const before = await count();
+
+      await createFabric({ code: first.body.code }, 409);
+      await createFabric({}, 403, staffToken);
+      await request(server()).delete(`/api/v1/admin/fabrics/${used}`).set(auth(adminToken)).expect(409);
+
+      expect(await count()).toBe(before);
+    });
+  });
 });

@@ -998,12 +998,14 @@ CMP-07, US-1102. Không ghi khi chỉ mở danh sách đơn.
 
 US-1002. Giá trị cấu hình được: hạn mức COD (BR-PAY-06), Phí ship dự phòng, ngưỡng miễn phí ship (BR-SHP-04), kích thước gói mặc định (BR-SHP-01). Các thời hạn cố định (15/10/7 phút, 7 ngày) **không** nằm ở đây (BR-INV-05).
 
-| Cột        | Kiểu        | Ràng buộc      | Ghi chú                     |
-| ---------- | ----------- | -------------- | --------------------------- |
-| key        | text        | PK             | ví dụ `cod.max_order_total` |
-| value      | jsonb       | NN             |                             |
-| updated_by | uuid        | FK → users, IX |                             |
-| updated_at | timestamptz | NN             | thay đổi ghi `audit_logs`   |
+| Cột        | Kiểu        | Ràng buộc                           | Ghi chú                     |
+| ---------- | ----------- | ----------------------------------- | --------------------------- |
+| key        | text        | PK                                  | ví dụ `cod.max_order_total` |
+| value      | jsonb       | NN                                  | số nguyên VND               |
+| updated_by | uuid        | FK → users (RESTRICT), IX, nullable | `null` cho dòng mặc định    |
+| updated_at | timestamptz | NN                                  | thay đổi ghi `audit_logs`   |
+
+Đã có từ migration `20261222130000_settings` (Ticket 89) với ba key `shipping.fallback_fee`, `shipping.free_threshold`, `cod.max_order_total`; kích thước gói mặc định (BR-SHP-01) chưa có key. Thiếu dòng thì service dùng giá trị mặc định; dòng tạo khi Admin sửa lần đầu.
 
 ---
 
@@ -1084,4 +1086,4 @@ Các mục §1–§6 là schema mục tiêu. Nguồn schema hiện tại: `prism
 - Mã đơn là `orders.order_number`, không phải `orders.code`.
 - Auth: không còn `Role`, `RolePermission`, `UserRole` (bảng `roles`, `role_permissions`, `user_roles` đã xoá ở migration `20261209100000_drop_custom_roles`, Ticket 94); Vai trò của Tài khoản nội bộ là `users.role`. `auth_email_tokens` đã có (Ticket 96); `password_reset_tokens`/`email_verification_tokens` cũ đã xoá ở migration `20261209140000_drop_legacy_auth_tokens` (Ticket 103); `users.password_hash`, `users.phone` đã nullable và có `UserStatus.PENDING`. Liên kết Google còn theo cách cũ, chưa có `user_auth_providers` (chi tiết: [modules/auth.md §10](modules/auth.md#10-hiện-trạng-triển-khai-as-built)). `User.email` là `varchar(255)` unique, không phải `citext`. `users` không có cột khoá đăng nhập, khớp mục tiêu (đã xoá `failed_login_count`, `failed_login_started_at`, `locked_until`, `lock_cycles_24h`, `lock_cycles_started_at` ở migration `20261209090000_drop_login_lockout`).
 - `order_status_histories` và `voucher_usages.released_at` có từ migration `20261221140000_order_status_history_and_voucher_release` (Ticket 30); `voucher_usages` chưa có UK `order_id` và hai IX `WHERE released_at IS NULL` của mục tiêu (đếm lượt lọc `released_at IS NULL` bằng index thường).
-- Chưa có bảng: `warehouses`, `product_sales_stats`, `order_flags`, `cod_collections`, bảng của `fulfillment` (`provinces`, `wards`, `ghn_ward_mappings`, `shipments`, `shipment_events`), `refunds`, `returns`, `return_items`, `data_erasure_requests`, `data_erasure_request_orders`, `data_access_logs`, `outbox_events`, `email_logs`, `settings`.
+- Chưa có bảng: `warehouses`, `product_sales_stats`, `order_flags`, `cod_collections`, bảng của `fulfillment` (`provinces`, `wards`, `ghn_ward_mappings`, `shipments`, `shipment_events`), `refunds`, `returns`, `return_items`, `data_erasure_requests`, `data_erasure_request_orders`, `data_access_logs`, `outbox_events`, `email_logs`.

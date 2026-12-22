@@ -1,0 +1,25 @@
+feat(administration): audit back-office writes, operational settings and audit log (89)
+
+- every back-office write of categories, category images and languages, products, variants,
+  product images, sizes, colors, sale prices and vouchers records one audit_logs row in the same
+  transaction, with only the changed fields before and after; a refused request records nothing
+  and a failure after the write rolls the row back [AC01-AC05]
+- the same for fabrics and their images, lapel and collar styles and their images, size chart
+  rows, suit components and product fabrics [AC13]
+- audit_logs.entity_id becomes text so a locale or a setting key is recorded; the index is
+  rebuilt [AC06]
+- settings table with three keys (fallback shipping fee, free shipping threshold, COD limit),
+  defaults equal to the former constants; GET/PATCH /admin/settings and
+  GET /admin/settings/history, Admin only; any other key or a value that is not a whole VND
+  amount from 0 is 400 [AC08, AC09, AC12]
+- GET /admin/audit-logs filters by actor, entity type and id and a createdAt window, newest
+  first, paginated, Admin only; reading records no row [AC10]
+- checkout reads the three values through the CheckoutSettings port (ADR 0036); the COD limit
+  joins the quote fingerprint, so a setting changed after a quote makes placing it 409 [AC11]
+- permissions ADMINISTRATION_SETTINGS_VIEW, ADMINISTRATION_SETTINGS_MANAGE and
+  ADMINISTRATION_AUDIT_LOG_VIEW for Admin only; existing write routes keep their response and
+  OpenAPI, which only gains the four new operations [AC07]
+- tests: unit (audit diff helper, in-memory audit fake, every audited service, settings,
+  checkout), e2e for each audited area, settings, audit logs, checkout and audit rollback
+- docs: ADR 0036, ADR 0005 implemented, administration, system, database, auth-security,
+  traceability, OpenAPI; spec, plan, report, state, evidence

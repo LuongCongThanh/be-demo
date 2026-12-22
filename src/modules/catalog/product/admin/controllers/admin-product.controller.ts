@@ -2,6 +2,8 @@ import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPi
 import { ApiCreatedResponse, ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Authorize } from '#src/security/authorization/permissions/authorize.decorator.js';
 import { Permission } from '#src/security/contracts/permission.enum.js';
+import { CurrentUser } from '#src/security/authentication/current-user.decorator.js';
+import type { JwtPayload } from '#src/security/contracts/jwt-payload.js';
 import { ApiErrorResponses } from '#src/common/swagger/api-error-responses.decorator.js';
 import { API_TAGS } from '#src/common/swagger/api-tags.js';
 import { AdminProductService } from '#src/modules/catalog/product/services/admin-product.service.js';
@@ -26,6 +28,7 @@ import { toImageResponse } from '#src/modules/catalog/product/api/mappers/produc
 import { toProductResponse } from '#src/modules/catalog/product/api/mappers/product-offering.mapper.js';
 import { toVariantResponse } from '#src/modules/catalog/product/api/mappers/variant-response.mapper.js';
 import { toAdminProductDetailResponse } from '#src/modules/catalog/product/admin/mappers/admin-product-detail.mapper.js';
+import * as ImageDocs from '#src/modules/catalog/product/admin/decorators/product-image-docs.decorator.js';
 
 const PRODUCT_NOT_FOUND: [404, string] = [404, 'Product not found'];
 const VARIANT_NOT_FOUND: [404, string] = [404, 'Variant not found on this product'];
@@ -73,8 +76,8 @@ export class AdminProductController {
     [404, 'Category not found'],
     [409, 'Product name already exists'],
   )
-  async create(@Body() dto: CreateProductDto): Promise<ProductResponseDto> {
-    return toProductResponse(await this.service.create(dto));
+  async create(@Body() dto: CreateProductDto, @CurrentUser() user: JwtPayload): Promise<ProductResponseDto> {
+    return toProductResponse(await this.service.create(dto, user.sub));
   }
 
   @Patch(':id')
@@ -90,8 +93,8 @@ export class AdminProductController {
     [404, 'Product or category not found'],
     [409, 'Product name already exists'],
   )
-  async update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateProductDto): Promise<ProductResponseDto> {
-    return toProductResponse(await this.service.update(id, dto));
+  async update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateProductDto, @CurrentUser() user: JwtPayload): Promise<ProductResponseDto> {
+    return toProductResponse(await this.service.update(id, dto, user.sub));
   }
 
   @Post(':id/archive')
@@ -100,8 +103,8 @@ export class AdminProductController {
   @ApiOperation({ summary: 'Archive a product instead of deleting it; idempotent (ADMIN only)' })
   @ApiOkResponse({ type: ProductResponseDto })
   @ApiErrorResponses(400, 401, 403, PRODUCT_NOT_FOUND)
-  async archive(@Param('id', ParseUUIDPipe) id: string): Promise<ProductResponseDto> {
-    return toProductResponse(await this.service.archive(id));
+  async archive(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: JwtPayload): Promise<ProductResponseDto> {
+    return toProductResponse(await this.service.archive(id, user.sub));
   }
 
   @Post(':id/unarchive')
@@ -110,8 +113,8 @@ export class AdminProductController {
   @ApiOperation({ summary: 'Bring an archived product back to ACTIVE; idempotent (ADMIN only)' })
   @ApiOkResponse({ type: ProductResponseDto })
   @ApiErrorResponses([400, 'Product is still DRAFT'], 401, 403, PRODUCT_NOT_FOUND)
-  async unarchive(@Param('id', ParseUUIDPipe) id: string): Promise<ProductResponseDto> {
-    return toProductResponse(await this.service.unarchive(id));
+  async unarchive(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: JwtPayload): Promise<ProductResponseDto> {
+    return toProductResponse(await this.service.unarchive(id, user.sub));
   }
 
   @Post(':id/variants')
@@ -119,8 +122,12 @@ export class AdminProductController {
   @ApiOperation({ summary: 'Create a variant, atomically creating its inventory row (ADMIN only)' })
   @ApiCreatedResponse({ type: VariantResponseDto })
   @ApiErrorResponses(400, 401, 403, PRODUCT_NOT_FOUND, [409, 'SKU already exists'])
-  async createVariant(@Param('id', ParseUUIDPipe) productId: string, @Body() dto: CreateVariantDto): Promise<VariantResponseDto> {
-    return toVariantResponse(await this.variants.createVariant(productId, dto));
+  async createVariant(
+    @Param('id', ParseUUIDPipe) productId: string,
+    @Body() dto: CreateVariantDto,
+    @CurrentUser() user: JwtPayload,
+  ): Promise<VariantResponseDto> {
+    return toVariantResponse(await this.variants.createVariant(productId, dto, user.sub));
   }
 
   @Patch(':id/variants/:variantId')
@@ -132,8 +139,9 @@ export class AdminProductController {
     @Param('id', ParseUUIDPipe) productId: string,
     @Param('variantId', ParseUUIDPipe) variantId: string,
     @Body() dto: UpdateVariantDto,
+    @CurrentUser() user: JwtPayload,
   ): Promise<VariantResponseDto> {
-    return toVariantResponse(await this.variants.updateVariant(productId, variantId, dto));
+    return toVariantResponse(await this.variants.updateVariant(productId, variantId, dto, user.sub));
   }
 
   @Post(':id/variants/:variantId/archive')
@@ -145,8 +153,9 @@ export class AdminProductController {
   async archiveVariant(
     @Param('id', ParseUUIDPipe) productId: string,
     @Param('variantId', ParseUUIDPipe) variantId: string,
+    @CurrentUser() user: JwtPayload,
   ): Promise<VariantResponseDto> {
-    return toVariantResponse(await this.variants.setVariantStatus(productId, variantId, 'ARCHIVED'));
+    return toVariantResponse(await this.variants.setVariantStatus(productId, variantId, 'ARCHIVED', user.sub));
   }
 
   @Post(':id/variants/:variantId/unarchive')
@@ -158,62 +167,49 @@ export class AdminProductController {
   async unarchiveVariant(
     @Param('id', ParseUUIDPipe) productId: string,
     @Param('variantId', ParseUUIDPipe) variantId: string,
+    @CurrentUser() user: JwtPayload,
   ): Promise<VariantResponseDto> {
-    return toVariantResponse(await this.variants.setVariantStatus(productId, variantId, 'ACTIVE'));
+    return toVariantResponse(await this.variants.setVariantStatus(productId, variantId, 'ACTIVE', user.sub));
   }
 
   @Post(':id/images/presign')
-  @Authorize(Permission.CATALOG_PRODUCT_MANAGE)
-  @ApiOperation({
-    summary: 'Sign a direct upload of one product image to storage',
-    description:
-      'JPEG, PNG or WebP, at most 5 MB. POST `fields` and the file (`file`) as multipart form to `uploadUrl`, then attach it with POST /admin/products/:id/images and the returned `storageKey`.',
-  })
+  @ImageDocs.PresignImageDocs()
+  @ApiOperation(ImageDocs.PRESIGN_OPERATION)
   @ApiCreatedResponse({ type: PresignedImageUploadResponseDto })
-  @ApiErrorResponses(400, 401, 403, PRODUCT_NOT_FOUND, [503, 'Image storage is not configured or unavailable'])
   presignImage(@Param('id', ParseUUIDPipe) productId: string, @Body() dto: PresignImageDto): Promise<PresignedImageUploadResponseDto> {
     return this.images.presign(productId, dto);
   }
 
   @Post(':id/images')
-  @Authorize(Permission.CATALOG_PRODUCT_MANAGE)
-  @ApiOperation({
-    summary: 'Attach an uploaded image to a product color or as a shared image; isPrimary replaces that group primary',
-    description: 'The file under `storageKey` is checked in storage: missing, too large or wrong format → 422.',
-  })
+  @ImageDocs.CreateImageDocs()
+  @ApiOperation(ImageDocs.CREATE_OPERATION)
   @ApiCreatedResponse({ type: ImageResponseDto })
-  @ApiErrorResponses(
-    [400, 'Invalid body, unknown color, or storageKey not issued for this product'],
-    401,
-    403,
-    PRODUCT_NOT_FOUND,
-    [422, 'Image not uploaded, larger than 5 MB, or not JPEG/PNG/WebP'],
-    [503, 'Image storage is not configured or unavailable'],
-  )
-  async createImage(@Param('id', ParseUUIDPipe) productId: string, @Body() dto: CreateImageDto): Promise<ImageResponseDto> {
-    return toImageResponse(await this.images.create(productId, dto), this.storage);
+  async createImage(
+    @Param('id', ParseUUIDPipe) productId: string,
+    @Body() dto: CreateImageDto,
+    @CurrentUser() user: JwtPayload,
+  ): Promise<ImageResponseDto> {
+    return toImageResponse(await this.images.create(productId, dto, user.sub), this.storage);
   }
 
   @Patch(':id/images/:imageId')
-  @Authorize(Permission.CATALOG_PRODUCT_MANAGE)
-  @ApiOperation({ summary: 'Update image metadata or make it the primary image of its color or of the shared images' })
+  @ImageDocs.UpdateImageDocs()
+  @ApiOperation(ImageDocs.UPDATE_OPERATION)
   @ApiOkResponse({ type: ImageResponseDto })
-  @ApiErrorResponses(400, 401, 403, [404, 'Image not found on this product'])
   async updateImage(
     @Param('id', ParseUUIDPipe) productId: string,
     @Param('imageId', ParseUUIDPipe) imageId: string,
     @Body() dto: UpdateImageDto,
+    @CurrentUser() user: JwtPayload,
   ): Promise<ImageResponseDto> {
-    return toImageResponse(await this.images.update(productId, imageId, dto), this.storage);
+    return toImageResponse(await this.images.update(productId, imageId, dto, user.sub), this.storage);
   }
 
   @Delete(':id/images/:imageId')
-  @Authorize(Permission.CATALOG_PRODUCT_MANAGE)
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Remove an image from a product and, best effort, from storage' })
+  @ImageDocs.RemoveImageDocs()
+  @ApiOperation(ImageDocs.REMOVE_OPERATION)
   @ApiNoContentResponse({ description: 'Image removed' })
-  @ApiErrorResponses(400, 401, 403, [404, 'Image not found on this product'])
-  removeImage(@Param('id', ParseUUIDPipe) productId: string, @Param('imageId', ParseUUIDPipe) imageId: string) {
-    return this.images.remove(productId, imageId);
+  removeImage(@Param('id', ParseUUIDPipe) productId: string, @Param('imageId', ParseUUIDPipe) imageId: string, @CurrentUser() user: JwtPayload) {
+    return this.images.remove(productId, imageId, user.sub);
   }
 }

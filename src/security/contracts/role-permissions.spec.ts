@@ -17,6 +17,10 @@ const STAFF_DENIED_BY_MATRIX: ReadonlyArray<[row: string, permission: Permission
   ['Mời, sửa, vô hiệu hoá Tài khoản Quản lý shop (chỉ Admin quản lý Tài khoản nội bộ)', Permission.ADMINISTRATION_INTERNAL_ACCOUNT_MANAGE],
   // Danh mục là cấu hình hàng hoá: §1 "Admin quản lý toàn bộ: cấu hình, hàng hoá".
   ['Cấu hình hàng hoá: Danh mục', Permission.CATALOG_CATEGORY_MANAGE],
+  ['Cấu hình vận hành: Phí ship dự phòng, Ngưỡng miễn phí ship, Hạn mức COD', Permission.ADMINISTRATION_SETTINGS_VIEW],
+  ['Cấu hình vận hành: Phí ship dự phòng, Ngưỡng miễn phí ship, Hạn mức COD', Permission.ADMINISTRATION_SETTINGS_MANAGE],
+  // Ticket 89 Q2: audit log back-office chỉ Admin đọc (§1 "Admin quản lý toàn bộ").
+  ['Xem audit log back-office', Permission.ADMINISTRATION_AUDIT_LOG_VIEW],
 ];
 
 /** Quản lý shop xem hàng hoá để vận hành (Tồn kho, đơn hàng), không sửa. */

@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "TC-AUD-004",
+  "title": "TC-AUD-004: a failure after record rolls back both the Category and its audit row",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-22T06:39:45.809Z"
+}

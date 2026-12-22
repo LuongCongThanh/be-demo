@@ -22,6 +22,7 @@ import { CartModule } from '#src/modules/cart/cart.module.js';
 import { InventoryModule } from '#src/modules/inventory/inventory.module.js';
 import { ConsentEvidenceModule } from '#src/composition/consent-evidence.module.js';
 import { InventoryDirectoriesModule } from '#src/composition/inventory-directories.module.js';
+import { CheckoutSettingsModule } from '#src/composition/checkout-settings.module.js';
 
 @Module({
   imports: [
@@ -51,6 +52,7 @@ import { InventoryDirectoriesModule } from '#src/composition/inventory-directori
     InventoryModule,
     ConsentEvidenceModule,
     InventoryDirectoriesModule,
+    CheckoutSettingsModule,
   ],
   providers: [
     // `useExisting` (not `useClass`) so `ThrottlerGuard` is also reachable as

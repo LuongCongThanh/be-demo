@@ -45,8 +45,8 @@ export class AdminSalePriceController {
   @ApiOperation({ summary: 'Change an upcoming sale price, or the end of an active one' })
   @ApiOkResponse({ type: SalePriceResponseDto })
   @ApiErrorResponses(400, 401, 403, NOT_FOUND, [409, 'Ended, active field locked, or overlapping'])
-  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateSalePriceDto) {
-    return this.service.update(id, dto);
+  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateSalePriceDto, @CurrentUser() user: JwtPayload) {
+    return this.service.update(id, dto, user.sub);
   }
 
   @Post('sale-prices/:id/end')
@@ -55,8 +55,8 @@ export class AdminSalePriceController {
   @ApiOperation({ summary: 'End an active sale price now' })
   @ApiOkResponse({ type: SalePriceResponseDto })
   @ApiErrorResponses(400, 401, 403, NOT_FOUND, [409, 'Not active'])
-  end(@Param('id', ParseUUIDPipe) id: string) {
-    return this.service.end(id);
+  end(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: JwtPayload) {
+    return this.service.end(id, user.sub);
   }
 
   @Delete('sale-prices/:id')
@@ -65,7 +65,7 @@ export class AdminSalePriceController {
   @ApiOperation({ summary: 'Delete an upcoming sale price' })
   @ApiNoContentResponse()
   @ApiErrorResponses(400, 401, 403, NOT_FOUND, [409, 'Already started'])
-  remove(@Param('id', ParseUUIDPipe) id: string) {
-    return this.service.remove(id);
+  remove(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: JwtPayload) {
+    return this.service.remove(id, user.sub);
   }
 }

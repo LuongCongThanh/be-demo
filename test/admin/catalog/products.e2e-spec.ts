@@ -70,6 +70,8 @@ describe('Products — Admin CMS (e2e)', () => {
     await prisma.fabric.deleteMany({ where: { code: { startsWith: CODE_PREFIX } } });
     await prisma.color.deleteMany({ where: { code: { startsWith: CODE_PREFIX } } });
     await prisma.category.deleteMany({ where: { name: { startsWith: TEST_NAME_PREFIX } } });
+    // Thao tác ghi back-office để lại audit với actor là user test; FK RESTRICT nên xoá audit trước (ticket 89).
+    await prisma.auditLog.deleteMany({ where: { actor: { email: { endsWith: TEST_EMAIL_DOMAIN } } } });
     await prisma.user.deleteMany({ where: { email: { endsWith: TEST_EMAIL_DOMAIN } } });
     await app.close();
   });
@@ -876,6 +878,54 @@ describe('Products — Admin CMS (e2e)', () => {
         .set(auth(staffToken))
         .send({ colorId, storageKey: imageKey(product.id) })
         .expect(403);
+    });
+  });
+
+  describe('ADR 0005: every Product and Variant write leaves one audit row (ticket 89)', () => {
+    const auditRows = (entityId: string) => prisma.auditLog.findMany({ where: { entityId }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] });
+
+    it('TC-AUD-005: Product create, update, archive (twice) and Variant create, price, archive, unarchive each add one row', async () => {
+      const admin = await prisma.user.findFirstOrThrow({ where: { email: { endsWith: TEST_EMAIL_DOMAIN }, role: 'ADMIN' } });
+      const product = await createProduct();
+      await request(server()).patch(`/api/v1/admin/products/${product.id}`).set(auth(adminToken)).send({ description: 'Vải lanh' }).expect(200);
+      const variant = await createVariant(product.id);
+      await request(server())
+        .patch(`/api/v1/admin/products/${product.id}/variants/${variant.id}`)
+        .set(auth(adminToken))
+        .send({ price: 180000 })
+        .expect(200);
+      await request(server()).post(`/api/v1/admin/products/${product.id}/variants/${variant.id}/archive`).set(auth(adminToken)).expect(200);
+      await request(server()).post(`/api/v1/admin/products/${product.id}/variants/${variant.id}/unarchive`).set(auth(adminToken)).expect(200);
+      await archive(product.id).expect(200);
+      await archive(product.id).expect(200);
+
+      const productRows = await auditRows(product.id);
+      const variantRows = await auditRows(variant.id);
+      expect(productRows.map(({ action }) => action)).toEqual(['product.create', 'product.update', 'product.archive', 'product.archive']);
+      expect(variantRows.map(({ action }) => action)).toEqual(['variant.create', 'variant.update', 'variant.archive', 'variant.unarchive']);
+      for (const row of [...productRows, ...variantRows]) {
+        expect(row).toMatchObject({ actorUserId: admin.id, requestId: expect.any(String) });
+      }
+      expect(productRows[1]).toMatchObject({ before: { description: null }, after: { description: 'Vải lanh' } });
+      expect(productRows[3]).toMatchObject({ before: {}, after: {} });
+      expect(variantRows[1]).toMatchObject({ before: { price: 150000 }, after: { price: 180000 } });
+    });
+
+    it('TC-AUD-006: a rejected Product or Variant write (400, 403, 409) adds no row', async () => {
+      const product = await createProduct();
+      const variant = await createVariant(product.id);
+      const count = () => prisma.auditLog.count({ where: { entityId: { in: [product.id, variant.id] } } });
+      const before = await count();
+
+      await unarchive(product.id).expect(400);
+      await request(server()).patch(`/api/v1/admin/products/${product.id}`).set(auth(staffToken)).send({ description: 'x' }).expect(403);
+      await request(server())
+        .post(`/api/v1/admin/products/${product.id}/variants`)
+        .set(auth(adminToken))
+        .send(await variantBody({ sku: variant.sku }))
+        .expect(409);
+
+      expect(await count()).toBe(before);
     });
   });
 });

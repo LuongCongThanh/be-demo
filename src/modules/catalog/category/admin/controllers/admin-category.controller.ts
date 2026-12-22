@@ -4,6 +4,8 @@ import { ImageStorage } from '#src/infrastructure/storage/storage.port.js';
 import { adminCategory } from '#src/modules/catalog/category/admin/mappers/category-response.mapper.js';
 import { Authorize } from '#src/security/authorization/permissions/authorize.decorator.js';
 import { Permission } from '#src/security/contracts/permission.enum.js';
+import { CurrentUser } from '#src/security/authentication/current-user.decorator.js';
+import type { JwtPayload } from '#src/security/contracts/jwt-payload.js';
 import { ApiErrorResponses } from '#src/common/swagger/api-error-responses.decorator.js';
 import { API_TAGS } from '#src/common/swagger/api-tags.js';
 import { AdminCategoryService } from '#src/modules/catalog/category/services/admin-category.service.js';
@@ -55,8 +57,8 @@ export class AdminCategoryController {
     [404, 'Parent category not found'],
     [409, 'Category name already exists, or the parent holds products (reassign them first)'],
   )
-  async create(@Body() dto: CreateCategoryDto) {
-    return adminCategory(await this.service.create(dto), this.storage);
+  async create(@Body() dto: CreateCategoryDto, @CurrentUser() user: JwtPayload) {
+    return adminCategory(await this.service.create(dto, user.sub), this.storage);
   }
 
   @Patch(':id')
@@ -72,8 +74,8 @@ export class AdminCategoryController {
     [404, 'Category or parent not found'],
     [409, 'Category content changed concurrently, or the new parent holds products (reassign them first)'],
   )
-  async update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateCategoryDto) {
-    return adminCategory(await this.service.update(id, dto), this.storage);
+  async update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateCategoryDto, @CurrentUser() user: JwtPayload) {
+    return adminCategory(await this.service.update(id, dto, user.sub), this.storage);
   }
 
   @Post(':id/translation/retry')
@@ -82,8 +84,8 @@ export class AdminCategoryController {
   @ApiOperation({ summary: 'Queue a fresh English translation, replacing an override on success (ADMIN only)' })
   @ApiOkResponse({ type: CategoryResponseDto })
   @ApiErrorResponses(400, 401, 403, 404)
-  async retryTranslation(@Param('id', ParseUUIDPipe) id: string) {
-    return adminCategory(await this.translationService.retryTranslation(id), this.storage);
+  async retryTranslation(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: JwtPayload) {
+    return adminCategory(await this.translationService.retryTranslation(id, user.sub), this.storage);
   }
 
   @Get(':id/translations')
@@ -99,8 +101,13 @@ export class AdminCategoryController {
   @ApiOperation({ summary: 'Set a manual category translation or request retranslation (ADMIN only)' })
   @ApiOkResponse({ type: CategoryTranslationResponseDto })
   @ApiErrorResponses(400, 401, 403, 404)
-  updateTranslation(@Param('id', ParseUUIDPipe) id: string, @Param('locale') locale: string, @Body() dto: UpdateCategoryTranslationDto) {
-    return this.translationService.updateTranslation(id, locale, dto.name);
+  updateTranslation(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('locale') locale: string,
+    @Body() dto: UpdateCategoryTranslationDto,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.translationService.updateTranslation(id, locale, dto.name, user.sub);
   }
 
   @Post(':id/translations/:locale/retry')
@@ -109,8 +116,8 @@ export class AdminCategoryController {
   @ApiOperation({ summary: 'Retry one category locale translation (ADMIN only)' })
   @ApiOkResponse({ type: CategoryTranslationResponseDto })
   @ApiErrorResponses(400, 401, 403, 404)
-  retryLocaleTranslation(@Param('id', ParseUUIDPipe) id: string, @Param('locale') locale: string) {
-    return this.translationService.retryLocaleTranslation(id, locale);
+  retryLocaleTranslation(@Param('id', ParseUUIDPipe) id: string, @Param('locale') locale: string, @CurrentUser() user: JwtPayload) {
+    return this.translationService.retryLocaleTranslation(id, locale, user.sub);
   }
 
   @Delete(':id')
@@ -119,7 +126,7 @@ export class AdminCategoryController {
   @ApiOperation({ summary: 'Delete an empty leaf category (409 while it has subcategories or products, ADMIN only)' })
   @ApiNoContentResponse({ description: 'Deleted' })
   @ApiErrorResponses(400, 401, 403, [404, 'Category not found'], [409, 'Category still has subcategories or products'])
-  remove(@Param('id', ParseUUIDPipe) id: string) {
-    return this.service.remove(id);
+  remove(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: JwtPayload) {
+    return this.service.remove(id, user.sub);
   }
 }

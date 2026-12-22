@@ -14,6 +14,8 @@ import { toStyleOptionResponse } from '#src/modules/catalog/style-option/api/map
 import { StyleOptionKind } from '#src/modules/catalog/style-option/models/style-option.model.js';
 import { StyleOptionImageService } from '#src/modules/catalog/style-option/services/style-option-image.service.js';
 import { StyleOptionService } from '#src/modules/catalog/style-option/services/style-option.service.js';
+import { CurrentUser } from '#src/security/authentication/current-user.decorator.js';
+import type { JwtPayload } from '#src/security/contracts/jwt-payload.js';
 
 /**
  * Routes Admin của một loại kiểu (Q15: một bảng `style_options`, hai route riêng). Đọc STAFF + ADMIN (kể cả mục ẩn),
@@ -44,8 +46,8 @@ function adminStyleOptionController(kind: StyleOptionKind, path: string, label: 
     @ApiOperation({ summary: `Create a ${label} (ADMIN only)` })
     @ApiCreatedResponse({ type: StyleOptionResponseDto })
     @ApiErrorResponses(400, 401, 403)
-    async create(@Body() dto: CreateStyleOptionDto) {
-      return toStyleOptionResponse(await this.styles.create(kind, dto), this.storage);
+    async create(@Body() dto: CreateStyleOptionDto, @CurrentUser() user: JwtPayload) {
+      return toStyleOptionResponse(await this.styles.create(kind, dto, user.sub), this.storage);
     }
 
     @Patch(':id')
@@ -53,8 +55,8 @@ function adminStyleOptionController(kind: StyleOptionKind, path: string, label: 
     @ApiOperation({ summary: `Rename or hide a ${label} (ADMIN only)` })
     @ApiOkResponse({ type: StyleOptionResponseDto })
     @ApiErrorResponses(400, 401, 403, 404)
-    async update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateStyleOptionDto) {
-      return toStyleOptionResponse(await this.styles.update(kind, id, dto), this.storage);
+    async update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateStyleOptionDto, @CurrentUser() user: JwtPayload) {
+      return toStyleOptionResponse(await this.styles.update(kind, id, dto, user.sub), this.storage);
     }
 
     @Delete(':id')
@@ -63,8 +65,8 @@ function adminStyleOptionController(kind: StyleOptionKind, path: string, label: 
     @ApiOperation({ summary: `Delete a ${label} (ADMIN only)` })
     @ApiNoContentResponse()
     @ApiErrorResponses(400, 401, 403, 404)
-    async remove(@Param('id', ParseUUIDPipe) id: string) {
-      await this.styles.remove(kind, id);
+    async remove(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: JwtPayload) {
+      await this.styles.remove(kind, id, user.sub);
     }
 
     @Post(':id/image/presign')
@@ -81,8 +83,8 @@ function adminStyleOptionController(kind: StyleOptionKind, path: string, label: 
     @ApiOperation({ summary: `Attach an uploaded model photo to a ${label}, or clear it with null (ADMIN only)` })
     @ApiOkResponse({ type: StyleOptionResponseDto })
     @ApiErrorResponses(400, 401, 403, 404, 422, 503)
-    async setImage(@Param('id', ParseUUIDPipe) id: string, @Body() dto: SetStyleOptionImageDto) {
-      return toStyleOptionResponse(await this.images.set(kind, id, dto.storageKey), this.storage);
+    async setImage(@Param('id', ParseUUIDPipe) id: string, @Body() dto: SetStyleOptionImageDto, @CurrentUser() user: JwtPayload) {
+      return toStyleOptionResponse(await this.images.set(kind, id, dto.storageKey, user.sub), this.storage);
     }
   }
   Object.defineProperty(AdminStyleOptionController, 'name', { value: className });

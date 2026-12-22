@@ -10,6 +10,8 @@ import { UpdateFabricDto } from '#src/modules/catalog/fabric/admin/dto/update-fa
 import { FabricResponseDto } from '#src/modules/catalog/fabric/api/dto/fabric-response.dto.js';
 import { toFabricResponse } from '#src/modules/catalog/fabric/api/mappers/fabric.mapper.js';
 import { FabricService } from '#src/modules/catalog/fabric/services/fabric.service.js';
+import { CurrentUser } from '#src/security/authentication/current-user.decorator.js';
+import type { JwtPayload } from '#src/security/contracts/jwt-payload.js';
 
 /** Back-office Vải (BR-CAT-24, Q5): đọc STAFF + ADMIN (kể cả Vải ẩn), ghi chỉ ADMIN. */
 @ApiTags(API_TAGS.ADMIN_FABRICS.name)
@@ -42,8 +44,8 @@ export class AdminFabricController {
   @ApiOperation({ summary: 'Create a fabric with a visible palette color (ADMIN only)' })
   @ApiCreatedResponse({ type: FabricResponseDto })
   @ApiErrorResponses(400, 401, 403, [409, 'Fabric code already exists'])
-  async create(@Body() dto: CreateFabricDto) {
-    return toFabricResponse(await this.service.create(dto), this.storage);
+  async create(@Body() dto: CreateFabricDto, @CurrentUser() user: JwtPayload) {
+    return toFabricResponse(await this.service.create(dto, user.sub), this.storage);
   }
 
   @Patch(':id')
@@ -51,8 +53,8 @@ export class AdminFabricController {
   @ApiOperation({ summary: 'Edit or hide a fabric; the code is immutable (ADMIN only)' })
   @ApiOkResponse({ type: FabricResponseDto })
   @ApiErrorResponses(400, 401, 403, [404, 'Fabric not found'])
-  async update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateFabricDto) {
-    return toFabricResponse(await this.service.update(id, dto), this.storage);
+  async update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateFabricDto, @CurrentUser() user: JwtPayload) {
+    return toFabricResponse(await this.service.update(id, dto, user.sub), this.storage);
   }
 
   @Delete(':id')
@@ -61,7 +63,7 @@ export class AdminFabricController {
   @ApiOperation({ summary: 'Delete a fabric no product lists; a used fabric can only be hidden (ADMIN only)' })
   @ApiNoContentResponse()
   @ApiErrorResponses(400, 401, 403, [404, 'Fabric not found'], [409, 'Fabric is used by a product'])
-  async remove(@Param('id', ParseUUIDPipe) id: string) {
-    await this.service.remove(id);
+  async remove(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: JwtPayload) {
+    await this.service.remove(id, user.sub);
   }
 }

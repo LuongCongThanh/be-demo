@@ -5,6 +5,9 @@ import { PrismaCategoryRepository } from '#src/modules/catalog/category/data/pri
 import { fakeTransactionContext } from '#src/infrastructure/database/testing/fake-transaction-context.js';
 import { AdminCategoryService } from '#src/modules/catalog/category/services/admin-category.service.js';
 import { CategoryLanguageService } from '#src/modules/catalog/category/services/category-language.service.js';
+import { InMemoryAuditLog } from '#src/infrastructure/audit/testing/in-memory-audit-log.js';
+
+const ACTOR = '00000000-0000-4000-8000-0000000000ad';
 
 function deferred() {
   let resolve!: () => void;
@@ -129,12 +132,19 @@ describe('category creation and language enablement', () => {
 
     const { txHost, transactionRunner } = fakeTransactionContext(prisma);
     const languageRepository = new PrismaCategoryLanguageRepository(txHost);
-    const adminCategories = new AdminCategoryService(new PrismaCategoryRepository(txHost), languageRepository, transactionRunner);
-    const categoryLanguages = new CategoryLanguageService(languageRepository, new PrismaCategoryTranslationRepository(txHost), transactionRunner);
+    const audit = new InMemoryAuditLog();
+    audit.inTransaction = () => txHost.isTransactionActive();
+    const adminCategories = new AdminCategoryService(new PrismaCategoryRepository(txHost), languageRepository, transactionRunner, audit);
+    const categoryLanguages = new CategoryLanguageService(
+      languageRepository,
+      new PrismaCategoryTranslationRepository(txHost),
+      transactionRunner,
+      audit,
+    );
 
-    const createPromise = adminCategories.create({ name: 'Concurrent Category' });
+    const createPromise = adminCategories.create({ name: 'Concurrent Category' }, ACTOR);
     await categoryCreateReached.promise;
-    const enablePromise = categoryLanguages.setEnabled('fr', true);
+    const enablePromise = categoryLanguages.setEnabled('fr', true, ACTOR);
     await Promise.race([categorySnapshotTaken.promise, secondLockAttempt.promise]);
 
     allowCategoryCreate.resolve();

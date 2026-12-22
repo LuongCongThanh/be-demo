@@ -66,6 +66,8 @@ export interface CheckoutCalculation {
   shippingFee: number;
   shippingFeeFallback: true;
   total: number;
+  /** Hạn mức COD lúc tính (Cấu hình vận hành, Ticket 89); thuộc fingerprint. */
+  codLimit: number;
   totalWeightGrams: number;
   fingerprint: string;
 }

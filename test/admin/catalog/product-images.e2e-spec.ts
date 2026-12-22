@@ -270,4 +270,27 @@ describe('Product images — presign, attach, primary per color, remove (e2e)', 
       await remove(productId, image.id).expect(204);
     });
   });
+
+  describe('ADR 0005: every image write leaves one audit row, presign none (ticket 89)', () => {
+    it('TC-AUD-007: attach, update and remove each add one row naming the actor; presign and a 404 delete add none', async () => {
+      const productId = await catalog.draftProduct();
+      // Đếm dòng của Admin quanh từng thao tác không được ghi; spec này chạy tuần tự nên không lẫn dòng khác.
+      const mine = () => prisma.auditLog.count({ where: { actorUserId: admin.id } });
+      const beforePresign = await mine();
+      const key = await signedKey(productId);
+      expect(await mine()).toBe(beforePresign);
+      const image = (await attach(productId, { colorId: null, storageKey: key }).expect(201)).body as Image;
+      await patch(productId, image.id, { altText: 'Mặt trước' }).expect(200);
+      await remove(productId, image.id).expect(204);
+      const beforeMissing = await mine();
+      await remove(productId, randomUUID()).expect(404);
+      expect(await mine()).toBe(beforeMissing);
+
+      const all = await prisma.auditLog.findMany({ where: { entityId: image.id }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] });
+      expect(all.map(({ action }) => action)).toEqual(['product-image.create', 'product-image.update', 'product-image.delete']);
+      expect(all.every((row) => row.actorUserId === admin.id && typeof row.requestId === 'string')).toBe(true);
+      expect(all[1]).toMatchObject({ before: { altText: null }, after: { altText: 'Mặt trước' } });
+      expect(all[2].before).toMatchObject({ storageKey: key });
+    });
+  });
 });

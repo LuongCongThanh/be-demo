@@ -1,4 +1,3 @@
-import { DEFAULT_COD_LIMIT } from '#src/modules/checkout/models/checkout-pricing.js';
 import type { CheckoutQuoteResult, OrderConfirmation } from '#src/modules/checkout/models/checkout.model.js';
 import type { CheckoutQuoteResponseDto } from '#src/modules/checkout/storefront/dto/checkout-quote-response.dto.js';
 import type { PlacedOrderResponseDto } from '#src/modules/checkout/storefront/dto/placed-order-response.dto.js';
@@ -12,7 +11,7 @@ export function toQuoteResponse({ quoteId, calculation, expiresAt, voucherCode }
     shippingFee: calculation.shippingFee,
     shippingFeeFallback: calculation.shippingFeeFallback,
     total: calculation.total,
-    codAllowed: calculation.total <= DEFAULT_COD_LIMIT,
+    codAllowed: calculation.total <= calculation.codLimit,
     ...(voucherCode ? { voucherCode } : {}),
     expiresAt,
   };

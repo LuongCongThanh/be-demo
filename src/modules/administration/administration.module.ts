@@ -1,15 +1,40 @@
 import { Module } from '@nestjs/common';
+import { PassportModule } from '@nestjs/passport';
+import { AuditModule } from '#src/infrastructure/audit/audit.module.js';
 import { AdministrationService } from '#src/modules/administration/services/administration.service.js';
+import { AdminAuditLogsController } from '#src/modules/administration/audit/admin/controllers/admin-audit-logs.controller.js';
+import { PrismaAuditLogRepository } from '#src/modules/administration/audit/data/prisma-audit-log.repository.js';
+import { AuditLogRepository } from '#src/modules/administration/audit/services/contracts/audit-log.repository.js';
+import { AuditService } from '#src/modules/administration/audit/services/audit.service.js';
 import { PrismaConsentRepository } from '#src/modules/administration/compliance/data/prisma-consent.repository.js';
 import { ConsentRepository } from '#src/modules/administration/compliance/services/contracts/consent.repository.js';
 import { ConsentService } from '#src/modules/administration/compliance/services/consent.service.js';
+import { AdminSettingsController } from '#src/modules/administration/settings/admin/controllers/admin-settings.controller.js';
+import { PrismaSettingsRepository } from '#src/modules/administration/settings/data/prisma-settings.repository.js';
+import { SettingsRepository } from '#src/modules/administration/settings/services/contracts/settings.repository.js';
+import { SettingsService } from '#src/modules/administration/settings/services/settings.service.js';
 
 /**
- * Quản trị: hiện chỉ có phần Bằng chứng đồng ý của `compliance` (Ticket 103). `settings/`, `reporting/`, phần còn
- * lại của `compliance/` thêm ở các Ticket sau. `AdministrationService` là provider duy nhất export cho nơi khác.
+ * Quản trị: Bằng chứng đồng ý của `compliance` (Ticket 103), Cấu hình vận hành (`settings`) và đọc audit log back-office
+ * (`audit`, Ticket 89). `reporting/` và phần còn lại của `compliance/` thêm ở các Ticket sau. `AdministrationService` là
+ * provider duy nhất export cho nơi khác.
  */
 @Module({
-  providers: [AdministrationService, ConsentService, PrismaConsentRepository, { provide: ConsentRepository, useExisting: PrismaConsentRepository }],
+  // PassportModule cấp AuthModuleOptions cho JwtAuthGuard (@Authorize); strategy 'jwt' do AuthModule đăng ký.
+  imports: [PassportModule.register({}), AuditModule],
+  controllers: [AdminSettingsController, AdminAuditLogsController],
+  providers: [
+    AdministrationService,
+    ConsentService,
+    PrismaConsentRepository,
+    { provide: ConsentRepository, useExisting: PrismaConsentRepository },
+    SettingsService,
+    PrismaSettingsRepository,
+    { provide: SettingsRepository, useExisting: PrismaSettingsRepository },
+    AuditService,
+    PrismaAuditLogRepository,
+    { provide: AuditLogRepository, useExisting: PrismaAuditLogRepository },
+  ],
   exports: [AdministrationService],
 })
 export class AdministrationModule {}

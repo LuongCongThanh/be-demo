@@ -51,6 +51,7 @@ Các sự kiện ở BR-AUTH-06 (đặt lại mật khẩu, đăng xuất mọi 
 - Mọi thao tác **ghi** trên back-office lưu: người làm, thời điểm, đối tượng, giá trị trước và sau ([business/02 §4](../business/02-actors-permissions.md)).
 - Mọi lượt Staff **xem** dữ liệu cá nhân Người mua (chi tiết Khách hàng, chi tiết Đơn, tìm đơn theo SĐT) được ghi; mở danh sách đơn thì không (CMP-07).
 - Audit ghi trong cùng transaction với thay đổi nghiệp vụ; bảng chỉ thêm, không sửa/xoá qua ứng dụng.
+- Đã có (Ticket 89): mọi route ghi back-office của `identity`, Catalog, Giá khuyến mãi, Voucher và Cấu hình vận hành ghi một dòng qua Port `AuditLog`; yêu cầu bị từ chối không ghi. Tồn kho dùng sổ biến động `inventory_movements` thay cho `audit_logs`. Chỉ Admin đọc `GET /admin/audit-logs` (`ADMINISTRATION_AUDIT_LOG_VIEW`); đọc không ghi audit. Lượt xem dữ liệu cá nhân (CMP-07, `data_access_logs`) chưa có.
 
 ## 7. Rate limiting, webhook, secret, dữ liệu cá nhân
 
