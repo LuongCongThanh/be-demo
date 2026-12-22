@@ -65,11 +65,12 @@ export function customerAccountE2e(context: () => CustomerE2eContext, emailDomai
     return { id: user.id, email: user.email, accessToken: res.body.accessToken as string, refreshCookie: refreshCookieOf(res) };
   }
 
-  /** Xoá mọi dòng test theo `emailDomain`, gồm audit và Lần khoá. */
+  /** Xoá mọi dòng test theo `emailDomain`, gồm audit, lịch sử truy cập và Lần khoá. */
   async function cleanup() {
     const { prisma } = context();
     const users = await prisma.user.findMany({ where: { email: { endsWith: emailDomain } }, select: { id: true } });
     const ids = users.map((u) => u.id);
+    await prisma.dataAccessLog.deleteMany({ where: { OR: [{ staffUserId: { in: ids } }, { subjectUserId: { in: ids } }] } });
     await prisma.consent.deleteMany({ where: { userId: { in: ids } } });
     await prisma.auditLog.deleteMany({ where: { OR: [{ actorUserId: { in: ids } }, { entityId: { in: ids } }] } });
     await prisma.accountDisablement.deleteMany({ where: { OR: [{ userId: { in: ids } }, { disabledBy: { in: ids } }] } });

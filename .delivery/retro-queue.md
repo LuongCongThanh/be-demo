@@ -73,3 +73,12 @@
   the final gate. Fix: keep `@ApiOperation` and the typed success response on the route.
 - Evidence map wrote the swagger step as `"AC07": "step:…"`; dt reads `"step:<name>": "<AC>"`.
 - oxlint finds no file in a slice of only `.json`/`.md`: run that slice gate without `--files`.
+
+## 116-personal-data-access-logs (2026-12-22, full, 2 slices)
+- Evidence map keyed by TC id again (0 rows), then two collect errors: titles differing only by
+  quoted case values share a folder slug, and a `/` in a title loses its file. Fix: build the map
+  from runner JSON with a slug-dedupe step; keep `/` out of test titles.
+- New table with FK to users/orders: four e2e cleanup helpers needed a delete first, and one
+  spec hit an FK on account_disablements. Fix: grep `test/support/` for `deleteMany` on the
+  parent table when a migration adds a RESTRICT FK.
+- `prettier --check .` reads the gitignored `.claude/settings.local.json`; add it to `.prettierignore`.

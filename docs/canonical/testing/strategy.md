@@ -93,7 +93,7 @@ Job `e2e-test` dùng service PostgreSQL (DB `be_demo_test`), chạy `prisma migr
 E2E dùng PostgreSQL cài trên máy với một DB riêng cho test, và Redis cho rate limit (Ticket 107): `docker compose up -d redis`. Test rate limit xoá key `rl:*` trước mỗi test (`test/support/rate-limit-keys.ts`); các spec khác thay guard bằng stub nên không ghi vào Redis. E2E ghi dữ liệu thẳng vào DB, nên `test/support/e2e-global-setup.ts` dừng ngay nếu tên DB trong `DATABASE_URL` không kết thúc bằng `_test`.
 
 1. Tạo DB test một lần: `createdb be_demo_test`.
-2. Chép `.env.test.example` thành `.env.test` và điền giá trị. `vitest.config.e2e.ts` nạp `.env.test` trước `.env`, nên e2e không bao giờ dùng `DATABASE_URL` của DB dev. Biến bắt buộc: `DATABASE_URL`, `REDIS_URL`, `JWT_ACCESS_SECRET` (≥ 32 ký tự), `ADMIN_BOOTSTRAP_EMAIL`, `ADMIN_BOOTSTRAP_PASSWORD`, `PRIVACY_POLICY_VERSION`. `GOOGLE_CLIENT_ID` do `vitest.config.e2e.ts` đặt sẵn.
+2. Chép `.env.test.example` thành `.env.test` và điền giá trị. `vitest.config.e2e.ts` nạp `.env.test` trước `.env`, nên e2e không bao giờ dùng `DATABASE_URL` của DB dev. Biến bắt buộc: `DATABASE_URL`, `REDIS_URL`, `JWT_ACCESS_SECRET` (≥ 32 ký tự), `PII_HMAC_SECRET` (≥ 32 ký tự), `ADMIN_BOOTSTRAP_EMAIL`, `ADMIN_BOOTSTRAP_PASSWORD`, `PRIVACY_POLICY_VERSION`. `GOOGLE_CLIENT_ID` do `vitest.config.e2e.ts` đặt sẵn.
 3. Đưa schema và seed vào DB test (lặp lại khi có migration mới):
 
    ```bash

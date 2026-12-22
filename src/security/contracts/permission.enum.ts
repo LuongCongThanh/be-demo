@@ -43,4 +43,6 @@ export enum Permission {
   ADMINISTRATION_SETTINGS_MANAGE = 'ADMINISTRATION_SETTINGS_MANAGE',
   // Administration — audit log back-office (admin/audit-logs); chỉ Admin (Ticket 89 Q2)
   ADMINISTRATION_AUDIT_LOG_VIEW = 'ADMINISTRATION_AUDIT_LOG_VIEW',
+  // Administration — lịch sử truy cập dữ liệu cá nhân (admin/data-access-logs); chỉ Admin (Ticket 116 Q7)
+  ADMINISTRATION_DATA_ACCESS_LOG_VIEW = 'ADMINISTRATION_DATA_ACCESS_LOG_VIEW',
 }

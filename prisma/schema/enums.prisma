@@ -152,3 +152,10 @@ enum InventoryAdjustmentReason {
   COUNT_CORRECTION
   OTHER
 }
+
+// Loại lượt xem dữ liệu cá nhân Người mua trên back-office (CMP-07, US-1102, Ticket 116).
+enum DataAccessAction {
+  VIEW_CUSTOMER
+  VIEW_ORDER
+  SEARCH_BY_PHONE
+}

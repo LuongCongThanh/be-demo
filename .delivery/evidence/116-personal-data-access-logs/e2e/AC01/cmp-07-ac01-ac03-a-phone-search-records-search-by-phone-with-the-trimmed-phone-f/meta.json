@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "CMP-07 (AC01, AC03): a phone search records SEARCH_BY_PHONE with the trimmed phone for the adapter to hash",
+  "title": "CMP-07 (AC01, AC03): a phone search records SEARCH_BY_PHONE with the trimmed phone for the adapter to hash",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-22T07:33:44.618Z"
+}

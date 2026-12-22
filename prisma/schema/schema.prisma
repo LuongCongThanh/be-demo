@@ -449,6 +449,7 @@ model Order {
   payments              Payment[]
   consents              Consent[]
   statusHistory         OrderStatusHistory[]
+  dataAccessLogs        DataAccessLog[]
 
   @@index([userId, createdAt(sort: Desc)])
   @@index([status, createdAt(sort: Desc)])

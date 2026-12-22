@@ -112,7 +112,7 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 | 89  | [Audit back-office, Cấu hình vận hành và lịch sử thay đổi (gộp 113)](./tasks/done/89-back-office-audit-and-settings.md)    | done       | 94-two-fixed-roles, 28-cod-checkout, 51-order-stock-movements-and-inventory-history                                              |
 | 112 | [Hoàn thiện lựa chọn email marketing](./tasks/todo/112-marketing-consent-management.md)                                    | todo       | 103-signup-activation-and-consent, 98-google-login-links-pending-account, 105-remove-guest-checkout                              |
 | 114 | [Yêu cầu xoá dữ liệu cho Tài khoản và đơn lịch sử chưa gắn Tài khoản (gộp 115)](./tasks/todo/114-data-erasure-requests.md) | todo       | 98-google-login-links-pending-account, 28-cod-checkout, 33-staff-order-operations, 34-returns-refunds, 101-back-office-customers |
-| 116 | [Ghi lịch sử truy cập dữ liệu cá nhân](./tasks/todo/116-personal-data-access-logs.md)                                      | todo       | 53-staff-cod-order-operations, 101-back-office-customers                                                                         |
+| 116 | [Ghi lịch sử truy cập dữ liệu cá nhân](./tasks/done/116-personal-data-access-logs.md)                                      | done       | 53-staff-cod-order-operations, 101-back-office-customers                                                                         |
 | 117 | [Báo cáo doanh thu và xuất dữ liệu kế toán](./tasks/todo/117-accounting-reports-exports.md)                                | todo       | 28-cod-checkout, 29-online-payment, 33-staff-order-operations, 34-returns-refunds                                                |
 
 #### Xuyên module

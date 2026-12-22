@@ -54,6 +54,7 @@ export class CodOrderFixtures {
   async cleanup(): Promise<void> {
     const orders = await this.prisma.order.findMany({ where: { contactPhone: { startsWith: this.phonePrefix } }, select: { id: true } });
     const orderIds = orders.map(({ id }) => id);
+    await this.prisma.dataAccessLog.deleteMany({ where: { orderId: { in: orderIds } } });
     await this.prisma.orderStatusHistory.deleteMany({ where: { orderId: { in: orderIds } } });
     await this.prisma.inventoryMovement.deleteMany({ where: { orderId: { in: orderIds } } });
     await this.prisma.awaitingDispatchItem.deleteMany({ where: { orderId: { in: orderIds } } });

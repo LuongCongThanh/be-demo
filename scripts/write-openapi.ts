@@ -18,6 +18,7 @@ import { pathToFileURL } from 'node:url';
 const placeholders: Record<string, string> = {
   DATABASE_URL: 'postgresql://openapi:openapi@localhost:5432/openapi',
   JWT_ACCESS_SECRET: 'openapi-contract-placeholder-secret-32-chars',
+  PII_HMAC_SECRET: 'openapi-contract-placeholder-pii-hmac-32-chars',
   ADMIN_BOOTSTRAP_EMAIL: 'admin@example.com',
   ADMIN_BOOTSTRAP_PASSWORD: 'ChangeMe123456789!',
   PRIVACY_POLICY_VERSION: 'openapi-contract-placeholder',

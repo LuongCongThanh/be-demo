@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "CMP-07 US-1102 AC1: opening a customer detail records one VIEW_CUSTOMER row naming the viewer [TC-DAL-001]",
+  "title": "CMP-07 US-1102 AC1: opening a customer detail records one VIEW_CUSTOMER row naming the viewer [TC-DAL-001]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-22T07:33:44.618Z"
+}

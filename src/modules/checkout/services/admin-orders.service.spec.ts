@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { NotFoundError } from '#src/common/errors/business-errors.js';
+import { InMemoryDataAccessLog } from '#src/infrastructure/data-access-log/testing/in-memory-data-access-log.js';
 import type { Paginated } from '#src/common/pagination/paginate.js';
 import type { UserProfileService } from '#src/modules/user-profile/services/user-profile.service.js';
 import { AdminOrdersService } from '#src/modules/checkout/services/admin-orders.service.js';
@@ -61,6 +62,8 @@ class FakeAdminOrders extends AdminOrderRepository {
   }
 }
 
+const VIEWER = { actorUserId: 'staff-9' };
+
 function setup() {
   const orders = new FakeAdminOrders();
   const nameCalls: string[][] = [];
@@ -70,14 +73,15 @@ function setup() {
       return new Map<string, string | null>([['staff-1', 'Shop Manager']]);
     },
   } as unknown as UserProfileService;
-  return { orders, nameCalls, service: new AdminOrdersService(orders, profiles) };
+  const accessLog = new InMemoryDataAccessLog();
+  return { orders, nameCalls, accessLog, service: new AdminOrdersService(orders, profiles, accessLog) };
 }
 
 describe('AdminOrdersService', () => {
   it('US-601 AC1: passes the filters to the repository as given [TC-SORD-001]', async () => {
     const { orders, service } = setup();
     const query: AdminOrderQuery = { page: 2, limit: 10, status: 'PLACED', paymentMethod: 'COD', q: '0999000111', customerId: 'c-1' };
-    await service.list(query);
+    await service.list(query, VIEWER);
     expect(orders.queries).toEqual([query]);
   });
 
@@ -125,5 +129,55 @@ describe('AdminOrdersService', () => {
     expect(detail.previousReturnedToSenderCount).toBeNull();
     expect(orders.returnedCalls).toEqual([]);
     expect(nameCalls).toEqual([]);
+  });
+});
+
+describe('AdminOrdersService access log (CMP-07, Ticket 116)', () => {
+  it('CMP-07 (AC01, AC04): viewing an order records VIEW_ORDER with the order and the account that placed it', async () => {
+    const { orders, accessLog, service } = setup();
+    orders.orders.set('order-1', record());
+
+    await service.view('order-1', { canManage: true, ...VIEWER });
+
+    expect(accessLog.entries).toEqual([{ action: 'VIEW_ORDER', staffUserId: 'staff-9', orderId: 'order-1', subjectUserId: 'customer-1' }]);
+  });
+
+  it('CMP-07 (AC04): a legacy order without account records a null subject', async () => {
+    const { orders, accessLog, service } = setup();
+    orders.orders.set('order-1', record({ customerId: null }));
+
+    await service.view('order-1', { canManage: false, ...VIEWER });
+
+    expect(accessLog.entries).toEqual([{ action: 'VIEW_ORDER', staffUserId: 'staff-9', orderId: 'order-1', subjectUserId: null }]);
+  });
+
+  it('CMP-07 (AC02): get, an unknown order and the list without a phone record nothing', async () => {
+    const { orders, accessLog, service } = setup();
+    orders.orders.set('order-1', record());
+
+    await service.get('order-1', { canManage: true });
+    await expect(service.view('missing', { canManage: true, ...VIEWER })).rejects.toBeInstanceOf(NotFoundError);
+    await service.list({ page: 1, limit: 20 }, VIEWER);
+    await service.list({ page: 1, limit: 20, q: 'FS2612-ABC123' }, VIEWER);
+    await service.list({ page: 1, limit: 20, customerId: 'customer-1' }, VIEWER);
+
+    expect(accessLog.entries).toEqual([]);
+  });
+
+  it('CMP-07 (AC01, AC03): a phone search records SEARCH_BY_PHONE with the trimmed phone for the adapter to hash', async () => {
+    const { accessLog, service } = setup();
+
+    await service.list({ page: 1, limit: 20, q: ' 0999000111 ' }, VIEWER);
+
+    expect(accessLog.entries).toEqual([{ action: 'SEARCH_BY_PHONE', staffUserId: 'staff-9', phone: '0999000111' }]);
+  });
+
+  it('CMP-07 (AC06): a failing access log write fails the detail and the phone search', async () => {
+    const { orders, accessLog, service } = setup();
+    orders.orders.set('order-1', record());
+    accessLog.failWith = new Error('db down');
+
+    await expect(service.view('order-1', { canManage: true, ...VIEWER })).rejects.toThrow('db down');
+    await expect(service.list({ page: 1, limit: 20, q: '0999000111' }, VIEWER)).rejects.toThrow('db down');
   });
 });

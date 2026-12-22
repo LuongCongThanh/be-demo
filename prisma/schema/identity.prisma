@@ -51,6 +51,8 @@ model User {
   inventoryMovements   InventoryMovement[]
   inventoryStockCounts InventoryStockCount[]
   orderStatusChanges   OrderStatusHistory[]
+  dataAccessesMade     DataAccessLog[]       @relation("DataAccessLogStaff")
+  dataAccessesAbout    DataAccessLog[]       @relation("DataAccessLogSubject")
 
   @@map("users")
 }

@@ -2033,6 +2033,59 @@
         ],
         "type": "object"
       },
+      "DataAccessAction": {
+        "enum": [
+          "VIEW_CUSTOMER",
+          "VIEW_ORDER",
+          "SEARCH_BY_PHONE"
+        ],
+        "type": "string"
+      },
+      "DataAccessLogResponseDto": {
+        "properties": {
+          "action": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataAccessAction"
+              }
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "orderId": {
+            "description": "The viewed order; null unless action is VIEW_ORDER",
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "staffUserId": {
+            "description": "The back-office account (shop manager or admin) who viewed the data",
+            "format": "uuid",
+            "type": "string"
+          },
+          "subjectUserId": {
+            "description": "The customer whose data was viewed; null for a phone search or a legacy order without account",
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "staffUserId",
+          "action",
+          "subjectUserId",
+          "orderId",
+          "createdAt"
+        ],
+        "type": "object"
+      },
       "DisableCustomerDto": {
         "properties": {
           "reason": {
@@ -2807,6 +2860,24 @@
         ],
         "type": "object"
       },
+      "PaginatedDataAccessLogsResponseDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/DataAccessLogResponseDto"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
       "PaginatedInventoryMovementsDto": {
         "properties": {
           "data": {
@@ -3008,7 +3079,8 @@
           "ADMINISTRATION_CUSTOMER_ACCOUNT_MANAGE",
           "ADMINISTRATION_SETTINGS_VIEW",
           "ADMINISTRATION_SETTINGS_MANAGE",
-          "ADMINISTRATION_AUDIT_LOG_VIEW"
+          "ADMINISTRATION_AUDIT_LOG_VIEW",
+          "ADMINISTRATION_DATA_ACCESS_LOG_VIEW"
         ],
         "type": "string"
       },
@@ -7805,6 +7877,165 @@
         "summary": "Enable a DISABLED customer account: ACTIVE when it has a password or a linked Google account, otherwise PENDING (requires ADMINISTRATION_CUSTOMER_ACCOUNT_MANAGE)",
         "tags": [
           "Admin CMS — Customer Accounts"
+        ]
+      }
+    },
+    "/api/v1/admin/data-access-logs": {
+      "get": {
+        "operationId": "AdminDataAccessLogsController_list_v1",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "example": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "example": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Views made by this back-office account",
+            "in": "query",
+            "name": "staffUserId",
+            "required": false,
+            "schema": {
+              "example": "3f8b5c1e-2d4a-4b6c-9e7f-1a2b3c4d5e6f",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "action",
+            "required": false,
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/DataAccessAction"
+                }
+              ],
+              "example": "VIEW_ORDER"
+            }
+          },
+          {
+            "description": "Views of this customer account",
+            "in": "query",
+            "name": "subjectUserId",
+            "required": false,
+            "schema": {
+              "example": "7a1c2e3d-4b5f-4a6e-8c9d-0e1f2a3b4c5d",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Views of this order",
+            "in": "query",
+            "name": "orderId",
+            "required": false,
+            "schema": {
+              "example": "9b8a7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Inclusive start of createdAt",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "example": "2026-12-01T00:00:00.000Z",
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Exclusive end of createdAt",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "example": "2027-01-01T00:00:00.000Z",
+              "format": "date-time",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedDataAccessLogsResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List views of customer personal data newest first, filtered by viewer, action, customer, order and a createdAt window",
+        "tags": [
+          "Admin CMS — Data access logs"
         ]
       }
     },
@@ -17239,6 +17470,10 @@
     {
       "description": "Back-office write log: who changed what, before and after, filtered by actor, entity and time (needs ADMINISTRATION_AUDIT_LOG_VIEW)",
       "name": "Admin CMS — Audit logs"
+    },
+    {
+      "description": "Who opened a customer or order detail or searched by phone, and when; phone searches keep only an HMAC (needs ADMINISTRATION_DATA_ACCESS_LOG_VIEW)",
+      "name": "Admin CMS — Data access logs"
     },
     {
       "description": "Liveness/readiness probes — public, readiness depends on Postgres only",

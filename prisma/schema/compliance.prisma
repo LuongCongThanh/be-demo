@@ -33,3 +33,27 @@ model Consent {
   @@index([orderId])
   @@map("consents")
 }
+
+// Lịch sử truy cập dữ liệu cá nhân (CMP-07, Ticket 116), module `compliance` (`administration`) sở hữu; ghi qua Port
+// chung `DataAccessLog` (`src/infrastructure/data-access-log/`). Chỉ thêm, không sửa. `query_hmac` là HMAC của SĐT đã
+// tìm, không lưu số thô; `ip_hmac` null tới khi có hạ tầng HMAC IP. FK RESTRICT: ẩn danh theo CMP-05, không xoá dòng.
+model DataAccessLog {
+  id            String           @id @default(uuid()) @db.Uuid
+  staffUserId   String           @map("staff_user_id") @db.Uuid
+  action        DataAccessAction
+  subjectUserId String?          @map("subject_user_id") @db.Uuid
+  orderId       String?          @map("order_id") @db.Uuid
+  queryHmac     String?          @map("query_hmac")
+  ipHmac        String?          @map("ip_hmac")
+  createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  staff   User   @relation("DataAccessLogStaff", fields: [staffUserId], references: [id], onDelete: Restrict)
+  subject User?  @relation("DataAccessLogSubject", fields: [subjectUserId], references: [id], onDelete: Restrict)
+  order   Order? @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@index([staffUserId])
+  @@index([subjectUserId])
+  @@index([orderId])
+  @@index([createdAt])
+  @@map("data_access_logs")
+}

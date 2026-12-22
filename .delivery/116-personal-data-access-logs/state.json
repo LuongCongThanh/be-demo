@@ -1,0 +1,175 @@
+{
+  "key": "116-personal-data-access-logs",
+  "url": "docs/supporting/plan/tasks/todo/116-personal-data-access-logs.md",
+  "title": "Ghi lịch sử truy cập dữ liệu cá nhân",
+  "type": "story",
+  "branch": "feature/116-personal-data-access-logs",
+  "phase": "publish",
+  "deliveryTarget": "pr",
+  "gates": {
+    "g1": "2026-12-22",
+    "g2": "2026-12-22"
+  },
+  "bug": null,
+  "sources": {
+    "ticket": {
+      "kind": "markdown",
+      "ref": "docs/supporting/plan/tasks/todo/116-personal-data-access-logs.md",
+      "version": "88c8287d07d53cdb4b3b7a97493379033dece4480a486a8ac5f53301f03a3fd5",
+      "snapshot": ".delivery/116-personal-data-access-logs/sources/ticket-88c8287d07d53cdb4b3b7a97493379033dece4480a486a8ac5f53301f03a3fd5.md"
+    },
+    "apiContract": null
+  },
+  "sinceRef": null,
+  "respecFrom": null,
+  "delta": null,
+  "userRequested": [],
+  "acceptedPreexisting": [],
+  "acceptedRedTests": [],
+  "notes": {
+    "Q1": "AuditLog (infra) already writes audit_logs, an administration table read by administration/audit; same shape avoids a third ADR exception to 01-system §8",
+    "Q3": "no outbox_events table yet; awaited insert inside the read request: a failed insert fails the request so no PII leaves without a log"
+  },
+  "commits": [
+    {
+      "sha": "6d0b566dec59aa23812b2c2987255531518d6dc4",
+      "date": "2026-12-22T14:39:24+07:00",
+      "note": "rebased onto dev after #343 took the ci.yml env line"
+    },
+    {
+      "sha": "6ffaa930a2e6678da14becbadcc89909a902a199",
+      "date": "2026-12-22T14:43:45+07:00",
+      "note": "ticket-flow step 9: close ticket with PR #342"
+    },
+    {
+      "sha": "35ac25caa95373c246aa0b5ae427d0335a0dbd9e",
+      "date": "2026-12-22T14:49:08+07:00",
+      "note": "repair docs-links after CI run 51003141452"
+    },
+    {
+      "sha": "b24c1cc3cd6a9bfd3e65f65e86aba23b25e7151c",
+      "date": "2026-12-22T14:56:58+07:00",
+      "note": "CMP-07 PASS SHA after rebase"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "3d1d880b-155b-4aad-aac0-13d9196ff452",
+      "agent": "claude",
+      "since": "2026-12-22T06:55:39.529Z"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "spec",
+      "to": "plan",
+      "at": "2026-12-22T06:55:39.529Z"
+    },
+    {
+      "from": "plan",
+      "to": "g1",
+      "at": "2026-12-22T06:58:05.377Z"
+    },
+    {
+      "from": "g1",
+      "to": "code",
+      "at": "2026-12-22T07:01:59.453Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-22T07:27:14.369Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-22T07:35:32.491Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-22T07:37:41.005Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-22T07:38:23.993Z"
+    },
+    {
+      "from": "ship",
+      "to": "publish",
+      "at": "2026-12-22T07:39:54.613Z"
+    }
+  ],
+  "lastTransition": {
+    "from": "ship",
+    "to": "publish",
+    "at": "2026-12-22T07:39:54.613Z",
+    "reason": "current ticket commit created"
+  },
+  "mode": "full",
+  "next": "finish saved delivery target",
+  "blocked": [],
+  "slices": [
+    {
+      "id": "S1",
+      "acs": [
+        "AC01",
+        "AC02",
+        "AC03",
+        "AC04",
+        "AC06"
+      ],
+      "dependsOn": [],
+      "status": "done",
+      "startedAt": "2026-12-22T07:10:00Z",
+      "handoff": {
+        "exports": [
+          "Port DataAccessLog.record(entry) in #src/infrastructure/data-access-log/data-access-log.port.js; module DataAccessLogModule; fake testing/in-memory-data-access-log.ts (failWith)",
+          "Prisma model DataAccessLog (enum DataAccessAction in enums.prisma), migration 20261222150000 applied to be_demo_test; regenerate timestamp after final rebase"
+        ],
+        "decisions": [
+          "AdminOrdersService.view logs, get does not (transitions use get); list(query, {actorUserId}) logs only phoneQueryOf(q)",
+          "all TC-DAL e2e live in test/admin/administration/data-access-logs.e2e-spec.ts; afterAll deletes account_disablements"
+        ],
+        "forNext": [
+          "S2: read side in administration/compliance, ADMINISTRATION_DATA_ACCESS_LOG_VIEW, api-tags, openapi:write, canonical docs, TC-DAL-009..012 in same e2e file"
+        ]
+      }
+    },
+    {
+      "id": "S2",
+      "acs": [
+        "AC05"
+      ],
+      "dependsOn": [
+        "S1"
+      ],
+      "status": "done",
+      "startedAt": "2026-12-22T07:30:00Z",
+      "handoff": {
+        "exports": [
+          "GET /admin/data-access-logs (ListDataAccessLogsQueryDto, PaginatedDataAccessLogsResponseDto), ADMINISTRATION_DATA_ACCESS_LOG_VIEW, API_TAGS.ADMIN_DATA_ACCESS_LOGS"
+        ],
+        "decisions": [
+          "openapi.json regenerated: only the new path, tag and enum value added",
+          "traceability CMP-07 PASS filled at ship with the ticket commit SHA"
+        ],
+        "forNext": [
+          "final gate, verify (full e2e: test/support helpers changed), review"
+        ]
+      }
+    }
+  ],
+  "currentSlice": "S2",
+  "pushMode": "one-commit",
+  "deliveryMetrics": {
+    "workers": 0,
+    "unnecessaryDelegations": 0,
+    "reviewFindings": 1,
+    "fixRounds": 0,
+    "firstPass": true
+  },
+  "shipStart": 0,
+  "shipBase": "7cf1a628811200d19594341725111eea8685ab21"
+}

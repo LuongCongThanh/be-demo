@@ -84,12 +84,16 @@ export class FakeCustomerAuth extends AuthService {
 export class RecordingPersonalDataAccessLog extends PersonalDataAccessLog {
   readonly phoneSearches: { actorUserId: string; phone: string }[] = [];
   readonly detailViews: { actorUserId: string; customerId: string }[] = [];
+  /** Gán để giả lập lệnh ghi lịch sử lỗi (Ticket 116 AC06). */
+  failWith: Error | null = null;
 
   async phoneSearched(entry: { actorUserId: string; phone: string }): Promise<void> {
+    if (this.failWith) throw this.failWith;
     this.phoneSearches.push(entry);
   }
 
   async detailViewed(entry: { actorUserId: string; customerId: string }): Promise<void> {
+    if (this.failWith) throw this.failWith;
     this.detailViews.push(entry);
   }
 }

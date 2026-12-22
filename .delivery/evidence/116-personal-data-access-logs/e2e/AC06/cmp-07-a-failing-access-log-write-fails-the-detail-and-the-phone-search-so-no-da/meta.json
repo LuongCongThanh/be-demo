@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "CMP-07: a failing access log write fails the detail and the phone search, so no data leaves unlogged (AC06)",
+  "title": "CMP-07: a failing access log write fails the detail and the phone search, so no data leaves unlogged (AC06)",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-22T07:33:44.618Z"
+}

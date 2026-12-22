@@ -25,7 +25,7 @@ Cross-repo blocked by: —
 
 **Ngoài phạm vi.**
 
-- Ghi lịch sử truy cập khi mở chi tiết và khi tìm theo số điện thoại (CMP-07, US-1301 AC4): Ticket [116](../todo/116-personal-data-access-logs.md). Ticket này để lại một điểm gọi rõ ràng trong handler chi tiết và handler danh sách.
+- Ghi lịch sử truy cập khi mở chi tiết và khi tìm theo số điện thoại (CMP-07, US-1301 AC4): Ticket [116](./116-personal-data-access-logs.md). Ticket này để lại một điểm gọi rõ ràng trong handler chi tiết và handler danh sách.
 - Trạng thái Đã ẩn danh và `409` tương ứng: Ticket [114](../todo/114-data-erasure-requests.md).
 - Danh sách đơn đã gắn với Khách hàng: CMS gọi `GET /admin/orders?customerId=…` của Ticket [53](53-staff-cod-order-operations.md). `user-profile` không gọi `ordering`/`checkout`, vì sơ đồ đích đã có chiều `ordering → user-profile` ([01-system.md §8](../../../../canonical/architecture/01-system.md#8-quy-tắc-phụ-thuộc)); gọi ngược sẽ tạo vòng.
 - Màn hình CMS (CMS Ticket 16).
@@ -45,5 +45,5 @@ Hiện thực trên nhánh `feature/101-back-office-customers`, ngày 2026-12-15
 - **Danh sách:** `q` chỉ gồm số, `+`, khoảng trắng, `-` thì tìm số điện thoại; còn lại tìm email chứa `q`, không phân biệt hoa thường; `%`/`_` khớp nguyên văn. Mới nhất trước, lọc một `status`. Chỉ Tài khoản `CUSTOMER`.
 - **Chi tiết:** thêm `hasPassword`, `googleLinked`, `lastDisablement { reason, disabledAt, disabledBy: { id, email } }` đọc qua `AuthService.lastDisablementOf`; vẫn trả sau khi mở khoá, `null` khi chưa từng khoá. Id không phải Khách hàng: `404`.
 - **Khoá / mở khoá:** khoá dòng `users`, kiểm trạng thái nguồn (`409`), gọi `AuthService`, ghi audit `customer.disable`/`customer.enable` trong cùng transaction; trả `200` kèm chi tiết. `reason` bắt buộc, trim, tối đa 500 ký tự.
-- **Điểm gọi CMP-07 cho Ticket 116:** port `PersonalDataAccessLog` (adapter no-op), gọi khi tìm theo số điện thoại và khi mở chi tiết; khoá/mở khoá không gọi.
+- **Điểm gọi CMP-07 cho Ticket 116:** port `PersonalDataAccessLog` (adapter no-op), gọi khi tìm theo số điện thoại và khi mở chi tiết; khoá/mở khoá không gọi. Ticket [116](./116-personal-data-access-logs.md) thay adapter no-op bằng bản ghi `data_access_logs`.
 - **Kiểm tra:** `npm run lint`, `typecheck`, `npm test` 852/852, `npm run test:e2e` 411 đạt / 6 skip. Race ở `test/system/customer-account-race.e2e-spec.ts`. OpenAPI thêm 4 route, không breaking.
