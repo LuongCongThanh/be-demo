@@ -76,6 +76,11 @@
     {
       "sha": "4f036cad3763d6ff198aef05f80246127252d0e7",
       "date": "2026-12-22T17:52:30+07:00"
+    },
+    {
+      "sha": "bb76111d620592e6bbe8b7365f81378932cf7bea",
+      "date": "2026-12-22T17:59:05+07:00",
+      "note": "repair after rebase onto dev"
     }
   ],
   "sessions": [
@@ -140,17 +145,47 @@
       "from": "ship",
       "to": "publish",
       "at": "2026-12-22T10:52:47.848Z"
+    },
+    {
+      "from": "publish",
+      "to": "code",
+      "at": "2026-12-22T10:54:42.467Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-22T10:57:05.044Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-22T10:58:33.837Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-22T10:58:51.521Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-22T10:58:51.983Z"
+    },
+    {
+      "from": "ship",
+      "to": "publish",
+      "at": "2026-12-22T10:59:15.834Z"
     }
   ],
   "lastTransition": {
     "from": "ship",
     "to": "publish",
-    "at": "2026-12-22T10:52:47.848Z",
-    "reason": "current ticket commit created"
+    "at": "2026-12-22T10:59:15.834Z",
+    "reason": "repair commit created"
   },
   "mode": "full",
-  "next": "retro, rebase on dev, reverify, push, PR, close ticket, CI",
-  "currentSlice": "S2",
+  "next": "push, PR, close ticket, CI",
+  "currentSlice": "S1",
   "approvedMutations": [
     "migrate deploy / migrate reset --force / npm run db:seed on local test DB be_demo_test only (never nestjs_demo), when switching e2e between worktrees 88, 112, 73 — user 2026-12-22"
   ],
@@ -160,6 +195,6 @@
     "fixRounds": 1,
     "firstPass": false
   },
-  "shipStart": 0,
-  "shipBase": "f58af2d759fbd2ee05813ae44b3ee6d5629da15e"
+  "shipStart": 1,
+  "shipBase": "ba932aefaf65fda2a7730e1115cad0458bec9966"
 }

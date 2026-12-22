@@ -6,7 +6,7 @@
 | Code | `feature/88-inventory-reservation-rows` — commits: `git log --oneline --grep "(88)"` |
 | Date | 2026-12-22 |
 | Mode | full (slices S1–S2) |
-| Results | unit 286/286 · e2e 133/133 · real API — |
+| Results | unit 286/286 · e2e 134/134 · real API — |
 
 ## 1. Summary
 
@@ -44,6 +44,8 @@ None.
 ## 4. Code review
 
 Mode `parallel`: hai worker mới, Standards đọc `review-standards.diff`, Spec đọc `review-spec.diff` + `review-test-titles.txt`; fixed point `HEAD`. Một vòng sửa (review-r1): gate `review-r1` và verify lại xanh.
+
+Repair sau rebase lên `dev` (conflict chỉ ở `retro-queue.md`): S1, final, verify xanh, e2e 134/134 (thêm TC-MKT-011 của 112). Patch-id diff code, test, docs trùng bản đã review nên không review lại.
 
 ### 4.1 Standards
 
