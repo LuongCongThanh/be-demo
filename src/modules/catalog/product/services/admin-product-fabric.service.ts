@@ -1,8 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { InvalidInputError, NotFoundError } from '#src/common/errors/business-errors.js';
+import { auditChanges } from '#src/common/utils/audit-changes.util.js';
+import { AuditLog } from '#src/infrastructure/audit/audit-log.port.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import type { Product } from '#src/modules/catalog/product/models/product.model.js';
 import { ProductFabricRepository } from '#src/modules/catalog/product/services/contracts/product-fabric.repository.js';
+import { PRODUCT_AUDIT_ENTITY } from '#src/modules/catalog/product/models/product-audit.js';
 import { ProductRepository } from '#src/modules/catalog/product/services/contracts/product.repository.js';
 import { ProductPublishStateService } from '#src/modules/catalog/product/services/product-publish-state.service.js';
 
@@ -17,10 +20,11 @@ export class AdminProductFabricService {
     private readonly productFabrics: ProductFabricRepository,
     private readonly transactionRunner: TransactionRunner,
     private readonly publishState: ProductPublishStateService,
+    private readonly audit: AuditLog,
   ) {}
 
   /** Thay cả danh sách. Vải mới thêm phải tồn tại và đang hiện; Vải ẩn đã có giữ được (BR-CAT-24.3). */
-  setFabrics(productId: string, fabricIds: string[]): Promise<string[]> {
+  setFabrics(productId: string, fabricIds: string[], actorUserId: string): Promise<string[]> {
     const wanted = [...new Set(fabricIds)];
     return this.transactionRunner.run(async () => {
       const product = await this.findLockedProduct(productId);
@@ -30,7 +34,11 @@ export class AdminProductFabricService {
       await this.productFabrics.replace(productId, wanted);
       // BR-CAT-20.5: gỡ Vải hiện cuối của Sản phẩm `ACTIVE` chỉ còn May đo bị từ chối; giao dịch hoàn tác lần ghi.
       await this.publishState.assertPublishable(product);
-      return this.productFabrics.listFabricIds(productId);
+      const saved = await this.productFabrics.listFabricIds(productId);
+      // Danh sách so theo thứ tự id: cùng tập Vải là không đổi (Q12: vẫn một dòng, diff rỗng).
+      const changes = auditChanges({ fabricIds: [...current].sort() }, { fabricIds: [...saved].sort() }, ['fabricIds']);
+      await this.audit.record({ actorUserId, action: 'product.fabrics-set', entityType: PRODUCT_AUDIT_ENTITY, entityId: productId, ...changes });
+      return saved;
     });
   }
 

@@ -6,6 +6,8 @@ import { Authorize } from '#src/security/authorization/permissions/authorize.dec
 import { Permission } from '#src/security/contracts/permission.enum.js';
 import { SetSuitComponentsDto, SuitComponentsResponseDto } from '#src/modules/catalog/product/admin/dto/set-suit-components.dto.js';
 import { AdminSuitService } from '#src/modules/catalog/product/services/admin-suit.service.js';
+import { CurrentUser } from '#src/security/authentication/current-user.decorator.js';
+import type { JwtPayload } from '#src/security/contracts/jwt-payload.js';
 
 /** Món của Bộ vest (BR-CAT-26.2, ADR 0020), ghi chỉ ADMIN; đọc qua chi tiết Sản phẩm (`suitComponents`). */
 @ApiTags(API_TAGS.ADMIN_PRODUCTS.name)
@@ -24,7 +26,11 @@ export class AdminSuitComponentController {
     403,
     [404, 'Product not found'],
   )
-  async set(@Param('id', ParseUUIDPipe) id: string, @Body() dto: SetSuitComponentsDto): Promise<SuitComponentsResponseDto> {
-    return { components: await this.suits.setComponents(id, dto.productIds) };
+  async set(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: SetSuitComponentsDto,
+    @CurrentUser() user: JwtPayload,
+  ): Promise<SuitComponentsResponseDto> {
+    return { components: await this.suits.setComponents(id, dto.productIds, user.sub) };
   }
 }

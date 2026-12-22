@@ -38,4 +38,9 @@ export enum Permission {
   // Administration — Tài khoản Khách hàng (admin/customers); cả Quản lý shop và Admin có
   ADMINISTRATION_CUSTOMER_ACCOUNT_VIEW = 'ADMINISTRATION_CUSTOMER_ACCOUNT_VIEW',
   ADMINISTRATION_CUSTOMER_ACCOUNT_MANAGE = 'ADMINISTRATION_CUSTOMER_ACCOUNT_MANAGE',
+  // Administration — Cấu hình vận hành (admin/settings) và lịch sử sửa; chỉ Admin (Ticket 89)
+  ADMINISTRATION_SETTINGS_VIEW = 'ADMINISTRATION_SETTINGS_VIEW',
+  ADMINISTRATION_SETTINGS_MANAGE = 'ADMINISTRATION_SETTINGS_MANAGE',
+  // Administration — audit log back-office (admin/audit-logs); chỉ Admin (Ticket 89 Q2)
+  ADMINISTRATION_AUDIT_LOG_VIEW = 'ADMINISTRATION_AUDIT_LOG_VIEW',
 }

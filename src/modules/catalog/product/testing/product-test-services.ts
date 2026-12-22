@@ -1,3 +1,4 @@
+import { InMemoryAuditLog } from '#src/infrastructure/audit/testing/in-memory-audit-log.js';
 import { ImageStorage } from '#src/infrastructure/storage/storage.port.js';
 import { fakeTransactionContext, type TransactionalPrismaMock } from '#src/infrastructure/database/testing/fake-transaction-context.js';
 import { CategoryService } from '#src/modules/catalog/category/services/category.service.js';
@@ -38,6 +39,9 @@ export function productTestServices(prisma: PrismaMock, storage: Partial<ImageSt
   const withTx = { $transaction: () => Promise.reject(new Error('no $transaction mock')), ...prisma };
   const { txHost, transactionRunner } = fakeTransactionContext(withTx as TransactionalPrismaMock);
   const db = () => txHost.tx as unknown as DbMock;
+  // Fake audit ghi trong giao dịch của Prisma giả; ném lỗi nếu service ghi audit ngoài giao dịch (ticket 89).
+  const audit = new InMemoryAuditLog();
+  audit.inTransaction = () => txHost.isTransactionActive();
   const options = {
     findSize: (id: string) => db().size.findUnique({ where: { id } }),
     findColor: (id: string) => db().color.findUnique({ where: { id } }),
@@ -75,15 +79,15 @@ export function productTestServices(prisma: PrismaMock, storage: Partial<ImageSt
   } as unknown as StyleOptionService;
   const products = new PrismaProductRepository(txHost);
   const publishState = new ProductPublishStateService(products);
-  const productFabrics = new AdminProductFabricService(products, new PrismaProductFabricRepository(txHost), transactionRunner, publishState);
+  const productFabrics = new AdminProductFabricService(products, new PrismaProductFabricRepository(txHost), transactionRunner, publishState, audit);
   const storefront = new PrismaProductStorefrontRepository(txHost);
   const stats = new ReadyToWearStatsService(inventory);
-  const suits = new AdminSuitService(products, new PrismaSuitComponentRepository(txHost), transactionRunner, publishState);
+  const suits = new AdminSuitService(products, new PrismaSuitComponentRepository(txHost), transactionRunner, publishState, audit);
   const services = {
     product: new ProductService(storefront, pricing, stats, productFabrics, styles, new StorefrontSuitService(storefront, inventory)),
-    admin: new AdminProductService(products, categories, transactionRunner, stats, suits, publishState),
-    variants: new AdminProductVariantService(products, options, pricing, inventory, transactionRunner, suits, publishState),
-    images: new AdminProductImageService(new PrismaProductImageRepository(txHost), products, options, imageStorage, transactionRunner),
+    admin: new AdminProductService(products, categories, transactionRunner, stats, suits, publishState, audit),
+    variants: new AdminProductVariantService(products, options, pricing, inventory, transactionRunner, suits, publishState, audit),
+    images: new AdminProductImageService(new PrismaProductImageRepository(txHost), products, options, imageStorage, transactionRunner, audit),
   };
-  return { ...productResponseServices(services, imageStorage), list: new StorefrontProductListService(storefront, imageStorage, inventory) };
+  return { ...productResponseServices(services, imageStorage), list: new StorefrontProductListService(storefront, imageStorage, inventory), audit };
 }

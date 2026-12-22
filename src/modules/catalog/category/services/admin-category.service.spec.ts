@@ -5,6 +5,9 @@ import { Prisma } from '#src/generated/prisma/client.js';
 import { categoryTranslations } from '#src/modules/catalog/category/data/prisma/category-prisma-selects.js';
 import { categoryRepositoryProviders } from '#src/modules/catalog/category/testing/category-test-providers.js';
 import { AdminCategoryService } from '#src/modules/catalog/category/services/admin-category.service.js';
+import { InMemoryAuditLog } from '#src/infrastructure/audit/testing/in-memory-audit-log.js';
+
+const ACTOR = '00000000-0000-4000-8000-0000000000ad';
 
 describe('AdminCategoryService', () => {
   let service: AdminCategoryService;
@@ -32,9 +35,12 @@ describe('AdminCategoryService', () => {
     product: { count: vi.fn() },
   };
 
+  let audit: InMemoryAuditLog;
+
   beforeEach(async () => {
+    audit = new InMemoryAuditLog();
     const moduleRef = await Test.createTestingModule({
-      providers: [AdminCategoryService, ...categoryRepositoryProviders(prismaMock)],
+      providers: [AdminCategoryService, ...categoryRepositoryProviders(prismaMock, audit)],
     }).compile();
 
     service = moduleRef.get(AdminCategoryService);
@@ -47,7 +53,7 @@ describe('AdminCategoryService', () => {
       prismaMock.category.findUnique.mockResolvedValue(null);
       prismaMock.category.create.mockResolvedValue({ id: '1', name: 'Shoes', slug: 'shoes', description: null });
 
-      const result = await service.create({ name: 'Shoes' });
+      const result = await service.create({ name: 'Shoes' }, ACTOR);
 
       expect(prismaMock.category.findUnique).toHaveBeenCalledWith(expect.objectContaining({ where: { slug: 'shoes' } }));
       expect(prismaMock.category.create).toHaveBeenCalledWith({
@@ -63,9 +69,9 @@ describe('AdminCategoryService', () => {
 
     it('rejects duplicate names and empty slugs', async () => {
       prismaMock.category.findUnique.mockResolvedValue({ id: 'existing', name: 'Shoes', slug: 'shoes' });
-      await expect(service.create({ name: 'Shoes' })).rejects.toThrow(ConflictError);
+      await expect(service.create({ name: 'Shoes' }, ACTOR)).rejects.toThrow(ConflictError);
 
-      await expect(service.create({ name: '!!!' })).rejects.toThrow(InvalidInputError);
+      await expect(service.create({ name: '!!!' }, ACTOR)).rejects.toThrow(InvalidInputError);
       expect(prismaMock.category.create).not.toHaveBeenCalled();
     });
 
@@ -79,7 +85,7 @@ describe('AdminCategoryService', () => {
         }),
       );
 
-      await expect(service.create({ name: 'Shoes' })).rejects.toThrow(ConflictError);
+      await expect(service.create({ name: 'Shoes' }, ACTOR)).rejects.toThrow(ConflictError);
     });
   });
 
@@ -139,8 +145,8 @@ describe('AdminCategoryService', () => {
     });
 
     it('BR-CAT-32: creating a child under a category holding products returns 409 under the tree lock and moves nothing', async () => {
-      await expect(service.create({ name: 'Ao', parentId: 'shop' })).rejects.toThrow(ConflictError);
-      await expect(service.create({ name: 'Ao', parentId: 'shop' })).rejects.toThrow(
+      await expect(service.create({ name: 'Ao', parentId: 'shop' }, ACTOR)).rejects.toThrow(ConflictError);
+      await expect(service.create({ name: 'Ao', parentId: 'shop' }, ACTOR)).rejects.toThrow(
         'Category has 2 product(s) — reassign them before adding subcategories',
       );
       expect(prismaMock.category.create).not.toHaveBeenCalled();
@@ -148,15 +154,84 @@ describe('AdminCategoryService', () => {
     });
 
     it('BR-CAT-32: moving a category under a category holding products returns 409', async () => {
-      await expect(service.update('child', { parentId: 'shop' })).rejects.toThrow(ConflictError);
+      await expect(service.update('child', { parentId: 'shop' }, ACTOR)).rejects.toThrow(ConflictError);
       expect(prismaMock.category.update).not.toHaveBeenCalled();
     });
 
     it('BR-CAT-32: creates or moves a child under an empty category', async () => {
-      await service.create({ name: 'Ao', parentId: 'empty' });
-      await service.update('child', { parentId: 'empty' });
+      await service.create({ name: 'Ao', parentId: 'empty' }, ACTOR);
+      await service.update('child', { parentId: 'empty' }, ACTOR);
       expect(prismaMock.category.create).toHaveBeenCalledTimes(1);
       expect(prismaMock.category.update).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('ADR 0005: every Category write is audited in its transaction (ticket 89)', () => {
+    const stored = {
+      id: 'c1',
+      parentId: null,
+      name: 'Áo',
+      slug: 'ao',
+      description: null,
+      nameEn: null,
+      sortOrder: 0,
+      isVisible: true,
+      thumbnailStorageKey: null,
+      bannerStorageKey: null,
+      sourceVersion: 0,
+      translations: [{ locale: 'en', revision: 0, status: 'PENDING' }],
+    };
+
+    it('create records category.create with the created fields and the actor', async () => {
+      prismaMock.category.findUnique.mockResolvedValue(null);
+      prismaMock.category.create.mockResolvedValue(stored);
+
+      await service.create({ name: 'Áo' }, ACTOR);
+
+      expect(audit.entries).toEqual([
+        expect.objectContaining({
+          actorUserId: ACTOR,
+          action: 'category.create',
+          entityType: 'category',
+          entityId: 'c1',
+          after: expect.objectContaining({ name: 'Áo', slug: 'ao', isVisible: true }),
+        }),
+      ]);
+    });
+
+    it('update records only the changed fields, also when the parent does not move', async () => {
+      prismaMock.category.findUnique.mockResolvedValueOnce(stored);
+      prismaMock.category.update.mockResolvedValue({ ...stored, sortOrder: 3 });
+
+      await service.update('c1', { sortOrder: 3 }, ACTOR);
+
+      expect(audit.entries).toEqual([
+        expect.objectContaining({ action: 'category.update', entityId: 'c1', before: { sortOrder: 0 }, after: { sortOrder: 3 } }),
+      ]);
+    });
+
+    it('remove records category.delete with the removed fields', async () => {
+      prismaMock.category.findUnique.mockResolvedValueOnce(stored);
+      prismaMock.category.count.mockResolvedValue(0);
+      prismaMock.product.count.mockResolvedValue(0);
+      prismaMock.category.delete.mockResolvedValue(stored);
+
+      await service.remove('c1', ACTOR);
+
+      expect(audit.entries).toEqual([
+        expect.objectContaining({ action: 'category.delete', entityId: 'c1', before: expect.objectContaining({ name: 'Áo' }) }),
+      ]);
+    });
+
+    it('a rejected write records nothing', async () => {
+      prismaMock.category.findUnique.mockResolvedValue({ id: 'taken' });
+      await expect(service.create({ name: 'Áo' }, ACTOR)).rejects.toThrow(ConflictError);
+
+      prismaMock.category.findUnique.mockResolvedValueOnce(stored);
+      prismaMock.category.count.mockResolvedValue(1);
+      await expect(service.remove('c1', ACTOR)).rejects.toThrow(ConflictError);
+
+      expect(audit.entries).toEqual([]);
     });
   });
 });

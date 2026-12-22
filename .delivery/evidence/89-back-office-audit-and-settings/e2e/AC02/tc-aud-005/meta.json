@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "TC-AUD-005",
+  "title": "TC-AUD-005: Product create, update, archive (twice) and Variant create, price, archive, unarchive each add one row",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-22T06:17:09.703Z"
+}

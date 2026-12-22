@@ -1,7 +1,7 @@
 ---
 status: accepted
 date: 2026-11-05
-implementation: partial
+implementation: done
 supersedes: []
 superseded-by: [0021, 0027]
 ---
@@ -29,4 +29,4 @@ Vô hiệu hoá Tài khoản Staff phải làm mất hiệu lực mọi phiên n
 
 - Đã có: một endpoint `POST /auth/login` cho mọi Tài khoản. Mỗi request so `sessionVersion` và `role` trong token với DB (`identity/auth/presentation/jwt.strategy.ts`), nên vô hiệu hoá Tài khoản làm mất hiệu lực phiên ngay.
 - Đã thay: phần chặn quyền theo route bằng `@Roles` được thay bởi [ADR 0021](./0021-rbac-permissions-per-route.md) (RBAC, Ticket 15–17). Bốn actor, một endpoint đăng nhập, mất hiệu lực phiên và audit vẫn theo ADR này.
-- Chưa có: audit cho mọi thao tác ghi back-office. `audit_logs` hiện chỉ được ghi ở `identity` (`access`, `internal-account`); Catalog, Voucher và Giá khuyến mãi chưa ghi. Tồn kho: người dùng chốt ngày 2026-12-07 rằng sổ biến động `inventory_movements` (người thao tác, lý do, số trước/sau, thời điểm) là audit của Tồn kho, không ghi thêm `audit_logs`. Theo dõi: [Ticket 89](../../supporting/plan/tasks/todo/89-back-office-audit-and-settings.md).
+- Đã có (Ticket [89](../../supporting/plan/tasks/todo/89-back-office-audit-and-settings.md)): audit cho mọi thao tác ghi back-office. Ngoài `identity` (`access`, `internal-account`), mọi route ghi của Catalog (Danh mục, Ngôn ngữ, Sản phẩm, Biến thể, ảnh, size, màu, Vải, Style option, Size chart, Bộ vest), Giá khuyến mãi, Voucher và Cấu hình vận hành ghi một dòng `audit_logs` trong cùng transaction với `before`/`after` chỉ gồm trường đổi; yêu cầu bị từ chối không ghi. `entity_id` là `text` để ghi được locale và key cấu hình. Admin đọc qua `GET /admin/audit-logs`. Tồn kho: người dùng chốt ngày 2026-12-07 rằng sổ biến động `inventory_movements` (người thao tác, lý do, số trước/sau, thời điểm) là audit của Tồn kho, không ghi thêm `audit_logs`.

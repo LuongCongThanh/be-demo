@@ -54,6 +54,8 @@ describe('Products — cross-audience contract (e2e)', () => {
     await prisma.size.deleteMany({ where: { code: { startsWith: CODE_PREFIX } } });
     await prisma.color.deleteMany({ where: { code: { startsWith: CODE_PREFIX } } });
     await prisma.category.deleteMany({ where: { name: { startsWith: TEST_NAME_PREFIX } } });
+    // Thao tác ghi back-office để lại audit với actor là user test; FK RESTRICT nên xoá audit trước (ticket 89).
+    await prisma.auditLog.deleteMany({ where: { actor: { email: { endsWith: TEST_EMAIL_DOMAIN } } } });
     await prisma.user.deleteMany({ where: { email: { endsWith: TEST_EMAIL_DOMAIN } } });
     await app.close();
   });

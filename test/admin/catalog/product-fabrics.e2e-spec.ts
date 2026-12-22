@@ -207,4 +207,35 @@ describe('Admin — fabric list of a bespoke product (e2e)', () => {
       expect(await prisma.productVariant.count({ where: { productId } })).toBe(0);
     });
   });
+
+  describe('audit (ADR 0005, ticket 89)', () => {
+    /** Các dòng audit của một bản ghi, theo thứ tự ghi. */
+    const auditRows = (entityId: string) => prisma.auditLog.findMany({ where: { entityId }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] });
+    const adminId = async () => (await prisma.user.findFirstOrThrow({ where: { email: { endsWith: EMAIL_DOMAIN }, role: 'ADMIN' } })).id;
+
+    it('TC-AUD-018: replacing the fabric list adds one row on the product; the same list again records empty changes', async () => {
+      const productId = await bespokeDraft();
+      const [a, b] = [await catalog.fabric(), await catalog.fabric()];
+      await putFabrics(productId, [a]).expect(200);
+      await putFabrics(productId, [b, a]).expect(200);
+      await putFabrics(productId, [a, b]).expect(200);
+
+      const rows = (await auditRows(productId)).filter(({ action }) => action === 'product.fabrics-set');
+      const actor = await adminId();
+      expect(rows.every((row) => row.entityType === 'product' && row.actorUserId === actor)).toBe(true);
+      expect(rows.map(({ before, after }) => ({ before, after }))).toEqual([
+        { before: { fabricIds: [] }, after: { fabricIds: [a] } },
+        { before: { fabricIds: [a] }, after: { fabricIds: [a, b].sort() } },
+        { before: {}, after: {} },
+      ]);
+    });
+
+    it('TC-AUD-019: an unknown or hidden fabric (400) adds no row', async () => {
+      const productId = await bespokeDraft();
+      const hidden = await catalog.fabric({ isHidden: true });
+      await putFabrics(productId, [randomUUID()]).expect(400);
+      await putFabrics(productId, [hidden]).expect(400);
+      expect((await auditRows(productId)).filter(({ action }) => action === 'product.fabrics-set')).toEqual([]);
+    });
+  });
 });

@@ -1,0 +1,11 @@
+{
+  "ac": "AC11",
+  "test": "TC-SET-007",
+  "title": "TC-SET-007: a quote uses the fallback fee an Admin set; editing it after the quote makes placing 409",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-22T06:17:09.703Z"
+}

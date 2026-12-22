@@ -15,7 +15,7 @@ import {
   normalizeIdempotencyKey,
   toOrderConfirmation,
 } from '#src/modules/checkout/models/checkout-input.js';
-import { DEFAULT_COD_LIMIT, fingerprint } from '#src/modules/checkout/models/checkout-pricing.js';
+import { fingerprint } from '#src/modules/checkout/models/checkout-pricing.js';
 import { OrderStatus, PaymentMethod, type NewOrder, type OrderConfirmation, type PlacedOrder } from '#src/modules/checkout/models/checkout.model.js';
 
 const IDEMPOTENCY_SCOPE = 'checkout.place-order';
@@ -71,8 +71,8 @@ export class PlaceCodOrderService {
         throw new ConflictError('Price, stock, voucher, or shipping changed; request a new quote');
       }
       if (calculation.total <= 0) throw new ConflictError('Order total must be greater than zero');
-      if (calculation.total > DEFAULT_COD_LIMIT) {
-        throw new ConflictError(`COD is unavailable above ${DEFAULT_COD_LIMIT} VND`);
+      if (calculation.total > calculation.codLimit) {
+        throw new ConflictError(`COD is unavailable above ${calculation.codLimit} VND`);
       }
 
       const order = await this.createOrder({

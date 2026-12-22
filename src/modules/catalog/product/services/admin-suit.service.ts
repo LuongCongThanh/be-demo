@@ -1,8 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { InvalidInputError, NotFoundError } from '#src/common/errors/business-errors.js';
+import { auditChanges } from '#src/common/utils/audit-changes.util.js';
+import { AuditLog } from '#src/infrastructure/audit/audit-log.port.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import { GarmentType, type Gender, type Product } from '#src/modules/catalog/product/models/product.model.js';
 import { assertSuitComponents, type SuitComponentLink } from '#src/modules/catalog/product/models/suit.rules.js';
+import { PRODUCT_AUDIT_ENTITY } from '#src/modules/catalog/product/models/product-audit.js';
 import { ProductRepository } from '#src/modules/catalog/product/services/contracts/product.repository.js';
 import { SuitComponentRepository } from '#src/modules/catalog/product/services/contracts/suit-component.repository.js';
 import { ProductPublishStateService } from '#src/modules/catalog/product/services/product-publish-state.service.js';
@@ -18,19 +21,24 @@ export class AdminSuitService {
     private readonly suits: SuitComponentRepository,
     private readonly transactionRunner: TransactionRunner,
     private readonly publishState: ProductPublishStateService,
+    private readonly audit: AuditLog,
   ) {}
 
   /** Thay cả danh sách món (Q1); Nháp được thiếu món (BR-CAT-28.2), món đã nhập vẫn phải đúng loại, Giới tính. */
-  setComponents(suitId: string, productIds: string[]): Promise<SuitComponentLink[]> {
+  setComponents(suitId: string, productIds: string[], actorUserId: string): Promise<SuitComponentLink[]> {
     const wanted = [...new Set(productIds)];
     return this.transactionRunner.run(async () => {
       const candidates = await this.suits.lockCandidatesForShare(wanted);
       const suit = await this.products.findById(suitId, { lockForUpdate: true });
       if (!suit) throw new NotFoundError(`Product #${suitId} not found`);
+      const before = { componentIds: componentIds(await this.suits.listLinks(suitId)) };
       await this.suits.replace(suitId, assertSuitComponents(suit, wanted, candidates));
       // BR-CAT-20.5: gỡ món làm Bộ vest `ACTIVE` mất Phương thức bán hợp lệ cuối bị từ chối; giao dịch hoàn tác lần ghi.
       await this.publishState.assertPublishable(suit);
-      return this.suits.listLinks(suitId);
+      const links = await this.suits.listLinks(suitId);
+      const changes = auditChanges(before, { componentIds: componentIds(links) }, ['componentIds']);
+      await this.audit.record({ actorUserId, action: 'suit.components-set', entityType: PRODUCT_AUDIT_ENTITY, entityId: suitId, ...changes });
+      return links;
     });
   }
 
@@ -67,4 +75,9 @@ export class AdminSuitService {
       throw new InvalidInputError('A product with variants cannot become a suit: a suit has no variants of its own');
     }
   }
+}
+
+/** Id món theo thứ tự cố định: cùng tập món là không đổi trong `audit_logs` (Q12). */
+function componentIds(links: SuitComponentLink[]): string[] {
+  return links.map(({ productId }) => productId).sort();
 }

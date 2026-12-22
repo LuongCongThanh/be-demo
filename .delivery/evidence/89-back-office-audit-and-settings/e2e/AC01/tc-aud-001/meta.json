@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "TC-AUD-001",
+  "title": "TC-AUD-001: create, update, image, translation and delete each add one row naming the actor and the request",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-22T06:17:09.703Z"
+}

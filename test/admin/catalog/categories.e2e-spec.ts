@@ -63,6 +63,8 @@ describe('Categories — Admin CMS (e2e)', () => {
       });
       if (count === 0) break;
     }
+    // Thao tác ghi back-office để lại audit với actor là user test; FK RESTRICT nên xoá audit trước (ticket 89).
+    await prisma.auditLog.deleteMany({ where: { actor: { email: { endsWith: TEST_EMAIL_DOMAIN } } } });
     await prisma.user.deleteMany({ where: { email: { endsWith: TEST_EMAIL_DOMAIN } } });
     await app.close();
   });
@@ -724,6 +726,87 @@ describe('Categories — Admin CMS (e2e)', () => {
       const parent = await createCategory();
       await createCategory({ parentId: parent.id });
       await expect(prisma.category.delete({ where: { id: parent.id } })).rejects.toMatchObject({ code: 'P2003' });
+    });
+  });
+
+  describe('ADR 0005: every Category write leaves one audit row (ticket 89)', () => {
+    let adminId: string;
+
+    beforeAll(async () => {
+      const admin = await prisma.user.findFirstOrThrow({ where: { email: { endsWith: TEST_EMAIL_DOMAIN }, role: 'ADMIN' } });
+      adminId = admin.id;
+    });
+
+    const auditRows = (entityId: string) => prisma.auditLog.findMany({ where: { entityId }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] });
+
+    it('TC-AUD-001: create, update, image, translation and delete each add one row naming the actor and the request', async () => {
+      await withTestLocales(async () => {
+        const category = await createCategory();
+        await request(server()).patch(`/api/v1/admin/categories/${category.id}`).set(auth(adminToken)).send({ sortOrder: 7 }).expect(200);
+        await request(server())
+          .patch(`/api/v1/admin/categories/${category.id}/images/thumbnail`)
+          .set(auth(adminToken))
+          .send({ storageKey: null })
+          .expect(200);
+        await request(server()).post(`/api/v1/admin/categories/${category.id}/translation/retry`).set(auth(adminToken)).expect(200);
+        await request(server())
+          .patch(`/api/v1/admin/categories/${category.id}/translations/fr`)
+          .set(auth(adminToken))
+          .send({ name: 'Chemises' })
+          .expect(200);
+        await request(server()).post(`/api/v1/admin/categories/${category.id}/translations/de/retry`).set(auth(adminToken)).expect(200);
+        await request(server()).delete(`/api/v1/admin/categories/${category.id}`).set(auth(adminToken)).expect(204);
+
+        const rows = await auditRows(category.id);
+        expect(rows.map(({ action }) => action)).toEqual([
+          'category.create',
+          'category.update',
+          'category.image-update',
+          'category.translation-retry',
+          'category.translation-update',
+          'category.translation-retry',
+          'category.delete',
+        ]);
+        for (const row of rows) {
+          expect(row).toMatchObject({ actorUserId: adminId, entityType: 'category' });
+          expect(row.requestId).toEqual(expect.any(String));
+        }
+        expect(rows[1]).toMatchObject({ before: { sortOrder: 0 }, after: { sortOrder: 7 } });
+        expect(rows[4]).toMatchObject({ after: { locale: 'fr', name: 'Chemises', status: 'MANUAL' } });
+      });
+    });
+
+    it('TC-AUD-002: a rejected Category write (400, 403, 409) adds no row', async () => {
+      const parent = await createCategory();
+      await createCategory({ parentId: parent.id });
+      const before = await prisma.auditLog.count({ where: { entityId: parent.id } });
+
+      await request(server()).patch(`/api/v1/admin/categories/${parent.id}`).set(auth(adminToken)).send({ parentId: parent.id }).expect(400);
+      await request(server()).patch(`/api/v1/admin/categories/${parent.id}`).set(auth(staffToken)).send({ sortOrder: 1 }).expect(403);
+      await request(server()).delete(`/api/v1/admin/categories/${parent.id}`).set(auth(adminToken)).expect(409);
+
+      expect(await prisma.auditLog.count({ where: { entityId: parent.id } })).toBe(before);
+    });
+
+    it('TC-AUD-003: enabling a Category language adds one row whose entity_id is the locale', async () => {
+      await withTestLocales(async () => {
+        const before = await prisma.auditLog.count({ where: { entityType: 'category-language', entityId: 'es' } });
+
+        await request(server()).patch('/api/v1/admin/languages/es').set(auth(adminToken)).send({ enabled: false }).expect(200);
+        await request(server()).patch('/api/v1/admin/languages/es').set(auth(staffToken)).send({ enabled: true }).expect(403);
+
+        const rows = await prisma.auditLog.findMany({
+          where: { entityType: 'category-language', entityId: 'es' },
+          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        });
+        expect(rows).toHaveLength(before + 1);
+        expect(rows[0]).toMatchObject({
+          actorUserId: adminId,
+          action: 'category-language.update',
+          before: { enabled: true },
+          after: { enabled: false },
+        });
+      });
     });
   });
 });

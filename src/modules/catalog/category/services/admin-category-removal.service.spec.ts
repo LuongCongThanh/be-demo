@@ -1,9 +1,11 @@
-import { ConflictError } from '#src/common/errors/business-errors.js';
+import { ConflictError, NotFoundError } from '#src/common/errors/business-errors.js';
 import { Test } from '@nestjs/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Prisma } from '#src/generated/prisma/client.js';
 import { categoryRepositoryProviders } from '#src/modules/catalog/category/testing/category-test-providers.js';
 import { AdminCategoryService } from '#src/modules/catalog/category/services/admin-category.service.js';
+
+const ACTOR = '00000000-0000-4000-8000-0000000000ad';
 
 describe('AdminCategoryService remove', () => {
   let service: AdminCategoryService;
@@ -41,19 +43,21 @@ describe('AdminCategoryService remove', () => {
     prismaMock.$transaction.mockImplementation((callback) => callback(prismaMock));
     prismaMock.category.count.mockResolvedValue(0);
     prismaMock.product.count.mockResolvedValue(0);
+    // `remove` đọc Danh mục trước để có `before` cho audit (ticket 89).
+    prismaMock.category.findUnique.mockResolvedValue({ id: '1', name: 'Shoes', slug: 'shoes', translations: [] });
   });
 
   it('rejects categories that still have subcategories', async () => {
     prismaMock.category.count.mockResolvedValue(2);
 
-    await expect(service.remove('1')).rejects.toThrow(ConflictError);
+    await expect(service.remove('1', ACTOR)).rejects.toThrow(ConflictError);
     expect(prismaMock.category.delete).not.toHaveBeenCalled();
   });
 
   it('deletes an empty leaf and checks products in every state', async () => {
     prismaMock.category.delete.mockResolvedValue(undefined);
 
-    await service.remove('1');
+    await service.remove('1', ACTOR);
 
     expect(prismaMock.product.count).toHaveBeenCalledWith({ where: { categoryId: '1' } });
     expect(prismaMock.category.delete).toHaveBeenCalledWith({ where: { id: '1' } });
@@ -62,15 +66,15 @@ describe('AdminCategoryService remove', () => {
   it('rejects categories referenced by products', async () => {
     prismaMock.product.count.mockResolvedValue(3);
 
-    await expect(service.remove('1')).rejects.toThrow(ConflictError);
+    await expect(service.remove('1', ACTOR)).rejects.toThrow(ConflictError);
     expect(prismaMock.category.delete).not.toHaveBeenCalled();
   });
 
-  it('propagates the delete error when the category does not exist', async () => {
-    const notFoundError = new Error('Record not found');
-    prismaMock.category.delete.mockRejectedValue(notFoundError);
+  it('returns NotFoundError when the category does not exist and deletes nothing', async () => {
+    prismaMock.category.findUnique.mockResolvedValue(null);
 
-    await expect(service.remove('missing-id')).rejects.toThrow(notFoundError);
+    await expect(service.remove('missing-id', ACTOR)).rejects.toThrow(NotFoundError);
+    expect(prismaMock.category.delete).not.toHaveBeenCalled();
   });
 
   it('maps a foreign-key race during delete to a conflict', async () => {
@@ -81,6 +85,6 @@ describe('AdminCategoryService remove', () => {
       }),
     );
 
-    await expect(service.remove('1')).rejects.toThrow(ConflictError);
+    await expect(service.remove('1', ACTOR)).rejects.toThrow(ConflictError);
   });
 });

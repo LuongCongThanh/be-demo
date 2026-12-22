@@ -1,0 +1,11 @@
+{
+  "ac": "AC10",
+  "test": "TC-SET-006",
+  "title": "TC-SET-006: a Staff member is refused 403, no token is 401, and bad filters are 400",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-22T06:17:09.703Z"
+}

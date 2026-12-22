@@ -16,6 +16,7 @@ describe('Admin — size charts (e2e)', () => {
   let catalog: CatalogFixtures;
   let adminToken: string;
   let staffToken: string;
+  let prisma: PrismaService;
 
   beforeAll(async () => {
     const created = await createTestApp();
@@ -23,7 +24,8 @@ describe('Admin — size charts (e2e)', () => {
     accounts = new TestAccounts(app, created.moduleFixture, EMAIL_DOMAIN);
     adminToken = (await accounts.create('ADMIN')).token;
     staffToken = (await accounts.create('STAFF')).token;
-    catalog = new CatalogFixtures(app, created.moduleFixture.get(PrismaService), adminToken, CODE_PREFIX);
+    prisma = created.moduleFixture.get(PrismaService);
+    catalog = new CatalogFixtures(app, prisma, adminToken, CODE_PREFIX);
   });
 
   afterAll(async () => {
@@ -109,5 +111,38 @@ describe('Admin — size charts (e2e)', () => {
     expect(rowOf(res.body, sizeId)).toMatchObject({ isHidden: true, values: { NECK: 39.5, CHEST: 100, WAIST: 88, SLEEVE_LENGTH: 64 } });
     await putRow('SHIRT', 'MEN', sizeId, { NECK: 40, CHEST: 100, WAIST: 88, SLEEVE_LENGTH: 64 }).expect(200);
     expect(rowOf((await getChart('SHIRT', 'MEN').expect(200)).body, sizeId)).toMatchObject({ isHidden: true, values: { NECK: 40 } });
+  });
+
+  describe('audit (ADR 0005, ticket 89)', () => {
+    /** Các dòng audit của một bản ghi, theo thứ tự ghi. */
+    const auditRows = (entityId: string) => prisma.auditLog.findMany({ where: { entityId }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] });
+    const adminId = async () => (await prisma.user.findFirstOrThrow({ where: { email: { endsWith: EMAIL_DOMAIN }, role: 'ADMIN' } })).id;
+
+    it('TC-AUD-016: upserting and deleting a size row add one row each, keyed by chart and size, values in mm', async () => {
+      const sizeId = await catalog.size();
+      const entityId = `JACKET:MEN:${sizeId}`;
+      await putRow('JACKET', 'MEN', sizeId, JACKET_ROW).expect(200);
+      await putRow('JACKET', 'MEN', sizeId, { ...JACKET_ROW, CHEST: 98 }).expect(200);
+      await request(server())
+        .delete(`${chartUrl('JACKET', 'MEN')}/sizes/${sizeId}`)
+        .set(auth(adminToken))
+        .expect(204);
+      await request(server())
+        .delete(`${chartUrl('JACKET', 'MEN')}/sizes/${sizeId}`)
+        .set(auth(adminToken))
+        .expect(404);
+
+      const rows = await auditRows(entityId);
+      expect(rows.map(({ entityType, action }) => `${entityType}:${action}`)).toEqual([
+        'size-chart-row:size-chart-row.upsert',
+        'size-chart-row:size-chart-row.upsert',
+        'size-chart-row:size-chart-row.delete',
+      ]);
+      const actor = await adminId();
+      expect(rows.every((row) => row.actorUserId === actor)).toBe(true);
+      expect(rows[0]).toMatchObject({ before: {}, after: { CHEST: 965, WAIST: 820, SHOULDER_WIDTH: 450, SLEEVE_LENGTH: 635 } });
+      expect(rows[1]).toMatchObject({ before: { CHEST: 965 }, after: { CHEST: 980 } });
+      expect(rows[2]).toMatchObject({ before: { CHEST: 980, WAIST: 820, SHOULDER_WIDTH: 450, SLEEVE_LENGTH: 635 } });
+    });
   });
 });

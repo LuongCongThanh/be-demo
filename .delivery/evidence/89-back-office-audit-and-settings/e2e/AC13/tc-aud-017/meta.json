@@ -1,0 +1,11 @@
+{
+  "ac": "AC13",
+  "test": "TC-AUD-017",
+  "title": "TC-AUD-017: replacing the components adds one row on the suit; a refused list adds none",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-22T06:17:09.703Z"
+}

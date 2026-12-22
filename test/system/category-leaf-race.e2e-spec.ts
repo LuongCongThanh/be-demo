@@ -6,6 +6,7 @@ import { AdminCategoryService } from '#src/modules/catalog/category/services/adm
 import { AdminProductService } from '#src/modules/catalog/product/services/admin-product.service.js';
 import { createCategoryFixture, deleteCategoriesByNamePrefix } from '../support/catalog-fixtures.js';
 import { createTestApp } from '../support/create-test-app.js';
+import { createTestUser } from '../support/create-test-user.js';
 
 const PREFIX = 'CategoryLeafRaceE2E';
 const ROUNDS = 20;
@@ -31,6 +32,8 @@ describe('Leaf-only assignment under concurrency on PostgreSQL (e2e, ADR 0033)',
   let prisma: PrismaService;
   let products: AdminProductService;
   let categories: AdminCategoryService;
+  /** Người thực hiện thật: `audit_logs.actor_user_id` có FK tới `users` (ticket 89). */
+  let actorId: string;
   const suffix = randomUUID().slice(0, 8);
 
   beforeAll(async () => {
@@ -38,12 +41,15 @@ describe('Leaf-only assignment under concurrency on PostgreSQL (e2e, ADR 0033)',
     prisma = app.get(PrismaService);
     products = app.get(AdminProductService, { strict: false });
     categories = app.get(AdminCategoryService, { strict: false });
+    actorId = (await createTestUser(prisma, { emailDomain: '@category-leaf-race.test', emailSuffix: 'admin', role: 'ADMIN' })).id;
   });
 
   afterAll(async () => {
     try {
       await prisma.product.deleteMany({ where: { name: { startsWith: PREFIX } } });
       await deleteCategoriesByNamePrefix(prisma, PREFIX);
+      await prisma.auditLog.deleteMany({ where: { actorUserId: actorId } });
+      await prisma.user.deleteMany({ where: { id: actorId } });
     } finally {
       await app.close();
     }
@@ -62,8 +68,8 @@ describe('Leaf-only assignment under concurrency on PostgreSQL (e2e, ADR 0033)',
       const leaf = await createCategoryFixture(prisma, PREFIX, { label: `leaf ${suffix} ${round}` });
 
       const [assign, addChild] = await raceAfterBarrier(
-        () => products.create({ name: `${PREFIX} product ${suffix} ${round}`, categoryId: leaf.id, weightGrams: 100, gender: 'UNISEX' }),
-        () => categories.create({ name: `${PREFIX} child ${suffix} ${round}`, parentId: leaf.id }),
+        () => products.create({ name: `${PREFIX} product ${suffix} ${round}`, categoryId: leaf.id, weightGrams: 100, gender: 'UNISEX' }, actorId),
+        () => categories.create({ name: `${PREFIX} child ${suffix} ${round}`, parentId: leaf.id }, actorId),
       );
 
       expectOneWinnerByLeafRule(assign, addChild);
@@ -78,17 +84,20 @@ describe('Leaf-only assignment under concurrency on PostgreSQL (e2e, ADR 0033)',
         createCategoryFixture(prisma, PREFIX, { label: `target ${suffix} ${round}` }),
       ]);
       // Qua service để có bản dịch `en`: PATCH Danh mục đọc revision bản Anh, Danh mục chèn thô không có.
-      const moved = await categories.create({ name: `${PREFIX} moved ${suffix} ${round}` });
-      const product = await products.create({
-        name: `${PREFIX} moving product ${suffix} ${round}`,
-        categoryId: start.id,
-        weightGrams: 100,
-        gender: 'UNISEX',
-      });
+      const moved = await categories.create({ name: `${PREFIX} moved ${suffix} ${round}` }, actorId);
+      const product = await products.create(
+        {
+          name: `${PREFIX} moving product ${suffix} ${round}`,
+          categoryId: start.id,
+          weightGrams: 100,
+          gender: 'UNISEX',
+        },
+        actorId,
+      );
 
       const [moveProduct, moveCategory] = await raceAfterBarrier(
-        () => products.update(product.id, { categoryId: leaf.id }),
-        () => categories.update(moved.id, { parentId: leaf.id }),
+        () => products.update(product.id, { categoryId: leaf.id }, actorId),
+        () => categories.update(moved.id, { parentId: leaf.id }, actorId),
       );
 
       expectOneWinnerByLeafRule(moveProduct, moveCategory);

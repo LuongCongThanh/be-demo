@@ -8,6 +8,8 @@ import { CHART_GARMENT_TYPES, CHART_GENDERS } from '#src/modules/catalog/size-ch
 import { SizeChartService } from '#src/modules/catalog/size-chart/services/size-chart.service.js';
 import { UpsertSizeChartRowDto } from '#src/modules/catalog/size-chart/admin/dto/upsert-size-chart-row.dto.js';
 import { SizeChartResponseDto } from '#src/modules/catalog/size-chart/api/dto/size-chart-response.dto.js';
+import { CurrentUser } from '#src/security/authentication/current-user.decorator.js';
+import type { JwtPayload } from '#src/security/contracts/jwt-payload.js';
 
 /** Bảng số đo (BR-CAT-23): đọc cho STAFF + ADMIN (kể cả size ẩn), sửa từng dòng size chỉ ADMIN. */
 @ApiTags(API_TAGS.ADMIN_SIZE_CHARTS.name)
@@ -36,8 +38,9 @@ export class AdminSizeChartController {
     @Param('gender') gender: string,
     @Param('sizeId', ParseUUIDPipe) sizeId: string,
     @Body() dto: UpsertSizeChartRowDto,
+    @CurrentUser() user: JwtPayload,
   ) {
-    return this.service.upsertRow(garmentType, gender, sizeId, dto.values);
+    return this.service.upsertRow(garmentType, gender, sizeId, dto.values, user.sub);
   }
 
   @Delete('sizes/:sizeId')
@@ -46,7 +49,12 @@ export class AdminSizeChartController {
   @ApiOperation({ summary: 'Remove one size row from the size chart (ADMIN only)' })
   @ApiNoContentResponse()
   @ApiErrorResponses(400, 401, 403, [404, 'The size has no row in this chart'])
-  async deleteRow(@Param('garmentType') garmentType: string, @Param('gender') gender: string, @Param('sizeId', ParseUUIDPipe) sizeId: string) {
-    await this.service.deleteRow(garmentType, gender, sizeId);
+  async deleteRow(
+    @Param('garmentType') garmentType: string,
+    @Param('gender') gender: string,
+    @Param('sizeId', ParseUUIDPipe) sizeId: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    await this.service.deleteRow(garmentType, gender, sizeId, user.sub);
   }
 }

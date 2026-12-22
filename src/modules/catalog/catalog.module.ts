@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AuditModule } from '#src/infrastructure/audit/audit.module.js';
 import { PassportModule } from '@nestjs/passport';
 import { StorageModule } from '#src/infrastructure/storage/storage.module.js';
 import { CatalogService } from '#src/modules/catalog/services/catalog.service.js';
@@ -69,7 +70,7 @@ import { InventoryModule } from '#src/modules/inventory/inventory.module.js';
  */
 @Module({
   // PassportModule cấp AuthModuleOptions cho JwtAuthGuard (@Authorize); strategy 'jwt' do AuthModule đăng ký.
-  imports: [PassportModule.register({}), StorageModule, CategoryModule, InventoryModule],
+  imports: [PassportModule.register({}), StorageModule, AuditModule, CategoryModule, InventoryModule],
   controllers: [
     ProductController,
     SizeChartController,

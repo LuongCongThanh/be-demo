@@ -1,7 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { InvalidInputError, UnprocessableError } from '#src/common/errors/business-errors.js';
+import { auditChanges } from '#src/common/utils/audit-changes.util.js';
+import { AuditLog } from '#src/infrastructure/audit/audit-log.port.js';
+import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import { ImageStorage } from '#src/infrastructure/storage/storage.port.js';
+import { FABRIC_AUDIT_ENTITY, fabricAuditView } from '#src/modules/catalog/fabric/models/fabric-audit.js';
 import { FabricRepository } from '#src/modules/catalog/fabric/services/contracts/fabric.repository.js';
 import { FabricService } from '#src/modules/catalog/fabric/services/fabric.service.js';
 import type { Fabric } from '#src/modules/catalog/fabric/models/fabric.model.js';
@@ -17,6 +21,8 @@ export class FabricImageService {
     private readonly fabrics: FabricService,
     private readonly repository: FabricRepository,
     private readonly storage: ImageStorage,
+    private readonly transactionRunner: TransactionRunner,
+    private readonly audit: AuditLog,
   ) {}
 
   async presign(id: string) {
@@ -25,8 +31,8 @@ export class FabricImageService {
     return { ...this.storage.signUpload(storageKey, IMAGE_FORMATS), storageKey };
   }
 
-  async set(id: string, storageKey: string | null): Promise<Fabric> {
-    await this.fabrics.findOrFail(id);
+  async set(id: string, storageKey: string | null, actorUserId: string): Promise<Fabric> {
+    const current = await this.fabrics.findOrFail(id);
     if (storageKey !== null) {
       const prefix = fabricImagePrefix(id);
       if (!storageKey.startsWith(prefix) || !UUID.test(storageKey.slice(prefix.length))) {
@@ -37,7 +43,17 @@ export class FabricImageService {
         throw new UnprocessableError('Upload a JPEG, PNG or WebP image of at most 5 MB first');
       }
     }
-    // Không xoá object cũ ở đây: một request đồng thời có thể gắn lại nó (như ảnh Danh mục).
-    return this.repository.updateImage(id, storageKey);
+    // Không xoá object cũ ở đây: một request đồng thời có thể gắn lại nó (như ảnh Danh mục). Kho ảnh kiểm ngoài giao dịch.
+    return this.transactionRunner.run(async () => {
+      const updated = await this.repository.updateImage(id, storageKey);
+      await this.audit.record({
+        actorUserId,
+        action: 'fabric.image-update',
+        entityType: FABRIC_AUDIT_ENTITY,
+        entityId: id,
+        ...auditChanges(fabricAuditView(current), fabricAuditView(updated), ['imageStorageKey']),
+      });
+      return updated;
+    });
   }
 }

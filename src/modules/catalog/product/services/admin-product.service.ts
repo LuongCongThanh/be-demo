@@ -2,6 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { ConflictError, InvalidInputError, NotFoundError } from '#src/common/errors/business-errors.js';
 import { paginate, Paginated } from '#src/common/pagination/paginate.js';
 import { toSlug } from '#src/common/utils/slug.util.js';
+import { auditChanges, auditSnapshot } from '#src/common/utils/audit-changes.util.js';
+import { AuditLog, type AuditEntry } from '#src/infrastructure/audit/audit-log.port.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import { CategoryService } from '#src/modules/catalog/category/services/category.service.js';
 import {
@@ -13,6 +15,7 @@ import {
 import { assertGarmentGender } from '#src/modules/catalog/product/models/product-garment.rules.js';
 import { assertEnoughImagesToPublish, assertOfferingSelected } from '#src/modules/catalog/product/models/product-offering.rules.js';
 import type { Product, ProductStatus } from '#src/modules/catalog/product/models/product.model.js';
+import { PRODUCT_AUDIT_ENTITY, PRODUCT_AUDIT_FIELDS } from '#src/modules/catalog/product/models/product-audit.js';
 import { toOfferingColumns, type OfferingColumns, type OfferingsInput } from '#src/modules/catalog/product/models/product-offering-input.js';
 import { ReadyToWearStatsService } from '#src/modules/catalog/product/services/ready-to-wear-stats.service.js';
 import type { AdminProductDetail } from '#src/modules/catalog/product/models/product-detail.js';
@@ -40,10 +43,11 @@ export class AdminProductService {
     private readonly readyToWearStats: ReadyToWearStatsService,
     private readonly suits: AdminSuitService,
     private readonly publishState: ProductPublishStateService,
+    private readonly audit: AuditLog,
   ) {}
 
   /** Gán Sản phẩm chỉ vào Danh mục lá, dưới khoá cây Danh mục (ADR 0033). */
-  async create({ readyToWear, bespoke, ...dto }: CreateProductInput): Promise<Product> {
+  async create({ readyToWear, bespoke, ...dto }: CreateProductInput, actorUserId: string): Promise<Product> {
     assertGarmentGender({ garmentType: dto.garmentType ?? null, gender: dto.gender });
     // Mặc định của cột: Hàng có sẵn bật, May đo tắt. Nháp cũng phải giữ ít nhất một Phương thức bán (Q3).
     assertOfferingSelected({ readyToWearEnabled: readyToWear?.enabled ?? true, bespokeEnabled: bespoke?.enabled ?? false });
@@ -51,7 +55,9 @@ export class AdminProductService {
     return this.transactionRunner.run(async () => {
       await this.categories.lockLeafForAssignment(dto.categoryId);
       const slug = await this.uniqueSlug(dto.name);
-      return this.products.create({ ...dto, ...toOfferingColumns({ readyToWear, bespoke }), slug });
+      const created = await this.products.create({ ...dto, ...toOfferingColumns({ readyToWear, bespoke }), slug });
+      await this.recordAudit(actorUserId, 'product.create', created.id, { after: auditSnapshot(created, PRODUCT_AUDIT_FIELDS) });
+      return created;
     });
   }
 
@@ -74,13 +80,15 @@ export class AdminProductService {
   }
 
   /** Chỉ kiểm Danh mục lá khi body có `categoryId` (dữ liệu cũ do script rà soát dọn). */
-  async update(id: string, dto: UpdateProductInput): Promise<Product> {
+  async update(id: string, dto: UpdateProductInput, actorUserId: string): Promise<Product> {
     const { categoryId } = dto;
     return this.transactionRunner.run(async () => {
       // Khoá dòng Sản phẩm: các thao tác đổi điều kiện đăng bán nối đuôi nhau, kiểm trên đúng dữ liệu sẽ ghi (BR-CAT-20.5).
       const current = await this.findProductOrThrow(id, { lockForUpdate: true });
       if (categoryId !== undefined) await this.categories.lockLeafForAssignment(categoryId);
-      return this.applyUpdate(current, dto);
+      const updated = await this.applyUpdate(current, dto);
+      await this.recordAudit(actorUserId, 'product.update', id, auditChanges(current, updated, PRODUCT_AUDIT_FIELDS));
+      return updated;
     });
   }
 
@@ -124,32 +132,41 @@ export class AdminProductService {
   }
 
   /** Idempotent: đã ARCHIVED thì trả nguyên trạng. */
-  archive(id: string): Promise<Product> {
-    return this.transition(id, 'ARCHIVED');
+  archive(id: string, actorUserId: string): Promise<Product> {
+    return this.transition(id, 'ARCHIVED', 'product.archive', actorUserId);
   }
 
   /** ARCHIVED → ACTIVE; đã ACTIVE thì trả nguyên trạng. DRAFT → 400 (phải publish). */
-  async unarchive(id: string): Promise<Product> {
+  async unarchive(id: string, actorUserId: string): Promise<Product> {
     const current = await this.findProductOrThrow(id);
     if (current.status === 'DRAFT') {
       throw new InvalidInputError('A DRAFT product is not archived — publish it by setting status ACTIVE');
     }
-    return this.transition(id, 'ACTIVE');
+    return this.transition(id, 'ACTIVE', 'product.unarchive', actorUserId);
   }
 
   /** Kiểm BR-CAT-20/22/29 trên đúng lần đọc dùng để ghi, để không sang ACTIVE theo dữ liệu cũ. */
-  private transition(id: string, status: ProductStatus): Promise<Product> {
-    return this.transactionRunner.run(() => this.transitionLocked(id, status));
+  private transition(id: string, status: ProductStatus, action: string, actorUserId: string): Promise<Product> {
+    return this.transactionRunner.run(async () => {
+      const current = await this.findProductOrThrow(id, { lockForUpdate: true });
+      // Đã ở trạng thái đích: không ghi Sản phẩm, vẫn một dòng audit với diff rỗng (Q12).
+      const updated = current.status === status ? current : await this.applyTransition(current, status);
+      await this.recordAudit(actorUserId, action, id, auditChanges(current, updated, PRODUCT_AUDIT_FIELDS));
+      return updated;
+    });
   }
 
-  private async transitionLocked(id: string, status: ProductStatus): Promise<Product> {
-    const current = await this.findProductOrThrow(id, { lockForUpdate: true });
-    if (current.status === status) return current;
+  private async applyTransition(current: Product, status: ProductStatus): Promise<Product> {
     const changes = this.statusChange(current, status);
     await this.assertPublishState({ ...current, status }, current.status);
-    const updated = await this.products.update(id, changes);
-    await this.suits.assertSuitsStillPublishable(id);
+    const updated = await this.products.update(current.id, changes);
+    await this.suits.assertSuitsStillPublishable(current.id);
     return updated;
+  }
+
+  /** Một dòng `audit_logs` cho Sản phẩm, trong giao dịch đang mở (ADR 0005, ticket 89). */
+  private recordAudit(actorUserId: string, action: string, entityId: string, changes: Pick<AuditEntry, 'before' | 'after'>): Promise<void> {
+    return this.audit.record({ actorUserId, action, entityType: PRODUCT_AUDIT_ENTITY, entityId, ...changes });
   }
 
   /**

@@ -1,7 +1,8 @@
 import { ConflictError, InvalidInputError, NotFoundError } from '#src/common/errors/business-errors.js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Prisma } from '#src/generated/prisma/client.js';
-import type { ProductResponseServices } from '#src/modules/catalog/product/testing/product-response-services.js';
+import type { InMemoryAuditLog } from '#src/infrastructure/audit/testing/in-memory-audit-log.js';
+import { PRODUCT_TEST_ACTOR, type ProductResponseServices } from '#src/modules/catalog/product/testing/product-response-services.js';
 import { imageKeys, productTestServices } from '#src/modules/catalog/product/testing/product-test-services.js';
 
 const storage = {
@@ -25,10 +26,11 @@ describe('AdminProductImageService', () => {
     $transaction: vi.fn((fn: (t: typeof tx) => unknown) => fn(tx)),
   };
   let service: ProductResponseServices['images'];
+  let audit: InMemoryAuditLog;
 
   beforeEach(() => {
     vi.clearAllMocks();
-    service = productTestServices(prisma, storage).images;
+    ({ images: service, audit } = productTestServices(prisma, storage));
   });
 
   it('a new primary image demotes the current primary of the same color first', async () => {
@@ -174,6 +176,58 @@ describe('AdminProductImageService', () => {
 
       await expect(service.remove('p1', 'i1')).resolves.toBeUndefined();
       expect(tx.productImage.findMany).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('ADR 0005: every Product image write is audited, presign is not (ticket 89)', () => {
+    const KEY = 'products/p1/00000000-0000-4000-8000-000000000001';
+    const image = (over: Record<string, unknown> = {}) => ({
+      id: 'i1',
+      productId: 'p1',
+      colorId: null,
+      storageKey: KEY,
+      altText: null,
+      sortOrder: 0,
+      isPrimary: false,
+      ...over,
+    });
+
+    it('create records the new image; presign records nothing', async () => {
+      prisma.product.findUnique.mockResolvedValue({ id: 'p1' });
+      tx.productImage.create.mockResolvedValueOnce(image());
+      storage.signUpload.mockReturnValue({ url: 'u', fields: {} });
+
+      await service.presign('p1', {});
+      await service.create('p1', { storageKey: KEY });
+
+      expect(audit.entries).toEqual([
+        expect.objectContaining({ actorUserId: PRODUCT_TEST_ACTOR, action: 'product-image.create', entityType: 'product-image', entityId: 'i1' }),
+      ]);
+      expect(audit.entries[0].after).toMatchObject({ productId: 'p1', storageKey: KEY, isPrimary: false });
+    });
+
+    it('update records only the changed fields', async () => {
+      prisma.productImage.findFirst.mockResolvedValueOnce(image());
+      tx.productImage.update.mockResolvedValueOnce(image({ altText: 'Mặt trước' }));
+
+      await service.update('p1', 'i1', { altText: 'Mặt trước' });
+
+      expect(audit.entries).toEqual([
+        expect.objectContaining({ action: 'product-image.update', entityId: 'i1', before: { altText: null }, after: { altText: 'Mặt trước' } }),
+      ]);
+    });
+
+    it('remove records the deleted image; a delete that hits nothing (404) records nothing', async () => {
+      tx.product.findUnique.mockResolvedValue({ status: 'DRAFT' });
+      prisma.productImage.findFirst.mockResolvedValueOnce(image()).mockResolvedValueOnce(image({ id: 'i2' }));
+      tx.productImage.deleteMany.mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 });
+
+      await service.remove('p1', 'i1');
+      await expect(service.remove('p1', 'i2')).rejects.toThrow(NotFoundError);
+
+      expect(audit.entries).toEqual([
+        expect.objectContaining({ action: 'product-image.delete', entityId: 'i1', before: expect.objectContaining({ storageKey: KEY }) }),
+      ]);
     });
   });
 });

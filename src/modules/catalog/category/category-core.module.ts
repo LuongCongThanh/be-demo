@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AuditModule } from '#src/infrastructure/audit/audit.module.js';
 import { StorageModule } from '#src/infrastructure/storage/storage.module.js';
 import { CategoryLanguageService } from '#src/modules/catalog/category/services/category-language.service.js';
 import { CategoryService } from '#src/modules/catalog/category/services/category.service.js';
@@ -19,7 +20,7 @@ import { PrismaCategoryRepository } from '#src/modules/catalog/category/data/pri
  * `CategoryService` là lớp công khai duy nhất feature khác (product) được gọi.
  */
 @Module({
-  imports: [StorageModule],
+  imports: [StorageModule, AuditModule],
   providers: [
     CategoryService,
     CategoryLanguageService,
@@ -35,6 +36,14 @@ import { PrismaCategoryRepository } from '#src/modules/catalog/category/data/pri
     { provide: CategoryTranslationJobRepository, useExisting: PrismaCategoryTranslationJobRepository },
     { provide: CategoryTranslator, useExisting: CategoryTranslationClient },
   ],
-  exports: [StorageModule, CategoryRepository, CategoryLanguageRepository, CategoryTranslationRepository, CategoryLanguageService, CategoryService],
+  exports: [
+    StorageModule,
+    AuditModule,
+    CategoryRepository,
+    CategoryLanguageRepository,
+    CategoryTranslationRepository,
+    CategoryLanguageService,
+    CategoryService,
+  ],
 })
 export class CategoryCoreModule {}

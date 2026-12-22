@@ -5,6 +5,9 @@ import { PrismaProductFabricRepository } from '#src/modules/catalog/product/data
 import { PrismaProductRepository } from '#src/modules/catalog/product/data/prisma-product.repository.js';
 import { AdminProductFabricService } from '#src/modules/catalog/product/services/admin-product-fabric.service.js';
 import { ProductPublishStateService } from '#src/modules/catalog/product/services/product-publish-state.service.js';
+import { InMemoryAuditLog } from '#src/infrastructure/audit/testing/in-memory-audit-log.js';
+
+const ACTOR = '00000000-0000-4000-8000-0000000000ad';
 
 const BESPOKE_ONLY = {
   id: 'p1',
@@ -25,6 +28,7 @@ describe('AdminProductFabricService', () => {
     $queryRaw: vi.fn(),
   };
   let service: AdminProductFabricService;
+  let audit: InMemoryAuditLog;
   let inTransaction: <T>(work: () => Promise<T>) => Promise<T>;
   /** Kết quả `$queryRaw` lần lượt: khoá Sản phẩm, rồi khoá các Vải mới thêm. */
   const lockedFabrics = (rows: { id: string; isHidden: boolean }[]) => db.$queryRaw.mockResolvedValueOnce([]).mockResolvedValueOnce(rows);
@@ -35,11 +39,14 @@ describe('AdminProductFabricService', () => {
     const prisma = { ...db, $transaction: (work: (tx: unknown) => Promise<unknown>) => work(db) };
     const { txHost, transactionRunner } = fakeTransactionContext(prisma);
     const products = new PrismaProductRepository(txHost);
+    audit = new InMemoryAuditLog();
+    audit.inTransaction = () => txHost.isTransactionActive();
     service = new AdminProductFabricService(
       products,
       new PrismaProductFabricRepository(txHost),
       transactionRunner,
       new ProductPublishStateService(products),
+      audit,
     );
     inTransaction = (work) => transactionRunner.run(work);
     db.product.findUnique.mockResolvedValue({ ...BESPOKE_ONLY, status: 'DRAFT' });
@@ -53,7 +60,7 @@ describe('AdminProductFabricService', () => {
       { id: 'f2', isHidden: false },
     ]);
     db.productFabric.findMany.mockResolvedValueOnce([]).mockResolvedValueOnce([{ fabricId: 'f1' }, { fabricId: 'f2' }]);
-    await expect(service.setFabrics('p1', ['f1', 'f2', 'f1'])).resolves.toEqual(['f1', 'f2']);
+    await expect(service.setFabrics('p1', ['f1', 'f2', 'f1'], ACTOR)).resolves.toEqual(['f1', 'f2']);
     expect(db.productFabric.createMany.mock.calls[0][0].data).toEqual([
       { productId: 'p1', fabricId: 'f1' },
       { productId: 'p1', fabricId: 'f2' },
@@ -62,14 +69,14 @@ describe('AdminProductFabricService', () => {
 
   it('BR-CAT-24.3: adding a hidden fabric is 400 and nothing is written [TC-FAB-006]', async () => {
     lockedFabrics([{ id: 'f9', isHidden: true }]);
-    await expect(service.setFabrics('p1', ['f9'])).rejects.toThrow(/hidden/);
+    await expect(service.setFabrics('p1', ['f9'], ACTOR)).rejects.toThrow(/hidden/);
     expect(db.productFabric.createMany).not.toHaveBeenCalled();
   });
 
   it('BR-CAT-24.3: a hidden fabric already in the list stays and is not re-checked [TC-FAB-006]', async () => {
     db.productFabric.findMany.mockResolvedValue([{ fabricId: 'f9' }]);
     lockedFabrics([{ id: 'f1', isHidden: false }]);
-    await service.setFabrics('p1', ['f9', 'f1']);
+    await service.setFabrics('p1', ['f9', 'f1'], ACTOR);
     const lockedIds = JSON.stringify(db.$queryRaw.mock.calls[1]);
     expect(lockedIds).toContain('f1');
     expect(lockedIds).not.toContain('f9');
@@ -78,10 +85,10 @@ describe('AdminProductFabricService', () => {
 
   it('BR-CAT-25.2: an unknown fabric id is 400; an unknown product is 404 [TC-FAB-006]', async () => {
     lockedFabrics([]);
-    await expect(service.setFabrics('p1', ['nope'])).rejects.toThrow(InvalidInputError);
+    await expect(service.setFabrics('p1', ['nope'], ACTOR)).rejects.toThrow(InvalidInputError);
     db.product.findUnique.mockResolvedValue(null);
     db.$queryRaw.mockResolvedValue([]);
-    await expect(service.setFabrics('missing', [])).rejects.toThrow(NotFoundError);
+    await expect(service.setFabrics('missing', [], ACTOR)).rejects.toThrow(NotFoundError);
   });
 
   it('BR-CAT-20.5: emptying the list of an ACTIVE bespoke-only product is 400 [TC-FAB-007]', async () => {
@@ -89,7 +96,7 @@ describe('AdminProductFabricService', () => {
     db.productFabric.findMany.mockResolvedValue([{ fabricId: 'f1' }]);
     db.productFabric.count.mockResolvedValue(0);
     lockedFabrics([]);
-    await expect(service.setFabrics('p1', [])).rejects.toThrow(/visible fabric/);
+    await expect(service.setFabrics('p1', [], ACTOR)).rejects.toThrow(/visible fabric/);
   });
 
   it('BR-CAT-20.5: a hide that leaves an ACTIVE bespoke-only product with no visible fabric is 400 [TC-FAB-007]', async () => {
@@ -109,5 +116,33 @@ describe('AdminProductFabricService', () => {
     db.product.findUnique.mockResolvedValueOnce(BESPOKE_ONLY);
     db.productFabric.count.mockResolvedValueOnce(1);
     await expect(inTransaction(() => service.assertFabricHideAllowed('f1'))).resolves.toBeUndefined();
+  });
+
+  describe('ADR 0005: replacing the product fabrics is audited on the product (ticket 89)', () => {
+    it('records the fabric ids before and after, sorted; the same list again records empty changes (Q12)', async () => {
+      lockedFabrics([{ id: 'f2', isHidden: false }]);
+      db.productFabric.findMany
+        .mockResolvedValueOnce([{ fabricId: 'f1' }])
+        .mockResolvedValueOnce([{ fabricId: 'f2' }, { fabricId: 'f1' }])
+        .mockResolvedValueOnce([{ fabricId: 'f1' }, { fabricId: 'f2' }])
+        .mockResolvedValueOnce([{ fabricId: 'f1' }, { fabricId: 'f2' }]);
+      db.$queryRaw.mockResolvedValue([]);
+
+      await service.setFabrics('p1', ['f2', 'f1'], ACTOR);
+      await service.setFabrics('p1', ['f1', 'f2'], ACTOR);
+
+      expect(audit.entries.map(({ action, entityType, entityId, before, after }) => ({ action, entityType, entityId, before, after }))).toEqual([
+        { action: 'product.fabrics-set', entityType: 'product', entityId: 'p1', before: { fabricIds: ['f1'] }, after: { fabricIds: ['f1', 'f2'] } },
+        { action: 'product.fabrics-set', entityType: 'product', entityId: 'p1', before: {}, after: {} },
+      ]);
+    });
+
+    it('a refused list (unknown fabric 400, missing product 404) records nothing', async () => {
+      lockedFabrics([]);
+      await expect(service.setFabrics('p1', ['nope'], ACTOR)).rejects.toThrow(InvalidInputError);
+      db.product.findUnique.mockResolvedValue(null);
+      await expect(service.setFabrics('missing', [], ACTOR)).rejects.toThrow(NotFoundError);
+      expect(audit.entries).toEqual([]);
+    });
   });
 });

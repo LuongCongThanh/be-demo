@@ -2,6 +2,8 @@ import { Body, Controller, Get, Param, Patch } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Authorize } from '#src/security/authorization/permissions/authorize.decorator.js';
 import { Permission } from '#src/security/contracts/permission.enum.js';
+import { CurrentUser } from '#src/security/authentication/current-user.decorator.js';
+import type { JwtPayload } from '#src/security/contracts/jwt-payload.js';
 import { ApiErrorResponses } from '#src/common/swagger/api-error-responses.decorator.js';
 import { API_TAGS } from '#src/common/swagger/api-tags.js';
 import { CategoryLanguageService } from '#src/modules/catalog/category/services/category-language.service.js';
@@ -27,7 +29,7 @@ export class AdminCategoryLanguageController {
   @ApiOperation({ summary: 'Enable or disable a category content language (ADMIN only)' })
   @ApiOkResponse({ type: CategoryLanguageResponseDto })
   @ApiErrorResponses(400, 401, 403)
-  update(@Param('locale') locale: string, @Body() dto: UpdateCategoryLanguageDto) {
-    return this.languages.setEnabled(locale, dto.enabled);
+  update(@Param('locale') locale: string, @Body() dto: UpdateCategoryLanguageDto, @CurrentUser() user: JwtPayload) {
+    return this.languages.setEnabled(locale, dto.enabled, user.sub);
   }
 }

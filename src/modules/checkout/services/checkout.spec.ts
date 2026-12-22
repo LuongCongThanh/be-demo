@@ -6,6 +6,7 @@ import type { CartService } from '#src/modules/cart/services/cart.service.js';
 import type { CatalogService } from '#src/modules/catalog/services/catalog.service.js';
 import type { InventoryService } from '#src/modules/inventory/services/inventory.service.js';
 import type { VoucherService } from '#src/modules/voucher/services/voucher.service.js';
+import type { CheckoutSettings } from '#src/modules/checkout/services/contracts/checkout-settings.port.js';
 import { CheckoutCalculatorService } from '#src/modules/checkout/services/checkout-calculator.service.js';
 import { CheckoutQuoteService } from '#src/modules/checkout/services/checkout-quote.service.js';
 import { PlaceCodOrderService } from '#src/modules/checkout/services/place-cod-order.service.js';
@@ -62,11 +63,15 @@ describe('Checkout quote and COD placement', () => {
   const idempotency = { find: vi.fn(), start: vi.fn(), complete: vi.fn() };
   const cart = { checkOutOrderedItems: vi.fn() };
   const transactionRunner = { run: vi.fn(<T>(work: () => Promise<T>) => work()) };
+  /** Cấu hình vận hành (Ticket 89 AC11); mặc định đúng hằng số trước Ticket 89. */
+  const DEFAULT_SETTINGS = { shippingFallbackFee: 30_000, freeShippingThreshold: 500_000, codMaxOrderTotal: 10_000_000 };
+  const settings = { getOperationalSettings: vi.fn() };
 
   const calculator = new CheckoutCalculatorService(
     catalog as unknown as CatalogService,
     inventory as unknown as InventoryService,
     vouchers as unknown as VoucherService,
+    settings as unknown as CheckoutSettings,
   );
   const quoteService = new CheckoutQuoteService(calculator, quotes as unknown as CheckoutQuoteRepository);
   const placeService = new PlaceCodOrderService(
@@ -83,6 +88,7 @@ describe('Checkout quote and COD placement', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    settings.getOperationalSettings.mockResolvedValue(DEFAULT_SETTINGS);
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-11-22T12:00:00.000Z'));
 
@@ -107,6 +113,37 @@ describe('Checkout quote and COD placement', () => {
       expiresAt: saved.expiresAt,
     });
   }
+
+  describe('Ticket 89 AC11: checkout reads the operational settings', () => {
+    it('a quote uses the configured fallback fee, free shipping threshold and COD limit', async () => {
+      settings.getOperationalSettings.mockResolvedValue({ shippingFallbackFee: 45_000, freeShippingThreshold: 1_000_000, codMaxOrderTotal: 200_000 });
+      const paid = await quoteService.quote(request, BUYER);
+      expect(paid.calculation).toMatchObject({ subtotal: 200_000, shippingFee: 45_000, total: 245_000, codLimit: 200_000 });
+
+      settings.getOperationalSettings.mockResolvedValue({ shippingFallbackFee: 45_000, freeShippingThreshold: 150_000, codMaxOrderTotal: 200_000 });
+      const free = await quoteService.quote(request, BUYER);
+      expect(free.calculation).toMatchObject({ shippingFee: 0, total: 200_000 });
+    });
+
+    it.each([
+      ['fallback fee', { shippingFallbackFee: 35_000 }],
+      ['COD limit', { codMaxOrderTotal: 9_000_000 }],
+    ])('a quote made before the %s changed cannot be placed: 409, request a new quote', async (_name, change) => {
+      await storedQuote();
+      settings.getOperationalSettings.mockResolvedValue({ ...DEFAULT_SETTINGS, ...change });
+
+      await expect(placeService.placeCod({ quoteId: 'quote-1' }, 'key-1', BUYER)).rejects.toThrow(/request a new quote/);
+      expect(orders.create).not.toHaveBeenCalled();
+    });
+
+    it('COD above the configured limit is refused at placement', async () => {
+      settings.getOperationalSettings.mockResolvedValue({ ...DEFAULT_SETTINGS, codMaxOrderTotal: 100_000 });
+      await storedQuote();
+
+      await expect(placeService.placeCod({ quoteId: 'quote-1' }, 'key-1', BUYER)).rejects.toThrow('COD is unavailable above 100000 VND');
+      expect(orders.create).not.toHaveBeenCalled();
+    });
+  });
 
   it('quotes the effective price and available stock for fifteen minutes without reserving inventory', async () => {
     catalog.getPurchasableVariants.mockResolvedValue([{ ...variant, salePrice: 80_000n }]);

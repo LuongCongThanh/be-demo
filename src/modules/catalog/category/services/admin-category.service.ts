@@ -2,7 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { ConflictError, InvalidInputError, NotFoundError } from '#src/common/errors/business-errors.js';
 import { paginate, Paginated } from '#src/common/pagination/paginate.js';
 import { toSlug } from '#src/common/utils/slug.util.js';
+import { auditChanges, auditSnapshot } from '#src/common/utils/audit-changes.util.js';
+import { AuditLog, type AuditEntry } from '#src/infrastructure/audit/audit-log.port.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
+import { CATEGORY_AUDIT_ENTITY, CATEGORY_AUDIT_FIELDS } from '#src/modules/catalog/category/models/category-audit.js';
 import { CategoryLanguageRepository } from '#src/modules/catalog/category/services/contracts/category-language.repository.js';
 import {
   CategoryRepository,
@@ -42,9 +45,10 @@ export class AdminCategoryService {
     private readonly repository: CategoryRepository,
     private readonly languages: CategoryLanguageRepository,
     private readonly transactionRunner: TransactionRunner,
+    private readonly audit: AuditLog,
   ) {}
 
-  async create(dto: CreateCategoryInput): Promise<CategoryWithTranslations> {
+  async create(dto: CreateCategoryInput, actorUserId: string): Promise<CategoryWithTranslations> {
     const { nameEn, ...input } = dto;
     try {
       return await this.transactionRunner.run(async () => {
@@ -67,7 +71,9 @@ export class AdminCategoryService {
           status: locale === 'en' && nameEn ? ('MANUAL' as const) : ('PENDING' as const),
           enableGeneration,
         }));
-        return this.repository.createCategory({ ...input, slug, translations });
+        const created = await this.repository.createCategory({ ...input, slug, translations });
+        await this.recordAudit(actorUserId, 'category.create', created.id, { after: auditSnapshot(created, CATEGORY_AUDIT_FIELDS) });
+        return created;
       });
     } catch (error) {
       if (error instanceof CategorySlugConflictError) {
@@ -94,19 +100,20 @@ export class AdminCategoryService {
     return category;
   }
 
-  async update(id: string, dto: UpdateCategoryInput): Promise<CategoryWithTranslations> {
-    if (dto.parentId === undefined) return this.updateContent(id, dto);
-    // Serialize tree moves across instances. Opposing concurrent moves must not both pass the cycle check.
+  async update(id: string, dto: UpdateCategoryInput, actorUserId: string): Promise<CategoryWithTranslations> {
     return this.transactionRunner.run(async () => {
-      await this.repository.acquireCategoryTreeWriteLock();
-      return this.updateContent(id, dto);
+      // Serialize tree moves across instances. Opposing concurrent moves must not both pass the cycle check.
+      if (dto.parentId !== undefined) await this.repository.acquireCategoryTreeWriteLock();
+      const current = await this.findOne(id);
+      const updated = await this.updateContent(current, dto);
+      await this.recordAudit(actorUserId, 'category.update', id, auditChanges(current, updated, CATEGORY_AUDIT_FIELDS));
+      return updated;
     });
   }
 
-  private async updateContent(id: string, dto: UpdateCategoryInput): Promise<CategoryWithTranslations> {
-    // Read the editorial state and revision before validating a tree move.
-    const current = await this.findOne(id);
-
+  /** `current`: trạng thái biên tập và revision đọc trước khi kiểm tra di chuyển cây. */
+  private async updateContent(current: CategoryWithTranslations, dto: UpdateCategoryInput): Promise<CategoryWithTranslations> {
+    const { id } = current;
     if (dto.parentId) await this.assertNoCycle(id, dto.parentId);
     if (dto.parentId && dto.parentId !== current.parentId) await this.assertHoldsNoProducts(dto.parentId);
 
@@ -143,8 +150,27 @@ export class AdminCategoryService {
     throw new ConflictError('Category content changed concurrently — reload and retry');
   }
 
-  async remove(id: string): Promise<void> {
-    // Không pre-fetch để xác nhận tồn tại: delete() ném P2025, filter map 404.
+  async remove(id: string, actorUserId: string): Promise<void> {
+    await this.transactionRunner.run(async () => {
+      // Đọc trước để có `before` cho audit (ticket 89); không có thì 404.
+      const current = await this.findOne(id);
+      await this.assertRemovable(id);
+      // TOCTOU: request khác có thể gắn con/sản phẩm ngay sau pre-check — chỉ FK
+      // RESTRICT (P2003) chặn được thật; dịch sang cùng lỗi 409.
+      const result = await this.repository.deleteCategory(id);
+      if (result === 'restricted') {
+        throw new ConflictError('Category still has subcategories or products — move them before deleting');
+      }
+      await this.recordAudit(actorUserId, 'category.delete', id, { before: auditSnapshot(current, CATEGORY_AUDIT_FIELDS) });
+    });
+  }
+
+  /** Một dòng `audit_logs` cho Danh mục, trong giao dịch đang mở (ADR 0005, ticket 89). */
+  private recordAudit(actorUserId: string, action: string, entityId: string, changes: Pick<AuditEntry, 'before' | 'after'>): Promise<void> {
+    return this.audit.record({ actorUserId, action, entityType: CATEGORY_AUDIT_ENTITY, entityId, ...changes });
+  }
+
+  private async assertRemovable(id: string): Promise<void> {
     const [childCount, productCount] = await Promise.all([
       this.repository.countChildCategories(id),
       // Mọi trạng thái, kể cả ARCHIVED: sản phẩm không bao giờ mất danh mục.
@@ -155,13 +181,6 @@ export class AdminCategoryService {
     }
     if (productCount > 0) {
       throw new ConflictError(`Category still has ${productCount} product(s) — reassign them before deleting`);
-    }
-
-    // TOCTOU: request khác có thể gắn con/sản phẩm ngay sau pre-check — chỉ FK
-    // RESTRICT (P2003) chặn được thật; dịch sang cùng lỗi 409.
-    const result = await this.repository.deleteCategory(id);
-    if (result === 'restricted') {
-      throw new ConflictError('Category still has subcategories or products — move them before deleting');
     }
   }
 

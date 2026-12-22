@@ -39,6 +39,8 @@ function setup() {
       findFirst: (...args: unknown[]) => prisma.productVariant.findFirst(...(args as [never])),
       update: (...args: unknown[]) => prisma.productVariant.update(...(args as [never])),
       count: (...args: unknown[]) => prisma.productVariant.count(...(args as [never])),
+      // Đổi trạng thái không đổi gì vẫn chạy trong giao dịch để ghi audit (ticket 89).
+      findUniqueOrThrow: (...args: unknown[]) => prisma.productVariant.findUniqueOrThrow(...(args as [never])),
     },
     inventory: { create: vi.fn() },
     // Giao dịch đọc/ghi Sản phẩm và đếm Biến thể, ảnh qua cùng mock với prisma.
@@ -96,6 +98,23 @@ describe('AdminProductService — lifecycle (BR-CAT-07, BR-CAT-09)', () => {
     await h.admin.unarchive('p1');
 
     expect(h.prisma.product.update.mock.calls[0][0].data).toEqual({ status: 'ACTIVE' });
+  });
+
+  it('ADR 0005 (ticket 89 AC02): unarchive records one product.unarchive row with the status change', async () => {
+    h.prisma.product.findUnique.mockResolvedValue(product({ status: 'ARCHIVED', publishedAt: new Date(1) }));
+    h.prisma.product.update.mockResolvedValue(product({ status: 'ACTIVE', publishedAt: new Date(1) }));
+
+    await h.admin.unarchive('p1');
+
+    expect(h.audit.entries).toEqual([
+      expect.objectContaining({
+        action: 'product.unarchive',
+        entityType: 'product',
+        entityId: 'p1',
+        before: { status: 'ARCHIVED' },
+        after: { status: 'ACTIVE' },
+      }),
+    ]);
   });
 
   it.each(['ACTIVE', 'ARCHIVED'])('moving %s back to DRAFT is a 400', async (status) => {

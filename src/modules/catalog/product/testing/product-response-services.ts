@@ -20,7 +20,12 @@ interface ProductServices {
  * Service kèm đúng mapper controller gọi, để spec assert trên response như trước Ticket 123 (service trả kiểu thuần,
  * controller map). Mỗi hàm chỉ là `mapper(await service.x(...))`.
  */
-export function productResponseServices({ product, admin, variants, images }: ProductServices, storage: ImageStorage) {
+type Args<F extends (...args: never[]) => unknown> = Parameters<F>;
+
+/** Actor của mọi lần ghi Back-office trong spec (ticket 89); assert audit so với hằng này. */
+export const PRODUCT_TEST_ACTOR = '00000000-0000-4000-8000-0000000000ad';
+
+export function productResponseServices({ product, admin, variants, images }: ProductServices, storage: ImageStorage, actor = PRODUCT_TEST_ACTOR) {
   return {
     product: {
       assertFabricHideAllowed: (fabricId: string) => product.assertFabricHideAllowed(fabricId),
@@ -33,29 +38,31 @@ export function productResponseServices({ product, admin, variants, images }: Pr
       findOneVariant: async (...args: Parameters<ProductService['findOneVariant']>) => toVariantResponse(await product.findOneVariant(...args)),
     },
     admin: {
-      create: async (...args: Parameters<AdminProductService['create']>) => toProductResponse(await admin.create(...args)),
+      create: async (input: Args<AdminProductService['create']>[0]) => toProductResponse(await admin.create(input, actor)),
       findAll: async (...args: Parameters<AdminProductService['findAll']>) => {
         const page = await admin.findAll(...args);
         return { ...page, data: page.data.map((item) => toProductResponse(item)) };
       },
       findOne: async (id: string) => toAdminProductDetailResponse(await admin.findOne(id), storage),
-      update: async (...args: Parameters<AdminProductService['update']>) => toProductResponse(await admin.update(...args)),
-      archive: async (id: string) => toProductResponse(await admin.archive(id)),
-      unarchive: async (id: string) => toProductResponse(await admin.unarchive(id)),
+      update: async (id: string, dto: Args<AdminProductService['update']>[1]) => toProductResponse(await admin.update(id, dto, actor)),
+      archive: async (id: string) => toProductResponse(await admin.archive(id, actor)),
+      unarchive: async (id: string) => toProductResponse(await admin.unarchive(id, actor)),
     },
     variants: {
-      createVariant: async (...args: Parameters<AdminProductVariantService['createVariant']>) =>
-        toVariantResponse(await variants.createVariant(...args)),
-      updateVariant: async (...args: Parameters<AdminProductVariantService['updateVariant']>) =>
-        toVariantResponse(await variants.updateVariant(...args)),
-      setVariantStatus: async (...args: Parameters<AdminProductVariantService['setVariantStatus']>) =>
-        toVariantResponse(await variants.setVariantStatus(...args)),
+      createVariant: async (productId: string, dto: Args<AdminProductVariantService['createVariant']>[1]) =>
+        toVariantResponse(await variants.createVariant(productId, dto, actor)),
+      updateVariant: async (productId: string, variantId: string, dto: Args<AdminProductVariantService['updateVariant']>[2]) =>
+        toVariantResponse(await variants.updateVariant(productId, variantId, dto, actor)),
+      setVariantStatus: async (productId: string, variantId: string, status: Args<AdminProductVariantService['setVariantStatus']>[2]) =>
+        toVariantResponse(await variants.setVariantStatus(productId, variantId, status, actor)),
     },
     images: {
       presign: (...args: Parameters<AdminProductImageService['presign']>) => images.presign(...args),
-      create: async (...args: Parameters<AdminProductImageService['create']>) => toImageResponse(await images.create(...args), storage),
-      update: async (...args: Parameters<AdminProductImageService['update']>) => toImageResponse(await images.update(...args), storage),
-      remove: (...args: Parameters<AdminProductImageService['remove']>) => images.remove(...args),
+      create: async (productId: string, dto: Args<AdminProductImageService['create']>[1]) =>
+        toImageResponse(await images.create(productId, dto, actor), storage),
+      update: async (productId: string, imageId: string, dto: Args<AdminProductImageService['update']>[2]) =>
+        toImageResponse(await images.update(productId, imageId, dto, actor), storage),
+      remove: (productId: string, imageId: string) => images.remove(productId, imageId, actor),
     },
   };
 }
