@@ -32,14 +32,24 @@
   },
   "commits": [
     {
-      "sha": "a4fc386e0aa4cb70a76089edc43c05fb81b95f16",
+      "sha": "6d0b566dec59aa23812b2c2987255531518d6dc4",
       "date": "2026-12-22T14:39:24+07:00",
-      "note": "amended with publish state and retro entry before push"
+      "note": "rebased onto dev after #343 took the ci.yml env line"
     },
     {
-      "sha": "3ffbd652a75f3ef1b3349437655ecca286190a23",
+      "sha": "6ffaa930a2e6678da14becbadcc89909a902a199",
       "date": "2026-12-22T14:43:45+07:00",
       "note": "ticket-flow step 9: close ticket with PR #342"
+    },
+    {
+      "sha": "35ac25caa95373c246aa0b5ae427d0335a0dbd9e",
+      "date": "2026-12-22T14:49:08+07:00",
+      "note": "repair docs-links after CI run 51003141452"
+    },
+    {
+      "sha": "b24c1cc3cd6a9bfd3e65f65e86aba23b25e7151c",
+      "date": "2026-12-22T14:56:58+07:00",
+      "note": "CMP-07 PASS SHA after rebase"
     }
   ],
   "sessions": [
