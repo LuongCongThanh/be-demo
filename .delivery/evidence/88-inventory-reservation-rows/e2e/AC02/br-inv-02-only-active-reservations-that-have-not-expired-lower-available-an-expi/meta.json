@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "BR-INV-02: only ACTIVE reservations that have not expired lower available; an expired one does not [TC-RSV-003]",
+  "title": "BR-INV-02: only ACTIVE reservations that have not expired lower available; an expired one does not [TC-RSV-003]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-22T10:50:00.197Z"
+}

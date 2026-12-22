@@ -20,6 +20,9 @@ class FakeInventoryRepository extends InventoryRepository {
   findAwaitingDispatch = vi.fn();
   incrementQuantity = vi.fn();
   removeAwaitingDispatch = vi.fn();
+  createReservations = vi.fn();
+  convertActiveReservations = vi.fn();
+  releaseActiveReservations = vi.fn();
 }
 
 class FakeTransactionRunner extends TransactionRunner {
@@ -36,7 +39,7 @@ function setup() {
 describe('AdminInventoryService', () => {
   it('rejects a decrease above AvailableQuantity and reports the maximum', async () => {
     const { service, tx } = setup();
-    tx.findLevels.mockResolvedValue([{ variantId: '11111111-1111-4111-8111-111111111111', quantity: 10, reservedQuantity: 7 }]);
+    tx.findLevels.mockResolvedValue([{ variantId: '11111111-1111-4111-8111-111111111111', quantity: 10, reserved: 7 }]);
 
     await expect(
       service.adjust('11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222', {
@@ -49,7 +52,7 @@ describe('AdminInventoryService', () => {
 
   it('creates an audit movement for an allowed increase', async () => {
     const { service, tx } = setup();
-    tx.findLevels.mockResolvedValue([{ variantId: '11111111-1111-4111-8111-111111111111', quantity: 10, reservedQuantity: 2 }]);
+    tx.findLevels.mockResolvedValue([{ variantId: '11111111-1111-4111-8111-111111111111', quantity: 10, reserved: 2 }]);
 
     const result = await service.adjust('11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222', {
       delta: 5,
@@ -67,6 +70,8 @@ describe('AdminInventoryService', () => {
         afterQuantity: 15,
       }),
     );
+    expect(tx.addMovement.mock.calls[0]?.[0]).not.toHaveProperty('beforeReserved');
+    // Ticket 88 AC06: reservedQuantity is the repository's ACTIVE unexpired reservation total.
     expect(result).toEqual({ stockQuantity: 15, reservedQuantity: 2, availableQuantity: 13, maximumDecrease: 13 });
   });
 
@@ -77,7 +82,7 @@ describe('AdminInventoryService', () => {
     ['OTHER', 'Gift', 'ADJUSTMENT', 'Gift'],
   ] as const)('BR-INV-09: reason %s writes a movement of type %s with its note', async (reason, note, type, storedNote) => {
     const { service, tx } = setup();
-    tx.findLevels.mockResolvedValue([{ variantId: '11111111-1111-4111-8111-111111111111', quantity: 10, reservedQuantity: 0 }]);
+    tx.findLevels.mockResolvedValue([{ variantId: '11111111-1111-4111-8111-111111111111', quantity: 10, reserved: 0 }]);
 
     await service.adjust('11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222', { delta: -1, reason, note });
 
@@ -88,7 +93,7 @@ describe('AdminInventoryService', () => {
 
   it('BR-INV-02: reading a level returns stock, reserved, available and the maximum decrease', async () => {
     const { service, tx } = setup();
-    tx.findLevels.mockResolvedValue([{ variantId: '11111111-1111-4111-8111-111111111111', quantity: 5, reservedQuantity: 7 }]);
+    tx.findLevels.mockResolvedValue([{ variantId: '11111111-1111-4111-8111-111111111111', quantity: 5, reserved: 7 }]);
 
     await expect(service.getAvailability('11111111-1111-4111-8111-111111111111')).resolves.toEqual({
       stockQuantity: 5,
@@ -106,7 +111,7 @@ describe('AdminInventoryService', () => {
       physicalCount: 20,
       confirmedAt: null,
     });
-    tx.findLevels.mockResolvedValue([{ variantId: '11111111-1111-4111-8111-111111111111', quantity: 15, reservedQuantity: 4 }]);
+    tx.findLevels.mockResolvedValue([{ variantId: '11111111-1111-4111-8111-111111111111', quantity: 15, reserved: 4 }]);
     tx.sumAwaitingQuantity.mockResolvedValue(3);
     tx.confirmStockCount.mockResolvedValue({ confirmedAt: new Date() });
 
@@ -131,7 +136,7 @@ describe('AdminInventoryService', () => {
 
   it('creates a stock count using on-shelf plus awaiting-dispatch quantities', async () => {
     const { service, tx } = setup();
-    tx.findLevels.mockResolvedValue([{ variantId: '11111111-1111-4111-8111-111111111111', quantity: 15, reservedQuantity: 4 }]);
+    tx.findLevels.mockResolvedValue([{ variantId: '11111111-1111-4111-8111-111111111111', quantity: 15, reserved: 4 }]);
     tx.sumAwaitingQuantity.mockResolvedValue(3);
     tx.createStockCount.mockResolvedValue({});
 
@@ -150,7 +155,7 @@ describe('AdminInventoryService', () => {
       physicalCount: 16,
       confirmedAt: null,
     });
-    tx.findLevels.mockResolvedValue([{ variantId: '11111111-1111-4111-8111-111111111111', quantity: 15, reservedQuantity: 14 }]);
+    tx.findLevels.mockResolvedValue([{ variantId: '11111111-1111-4111-8111-111111111111', quantity: 15, reserved: 14 }]);
     tx.sumAwaitingQuantity.mockResolvedValue(3);
 
     await expect(service.confirmCount('33333333-3333-4333-8333-333333333333', '22222222-2222-4222-8222-222222222222')).rejects.toThrow(
@@ -169,7 +174,7 @@ describe('AdminInventoryService', () => {
     const confirmed = { ...base, confirmedAt: new Date('2026-11-27T00:00:00Z') };
     // First read is taken before the row lock and is stale; the read after the lock sees the other confirm.
     tx.findStockCount.mockResolvedValueOnce({ ...base, confirmedAt: null }).mockResolvedValueOnce(confirmed);
-    tx.findLevels.mockResolvedValue([{ variantId: base.variantId, quantity: 13, reservedQuantity: 0 }]);
+    tx.findLevels.mockResolvedValue([{ variantId: base.variantId, quantity: 13, reserved: 0 }]);
 
     await expect(service.confirmCount(base.id, '22222222-2222-4222-8222-222222222222')).resolves.toBe(confirmed);
     expect(tx.findLevels).toHaveBeenCalledWith([base.variantId], { lockForUpdate: true });
@@ -195,7 +200,7 @@ describe('AdminInventoryService', () => {
       .mockResolvedValueOnce({ ...base, confirmedAt: null })
       .mockResolvedValueOnce({ ...base, confirmedAt: null })
       .mockResolvedValueOnce(stored);
-    tx.findLevels.mockResolvedValue([{ variantId: base.variantId, quantity: 10, reservedQuantity: 0 }]);
+    tx.findLevels.mockResolvedValue([{ variantId: base.variantId, quantity: 10, reserved: 0 }]);
     tx.sumAwaitingQuantity.mockResolvedValue(0);
     tx.confirmStockCount.mockResolvedValue(null);
 

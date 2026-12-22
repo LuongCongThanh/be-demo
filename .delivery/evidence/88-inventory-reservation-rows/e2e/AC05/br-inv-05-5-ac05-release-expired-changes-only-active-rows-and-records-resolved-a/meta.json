@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "BR-INV-05.5 AC05: release EXPIRED changes only ACTIVE rows and records resolved_at; a second release changes 0 [TC-RSV-012]",
+  "title": "BR-INV-05.5 AC05: release EXPIRED changes only ACTIVE rows and records resolved_at; a second release changes 0 [TC-RSV-012]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-22T10:50:00.197Z"
+}

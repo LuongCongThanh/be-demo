@@ -1,0 +1,165 @@
+{
+  "key": "88-inventory-reservation-rows",
+  "url": "docs/supporting/plan/tasks/todo/88-inventory-reservation-rows.md",
+  "title": "Giữ hàng bằng bản ghi inventory_reservations, bỏ bộ đếm reserved_quantity",
+  "type": "story",
+  "branch": "feature/88-inventory-reservation-rows",
+  "phase": "publish",
+  "deliveryTarget": "pr",
+  "pushMode": "one-commit",
+  "gates": {
+    "g1": "2026-12-22",
+    "g2": "2026-12-22"
+  },
+  "bug": null,
+  "slices": [
+    {
+      "id": "S1",
+      "acs": [
+        "AC01",
+        "AC02",
+        "AC06",
+        "AC07",
+        "AC08"
+      ],
+      "dependsOn": [],
+      "status": "done",
+      "startedAt": "2026-12-22T08:28:08Z",
+      "handoff": "InventoryLevel.reserved = tổng Giữ hàng ACTIVE expires_at > clock_timestamp() (adapter SQL activeReservedOf); availableQuantity(level) ở inventory.model; decrementIfSufficient(variantId, qty) tự cộng Giữ hàng.\nVariantAvailability/CheckoutLine bỏ reservedQuantity; fingerprint Tính thử khớp literal trước Ticket 88; DTO không đổi (openapi không diff).\nFixture test/support/reservation-fixtures.ts (đơn ONLINE tối thiểu + Giữ hàng ghi thẳng, cleanup trước Biến thể).\nE2E S1: test/system/inventory-reservation.e2e-spec.ts, test/admin/inventory/inventory.e2e-spec.ts, test/admin/inventory/inventory-list.e2e-spec.ts, test/system/stock-count-confirm-race.e2e-spec.ts, test/storefront/checkout/checkout.e2e-spec.ts, test/admin/catalog/products.e2e-spec.ts, test/storefront/cart/cart.e2e-spec.ts.\nPrismaService ép phiên DB TimeZone=UTC (options -c TimeZone=UTC, Q10); gate S1 xanh trên DB test Asia/Bangkok không ép qua URL."
+    },
+    {
+      "id": "S2",
+      "acs": [
+        "AC03",
+        "AC04",
+        "AC05",
+        "AC09"
+      ],
+      "dependsOn": [
+        "S1"
+      ],
+      "status": "done",
+      "startedAt": "2026-12-22T08:49:15Z",
+      "handoff": "InventoryService.reserve(orderId, lines, expiresAt) khoá dòng tồn tăng dần, thiếu → InsufficientStockError(ConflictError) có shortages {variantId, available}.\nconvertReservations(orderId) → {converted}: adapter khoá Giữ hàng của đơn rồi một UPDATE MATERIALIZED clock_timestamp(), all-or-nothing; thắng thì trừ tồn/SALE/Hàng chờ xuất qua deductForOrder (chung với commitStockForOrder).\nreleaseReservations(orderId, RELEASED|EXPIRED) đổi ACTIVE, ghi resolved_at, trả số dòng. Docs AC09: ADR 0003, 04-data-flows, modules/inventory, 11-database, ordering; openapi.json không diff.\nE2E S2: test/system/inventory-reservation.e2e-spec.ts, test/system/inventory-reservation-race.e2e-spec.ts (TC-RSV-007..012). Drift check: No difference detected."
+    }
+  ],
+  "blocked": [],
+  "sources": {
+    "ticket": {
+      "kind": "markdown",
+      "ref": "docs/supporting/plan/tasks/todo/88-inventory-reservation-rows.md",
+      "version": "24fc46f48ba40b7e516f5354760b11d97876422a3443a0a6424bf23158ab9b75",
+      "snapshot": ".delivery/88-inventory-reservation-rows/sources/ticket-24fc46f48ba40b7e516f5354760b11d97876422a3443a0a6424bf23158ab9b75.md"
+    },
+    "apiContract": null
+  },
+  "sinceRef": null,
+  "respecFrom": null,
+  "delta": null,
+  "userRequested": [
+    {
+      "date": "2026-12-22",
+      "request": "Ép phiên DB TimeZone=UTC trong PrismaService (spec Q10)",
+      "files": [
+        "src/infrastructure/database/prisma.service.ts"
+      ]
+    }
+  ],
+  "acceptedPreexisting": [],
+  "acceptedRedTests": [],
+  "notes": {
+    "AC02": "Đã chốt 2026-12-22: xem spec Q10 và notes.Q10 (ép phiên DB UTC trong PrismaService).",
+    "AC07": "Không sửa mô tả DTO reservedQuantity (plan AC06 ghi mô tả trường) để openapi.json không đổi (AC07 Swagger diff rỗng).",
+    "Q10": "DB test ở máy (nestjs_demo_test) đặt TimeZone=Asia/Bangkok; @prisma/adapter-pg gửi timestamptz không kèm offset nên expires_at Prisma ghi lệch -7h so với clock_timestamp(), 10 e2e hạn đỏ. CI dùng postgres UTC nên không lộ. Người dùng chọn ép phiên UTC trong PrismaService (options -c TimeZone=UTC, mọi môi trường); không ALTER DATABASE, không đổi SQL hạn. Lưu ý pg: tham số options trong DATABASE_URL (nếu có) đè options của config."
+  },
+  "commits": [
+    {
+      "sha": "4f036cad3763d6ff198aef05f80246127252d0e7",
+      "date": "2026-12-22T17:52:30+07:00"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "a4e83baa-1e11-4e6d-80f3-a7faf53929f8",
+      "agent": "claude",
+      "since": "2026-12-22T08:11:50.770Z"
+    },
+    {
+      "id": "af826609-fa9c-46f3-a178-fdc9083d8b9c",
+      "agent": "claude",
+      "since": "2026-12-22T10:27:20.122Z"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "spec",
+      "to": "plan",
+      "at": "2026-12-22T08:25:28.440Z"
+    },
+    {
+      "from": "plan",
+      "to": "g1",
+      "at": "2026-12-22T08:28:07.474Z"
+    },
+    {
+      "from": "g1",
+      "to": "code",
+      "at": "2026-12-22T08:28:08.002Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-22T09:02:06.474Z"
+    },
+    {
+      "from": "verify",
+      "to": "code",
+      "at": "2026-12-22T10:27:41.574Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-22T10:31:16.599Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-22T10:36:01.540Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-22T10:52:10.569Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-22T10:52:10.765Z"
+    },
+    {
+      "from": "ship",
+      "to": "publish",
+      "at": "2026-12-22T10:52:47.848Z"
+    }
+  ],
+  "lastTransition": {
+    "from": "ship",
+    "to": "publish",
+    "at": "2026-12-22T10:52:47.848Z",
+    "reason": "current ticket commit created"
+  },
+  "mode": "full",
+  "next": "retro, rebase on dev, reverify, push, PR, close ticket, CI",
+  "currentSlice": "S2",
+  "approvedMutations": [
+    "migrate deploy / migrate reset --force / npm run db:seed on local test DB be_demo_test only (never nestjs_demo), when switching e2e between worktrees 88, 112, 73 — user 2026-12-22"
+  ],
+  "deliveryMetrics": {
+    "workers": 5,
+    "reviewFindings": 12,
+    "fixRounds": 1,
+    "firstPass": false
+  },
+  "shipStart": 0,
+  "shipBase": "f58af2d759fbd2ee05813ae44b3ee6d5629da15e"
+}

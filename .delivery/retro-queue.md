@@ -97,3 +97,11 @@
 - Review moved the new e2e from `user-profile/` to `administration/` and swapped `vi.fn()` port
   stubs for in-memory fakes. Fix: plan names the e2e folder by owning module and the fakes up front.
 - Real Google setup missing: Google branch verified with the fake verifier only (owner's call, Q9).
+
+## 88-inventory-reservation-rows (2026-12-22, full, 2 slices)
+- Local test DB runs TimeZone=Asia/Bangkok: adapter-pg writes timestamptz without an offset, so
+  `expires_at` drifted 7h from `clock_timestamp()` and 10 e2e failed only locally (CI is UTC).
+  Owner chose UTC sessions in PrismaService (Q10). Fix: CI could run one e2e job on a non-UTC DB.
+- Evidence map keyed by TC ids again and AC09 written backwards; rebuilt from runner titles.
+- Review: new test titles used `Ticket 88 ACxx` instead of rule codes, and the new table lacked
+  created_at/updated_at. Fix: plan names the rule code per test and the timestamp columns.

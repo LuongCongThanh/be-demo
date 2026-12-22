@@ -415,7 +415,10 @@ describe('Products — Admin CMS (e2e)', () => {
       const variant = await createVariant(product.id);
 
       const inventory = await prisma.inventory.findUnique({ where: { variantId: variant.id } });
-      expect(inventory).toMatchObject({ variantId: variant.id, quantity: 0, reservedQuantity: 0 });
+      expect(inventory).toMatchObject({ variantId: variant.id, quantity: 0 });
+      // Ticket 88: no reserved counter on the stock row; a new Variant has no reservation.
+      expect(inventory).not.toHaveProperty('reservedQuantity');
+      await expect(prisma.inventoryReservation.count({ where: { variantId: variant.id } })).resolves.toBe(0);
     });
 
     it('creating a variant with a duplicate sku returns 409', async () => {

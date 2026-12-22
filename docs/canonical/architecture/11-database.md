@@ -527,33 +527,33 @@ MVP có một Kho (BR-INV-01).
 
 #### `inventory_levels`
 
-| Cột          | Kiểu        | Ràng buộc                          | Ghi chú                                                                   |
-| ------------ | ----------- | ---------------------------------- | ------------------------------------------------------------------------- |
-| id           | uuid        | PK                                 |                                                                           |
-| variant_id   | uuid        | FK → product_variants RESTRICT, NN |                                                                           |
-| warehouse_id | uuid        | FK → warehouses RESTRICT, NN       |                                                                           |
-| on_hand      | int         | NN, CHECK ≥ 0                      | Tồn kho (đã trừ hàng đã bán, ADR 0010)                                    |
-| reserved     | int         | NN, CHECK ≥ 0                      | tổng Giữ hàng còn hiệu lực (bộ đếm, đồng bộ với `inventory_reservations`) |
-| updated_at   | timestamptz | NN                                 |                                                                           |
+| Cột          | Kiểu        | Ràng buộc                          | Ghi chú                                |
+| ------------ | ----------- | ---------------------------------- | -------------------------------------- |
+| id           | uuid        | PK                                 |                                        |
+| variant_id   | uuid        | FK → product_variants RESTRICT, NN |                                        |
+| warehouse_id | uuid        | FK → warehouses RESTRICT, NN       |                                        |
+| on_hand      | int         | NN, CHECK ≥ 0                      | Tồn kho (đã trừ hàng đã bán, ADR 0010) |
+| updated_at   | timestamptz | NN                                 |                                        |
 
-UK `(variant_id, warehouse_id)`. CHECK `reserved <= on_hand` → Số lượng bán được = `on_hand − reserved` ≥ 0 (BR-INV-02).
+UK `(variant_id, warehouse_id)`. Không có bộ đếm Giữ hàng: Số lượng bán được = `max(0, on_hand − tổng quantity của inventory_reservations active có expires_at > clock_timestamp())` (BR-INV-02), tính lúc đọc.
 
 #### `inventory_reservations`
 
 Giữ hàng 15 phút của đơn online (BR-INV-05, ADR 0003).
 
-| Cột          | Kiểu                                           | Ràng buộc                 | Ghi chú                       |
-| ------------ | ---------------------------------------------- | ------------------------- | ----------------------------- |
-| id           | uuid                                           | PK                        |                               |
-| order_id     | uuid                                           | FK → orders RESTRICT, NN  |                               |
-| variant_id   | uuid                                           | FK → product_variants, NN |                               |
-| warehouse_id | uuid                                           | FK → warehouses, NN       |                               |
-| quantity     | int                                            | NN, CHECK > 0             |                               |
-| status       | enum `active`/`converted`/`released`/`expired` | NN                        |                               |
-| expires_at   | timestamptz                                    | NN                        | = thời điểm đặt đơn + 15 phút |
-| resolved_at  | timestamptz                                    |                           |                               |
+| Cột                    | Kiểu                                           | Ràng buộc                 | Ghi chú                       |
+| ---------------------- | ---------------------------------------------- | ------------------------- | ----------------------------- |
+| id                     | uuid                                           | PK                        |                               |
+| order_id               | uuid                                           | FK → orders RESTRICT, NN  |                               |
+| variant_id             | uuid                                           | FK → product_variants, NN |                               |
+| warehouse_id           | uuid                                           | FK → warehouses, NN       |                               |
+| quantity               | int                                            | NN, CHECK > 0             |                               |
+| status                 | enum `active`/`converted`/`released`/`expired` | NN                        |                               |
+| expires_at             | timestamptz                                    | NN                        | = thời điểm đặt đơn + 15 phút |
+| resolved_at            | timestamptz                                    |                           |                               |
+| created_at, updated_at | timestamptz                                    | NN                        |                               |
 
-Partial UK `(order_id, variant_id) WHERE status = 'active'`. IX `(status, expires_at)` cho job hết hạn.
+Partial UK `(order_id, variant_id) WHERE status = 'active'`. IX `(status, expires_at)` cho job hết hạn; IX `order_id`, `variant_id`. Đổi trạng thái chỉ từ `active` (`WHERE status = 'active'`), ghi `resolved_at`.
 
 #### `awaiting_dispatch_items`
 
@@ -1035,7 +1035,7 @@ Chi tiết cơ chế (transaction, khoá, thứ tự khoá, cuộc đua thanh to
 
 ### 5.1. CHECK
 
-- `inventory_levels`: `on_hand >= 0`, `reserved >= 0`, `reserved <= on_hand`.
+- `inventory_levels`: `on_hand >= 0`. `inventory_reservations.quantity > 0`.
 - `cart_items.quantity BETWEEN 1 AND 10`; số lượng ở mọi bảng dòng `> 0`.
 - `orders.total > 0` và `total = subtotal - discount_amount + shipping_fee`.
 - `order_items.voucher_discount BETWEEN 0 AND line_total`.
@@ -1081,7 +1081,7 @@ Thời hạn theo [`business/06-compliance.md`](../business/06-compliance.md) §
 
 Các mục §1–§6 là schema mục tiêu. Nguồn schema hiện tại: `prisma/schema/*.prisma` (cách chia file: [prisma-conventions.md §1](../conventions/prisma-conventions.md#1-vị-trí-file)) và `prisma/migrations/`. Không khẳng định migration nào đã chạy ở môi trường cụ thể. Chỗ khác mục tiêu:
 
-- `inventories` một dòng mỗi Biến thể (`quantity`, `reserved_quantity`), chưa có Kho và `inventory_reservations` ([ADR 0003](../adr/0003-inventory-reservations-and-transactional-outbox.md) mục Trạng thái triển khai, [Ticket 88](../../supporting/plan/tasks/todo/88-inventory-reservation-rows.md)). Kiểm kê là `inventory_stock_counts`.
+- `inventories` một dòng mỗi Biến thể (`quantity`), chưa có Kho. `inventory_reservations` có từ migration `20261222160000_inventory_reservations` ([Ticket 88](../../supporting/plan/tasks/todo/88-inventory-reservation-rows.md)): chưa có `warehouse_id`, `quantity` CHECK `inventory_reservations_quantity_ck`, partial UK `inventory_reservations_one_active_per_order_variant`, FK `orders`/`product_variants` RESTRICT. Cột `inventories.reserved_quantity` và `inventory_movements.before_reserved`/`after_reserved` đã bỏ. Kiểm kê là `inventory_stock_counts`.
 - Mọi số tiền (`ProductVariant.price`, `SalePrice.price`, `Voucher.value`, `Order.*`, `OrderItem.*`, `CheckoutQuote.*`, `Payment.amount_*`) là `BigInt` VND.
 - `Cart.userId` NOT NULL: migration `20261221120000_account_only_carts` (Ticket 105) xoá giỏ vãng lai, bỏ `session_id`, `expires_at`, `carts_owner_check` và giá trị `MERGED`. `Order.userId` và `CheckoutQuote.userId` vẫn nullable để giữ Đơn hàng lịch sử chưa gắn và Tính thử của chúng; Tính thử mới bị CHECK `checkout_quotes_user_required` (`NOT VALID`) chặn khi thiếu chủ, Đơn hàng mới gắn Tài khoản ở use case. Không gán chủ cho dữ liệu cũ.
 - Mã đơn là `orders.order_number`, không phải `orders.code`.

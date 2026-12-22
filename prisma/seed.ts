@@ -226,7 +226,7 @@ async function seedCatalog(
         await transaction.inventory.upsert({
           where: { variantId: variant.id },
           update: {},
-          create: { variantId: variant.id, quantity: variantSeed.quantity, reservedQuantity: 0 },
+          create: { variantId: variant.id, quantity: variantSeed.quantity },
         });
       }
     }

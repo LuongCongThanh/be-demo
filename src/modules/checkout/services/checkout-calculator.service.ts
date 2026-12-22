@@ -39,7 +39,6 @@ export class CheckoutCalculatorService {
     const lines: CheckoutLine[] = input.items.map(({ variantId, quantity }) => {
       const variant = variantsById.get(variantId);
       if (!variant) throw new NotFoundError(`Variant ${variantId} not found`);
-      const reservedQuantity = stockById.get(variantId)?.reservedQuantity ?? 0;
       const availableQuantity = stockById.get(variantId)?.availableQuantity ?? 0;
       if (availableQuantity < quantity) {
         const Short = placement ? ConflictError : InvalidInputError;
@@ -58,7 +57,6 @@ export class CheckoutCalculatorService {
         unitPrice,
         lineTotal: safeAmount(BigInt(unitPrice) * BigInt(quantity)),
         availableQuantity,
-        reservedQuantity,
         weightGrams: variant.weightGrams,
       };
     });
@@ -102,6 +100,6 @@ export class CheckoutCalculatorService {
   }
 }
 
-function withoutStock({ availableQuantity: _available, reservedQuantity: _reserved, ...line }: CheckoutLine) {
+function withoutStock({ availableQuantity: _available, ...line }: CheckoutLine) {
   return line;
 }

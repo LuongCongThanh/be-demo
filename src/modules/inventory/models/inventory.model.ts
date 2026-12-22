@@ -1,8 +1,13 @@
-/** Tồn kho của một biến thể. */
+/** Tồn kho của một biến thể; `reserved` là tổng Giữ hàng `ACTIVE` còn hạn lúc đọc (ADR 0003). */
 export interface InventoryLevel {
   variantId: string;
   quantity: number;
-  reservedQuantity: number;
+  reserved: number;
+}
+
+/** Số lượng bán được: Tồn kho trừ Giữ hàng còn hiệu lực, không bao giờ âm (BR-INV-02). */
+export function availableQuantity(level: Pick<InventoryLevel, 'quantity' | 'reserved'>): number {
+  return Math.max(0, level.quantity - level.reserved);
 }
 
 /** Phiếu kiểm kê; `confirmedAt` là `null` khi chưa xác nhận. */
@@ -66,8 +71,6 @@ export interface NewInventoryMovement {
   quantityDelta: number;
   beforeQuantity: number;
   afterQuantity: number;
-  beforeReserved: number;
-  afterReserved: number;
 }
 
 /** Dòng hàng cần trừ tồn và đưa vào hàng chờ xuất. */

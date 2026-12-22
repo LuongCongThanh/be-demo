@@ -93,7 +93,7 @@ describe('Checkout quote and COD placement', () => {
     vi.setSystemTime(new Date('2026-11-22T12:00:00.000Z'));
 
     catalog.getPurchasableVariants.mockResolvedValue([variant]);
-    inventory.getAvailability.mockResolvedValue([{ variantId: 'variant-1', quantity: 5, reservedQuantity: 1, availableQuantity: 4 }]);
+    inventory.getAvailability.mockResolvedValue([{ variantId: 'variant-1', quantity: 5, availableQuantity: 4 }]);
     quotes.create.mockResolvedValue({ id: 'quote-1' });
     idempotency.find.mockResolvedValue(null);
     idempotency.start.mockResolvedValue(true);
@@ -198,7 +198,7 @@ describe('Checkout quote and COD placement', () => {
 
   it('BR-INV-06: keeps the quote valid when stock changes but still covers the order', async () => {
     await storedQuote();
-    inventory.getAvailability.mockResolvedValue([{ variantId: 'variant-1', quantity: 3, reservedQuantity: 0, availableQuantity: 3 }]);
+    inventory.getAvailability.mockResolvedValue([{ variantId: 'variant-1', quantity: 3, availableQuantity: 3 }]);
 
     const result = await placeService.placeCod({ quoteId: 'quote-1' }, 'key-stock-moved', BUYER);
 
@@ -208,7 +208,7 @@ describe('Checkout quote and COD placement', () => {
 
   it('BR-INV-06: rejects placement with 409 when stock fell below the quoted quantity', async () => {
     await storedQuote();
-    inventory.getAvailability.mockResolvedValue([{ variantId: 'variant-1', quantity: 1, reservedQuantity: 0, availableQuantity: 1 }]);
+    inventory.getAvailability.mockResolvedValue([{ variantId: 'variant-1', quantity: 1, availableQuantity: 1 }]);
 
     await expect(placeService.placeCod({ quoteId: 'quote-1' }, 'key-stock-short', BUYER)).rejects.toThrow(ConflictError);
     expect(inventory.commitStockForOrder).not.toHaveBeenCalled();
@@ -217,12 +217,21 @@ describe('Checkout quote and COD placement', () => {
 
   it('gives the same fingerprint for the same quote whatever the stock level', async () => {
     const first = await calculator.calculate(request, BUYER, new Date(), 'quote');
-    inventory.getAvailability.mockResolvedValue([{ variantId: 'variant-1', quantity: 9, reservedQuantity: 2, availableQuantity: 7 }]);
+    inventory.getAvailability.mockResolvedValue([{ variantId: 'variant-1', quantity: 9, availableQuantity: 7 }]);
 
     const second = await calculator.calculate(request, BUYER, new Date(), 'quote');
 
     expect(second.fingerprint).toBe(first.fingerprint);
     expect(second.lines[0]?.availableQuantity).toBe(7);
+  });
+
+  it('BR-ORD-07 AC07: the quote fingerprint is the one computed before Ticket 88 and a line carries no reserved count', async () => {
+    const result = await calculator.calculate(request, BUYER, new Date(), 'quote');
+
+    // Recorded from the calculator before Ticket 88 removed the reserved count, for this request and stock.
+    expect(result.fingerprint).toBe('9f7a0f191097d37bc42c9ba60f55103d8f85270f7222c7c2548b0abfd7e0f8e8');
+    expect(result.lines[0]).not.toHaveProperty('reservedQuantity');
+    expect(result.lines[0]).toMatchObject({ variantId: 'variant-1', quantity: 2, availableQuantity: 4 });
   });
 
   it('replays a successful request for the same key and body, and rejects a different body', async () => {

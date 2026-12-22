@@ -56,6 +56,7 @@ export class CodOrderFixtures {
     const orderIds = orders.map(({ id }) => id);
     await this.prisma.dataAccessLog.deleteMany({ where: { orderId: { in: orderIds } } });
     await this.prisma.orderStatusHistory.deleteMany({ where: { orderId: { in: orderIds } } });
+    await this.prisma.inventoryReservation.deleteMany({ where: { orderId: { in: orderIds } } });
     await this.prisma.inventoryMovement.deleteMany({ where: { orderId: { in: orderIds } } });
     await this.prisma.awaitingDispatchItem.deleteMany({ where: { orderId: { in: orderIds } } });
     await this.prisma.voucherUsage.deleteMany({ where: { orderId: { in: orderIds } } });

@@ -25,6 +25,9 @@ class FakeInventoryRepository extends InventoryRepository {
   findAwaitingDispatch = vi.fn();
   incrementQuantity = vi.fn();
   removeAwaitingDispatch = vi.fn();
+  createReservations = vi.fn();
+  convertActiveReservations = vi.fn();
+  releaseActiveReservations = vi.fn();
 }
 
 class FakeVariantDirectory extends VariantDirectory {
@@ -70,8 +73,8 @@ function setup() {
   const variants = new FakeVariantDirectory();
   const actors = new FakeActorDirectory();
   repository.findLevels.mockResolvedValue([
-    { variantId: A, quantity: 10, reservedQuantity: 3 },
-    { variantId: B, quantity: 2, reservedQuantity: 5 },
+    { variantId: A, quantity: 10, reserved: 3 },
+    { variantId: B, quantity: 2, reserved: 5 },
   ]);
   repository.sumAwaitingQuantities.mockResolvedValue(new Map([[A, 4]]));
   return { service: new InventoryOverviewService(repository, variants, actors), repository, variants, actors };

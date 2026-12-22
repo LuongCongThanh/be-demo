@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
 import { CatalogFixtures } from '../../support/catalog-fixtures.js';
 import { createTestApp } from '../../support/create-test-app.js';
+import { ReservationFixtures } from '../../support/reservation-fixtures.js';
 import { TestAccounts, type TestAccount } from '../../support/test-accounts.js';
 
 const EMAIL_DOMAIN = '@inventory-http.e2e-test.local';
@@ -26,6 +27,7 @@ describe('Inventory — Back-office over HTTP (e2e)', () => {
   let prisma: PrismaService;
   let accounts: TestAccounts;
   let catalog: CatalogFixtures;
+  let reservations: ReservationFixtures;
   let admin: TestAccount;
   let staff: TestAccount;
   let customer: TestAccount;
@@ -40,9 +42,12 @@ describe('Inventory — Back-office over HTTP (e2e)', () => {
     staff = await accounts.create('STAFF');
     customer = await accounts.create('CUSTOMER');
     catalog = new CatalogFixtures(app, prisma, admin.token, CODE_PREFIX);
+    // Đơn online tối thiểu của Giữ hàng (FK), SĐT riêng nên không trùng đơn COD của spec.
+    reservations = new ReservationFixtures(prisma, '0999883');
   });
 
   afterAll(async () => {
+    await reservations.cleanup();
     const orderIds = (await prisma.order.findMany({ where: { contactPhone: { startsWith: PHONE_PREFIX } }, select: { id: true } })).map(
       ({ id }) => id,
     );
@@ -66,10 +71,11 @@ describe('Inventory — Back-office over HTTP (e2e)', () => {
     request(server()).post(`/api/v1/admin/inventory/${variantId}/counts`).set(as(account)).send({ physicalCount });
   const confirm = (countId: string, account = admin) => request(server()).post(`/api/v1/admin/inventory/counts/${countId}/confirm`).set(as(account));
 
+  /** Biến thể có tồn `stock`; `reserved` > 0 là một Giữ hàng ACTIVE còn hạn của một đơn online khác (ADR 0003). */
   async function variant(stock: number, reserved = 0) {
     const productId = await catalog.activeProduct();
     const variantId = await catalog.variant(productId, { stock });
-    if (reserved) await prisma.inventory.update({ where: { variantId }, data: { reservedQuantity: reserved } });
+    if (reserved) await reservations.reserve(variantId, reserved);
     return variantId;
   }
 
@@ -137,10 +143,20 @@ describe('Inventory — Back-office over HTTP (e2e)', () => {
           quantityDelta: -1,
           beforeQuantity: 3,
           afterQuantity: 2,
-          beforeReserved: 1,
-          afterReserved: 1,
         }),
       ]);
+      // Ticket 88: the movement no longer copies a reserved counter; the other order's reservation is untouched.
+      expect((await movements(second))[0]).not.toHaveProperty('beforeReserved');
+      expect(
+        await read(second)
+          .expect(200)
+          .then((res) => res.body),
+      ).toEqual({
+        stockQuantity: 2,
+        reservedQuantity: 1,
+        availableQuantity: 1,
+        maximumDecrease: 1,
+      });
     });
 
     it('BR-INV-09: an order refused for insufficient stock writes no movement and keeps the stock [TC-INV-002]', async () => {
@@ -171,6 +187,24 @@ describe('Inventory — Back-office over HTTP (e2e)', () => {
       await request(server()).get(`/api/v1/admin/inventory/${variantId}`).expect(401);
       await read(variantId, customer).expect(403);
       await read(variantId, staff).expect(200);
+    });
+
+    it('BR-INV-02 AC06: reservedQuantity is the total of ACTIVE reservations that have not expired, from the rows [TC-RSV-004]', async () => {
+      const variantId = await variant(9);
+      await reservations.reserve(variantId, 2);
+      await reservations.reserve(variantId, 1);
+      await reservations.reserve(variantId, 5, { expiresAt: new Date(Date.now() - 60_000) });
+      await reservations.reserve(variantId, 4, { status: 'RELEASED' });
+      await reservations.reserve(variantId, 3, { status: 'CONVERTED' });
+
+      expect((await read(variantId).expect(200)).body).toEqual({ stockQuantity: 9, reservedQuantity: 3, availableQuantity: 6, maximumDecrease: 6 });
+      await adjust(variantId, { delta: -7, reason: 'DAMAGED' }).expect(409);
+      expect((await adjust(variantId, { delta: 1, reason: 'RECEIPT' }).expect(201)).body).toEqual({
+        stockQuantity: 10,
+        reservedQuantity: 3,
+        availableQuantity: 7,
+        maximumDecrease: 7,
+      });
     });
   });
 
