@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "BR-INV-07, BR-INV-09: puts each awaiting line back in stock with one CANCEL_RESTOCK movement, then clears it [TC-ORD-005]",
+  "title": "BR-INV-07, BR-INV-09: puts each awaiting line back in stock with one CANCEL_RESTOCK movement, then clears it [TC-ORD-005]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-22T00:26:24.784Z"
+}

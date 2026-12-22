@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "US-402 AC1: lists only my orders newest first, pages them and filters by status [TC-ORD-001]",
+  "title": "US-402 AC1: lists only my orders newest first, pages them and filters by status [TC-ORD-001]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.4,
+  "files": [],
+  "collectedAt": "2026-12-22T00:26:24.784Z"
+}

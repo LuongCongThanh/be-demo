@@ -1,0 +1,11 @@
+{
+  "ac": "AC04",
+  "test": "T7: a Customer cancels a CONFIRMED COD order and one T7 history row is written [TC-ORD-004]",
+  "title": "T7: a Customer cancels a CONFIRMED COD order and one T7 history row is written [TC-ORD-004]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.2,
+  "files": [],
+  "collectedAt": "2026-12-22T00:26:24.784Z"
+}

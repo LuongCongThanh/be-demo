@@ -93,6 +93,7 @@ export class PrismaVoucherRepository extends VoucherRepository {
     return this.txHost.tx.voucherUsage.count({
       where: {
         voucherId,
+        releasedAt: null,
         OR: [{ phone: buyer.phone }, ...(buyer.userId ? [{ userId: buyer.userId }] : [])],
       },
     });
@@ -103,6 +104,18 @@ export class PrismaVoucherRepository extends VoucherRepository {
       UPDATE vouchers SET used_count = used_count + 1
       WHERE id = ${voucherId}::uuid AND (total_limit IS NULL OR used_count < total_limit)`;
     return updated > 0;
+  }
+
+  async releaseUsageOfOrder(orderId: string): Promise<string | null> {
+    const rows = await this.txHost.tx.$queryRaw<{ voucher_id: string }[]>`
+      UPDATE voucher_usages SET released_at = now()
+      WHERE order_id = ${orderId}::uuid AND released_at IS NULL
+      RETURNING voucher_id`;
+    return rows[0]?.voucher_id ?? null;
+  }
+
+  async decrementUsedCount(voucherId: string): Promise<void> {
+    await this.txHost.tx.$executeRaw`UPDATE vouchers SET used_count = used_count - 1 WHERE id = ${voucherId}::uuid AND used_count > 0`;
   }
 
   async addUsage(usage: { voucherId: string; orderId: string; buyer: VoucherBuyer; discount: number }): Promise<void> {

@@ -1,0 +1,16 @@
+feat(checkout): buyer order history, detail and COD cancel before packing (30)
+
+- GET /me/orders lists the caller's orders newest first, paged, with an optional status
+  filter [AC01]
+- GET /orders/:code returns an order with its lines as placed; another account's order,
+  a legacy unlinked order and an unknown code are the same 404 [AC02, AC03]
+- POST /orders/:code/cancel runs T7 for PLACED/CONFIRMED COD orders; other states are
+  409 with code invalid_transition [AC04, AC06]
+- Cancelling returns awaiting dispatch to stock with CANCEL_RESTOCK movements, releases the
+  voucher use (voucher_usages.released_at, used_count - 1) and writes order_status_histories,
+  exactly once under repeated or concurrent calls [AC05, AC07]
+- No COD receivable exists yet to cancel (no cod_collections table); cancel email is Ticket 35
+- Tests: unit (transition table, cancel use case, restock, voucher release), e2e buyer
+  orders, system race on concurrent cancels
+- Docs: ordering, inventory, pricing, 03-api, 04-data-flows, 11-database, ADR 0025,
+  traceability, openapi.json; ticket spec, plan, report, state, evidence

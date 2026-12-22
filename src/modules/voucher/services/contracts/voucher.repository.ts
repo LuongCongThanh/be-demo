@@ -17,7 +17,7 @@ export abstract class VoucherRepository {
   abstract create(voucher: NewVoucher): Promise<Voucher | null>;
   abstract update(id: string, changes: VoucherChanges): Promise<Voucher>;
   abstract delete(id: string): Promise<void>;
-  /** Số lượt dùng của người mua (khớp theo số điện thoại hoặc tài khoản). */
+  /** Số lượt dùng chưa trả của người mua (khớp theo số điện thoại hoặc tài khoản); lượt đã trả (BR-VCH-08) không tính. */
   abstract countUsages(voucherId: string, buyer: VoucherBuyer): Promise<number>;
   /**
    * Tăng `usedCount` thêm 1 chỉ khi `totalLimit` là `null` hoặc `usedCount < totalLimit`; trả `false`
@@ -25,5 +25,12 @@ export abstract class VoucherRepository {
    * `findByCode(code, { lockForUpdate: true })` trong cùng `TransactionRunner.run()`.
    */
   abstract incrementUsedCount(voucherId: string): Promise<boolean>;
+  /**
+   * Đặt `released_at` cho lượt dùng của đơn nếu chưa trả, có điều kiện trong một câu lệnh; trả `voucherId` của lượt vừa
+   * trả, hoặc `null` khi đơn không dùng Voucher hay lượt đã được trả trước đó.
+   */
+  abstract releaseUsageOfOrder(orderId: string): Promise<string | null>;
+  /** Giảm `usedCount` đi 1, không xuống dưới 0. */
+  abstract decrementUsedCount(voucherId: string): Promise<void>;
   abstract addUsage(usage: { voucherId: string; orderId: string; buyer: VoucherBuyer; discount: number }): Promise<void>;
 }

@@ -47,4 +47,14 @@ export class VoucherService {
     }
     await this.vouchers.addUsage({ voucherId, orderId, buyer, discount });
   }
+
+  /**
+   * Trả lượt dùng Voucher của đơn bị huỷ trước Đang giao (BR-VCH-08): đánh dấu lượt đã trả rồi giảm `usedCount`. Trả cả khi
+   * Voucher đã hết hạn hoặc đã tắt. Đơn không dùng Voucher, hoặc lượt đã trả, không đổi gì, nên gọi lặp chỉ trả một lần.
+   * Gọi trong giao dịch đổi trạng thái đơn.
+   */
+  async releaseUsage(orderId: string): Promise<void> {
+    const voucherId = await this.vouchers.releaseUsageOfOrder(orderId);
+    if (voucherId) await this.vouchers.decrementUsedCount(voucherId);
+  }
 }

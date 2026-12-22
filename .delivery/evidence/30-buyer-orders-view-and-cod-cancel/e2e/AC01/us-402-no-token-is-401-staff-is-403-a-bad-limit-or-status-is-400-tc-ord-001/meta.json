@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "US-402: no token is 401, Staff is 403, a bad limit or status is 400 [TC-ORD-001]",
+  "title": "US-402: no token is 401, Staff is 403, a bad limit or status is 400 [TC-ORD-001]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.2,
+  "files": [],
+  "collectedAt": "2026-12-22T00:26:24.784Z"
+}

@@ -23,6 +23,11 @@ export abstract class InventoryRepository {
   /** Tổng Hàng chờ xuất theo Biến thể; Biến thể không có hàng chờ không có khoá. */
   abstract sumAwaitingQuantities(variantIds: string[]): Promise<Map<string, number>>;
   abstract addAwaitingDispatch(orderId: string, lines: StockLine[]): Promise<void>;
+  /** Hàng chờ xuất còn lại của đơn, theo `variant_id` tăng dần. */
+  abstract findAwaitingDispatch(orderId: string): Promise<StockLine[]>;
+  abstract removeAwaitingDispatch(orderId: string): Promise<void>;
+  /** Cộng `quantity` vào tồn của Biến thể (atomic increment). */
+  abstract incrementQuantity(variantId: string, quantity: number): Promise<void>;
   abstract createStockCount(count: NewStockCount): Promise<StockCount>;
   abstract findStockCount(id: string): Promise<StockCount | null>;
   /** Xác nhận phiếu nếu còn `confirmedAt IS NULL`; trả `null` khi phiếu đã được xác nhận trước đó. */

@@ -16,7 +16,7 @@ Chi tiết cột, ràng buộc, enum: [`../11-database.md` §4.6](../11-database
 - `checkout_quotes` — bản Tính thử có hạn
 - `orders` — Đơn hàng
 - `order_items` — bản chụp dòng đơn lúc đặt
-- `order_status_history` — lịch sử chuyển trạng thái Đơn
+- `order_status_histories` — lịch sử chuyển trạng thái Đơn
 - `order_flags` — cờ cần Staff xử lý
 
 `idempotency_keys` (chống tạo trùng khi retry) là hạ tầng dùng chung ([`../01-system.md`](../01-system.md#7-quyền-sở-hữu-dữ-liệu) §7), `ordering` chỉ dùng với scope `checkout.place-order`.
@@ -47,7 +47,7 @@ Trạng thái và chuyển T1–T14 theo [`05-order-lifecycle.md`](../../busines
 
 Prefix `/api/v1` ([ADR 0002](../../adr/0002-uri-versioned-api-contract.md)). Chi tiết quy ước ở [../03-api.md](../03-api.md).
 
-Hiện chỉ có hai route `POST /checkout/quote` và `POST /checkout/orders/COD` (`checkout/storefront/controllers/checkout.controller.ts`). Các route còn lại chưa triển khai: tra cứu và xem đơn ([Ticket 30](../../../supporting/plan/tasks/todo/30-buyer-orders-view-and-cod-cancel.md)), huỷ ([Ticket 30 (gộp 31)](../../../supporting/plan/tasks/todo/30-buyer-orders-view-and-cod-cancel.md)), back-office ([Ticket 33](../../../supporting/plan/tasks/todo/33-staff-order-operations.md), [Ticket 53](../../../supporting/plan/tasks/todo/53-staff-cod-order-operations.md)).
+Đã có: `POST /checkout/quote`, `POST /checkout/orders/COD` (`checkout/storefront/controllers/checkout.controller.ts`); `GET /me/orders` (lọc `status` tuỳ chọn), `GET /orders/:code`, `POST /orders/:code/cancel` (`checkout/storefront/controllers/buyer-orders.controller.ts`, Ticket 30). `:code` là Mã đơn; đơn không thuộc người gọi, kể cả đơn lịch sử chưa gắn Tài khoản, trả `404 Order not found` như Mã đơn không có. Bảng chuyển (`checkout/models/order-transitions.ts`) hiện chỉ có T7 của Khách hàng với đơn COD: chuyển khác trả `409` `code: invalid_transition`; mỗi lần huỷ ghi một dòng `order_status_histories` (actor `BUYER`). Chưa có khoản thu COD (`cod_collections`) để huỷ, chưa có outbox/email (Ticket 35). Chưa triển khai: huỷ online T5 ([Ticket 106](../../../supporting/plan/tasks/todo/106-buyer-cancellation-online.md)), back-office ([Ticket 33](../../../supporting/plan/tasks/todo/33-staff-order-operations.md), [Ticket 53](../../../supporting/plan/tasks/todo/53-staff-cod-order-operations.md)).
 
 | Method  | Path                                                                      | Actor    | Ghi chú                                                                       |
 | ------- | ------------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------- |

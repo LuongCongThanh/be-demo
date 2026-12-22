@@ -1,0 +1,123 @@
+{
+  "acs": [
+    {
+      "id": "AC01",
+      "traits": ["endpoint-change", "validation"],
+      "layers": ["unit", "service-contract"],
+      "techniques": ["equivalence-partition"],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": ["no query", "page 2 limit 1", "status PLACED", "status CANCELLED"],
+          "invalid": ["limit 101", "status UNKNOWN", "no token", "Staff token"]
+        }
+      },
+      "cases": [
+        "a Customer sees only their own orders, newest first, with page meta",
+        "status filter keeps only orders in that status",
+        "limit 101 or an unknown status is 400; no token 401; Staff 403"
+      ]
+    },
+    {
+      "id": "AC02",
+      "traits": ["endpoint-change", "business-rule"],
+      "layers": ["unit", "service-contract"],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "order detail returns lines with product name, SKU, size, colour, prices and voucher share as placed",
+        "renaming the product and changing its price after placement leaves the detail unchanged"
+      ]
+    },
+    {
+      "id": "AC03",
+      "traits": ["endpoint-change", "multi-condition"],
+      "layers": ["unit", "service-contract"],
+      "techniques": ["decision-table"],
+      "techniqueChecks": {
+        "decision-table": {
+          "conditions": ["orderExists", "ownedByCaller"],
+          "rules": [
+            { "when": { "orderExists": true, "ownedByCaller": true }, "outcome": "200 detail" },
+            { "when": { "orderExists": true, "ownedByCaller": false }, "outcome": "404 Order not found" },
+            { "when": { "orderExists": false, "ownedByCaller": false }, "outcome": "404 Order not found, same body" }
+          ]
+        }
+      },
+      "cases": [
+        "another account's order and an unknown code both return the same 404 body"
+      ]
+    },
+    {
+      "id": "AC04",
+      "traits": ["business-rule", "workflow", "endpoint-change"],
+      "layers": ["unit", "service-contract"],
+      "techniques": ["state-transition"],
+      "techniqueChecks": {
+        "state-transition": {
+          "valid": [
+            { "from": "PLACED", "event": "customer cancels COD", "to": "CANCELLED", "outcome": "200, history row T7" },
+            { "from": "CONFIRMED", "event": "customer cancels COD", "to": "CANCELLED", "outcome": "200, history row T7" }
+          ],
+          "invalid": [
+            { "from": "PACKING", "event": "customer cancels COD", "outcome": "409 invalid_transition, order unchanged" },
+            { "from": "SHIPPING", "event": "customer cancels COD", "outcome": "409 invalid_transition" },
+            { "from": "CANCELLED", "event": "customer cancels COD", "outcome": "409 invalid_transition" },
+            { "from": "PENDING_PAYMENT", "event": "customer cancels COD", "outcome": "not in table: 409 (online is Ticket 106)" }
+          ]
+        }
+      },
+      "cases": [
+        "a PLACED or CONFIRMED COD order is cancelled and one T7 history row is written",
+        "PACKING, SHIPPING or CANCELLED orders return 409 invalid_transition and stay unchanged"
+      ]
+    },
+    {
+      "id": "AC05",
+      "traits": ["business-rule", "multi-condition"],
+      "layers": ["unit", "service-contract"],
+      "techniques": ["decision-table"],
+      "techniqueChecks": {
+        "decision-table": {
+          "conditions": ["hasVoucher", "lineCount"],
+          "rules": [
+            { "when": { "hasVoucher": true, "lineCount": 2 }, "outcome": "stock back on both variants, two CANCEL_RESTOCK movements, no awaiting dispatch, usage released, used_count -1" },
+            { "when": { "hasVoucher": false, "lineCount": 1 }, "outcome": "stock back, one CANCEL_RESTOCK movement, no voucher change" }
+          ]
+        }
+      },
+      "cases": [
+        "cancelling restores stock to its pre-order value with one CANCEL_RESTOCK movement per variant and clears awaiting dispatch",
+        "cancelling releases the voucher usage once so a per-buyer-limit-1 voucher can be used again"
+      ]
+    },
+    {
+      "id": "AC06",
+      "traits": ["business-rule"],
+      "layers": ["unit", "service-contract"],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "another Customer cancelling the order gets 404 and the order, stock and voucher stay unchanged"
+      ]
+    },
+    {
+      "id": "AC07",
+      "traits": ["business-rule", "workflow"],
+      "layers": ["unit", "service-contract"],
+      "techniques": ["state-transition"],
+      "techniqueChecks": {
+        "state-transition": {
+          "valid": [
+            { "from": "PLACED", "event": "first of two concurrent cancels", "to": "CANCELLED", "outcome": "200" }
+          ],
+          "invalid": [
+            { "from": "CANCELLED", "event": "second concurrent cancel", "outcome": "409, no second restock or voucher release" }
+          ]
+        }
+      },
+      "cases": [
+        "two concurrent cancels: one 200 and one 409; stock, movement, used_count and history change once"
+      ]
+    }
+  ]
+}

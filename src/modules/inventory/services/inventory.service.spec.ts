@@ -17,6 +17,9 @@ class FakeInventoryRepository extends InventoryRepository {
   confirmStockCount = vi.fn();
   findVariantIdsAvailableBelow = vi.fn();
   findMovements = vi.fn();
+  findAwaitingDispatch = vi.fn();
+  incrementQuantity = vi.fn();
+  removeAwaitingDispatch = vi.fn();
 }
 
 class FakeTransactionRunner extends TransactionRunner {
@@ -76,5 +79,52 @@ describe('InventoryService.commitStockForOrder', () => {
     await expect(service.commitStockForOrder(ORDER, [{ variantId: A, quantity: 2 }])).rejects.toThrow(ConflictError);
     expect(repository.addMovement).not.toHaveBeenCalled();
     expect(repository.addAwaitingDispatch).not.toHaveBeenCalled();
+  });
+});
+
+describe('InventoryService.returnAwaitingDispatch', () => {
+  it('BR-INV-07, BR-INV-09: puts each awaiting line back in stock with one CANCEL_RESTOCK movement, then clears it [TC-ORD-005]', async () => {
+    const { service, repository } = setup();
+    repository.findAwaitingDispatch.mockResolvedValue([
+      { variantId: B, quantity: 1 },
+      { variantId: A, quantity: 4 },
+    ]);
+    repository.findLevels.mockResolvedValue([
+      { variantId: A, quantity: 6, reservedQuantity: 2 },
+      { variantId: B, quantity: 2, reservedQuantity: 0 },
+    ]);
+
+    await service.returnAwaitingDispatch(ORDER);
+
+    expect(repository.findLevels).toHaveBeenCalledWith([B, A], { lockForUpdate: true });
+    expect(repository.incrementQuantity).toHaveBeenCalledWith(A, 4);
+    expect(repository.incrementQuantity).toHaveBeenCalledWith(B, 1);
+    expect(repository.addMovement).toHaveBeenCalledTimes(2);
+    expect(repository.addMovement).toHaveBeenCalledWith({
+      variantId: A,
+      type: 'CANCEL_RESTOCK',
+      orderId: ORDER,
+      actorUserId: null,
+      reason: null,
+      note: null,
+      quantityDelta: 4,
+      beforeQuantity: 6,
+      afterQuantity: 10,
+      beforeReserved: 2,
+      afterReserved: 2,
+    });
+    expect(repository.removeAwaitingDispatch).toHaveBeenCalledWith(ORDER);
+  });
+
+  it('an order with no awaiting dispatch changes nothing [TC-ORD-005]', async () => {
+    const { service, repository } = setup();
+    repository.findAwaitingDispatch.mockResolvedValue([]);
+
+    await service.returnAwaitingDispatch(ORDER);
+
+    expect(repository.findLevels).not.toHaveBeenCalled();
+    expect(repository.incrementQuantity).not.toHaveBeenCalled();
+    expect(repository.addMovement).not.toHaveBeenCalled();
+    expect(repository.removeAwaitingDispatch).not.toHaveBeenCalled();
   });
 });

@@ -46,3 +46,13 @@
 - collect-evidence refused to overwrite when a renamed test kept the same 80-char slug prefix;
   the stale folder had to be deleted by hand. Fix: base issue — prune by title, not by slug.
 - `cmd | tail -1 && next` hid a red gate and let the transition run. Fix: never pipe a gate before `&&`.
+
+## 30-buyer-orders-view-and-cod-cancel (2026-12-22, full, 2 slices)
+- be_demo_test held Ticket 105's migrations under pre-rebase names and lacked 51's: e2e blocked
+  until the user approved renaming two `_prisma_migrations` rows. Fix: after a rebase that
+  renames a migration, note the rename in the PR so local test DBs can follow.
+- R11 (plural `@@map`) rejected `order_status_history` from 11-database only at the final gate;
+  the migration was reapplied to the test DB. Fix: run `conventions:check` right after a schema edit.
+- Evidence map keyed by TC ids collected 0 rows; keys must be full test titles. Fix: generate
+  the map from the runner's JSON titles.
+- Commit header near 90 chars: git-flow keeps 10 chars for the squash suffix. Fix: aim ≤ 80.
