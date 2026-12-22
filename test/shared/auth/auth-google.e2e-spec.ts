@@ -170,6 +170,43 @@ describe('Auth — Google login (e2e)', () => {
     await login(token, 'admin').expect(400);
   });
 
+  describe('the marketing email choice (CMP-03, US-502 AC2-3)', () => {
+    const marketingOf = (userId: string) => prisma.consent.findMany({ where: { userId, purpose: 'MARKETING_EMAIL' }, orderBy: { createdAt: 'asc' } });
+
+    it('CMP-03, US-509 AC1: a new Google account with marketingConsent=false stores one SIGNUP refusal with the configured version [TC-MKT-003]', async () => {
+      const address = email('mkt-new');
+
+      await loginWithConsent(identity(address), { marketingConsent: false }).expect(200);
+
+      const user = await prisma.user.findUniqueOrThrow({ where: { email: address } });
+      expect(await marketingOf(user.id)).toEqual([expect.objectContaining({ granted: false, policyVersion, channel: 'SIGNUP' })]);
+    });
+
+    it('CMP-03, US-509 AC1: an existing account without a choice stores it on Google login; an earlier choice is kept [TC-MKT-004]', async () => {
+      const local = await localUser({});
+      const token = identity(local.email);
+
+      await login(token).expect(200);
+      expect(await marketingOf(local.id)).toEqual([]);
+
+      await login(token, 'storefront', { marketingConsent: true }).expect(200);
+      await login(token, 'storefront', { marketingConsent: false }).expect(200);
+
+      expect(await marketingOf(local.id)).toEqual([expect.objectContaining({ granted: true, policyVersion, channel: 'ACCOUNT' })]);
+    });
+
+    it.each([
+      ['a null', null],
+      ['a non-boolean', 'yes'],
+    ])('CMP-03, US-509 AC1: %s marketingConsent is 400 and creates no account or consent', async (_label, marketingConsent) => {
+      const address = email('mkt-invalid');
+
+      await loginWithConsent(identity(address), { marketingConsent }).expect(400);
+
+      expect(await prisma.user.count({ where: { email: address } })).toBe(0);
+    });
+  });
+
   it('passes the configured client id to the verifier, and the access token works on GET /me', async () => {
     google.clientIds.length = 0;
     const res = await loginWithConsent(identity(email('me'))).expect(200);

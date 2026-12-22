@@ -218,6 +218,22 @@ describe('Checkout — COD (e2e)', () => {
     expect(await prisma.order.findUnique({ where: { quoteId: overLimitQuote.quoteId } })).toBeNull();
   });
 
+  it('CMP-03, US-509 AC3: checkout never asks for the marketing choice: marketingConsent on quote or COD is 400 and stores no consent [TC-MKT-011]', async () => {
+    const variantId = await createVariant();
+    const quote = await createQuote(variantId);
+    const consentsBefore = await prisma.consent.count({ where: { userId: customerId } });
+
+    await request(server())
+      .post('/api/v1/checkout/quote')
+      .set(auth(customerToken))
+      .send({ ...quoteBody(variantId), marketingConsent: true })
+      .expect(400);
+    await place().set('Idempotency-Key', `${IDEMPOTENCY_PREFIX}${randomUUID()}`).send({ quoteId: quote.quoteId, marketingConsent: true }).expect(400);
+
+    expect(await prisma.order.findUnique({ where: { quoteId: quote.quoteId } })).toBeNull();
+    expect(await prisma.consent.count({ where: { userId: customerId } })).toBe(consentsBefore);
+  });
+
   describe('access (BR-ORD-12, ADR 0027)', () => {
     it('BR-ORD-12: quote and COD placement are 401 without a token [TC-CHK-001, TC-CHK-002] and 403 for Staff [TC-CHK-003]', async () => {
       const variantId = await createVariant();

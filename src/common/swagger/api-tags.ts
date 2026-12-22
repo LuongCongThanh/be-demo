@@ -101,6 +101,10 @@ export const API_TAGS = {
     description:
       'Who opened a customer or order detail or searched by phone, and when; phone searches keep only an HMAC (needs ADMINISTRATION_DATA_ACCESS_LOG_VIEW)',
   },
+  STOREFRONT_CONSENTS: {
+    name: 'Storefront — Consents',
+    description: "Signed-in customer's marketing email choice: read, give, change or withdraw; every change is kept as consent evidence",
+  },
   HEALTH: {
     name: 'Health',
     description: 'Liveness/readiness probes — public, readiness depends on Postgres only',

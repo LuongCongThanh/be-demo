@@ -1,0 +1,209 @@
+{
+  "acs": [
+    {
+      "id": "AC01",
+      "traits": [
+        "business-rule",
+        "multi-condition",
+        "endpoint-change"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "decision-table"
+      ],
+      "techniqueChecks": {
+        "decision-table": {
+          "conditions": [
+            "route",
+            "account",
+            "marketingConsent"
+          ],
+          "rules": [
+            {
+              "when": {
+                "route": "register",
+                "account": "new",
+                "marketingConsent": "true"
+              },
+              "outcome": "one MARKETING_EMAIL row granted=true, channel SIGNUP"
+            },
+            {
+              "when": {
+                "route": "register",
+                "account": "new",
+                "marketingConsent": "false"
+              },
+              "outcome": "one row granted=false"
+            },
+            {
+              "when": {
+                "route": "register",
+                "account": "new",
+                "marketingConsent": "absent"
+              },
+              "outcome": "no marketing row, account still created"
+            },
+            {
+              "when": {
+                "route": "register",
+                "account": "existing",
+                "marketingConsent": "true"
+              },
+              "outcome": "no row, same 202"
+            },
+            {
+              "when": {
+                "route": "google",
+                "account": "new",
+                "marketingConsent": "false"
+              },
+              "outcome": "one row granted=false, channel SIGNUP"
+            },
+            {
+              "when": {
+                "route": "google",
+                "account": "existing without choice",
+                "marketingConsent": "true"
+              },
+              "outcome": "one row channel ACCOUNT, login succeeds"
+            },
+            {
+              "when": {
+                "route": "google",
+                "account": "existing with choice",
+                "marketingConsent": "false"
+              },
+              "outcome": "no row, earlier choice kept"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "register with marketingConsent true or false stores one separate MARKETING_EMAIL row; without the field it stores none and still returns 202",
+        "register with an email that already has an account stores no marketing row",
+        "first Google login stores the choice for a new account or an account without a choice and never overwrites an earlier choice",
+        "the marketing answer never blocks account creation or login"
+      ]
+    },
+    {
+      "id": "AC02",
+      "traits": [
+        "business-rule",
+        "endpoint-change",
+        "validation"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "state-transition",
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "state-transition": {
+          "valid": [
+            {
+              "from": "none",
+              "event": "PATCH true",
+              "to": "granted",
+              "outcome": "row added, GET returns true"
+            },
+            {
+              "from": "granted",
+              "event": "PATCH false",
+              "to": "withdrawn",
+              "outcome": "second row added, GET returns false"
+            }
+          ],
+          "invalid": [
+            {
+              "from": "granted",
+              "event": "PATCH true",
+              "outcome": "no new row"
+            },
+            {
+              "from": "none",
+              "event": "PATCH by staff account",
+              "outcome": "403"
+            }
+          ]
+        },
+        "equivalence-partition": {
+          "valid": [
+            "granted true",
+            "granted false"
+          ],
+          "invalid": [
+            "granted missing or not boolean",
+            "policyVersion sent"
+          ]
+        }
+      },
+      "cases": [
+        "GET before any choice returns granted null and decidedAt null",
+        "changing then withdrawing the choice adds one ACCOUNT row per change and GET returns the latest",
+        "sending the current value again adds no row",
+        "without login the routes return 401; an internal account gets 403"
+      ]
+    },
+    {
+      "id": "AC03",
+      "traits": [
+        "validation"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "choice without policy version"
+          ],
+          "invalid": [
+            "request carrying policyVersion"
+          ]
+        }
+      },
+      "cases": [
+        "every marketing row carries the configured PRIVACY_POLICY_VERSION",
+        "a request that sends policyVersion is rejected with 400"
+      ]
+    },
+    {
+      "id": "AC04",
+      "traits": [
+        "endpoint-change"
+      ],
+      "layers": [
+        "service-contract"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "placing an order with marketingConsent is rejected with 400 and stores no consent row"
+      ]
+    },
+    {
+      "id": "AC05",
+      "traits": [
+        "endpoint-change"
+      ],
+      "layers": [
+        "service-contract"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "the e2e contract report records the new and changed routes and traceability marks CMP-03 / US-509"
+      ]
+    }
+  ]
+}

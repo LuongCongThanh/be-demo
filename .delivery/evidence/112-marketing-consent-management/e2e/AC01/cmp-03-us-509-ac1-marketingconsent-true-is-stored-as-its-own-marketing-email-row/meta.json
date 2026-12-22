@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "CMP-03, US-509 AC1: marketingConsent=true is stored as its own MARKETING_EMAIL row next to the data-processing consent [TC-MKT-001]",
+  "title": "CMP-03, US-509 AC1: marketingConsent=true is stored as its own MARKETING_EMAIL row next to the data-processing consent [TC-MKT-001]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-22T10:47:19.387Z"
+}

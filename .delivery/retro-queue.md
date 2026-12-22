@@ -89,3 +89,11 @@
 - Commit message naming the agent settings folder tripped `no-ai-attribution` (tool-name regex).
   Fix: write "local settings file" in commit and PR text, never the folder name.
 - Bug ticket branch was created as `feature/`; renamed to `fix/` before push (git-flow §2).
+
+## 112-marketing-consent-management (2026-12-22, full, 2 slices)
+- Three tickets shared one local test DB: the wrapper first used `prisma migrate status`, which
+  misses DB-only migrations, so 15 checkout e2e failed on 88's dropped column. Fix: compare
+  `_prisma_migrations` with `prisma/migrations` and reset the `*_test` DB on any extra row.
+- Review moved the new e2e from `user-profile/` to `administration/` and swapped `vi.fn()` port
+  stubs for in-memory fakes. Fix: plan names the e2e folder by owning module and the fakes up front.
+- Real Google setup missing: Google branch verified with the fake verifier only (owner's call, Q9).

@@ -1,0 +1,17 @@
+feat(administration): let customers manage marketing email consent (112)
+
+- POST /auth/register and POST /auth/google take an optional marketingConsent; when sent it is
+  stored as its own MARKETING_EMAIL consent row (channel SIGNUP), apart from data processing,
+  and never blocks signup or login [AC01]
+- An existing Google account without a choice records it once on login (channel ACCOUNT); an
+  earlier choice is kept [AC01]
+- GET and PATCH /me/consents/marketing-email (customers only) read, give or withdraw the choice;
+  each change is a new ACCOUNT row, the same value again stores nothing [AC02]
+- Rows go through the consents table and ConsentEvidence port of Ticket 103; the backend writes
+  PRIVACY_POLICY_VERSION and rejects a client policyVersion [AC03]
+- Checkout rejects marketingConsent on quote and COD [AC04]
+- The new-Google branch is tested with the fake verifier only; a check against a real Google
+  setup is deferred by the owner (spec Q9)
+- Tests: unit (consent, registration, Google login with in-memory fakes), e2e register, Google,
+  me-marketing-consent, checkout; e2e contract report and traceability CMP-03 [AC05]
+- Docs: auth, administration, database, API, OpenAPI; spec, plan, report, state, evidence

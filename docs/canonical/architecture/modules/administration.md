@@ -98,17 +98,27 @@ Theo [ADR 0026](../../adr/0026-auth-legacy-consent-and-coordinated-release.md), 
 - `hasDataProcessingConsent(userId)`: dòng `data_processing` mới nhất của Tài khoản (`created_at DESC, id DESC`) có `granted=true`. Đã rút đồng ý về sau thì không tính dòng `granted=true` cũ; đổi cấu hình phiên bản không làm bằng chứng cũ hết hiệu lực.
 - `recordDataProcessingConsent(userId, channel)`: thêm một dòng `granted=true` với `PRIVACY_POLICY_VERSION` đang hiệu lực lúc ghi; `channel` là `SIGNUP` hoặc `ACCOUNT`. Không có hàm sửa hay xoá.
 
-`auth` gọi qua Port `ConsentEvidence`; `src/composition/consent-evidence.module.ts` ghép Port vào `AdministrationService`. Chưa có `marketing_email`, `/me/consents`, `ip_hmac` (luôn `null`) và Yêu cầu xoá dữ liệu (`114`, `115`).
+`auth` gọi qua Port `ConsentEvidence`; `src/composition/consent-evidence.module.ts` ghép Port vào `AdministrationService`. Chưa có `ip_hmac` (luôn `null`) và Yêu cầu xoá dữ liệu (`114`, `115`).
 
-**Hiện trạng (Ticket 116).** `data_access_logs` ghi qua Port `DataAccessLog` dùng chung như `AuditLog`, nên `user-profile` và `checkout` không phụ thuộc `administration` (không thêm ngoại lệ ở [hệ thống §8](../01-system.md#8-quy-tắc-phụ-thuộc)). Điểm ghi: `GET /admin/customers/:id` (`VIEW_CUSTOMER`, `subject_user_id` = Khách hàng), `GET /admin/orders/:id` (`VIEW_ORDER`, `order_id` và `subject_user_id` = chủ đơn, `null` với đơn lịch sử chưa gắn), `q` là SĐT ở `GET /admin/customers` và `GET /admin/orders` (`SEARCH_BY_PHONE`, `query_hmac` = HMAC-SHA256 của số đã bỏ khoảng trắng và `-`, khoá `PII_HMAC_SECRET`). Ghi cho mọi người dùng back-office, cả Admin. Không ghi: danh sách không `q`, `q` là email hoặc Mã đơn, khoá/mở khoá Khách hàng, chuyển trạng thái đơn. `ip_hmac` luôn `null`. `compliance/` đọc bảng cho `GET /admin/data-access-logs`. Lựa chọn marketing thuộc Ticket `112`. Không thêm luồng đồng ý checkout; bằng chứng checkout cũ được giữ như dữ liệu lịch sử.
+**Hiện trạng (Ticket 112).** Lựa chọn email marketing là dòng `marketing_email` riêng của `consents`, không có cột trên `users`. `AdministrationService` và Port `ConsentEvidence` thêm hai hàm:
+
+- `hasMarketingDecision(userId)`: Tài khoản đã có dòng `marketing_email` nào chưa, nhận hay từ chối đều tính.
+- `recordMarketingChoice(userId, granted, channel)`: thêm một dòng với `PRIVACY_POLICY_VERSION` đang hiệu lực lúc ghi.
+
+`auth` ghi lựa chọn khi client gửi `marketingConsent`: đăng ký email chỉ khi tạo Tài khoản mới (`SIGNUP`); Google tạo mới ghi `SIGNUP`, Tài khoản đã có mà chưa chọn ghi `ACCOUNT`, đã chọn thì giữ nguyên. Vắng field thì không ghi. `compliance/storefront/` có `GET`/`PATCH /me/consents/marketing-email` (§2.4.1) dùng `ConsentService` trực tiếp, không qua Port. Checkout không nhận field này; MVP không gửi email marketing.
+
+**Hiện trạng (Ticket 116).** `data_access_logs` ghi qua Port `DataAccessLog` dùng chung như `AuditLog`, nên `user-profile` và `checkout` không phụ thuộc `administration` (không thêm ngoại lệ ở [hệ thống §8](../01-system.md#8-quy-tắc-phụ-thuộc)). Điểm ghi: `GET /admin/customers/:id` (`VIEW_CUSTOMER`, `subject_user_id` = Khách hàng), `GET /admin/orders/:id` (`VIEW_ORDER`, `order_id` và `subject_user_id` = chủ đơn, `null` với đơn lịch sử chưa gắn), `q` là SĐT ở `GET /admin/customers` và `GET /admin/orders` (`SEARCH_BY_PHONE`, `query_hmac` = HMAC-SHA256 của số đã bỏ khoảng trắng và `-`, khoá `PII_HMAC_SECRET`). Ghi cho mọi người dùng back-office, cả Admin. Không ghi: danh sách không `q`, `q` là email hoặc Mã đơn, khoá/mở khoá Khách hàng, chuyển trạng thái đơn. `ip_hmac` luôn `null`. `compliance/` đọc bảng cho `GET /admin/data-access-logs`. Không thêm luồng đồng ý checkout; bằng chứng checkout cũ được giữ như dữ liệu lịch sử.
 
 ### 2.4. API
 
 #### 2.4.1. Đồng ý email marketing
 
-| Method  | Path                           | Actor    | Ghi chú                |
-| ------- | ------------------------------ | -------- | ---------------------- |
-| `PATCH` | `/me/consents/marketing-email` | customer | Đổi lựa chọn marketing |
+| Method  | Path                           | Actor    | Ghi chú                                                                                                                                |
+| ------- | ------------------------------ | -------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`   | `/me/consents/marketing-email` | customer | `{ granted, decidedAt }` của dòng mới nhất; chưa chọn → cả hai `null`                                                                  |
+| `PATCH` | `/me/consents/marketing-email` | customer | Body `{ granted: boolean }`; đổi giá trị thêm một dòng kênh `ACCOUNT`, gửi lại đúng giá trị đang có thì không thêm; response như `GET` |
+
+Không đăng nhập → 401; Tài khoản nội bộ → 403. Client không gửi phiên bản chính sách (field lạ → 400).
 
 #### 2.4.2. Yêu cầu xoá dữ liệu
 

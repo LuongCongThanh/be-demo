@@ -9,6 +9,7 @@ import { AuditService } from '#src/modules/administration/audit/services/audit.s
 import { PrismaConsentRepository } from '#src/modules/administration/compliance/data/prisma-consent.repository.js';
 import { ConsentRepository } from '#src/modules/administration/compliance/services/contracts/consent.repository.js';
 import { ConsentService } from '#src/modules/administration/compliance/services/consent.service.js';
+import { MeMarketingConsentController } from '#src/modules/administration/compliance/storefront/controllers/me-marketing-consent.controller.js';
 import { AdminDataAccessLogsController } from '#src/modules/administration/compliance/admin/controllers/admin-data-access-logs.controller.js';
 import { PrismaDataAccessLogRepository } from '#src/modules/administration/compliance/data/prisma-data-access-log.repository.js';
 import { DataAccessLogRepository } from '#src/modules/administration/compliance/services/contracts/data-access-log.repository.js';
@@ -19,14 +20,15 @@ import { SettingsRepository } from '#src/modules/administration/settings/service
 import { SettingsService } from '#src/modules/administration/settings/services/settings.service.js';
 
 /**
- * Quản trị: Bằng chứng đồng ý và đọc lịch sử truy cập dữ liệu cá nhân của `compliance` (Ticket 103, 116), Cấu hình vận hành (`settings`) và đọc audit log back-office
+ * Quản trị: Bằng chứng đồng ý, lựa chọn email marketing của Khách hàng (`/me/consents`, Ticket 112) và đọc lịch sử truy cập
+ * dữ liệu cá nhân của `compliance` (Ticket 103, 116), Cấu hình vận hành (`settings`) và đọc audit log back-office
  * (`audit`, Ticket 89). `reporting/` và phần còn lại của `compliance/` thêm ở các Ticket sau. `AdministrationService` là
  * provider duy nhất export cho nơi khác.
  */
 @Module({
   // PassportModule cấp AuthModuleOptions cho JwtAuthGuard (@Authorize); strategy 'jwt' do AuthModule đăng ký.
   imports: [PassportModule.register({}), AuditModule],
-  controllers: [AdminSettingsController, AdminAuditLogsController, AdminDataAccessLogsController],
+  controllers: [AdminSettingsController, AdminAuditLogsController, AdminDataAccessLogsController, MeMarketingConsentController],
   providers: [
     AdministrationService,
     ConsentService,

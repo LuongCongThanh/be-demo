@@ -1,0 +1,9 @@
+{
+  "CMP-03, US-509 AC1: marketingConsent=true is stored as its own MARKETING_EMAIL row next to the data-processing consent [TC-MKT-001]": "AC01",
+  "CMP-03, US-509 AC1: a new Google account with marketingConsent=false stores one SIGNUP refusal with the configured version [TC-MKT-003]": "AC01",
+  "CMP-03, US-509 AC1: an existing account without a choice stores it on Google login; an earlier choice is kept [TC-MKT-004]": "AC01",
+  "CMP-03, US-509 AC1: marketingConsent=false is stored as a refusal with the configured PRIVACY_POLICY_VERSION [TC-MKT-006]": "AC03",
+  "CMP-03, US-509 AC2: giving then withdrawing the choice stores two ACCOUNT rows with the configured version; GET reads false [TC-MKT-008]": "AC02",
+  "CMP-03, US-509 AC3: checkout never asks for the marketing choice: marketingConsent on quote or COD is 400 and stores no consent [TC-MKT-011]": "AC04",
+  "step:script:e2e-contract-report": "AC05"
+}

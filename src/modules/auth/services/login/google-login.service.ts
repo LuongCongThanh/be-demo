@@ -18,6 +18,8 @@ export interface GoogleLoginInput {
   consent?: boolean;
   /** Ngôn ngữ storefront khi tạo Tài khoản mới; mặc định `vi`. */
   locale?: 'vi' | 'en';
+  /** Lựa chọn email marketing lần đầu: ghi khi Tài khoản chưa có lựa chọn, không ghi đè (Ticket 112 Q2). */
+  marketingConsent?: boolean;
 }
 
 interface VerifiedGoogle {
@@ -67,6 +69,7 @@ export class GoogleLoginService {
           locale: input.locale ?? 'vi',
         });
         await this.consents.recordDataProcessingConsent(created.id, 'SIGNUP');
+        if (input.marketingConsent !== undefined) await this.consents.recordMarketingChoice(created.id, input.marketingConsent, 'SIGNUP');
         return this.issuer.issueLogin(created);
       });
     } catch (err) {
@@ -96,29 +99,36 @@ export class GoogleLoginService {
       const account = await this.accounts.findById(accountId, { lockForUpdate: true });
       if (!account || !this.acceptsGoogle(account, identity.subject)) throw invalidGoogle();
 
-      if (account.status === 'ACTIVE') {
-        if (!account.emailVerifiedAt) throw new UnauthenticatedError('Email is not verified');
-        if (account.googleSubject) return this.issuer.issueLogin(account);
-        const linked = await this.accounts.linkGoogle(account.id, {
-          googleSubject: identity.subject,
-          activate: false,
-          emailVerifiedAt: account.emailVerifiedAt,
-        });
-        return this.issuer.issueLogin(linked);
-      }
-
-      // Chờ kích hoạt: thiếu đồng ý thì dừng trước mọi ghi (không liên kết, kích hoạt hay thu hồi link).
-      const mustRecordConsent = await consentMustBeRecorded(this.consents, account.id, input.consent);
-      const activated = await this.accounts.linkGoogle(account.id, {
-        googleSubject: identity.subject,
-        activate: true,
-        // Google đã xác minh email (`email_verified`), như mở được Link kích hoạt (ADR 0022).
-        emailVerifiedAt: account.emailVerifiedAt ?? new Date(),
-      });
-      await this.emailTokens.revokeUsable(account.id, EmailTokenType.ACTIVATION);
-      if (mustRecordConsent) await this.consents.recordDataProcessingConsent(account.id, 'ACCOUNT');
-      return this.issuer.issueLogin(activated);
+      const signedIn = account.status === 'ACTIVE' ? await this.linkActive(account, identity) : await this.activatePending(account, identity, input);
+      await this.recordMissingMarketingChoice(account.id, input.marketingConsent);
+      return this.issuer.issueLogin(signedIn);
     });
+  }
+
+  private async linkActive(account: Account, identity: VerifiedGoogle): Promise<Account> {
+    if (!account.emailVerifiedAt) throw new UnauthenticatedError('Email is not verified');
+    if (account.googleSubject) return account;
+    return this.accounts.linkGoogle(account.id, { googleSubject: identity.subject, activate: false, emailVerifiedAt: account.emailVerifiedAt });
+  }
+
+  private async activatePending(account: Account, identity: VerifiedGoogle, input: GoogleLoginInput): Promise<Account> {
+    // Chờ kích hoạt: thiếu đồng ý thì dừng trước mọi ghi (không liên kết, kích hoạt hay thu hồi link).
+    const mustRecordConsent = await consentMustBeRecorded(this.consents, account.id, input.consent);
+    const activated = await this.accounts.linkGoogle(account.id, {
+      googleSubject: identity.subject,
+      activate: true,
+      // Google đã xác minh email (`email_verified`), như mở được Link kích hoạt (ADR 0022).
+      emailVerifiedAt: account.emailVerifiedAt ?? new Date(),
+    });
+    await this.emailTokens.revokeUsable(account.id, EmailTokenType.ACTIVATION);
+    if (mustRecordConsent) await this.consents.recordDataProcessingConsent(account.id, 'ACCOUNT');
+    return activated;
+  }
+
+  /** Tài khoản đã có chưa chọn email marketing (US-502 AC3): ghi kênh `ACCOUNT`; đã chọn thì giữ nguyên lựa chọn cũ. */
+  private async recordMissingMarketingChoice(accountId: string, choice: boolean | undefined): Promise<void> {
+    if (choice === undefined || (await this.consents.hasMarketingDecision(accountId))) return;
+    await this.consents.recordMarketingChoice(accountId, choice, 'ACCOUNT');
   }
 
   /** Chỉ Khách hàng Hoạt động hoặc Chờ kích hoạt, chưa liên kết hoặc liên kết đúng subject (US-502 AC4). */
