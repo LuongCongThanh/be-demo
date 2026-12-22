@@ -78,11 +78,13 @@ Cột Khách hàng là Khách hàng Hoạt động đang đăng nhập.
 | Mời, gửi lại Lời mời, sửa họ tên và email, vô hiệu hoá và bật lại Tài khoản Quản lý shop                                     | —            | ✅    |
 | Cấu hình vận hành: Phí ship dự phòng, Ngưỡng miễn phí ship, Hạn mức COD (thời gian Giữ hàng là cố định, không cấu hình)      | —            | ✅    |
 | Sửa ánh xạ phường/xã sang GHN                                                                                                | —            | ✅    |
+| Xem lịch sử truy cập dữ liệu cá nhân (US-1102, CMP-07, Quyền `ADMINISTRATION_DATA_ACCESS_LOG_VIEW`)                          | —            | ✅    |
 | Xem báo cáo Doanh thu, xuất danh sách đơn đã thu tiền cho kế toán                                                            | —            | ✅    |
 
 ## 4. Quy tắc kiểm soát
 
 - Mọi thao tác ghi trên back-office được **ghi lịch sử**: ai làm, lúc nào, giá trị trước và sau.
+- Mọi lượt Quản lý shop hoặc Admin mở chi tiết Khách hàng, mở chi tiết Đơn hàng hoặc tìm theo số điện thoại được **ghi lịch sử truy cập**: ai, lúc nào, dữ liệu của ai; mở danh sách thì không (CMP-07).
 - Điều chỉnh Tồn kho thủ công bắt buộc nhập lý do (ví dụ: kiểm kê, hàng lỗi, hàng mẫu).
 - Quản lý shop huỷ đơn (T7, T9, T14) luôn bắt buộc nhập lý do. Người mua tự huỷ (T5, T7) thì không cần.
 - Khoá Tài khoản Khách hàng bắt buộc nhập lý do. Mở khoá thì không cần.

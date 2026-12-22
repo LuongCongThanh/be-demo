@@ -54,6 +54,7 @@ Chạy e2e cần DB riêng `be_demo_test` và file `.env.test`: xem [Chạy ở 
 | -------------------------------------------------------------------------- | -------- | ------------------------------------------------------------- |
 | `DATABASE_URL`                                                             | ✓        | PostgreSQL connection string                                  |
 | `JWT_ACCESS_SECRET`                                                        | ✓        | ≥ 32 ký tự                                                    |
+| `PII_HMAC_SECRET`                                                          | ✓        | ≥ 32 ký tự, khoá HMAC số điện thoại trong lịch sử truy cập    |
 | `REDIS_URL`                                                                | ✓        | Redis cho bộ đếm rate limit                                   |
 | `ADMIN_BOOTSTRAP_EMAIL`, `ADMIN_BOOTSTRAP_PASSWORD`                        | ✓        | Admin khi seed; dev dùng giá trị chung trong `.env.example`   |
 | `PRIVACY_POLICY_VERSION`                                                   | ✓        | Phiên bản chính sách quyền riêng tư ghi vào Bằng chứng đồng ý |

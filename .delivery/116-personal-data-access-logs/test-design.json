@@ -1,0 +1,112 @@
+{
+  "acs": [
+    {
+      "id": "AC01",
+      "traits": ["business-rule"],
+      "layers": ["unit", "service-contract"],
+      "techniques": ["equivalence-partition"],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": ["open customer detail", "open order detail", "customer search by phone", "order search by phone"],
+          "invalid": ["detail not found 404"]
+        }
+      },
+      "cases": [
+        "opening a customer detail adds one VIEW_CUSTOMER row naming the viewer",
+        "opening an order detail adds one VIEW_ORDER row naming the viewer",
+        "searching customers or orders by phone adds one SEARCH_BY_PHONE row"
+      ]
+    },
+    {
+      "id": "AC02",
+      "traits": ["business-rule", "multi-condition"],
+      "layers": ["unit", "service-contract"],
+      "techniques": ["decision-table"],
+      "techniqueChecks": {
+        "decision-table": {
+          "conditions": ["route", "q"],
+          "rules": [
+            { "when": { "route": "order list", "q": "none" }, "outcome": "no row" },
+            { "when": { "route": "order list", "q": "order number" }, "outcome": "no row" },
+            { "when": { "route": "order list", "q": "phone" }, "outcome": "SEARCH_BY_PHONE row" },
+            { "when": { "route": "customer list", "q": "email" }, "outcome": "no row" },
+            { "when": { "route": "customer list", "q": "phone" }, "outcome": "SEARCH_BY_PHONE row" },
+            { "when": { "route": "customer disable/enable or order transition", "q": "none" }, "outcome": "no row" }
+          ]
+        }
+      },
+      "cases": [
+        "the order list without q, with an order number or with customerId adds no row",
+        "searching customers by email adds no row",
+        "disabling or enabling a customer and confirming an order return details without adding a row"
+      ]
+    },
+    {
+      "id": "AC03",
+      "traits": ["business-rule", "validation"],
+      "layers": ["unit", "service-contract"],
+      "techniques": ["equivalence-partition"],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": ["same number with spaces or dashes gives the same HMAC", "PII_HMAC_SECRET of 32 characters"],
+          "invalid": ["missing PII_HMAC_SECRET", "PII_HMAC_SECRET shorter than 32"]
+        }
+      },
+      "cases": [
+        "a phone search row stores query_hmac and no column holds the raw phone",
+        "the same number in different formats gives the same HMAC; another key gives another HMAC",
+        "the app refuses to start without a 32-character PII_HMAC_SECRET"
+      ]
+    },
+    {
+      "id": "AC04",
+      "traits": ["business-rule"],
+      "layers": ["unit", "service-contract"],
+      "techniques": ["equivalence-partition"],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": ["order linked to an account", "customer detail"],
+          "invalid": ["legacy order without account gives null subject"]
+        }
+      },
+      "cases": [
+        "an order detail row points to the order and the account that placed it",
+        "a legacy order without account gives a row with a null subject",
+        "a customer detail row points to the account"
+      ]
+    },
+    {
+      "id": "AC05",
+      "traits": ["endpoint-change", "validation"],
+      "layers": ["unit", "service-contract"],
+      "techniques": ["equivalence-partition"],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": ["Admin with each filter", "Admin without filter"],
+          "invalid": ["Quản lý shop 403", "anonymous 401", "invalid action 400"]
+        }
+      },
+      "cases": [
+        "Admin lists rows newest first and filters by staff, action, subject, order and time window",
+        "Quản lý shop gets 403",
+        "rows carry no queryHmac or ipHmac and reading the log adds no row"
+      ]
+    },
+    {
+      "id": "AC06",
+      "traits": ["business-rule"],
+      "layers": ["unit", "service-contract"],
+      "techniques": ["equivalence-partition"],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": ["row present when the response returns", "two views give two rows"],
+          "invalid": ["log write fails"]
+        }
+      },
+      "cases": [
+        "the row exists as soon as the response returns",
+        "a failing log write fails the request and returns no details"
+      ]
+    }
+  ]
+}

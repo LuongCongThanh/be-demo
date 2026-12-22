@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "CMP-07 US-1102: Admin lists rows newest first and filters by viewer, action, customer, order and time [TC-DAL-009]",
+  "title": "CMP-07 US-1102: Admin lists rows newest first and filters by viewer, action, customer, order and time [TC-DAL-009]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-22T07:33:44.618Z"
+}

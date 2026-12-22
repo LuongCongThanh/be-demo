@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AuditModule } from '#src/infrastructure/audit/audit.module.js';
+import { DataAccessLogModule } from '#src/infrastructure/data-access-log/data-access-log.module.js';
 import { IdempotencyModule } from '#src/infrastructure/idempotency/idempotency.module.js';
 import { AuthModule } from '#src/modules/auth/auth.module.js';
 import { CartModule } from '#src/modules/cart/cart.module.js';
@@ -32,7 +33,17 @@ import { VoucherModule } from '#src/modules/voucher/voucher.module.js';
  * back-office (Ticket 53). Gọi Cart/Catalog/Inventory/Voucher/User-profile qua class công khai của từng module.
  */
 @Module({
-  imports: [AuthModule, AuditModule, IdempotencyModule, CartModule, CatalogModule, InventoryModule, VoucherModule, UserProfileModule],
+  imports: [
+    AuthModule,
+    AuditModule,
+    DataAccessLogModule,
+    IdempotencyModule,
+    CartModule,
+    CatalogModule,
+    InventoryModule,
+    VoucherModule,
+    UserProfileModule,
+  ],
   controllers: [CheckoutController, BuyerOrdersController, AdminOrdersController],
   providers: [
     CheckoutCalculatorService,

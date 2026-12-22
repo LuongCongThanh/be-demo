@@ -33,9 +33,10 @@ export class AdminOrdersController {
   })
   @ApiOkResponse({ type: PaginatedAdminOrdersResponseDto })
   @ApiErrorResponses(400, 401, 403)
-  async list(@Query() query: ListAdminOrdersQueryDto): Promise<PaginatedAdminOrdersResponseDto> {
+  async list(@Query() query: ListAdminOrdersQueryDto, @CurrentUser() user: JwtPayload): Promise<PaginatedAdminOrdersResponseDto> {
     const { page, limit, status, paymentMethod, from, to, q, customerId } = query;
-    return toAdminOrderPage(await this.orders.list({ page, limit, status, paymentMethod, from, to, q, customerId }));
+    const filters = { page, limit, status, paymentMethod, from, to, q, customerId };
+    return toAdminOrderPage(await this.orders.list(filters, { actorUserId: user.sub }));
   }
 
   @Get(':id')
@@ -46,7 +47,7 @@ export class AdminOrdersController {
   @ApiOkResponse({ type: AdminOrderDetailDto })
   @ApiErrorResponses(400, 401, 403, [404, 'Order not found'])
   async get(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: JwtPayload): Promise<AdminOrderDetailDto> {
-    return toAdminOrderDetail(await this.orders.get(id, { canManage: canManageOrders(user) }));
+    return toAdminOrderDetail(await this.orders.view(id, { canManage: canManageOrders(user), actorUserId: user.sub }));
   }
 
   @Post('confirm')

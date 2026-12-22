@@ -1,0 +1,22 @@
+feat(administration): record and list views of customer personal data (116)
+
+- opening a customer detail, opening an order detail and searching customers or orders by phone
+  each record one data_access_logs row naming the back-office viewer, the customer and the order;
+  Admin views are recorded too [AC01, AC04]
+- the order list, an order number or email search, disable, enable and order transitions record
+  nothing [AC02]
+- a phone search stores only HMAC-SHA256 of the number without spaces and dashes, keyed by the
+  new required PII_HMAC_SECRET (at least 32 characters); ip_hmac stays null [AC03]
+- the row is written before the response returns; a failed write fails the request, so no data
+  leaves unlogged; each view is its own row [AC06]
+- shared DataAccessLog port in src/infrastructure/data-access-log/, like AuditLog, so
+  user-profile and checkout keep no dependency on administration; the user-profile no-op
+  adapter is replaced
+- GET /admin/data-access-logs filters by viewer, action, customer, order and a createdAt window,
+  newest first, paginated, without the HMACs; Admin only through the new permission
+  ADMINISTRATION_DATA_ACCESS_LOG_VIEW; reading records no row [AC05]
+- tests: unit (phone HMAC, env validation, order phone search, admin orders and customer
+  accounts access log, permissions), e2e data-access-logs; e2e helpers clean the new table
+- docs: administration, user-profile, ordering, system, database, auth-security,
+  configuration, actors-permissions, glossary, README, testing strategy, OpenAPI; spec, plan,
+  report, state, evidence

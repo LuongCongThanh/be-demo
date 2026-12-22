@@ -26,6 +26,12 @@ export class EnvironmentVariables {
   @MinLength(32, { message: 'JWT_ACCESS_SECRET quá ngắn để an toàn — dùng chuỗi random ít nhất 32 ký tự' })
   JWT_ACCESS_SECRET: string;
 
+  // Khoá HMAC cho dữ liệu cá nhân trong log (số điện thoại đã tìm ở lịch sử truy cập, CMP-07, Ticket 116). Tách
+  // khỏi khoá JWT (05-auth-security §7); đổi khoá thì HMAC cũ không so khớp được với lượt tìm mới.
+  @IsString()
+  @MinLength(32, { message: 'PII_HMAC_SECRET quá ngắn để an toàn — dùng chuỗi random ít nhất 32 ký tự' })
+  PII_HMAC_SECRET: string;
+
   @IsEmail()
   ADMIN_BOOTSTRAP_EMAIL: string;
 

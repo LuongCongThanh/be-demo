@@ -8,6 +8,7 @@ const base = {
   ADMIN_BOOTSTRAP_PASSWORD: 'Abcde@123456789',
   PRIVACY_POLICY_VERSION: '2026-12-01',
   REDIS_URL: 'redis://localhost:6379',
+  PII_HMAC_SECRET: 'p'.repeat(32),
 };
 
 describe('validate() — SWAGGER_ENABLED', () => {
@@ -74,5 +75,15 @@ describe('validate() — REDIS_URL, TRUST_PROXY (Ticket 107)', () => {
 
   it.each(['-1', 'yes', '1.5'])("TC-RL-108: rejects TRUST_PROXY '%s'", (raw) => {
     expect(() => validate({ ...base, TRUST_PROXY: raw })).toThrow(/TRUST_PROXY/);
+  });
+});
+
+describe('validate() — PII_HMAC_SECRET (Ticket 116)', () => {
+  it('CMP-07: keeps a 32-character key for the phone search HMAC', () => {
+    expect(validate(base).PII_HMAC_SECRET).toBe('p'.repeat(32));
+  });
+
+  it.each([undefined, '', 'p'.repeat(31)])('CMP-07: rejects PII_HMAC_SECRET %j', (raw) => {
+    expect(() => validate({ ...base, PII_HMAC_SECRET: raw })).toThrow(/PII_HMAC_SECRET/);
   });
 });

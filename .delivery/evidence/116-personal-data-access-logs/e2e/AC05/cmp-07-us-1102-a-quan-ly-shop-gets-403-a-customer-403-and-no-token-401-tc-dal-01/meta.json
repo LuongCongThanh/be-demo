@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "CMP-07 US-1102: a Quản lý shop gets 403, a customer 403 and no token 401 [TC-DAL-010]",
+  "title": "CMP-07 US-1102: a Quản lý shop gets 403, a customer 403 and no token 401 [TC-DAL-010]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-22T07:33:44.618Z"
+}

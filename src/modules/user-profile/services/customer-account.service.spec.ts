@@ -36,6 +36,15 @@ describe('CustomerAccountService', () => {
     expect(w.accessLog.detailViews).toEqual([{ actorUserId: 'admin-1', customerId: customer.id }]);
   });
 
+  it('CMP-07: a failing access log write fails the detail and the phone search, so no data leaves unlogged (AC06)', async () => {
+    const w = customerTestWorld();
+    const customer = w.customers.add();
+    w.accessLog.failWith = new Error('db down');
+
+    await expect(w.service.findOneCustomer(customer.id, 'admin-1')).rejects.toThrow('db down');
+    await expect(w.service.findAllCustomers({ q: '0912345678' }, 1, 20, 'admin-1')).rejects.toThrow('db down');
+  });
+
   it('TC-CUST-106 (AC04): disabling locks the row, writes the disablement and the audit with the reason, then commits', async () => {
     const w = customerTestWorld();
     const customer = w.customers.add({ status: 'ACTIVE' });

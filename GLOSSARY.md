@@ -412,6 +412,10 @@ _Tránh_: đồng ý giao dịch, gộp với đồng ý xử lý dữ liệu
 Yêu cầu của Người mua xoá hoặc ẩn danh dữ liệu cá nhân, trong giới hạn nghĩa vụ lưu trữ pháp lý. Trạng thái: Chờ xác minh (chỉ yêu cầu qua kênh hỗ trợ), Chờ, Đang xử lý, Hoàn tất, Từ chối (xác minh thất bại, CMP-05.8).
 _Tránh_: delete account
 
+**Lịch sử truy cập dữ liệu cá nhân** (`DataAccessLog`):
+Bản ghi mỗi lần Quản lý shop hoặc Admin xem dữ liệu cá nhân của **Người mua** trên back-office: mở chi tiết Khách hàng, mở chi tiết Đơn hàng, tìm theo số điện thoại (chỉ lưu HMAC của số). Mở danh sách thì không ghi (CMP-07). Khác audit log, vốn chỉ ghi thao tác **ghi**.
+_Tránh_: audit log (khi nói về lượt xem), access log (log HTTP)
+
 **Ẩn danh hoá** (`Anonymization`):
 Thay dữ liệu định danh bằng giá trị không truy ngược được, giữ bản ghi cho thống kê và nghĩa vụ kế toán.
 _Tránh_: soft delete, xoá mềm

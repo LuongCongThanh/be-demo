@@ -169,6 +169,7 @@ src/
 ├── infrastructure/
 │   ├── database/            # prisma.module, prisma.service, prisma-error.util, TransactionRunner
 │   ├── audit/               # ghi audit log trong transaction nghiệp vụ
+│   ├── data-access-log/     # ghi lịch sử truy cập dữ liệu cá nhân (CMP-07), HMAC SĐT
 │   ├── idempotency/
 │   ├── mail/                # transport SMTP thuần
 │   ├── observability/       # health/ metrics/ logging/

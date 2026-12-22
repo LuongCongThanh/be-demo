@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AuditModule } from '#src/infrastructure/audit/audit.module.js';
+import { DataAccessLogModule } from '#src/infrastructure/data-access-log/data-access-log.module.js';
 import { AuthModule } from '#src/modules/auth/auth.module.js';
 import { AdminStaffController } from '#src/modules/user-profile/admin/controllers/admin-staff.controller.js';
 import { AdminCustomersController } from '#src/modules/user-profile/admin/controllers/admin-customers.controller.js';
@@ -7,7 +8,7 @@ import { CustomerAccountService } from '#src/modules/user-profile/services/custo
 import { CustomerAccountRepository } from '#src/modules/user-profile/services/contracts/customer-account.repository.js';
 import { PersonalDataAccessLog } from '#src/modules/user-profile/services/contracts/personal-data-access-log.port.js';
 import { PrismaCustomerAccountRepository } from '#src/modules/user-profile/data/prisma-customer-account.repository.js';
-import { NoopPersonalDataAccessLog } from '#src/modules/user-profile/data/noop-personal-data-access-log.js';
+import { RecordedPersonalDataAccessLog } from '#src/modules/user-profile/data/recorded-personal-data-access-log.js';
 import { CustomerProfileService } from '#src/modules/user-profile/services/customer-profile.service.js';
 import { CustomerProfileRepository } from '#src/modules/user-profile/services/contracts/customer-profile.repository.js';
 import { StaffAccountRepository } from '#src/modules/user-profile/services/contracts/staff-account.repository.js';
@@ -30,7 +31,7 @@ import { PrismaAccountNameRepository } from '#src/modules/user-profile/data/pris
  * theo id) cho composition root (ADR 0035).
  */
 @Module({
-  imports: [AuthModule, AuditModule],
+  imports: [AuthModule, AuditModule, DataAccessLogModule],
   controllers: [MeController, MeAddressesController, AdminStaffController, AdminCustomersController],
   providers: [
     CustomerProfileService,
@@ -45,12 +46,11 @@ import { PrismaAccountNameRepository } from '#src/modules/user-profile/data/pris
     PrismaCustomerProfileRepository,
     PrismaStaffAccountRepository,
     PrismaCustomerAccountRepository,
-    NoopPersonalDataAccessLog,
+    RecordedPersonalDataAccessLog,
     { provide: CustomerProfileRepository, useExisting: PrismaCustomerProfileRepository },
     { provide: StaffAccountRepository, useExisting: PrismaStaffAccountRepository },
     { provide: CustomerAccountRepository, useExisting: PrismaCustomerAccountRepository },
-    // Ticket 116 thay adapter no-op bằng bản ghi lịch sử truy cập thật.
-    { provide: PersonalDataAccessLog, useExisting: NoopPersonalDataAccessLog },
+    { provide: PersonalDataAccessLog, useExisting: RecordedPersonalDataAccessLog },
   ],
   exports: [UserProfileService],
 })

@@ -1,0 +1,11 @@
+{
+  "ac": "AC04",
+  "test": "CMP-07: an order row points to the order and the account that placed it; a legacy order to no account [TC-DAL-006]",
+  "title": "CMP-07: an order row points to the order and the account that placed it; a legacy order to no account [TC-DAL-006]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-22T07:33:44.618Z"
+}

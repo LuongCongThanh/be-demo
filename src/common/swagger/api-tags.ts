@@ -96,6 +96,11 @@ export const API_TAGS = {
     description:
       'Back-office write log: who changed what, before and after, filtered by actor, entity and time (needs ADMINISTRATION_AUDIT_LOG_VIEW)',
   },
+  ADMIN_DATA_ACCESS_LOGS: {
+    name: 'Admin CMS — Data access logs',
+    description:
+      'Who opened a customer or order detail or searched by phone, and when; phone searches keep only an HMAC (needs ADMINISTRATION_DATA_ACCESS_LOG_VIEW)',
+  },
   HEALTH: {
     name: 'Health',
     description: 'Liveness/readiness probes — public, readiness depends on Postgres only',
