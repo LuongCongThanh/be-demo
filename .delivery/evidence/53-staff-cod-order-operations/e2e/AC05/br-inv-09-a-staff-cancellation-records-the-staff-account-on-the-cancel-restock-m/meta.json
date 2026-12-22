@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "BR-INV-09: a Staff cancellation records the Staff account on the CANCEL_RESTOCK movement [TC-SORD-006]",
+  "title": "BR-INV-09: a Staff cancellation records the Staff account on the CANCEL_RESTOCK movement [TC-SORD-006]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-22T04:15:34.181Z"
+}

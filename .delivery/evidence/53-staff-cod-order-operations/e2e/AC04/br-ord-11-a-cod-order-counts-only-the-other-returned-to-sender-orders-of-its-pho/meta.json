@@ -1,0 +1,11 @@
+{
+  "ac": "AC04",
+  "test": "BR-ORD-11: a COD order counts only the other returned-to-sender orders of its phone [TC-SORD-005]",
+  "title": "BR-ORD-11: a COD order counts only the other returned-to-sender orders of its phone [TC-SORD-005]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.2,
+  "files": [],
+  "collectedAt": "2026-12-22T04:15:34.181Z"
+}

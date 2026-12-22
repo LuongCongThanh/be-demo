@@ -1,0 +1,11 @@
+{
+  "ac": "AC07",
+  "test": "BR-INV-07, BR-VCH-08: concurrent Staff cancels change the order, stock and voucher once [TC-SORD-008]",
+  "title": "BR-INV-07, BR-VCH-08: concurrent Staff cancels change the order, stock and voucher once [TC-SORD-008]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.5,
+  "files": [],
+  "collectedAt": "2026-12-22T04:15:34.181Z"
+}

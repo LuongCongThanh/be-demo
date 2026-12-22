@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "T7, T9, US-604 AC1: Staff cancels a PACKING COD order with a reason, stock and voucher use come back [TC-SORD-006]",
+  "title": "T7, T9, US-604 AC1: Staff cancels a PACKING COD order with a reason, stock and voucher use come back [TC-SORD-006]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-22T04:15:34.181Z"
+}
