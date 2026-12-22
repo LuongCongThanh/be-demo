@@ -68,7 +68,7 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 | #   | Nhiệm vụ                                                                                                                                                               | Trạng thái | Phụ thuộc                                                                         |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------- |
 | 51  | [Movement khi trừ kho cho đơn, danh sách Tồn kho và lịch sử biến động (gộp 65, phần inventory của 73)](./tasks/done/51-order-stock-movements-and-inventory-history.md) | done       | 46-migrate-checkout                                                               |
-| 88  | [Giữ hàng bằng bản ghi `inventory_reservations`, bỏ bộ đếm `reserved_quantity`](./tasks/todo/88-inventory-reservation-rows.md)                                         | todo       | 51-order-stock-movements-and-inventory-history, 55-checkout-transaction-hardening |
+| 88  | [Giữ hàng bằng bản ghi `inventory_reservations`, bỏ bộ đếm `reserved_quantity`](./tasks/done/88-inventory-reservation-rows.md)                                         | done       | 51-order-stock-movements-and-inventory-history, 55-checkout-transaction-hardening |
 
 #### `ordering`
 

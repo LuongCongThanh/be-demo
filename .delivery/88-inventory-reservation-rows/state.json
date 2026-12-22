@@ -4,7 +4,7 @@
   "title": "Giữ hàng bằng bản ghi inventory_reservations, bỏ bộ đếm reserved_quantity",
   "type": "story",
   "branch": "feature/88-inventory-reservation-rows",
-  "phase": "ship",
+  "phase": "publish",
   "deliveryTarget": "pr",
   "pushMode": "one-commit",
   "gates": {
@@ -81,6 +81,16 @@
       "sha": "bb76111d620592e6bbe8b7365f81378932cf7bea",
       "date": "2026-12-22T17:59:05+07:00",
       "note": "repair after rebase onto dev"
+    },
+    {
+      "sha": "e4c6c5da33d3503094342c14c72cea7d66d395fc",
+      "date": "2026-12-22T20:26:23+07:00",
+      "note": "TC-RSV-008 title carries BR-INV-02"
+    },
+    {
+      "sha": "889fb45155ca84eb13f4403edae4aa29b9b08d3d",
+      "date": "2026-12-22T20:28:14+07:00",
+      "note": "close ticket 88"
     }
   ],
   "sessions": [
@@ -200,16 +210,21 @@
       "from": "g2",
       "to": "ship",
       "at": "2026-12-22T13:26:16.535Z"
+    },
+    {
+      "from": "ship",
+      "to": "publish",
+      "at": "2026-12-22T13:27:07.421Z"
     }
   ],
   "lastTransition": {
-    "from": "g2",
-    "to": "ship",
-    "at": "2026-12-22T13:26:16.535Z",
-    "reason": "G2 auto: checks pass, target pr"
+    "from": "ship",
+    "to": "publish",
+    "at": "2026-12-22T13:27:07.421Z",
+    "reason": "repair commit created"
   },
   "mode": "full",
-  "next": "commit repair",
+  "next": "close ticket 88, push, CI",
   "currentSlice": "S2",
   "approvedMutations": [
     "migrate deploy / migrate reset --force / npm run db:seed on local test DB be_demo_test only (never nestjs_demo), when switching e2e between worktrees 88, 112, 73 — user 2026-12-22"

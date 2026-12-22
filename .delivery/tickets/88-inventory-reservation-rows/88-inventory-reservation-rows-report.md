@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [88-inventory-reservation-rows](../../../docs/supporting/plan/tasks/todo/88-inventory-reservation-rows.md) — Giữ hàng bằng bản ghi `inventory_reservations`, bỏ bộ đếm `reserved_quantity` |
+| Ticket | [88-inventory-reservation-rows](../../../docs/supporting/plan/tasks/done/88-inventory-reservation-rows.md) — Giữ hàng bằng bản ghi `inventory_reservations`, bỏ bộ đếm `reserved_quantity` |
 | Code | `feature/88-inventory-reservation-rows` — commits: `git log --oneline --grep "(88)"` |
 | Date | 2026-12-22 |
 | Mode | full (slices S1–S2) |

@@ -4,7 +4,7 @@
 
 **Chưa triển khai** (đọc là thiết kế đích, không phải hành vi hiện tại):
 
-- Đặt đơn online tạo Giữ hàng (T1), Thanh toán thành công (T3) và job hết hạn (T4) (§2.1, §3): bảng `inventory_reservations` và các hàm `InventoryService.reserve`, `convertReservations`, `releaseReservations` đã có ([Ticket 88](../../supporting/plan/tasks/todo/88-inventory-reservation-rows.md)), chưa có caller ([Ticket 29](../../supporting/plan/tasks/todo/29-online-payment/spec.md)).
+- Đặt đơn online tạo Giữ hàng (T1), Thanh toán thành công (T3) và job hết hạn (T4) (§2.1, §3): bảng `inventory_reservations` và các hàm `InventoryService.reserve`, `convertReservations`, `releaseReservations` đã có ([Ticket 88](../../supporting/plan/tasks/done/88-inventory-reservation-rows.md)), chưa có caller ([Ticket 29](../../supporting/plan/tasks/todo/29-online-payment/spec.md)).
 - Cuộc đua thanh toán ↔ hết hạn (§3) và Hoàn tiền (§5): chưa có IPN, `refunds` ([Ticket 29](../../supporting/plan/tasks/todo/29-online-payment/spec.md), [Ticket 34](../../supporting/plan/tasks/todo/34-returns-refunds.md)).
 - Outbox, dispatcher, BullMQ và worker (§1, §8, §10–13): chưa có bảng outbox, chưa có thư viện queue, `src/worker.ts` chưa có ([ADR 0007](../adr/0007-outbox-done-means-downstream-ack.md), [Ticket 35](../../supporting/plan/tasks/todo/35-order-notifications.md)). Redis mới dùng cho rate limit ([03-api.md §1](./03-api.md#1-request-pipeline)).
 - Nhận IPN (§9): bảng `payment_notifications` đã có, endpoint và xử lý chưa có ([Ticket 29](../../supporting/plan/tasks/todo/29-online-payment/spec.md)). Webhook GHN và `shipment_events`: [Ticket 32](../../supporting/plan/tasks/todo/32-ghn-fulfillment.md).

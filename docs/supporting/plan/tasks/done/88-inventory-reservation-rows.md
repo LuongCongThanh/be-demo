@@ -1,6 +1,6 @@
 ---
-status: todo
-pr:
+status: done
+pr: #346
 blocked-by:
   - 51-order-stock-movements-and-inventory-history
   - 55-checkout-transaction-hardening
@@ -52,20 +52,20 @@ Test chạm bộ đếm: `inventory/application/admin-inventory.service.spec.ts`
 
 ### Việc cần làm
 
-- [ ] Migration tạo `inventory_reservations` và bỏ ba cột bộ đếm; `prisma migrate diff` sạch.
-- [ ] `InventoryRepository` và adapter Prisma: tạo, đổi trạng thái có điều kiện, tính tổng Giữ hàng `active`; bỏ tham số `reservedQuantity` của `decrementIfSufficient`.
-- [ ] `InventoryService.reserve`, `convertReservations`, `releaseReservations`; `getAvailability` và `AdminInventoryService` tính từ bản ghi.
-- [ ] Bỏ `reservedQuantity` khỏi `CheckoutLine` hoặc thay bằng số tính từ bản ghi; fingerprint Tính thử không đổi (Ticket 75).
-- [ ] Sửa fixture, seed và các test trong danh sách trên.
-- [ ] Sửa tài liệu: ADR 0003 mục Trạng thái triển khai, [04-data-flows.md](../../../../canonical/architecture/04-data-flows.md#2-ba-đại-lượng-tồn-kho) §2 (bỏ câu "lưu bộ đếm `reserved` để đọc O(1)" và khối "Chưa triển khai" phần Giữ hàng), [modules/inventory.md](../../../../canonical/architecture/modules/inventory.md) §3, [11-database.md §7](../../../../canonical/architecture/11-database.md#7-schema-hiện-tại-khác-mục-tiêu).
+- [x] Migration tạo `inventory_reservations` và bỏ ba cột bộ đếm; `prisma migrate diff` sạch.
+- [x] `InventoryRepository` và adapter Prisma: tạo, đổi trạng thái có điều kiện, tính tổng Giữ hàng `active`; bỏ tham số `reservedQuantity` của `decrementIfSufficient`.
+- [x] `InventoryService.reserve`, `convertReservations`, `releaseReservations`; `getAvailability` và `AdminInventoryService` tính từ bản ghi.
+- [x] Bỏ `reservedQuantity` khỏi `CheckoutLine` hoặc thay bằng số tính từ bản ghi; fingerprint Tính thử không đổi (Ticket 75).
+- [x] Sửa fixture, seed và các test trong danh sách trên.
+- [x] Sửa tài liệu: ADR 0003 mục Trạng thái triển khai, [04-data-flows.md](../../../../canonical/architecture/04-data-flows.md#2-ba-đại-lượng-tồn-kho) §2 (bỏ câu "lưu bộ đếm `reserved` để đọc O(1)" và khối "Chưa triển khai" phần Giữ hàng), [modules/inventory.md](../../../../canonical/architecture/modules/inventory.md) §3, [11-database.md §7](../../../../canonical/architecture/11-database.md#7-schema-hiện-tại-khác-mục-tiêu).
 
 ### Tiêu chí hoàn tất
 
-- [ ] `grep -rn "reservedQuantity\|reserved_quantity\|beforeReserved" src prisma/schema prisma/seed.ts` chỉ còn trường `reservedQuantity` của response Tồn kho, tính từ bản ghi.
-- [ ] Hai request cùng giữ món cuối: đúng một thành công, Số lượng bán được không âm.
-- [ ] Chuyển đổi và hết hạn chạy cùng lúc trên một đơn: đúng một bên đổi được dòng `active`.
-- [ ] Đặt đơn COD không đổi hành vi; response Checkout và Swagger diff rỗng.
-- [ ] `npm run build`, `typecheck`, `lint`, `test`, `test:e2e` đạt.
+- [x] `grep -rn "reservedQuantity\|reserved_quantity\|beforeReserved" src prisma/schema prisma/seed.ts` chỉ còn trường `reservedQuantity` của response Tồn kho, tính từ bản ghi.
+- [x] Hai request cùng giữ món cuối: đúng một thành công, Số lượng bán được không âm.
+- [x] Chuyển đổi và hết hạn chạy cùng lúc trên một đơn: đúng một bên đổi được dòng `active`.
+- [x] Đặt đơn COD không đổi hành vi; response Checkout và Swagger diff rỗng.
+- [x] `npm run build`, `typecheck`, `lint`, `test`, `test:e2e` đạt.
 
 ### Ngoài phạm vi
 
@@ -90,3 +90,12 @@ Theo [testing/strategy.md](../../../../canonical/testing/strategy.md):
 - Integration DB (`test/system/`): partial UK, CHECK `quantity > 0`, rollback khi một dòng thiếu không để lại Giữ hàng mồ côi. Hết hạn kiểm bằng `expiresAt` truyền vào (quá khứ, tương lai), không sửa timestamp trong DB.
 - Đồng thời (`test/system/inventory-reservation-race.e2e-spec.ts`): hai `reserve` món cuối; `convertReservations` với `releaseReservations` cùng đơn. Request song song thật sau một barrier.
 - API: `GET /admin/inventory/:variantId` trả `reservedQuantity` đúng tổng Giữ hàng `active`.
+
+## Kết quả
+
+- PR #346. Giữ hàng là bản ghi `inventory_reservations` (`ACTIVE`, `CONVERTED`, `RELEASED`, `EXPIRED`; một dòng `ACTIVE` mỗi đơn × Biến thể; `quantity > 0`; `created_at`, `updated_at`). Bỏ `inventory.reserved_quantity` và `inventory_movements.before_reserved`/`after_reserved`.
+- `InventoryService.reserve`, `convertReservations`, `releaseReservations` chạy trong giao dịch của caller; chưa có caller (Ticket 29). Số lượng bán được trừ Giữ hàng `ACTIVE` có `expires_at > clock_timestamp()`, không âm. Chuyển đổi và hết hạn cùng lúc chỉ một bên thắng.
+- `reservedQuantity` của API Tồn kho nay tính từ bản ghi; checkout COD, fingerprint Tính thử và `openapi.json` không đổi.
+- Phiên DB của app chạy ở UTC (`PrismaPg` `options: '-c TimeZone=UTC'`), chủ dự án chọn ngày 2026-12-22: trên DB đặt múi giờ khác UTC, `expires_at` lệch so với `clock_timestamp()`. Dữ liệu ghi trước thay đổi này trên DB không dùng UTC đọc ra lệch.
+- Chưa làm: test property-based cho BR-INV-02 (chưa có `fast-check`, spec Q6; thay bằng unit dạng bảng); BR-INV-06 tầng API (đặt đơn online trả Biến thể thiếu) chờ Ticket 29. Chủ dự án chấp nhận đóng Ticket với hai khoảng trống này ngày 2026-12-22.
+- Kiểm tra: unit 286/286 (23 file liên quan), e2e 134/134 (8 spec, gồm 2 spec race); traceability BR-INV-02 (hai dòng), BR-INV-06 ghi `PASS` kèm phần còn thiếu.

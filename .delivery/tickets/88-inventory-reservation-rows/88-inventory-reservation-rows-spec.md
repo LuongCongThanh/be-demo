@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [88](../../../docs/supporting/plan/tasks/todo/88-inventory-reservation-rows.md) |
+| Ticket | [88](../../../docs/supporting/plan/tasks/done/88-inventory-reservation-rows.md) |
 | Linked docs | ADR 0003, `04-data-flows.md` §2–3, `11-database.md` §4.5/§5.2/§7, `modules/inventory.md` §3/§5/§7, `modules/ordering.md` §8, BR-INV-02/05/06, map COD quyết định 15 |
 | API contract | `docs/openapi/openapi.json` (repo sinh ra) |
 | External status | — |
