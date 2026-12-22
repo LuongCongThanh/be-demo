@@ -1,0 +1,173 @@
+{
+  "key": "53-staff-cod-order-operations",
+  "url": "docs/supporting/plan/tasks/done/53-staff-cod-order-operations.md",
+  "title": "Staff xử lý đơn COD cơ bản",
+  "type": "story",
+  "branch": "feature/53-staff-cod-order-operations",
+  "phase": "publish",
+  "gates": {
+    "g1": "2026-12-22",
+    "g2": "2026-12-22"
+  },
+  "bug": null,
+  "slices": [
+    {
+      "id": "S1",
+      "acs": [
+        "AC01",
+        "AC02",
+        "AC04",
+        "AC08"
+      ],
+      "dependsOn": [],
+      "status": "done",
+      "startedAt": "2026-12-22T04:00:00Z",
+      "handoff": {
+        "exports": [
+          "AdminOrderRepository(findPage,findById,countOtherReturnedToSender)+PrismaAdminOrderRepository; AdminOrdersService(list,get) with ORDER_NOT_FOUND",
+          "staffActionsFor, STAFF_ACTION_TARGETS, StaffOrderAction in order-transitions.ts; T6-T9 STAFF COD rows"
+        ],
+        "decisions": [
+          "test DB repaired (stray 30 draft migration); admin-orders.e2e-spec.ts phone prefix 0999053"
+        ],
+        "forNext": [
+          "S2: add lockById/updateStatusIf/addStatusChange to AdminOrderRepository; POST routes on AdminOrdersController"
+        ]
+      }
+    },
+    {
+      "id": "S2",
+      "acs": [
+        "AC03",
+        "AC05",
+        "AC06",
+        "AC07"
+      ],
+      "dependsOn": [
+        "S1"
+      ],
+      "status": "done",
+      "startedAt": "2026-12-22T04:10:00Z",
+      "handoff": {
+        "exports": [
+          "StaffOrderTransitionsService(change, changeMany); POST /admin/orders/:id/{confirm,start-packing,cancel} and bulk /confirm, /start-packing"
+        ],
+        "decisions": [
+          "traceability PASS cells wait for the ship commit SHA (closing commit)"
+        ],
+        "forNext": [
+          "final gate, verify, review, ship"
+        ]
+      }
+    }
+  ],
+  "approvedMutations": [],
+  "devRecords": [],
+  "blocked": [],
+  "sources": {
+    "ticket": {
+      "kind": "markdown",
+      "url": "docs/supporting/plan/tasks/done/53-staff-cod-order-operations.md",
+      "version": "f8f6edb45cddb2fc315f094bbecdf3e9b3acdaf6fa1f4fe965d819c57726adeb",
+      "snapshot": ".delivery/53-staff-cod-order-operations/sources/ticket.md",
+      "sha256": "f8f6edb45cddb2fc315f094bbecdf3e9b3acdaf6fa1f4fe965d819c57726adeb",
+      "fetchedAt": "2026-12-22T03:37:47.122Z"
+    },
+    "apiContract": null
+  },
+  "sinceRef": null,
+  "respecFrom": null,
+  "delta": null,
+  "userRequested": [],
+  "acceptedPreexisting": [],
+  "acceptedRedTests": [],
+  "notes": {
+    "Q1": "UserProfileService exported since 51 (ADR 0035); target graph allows ordering->user-profile; 101 says CMS calls /admin/orders?customerId",
+    "Q3": "title and What-to-build say COD; online cancel needs refund (29/33); T6/T8 kept COD-only so 33 widens the table once",
+    "Q6": "BR-INV-09 requires actor; default null keeps 30 behaviour",
+    "commitSplit": "pre-commit hook: lint-staged has no --max-arg-length, 96 absolute paths exceed the Windows 8191-char command line; ticket commit split in three"
+  },
+  "commits": [
+    {
+      "sha": "bdaf5b1a37f5947af4098681d1c060293af854fa",
+      "date": "2026-12-22T11:18:03+07:00"
+    },
+    {
+      "sha": "d71168b826ff749dcb74287943ea10d7735b79a4",
+      "date": "2026-12-22T11:18:15+07:00"
+    },
+    {
+      "sha": "aff8c8957a71bc839ed0ffc1f2f96c781bbbba2c",
+      "date": "2026-12-22T11:18:18+07:00"
+    }
+  ],
+  "deliveryTarget": "pr",
+  "pushMode": "one-commit",
+  "sessions": [
+    {
+      "id": "80a24572-f666-4f23-ac40-3caee65fcf8f",
+      "agent": "claude",
+      "since": "2026-12-22T03:42:47.641Z"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "spec",
+      "to": "plan",
+      "at": "2026-12-22T03:42:47.641Z"
+    },
+    {
+      "from": "plan",
+      "to": "g1",
+      "at": "2026-12-22T03:45:44.583Z"
+    },
+    {
+      "from": "g1",
+      "to": "code",
+      "at": "2026-12-22T03:46:00.267Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-22T04:08:22.248Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-22T04:13:00.030Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-22T04:16:07.483Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-22T04:16:25.263Z"
+    },
+    {
+      "from": "ship",
+      "to": "publish",
+      "at": "2026-12-22T04:18:33.368Z"
+    }
+  ],
+  "lastTransition": {
+    "from": "ship",
+    "to": "publish",
+    "at": "2026-12-22T04:18:33.368Z",
+    "reason": "current ticket commits created (3, split for the hook command line limit)"
+  },
+  "mode": "full",
+  "next": "finish saved delivery target: push, PR, CI",
+  "currentSlice": "S2",
+  "deliveryMetrics": {
+    "workers": 0,
+    "unnecessaryDelegations": 0,
+    "reviewFindings": 2,
+    "fixRounds": 1,
+    "firstPass": true
+  },
+  "shipStart": 0,
+  "shipBase": "83e159bb620d46cf43ccef2487a8fb244b218409"
+}

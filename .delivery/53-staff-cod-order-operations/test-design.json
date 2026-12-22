@@ -1,0 +1,161 @@
+{
+  "acs": [
+    {
+      "id": "AC01",
+      "traits": ["endpoint-change", "validation"],
+      "layers": ["unit", "service-contract"],
+      "techniques": ["equivalence-partition"],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": ["no filter", "status PLACED", "paymentMethod COD", "from and to window", "customerId", "q = order number in lower case", "q = contact phone"],
+          "invalid": ["limit 101", "customerId not a UUID", "from not a date", "unknown status"]
+        }
+      },
+      "cases": [
+        "Staff lists orders newest first with order number, placed time, buyer name and phone, total, status and payment method",
+        "status, payment method, date window and customerId each keep only matching orders",
+        "q finds an order by its order number in any case or by the contact phone",
+        "a bad limit, customerId, date or status is 400"
+      ]
+    },
+    {
+      "id": "AC02",
+      "traits": ["endpoint-change", "business-rule", "multi-condition"],
+      "layers": ["unit", "service-contract"],
+      "techniques": ["decision-table"],
+      "techniqueChecks": {
+        "decision-table": {
+          "conditions": ["status", "paymentMethod", "hasManage"],
+          "rules": [
+            { "when": { "status": "PLACED", "paymentMethod": "COD", "hasManage": true }, "outcome": "CONFIRM, CANCEL" },
+            { "when": { "status": "CONFIRMED", "paymentMethod": "COD", "hasManage": true }, "outcome": "START_PACKING, CANCEL" },
+            { "when": { "status": "PACKING", "paymentMethod": "COD", "hasManage": true }, "outcome": "CANCEL" },
+            { "when": { "status": "SHIPPING", "paymentMethod": "COD", "hasManage": true }, "outcome": "none" },
+            { "when": { "status": "PLACED", "paymentMethod": "ONLINE", "hasManage": true }, "outcome": "none" },
+            { "when": { "status": "PLACED", "paymentMethod": "COD", "hasManage": false }, "outcome": "none" }
+          ]
+        }
+      },
+      "cases": [
+        "the detail returns lines with prices and voucher share as placed, totals, buyer, shipping address, payment method and status history with actor name",
+        "allowedActions follows the order status, payment method and the caller's OPERATIONS_ORDER_MANAGE",
+        "an unknown id is 404 Order not found and a non-UUID id is 400"
+      ]
+    },
+    {
+      "id": "AC03",
+      "traits": ["endpoint-change", "business-rule", "workflow"],
+      "layers": ["unit", "service-contract"],
+      "techniques": ["state-transition"],
+      "techniqueChecks": {
+        "state-transition": {
+          "valid": [
+            { "from": "PLACED", "event": "staff confirms COD", "to": "CONFIRMED", "outcome": "200 detail, history T6" },
+            { "from": "CONFIRMED", "event": "staff starts packing COD", "to": "PACKING", "outcome": "200 detail, history T8" }
+          ],
+          "invalid": [
+            { "from": "CONFIRMED", "event": "staff confirms COD", "outcome": "409 invalid_transition" },
+            { "from": "PLACED", "event": "staff starts packing COD", "outcome": "409 invalid_transition" },
+            { "from": "PLACED", "event": "staff confirms ONLINE", "outcome": "409 invalid_transition" }
+          ]
+        }
+      },
+      "cases": [
+        "Staff confirms a PLACED COD order and starts packing it, one order at a time",
+        "a bulk confirm returns one result per order: valid orders move, wrong-status and unknown orders report their own error",
+        "duplicate ids or more than 100 ids in a bulk request are 400"
+      ]
+    },
+    {
+      "id": "AC04",
+      "traits": ["endpoint-change", "business-rule"],
+      "layers": ["unit", "service-contract"],
+      "techniques": ["equivalence-partition"],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": ["other RETURNED_TO_SENDER order with the same phone"],
+          "invalid": ["the order itself", "a different phone", "same phone in another status"]
+        }
+      },
+      "cases": [
+        "a COD detail counts the other returned-to-sender orders of the same contact phone",
+        "the count does not block confirming the order"
+      ]
+    },
+    {
+      "id": "AC05",
+      "traits": ["endpoint-change", "business-rule", "validation", "workflow"],
+      "layers": ["unit", "service-contract"],
+      "techniques": ["state-transition", "equivalence-partition"],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": ["reason of 1 character after trim", "reason of 500 characters"],
+          "invalid": ["no reason", "blank reason", "reason of 501 characters"]
+        },
+        "state-transition": {
+          "valid": [
+            { "from": "PLACED", "event": "staff cancels COD with reason", "to": "CANCELLED", "outcome": "history T7, stock and voucher back" },
+            { "from": "CONFIRMED", "event": "staff cancels COD with reason", "to": "CANCELLED", "outcome": "history T7" },
+            { "from": "PACKING", "event": "staff cancels COD with reason", "to": "CANCELLED", "outcome": "history T9" }
+          ],
+          "invalid": [
+            { "from": "SHIPPING", "event": "staff cancels COD with reason", "outcome": "409 invalid_transition" },
+            { "from": "PLACED", "event": "staff cancels ONLINE", "outcome": "409 invalid_transition" },
+            { "from": "PLACED", "event": "staff cancels COD without reason", "outcome": "400" }
+          ]
+        }
+      },
+      "cases": [
+        "Staff cancels a PLACED, CONFIRMED or PACKING COD order with a reason: stock comes back with one CANCEL_RESTOCK carrying the actor, the voucher use is given back",
+        "a missing or blank reason is 400; SHIPPING and online orders are 409"
+      ]
+    },
+    {
+      "id": "AC06",
+      "traits": ["business-rule"],
+      "layers": ["unit", "service-contract"],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "each confirm, start-packing and cancel writes one audit row with the actor, before and after status and reason, and one STAFF history row"
+      ]
+    },
+    {
+      "id": "AC07",
+      "traits": ["business-rule", "multi-condition"],
+      "layers": ["unit", "service-contract"],
+      "techniques": ["decision-table"],
+      "techniqueChecks": {
+        "decision-table": {
+          "conditions": ["statusWhenLocked", "requested"],
+          "rules": [
+            { "when": { "statusWhenLocked": "PLACED", "requested": "cancel" }, "outcome": "first cancel wins, side effects once" },
+            { "when": { "statusWhenLocked": "CANCELLED", "requested": "cancel" }, "outcome": "409, no side effect" },
+            { "when": { "statusWhenLocked": "CANCELLED", "requested": "confirm" }, "outcome": "409, no side effect" },
+            { "when": { "statusWhenLocked": "CONFIRMED", "requested": "cancel" }, "outcome": "cancel after confirm succeeds once" }
+          ]
+        }
+      },
+      "cases": [
+        "a status changed by a concurrent request makes this one 409 with no side effect",
+        "two concurrent cancels, or a confirm racing a cancel, change the order once and return stock and voucher once"
+      ]
+    },
+    {
+      "id": "AC08",
+      "traits": ["endpoint-change", "business-rule"],
+      "layers": ["unit", "service-contract"],
+      "techniques": ["equivalence-partition"],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": ["Staff", "Admin"],
+          "invalid": ["Customer", "no token"]
+        }
+      },
+      "cases": [
+        "Staff has OPERATIONS_ORDER_VIEW and OPERATIONS_ORDER_MANAGE and Admin has every permission",
+        "a Customer is 403 and no token is 401 on every admin order route"
+      ]
+    }
+  ]
+}

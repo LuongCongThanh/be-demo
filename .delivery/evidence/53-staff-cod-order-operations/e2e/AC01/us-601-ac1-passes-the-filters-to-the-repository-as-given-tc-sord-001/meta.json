@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "US-601 AC1: passes the filters to the repository as given [TC-SORD-001]",
+  "title": "US-601 AC1: passes the filters to the repository as given [TC-SORD-001]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-22T04:15:34.181Z"
+}

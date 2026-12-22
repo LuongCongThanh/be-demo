@@ -1,0 +1,54 @@
+import type { BuyerOrderDetail } from '#src/modules/checkout/models/buyer-order.model.js';
+import type { OrderStatus, PaymentMethod } from '#src/modules/checkout/models/checkout.model.js';
+import type { OrderActor, StaffOrderAction } from '#src/modules/checkout/models/order-transitions.js';
+
+/** Bộ lọc danh sách đơn của Quản lý shop (US-601 AC1). `from` gồm, `to` không gồm, theo `placed_at`. */
+export interface AdminOrderQuery {
+  page: number;
+  limit: number;
+  status?: OrderStatus;
+  paymentMethod?: PaymentMethod;
+  from?: Date;
+  to?: Date;
+  /** Mã đơn (không phân biệt hoa thường) hoặc số điện thoại liên hệ, khớp đúng. */
+  q?: string;
+  customerId?: string;
+}
+
+/** Dòng danh sách đã chốt: Mã đơn, thời điểm đặt, tên và SĐT Buyer, tổng, trạng thái, phương thức thanh toán. */
+export interface AdminOrderSummary {
+  id: string;
+  orderNumber: string;
+  placedAt: Date;
+  contactName: string;
+  contactPhone: string;
+  total: number;
+  status: OrderStatus;
+  paymentMethod: PaymentMethod;
+}
+
+/** Một dòng `order_status_histories` đã ghi. */
+export interface OrderStatusChange {
+  fromStatus: OrderStatus | null;
+  toStatus: OrderStatus;
+  transition: string;
+  actorType: OrderActor;
+  actorUserId: string | null;
+  reason: string | null;
+  createdAt: Date;
+}
+
+/** Đơn như `checkout` lưu: chi tiết bản chụp lúc đặt, chủ đơn và lịch sử trạng thái, cũ nhất trước. */
+export interface AdminOrderRecord extends BuyerOrderDetail {
+  id: string;
+  customerId: string | null;
+  statusHistory: OrderStatusChange[];
+}
+
+/** Chi tiết đơn cho back-office: lịch sử kèm họ tên người thực hiện, thao tác được phép và lịch sử Hoàn hàng COD. */
+export interface AdminOrderDetail extends Omit<AdminOrderRecord, 'statusHistory'> {
+  statusHistory: (OrderStatusChange & { actorName: string | null })[];
+  allowedActions: StaffOrderAction[];
+  /** Số đơn khác `RETURNED_TO_SENDER` cùng SĐT liên hệ (BR-ORD-11); `null` với đơn online. */
+  previousReturnedToSenderCount: number | null;
+}

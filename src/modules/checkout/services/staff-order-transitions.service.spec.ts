@@ -1,0 +1,173 @@
+import { describe, expect, it } from 'vitest';
+import { ConflictError, InvalidInputError, NotFoundError } from '#src/common/errors/business-errors.js';
+import type { Paginated } from '#src/common/pagination/paginate.js';
+import { AuditLog, type AuditEntry } from '#src/infrastructure/audit/audit-log.port.js';
+import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
+import type { InventoryService } from '#src/modules/inventory/services/inventory.service.js';
+import type { VoucherService } from '#src/modules/voucher/services/voucher.service.js';
+import type { AdminOrdersService } from '#src/modules/checkout/services/admin-orders.service.js';
+import { StaffOrderTransitionsService } from '#src/modules/checkout/services/staff-order-transitions.service.js';
+import { AdminOrderRepository } from '#src/modules/checkout/services/contracts/admin-order.repository.js';
+import type { AdminOrderDetail, AdminOrderRecord, AdminOrderSummary } from '#src/modules/checkout/models/admin-order.model.js';
+import type { LockedOrder, NewOrderStatusChange } from '#src/modules/checkout/models/buyer-order.model.js';
+
+const STAFF = 'staff-1';
+
+class FakeAdminOrders extends AdminOrderRepository {
+  orders = new Map<string, LockedOrder>();
+  changes: NewOrderStatusChange[] = [];
+  /** `true` mô phỏng request đồng thời đã đổi trạng thái giữa lúc khoá và lúc ghi. */
+  concurrentWinner = false;
+
+  findPage(): Promise<Paginated<AdminOrderSummary>> {
+    throw new Error('not used');
+  }
+  findById(): Promise<AdminOrderRecord | null> {
+    throw new Error('not used');
+  }
+  countOtherReturnedToSender(): Promise<number> {
+    throw new Error('not used');
+  }
+  async lockById(orderId: string): Promise<LockedOrder | null> {
+    return this.orders.get(orderId) ?? null;
+  }
+  async updateStatusIf(orderId: string, from: LockedOrder['status'], to: LockedOrder['status']): Promise<boolean> {
+    const order = this.orders.get(orderId);
+    if (this.concurrentWinner || !order || order.status !== from) return false;
+    this.orders.set(orderId, { ...order, status: to });
+    return true;
+  }
+  async addStatusChange(change: NewOrderStatusChange): Promise<void> {
+    this.changes.push(change);
+  }
+}
+
+class FakeAudit extends AuditLog {
+  entries: AuditEntry[] = [];
+  async record(entry: AuditEntry): Promise<void> {
+    this.entries.push(entry);
+  }
+}
+
+class InlineTransactionRunner extends TransactionRunner {
+  run<T>(work: () => Promise<T>): Promise<T> {
+    return work();
+  }
+}
+
+function setup() {
+  const orders = new FakeAdminOrders();
+  const audit = new FakeAudit();
+  const calls: string[] = [];
+  const inventory = { returnAwaitingDispatch: async (id: string, actor: string | null) => void calls.push(`stock:${id}:${actor}`) };
+  const vouchers = { releaseUsage: async (id: string) => void calls.push(`voucher:${id}`) };
+  const reads = { get: async (id: string) => ({ id, status: orders.orders.get(id)?.status }) as AdminOrderDetail };
+  const service = new StaffOrderTransitionsService(
+    orders,
+    inventory as unknown as InventoryService,
+    vouchers as unknown as VoucherService,
+    audit,
+    new InlineTransactionRunner(),
+    reads as unknown as AdminOrdersService,
+  );
+  return { orders, audit, calls, service };
+}
+
+describe('StaffOrderTransitionsService', () => {
+  it('T6, US-602 AC1: confirms a PLACED COD order and records history and audit without touching stock [TC-SORD-007]', async () => {
+    const { orders, audit, calls, service } = setup();
+    orders.orders.set('o1', { id: 'o1', status: 'PLACED', paymentMethod: 'COD' });
+
+    const detail = await service.change('o1', 'CONFIRM', { actorUserId: STAFF });
+
+    expect(detail.status).toBe('CONFIRMED');
+    expect(orders.changes).toEqual([
+      { orderId: 'o1', fromStatus: 'PLACED', toStatus: 'CONFIRMED', transition: 'T6', actorType: 'STAFF', actorUserId: STAFF, reason: null },
+    ]);
+    expect(audit.entries).toEqual([
+      {
+        actorUserId: STAFF,
+        action: 'order.confirm',
+        entityType: 'order',
+        entityId: 'o1',
+        before: { status: 'PLACED' },
+        after: { status: 'CONFIRMED' },
+      },
+    ]);
+    expect(calls).toEqual([]);
+  });
+
+  it('T9, US-604 AC1: cancelling a PACKING COD order returns stock with the actor and the voucher use, with the reason [TC-SORD-006]', async () => {
+    const { orders, audit, calls, service } = setup();
+    orders.orders.set('o1', { id: 'o1', status: 'PACKING', paymentMethod: 'COD' });
+
+    await service.change('o1', 'CANCEL', { actorUserId: STAFF, reason: 'Buyer asked' });
+
+    expect(calls).toEqual([`stock:o1:${STAFF}`, 'voucher:o1']);
+    expect(orders.changes[0]).toMatchObject({ transition: 'T9', toStatus: 'CANCELLED', reason: 'Buyer asked' });
+    expect(audit.entries[0]).toMatchObject({
+      action: 'order.cancel',
+      before: { status: 'PACKING' },
+      after: { status: 'CANCELLED' },
+      reason: 'Buyer asked',
+    });
+  });
+
+  it('T8: a wrong status or an online order is 409 invalid_transition with no side effect [TC-SORD-003]', async () => {
+    const { orders, audit, calls, service } = setup();
+    orders.orders.set('placed', { id: 'placed', status: 'PLACED', paymentMethod: 'COD' });
+    orders.orders.set('online', { id: 'online', status: 'PLACED', paymentMethod: 'ONLINE' });
+
+    for (const [id, action] of [
+      ['placed', 'START_PACKING'],
+      ['online', 'CONFIRM'],
+    ] as const) {
+      const error = await service.change(id, action, { actorUserId: STAFF }).catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(ConflictError);
+      expect((error as ConflictError).code).toBe('invalid_transition');
+    }
+    expect([orders.changes, audit.entries, calls]).toEqual([[], [], []]);
+  });
+
+  it('an unknown order is 404 Order not found [TC-SORD-003]', async () => {
+    const { service } = setup();
+    await expect(service.change('missing', 'CONFIRM', { actorUserId: STAFF })).rejects.toEqual(new NotFoundError('Order not found'));
+  });
+
+  it('BR-INV-07, BR-VCH-08: a status changed by a concurrent request makes this one 409 with no side effect [TC-SORD-008]', async () => {
+    const { orders, audit, calls, service } = setup();
+    orders.orders.set('o1', { id: 'o1', status: 'PLACED', paymentMethod: 'COD' });
+    orders.concurrentWinner = true;
+
+    await expect(service.change('o1', 'CANCEL', { actorUserId: STAFF, reason: 'x' })).rejects.toBeInstanceOf(ConflictError);
+    expect([orders.changes, audit.entries, calls]).toEqual([[], [], []]);
+  });
+
+  it('US-602 AC2: a bulk confirm reports each order on its own and does not stop at a failing one [TC-SORD-004]', async () => {
+    const { orders, service } = setup();
+    orders.orders.set('a', { id: 'a', status: 'PLACED', paymentMethod: 'COD' });
+    orders.orders.set('b', { id: 'b', status: 'CONFIRMED', paymentMethod: 'COD' });
+    orders.orders.set('c', { id: 'c', status: 'PLACED', paymentMethod: 'COD' });
+
+    const results = await service.changeMany(['a', 'b', 'missing', 'c'], 'CONFIRM', { actorUserId: STAFF });
+
+    expect(results.map(({ orderId, ok }) => [orderId, ok])).toEqual([
+      ['a', true],
+      ['b', false],
+      ['missing', false],
+      ['c', true],
+    ]);
+    expect(results[0]).toEqual({ orderId: 'a', ok: true, status: 'CONFIRMED' });
+    expect(results[1]).toMatchObject({ ok: false, error: expect.any(ConflictError) });
+    expect(results[2]).toMatchObject({ ok: false, error: expect.any(NotFoundError) });
+  });
+
+  it('US-602 AC2: an error other than not found or invalid transition fails the whole bulk request [TC-SORD-004]', async () => {
+    const { orders, service } = setup();
+    orders.lockById = async () => {
+      throw new InvalidInputError('unexpected');
+    };
+
+    await expect(service.changeMany(['a'], 'CONFIRM', { actorUserId: STAFF })).rejects.toBeInstanceOf(InvalidInputError);
+  });
+});

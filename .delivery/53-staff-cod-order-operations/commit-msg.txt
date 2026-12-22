@@ -1,0 +1,15 @@
+feat(checkout): staff list, confirm, pack and cancel COD orders on the back-office (53)
+
+- GET /admin/orders lists orders newest first and filters by status, payment method, placement
+  window, order number or phone and customer [AC01]
+- GET /admin/orders/:id shows the order with its status history, actor names, the actions the
+  caller may take and, for COD, the returned-to-sender count of its phone [AC02, AC04]
+- Staff and Admin confirm (T6), start packing (T8) one order or up to 100 in one request, each
+  order with its own result; a wrong status or an online order is 409 invalid_transition [AC03]
+- Staff cancel (T7, T9) needs a reason, returns awaiting dispatch stock with the Staff on the
+  CANCEL_RESTOCK movement and the voucher use, once even under concurrent requests [AC05, AC07]
+- every staff transition writes a status history row and an audit entry [AC06]
+- new permissions OPERATIONS_ORDER_VIEW and OPERATIONS_ORDER_MANAGE for Staff and Admin [AC08]
+- tests: unit (transition table, services, permissions, inventory), e2e admin orders, race
+- docs: ordering, inventory, API errors, module call direction, traceability row code, OpenAPI;
+  spec, plan, report, state, evidence

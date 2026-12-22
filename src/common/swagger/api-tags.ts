@@ -76,6 +76,11 @@ export const API_TAGS = {
     description:
       'Back-office customer accounts — list, search, view (needs ADMINISTRATION_CUSTOMER_ACCOUNT_VIEW), disable and enable (needs ADMINISTRATION_CUSTOMER_ACCOUNT_MANAGE)',
   },
+  ADMIN_ORDERS: {
+    name: 'Orders',
+    description:
+      'Back-office order list and detail, confirm, start packing and cancel COD orders one by one or in bulk (needs OPERATIONS_ORDER_VIEW to read, OPERATIONS_ORDER_MANAGE to change)',
+  },
   ADMIN_INVENTORY: {
     name: 'Inventory',
     description:

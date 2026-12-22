@@ -92,8 +92,9 @@ export class InventoryService {
    * Trả Hàng chờ xuất của đơn về Tồn kho khi đơn bị huỷ trước Đang giao (BR-INV-07): mỗi Biến thể cộng lại số chờ
    * xuất và ghi một movement `CANCEL_RESTOCK` gắn đơn (BR-INV-09), rồi xoá Hàng chờ xuất. Khoá các dòng tồn theo
    * `variant_id` tăng dần. Đơn không còn Hàng chờ xuất thì không làm gì, nên gọi lặp chỉ trả hàng một lần.
+   * `actorUserId`: Quản lý shop huỷ đơn (ghi vào movement); Khách hàng tự huỷ để `null`.
    */
-  async returnAwaitingDispatch(orderId: string): Promise<void> {
+  async returnAwaitingDispatch(orderId: string, actorUserId: string | null = null): Promise<void> {
     await this.transactionRunner.run(async () => {
       const lines = await this.inventory.findAwaitingDispatch(orderId);
       if (lines.length === 0) return;
@@ -111,7 +112,7 @@ export class InventoryService {
           variantId: line.variantId,
           type: 'CANCEL_RESTOCK',
           orderId,
-          actorUserId: null,
+          actorUserId,
           reason: null,
           note: null,
           quantityDelta: line.quantity,

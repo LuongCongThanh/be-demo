@@ -56,3 +56,12 @@
 - Evidence map keyed by TC ids collected 0 rows; keys must be full test titles. Fix: generate
   the map from the runner's JSON titles.
 - Commit header near 90 chars: git-flow keeps 10 chars for the squash suffix. Fix: aim ≤ 80.
+
+## 53-staff-cod-order-operations (2026-12-22, full, 2 slices)
+- be_demo_test still held Ticket 30's draft migration `20261222100000_order_cancellation`, so
+  `20261221140000` failed half-applied; fixed on `*_test` only with user approval. Fix: a squash
+  that drops a branch migration should say so in the PR, as for 30's renames.
+- pre-commit failed on 96 staged paths: lint-staged runs without `--max-arg-length`, so the
+  Windows command line (8191) overflowed; the ticket commit was split in three. Fix: add
+  `--max-arg-length 7000` to `.husky/pre-commit` (needs its own chore PR).
+- First evidence map used TC ids again (0 rows). Fix: generate it from the runner JSON at plan time.
