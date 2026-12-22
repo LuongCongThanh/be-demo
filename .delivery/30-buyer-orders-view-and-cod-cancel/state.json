@@ -1,6 +1,6 @@
 {
   "key": "30-buyer-orders-view-and-cod-cancel",
-  "url": "docs/supporting/plan/tasks/todo/30-buyer-orders-view-and-cod-cancel.md",
+  "url": "docs/supporting/plan/tasks/done/30-buyer-orders-view-and-cod-cancel.md",
   "title": "Khách hàng xem đơn và huỷ đơn COD",
   "type": "story",
   "branch": "feature/30-buyer-orders-view-and-cod-cancel",
@@ -8,7 +8,7 @@
   "sources": {
     "ticket": {
       "kind": "markdown",
-      "ref": "docs/supporting/plan/tasks/todo/30-buyer-orders-view-and-cod-cancel.md",
+      "ref": "docs/supporting/plan/tasks/done/30-buyer-orders-view-and-cod-cancel.md",
       "version": "09e1ca4f220a986f169c1a06843c0a027204073e48b8c1db5616b07306a58d50",
       "snapshot": ".delivery/30-buyer-orders-view-and-cod-cancel/sources/ticket-09e1ca4f220a986f169c1a06843c0a027204073e48b8c1db5616b07306a58d50.md"
     },

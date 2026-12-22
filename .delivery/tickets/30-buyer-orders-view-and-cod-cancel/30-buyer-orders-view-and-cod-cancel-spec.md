@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [30](../../../docs/supporting/plan/tasks/todo/30-buyer-orders-view-and-cod-cancel.md) (gộp 31) |
+| Ticket | [30](../../../docs/supporting/plan/tasks/done/30-buyer-orders-view-and-cod-cancel.md) (gộp 31) |
 | Linked docs | business/05 §3 (T7); BR-ORD-02/05, BR-INV-07/09, BR-VCH-08; US-402, US-403; modules/ordering.md §3–5; 11-database §4 (`voucher_usages`, `order_status_histories`); ADR 0025, 0027 / — |
 | API contract | `docs/openapi/openapi.json` (repo tự sinh) |
 | External status | — |

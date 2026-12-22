@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [30](../../../docs/supporting/plan/tasks/todo/30-buyer-orders-view-and-cod-cancel.md) — Khách hàng xem đơn và huỷ đơn COD |
+| Ticket | [30](../../../docs/supporting/plan/tasks/done/30-buyer-orders-view-and-cod-cancel.md) — Khách hàng xem đơn và huỷ đơn COD |
 | Code | `feature/30-buyer-orders-view-and-cod-cancel` — commits: `git log --oneline --grep "(30)"` |
 | Date | 2026-12-22 |
 | Mode | full (slices S1, S2) |

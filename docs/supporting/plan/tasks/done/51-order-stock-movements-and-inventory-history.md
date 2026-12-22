@@ -109,4 +109,4 @@ Ticket 03 "Xử lý chỗ thiếu của Tier 1":
 
 Còn lại:
 
-- `CANCEL_RESTOCK`, `RETURN_RESTOCK`, `RETURN_TO_SENDER` có trong enum, chưa luồng nào ghi: [Ticket 30](../todo/30-buyer-orders-view-and-cod-cancel.md), [Ticket 34](../todo/34-returns-refunds.md).
+- `CANCEL_RESTOCK` do Khách hàng huỷ đơn COD ghi ([Ticket 30](30-buyer-orders-view-and-cod-cancel.md)); `RETURN_RESTOCK`, `RETURN_TO_SENDER` có trong enum, chưa luồng nào ghi: [Ticket 34](../todo/34-returns-refunds.md).

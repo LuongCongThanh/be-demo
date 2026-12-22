@@ -30,5 +30,5 @@ Bắt buộc tạo tài khoản (giảm tỉ lệ chuyển đổi, trái US-301)
 
 - Đã có: `orders.user_id` và `carts.user_id` nullable; Order lưu họ tên, số điện thoại và email liên hệ; Mã đơn `FS<YYMM>-` + 6 ký tự ngẫu nhiên (`newOrderNumber`).
 - Code làm khác: giỏ Khách vãng lai nhận diện bằng header `X-Cart-Session`, không phải cookie (Ticket 66).
-- Chưa có: phiên 30 phút sau khi đặt, tra cứu bằng Mã đơn + số điện thoại, gắn đơn vãng lai vào Tài khoản qua email đã xác thực. Theo dõi: [Ticket 30](../../supporting/plan/tasks/todo/30-buyer-orders-view-and-cod-cancel.md).
+- Không làm (bỏ theo [ADR 0027](./0027-customer-account-required-to-buy.md)): phiên 30 phút sau khi đặt, tra cứu bằng Mã đơn + số điện thoại, gắn đơn vãng lai vào Tài khoản qua email đã xác thực. [Ticket 30](../../supporting/plan/tasks/done/30-buyer-orders-view-and-cod-cancel.md) chỉ giao phần Khách hàng xem và huỷ đơn của mình.
 - (Ghi chú 2026-12-09: Thay hẳn bởi [ADR 0027](./0027-customer-account-required-to-buy.md). Phần đã có trong code được gỡ theo [Ticket 105](../../supporting/plan/tasks/done/105-remove-guest-checkout.md); phần chưa có không làm nữa.)

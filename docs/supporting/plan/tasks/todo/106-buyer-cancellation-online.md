@@ -12,7 +12,7 @@ blocked-by:
 
 **Blocked by:** 29-online-payment, 30-buyer-orders-view-and-cod-cancel
 
-**Nguồn:** tách từ [Ticket 30 (gộp 31)](30-buyer-orders-view-and-cod-cancel.md) ngày 2026-12-09 ([map lát cắt COD](../../initiatives/five-day-cod-slice/map.md), quyết định 10). Ticket 31 giữ phần huỷ đơn COD để làm trước, không chờ thanh toán online.
+**Nguồn:** tách từ [Ticket 30 (gộp 31)](../done/30-buyer-orders-view-and-cod-cancel.md) ngày 2026-12-09 ([map lát cắt COD](../../initiatives/five-day-cod-slice/map.md), quyết định 10). Ticket 31 giữ phần huỷ đơn COD để làm trước, không chờ thanh toán online.
 
 **What to build:** Khách hàng huỷ đơn thanh toán online hợp lệ trước Đang đóng gói, dùng lại luật huỷ của Ticket 31 và thêm phần tiền.
 
