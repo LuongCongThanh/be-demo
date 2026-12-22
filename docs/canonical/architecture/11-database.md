@@ -171,21 +171,20 @@ Ký hiệu: **PK**, **FK**, **UK** (unique), **NN** (not null), **IX** (index).
 
 Một dòng cho mỗi Tài khoản: Khách hàng, Staff hoặc Admin (`business/02` §1). Mỗi email chỉ thuộc một Tài khoản.
 
-| Cột                    | Kiểu                               | Ràng buộc         | Ghi chú                                                                                      |
-| ---------------------- | ---------------------------------- | ----------------- | -------------------------------------------------------------------------------------------- |
-| id                     | uuid                               | PK                |                                                                                              |
-| role                   | enum `CUSTOMER`/`STAFF`/`ADMIN`    | NN                | ADR 0005. `GUEST` không có dòng                                                              |
-| email                  | citext                             | UK, NN            | so khớp không phân biệt hoa thường                                                           |
-| email_verified_at      | timestamptz                        |                   |                                                                                              |
-| password_hash          | text                               |                   | null khi chưa đặt mật khẩu/Google mới; Google cũ giữ theo 104 nếu không rõ nguồn gốc hash    |
-| full_name              | text                               |                   | Khách hàng mới bắt buộc; Staff chưa đặt tên cho phép null (97)                               |
-| phone                  | text                               |                   |                                                                                              |
-| locale                 | enum `vi`/`en`                     | NN, default `vi`  | BR-NTF-02, US-505                                                                            |
-| status                 | enum `PENDING`/`ACTIVE`/`DISABLED` | NN                | PENDING ở 96/104; Đã ẩn danh bổ sung bởi 114                                                 |
-| session_version        | int                                | NN, default 0     | tăng khi vô hiệu hoá/đổi mật khẩu → mọi phiên mất hiệu lực ngay (`business/02` §4, ADR 0005) |
-| marketing_opt_in       | boolean                            | NN, default false | CMP-03 (bằng chứng ở `consents`)                                                             |
-| anonymized_at          | timestamptz                        |                   | CMP-05                                                                                       |
-| created_at, updated_at | timestamptz                        | NN                |                                                                                              |
+| Cột                    | Kiểu                               | Ràng buộc        | Ghi chú                                                                                      |
+| ---------------------- | ---------------------------------- | ---------------- | -------------------------------------------------------------------------------------------- |
+| id                     | uuid                               | PK               |                                                                                              |
+| role                   | enum `CUSTOMER`/`STAFF`/`ADMIN`    | NN               | ADR 0005. `GUEST` không có dòng                                                              |
+| email                  | citext                             | UK, NN           | so khớp không phân biệt hoa thường                                                           |
+| email_verified_at      | timestamptz                        |                  |                                                                                              |
+| password_hash          | text                               |                  | null khi chưa đặt mật khẩu/Google mới; Google cũ giữ theo 104 nếu không rõ nguồn gốc hash    |
+| full_name              | text                               |                  | Khách hàng mới bắt buộc; Staff chưa đặt tên cho phép null (97)                               |
+| phone                  | text                               |                  |                                                                                              |
+| locale                 | enum `vi`/`en`                     | NN, default `vi` | BR-NTF-02, US-505                                                                            |
+| status                 | enum `PENDING`/`ACTIVE`/`DISABLED` | NN               | PENDING ở 96/104; Đã ẩn danh bổ sung bởi 114                                                 |
+| session_version        | int                                | NN, default 0    | tăng khi vô hiệu hoá/đổi mật khẩu → mọi phiên mất hiệu lực ngay (`business/02` §4, ADR 0005) |
+| anonymized_at          | timestamptz                        |                  | CMP-05                                                                                       |
+| created_at, updated_at | timestamptz                        | NN               |                                                                                              |
 
 #### `user_auth_providers`
 
@@ -937,6 +936,8 @@ CMP-01..03.
 CHECK ít nhất một trong `user_id`/`order_id`. Dòng mới gắn với Tài khoản và chỉ ghi qua `signup` hoặc `account`; không xin đồng ý ở checkout (CMP-01, ADR 0027). `order_id` chỉ giữ bằng chứng lịch sử, không dùng cho luồng mới; kênh `checkout` đã bỏ (Ticket 105, migration `20261221130000_account_only_checkout`, chưa từng có dòng nào). Chỉ thêm, không sửa — đổi ý là một dòng mới (CMP-02, CMP-03). `policy_version` là `PRIVACY_POLICY_VERSION` đang hiệu lực lúc Backend ghi (ADR 0030), không tự gán lại sau đó. 103 triển khai bảng/interface do compliance sở hữu; 98/112 dùng lại. Bù đồng ý sau khi kiểm link/Google dùng `channel=account`, đăng ký mới dùng `signup` (ADR 0026).
 
 Đã có từ Ticket 103 (migration `20261209130000_consents`): enum Prisma `ConsentPurpose` (`DATA_PROCESSING`, `MARKETING_EMAIL`) và `ConsentChannel` (`SIGNUP`, `ACCOUNT`; `CHECKOUT` bỏ ở Ticket 105) viết hoa như các enum khác; CHECK `consents_subject_check`; index `(user_id, purpose, created_at DESC)` để đọc quyết định mới nhất và `(order_id)`. Chưa ghi `ip_hmac` (luôn `null`, chưa có secret HMAC). Bằng chứng còn hiệu lực là dòng mới nhất của mục đích đó (`created_at DESC, id DESC`) có `granted=true`.
+
+Lựa chọn email marketing (CMP-03, Ticket 112) chỉ lưu ở đây, dòng `marketing_email`: `users` không có cột cờ marketing. Lựa chọn hiện tại là dòng mới nhất; chưa có dòng nào nghĩa là Khách hàng chưa chọn.
 
 #### `data_erasure_requests`
 

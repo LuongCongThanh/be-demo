@@ -2329,6 +2329,11 @@
             ],
             "example": "vi",
             "type": "string"
+          },
+          "marketingConsent": {
+            "description": "Separate, optional marketing email choice (CMP-03), stored only when the account has no choice yet; an earlier choice is never overwritten",
+            "example": false,
+            "type": "boolean"
           }
         },
         "required": [
@@ -2657,6 +2662,26 @@
         "required": [
           "accessToken",
           "user"
+        ],
+        "type": "object"
+      },
+      "MarketingConsentResponseDto": {
+        "properties": {
+          "decidedAt": {
+            "description": "When the latest choice was recorded; null when never chosen",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "granted": {
+            "description": "Latest choice; null when the customer has never chosen",
+            "nullable": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "granted",
+          "decidedAt"
         ],
         "type": "object"
       },
@@ -3786,6 +3811,11 @@
             ],
             "example": "vi",
             "type": "string"
+          },
+          "marketingConsent": {
+            "description": "Separate, optional marketing email choice (never pre-ticked, CMP-03); omit when the buyer did not answer",
+            "example": false,
+            "type": "boolean"
           }
         },
         "required": [
@@ -5006,6 +5036,19 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "UpdateMarketingConsentDto": {
+        "properties": {
+          "granted": {
+            "description": "true to receive marketing emails, false to refuse or withdraw",
+            "example": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "granted"
+        ],
         "type": "object"
       },
       "UpdateMeDto": {
@@ -16567,6 +16610,138 @@
         ]
       }
     },
+    "/api/v1/me/consents/marketing-email": {
+      "get": {
+        "operationId": "MeMarketingConsentController_get_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketingConsentResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read the current marketing email choice; null when the customer has never chosen",
+        "tags": [
+          "Storefront — Consents"
+        ]
+      },
+      "patch": {
+        "operationId": "MeMarketingConsentController_change_v1",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMarketingConsentDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketingConsentResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Give, change or withdraw the marketing email choice; each change stores a new consent record, the same value stores none",
+        "tags": [
+          "Storefront — Consents"
+        ]
+      }
+    },
     "/api/v1/me/orders": {
       "get": {
         "operationId": "BuyerOrdersController_list_v1",
@@ -17554,6 +17729,10 @@
     {
       "description": "Who opened a customer or order detail or searched by phone, and when; phone searches keep only an HMAC (needs ADMINISTRATION_DATA_ACCESS_LOG_VIEW)",
       "name": "Admin CMS — Data access logs"
+    },
+    {
+      "description": "Signed-in customer's marketing email choice: read, give, change or withdraw; every change is kept as consent evidence",
+      "name": "Storefront — Consents"
     },
     {
       "description": "Liveness/readiness probes — public, readiness depends on Postgres only",

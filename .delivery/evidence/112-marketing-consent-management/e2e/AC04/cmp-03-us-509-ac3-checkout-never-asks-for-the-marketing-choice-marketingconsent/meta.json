@@ -1,0 +1,11 @@
+{
+  "ac": "AC04",
+  "test": "CMP-03, US-509 AC3: checkout never asks for the marketing choice: marketingConsent on quote or COD is 400 and stores no consent [TC-MKT-011]",
+  "title": "CMP-03, US-509 AC3: checkout never asks for the marketing choice: marketingConsent on quote or COD is 400 and stores no consent [TC-MKT-011]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-22T09:01:28.842Z"
+}

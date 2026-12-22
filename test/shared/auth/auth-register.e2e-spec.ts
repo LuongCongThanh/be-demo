@@ -159,6 +159,63 @@ describe('Auth — POST /auth/register and /auth/resend-activation (e2e)', () =>
     expect(mail.sent).toEqual([]);
   });
 
+  describe('the marketing email choice (CMP-03, US-509 AC1)', () => {
+    const marketingOf = (email: string) => prisma.consent.findMany({ where: { user: { email }, purpose: 'MARKETING_EMAIL' } });
+
+    it('CMP-03, US-509 AC1: marketingConsent=true is stored as its own MARKETING_EMAIL row next to the data-processing consent [TC-MKT-001]', async () => {
+      const email = uniqueEmail('mkt-yes');
+
+      const res = await register(payload(email, { marketingConsent: true })).expect(202);
+
+      expect(res.body).toEqual(REGISTER_BODY);
+      const consents = await prisma.consent.findMany({ where: { user: { email } }, orderBy: { purpose: 'asc' } });
+      expect(consents).toEqual([
+        expect.objectContaining({ purpose: 'DATA_PROCESSING', granted: true, channel: 'SIGNUP' }),
+        expect.objectContaining({ purpose: 'MARKETING_EMAIL', granted: true, channel: 'SIGNUP', orderId: null }),
+      ]);
+    });
+
+    it('CMP-03, US-509 AC1: without the field, or for an email that already has an account, stores no marketing row and keeps the 202 [TC-MKT-002]', async () => {
+      const fresh = uniqueEmail('mkt-none');
+      const pending = await createTestUser(prisma, {
+        emailDomain: TEST_EMAIL_DOMAIN,
+        emailSuffix: 'mkt-pending',
+        status: 'PENDING',
+        passwordHash: null,
+      });
+      const active = await createTestUser(prisma, { emailDomain: TEST_EMAIL_DOMAIN, emailSuffix: 'mkt-active' });
+
+      await register(payload(fresh)).expect(202);
+      for (const user of [pending, active]) {
+        expect((await register(payload(user.email, { marketingConsent: true })).expect(202)).body).toEqual(REGISTER_BODY);
+      }
+
+      expect(await prisma.user.count({ where: { email: fresh } })).toBe(1);
+      for (const email of [fresh, pending.email, active.email]) expect(await marketingOf(email)).toEqual([]);
+    });
+
+    it.each([
+      ['a policyVersion next to the choice', { marketingConsent: true, policyVersion: '2026-12-01' }],
+      ['a null choice', { marketingConsent: null }],
+      ['a non-boolean choice', { marketingConsent: 'yes' }],
+    ])('CMP-03, US-509 AC1: rejects %s with 400 and creates no account or consent [TC-MKT-005]', async (_label, overrides) => {
+      const email = uniqueEmail('mkt-invalid');
+
+      await register(payload(email, overrides)).expect(400);
+
+      expect(await prisma.user.count({ where: { email } })).toBe(0);
+      expect(mail.sent).toEqual([]);
+    });
+
+    it('CMP-03, US-509 AC1: marketingConsent=false is stored as a refusal with the configured PRIVACY_POLICY_VERSION [TC-MKT-006]', async () => {
+      const email = uniqueEmail('mkt-no');
+
+      await register(payload(email, { marketingConsent: false })).expect(202);
+
+      expect(await marketingOf(email)).toEqual([expect.objectContaining({ granted: false, policyVersion, channel: 'SIGNUP' })]);
+    });
+  });
+
   it('BR-AUTH-11: resend-activation mails a new link only to a PENDING Customer, with the same response for every email', async () => {
     const email = uniqueEmail('resend');
     await register(payload(email)).expect(202);

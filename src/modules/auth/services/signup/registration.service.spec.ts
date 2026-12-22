@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ConflictError, InvalidInputError } from '#src/common/errors/business-errors.js';
 import { RegistrationService, type RegisterInput } from '#src/modules/auth/services/signup/registration.service.js';
 import { GENERIC_RESEND_ACTIVATION_MESSAGE, REGISTER_MESSAGE } from '#src/modules/auth/models/auth-rules.js';
+import { InMemoryConsentEvidence } from '#src/modules/auth/testing/in-memory-consent-evidence.js';
 
 const LINK = 'https://shop.local/set-password?token=raw';
 
@@ -15,9 +16,7 @@ function setup(existing: Record<string, unknown> | null = null) {
     findByEmail: vi.fn().mockResolvedValue(existing),
     createPendingCustomer: vi.fn().mockImplementation(async () => (steps.push('create'), account({ emailLocale: 'vi' }))),
   };
-  const consents = {
-    recordDataProcessingConsent: vi.fn().mockImplementation(async () => void steps.push('consent')),
-  };
+  const consents = new InMemoryConsentEvidence(steps);
   const emailLinks = {
     issueSetPasswordLink: vi.fn().mockImplementation(async () => (steps.push('link'), LINK)),
     tryIssueSetPasswordLink: vi.fn().mockImplementation(async () => (steps.push('link'), LINK)),
@@ -28,7 +27,7 @@ function setup(existing: Record<string, unknown> | null = null) {
     sendSignupAttempt: vi.fn().mockImplementation(async () => void steps.push('mail')),
   };
   const transactionRunner = { run: vi.fn(async <T>(work: () => Promise<T>) => (steps.push('tx'), work().finally(() => steps.push('commit')))) };
-  const service = new RegistrationService(accounts as never, consents as never, emailLinks as never, mailSender as never, transactionRunner as never);
+  const service = new RegistrationService(accounts as never, consents, emailLinks as never, mailSender as never, transactionRunner as never);
   return { service, steps, accounts, consents, emailLinks, mailSender };
 }
 
@@ -50,11 +49,43 @@ describe('RegistrationService.register', () => {
 
     await expect(h.service.register(input)).resolves.toEqual({ message: REGISTER_MESSAGE });
 
-    expect(h.steps).toEqual(['tx', 'create', 'consent', 'link', 'commit', 'mail']);
+    expect(h.steps).toEqual(['tx', 'create', 'consent-SIGNUP', 'link', 'commit', 'mail']);
     expect(h.accounts.createPendingCustomer).toHaveBeenCalledWith({ email: 'a@x.local', fullName: 'A', locale: 'vi' });
-    expect(h.consents.recordDataProcessingConsent).toHaveBeenCalledWith('u1', 'SIGNUP');
+    expect(h.consents.rows).toEqual([{ accountId: 'u1', purpose: 'DATA_PROCESSING', granted: true, channel: 'SIGNUP' }]);
     expect(h.emailLinks.issueSetPasswordLink).toHaveBeenCalledWith('u1', 'ACTIVATION');
     expect(h.mailSender.sendActivationLink).toHaveBeenCalledWith('a@x.local', LINK, 'vi');
+  });
+
+  it.each([true, false])(
+    'CMP-03, US-509 AC1: new email with marketingConsent=%s: records one separate SIGNUP marketing choice in the same transaction',
+    async (choice) => {
+      const h = setup();
+
+      await expect(h.service.register({ ...input, marketingConsent: choice })).resolves.toEqual({ message: REGISTER_MESSAGE });
+
+      expect(h.consents.marketingOf('u1')).toEqual([{ accountId: 'u1', purpose: 'MARKETING_EMAIL', granted: choice, channel: 'SIGNUP' }]);
+      expect(h.steps).toEqual(['tx', 'create', 'consent-SIGNUP', `marketing-${choice}-SIGNUP`, 'link', 'commit', 'mail']);
+    },
+  );
+
+  it('CMP-03, US-509 AC1: new email without marketingConsent: creates the account and records no marketing choice', async () => {
+    const h = setup();
+
+    await expect(h.service.register(input)).resolves.toEqual({ message: REGISTER_MESSAGE });
+
+    expect(h.accounts.createPendingCustomer).toHaveBeenCalledTimes(1);
+    expect(h.consents.marketingOf('u1')).toEqual([]);
+  });
+
+  it.each([
+    ['a PENDING Customer', account()],
+    ['an ACTIVE Customer', account({ status: 'ACTIVE' })],
+  ])('CMP-03, US-509 AC1: existing email (%s) with marketingConsent: records no marketing choice, same response', async (_label, existing) => {
+    const h = setup(existing);
+
+    await expect(h.service.register({ ...input, marketingConsent: true })).resolves.toEqual({ message: REGISTER_MESSAGE });
+
+    expect(h.consents.rows).toEqual([]);
   });
 
   it('existing PENDING Customer: only replaces the link, in the account language, without profile or consent writes', async () => {
@@ -63,7 +94,7 @@ describe('RegistrationService.register', () => {
     await expect(h.service.register({ ...input, fullName: 'Other', locale: 'vi' })).resolves.toEqual({ message: REGISTER_MESSAGE });
 
     expect(h.accounts.createPendingCustomer).not.toHaveBeenCalled();
-    expect(h.consents.recordDataProcessingConsent).not.toHaveBeenCalled();
+    expect(h.consents.rows).toEqual([]);
     expect(h.mailSender.sendActivationLink).toHaveBeenCalledWith('a@x.local', LINK, 'en');
   });
 
@@ -78,7 +109,7 @@ describe('RegistrationService.register', () => {
 
     expect(h.emailLinks.issueSetPasswordLink).not.toHaveBeenCalled();
     expect(h.emailLinks.tryIssueSetPasswordLink).not.toHaveBeenCalled();
-    expect(h.consents.recordDataProcessingConsent).not.toHaveBeenCalled();
+    expect(h.consents.rows).toEqual([]);
     expect(h.mailSender.sendSignupAttempt).toHaveBeenCalledWith('a@x.local', url, locale);
   });
 
@@ -89,13 +120,13 @@ describe('RegistrationService.register', () => {
 
     await expect(h.service.register(input)).resolves.toEqual({ message: REGISTER_MESSAGE });
 
-    expect(h.consents.recordDataProcessingConsent).not.toHaveBeenCalled();
+    expect(h.consents.rows).toEqual([]);
     expect(h.mailSender.sendActivationLink).toHaveBeenCalledTimes(1);
   });
 
   it('rethrows errors other than the email conflict', async () => {
     const h = setup();
-    h.consents.recordDataProcessingConsent.mockRejectedValue(new Error('db down'));
+    h.consents.failNextWrite = new Error('db down');
 
     await expect(h.service.register(input)).rejects.toThrow('db down');
     expect(h.mailSender.sendActivationLink).not.toHaveBeenCalled();
@@ -117,7 +148,7 @@ describe('RegistrationService.resendActivation', () => {
 
     expect(h.emailLinks.tryIssueSetPasswordLink).toHaveBeenCalledWith('u1', 'ACTIVATION', 'a@x.local');
     expect(h.mailSender.sendActivationLink).toHaveBeenCalledWith('a@x.local', LINK, 'en');
-    expect(h.consents.recordDataProcessingConsent).not.toHaveBeenCalled();
+    expect(h.consents.rows).toEqual([]);
   });
 
   it.each([

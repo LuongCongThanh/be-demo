@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "CMP-03, US-509 AC1: marketingConsent=false is stored as a refusal with the configured PRIVACY_POLICY_VERSION [TC-MKT-006]",
+  "title": "CMP-03, US-509 AC1: marketingConsent=false is stored as a refusal with the configured PRIVACY_POLICY_VERSION [TC-MKT-006]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-22T09:01:28.842Z"
+}

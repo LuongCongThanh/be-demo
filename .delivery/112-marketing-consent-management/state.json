@@ -1,0 +1,141 @@
+{
+  "key": "112-marketing-consent-management",
+  "url": "docs/supporting/plan/tasks/todo/112-marketing-consent-management.md",
+  "title": "Hoàn thiện lựa chọn email marketing",
+  "type": "story",
+  "branch": "feature/112-marketing-consent-management",
+  "phase": "publish",
+  "deliveryTarget": "pr",
+  "pushMode": "one-commit",
+  "gates": {
+    "g1": "2026-12-22",
+    "g2": "2026-12-22"
+  },
+  "bug": null,
+  "slices": [
+    {
+      "id": "S1",
+      "acs": [
+        "AC01",
+        "AC03"
+      ],
+      "dependsOn": [],
+      "status": "done",
+      "startedAt": "2026-12-22T08:23:51Z",
+      "handoff": "Port ConsentEvidence + AdministrationService + ConsentService: hasMarketingDecision(userId), recordMarketingChoice(userId, granted, channel) ghi MARKETING_EMAIL với PRIVACY_POLICY_VERSION. register/google nhận marketingConsent? (ValidateIf != undefined + IsBoolean: null -> 400). Register chỉ ghi SIGNUP khi tạo mới; Google: tạo mới SIGNUP, Tài khoản đã có chưa chọn -> ACCOUNT, đã chọn giữ nguyên (recordMissingMarketingChoice trước issueLogin). S2: repo cần quyết định mới nhất kèm createdAt cho GET/PATCH."
+    },
+    {
+      "id": "S2",
+      "acs": [
+        "AC02",
+        "AC04",
+        "AC05"
+      ],
+      "dependsOn": [
+        "S1"
+      ],
+      "status": "done",
+      "startedAt": "2026-12-22T08:32:30Z",
+      "handoff": "GET/PATCH /me/consents/marketing-email (compliance/storefront, AuthorizeAccountType CUSTOMER, tag STOREFRONT_CONSENTS) -> ConsentService.getMarketingChoice/changeMarketingChoice; repo latestChoice trả {granted, decidedAt}; cùng giá trị không thêm dòng (Q5). Checkout từ chối marketingConsent (TC-MKT-011). OpenAPI sinh lại; docs 11-database/administration/auth/03-api cập nhật; traceability CMP-03 giữ Not assessed kèm đường dẫn test, PASS + SHA ghi ở bước ship."
+    }
+  ],
+  "sources": {
+    "ticket": {
+      "kind": "markdown",
+      "ref": "docs/supporting/plan/tasks/todo/112-marketing-consent-management.md",
+      "version": "55020c4bf601ca742b98b311126c8b25b2573a15a7712b5d5396862541bf28fe",
+      "snapshot": ".delivery/112-marketing-consent-management/sources/ticket-55020c4bf601ca742b98b311126c8b25b2573a15a7712b5d5396862541bf28fe.md"
+    },
+    "apiContract": null
+  },
+  "sinceRef": null,
+  "respecFrom": null,
+  "delta": null,
+  "userRequested": [],
+  "acceptedPreexisting": [],
+  "acceptedRedTests": [],
+  "notes": {
+    "review-r1": "S1 fake in-memory (InMemoryConsentRepository ở compliance/testing, InMemoryConsentEvidence ở auth/testing file riêng vì auth-test-fakes.ts vượt max-lines 200); P1 unit + P2 e2e thêm; S2 bỏ TC-MKT-012, AC05 -> step:script:e2e-contract-report; S3 spec chuyển sang test/storefront/administration; S4, S6 xong; OpenAPI không đổi. Lỗi quy trình: lỡ chạy git checkout -- src/modules/auth/testing/auth-test-fakes.ts (file trùng HEAD, chỉ mất 2 edit của chính agent; không ảnh hưởng file khác)."
+  },
+  "commits": [
+    {
+      "sha": "ae5521696bf28ef924e6c6aae744b9ef0dfe07b2",
+      "date": "2026-12-22T17:32:19+07:00"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "a4e83baa-1e11-4e6d-80f3-a7faf53929f8",
+      "agent": "claude",
+      "since": "2026-12-22T08:16:18.971Z"
+    },
+    {
+      "id": "af826609-fa9c-46f3-a178-fdc9083d8b9c",
+      "agent": "claude",
+      "since": "2026-12-22T10:31:43.592Z"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "spec",
+      "to": "plan",
+      "at": "2026-12-22T08:16:18.971Z"
+    },
+    {
+      "from": "plan",
+      "to": "g1",
+      "at": "2026-12-22T08:19:48.827Z"
+    },
+    {
+      "from": "g1",
+      "to": "code",
+      "at": "2026-12-22T08:23:51.688Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-22T08:41:25.580Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-22T10:31:43.592Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-22T10:31:58.846Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-22T10:31:59.024Z"
+    },
+    {
+      "from": "ship",
+      "to": "publish",
+      "at": "2026-12-22T10:32:30.796Z"
+    }
+  ],
+  "lastTransition": {
+    "from": "ship",
+    "to": "publish",
+    "at": "2026-12-22T10:32:30.796Z",
+    "reason": "current ticket commit created"
+  },
+  "mode": "full",
+  "next": "retro, rebase, push, PR, close ticket with traceability PASS, CI",
+  "blocked": [],
+  "currentSlice": "S2",
+  "approvedMutations": [
+    "migrate deploy / migrate reset --force / npm run db:seed on local test DB be_demo_test only (never nestjs_demo), when switching e2e between worktrees 88, 112, 73 — user 2026-12-22"
+  ],
+  "deliveryMetrics": {
+    "workers": 4,
+    "reviewFindings": 9,
+    "fixRounds": 1,
+    "firstPass": false
+  },
+  "shipStart": 0,
+  "shipBase": "f58af2d759fbd2ee05813ae44b3ee6d5629da15e"
+}

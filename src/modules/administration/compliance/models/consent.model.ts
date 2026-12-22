@@ -9,7 +9,19 @@ export interface NewAccountConsent {
   userId: string;
   purpose: ConsentPurpose;
   granted: boolean;
-  /** Bản chính sách client đã hiển thị, đã được kiểm khớp phiên bản Backend chấp nhận. */
+  /** `PRIVACY_POLICY_VERSION` đang hiệu lực lúc ghi; client không gửi phiên bản (ADR 0030). */
   policyVersion: string;
   channel: ConsentChannel;
+}
+
+/** Dòng mới nhất của một mục đích: nhận hay từ chối, và lúc ghi. */
+export interface ConsentDecision {
+  granted: boolean;
+  decidedAt: Date;
+}
+
+/** Lựa chọn email marketing hiện tại của Khách hàng; cả hai `null` khi chưa chọn lần nào (US-509 AC2). */
+export interface MarketingChoice {
+  granted: boolean | null;
+  decidedAt: Date | null;
 }

@@ -15,6 +15,8 @@ export interface RegisterInput {
   fullName: string;
   consent: boolean;
   locale: 'vi' | 'en';
+  /** Lựa chọn email marketing riêng, không bắt buộc (CMP-03): có thì ghi cả `false`, vắng thì không ghi. */
+  marketingConsent?: boolean;
 }
 
 type Mail = () => Promise<void>;
@@ -53,12 +55,13 @@ export class RegistrationService {
     return { message: GENERIC_RESEND_ACTIVATION_MESSAGE };
   }
 
-  /** Một giao dịch: tạo Khách hàng `PENDING`, ghi đồng ý `SIGNUP`, phát Link kích hoạt. */
+  /** Một giao dịch: tạo Khách hàng `PENDING`, ghi đồng ý và lựa chọn marketing (nếu có) kênh `SIGNUP`, phát Link kích hoạt. */
   private async createPending(input: RegisterInput): Promise<Mail> {
     try {
       const { account, link } = await this.transactionRunner.run(async () => {
         const created = await this.accounts.createPendingCustomer({ email: input.email, fullName: input.fullName, locale: input.locale });
         await this.consents.recordDataProcessingConsent(created.id, 'SIGNUP');
+        if (input.marketingConsent !== undefined) await this.consents.recordMarketingChoice(created.id, input.marketingConsent, 'SIGNUP');
         return { account: created, link: await this.emailLinks.issueSetPasswordLink(created.id, 'ACTIVATION') };
       });
       return () => this.mailSender.sendActivationLink(account.email, link, input.locale);

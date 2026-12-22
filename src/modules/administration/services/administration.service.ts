@@ -27,6 +27,14 @@ export class AdministrationService {
     return this.consents.recordDataProcessingConsent(userId, channel);
   }
 
+  hasMarketingDecision(userId: string): Promise<boolean> {
+    return this.consents.hasMarketingDecision(userId);
+  }
+
+  recordMarketingChoice(userId: string, granted: boolean, channel: ConsentChannel): Promise<void> {
+    return this.consents.recordMarketingChoice(userId, granted, channel);
+  }
+
   /** Đọc DB mỗi lần, không cache (Ticket 89 Q6): Tính thử tạo sau lần sửa dùng ngay giá trị mới. */
   getOperationalSettings(): Promise<OperationalSettings> {
     return this.settings.getOperationalSettings();

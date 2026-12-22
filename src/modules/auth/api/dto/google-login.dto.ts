@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsBoolean, IsIn, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsIn, IsNotEmpty, IsOptional, IsString, ValidateIf } from 'class-validator';
 
 /**
  * `consent` chỉ cần sau phản hồi `consent_required`: tạo Tài khoản mới, hoặc kích hoạt Tài khoản
@@ -28,4 +28,14 @@ export class GoogleLoginDto {
   @IsOptional()
   @IsIn(['vi', 'en'])
   locale?: 'vi' | 'en';
+
+  @ApiPropertyOptional({
+    description:
+      'Separate, optional marketing email choice (CMP-03), stored only when the account has no choice yet; an earlier choice is never overwritten',
+    example: false,
+  })
+  // `null` không phải lựa chọn: chỉ bỏ qua khi field vắng (Ticket 112 Q2, Q3).
+  @ValidateIf((_, value) => value !== undefined)
+  @IsBoolean()
+  marketingConsent?: boolean;
 }

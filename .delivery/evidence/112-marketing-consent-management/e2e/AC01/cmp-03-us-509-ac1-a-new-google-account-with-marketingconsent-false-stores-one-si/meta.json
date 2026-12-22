@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "CMP-03, US-509 AC1: a new Google account with marketingConsent=false stores one SIGNUP refusal with the configured version [TC-MKT-003]",
+  "title": "CMP-03, US-509 AC1: a new Google account with marketingConsent=false stores one SIGNUP refusal with the configured version [TC-MKT-003]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-22T09:01:28.842Z"
+}

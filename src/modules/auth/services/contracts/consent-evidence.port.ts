@@ -11,4 +11,8 @@ export abstract class ConsentEvidence {
   abstract hasDataProcessingConsent(accountId: string): Promise<boolean>;
   /** Ghi đồng ý với phiên bản chính sách đang hiệu lực lúc ghi (ADR 0030). */
   abstract recordDataProcessingConsent(accountId: string, channel: ConsentEvidenceChannel): Promise<void>;
+  /** Tài khoản đã có lựa chọn email marketing nào chưa (nhận hay từ chối). */
+  abstract hasMarketingDecision(accountId: string): Promise<boolean>;
+  /** Ghi lựa chọn email marketing thành một Bằng chứng đồng ý riêng, với phiên bản chính sách lúc ghi (CMP-03). */
+  abstract recordMarketingChoice(accountId: string, granted: boolean, channel: ConsentEvidenceChannel): Promise<void>;
 }
