@@ -87,7 +87,7 @@ Ticket 03 "Xử lý chỗ thiếu của Tier 1":
 
 ### Phần gộp từ Ticket 73: `variantId` và `countId` không phải UUID
 
-> Gộp ngày 2026-12-21 theo [map COD quyết định 15](../../initiatives/five-day-cod-slice/map.md): cùng sửa `inventory.controller.ts` với ticket này. Phần `addressId` vẫn ở [Ticket 73](../todo/73-non-uuid-path-params.md).
+> Gộp ngày 2026-12-21 theo [map COD quyết định 15](../../initiatives/five-day-cod-slice/map.md): cùng sửa `inventory.controller.ts` với ticket này. Phần `addressId` vẫn ở [Ticket 73](73-non-uuid-path-params.md).
 
 **Nguồn:** phát hiện ở ticket [61](61-inventory-http-e2e.md); cùng loại lỗi với [72](105-remove-guest-checkout.md).
 

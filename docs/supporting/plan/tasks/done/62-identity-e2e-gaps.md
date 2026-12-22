@@ -114,9 +114,9 @@ Theo quy ước của ticket 58. Stub Google: `test/support/fake-google-identity
 
 #### Lỗi tìm thấy
 
-| Task                                     | Route và input                            | Thực tế | Đúng         |
-| ---------------------------------------- | ----------------------------------------- | ------- | ------------ |
-| [74](../todo/73-non-uuid-path-params.md) | `PATCH`/`DELETE /me/addresses/not-a-uuid` | 500     | 404 hoặc 400 |
+| Task                             | Route và input                            | Thực tế | Đúng         |
+| -------------------------------- | ----------------------------------------- | ------- | ------------ |
+| [74](73-non-uuid-path-params.md) | `PATCH`/`DELETE /me/addresses/not-a-uuid` | 500     | 404 hoặc 400 |
 
 #### Kiểm tra
 

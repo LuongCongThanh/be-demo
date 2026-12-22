@@ -11,5 +11,8 @@ docs/openapi/openapi.json
 # Playwright MCP session output (local, git-ignored by its own nested .gitignore).
 .playwright-mcp/
 
+# Claude Code's per-user settings: ignored by a global gitignore, so Prettier still sees it.
+.claude/settings.local.json
+
 # Cargo build output (its .gitignore is nested, which Prettier does not read)
 tools/*/target/
