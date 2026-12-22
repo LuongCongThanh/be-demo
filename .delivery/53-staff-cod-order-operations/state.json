@@ -1,6 +1,6 @@
 {
   "key": "53-staff-cod-order-operations",
-  "url": "docs/supporting/plan/tasks/todo/53-staff-cod-order-operations.md",
+  "url": "docs/supporting/plan/tasks/done/53-staff-cod-order-operations.md",
   "title": "Staff xử lý đơn COD cơ bản",
   "type": "story",
   "branch": "feature/53-staff-cod-order-operations",
@@ -67,7 +67,7 @@
   "sources": {
     "ticket": {
       "kind": "markdown",
-      "url": "docs/supporting/plan/tasks/todo/53-staff-cod-order-operations.md",
+      "url": "docs/supporting/plan/tasks/done/53-staff-cod-order-operations.md",
       "version": "f8f6edb45cddb2fc315f094bbecdf3e9b3acdaf6fa1f4fe965d819c57726adeb",
       "snapshot": ".delivery/53-staff-cod-order-operations/sources/ticket.md",
       "sha256": "f8f6edb45cddb2fc315f094bbecdf3e9b3acdaf6fa1f4fe965d819c57726adeb",

@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [53](../../../docs/supporting/plan/tasks/todo/53-staff-cod-order-operations.md) |
+| Ticket | [53](../../../docs/supporting/plan/tasks/done/53-staff-cod-order-operations.md) |
 | Linked docs | business/05 §3 (T6–T9); BR-ORD-05/11, BR-INV-09, BR-VCH-08; US-601 AC1, US-602, US-604 AC1; business/02 §3.2; modules/ordering.md §3–5; 11-database §4.6; ADR 0012, 0023, 0035 / — |
 | API contract | `docs/openapi/openapi.json` (repo tự sinh) |
 | External status | — |

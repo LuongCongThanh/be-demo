@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [53-staff-cod-order-operations](../../../docs/supporting/plan/tasks/todo/53-staff-cod-order-operations.md) — Staff xử lý đơn COD cơ bản |
+| Ticket | [53-staff-cod-order-operations](../../../docs/supporting/plan/tasks/done/53-staff-cod-order-operations.md) — Staff xử lý đơn COD cơ bản |
 | Code | `feature/53-staff-cod-order-operations` — commits: `git log --oneline --grep "(53)"` |
 | Date | 2026-12-22 |
 | Mode | full (slices S1–S2) |

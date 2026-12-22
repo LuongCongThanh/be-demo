@@ -39,7 +39,7 @@ Demo dừng ở **Đang đóng gói**. Bàn giao, giao hàng và các bước sa
 ## Trạng thái theo tracker
 
 - **Track A (`auth`) hoàn tất:** 95, 94, 99, 96, 103 đều ở `tasks/done/`.
-- **Track B (`cart`/`ordering`) đang chạy:** Ticket [105](../../tasks/done/105-remove-guest-checkout.md) `done` (PR #334); 55, 30 và 53 chờ theo `blocked-by` trong từng task.
+- **Track B (`cart`/`ordering`) đang chạy:** Ticket [105](../../tasks/done/105-remove-guest-checkout.md) `done` (PR #334); 55 (PR #338), 30 (PR #339) và [53](../../tasks/done/53-staff-cod-order-operations.md) (PR #340) đã `done`.
 - **Ticket 51 (`inventory`) đã `done`** (PR #336); đây là phụ thuộc của Ticket 30 (đã gộp 31) và 53.
 - **Ticket 104 chờ đợt phát hành:** xem [Ticket 104](../../tasks/todo/104-legacy-auth-data-conversion.md#kết-quả).
 - Không giữ lịch 5 ngày cũ như cam kết tiến độ; dùng trạng thái task và phụ thuộc trong repository làm nguồn chuẩn.

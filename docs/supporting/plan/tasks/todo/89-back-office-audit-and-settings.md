@@ -70,7 +70,7 @@ Route `presign` (`POST …/images/presign`) không ghi DB nên không cần audi
 ### Ngoài phạm vi
 
 - API đọc audit log cho CMS: [Ticket 89 (gộp 113)](89-back-office-audit-and-settings.md).
-- Audit cho thao tác đơn hàng của Staff: [Ticket 33](33-staff-order-operations.md), [Ticket 53](53-staff-cod-order-operations.md) tự ghi khi thêm route.
+- Audit cho thao tác đơn hàng của Staff: [Ticket 33](33-staff-order-operations.md), [Ticket 53](../done/53-staff-cod-order-operations.md) tự ghi khi thêm route.
 - Bỏ chữ ký cũ `record(tx, entry)`: [Ticket 56](../wontfix/56-application-boundary-cleanup.md).
 
 ### Cách kiểm thử
