@@ -14,7 +14,7 @@ blocked-by:
 
 ## Yêu cầu
 
-**What to build:** Staff bàn giao đơn cho GHN, xử lý Cờ, huỷ đơn gặp sự cố vận chuyển hoặc đã thanh toán online, và hoàn tất đơn đã giao. Danh sách, chi tiết, xác nhận, đóng gói và huỷ đơn COD trước Bàn giao đã làm ở [53-staff-cod-order-operations](53-staff-cod-order-operations.md).
+**What to build:** Staff bàn giao đơn cho GHN, xử lý Cờ, huỷ đơn gặp sự cố vận chuyển hoặc đã thanh toán online, và hoàn tất đơn đã giao. Danh sách, chi tiết, xác nhận, đóng gói và huỷ đơn COD trước Bàn giao đã làm ở [53-staff-cod-order-operations](../done/53-staff-cod-order-operations.md).
 
 **Blocked by:** 27-inventory-availability, 32-ghn-fulfillment, 94-two-fixed-roles, 41-migrate-inventory, 52-after-delivery-rules-design, 53-staff-cod-order-operations
 
