@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [112](../../../docs/supporting/plan/tasks/todo/112-marketing-consent-management.md) |
+| Ticket | [112](../../../docs/supporting/plan/tasks/done/112-marketing-consent-management.md) |
 | Linked docs | US-509, US-501 AC2, US-502 AC2–3, CMP-02/03 (`06-compliance.md`), `07-identity-access.md` §3.2, `modules/administration.md` §2.3/§2.4.1, ADR 0030, Ticket 103 |
 | API contract | `docs/openapi/openapi.json` (repo sinh ra) |
 | External status | — |

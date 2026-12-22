@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [112-marketing-consent-management](../../../docs/supporting/plan/tasks/todo/112-marketing-consent-management.md) — Hoàn thiện lựa chọn email marketing |
+| Ticket | [112-marketing-consent-management](../../../docs/supporting/plan/tasks/done/112-marketing-consent-management.md) — Hoàn thiện lựa chọn email marketing |
 | Code | `feature/112-marketing-consent-management` — commits: `git log --oneline --grep "(112)"` |
 | Date | 2026-12-22 |
 | Mode | full (slices S1–S2) |
