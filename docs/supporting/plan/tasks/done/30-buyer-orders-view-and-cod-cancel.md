@@ -29,7 +29,7 @@ blocked-by:
 
 **Blocked by:** 28-cod-checkout, 51-order-stock-movements-and-inventory-history
 
-> Ghi chú 2026-12-09: phần huỷ đơn online (Hoàn tiền, `PENDING_PAYMENT`, cạnh tranh với thanh toán) tách sang [Ticket 106](106-buyer-cancellation-online.md), để Ticket này không phải chờ [29](29-online-payment/spec.md). Xem [map lát cắt COD](../../initiatives/five-day-cod-slice/map.md), quyết định 10.
+> Ghi chú 2026-12-09: phần huỷ đơn online (Hoàn tiền, `PENDING_PAYMENT`, cạnh tranh với thanh toán) tách sang [Ticket 106](../todo/106-buyer-cancellation-online.md), để Ticket này không phải chờ [29](../todo/29-online-payment/spec.md). Xem [map lát cắt COD](../../initiatives/five-day-cod-slice/map.md), quyết định 10.
 
 - [x] Chỉ cho huỷ trước Đang đóng gói; huỷ chỉ thành công khi chuyển trạng thái hợp lệ.
 - [x] Huỷ đơn COD huỷ khoản thu COD, trả Hàng chờ xuất về Tồn kho kèm movement và trả lượt Voucher còn hiệu lực (thêm `releaseUsage` cho Voucher).
