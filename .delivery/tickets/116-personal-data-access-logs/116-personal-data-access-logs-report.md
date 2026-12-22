@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [116-personal-data-access-logs](../../../docs/supporting/plan/tasks/todo/116-personal-data-access-logs.md) — Ghi lịch sử truy cập dữ liệu cá nhân |
+| Ticket | [116-personal-data-access-logs](../../../docs/supporting/plan/tasks/done/116-personal-data-access-logs.md) — Ghi lịch sử truy cập dữ liệu cá nhân |
 | Code | `feature/116-personal-data-access-logs` — commits: `git log --oneline --grep "(116)"` |
 | Date | 2026-12-22 |
 | Mode | full (slices S1–S2) |

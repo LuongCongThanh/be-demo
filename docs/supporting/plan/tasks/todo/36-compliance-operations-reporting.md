@@ -14,7 +14,7 @@ Ticket này điều phối sáu lát cắt; không có thay đổi code hay depe
 - [ ] [113 — Settings và lịch sử thay đổi, trong Ticket 89](../done/89-back-office-audit-and-settings.md)
 - [ ] [114 — Xoá dữ liệu Tài khoản](114-data-erasure-requests.md)
 - [ ] [115 — Đơn lịch sử chưa gắn Tài khoản, trong Ticket 114](114-data-erasure-requests.md)
-- [ ] [116 — Lịch sử truy cập dữ liệu](116-personal-data-access-logs.md)
+- [ ] [116 — Lịch sử truy cập dữ liệu](../done/116-personal-data-access-logs.md)
 - [ ] [117 — Báo cáo và xuất dữ liệu kế toán](117-accounting-reports-exports.md)
 
 Chỉ chuyển Ticket 36 sang `done` khi cả sáu lát cắt hoàn tất. Ticket 105 chỉ chặn phần 115 của Ticket 114; không chặn các lát cắt khác.

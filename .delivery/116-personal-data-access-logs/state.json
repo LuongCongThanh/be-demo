@@ -32,8 +32,14 @@
   },
   "commits": [
     {
-      "sha": "c46444217d101da283fa035889a29d62553de4e2",
-      "date": "2026-12-22T14:39:24+07:00"
+      "sha": "a4fc386e0aa4cb70a76089edc43c05fb81b95f16",
+      "date": "2026-12-22T14:39:24+07:00",
+      "note": "amended with publish state and retro entry before push"
+    },
+    {
+      "sha": "3ffbd652a75f3ef1b3349437655ecca286190a23",
+      "date": "2026-12-22T14:43:45+07:00",
+      "note": "ticket-flow step 9: close ticket with PR #342"
     }
   ],
   "sessions": [

@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [116](../../../docs/supporting/plan/tasks/todo/116-personal-data-access-logs.md) |
+| Ticket | [116](../../../docs/supporting/plan/tasks/done/116-personal-data-access-logs.md) |
 | Linked docs | US-1102, US-1301 AC4, CMP-07, `modules/administration.md` §2, `11-database.md` §4.11 `data_access_logs`, `08-customer-account.md` §3 |
 | API contract | `docs/openapi/openapi.json` (repo sinh ra) |
 | External status | — |
