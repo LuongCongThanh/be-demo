@@ -1,5 +1,6 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiErrorResponses } from '#src/common/swagger/api-error-responses.decorator.js';
 import { AuthorizeAccountType } from '#src/security/authorization/account-type/authorize-account-type.decorator.js';
 import { API_TAGS } from '#src/common/swagger/api-tags.js';
 import { CurrentUser } from '#src/security/authentication/current-user.decorator.js';
@@ -41,9 +42,10 @@ export class MeAddressesController {
   @AuthorizeAccountType('CUSTOMER')
   @ApiOperation({ operationId: 'MeController_updateAddress_v1', summary: 'Update a customer delivery address' })
   @ApiOkResponse({ type: CustomerAddressResponseDto })
+  @ApiErrorResponses(400, 401, 403, [404, 'Address not found'])
   async updateAddress(
     @CurrentUser() user: JwtPayload,
-    @Param('addressId') addressId: string,
+    @Param('addressId', ParseUUIDPipe) addressId: string,
     @Body() dto: CustomerAddressDto,
   ): Promise<CustomerAddressResponseDto> {
     const address = await this.customerProfileService.updateAddress(user.sub, addressId, dto);
@@ -55,7 +57,8 @@ export class MeAddressesController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ operationId: 'MeController_deleteAddress_v1', summary: 'Delete a customer delivery address' })
   @ApiNoContentResponse()
-  async deleteAddress(@CurrentUser() user: JwtPayload, @Param('addressId') addressId: string): Promise<void> {
+  @ApiErrorResponses(400, 401, 403, [404, 'Address not found'])
+  async deleteAddress(@CurrentUser() user: JwtPayload, @Param('addressId', ParseUUIDPipe) addressId: string): Promise<void> {
     await this.customerProfileService.deleteAddress(user.sub, addressId);
   }
 }

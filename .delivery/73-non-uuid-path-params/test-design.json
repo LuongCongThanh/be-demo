@@ -1,0 +1,14 @@
+{
+  "acs": [
+    {
+      "id": "AC01",
+      "traits": ["endpoint-change"],
+      "layers": ["service-contract"],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "PATCH and DELETE /me/addresses/not-a-uuid return 400, never 500"
+      ]
+    }
+  ]
+}

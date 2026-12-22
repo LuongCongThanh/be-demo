@@ -1,0 +1,152 @@
+{
+  "key": "73-non-uuid-path-params",
+  "url": "docs/supporting/plan/tasks/todo/73-non-uuid-path-params.md",
+  "title": "addressId không phải UUID trả 404 hoặc 400, không phải 500",
+  "type": "bug",
+  "branch": "fix/73-non-uuid-path-params",
+  "phase": "publish",
+  "mode": "lite",
+  "deliveryTarget": "pr",
+  "pushMode": "one-commit",
+  "gates": {
+    "g1": "2026-12-22",
+    "g2": "2026-12-22"
+  },
+  "bug": {
+    "origins": [
+      "62-identity-e2e-gaps",
+      "51-order-stock-movements-and-inventory-history"
+    ],
+    "redCommand": "npx vitest run --config ./vitest.config.e2e.ts test/storefront/user-profile/me-addresses.e2e-spec.ts",
+    "rootCause": "src/modules/user-profile/storefront/controllers/me-addresses.controller.ts:46,58 — @Param(addressId) without ParseUUIDPipe, Prisma @db.Uuid throws → 500 — red e2e TC-UUID-001 expected 500 to be 400",
+    "seam": "e2e me-addresses.e2e-spec.ts TC-UUID-001",
+    "debugTags": []
+  },
+  "slices": [
+    {
+      "id": "S1",
+      "acs": [
+        "AC01"
+      ],
+      "dependsOn": [],
+      "status": "done",
+      "startedAt": "2026-12-22T08:50:41Z",
+      "handoff": {
+        "exports": [],
+        "decisions": [
+          "addressId ParseUUIDPipe -> 400 like Ticket 51"
+        ],
+        "forNext": []
+      }
+    }
+  ],
+  "sources": {
+    "ticket": {
+      "kind": "markdown",
+      "ref": "docs/supporting/plan/tasks/todo/73-non-uuid-path-params.md",
+      "version": "50710455ca48ad28d45e68249fc2fc3365b8e707a0d524bae4b47a5227dc2938",
+      "snapshot": ".delivery/73-non-uuid-path-params/sources/ticket-50710455ca48ad28d45e68249fc2fc3365b8e707a0d524bae4b47a5227dc2938.md"
+    },
+    "apiContract": null
+  },
+  "sinceRef": null,
+  "respecFrom": null,
+  "delta": null,
+  "userRequested": [
+    {
+      "date": "2026-12-22",
+      "request": "ignore .claude/settings.local.json in .prettierignore so a local settings file never turns format:check red",
+      "files": [
+        ".prettierignore"
+      ]
+    }
+  ],
+  "acceptedPreexisting": [
+    ".claude/settings.local.json"
+  ],
+  "acceptedRedTests": [],
+  "approvedMutations": [
+    "migrate deploy / migrate reset --force / npm run db:seed on local test DB be_demo_test only (never nestjs_demo), when switching e2e between worktrees 88, 112, 73 — user 2026-12-22"
+  ],
+  "devRecords": [],
+  "blocked": [],
+  "notes": {
+    "format": "user 2026-12-22: .claude/settings.local.json (global gitignore, local only) fails prettier; accepted outside the ticket"
+  },
+  "commits": [
+    {
+      "sha": "88a55a63e5dbd6ce14a266ab531dc1e344b45b7a",
+      "date": "2026-12-22T17:28:00+07:00"
+    }
+  ],
+  "next": "finish saved delivery target: retro, rebase, push, PR, close ticket, CI",
+  "sessions": [
+    {
+      "id": "a4e83baa-1e11-4e6d-80f3-a7faf53929f8",
+      "agent": "claude",
+      "since": "2026-12-22T08:50:32.048Z"
+    },
+    {
+      "id": "af826609-fa9c-46f3-a178-fdc9083d8b9c",
+      "agent": "claude",
+      "since": "2026-12-22T10:27:15.208Z"
+    }
+  ],
+  "lastTransition": {
+    "from": "ship",
+    "to": "publish",
+    "at": "2026-12-22T10:28:15.253Z",
+    "reason": "current ticket commit created"
+  },
+  "transitions": [
+    {
+      "from": "spec",
+      "to": "plan",
+      "at": "2026-12-22T08:50:32.048Z"
+    },
+    {
+      "from": "plan",
+      "to": "g1",
+      "at": "2026-12-22T08:50:41.076Z"
+    },
+    {
+      "from": "g1",
+      "to": "code",
+      "at": "2026-12-22T08:50:41.114Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-22T08:52:17.534Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-22T09:02:22.056Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-22T10:27:15.208Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-22T10:27:15.383Z"
+    },
+    {
+      "from": "ship",
+      "to": "publish",
+      "at": "2026-12-22T10:28:15.253Z"
+    }
+  ],
+  "currentSlice": "S1",
+  "deliveryMetrics": {
+    "workers": 2,
+    "reviewFindings": 5,
+    "fixRounds": 1,
+    "firstPass": false
+  },
+  "shipStart": 0,
+  "shipBase": "f58af2d759fbd2ee05813ae44b3ee6d5629da15e"
+}

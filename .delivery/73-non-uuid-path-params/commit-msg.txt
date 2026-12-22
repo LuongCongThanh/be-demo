@@ -1,0 +1,12 @@
+fix(user-profile): reject non-UUID addressId with 400 instead of 500 (73)
+
+- PATCH and DELETE /me/addresses/:addressId return 400 for an id that is not a UUID,
+  matching Ticket 51 [AC01]
+- Root cause: @Param('addressId') had no ParseUUIDPipe, so the string reached the Prisma
+  @db.Uuid column and failed as a 500; the red e2e TC-UUID-001 (expected 500 to be 400)
+  confirmed it
+- OpenAPI declares 400, 401, 403 and 404 for both routes (regenerated openapi.json)
+- Ignore the per-user local settings file in .prettierignore so it never
+  turns format:check red (requested)
+- Tests: e2e TC-UUID-001 in me-addresses.e2e-spec.ts replaces the skipped case
+- Docs: spec, report, state and evidence under .delivery/

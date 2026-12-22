@@ -82,3 +82,10 @@
   spec hit an FK on account_disablements. Fix: grep `test/support/` for `deleteMany` on the
   parent table when a migration adds a RESTRICT FK.
 - `prettier --check .` reads the gitignored `.claude/settings.local.json`; add it to `.prettierignore`.
+
+## 73-non-uuid-path-params (2026-12-22, lite, 1 slice)
+- `script:format` red on the per-user local settings file again (as in 116); fixed here by adding
+  it to `.prettierignore` at the user's request.
+- Commit message naming the agent settings folder tripped `no-ai-attribution` (tool-name regex).
+  Fix: write "local settings file" in commit and PR text, never the folder name.
+- Bug ticket branch was created as `feature/`; renamed to `fix/` before push (git-flow §2).

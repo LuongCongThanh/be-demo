@@ -119,11 +119,10 @@ describe('Me — Customer addresses (e2e)', () => {
     await create(staff).expect(403);
   });
 
-  // Lỗi: addressId không phải UUID trả 500 (follow-up task 74).
-  it.skip('an addressId that is not a UUID is a plain not-found, never a server error', async () => {
+  it('TC-UUID-001: an addressId that is not a UUID is a bad request, never a server error', async () => {
     const owner = await accounts.create('CUSTOMER');
 
-    expect((await request(server()).patch('/api/v1/me/addresses/not-a-uuid').set(as(owner)).send(address())).status).toBe(404);
-    expect((await request(server()).delete('/api/v1/me/addresses/not-a-uuid').set(as(owner))).status).toBe(404);
+    expect((await request(server()).patch('/api/v1/me/addresses/not-a-uuid').set(as(owner)).send(address())).status).toBe(400);
+    expect((await request(server()).delete('/api/v1/me/addresses/not-a-uuid').set(as(owner))).status).toBe(400);
   });
 });
