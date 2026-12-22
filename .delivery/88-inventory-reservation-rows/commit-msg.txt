@@ -1,0 +1,21 @@
+feat(inventory): hold stock with reservation rows instead of a counter (88)
+
+- New inventory_reservations table (enum ACTIVE, CONVERTED, RELEASED, EXPIRED), one ACTIVE row
+  per order and variant, quantity > 0, FK RESTRICT; drops reserved_quantity and the
+  before/after_reserved movement columns [AC01]
+- Available stock subtracts only ACTIVE rows with expires_at > clock_timestamp(), never below 0
+  [AC02]
+- InventoryService.reserve locks stock rows in variant order; a shortage throws
+  InsufficientStockError (409) with {variantId, available} and leaves no row [AC03]
+- convertReservations converts all ACTIVE unexpired rows of an order at once, deducts stock and
+  writes SALE movements and awaiting dispatch, or returns {converted: false} [AC04]
+- releaseReservations marks ACTIVE rows RELEASED or EXPIRED; convert and expiry never both win
+  [AC05]
+- Stock responses keep reservedQuantity, now the sum of live rows; checkout lines and variant
+  availability drop it; quote fingerprint and COD stock decrement unchanged [AC06, AC07, AC08]
+- Database sessions run in UTC (PrismaPg options) so timestamptz writes match clock_timestamp()
+  on a database set to another time zone (owner decision, spec Q10)
+- Tests: unit inventory and checkout, e2e reservation and reservation race, inventory, list,
+  stock count race, products, checkout, cart
+- Docs: ADR 0003, data flows, inventory, ordering, database [AC09]; spec, plan, report, state,
+  evidence

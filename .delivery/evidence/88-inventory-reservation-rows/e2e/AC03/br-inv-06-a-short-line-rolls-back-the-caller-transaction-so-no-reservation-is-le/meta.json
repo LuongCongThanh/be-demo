@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "BR-INV-06: a short line rolls back the caller transaction, so no reservation is left behind [TC-RSV-007]",
+  "title": "BR-INV-06: a short line rolls back the caller transaction, so no reservation is left behind [TC-RSV-007]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-22T11:03:51.902Z"
+}

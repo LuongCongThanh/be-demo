@@ -125,6 +125,56 @@ describe('Checkout — COD (e2e)', () => {
     ).toMatchObject({ quantity: 2 });
   });
 
+  it('BR-INV-04 AC07: a COD order still decrements stock at once, creates no reservation, and the quote and order bodies keep their fields [TC-RSV-006]', async () => {
+    const variantId = await createVariant();
+    const quote = await request(server()).post('/api/v1/checkout/quote').set(auth(customerToken)).send(quoteBody(variantId)).expect(201);
+    quoteIds.push(quote.body.quoteId as string);
+    expect(Object.keys(quote.body).sort()).toEqual([
+      'codAllowed',
+      'discount',
+      'expiresAt',
+      'items',
+      'quoteId',
+      'shippingFee',
+      'shippingFeeFallback',
+      'subtotal',
+      'total',
+    ]);
+    expect(Object.keys(quote.body.items[0]).sort()).toEqual([
+      'availableQuantity',
+      'colorName',
+      'lineTotal',
+      'listPrice',
+      'productName',
+      'quantity',
+      'sizeName',
+      'sku',
+      'unitPrice',
+      'variantId',
+    ]);
+    expect(quote.body.items[0]).toMatchObject({ variantId, quantity: 2, availableQuantity: 5 });
+
+    const placed = await place().set('Idempotency-Key', `${IDEMPOTENCY_PREFIX}${randomUUID()}`).send({ quoteId: quote.body.quoteId }).expect(201);
+    expect(Object.keys(placed.body).sort()).toEqual([
+      'discount',
+      'id',
+      'orderNumber',
+      'paymentMethod',
+      'placedAt',
+      'shippingFee',
+      'status',
+      'subtotal',
+      'total',
+    ]);
+    expect(placed.body).toMatchObject({ paymentMethod: 'COD', status: 'PLACED' });
+
+    expect(await prisma.inventory.findUniqueOrThrow({ where: { variantId } })).toMatchObject({ quantity: 3 });
+    await expect(prisma.inventoryReservation.count({ where: { orderId: placed.body.id as string } })).resolves.toBe(0);
+    expect(await prisma.inventoryMovement.findMany({ where: { orderId: placed.body.id as string } })).toEqual([
+      expect.objectContaining({ variantId, type: 'SALE', quantityDelta: -2, beforeQuantity: 5, afterQuantity: 3 }),
+    ]);
+  });
+
   it('ADR 0009: after a COD order the buyer reads a new empty cart and the old cart is CHECKED_OUT [TC-CHK-007]', async () => {
     const buyer = await accounts.create('CUSTOMER');
     cartOwners.push(buyer.id);

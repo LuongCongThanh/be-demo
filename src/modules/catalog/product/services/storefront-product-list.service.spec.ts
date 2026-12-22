@@ -25,7 +25,7 @@ function row(id: string, overrides: Partial<PricedProduct> = {}): PricedProduct 
 
 function service(rows: PricedProduct[], products: Array<Product & { images: [] }>, available: string[]) {
   const getAvailability = vi.fn(async (ids: string[]) =>
-    ids.map((variantId) => ({ variantId, quantity: 1, reservedQuantity: 0, availableQuantity: available.includes(variantId) ? 1 : 0 })),
+    ids.map((variantId) => ({ variantId, quantity: 1, availableQuantity: available.includes(variantId) ? 1 : 0 })),
   );
   const repository = {
     findCategoryVisibility: async () => [],

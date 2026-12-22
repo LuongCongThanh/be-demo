@@ -191,7 +191,7 @@ describe('AdminProductService — variant rules (BR-CAT-02..04)', () => {
 
     const result = await h.variants.createVariant('p1', dto);
 
-    expect(h.tx.inventory.create).toHaveBeenCalledWith({ data: { variantId: 'v1', quantity: 0, reservedQuantity: 0 } });
+    expect(h.tx.inventory.create).toHaveBeenCalledWith({ data: { variantId: 'v1', quantity: 0 } });
     expect(result.price).toBe(100000);
   });
 

@@ -9,7 +9,9 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
   // được trước khi gọi `super()` — tham số constructor thì dùng được.
   constructor(config: ConfigService) {
     super({
-      adapter: new PrismaPg({ connectionString: config.get<string>('DATABASE_URL') }),
+      // Ép phiên DB về UTC: adapter-pg gửi `timestamptz` không kèm múi giờ, nên trên DB đặt
+      // TimeZone khác UTC thì `expires_at` lệch so với `clock_timestamp()` (spec 88 Q10).
+      adapter: new PrismaPg({ connectionString: config.get<string>('DATABASE_URL'), options: '-c TimeZone=UTC' }),
     });
   }
 

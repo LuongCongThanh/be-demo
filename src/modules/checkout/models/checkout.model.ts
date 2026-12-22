@@ -38,7 +38,6 @@ export interface CheckoutLine {
   unitPrice: number;
   lineTotal: number;
   availableQuantity: number;
-  reservedQuantity: number;
   weightGrams: number;
 }
 

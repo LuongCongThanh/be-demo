@@ -1,0 +1,11 @@
+{
+  "ac": "AC04",
+  "test": "BR-INV-05.4, BR-INV-09 AC04: converting ACTIVE unexpired reservations deducts stock, writes SALE movements and awaiting dispatch [TC-RSV-010]",
+  "title": "BR-INV-05.4, BR-INV-09 AC04: converting ACTIVE unexpired reservations deducts stock, writes SALE movements and awaiting dispatch [TC-RSV-010]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-22T11:03:51.902Z"
+}

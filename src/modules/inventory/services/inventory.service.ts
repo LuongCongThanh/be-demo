@@ -2,13 +2,37 @@ import { Injectable } from '@nestjs/common';
 import { ConflictError, InvalidInputError } from '#src/common/errors/business-errors.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import { InventoryRepository } from '#src/modules/inventory/services/contracts/inventory.repository.js';
-import type { StockLine } from '#src/modules/inventory/models/inventory.model.js';
+import { availableQuantity, type StockLine } from '#src/modules/inventory/models/inventory.model.js';
+import {
+  RESERVATION_RELEASE_STATUSES,
+  type ReservationConversion,
+  type ReservationReleaseStatus,
+  type StockShortage,
+} from '#src/modules/inventory/models/inventory-reservation.model.js';
 
 export interface VariantAvailability {
   variantId: string;
   quantity: number;
-  reservedQuantity: number;
   availableQuantity: number;
+}
+
+/** Thiếu hàng khi Giữ hàng (BR-INV-06): `shortages` là mỗi Biến thể thiếu kèm Số lượng bán được còn lại. */
+export class InsufficientStockError extends ConflictError {
+  constructor(readonly shortages: StockShortage[]) {
+    super(`Insufficient stock for variant ${shortages.map((shortage) => `${shortage.variantId} (${shortage.available} available)`).join(', ')}`);
+  }
+}
+
+/** `quantity` phải là số nguyên dương và mỗi Biến thể chỉ một dòng; sai ném `InvalidInputError`. */
+function assertValidLines(lines: StockLine[]): void {
+  const seen = new Set<string>();
+  for (const line of lines) {
+    if (!Number.isInteger(line.quantity) || line.quantity <= 0) {
+      throw new InvalidInputError(`Quantity must be a positive integer for variant ${line.variantId}`);
+    }
+    if (seen.has(line.variantId)) throw new InvalidInputError(`Duplicate variant ${line.variantId} in lines`);
+    seen.add(line.variantId);
+  }
 }
 
 /** Class công khai duy nhất của `InventoryModule`: chỉ chứa hàm module khác cần. */
@@ -21,8 +45,8 @@ export class InventoryService {
 
   /**
    * Trả một phần tử cho mỗi variant, theo thứ tự `variantIds`.
-   * - Variant chưa có dòng `inventory` trả `quantity`/`reservedQuantity`/`availableQuantity` = 0/0/0.
-   * - `availableQuantity = max(0, quantity - reservedQuantity)` (không bao giờ âm).
+   * - Variant chưa có dòng `inventory` trả `quantity`/`availableQuantity` = 0/0.
+   * - `availableQuantity = max(0, quantity - tổng Giữ hàng ACTIVE còn hạn)` (BR-INV-02, không bao giờ âm).
    * - `lockForUpdate` chỉ dùng trong `TransactionRunner.run()`; ngoài giao dịch sẽ ném lỗi (lỗi lập trình).
    *   Các dòng được khoá theo `variant_id` tăng dần để tránh deadlock.
    */
@@ -30,14 +54,13 @@ export class InventoryService {
     const levels = await this.inventory.findLevels(variantIds, options);
     const byVariant = new Map(levels.map((level) => [level.variantId, level]));
     return variantIds.map((variantId) => {
-      const quantity = byVariant.get(variantId)?.quantity ?? 0;
-      const reservedQuantity = byVariant.get(variantId)?.reservedQuantity ?? 0;
-      return { variantId, quantity, reservedQuantity, availableQuantity: Math.max(0, quantity - reservedQuantity) };
+      const level = byVariant.get(variantId);
+      return { variantId, quantity: level?.quantity ?? 0, availableQuantity: level ? availableQuantity(level) : 0 };
     });
   }
 
   /**
-   * Tạo dòng tồn kho rỗng (`quantity`/`reservedQuantity` = 0) cho Biến thể vừa tạo. Catalog gọi trong cùng
+   * Tạo dòng tồn kho rỗng (`quantity` = 0) cho Biến thể vừa tạo. Catalog gọi trong cùng
    * `TransactionRunner.run()` với việc tạo Biến thể để hai dòng cùng tồn tại hoặc cùng không.
    */
   async createEmptyLevel(variantId: string): Promise<void> {
@@ -50,42 +73,52 @@ export class InventoryService {
    * số nguyên dương hoặc `variantId` trùng trong `lines` ném `InvalidInputError`.
    */
   async commitStockForOrder(orderId: string, lines: StockLine[]): Promise<void> {
-    const seen = new Set<string>();
-    for (const line of lines) {
-      if (!Number.isInteger(line.quantity) || line.quantity <= 0) {
-        throw new InvalidInputError(`Quantity must be a positive integer for variant ${line.variantId}`);
-      }
-      if (seen.has(line.variantId)) throw new InvalidInputError(`Duplicate variant ${line.variantId} in lines`);
-      seen.add(line.variantId);
-    }
+    assertValidLines(lines);
+    await this.transactionRunner.run(() => this.deductForOrder(orderId, lines));
+  }
+
+  /**
+   * Giữ hàng cho đơn online (T1, BR-INV-05): khoá dòng tồn theo `variant_id` tăng dần, kiểm Số lượng bán được rồi tạo
+   * một Giữ hàng `ACTIVE` mỗi dòng, hết hạn lúc `expiresAt` (caller tính). Chạy trong giao dịch của caller nếu có.
+   * Thiếu hàng ném `InsufficientStockError` (một `ConflictError`) kèm mọi Biến thể thiếu, không tạo Giữ hàng nào.
+   */
+  async reserve(orderId: string, lines: StockLine[], expiresAt: Date): Promise<void> {
+    assertValidLines(lines);
     await this.transactionRunner.run(async () => {
-      const levels = await this.inventory.findLevels(
-        lines.map((line) => line.variantId),
-        { lockForUpdate: true },
-      );
+      const variantIds = lines.map((line) => line.variantId).sort();
+      const levels = await this.inventory.findLevels(variantIds, { lockForUpdate: true });
       const byVariant = new Map(levels.map((level) => [level.variantId, level]));
-      for (const line of lines) {
+      const shortages = lines.flatMap((line) => {
         const level = byVariant.get(line.variantId);
-        const reserved = level?.reservedQuantity ?? 0;
-        const done = level ? await this.inventory.decrementIfSufficient(line.variantId, line.quantity, reserved) : false;
-        if (!level || !done) throw new ConflictError(`Insufficient stock for variant ${line.variantId}`);
-        // BR-INV-09: mỗi lần trừ Tồn kho cho đơn ghi một movement SALE gắn đơn, trong cùng giao dịch.
-        await this.inventory.addMovement({
-          variantId: line.variantId,
-          type: 'SALE',
-          orderId,
-          actorUserId: null,
-          reason: null,
-          note: null,
-          quantityDelta: -line.quantity,
-          beforeQuantity: level.quantity,
-          afterQuantity: level.quantity - line.quantity,
-          beforeReserved: reserved,
-          afterReserved: reserved,
-        });
-      }
-      await this.inventory.addAwaitingDispatch(orderId, lines);
+        const available = level ? availableQuantity(level) : 0;
+        return available < line.quantity ? [{ variantId: line.variantId, available }] : [];
+      });
+      if (shortages.length > 0) throw new InsufficientStockError(shortages);
+      await this.inventory.createReservations(orderId, lines, expiresAt);
     });
+  }
+
+  /**
+   * Thanh toán thành công (T3, 04-data-flows §3): đổi mọi Giữ hàng `ACTIVE` còn hạn của đơn thành `CONVERTED` trong một
+   * câu có điều kiện, rồi trừ Tồn kho, ghi movement `SALE` và Hàng chờ xuất như `commitStockForOrder`.
+   * `{ converted: false }` khi thua (đã hết hạn, đã release, hoặc thiếu dòng): không đổi gì, caller xử lý tiếp.
+   */
+  async convertReservations(orderId: string): Promise<ReservationConversion> {
+    return this.transactionRunner.run(async () => {
+      const lines = await this.inventory.convertActiveReservations(orderId);
+      if (!lines) return { converted: false };
+      await this.deductForOrder(orderId, lines);
+      return { converted: true };
+    });
+  }
+
+  /**
+   * Kết thúc Giữ hàng không thành bán (T4 hết hạn `EXPIRED`, T5 huỷ `RELEASED`): `ACTIVE → status` có điều kiện, ghi
+   * `resolved_at`. Trả số dòng đã đổi; 0 khi bên chuyển đổi đã thắng trên cùng dòng.
+   */
+  async releaseReservations(orderId: string, status: ReservationReleaseStatus): Promise<number> {
+    if (!RESERVATION_RELEASE_STATUSES.includes(status)) throw new InvalidInputError(`Cannot release reservations as ${String(status)}`);
+    return this.transactionRunner.run(() => this.inventory.releaseActiveReservations(orderId, status));
   }
 
   /**
@@ -118,11 +151,36 @@ export class InventoryService {
           quantityDelta: line.quantity,
           beforeQuantity: level.quantity,
           afterQuantity: level.quantity + line.quantity,
-          beforeReserved: level.reservedQuantity,
-          afterReserved: level.reservedQuantity,
         });
       }
       await this.inventory.removeAwaitingDispatch(orderId);
     });
+  }
+
+  /** Trong giao dịch đang mở: khoá dòng tồn, trừ có điều kiện, movement `SALE` mỗi Biến thể, rồi Hàng chờ xuất. */
+  private async deductForOrder(orderId: string, lines: StockLine[]): Promise<void> {
+    const levels = await this.inventory.findLevels(
+      lines.map((line) => line.variantId),
+      { lockForUpdate: true },
+    );
+    const byVariant = new Map(levels.map((level) => [level.variantId, level]));
+    for (const line of lines) {
+      const level = byVariant.get(line.variantId);
+      const done = level ? await this.inventory.decrementIfSufficient(line.variantId, line.quantity) : false;
+      if (!level || !done) throw new ConflictError(`Insufficient stock for variant ${line.variantId}`);
+      // BR-INV-09: mỗi lần trừ Tồn kho cho đơn ghi một movement SALE gắn đơn, trong cùng giao dịch.
+      await this.inventory.addMovement({
+        variantId: line.variantId,
+        type: 'SALE',
+        orderId,
+        actorUserId: null,
+        reason: null,
+        note: null,
+        quantityDelta: -line.quantity,
+        beforeQuantity: level.quantity,
+        afterQuantity: level.quantity - line.quantity,
+      });
+    }
+    await this.inventory.addAwaitingDispatch(orderId, lines);
   }
 }

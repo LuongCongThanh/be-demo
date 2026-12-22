@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "ADR 0003 AC05: convert and release of one order at once: exactly one side changes the ACTIVE rows [TC-RSV-011]",
+  "title": "ADR 0003 AC05: convert and release of one order at once: exactly one side changes the ACTIVE rows [TC-RSV-011]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-22T11:03:51.902Z"
+}

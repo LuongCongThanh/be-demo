@@ -4,7 +4,7 @@
 
 **Chưa triển khai** (đọc là thiết kế đích, không phải hành vi hiện tại):
 
-- Giữ hàng bằng bản ghi `inventory_reservations` (§2, §2.1, §3): code dùng bộ đếm `inventory.reserved_quantity` và chưa có code nào tăng nó ([ADR 0003](../adr/0003-inventory-reservations-and-transactional-outbox.md) mục Trạng thái triển khai; [Ticket 29](../../supporting/plan/tasks/todo/29-online-payment/spec.md)).
+- Đặt đơn online tạo Giữ hàng (T1), Thanh toán thành công (T3) và job hết hạn (T4) (§2.1, §3): bảng `inventory_reservations` và các hàm `InventoryService.reserve`, `convertReservations`, `releaseReservations` đã có ([Ticket 88](../../supporting/plan/tasks/done/88-inventory-reservation-rows.md)), chưa có caller ([Ticket 29](../../supporting/plan/tasks/todo/29-online-payment/spec.md)).
 - Cuộc đua thanh toán ↔ hết hạn (§3) và Hoàn tiền (§5): chưa có IPN, `refunds` ([Ticket 29](../../supporting/plan/tasks/todo/29-online-payment/spec.md), [Ticket 34](../../supporting/plan/tasks/todo/34-returns-refunds.md)).
 - Outbox, dispatcher, BullMQ và worker (§1, §8, §10–13): chưa có bảng outbox, chưa có thư viện queue, `src/worker.ts` chưa có ([ADR 0007](../adr/0007-outbox-done-means-downstream-ack.md), [Ticket 35](../../supporting/plan/tasks/todo/35-order-notifications.md)). Redis mới dùng cho rate limit ([03-api.md §1](./03-api.md#1-request-pipeline)).
 - Nhận IPN (§9): bảng `payment_notifications` đã có, endpoint và xử lý chưa có ([Ticket 29](../../supporting/plan/tasks/todo/29-online-payment/spec.md)). Webhook GHN và `shipment_events`: [Ticket 32](../../supporting/plan/tasks/todo/32-ghn-fulfillment.md).
@@ -38,44 +38,44 @@ Mọi thao tác đổi điều kiện đăng bán (BR-CAT-20.5) khoá dòng `pro
 
 ## 2. Ba đại lượng Tồn kho
 
-| Đại lượng           | Ý nghĩa                                                                                               | Nguồn                                                                              |
-| ------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Tồn kho (`on_hand`) | Hàng có thể bán theo Biến thể × Kho (MVP một Kho)                                                     | BR-INV-01                                                                          |
-| Giữ hàng            | Bản ghi `inventory_reservations` có hạn 15 phút, chỉ cho đơn online chưa thanh toán (chưa triển khai) | BR-INV-05, ADR 0003                                                                |
-| Hàng chờ xuất       | Phần đã trừ Tồn kho nhưng chưa Bàn giao, theo Mã đơn × Biến thể                                       | BR-INV-10, [ADR 0010](../adr/0010-stock-decremented-at-order-awaiting-dispatch.md) |
+| Đại lượng           | Ý nghĩa                                                                             | Nguồn                                                                              |
+| ------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Tồn kho (`on_hand`) | Hàng có thể bán theo Biến thể × Kho (MVP một Kho)                                   | BR-INV-01                                                                          |
+| Giữ hàng            | Bản ghi `inventory_reservations` có hạn 15 phút, chỉ cho đơn online chưa thanh toán | BR-INV-05, ADR 0003                                                                |
+| Hàng chờ xuất       | Phần đã trừ Tồn kho nhưng chưa Bàn giao, theo Mã đơn × Biến thể                     | BR-INV-10, [ADR 0010](../adr/0010-stock-decremented-at-order-awaiting-dispatch.md) |
 
-- **Số lượng bán được** = Tồn kho − tổng Giữ hàng `active` còn hạn (BR-INV-02). Lưu bộ đếm `reserved` trên dòng tồn kho để đọc O(1); bộ đếm và bản ghi Giữ hàng luôn đổi trong cùng transaction. Hiện tại: cột `inventory.reserved_quantity` có nhưng luôn 0, chưa có bản ghi Giữ hàng.
+- **Số lượng bán được** = Tồn kho − tổng `quantity` của Giữ hàng `active` có `expires_at > clock_timestamp()` (BR-INV-02), không âm. Tổng tính từ bản ghi mỗi lần đọc, không có bộ đếm: Giữ hàng quá hạn thôi trừ ngay cả khi job chưa đổi trạng thái.
 - **Hàng trên kệ** = Tồn kho + Hàng chờ xuất (dùng cho Kiểm kê, BR-INV-12).
-- Ràng buộc DB: `on_hand >= 0`, `reserved >= 0`, `reserved <= on_hand`; số lượng dòng > 0.
+- Ràng buộc DB: `on_hand >= 0`; số lượng dòng > 0 (`inventory_reservations.quantity > 0`); một Giữ hàng `active` mỗi đơn × Biến thể.
 - Giỏ hàng không chạm Tồn kho (BR-INV-03).
 
 ### 2.1. Chuyển động Tồn kho theo sự kiện
 
-| Sự kiện                                     | Giữ hàng                                       | Tồn kho                                                                                                                                    | Hàng chờ xuất      |
-| ------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------ |
-| Đặt đơn COD (T2)                            | —                                              | `−qty` có điều kiện                                                                                                                        | `+qty`             |
-| Đặt đơn online (T1)                         | tạo `active`, `reserved += qty`                | —                                                                                                                                          | —                  |
-| Thanh toán thành công (T3)                  | `active → converted`, `reserved −= qty`        | `−qty`                                                                                                                                     | `+qty`             |
-| Hết hạn / huỷ chưa thanh toán (T4, T5)      | `active → expired/released`, `reserved −= qty` | —                                                                                                                                          | —                  |
-| Huỷ trước Đang giao (T7, T9)                | —                                              | `+qty`                                                                                                                                     | `−qty` (BR-INV-07) |
-| Vận đơn tạo xong (T10)                      | —                                              | —                                                                                                                                          | xoá dòng của đơn   |
-| Hoàn hàng / Đổi trả nhập lại (BR-INV-08)    | —                                              | `+qty` khi Staff xác nhận, **một lần** (idempotent theo đơn/yêu cầu); movement `return_to_sender` (Hoàn hàng) / `return_restock` (Đổi trả) | —                  |
-| Nhập kho, điều chỉnh, Kiểm kê (US-701..703) | —                                              | `±qty`, giảm không vượt Số lượng bán được (BR-INV-11)                                                                                      | —                  |
+| Sự kiện                                     | Giữ hàng                    | Tồn kho                                                                                                                                    | Hàng chờ xuất      |
+| ------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------ |
+| Đặt đơn COD (T2)                            | —                           | `−qty` có điều kiện                                                                                                                        | `+qty`             |
+| Đặt đơn online (T1)                         | tạo `active`                | —                                                                                                                                          | —                  |
+| Thanh toán thành công (T3)                  | `active → converted`        | `−qty`                                                                                                                                     | `+qty`             |
+| Hết hạn / huỷ chưa thanh toán (T4, T5)      | `active → expired/released` | —                                                                                                                                          | —                  |
+| Huỷ trước Đang giao (T7, T9)                | —                           | `+qty`                                                                                                                                     | `−qty` (BR-INV-07) |
+| Vận đơn tạo xong (T10)                      | —                           | —                                                                                                                                          | xoá dòng của đơn   |
+| Hoàn hàng / Đổi trả nhập lại (BR-INV-08)    | —                           | `+qty` khi Staff xác nhận, **một lần** (idempotent theo đơn/yêu cầu); movement `return_to_sender` (Hoàn hàng) / `return_restock` (Đổi trả) | —                  |
+| Nhập kho, điều chỉnh, Kiểm kê (US-701..703) | —                           | `±qty`, giảm không vượt Số lượng bán được (BR-INV-11)                                                                                      | —                  |
 
 Mọi dòng trên ghi một bản ghi sổ biến động (loại, số lượng, đơn liên quan, người thực hiện — BR-INV-09).
 
 ### 2.2. Trừ/giữ có điều kiện
 
-Mỗi Biến thể của đơn được giữ/trừ bằng một câu lệnh. Code hiện chỉ có nhánh trừ cho COD (`PrismaInventoryRepository.decrementIfSufficient`), trên bảng `inventory` (một dòng mỗi Biến thể, chưa có Kho):
+Bảng `inventories` có một dòng mỗi Biến thể (chưa có Kho). `reserved(:v)` là tổng `quantity` của Giữ hàng `active` có `expires_at > clock_timestamp()` của Biến thể đó. Trừ Tồn kho (COD, T3) là một câu lệnh có điều kiện (`PrismaInventoryRepository.decrementIfSufficient`):
 
 ```sql
-UPDATE inventory
-SET quantity = quantity - :qty            -- giữ hàng online (reserved_quantity + :qty): chưa triển khai
+UPDATE inventories
+SET quantity = quantity - :qty
 WHERE variant_id = :v
-  AND quantity >= :qty + reserved_quantity;
+  AND quantity >= :qty + reserved(:v);
 ```
 
-Các dòng được khoá theo **`variant_id` tăng dần** để hai đơn chung nhiều Biến thể không deadlock. Bất kỳ dòng nào trả 0 dòng → rollback toàn bộ, trả danh sách Biến thể thiếu và số còn lại (BR-INV-06). Hai người cùng mua món cuối: câu lệnh của B bị chặn bởi row lock của A, đánh giá lại sau khi A commit và thua; nếu A rollback thì B thắng.
+Giữ hàng (T1, `InventoryService.reserve`) khoá dòng `inventories` (`SELECT … FOR UPDATE`), đọc `quantity − reserved(:v)` rồi `INSERT` một dòng `inventory_reservations` `active` mỗi Biến thể; khoá dòng tồn tuần tự hoá hai lần giữ cùng Biến thể. Các dòng được khoá theo **`variant_id` tăng dần** để hai đơn chung nhiều Biến thể không deadlock. Bất kỳ dòng nào trả 0 dòng → rollback toàn bộ, trả danh sách Biến thể thiếu và số còn lại (BR-INV-06). Hai người cùng mua món cuối: câu lệnh của B bị chặn bởi row lock của A, đánh giá lại sau khi A commit và thua; nếu A rollback thì B thắng.
 
 ## 3. Cuộc đua thanh toán ↔ hết hạn Giữ hàng
 

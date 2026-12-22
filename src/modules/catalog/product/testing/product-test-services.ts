@@ -47,15 +47,14 @@ export function productTestServices(prisma: PrismaMock, storage: Partial<ImageSt
     findColor: (id: string) => db().color.findUnique({ where: { id } }),
   } as unknown as ProductOptionService;
   const inventory = {
-    createEmptyLevel: (variantId: string) => db().inventory.create({ data: { variantId, quantity: 0, reservedQuantity: 0 } }),
+    createEmptyLevel: (variantId: string) => db().inventory.create({ data: { variantId, quantity: 0 } }),
+    // Không có Giữ hàng trên Prisma giả: Số lượng bán được bằng Tồn kho.
     getAvailability: async (variantIds: string[]) =>
-      (
-        (await db().inventory.findMany({ where: { variantId: { in: variantIds } } })) as {
-          variantId: string;
-          quantity: number;
-          reservedQuantity: number;
-        }[]
-      ).map((level) => ({ ...level, availableQuantity: Math.max(0, level.quantity - level.reservedQuantity) })),
+      ((await db().inventory.findMany({ where: { variantId: { in: variantIds } } })) as { variantId: string; quantity: number }[]).map((level) => ({
+        variantId: level.variantId,
+        quantity: level.quantity,
+        availableQuantity: Math.max(0, level.quantity),
+      })),
   } as unknown as InventoryService;
   const pricing = {
     findActiveSalePrices: async () => new Map(),

@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
 import { CatalogFixtures } from '../../support/catalog-fixtures.js';
 import { createTestApp } from '../../support/create-test-app.js';
+import { ReservationFixtures } from '../../support/reservation-fixtures.js';
 import { TestAccounts, type TestAccount } from '../../support/test-accounts.js';
 
 const EMAIL_DOMAIN = '@inventory-list.e2e-test.local';
@@ -29,6 +30,7 @@ describe('Inventory — stock list and movement ledger over HTTP (e2e)', () => {
   let prisma: PrismaService;
   let accounts: TestAccounts;
   let catalog: CatalogFixtures;
+  let reservations: ReservationFixtures;
   let admin: TestAccount;
   let staff: TestAccount;
   let customer: TestAccount;
@@ -43,9 +45,12 @@ describe('Inventory — stock list and movement ledger over HTTP (e2e)', () => {
     staff = await accounts.create('STAFF');
     customer = await accounts.create('CUSTOMER');
     catalog = new CatalogFixtures(app, prisma, admin.token, CODE_PREFIX);
+    // Đơn online tối thiểu của Giữ hàng (FK), SĐT riêng nên không trùng đơn COD của spec.
+    reservations = new ReservationFixtures(prisma, '0999884');
   });
 
   afterAll(async () => {
+    await reservations.cleanup();
     const orderIds = (await prisma.order.findMany({ where: { contactPhone: { startsWith: PHONE_PREFIX } }, select: { id: true } })).map(
       ({ id }) => id,
     );
@@ -105,7 +110,7 @@ describe('Inventory — stock list and movement ledger over HTTP (e2e)', () => {
     it('US-702: lists a Variant with SKU, product, stock and available; q matches the name with or without accents, and the SKU [TC-INV-007]', async () => {
       const tag = token();
       const [variantId] = await product(`Áo sơ mi trắng ${tag}`, [7]);
-      await prisma.inventory.update({ where: { variantId }, data: { reservedQuantity: 2 } });
+      await reservations.reserve(variantId, 2);
       const sku = (await prisma.productVariant.findUniqueOrThrow({ where: { id: variantId } })).sku;
 
       const accented = (await list({ q: `áo sơ mi trắng ${tag}` }).expect(200)).body;
@@ -131,7 +136,7 @@ describe('Inventory — stock list and movement ledger over HTTP (e2e)', () => {
     it('BR-INV-02: availableBelow keeps only Variants whose available quantity (after reservations) is below it, and counts Awaiting Dispatch from COD orders [TC-INV-008]', async () => {
       const tag = token();
       const [reserved, ordered, plenty] = await product(`Quần âu ${tag}`, [5, 4, 10]);
-      await prisma.inventory.update({ where: { variantId: reserved }, data: { reservedQuantity: 2 } });
+      await reservations.reserve(reserved, 2);
       await codOrder(ordered, 2);
 
       const below = (await list({ q: tag, availableBelow: 3 }).expect(200)).body;
@@ -141,6 +146,25 @@ describe('Inventory — stock list and movement ledger over HTTP (e2e)', () => {
       const ids = (await list({ q: tag, availableBelow: 4 }).expect(200)).body.data.map((r: StockRow) => r.variantId);
       expect(ids.sort()).toEqual([reserved, ordered].sort());
       expect((await list({ q: tag }).expect(200)).body.data.map((r: StockRow) => r.variantId)).toContain(plenty);
+    });
+
+    it('BR-INV-02 AC02, AC06: the list and availableBelow count only ACTIVE reservations that have not expired [TC-RSV-005]', async () => {
+      const tag = token();
+      const [held, lapsed] = await product(`Áo vest ${tag}`, [5, 5]);
+      await reservations.reserve(held, 2);
+      await reservations.reserve(held, 4, { expiresAt: new Date(Date.now() - 60_000) });
+      await reservations.reserve(lapsed, 5, { status: 'RELEASED' });
+      await reservations.reserve(lapsed, 5, { status: 'EXPIRED' });
+
+      const rows = (await list({ q: tag }).expect(200)).body.data as StockRow[];
+      expect(rows).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ variantId: held, stockQuantity: 5, reservedQuantity: 2, availableQuantity: 3 }),
+          expect.objectContaining({ variantId: lapsed, stockQuantity: 5, reservedQuantity: 0, availableQuantity: 5 }),
+        ]),
+      );
+      expect((await list({ q: tag, availableBelow: 4 }).expect(200)).body.data.map((r: StockRow) => r.variantId)).toEqual([held]);
+      expect((await list({ q: tag, availableBelow: 3 }).expect(200)).body.data).toEqual([]);
     });
 
     it('pages in the database by SKU with no duplicate and no gap [TC-INV-009]', async () => {

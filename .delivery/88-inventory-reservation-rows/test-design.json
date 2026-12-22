@@ -1,0 +1,140 @@
+{
+  "acs": [
+    {
+      "id": "AC01",
+      "traits": ["validation"],
+      "layers": ["unit", "service-contract"],
+      "techniques": ["equivalence-partition"],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": ["one active row per (order, variant)", "new active row after the old one is released", "quantity 1"],
+          "invalid": ["second active row for the same (order, variant)", "quantity 0"]
+        }
+      },
+      "cases": [
+        "the partial unique key rejects a second active reservation for the same order and variant and accepts one after release",
+        "the CHECK constraint rejects quantity 0",
+        "migrate diff against the schema is empty"
+      ]
+    },
+    {
+      "id": "AC02",
+      "traits": ["business-rule", "numeric-boundary"],
+      "layers": ["unit", "service-contract"],
+      "techniques": ["boundary-value"],
+      "techniqueChecks": {
+        "boundary-value": [
+          { "variable": "reserved vs quantity", "points": ["reserved 0", "reserved = quantity - 1", "reserved = quantity", "reserved = quantity + 1"] },
+          { "variable": "expires_at vs now", "points": ["past", "future"] }
+        ]
+      },
+      "cases": [
+        "available equals quantity minus the active unexpired reserved total and never goes below 0",
+        "an expired active reservation does not lower available"
+      ]
+    },
+    {
+      "id": "AC03",
+      "traits": ["business-rule", "validation"],
+      "layers": ["unit", "service-contract"],
+      "techniques": ["equivalence-partition"],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": ["every line has enough available"],
+          "invalid": ["one line short", "two concurrent requests for the last unit"]
+        }
+      },
+      "cases": [
+        "reserve with enough stock creates one active row per line",
+        "a short line raises ConflictError naming the variant and its available quantity and leaves no reservation",
+        "two concurrent reserves of the last unit: exactly one succeeds and available stays at or above 0"
+      ]
+    },
+    {
+      "id": "AC04",
+      "traits": ["business-rule", "multi-condition"],
+      "layers": ["unit", "service-contract"],
+      "techniques": ["decision-table"],
+      "techniqueChecks": {
+        "decision-table": {
+          "conditions": ["rows active and unexpired", "rows changed = order lines"],
+          "rules": [
+            { "when": { "rows active and unexpired": "all", "rows changed = order lines": "yes" }, "outcome": "converted true, stock deducted, SALE movement, awaiting dispatch" },
+            { "when": { "rows active and unexpired": "expired", "rows changed = order lines": "no" }, "outcome": "converted false, no deduction" },
+            { "when": { "rows active and unexpired": "released", "rows changed = order lines": "no" }, "outcome": "converted false, no deduction" }
+          ]
+        }
+      },
+      "cases": [
+        "converting active unexpired reservations deducts stock and records SALE and awaiting dispatch like commitStockForOrder",
+        "converting after expiry or release returns converted false and deducts nothing"
+      ]
+    },
+    {
+      "id": "AC05",
+      "traits": ["business-rule"],
+      "layers": ["unit", "service-contract"],
+      "techniques": ["state-transition"],
+      "techniqueChecks": {
+        "state-transition": {
+          "valid": [
+            { "from": "active", "event": "release released", "to": "released", "outcome": "resolved_at set" },
+            { "from": "active", "event": "release expired", "to": "expired", "outcome": "resolved_at set" },
+            { "from": "active", "event": "convert", "to": "converted", "outcome": "stock deducted" }
+          ],
+          "invalid": [
+            { "from": "converted", "event": "release expired", "outcome": "0 rows changed" },
+            { "from": "expired", "event": "convert", "outcome": "converted false" }
+          ]
+        }
+      },
+      "cases": [
+        "release changes only active rows and sets resolved_at",
+        "convert and release running at the same time on one order: exactly one side changes the active rows"
+      ]
+    },
+    {
+      "id": "AC06",
+      "traits": ["endpoint-change", "business-rule"],
+      "layers": ["unit", "service-contract"],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "GET /admin/inventory/:variantId returns reservedQuantity equal to the active unexpired reserved total",
+        "GET /admin/inventory and its availableBelow filter use the same total"
+      ]
+    },
+    {
+      "id": "AC07",
+      "traits": ["endpoint-change"],
+      "layers": ["unit", "service-contract"],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "the quote fingerprint is unchanged and quote lines carry no reservedQuantity",
+        "placing a COD order behaves and responds as before"
+      ]
+    },
+    {
+      "id": "AC08",
+      "traits": ["business-rule"],
+      "layers": ["unit", "service-contract"],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "availability returned to catalog and cart has no reservedQuantity",
+        "stock count confirmation no longer reads a reserved counter"
+      ]
+    },
+    {
+      "id": "AC09",
+      "traits": ["endpoint-change"],
+      "layers": ["service-contract"],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "canonical docs describe reservation rows and the OpenAPI document has no diff"
+      ]
+    }
+  ]
+}

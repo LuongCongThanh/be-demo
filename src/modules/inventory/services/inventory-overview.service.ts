@@ -4,6 +4,7 @@ import { ActorDirectory } from '#src/modules/inventory/services/contracts/actor-
 import { InventoryRepository } from '#src/modules/inventory/services/contracts/inventory.repository.js';
 import { VariantDirectory } from '#src/modules/inventory/services/contracts/variant-directory.port.js';
 import type { MovementQuery, MovementRow, StockListQuery, StockRow } from '#src/modules/inventory/models/inventory-overview.model.js';
+import { availableQuantity } from '#src/modules/inventory/models/inventory.model.js';
 
 /** Đọc cho màn Tồn kho của Back-office: danh sách theo Biến thể (US-702) và sổ biến động (BR-INV-09). */
 @Injectable()
@@ -27,15 +28,15 @@ export class InventoryOverviewService {
     const [levels, awaiting] = await Promise.all([this.inventory.findLevels(ids), this.inventory.sumAwaitingQuantities(ids)]);
     const byVariant = new Map(levels.map((level) => [level.variantId, level]));
     const data = cards.data.map((card) => {
-      const stockQuantity = byVariant.get(card.variantId)?.quantity ?? 0;
-      const reservedQuantity = byVariant.get(card.variantId)?.reservedQuantity ?? 0;
+      const level = byVariant.get(card.variantId) ?? { quantity: 0, reserved: 0 };
       return {
         ...card,
-        stockQuantity,
-        reservedQuantity,
+        stockQuantity: level.quantity,
+        // Tổng Giữ hàng ACTIVE còn hạn (ADR 0003, Ticket 88 Q1).
+        reservedQuantity: level.reserved,
         awaitingDispatchQuantity: awaiting.get(card.variantId) ?? 0,
         // BR-INV-02: không bao giờ âm.
-        availableQuantity: Math.max(0, stockQuantity - reservedQuantity),
+        availableQuantity: availableQuantity(level),
       };
     });
     return { data, meta: cards.meta };

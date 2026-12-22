@@ -144,6 +144,14 @@ enum InventoryMovementType {
   RETURN_TO_SENDER
 }
 
+// Trạng thái một Giữ hàng (11-database §4.5, ADR 0003); chỉ ACTIVE còn hạn trừ vào Số lượng bán được.
+enum InventoryReservationStatus {
+  ACTIVE
+  CONVERTED
+  RELEASED
+  EXPIRED
+}
+
 // Lý do cố định của Điều chỉnh tồn kho (US-701 AC2); OTHER bắt buộc kèm ghi chú.
 enum InventoryAdjustmentReason {
   RECEIPT

@@ -5,7 +5,7 @@ import type { PlacedOrderResponseDto } from '#src/modules/checkout/storefront/dt
 export function toQuoteResponse({ quoteId, calculation, expiresAt, voucherCode }: CheckoutQuoteResult): CheckoutQuoteResponseDto {
   return {
     quoteId,
-    items: calculation.lines.map(({ reservedQuantity: _reserved, weightGrams: _weight, ...line }) => line),
+    items: calculation.lines.map(({ weightGrams: _weight, ...line }) => line),
     subtotal: calculation.subtotal,
     discount: calculation.discount,
     shippingFee: calculation.shippingFee,

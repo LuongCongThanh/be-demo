@@ -61,11 +61,11 @@ describe('ProductService (storefront)', () => {
       variants: [variant],
       images: [],
     });
-    prisma.inventory.findMany.mockResolvedValue([{ variantId: 'v1', quantity: 3, reservedQuantity: 3 }]);
+    prisma.inventory.findMany.mockResolvedValue([{ variantId: 'v1', quantity: 0 }]);
 
     expect((await service.findOne('p1')).readyToWear).toEqual({ enabled: true, minPrice: 199000, maxPrice: 199000, inStock: false });
 
-    prisma.inventory.findMany.mockResolvedValue([{ variantId: 'v1', quantity: 3, reservedQuantity: 2 }]);
+    prisma.inventory.findMany.mockResolvedValue([{ variantId: 'v1', quantity: 1 }]);
     expect((await service.findOne('p1')).readyToWear.inStock).toBe(true);
   });
 

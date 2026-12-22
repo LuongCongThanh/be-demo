@@ -58,11 +58,10 @@ describe('Cart — signed-in Customer only (e2e)', () => {
     return { productId, variantId };
   }
 
+  /** Tồn kho và số Giữ hàng của Biến thể (Giữ hàng là bản ghi `inventory_reservations`, Ticket 88). */
   async function stock(variantId: string) {
-    return prisma.inventory.findUniqueOrThrow({
-      where: { variantId },
-      select: { quantity: true, reservedQuantity: true },
-    });
+    const { quantity } = await prisma.inventory.findUniqueOrThrow({ where: { variantId }, select: { quantity: true } });
+    return { quantity, reservations: await prisma.inventoryReservation.count({ where: { variantId } }) };
   }
 
   describe('access (BR-CRT-01, ADR 0027)', () => {

@@ -2,7 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { ConflictError, NotFoundError } from '#src/common/errors/business-errors.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import { InventoryRepository } from '#src/modules/inventory/services/contracts/inventory.repository.js';
-import { adjustmentMovementType, type AdjustmentReason, type InventoryLevel } from '#src/modules/inventory/models/inventory.model.js';
+import {
+  adjustmentMovementType,
+  availableQuantity,
+  type AdjustmentReason,
+  type InventoryLevel,
+} from '#src/modules/inventory/models/inventory.model.js';
 
 @Injectable()
 export class AdminInventoryService {
@@ -22,7 +27,7 @@ export class AdminInventoryService {
     }
     return this.transactionRunner.run(async () => {
       const inventory = await this.requireLevel(variantId, true);
-      const available = inventory.quantity - inventory.reservedQuantity;
+      const available = availableQuantity(inventory);
       if (dto.delta < 0 && Math.abs(dto.delta) > available) {
         throw new ConflictError(`Maximum decrease is ${available}`);
       }
@@ -40,8 +45,6 @@ export class AdminInventoryService {
         quantityDelta: dto.delta,
         beforeQuantity: inventory.quantity,
         afterQuantity,
-        beforeReserved: inventory.reservedQuantity,
-        afterReserved: inventory.reservedQuantity,
       });
       return this.availability({ ...inventory, quantity: afterQuantity });
     });
@@ -78,7 +81,7 @@ export class AdminInventoryService {
       const awaitingQuantity = await this.inventory.sumAwaitingQuantity(count.variantId);
       const expectedQuantity = inventory.quantity + awaitingQuantity;
       const delta = count.physicalCount - expectedQuantity;
-      const available = inventory.quantity - inventory.reservedQuantity;
+      const available = availableQuantity(inventory);
       if (delta < 0 && Math.abs(delta) > available) {
         throw new ConflictError(`Maximum decrease is ${available}`);
       }
@@ -108,8 +111,6 @@ export class AdminInventoryService {
         quantityDelta: delta,
         beforeQuantity: inventory.quantity,
         afterQuantity: inventory.quantity + delta,
-        beforeReserved: inventory.reservedQuantity,
-        afterReserved: inventory.reservedQuantity,
       });
       return confirmed;
     });
@@ -121,12 +122,13 @@ export class AdminInventoryService {
     return inventory;
   }
 
-  private availability(inventory: { quantity: number; reservedQuantity: number }) {
+  private availability(inventory: InventoryLevel) {
     // BR-INV-02: Số lượng bán được không bao giờ âm; cũng là mức giảm tối đa (BR-INV-11).
-    const available = Math.max(0, inventory.quantity - inventory.reservedQuantity);
+    const available = availableQuantity(inventory);
     return {
       stockQuantity: inventory.quantity,
-      reservedQuantity: inventory.reservedQuantity,
+      // Response field of the Inventory screen: total ACTIVE unexpired reservations (Ticket 88 AC06).
+      reservedQuantity: inventory.reserved,
       availableQuantity: available,
       maximumDecrease: available,
     };

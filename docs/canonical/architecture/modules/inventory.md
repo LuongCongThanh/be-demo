@@ -22,29 +22,32 @@ Chi tiết cột, ràng buộc, enum: [`../11-database.md` §4.5](../11-database
 
 Hàm không nhận `tx`: module gọi bọc lời gọi trong `TransactionRunner.run()` và adapter của `inventory` tự nhập vào giao dịch đang mở; khoá `inventory` theo `variant_id` tăng dần.
 
-| Hàm                                           | Gọi ở                                                                                                                  |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `getSellable(variantIds)`                     | `catalog`, `cart`, `ordering` (Tính thử)                                                                               |
-| `reserve(orderId, lines)`                     | T1 (online) — thiếu → lỗi kèm số còn (BR-INV-06)                                                                       |
-| `decrementToAwaitingDispatch(orderId, lines)` | T2 (COD, BR-INV-04)                                                                                                    |
-| `consumeReservation(orderId)`                 | T3 — `on_hand -= q`, `reserved -= q`, tạo Hàng chờ xuất; Giữ hàng đã quá hạn thì giữ lại nếu còn đủ (business/05 §4.1) |
-| `releaseReservation(orderId)`                 | T4, T5                                                                                                                 |
-| `returnAwaitingDispatch(orderId)`             | T7, T9 (BR-INV-07)                                                                                                     |
-| `clearAwaitingDispatch(orderId)`              | T10                                                                                                                    |
-| `restockReturned(orderId                      | returnId, lines)`                                                                                                      | Staff xác nhận hàng về Kho (BR-INV-08): theo `orderId` (Hoàn hàng T12) → movement `return_to_sender`; theo `returnId` (Đổi trả, gọi khi Staff `decide`, không phải khi `receive`) → movement `return_restock` |
+| Hàm                                           | Gọi ở                                                                                                                       |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `getSellable(variantIds)`                     | `catalog`, `cart`, `ordering` (Tính thử)                                                                                    |
+| `reserve(orderId, lines, expiresAt)`          | T1 (online) — thiếu → lỗi kèm số còn (BR-INV-06)                                                                            |
+| `decrementToAwaitingDispatch(orderId, lines)` | T2 (COD, BR-INV-04)                                                                                                         |
+| `convertReservations(orderId)`                | T3 — `active → converted`, `on_hand -= q`, tạo Hàng chờ xuất; Giữ hàng đã quá hạn thì giữ lại nếu còn đủ (business/05 §4.1) |
+| `releaseReservations(orderId, status)`        | T4 (`EXPIRED`), T5 (`RELEASED`)                                                                                             |
+| `returnAwaitingDispatch(orderId)`             | T7, T9 (BR-INV-07)                                                                                                          |
+| `clearAwaitingDispatch(orderId)`              | T10                                                                                                                         |
+| `restockReturned(orderId                      | returnId, lines)`                                                                                                           | Staff xác nhận hàng về Kho (BR-INV-08): theo `orderId` (Hoàn hàng T12) → movement `return_to_sender`; theo `returnId` (Đổi trả, gọi khi Staff `decide`, không phải khi `receive`) → movement `return_restock` |
 
-### 3.1. Đã triển khai (task 41, Ticket 51)
+### 3.1. Đã triển khai (task 41, Ticket 51, Ticket 88)
 
-`InventoryModule` export duy nhất `InventoryService` (`src/modules/inventory/services/inventory.service.ts`), hiện gồm:
+`InventoryModule` export duy nhất `InventoryService` (`src/modules/inventory/services/inventory.service.ts`), hiện gồm. Giữ hàng là dòng `inventory_reservations`; Số lượng bán được trừ tổng dòng `ACTIVE` có `expires_at > clock_timestamp()`, đọc lúc truy vấn (không có bộ đếm):
 
 | Hàm                                               | Ý nghĩa                                                                                                                                                                                                                                                                                                                    |
 | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `getAvailability(variantIds, { lockForUpdate? })` | Mỗi variant: `quantity`, `reservedQuantity`, `availableQuantity` (không âm); variant chưa có dòng tồn kho tính 0. `lockForUpdate` khoá dòng `inventory` theo `variant_id` tăng dần, chỉ có tác dụng trong `TransactionRunner.run()`                                                                                        |
-| `createEmptyLevel(variantId)`                     | Tạo dòng `inventory` 0/0 cho Biến thể mới; catalog gọi trong cùng `TransactionRunner.run()` với việc tạo Biến thể (task 44).                                                                                                                                                                                               |
+| `getAvailability(variantIds, { lockForUpdate? })` | Mỗi variant: `quantity`, `availableQuantity` (không âm); variant chưa có dòng tồn kho tính 0. `lockForUpdate` khoá dòng `inventory` theo `variant_id` tăng dần, chỉ có tác dụng trong `TransactionRunner.run()`                                                                                                            |
+| `createEmptyLevel(variantId)`                     | Tạo dòng `inventory` tồn 0 cho Biến thể mới; catalog gọi trong cùng `TransactionRunner.run()` với việc tạo Biến thể (task 44).                                                                                                                                                                                             |
 | `commitStockForOrder(orderId, lines)`             | Trừ tồn có điều kiện đủ hàng (`quantity >= số lượng + giữ hàng`), ghi mỗi Biến thể một movement `SALE` gắn `order_id`, `actor_user_id` null (BR-INV-09, Ticket 51), và tạo `awaiting_dispatch_items`; thiếu hàng ném `ConflictError` `Insufficient stock for variant <id>`                                                 |
+| `reserve(orderId, lines, expiresAt)`              | Khoá dòng tồn theo `variant_id` tăng dần, kiểm Số lượng bán được, tạo một Giữ hàng `ACTIVE` mỗi dòng hết hạn lúc `expiresAt` (caller tính). Thiếu → `InsufficientStockError` (một `ConflictError`) có `shortages: { variantId, available }[]`, không tạo dòng nào (BR-INV-06, Ticket 88)                                   |
+| `convertReservations(orderId)`                    | Khoá Giữ hàng của đơn, rồi một câu `UPDATE` chỉ đổi khi mọi Biến thể còn dòng `ACTIVE` chưa hết hạn: thắng → `{ converted: true }` và trừ tồn, movement `SALE`, Hàng chờ xuất như `commitStockForOrder`; thua → `{ converted: false }`, không đổi gì (04-data-flows §3)                                                    |
+| `releaseReservations(orderId, status)`            | `ACTIVE → RELEASED` hoặc `EXPIRED`, ghi `resolved_at`; trả số dòng đã đổi, 0 khi bên chuyển đổi đã thắng                                                                                                                                                                                                                   |
 | `returnAwaitingDispatch(orderId, actorUserId?)`   | Đơn huỷ trước Đang giao (BR-INV-07): cộng lại Hàng chờ xuất vào `quantity`, ghi mỗi Biến thể một movement `CANCEL_RESTOCK` gắn `order_id` và `actor_user_id` (Quản lý shop huỷ, Ticket 53; Khách hàng tự huỷ để null), rồi xoá `awaiting_dispatch_items` của đơn; đơn không còn Hàng chờ xuất thì không làm gì (Ticket 30) |
 
-Các hàm còn lại trong bảng trên chưa có. Nơi gọi hiện tại:
+Các hàm còn lại trong bảng trên chưa có; `reserve`, `convertReservations`, `releaseReservations` chưa có caller (Ticket 29). Nơi gọi hiện tại:
 
 - `catalog` gọi `createEmptyLevel` khi tạo Biến thể (task 44).
 - `cart` gọi `getAvailability` để kẹp số lượng khi thêm hoặc sửa dòng giỏ (`cart.service.ts`, hàm `availableQuantity`).

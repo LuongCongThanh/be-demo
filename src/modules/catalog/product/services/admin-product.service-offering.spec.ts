@@ -112,7 +112,7 @@ describe('AdminProductService — offerings and optional weight (ADR 0019)', () 
       fabrics: [],
       suitComponents: [],
     });
-    h.prisma.inventory.findMany.mockResolvedValue([{ variantId: 'v1', quantity: 0, reservedQuantity: 0 }]);
+    h.prisma.inventory.findMany.mockResolvedValue([{ variantId: 'v1', quantity: 0 }]);
 
     const detail = await h.admin.findOne('p1');
 
