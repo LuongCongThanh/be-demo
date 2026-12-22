@@ -286,7 +286,8 @@ describe('Sale Prices — Back-office (e2e)', () => {
       ]);
       expect(rows.every((row) => row.actorUserId === admin.id && typeof row.requestId === 'string')).toBe(true);
       expect(rows[1]).toMatchObject({ before: { price: 200_000 }, after: { price: 190_000 } });
-      expect(rows[2]).toMatchObject({ before: { variantId: variantIds[0], price: 190_000 } });
+      // Thứ tự Giá khuyến mãi trong response tạo không cố định: so với Biến thể của chính bản ghi bị xoá.
+      expect(rows[2]).toMatchObject({ before: { variantId: upcoming.variantId, price: 190_000 } });
       expect(rows[5]).toMatchObject({ before: { endsAt: active.endsAt } });
     });
 

@@ -95,9 +95,9 @@
   "sources": {
     "ticket": {
       "kind": "markdown",
-      "version": "fa01a53f362e",
+      "version": "c53e73f88dd0",
       "snapshot": ".delivery/89-back-office-audit-and-settings/sources/ticket.md",
-      "sha256": "fa01a53f362eff91c6c77474cf9eb1682551e0cf87a102842b3fdd5221fffe2a",
+      "sha256": "c53e73f88dd06d0cd7f6b63da1c99eb19f27ce8ba93662a6b13648386deb4c87",
       "fetchedAt": "2026-12-22T04:39:40.842Z"
     },
     "apiContract": null
@@ -122,6 +122,11 @@
       "sha": "3af6abb81919ac32a602eac407ae9cfb92ee704d",
       "date": "2026-12-22T13:26:28+07:00",
       "note": "ticket-flow step 9: close ticket with PR #341"
+    },
+    {
+      "sha": "3dc41a1cd2435810ad9e46d3ae238d4d88e0cca9",
+      "date": "2026-12-22T13:40:46+07:00",
+      "note": "repair S4 after CI run 50990336622"
     }
   ],
   "deliveryTarget": "pr",
@@ -173,25 +178,55 @@
       "from": "ship",
       "to": "publish",
       "at": "2026-12-22T06:21:00.352Z"
+    },
+    {
+      "from": "publish",
+      "to": "code",
+      "at": "2026-12-22T06:30:45.505Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-22T06:37:43.180Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-22T06:39:46.640Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-22T06:40:26.254Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-22T06:40:26.583Z"
+    },
+    {
+      "from": "ship",
+      "to": "publish",
+      "at": "2026-12-22T06:40:58.042Z"
     }
   ],
   "lastTransition": {
     "from": "ship",
     "to": "publish",
-    "at": "2026-12-22T06:21:00.352Z",
+    "at": "2026-12-22T06:40:58.042Z",
     "reason": "current ticket commit created"
   },
   "mode": "full",
-  "next": "finish saved delivery target",
+  "next": "push repair and follow CI",
   "blocked": [],
-  "currentSlice": "S6",
+  "currentSlice": "S4",
   "deliveryMetrics": {
     "workers": 0,
     "unnecessaryDelegations": 0,
-    "reviewFindings": 3,
-    "fixRounds": 1,
+    "reviewFindings": 4,
+    "fixRounds": 2,
     "firstPass": true
   },
-  "shipStart": 0,
-  "shipBase": "de3a92d1e0ac75cf357401b4e83729e9f592cc49"
+  "shipStart": 2,
+  "shipBase": "365a524ac6fc8e7af5b7eb9562d37a355a08a7c7"
 }

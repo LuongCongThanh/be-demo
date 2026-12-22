@@ -52,7 +52,7 @@ Không có.
 
 ## 4. Code review
 
-Mode `main`: hai lượt tuần tự trong phiên chính (không sub-agent vì người dùng chưa yêu cầu), Standards viết xong trước Spec; hai lượt chung ngữ cảnh của phiên. Base `HEAD` (de3a92d1). Báo cáo: `.delivery/<KEY>/logs/review-standards.md`, `review-spec.md`. Một vòng sửa (r1), gate `review-r1` GREEN.
+Mode `main`: hai lượt tuần tự trong phiên chính (không sub-agent vì người dùng chưa yêu cầu), Standards viết xong trước Spec; hai lượt chung ngữ cảnh của phiên. Base `HEAD` (de3a92d1). Báo cáo: `.delivery/<KEY>/logs/review-standards.md`, `review-spec.md`. Một vòng sửa (r1), gate `review-r1` GREEN. CI đỏ ở TC-AUD-010 (P2): Repair S4, gate GREEN.
 
 ### 4.1 Standards
 
@@ -66,6 +66,7 @@ Mode `main`: hai lượt tuần tự trong phiên chính (không sub-agent vì n
 
 | # | Kind (missing / out of scope / possibly wrong) | File:line | Finding | AC line | Verdict |
 | --- | --- | --- | --- | --- | --- |
+| P2 | possibly wrong | `sale-prices.e2e-spec.ts:290` | TC-AUD-010 giả định thứ tự response tạo (CI run 50990336622) | AC04 | fixed (Repair S4) |
 | P1 | missing | `products.e2e-spec.ts:887`, `admin-product.service*.spec.ts` | `product unarchive`, `variant unarchive` thành công không có test kiểm dòng audit | AC02 "Như AC01 cho Sản phẩm, Biến thể" | fixed r1 |
 
 ### 4.3 AC ↔ test
