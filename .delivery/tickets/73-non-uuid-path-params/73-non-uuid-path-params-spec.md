@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [73](../../../docs/supporting/plan/tasks/todo/73-non-uuid-path-params.md) |
+| Ticket | [73](../../../docs/supporting/plan/tasks/done/73-non-uuid-path-params.md) |
 | Linked docs | Ticket 62 (nguồn), Ticket 51 (phần inventory, chọn 400), `conventions/api-rules.md` |
 | API contract | `docs/openapi/openapi.json` (repo sinh ra) |
 | External status | — |

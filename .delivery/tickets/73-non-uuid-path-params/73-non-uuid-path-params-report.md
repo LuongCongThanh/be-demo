@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [73-non-uuid-path-params](../../../docs/supporting/plan/tasks/todo/73-non-uuid-path-params.md) — addressId không phải UUID trả 404 hoặc 400, không phải 500 |
+| Ticket | [73-non-uuid-path-params](../../../docs/supporting/plan/tasks/done/73-non-uuid-path-params.md) — addressId không phải UUID trả 404 hoặc 400, không phải 500 |
 | Code | `fix/73-non-uuid-path-params` — commits: `git log --oneline --grep "(73)"` |
 | Date | 2026-12-22 |
 | Mode | lite |

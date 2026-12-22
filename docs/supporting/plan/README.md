@@ -120,7 +120,7 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 | #   | Nhiệm vụ                                                                                                                                        | Trạng thái | Phụ thuộc       |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | --------------- |
 | 25  | [MVP thương mại end-to-end (nhiệm vụ cha)](./tasks/todo/25-mvp-commerce-end-to-end.md)                                                          | todo       | xem frontmatter |
-| 73  | [`addressId` không phải UUID trả 404 hoặc 400, không phải 500 (gộp 74; phần inventory chuyển sang 51)](./tasks/todo/73-non-uuid-path-params.md) | todo       | —               |
+| 73  | [`addressId` không phải UUID trả 404 hoặc 400, không phải 500 (gộp 74; phần inventory chuyển sang 51)](./tasks/done/73-non-uuid-path-params.md) | done       | —               |
 | 86  | [Đưa `Clock` port vào cho luật dựa trên thời gian](./tasks/todo/86-clock-port.md)                                                               | todo       | —               |
 
 ### Đã hoàn tất (`tasks/done/`)
@@ -225,7 +225,7 @@ Cập nhật ngày 2026-12-21. Phase là nhóm thứ tự trong repo này. Trạ
 
 **Phase 0 (Foundation): đã xong** (52, 57, 58–64, 66–68).
 
-**Phase 1:** [51 movement khi trừ kho, danh sách Tồn kho và lịch sử biến động](./tasks/done/51-order-stock-movements-and-inventory-history.md); [55 gia cố transaction đặt đơn](./tasks/done/55-checkout-transaction-hardening.md); [73 `addressId` không phải UUID](./tasks/todo/73-non-uuid-path-params.md).
+**Phase 1:** [51 movement khi trừ kho, danh sách Tồn kho và lịch sử biến động](./tasks/done/51-order-stock-movements-and-inventory-history.md); [55 gia cố transaction đặt đơn](./tasks/done/55-checkout-transaction-hardening.md); [73 `addressId` không phải UUID](./tasks/done/73-non-uuid-path-params.md).
 
 **Phase 2:** [30 Khách hàng xem đơn và huỷ đơn COD](./tasks/done/30-buyer-orders-view-and-cod-cancel.md) sau 51; [53 Staff xử lý đơn COD](./tasks/done/53-staff-cod-order-operations.md) sau 51.
 
