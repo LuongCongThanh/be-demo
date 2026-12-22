@@ -4,7 +4,7 @@
   "title": "Staff xử lý đơn COD cơ bản",
   "type": "story",
   "branch": "feature/53-staff-cod-order-operations",
-  "phase": "ship",
+  "phase": "publish",
   "gates": {
     "g1": "2026-12-22",
     "g2": "2026-12-22"
@@ -84,9 +84,23 @@
   "notes": {
     "Q1": "UserProfileService exported since 51 (ADR 0035); target graph allows ordering->user-profile; 101 says CMS calls /admin/orders?customerId",
     "Q3": "title and What-to-build say COD; online cancel needs refund (29/33); T6/T8 kept COD-only so 33 widens the table once",
-    "Q6": "BR-INV-09 requires actor; default null keeps 30 behaviour"
+    "Q6": "BR-INV-09 requires actor; default null keeps 30 behaviour",
+    "commitSplit": "pre-commit hook: lint-staged has no --max-arg-length, 96 absolute paths exceed the Windows 8191-char command line; ticket commit split in three"
   },
-  "commits": [],
+  "commits": [
+    {
+      "sha": "bdaf5b1a37f5947af4098681d1c060293af854fa",
+      "date": "2026-12-22T11:18:03+07:00"
+    },
+    {
+      "sha": "d71168b826ff749dcb74287943ea10d7735b79a4",
+      "date": "2026-12-22T11:18:15+07:00"
+    },
+    {
+      "sha": "aff8c8957a71bc839ed0ffc1f2f96c781bbbba2c",
+      "date": "2026-12-22T11:18:18+07:00"
+    }
+  ],
   "deliveryTarget": "pr",
   "pushMode": "one-commit",
   "sessions": [
@@ -131,16 +145,21 @@
       "from": "g2",
       "to": "ship",
       "at": "2026-12-22T04:16:25.263Z"
+    },
+    {
+      "from": "ship",
+      "to": "publish",
+      "at": "2026-12-22T04:18:33.368Z"
     }
   ],
   "lastTransition": {
-    "from": "g2",
-    "to": "ship",
-    "at": "2026-12-22T04:16:25.263Z",
-    "reason": "G2 auto-closed: verify OK, review fixed P1, SHIP OK, actions fit delivery target pr (user asked to deliver the next ticket)"
+    "from": "ship",
+    "to": "publish",
+    "at": "2026-12-22T04:18:33.368Z",
+    "reason": "current ticket commits created (3, split for the hook command line limit)"
   },
   "mode": "full",
-  "next": "phase 6: source check, then commit",
+  "next": "finish saved delivery target: push, PR, CI",
   "currentSlice": "S2",
   "deliveryMetrics": {
     "workers": 0,
