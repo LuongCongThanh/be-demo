@@ -51,7 +51,7 @@ describe('Inventory reservations under concurrency (e2e)', () => {
     return catalog.variant(await catalog.activeProduct(), { stock });
   }
 
-  it('BR-INV-06: two reserves of the last unit at once: exactly one succeeds and available stays at 0 [TC-RSV-008]', async () => {
+  it('BR-INV-02, BR-INV-06: two reserves of the last unit at once: exactly one succeeds and available stays at 0 [TC-RSV-008]', async () => {
     const variantId = await variant(1);
     const [first, second] = [await reservations.order(), await reservations.order()];
 
