@@ -46,6 +46,8 @@ Không có.
 
 Mode `parallel`: hai worker mới, Standards đọc `review-standards.diff`, Spec đọc `review-spec.diff` + `review-test-titles.txt`; fixed point `HEAD`. Một vòng sửa (review-r1), gate `review-r1` và verify sau sửa xanh.
 
+Repair sau rebase lên `dev` (PR #344 merge trước; conflict chỉ ở `.delivery/retro-queue.md`, giữ cả hai mục): gate S1, final, verify xanh, e2e 57/57, `VERIFICATION OK`. Kiểm lại review bằng một lượt của main session: patch-id của diff code, test, docs (trừ `.delivery/`) trùng hệt bản hai worker đã review, nên không review lại bằng worker.
+
 ### 4.1 Standards
 
 | # | Severity | File:line | Finding | Standard | Verdict |
