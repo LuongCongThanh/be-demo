@@ -1,0 +1,113 @@
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
+import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiErrorResponses } from '#src/common/swagger/api-error-responses.decorator.js';
+import { API_TAGS } from '#src/common/swagger/api-tags.js';
+import { Authorize } from '#src/security/authorization/permissions/authorize.decorator.js';
+import { CurrentUser } from '#src/security/authentication/current-user.decorator.js';
+import type { JwtPayload } from '#src/security/contracts/jwt-payload.js';
+import { Permission } from '#src/security/contracts/permission.enum.js';
+import { permissionsOf } from '#src/security/contracts/role-permissions.js';
+import { AdminOrdersService } from '#src/modules/checkout/services/admin-orders.service.js';
+import { StaffOrderTransitionsService } from '#src/modules/checkout/services/staff-order-transitions.service.js';
+import { ListAdminOrdersQueryDto } from '#src/modules/checkout/admin/dto/admin-order-query.dto.js';
+import { AdminOrderDetailDto, PaginatedAdminOrdersResponseDto } from '#src/modules/checkout/admin/dto/admin-order-response.dto.js';
+import { BulkOrderActionDto, BulkOrderActionResponseDto, CancelOrderDto } from '#src/modules/checkout/admin/dto/staff-order-action.dto.js';
+import { toAdminOrderDetail, toAdminOrderPage, toBulkOrderResponse } from '#src/modules/checkout/admin/mappers/admin-order-response.mapper.js';
+
+/**
+ * Quản lý shop và Admin xem và xử lý đơn COD trên back-office (US-601 AC1, US-602, US-604 AC1). Route hàng loạt
+ * (`/confirm`, `/start-packing`) và route một đơn (`/:id/...`) khác số đoạn path nên không bắt nhầm nhau.
+ */
+@ApiTags(API_TAGS.ADMIN_ORDERS.name)
+@Controller('admin/orders')
+export class AdminOrdersController {
+  constructor(
+    private readonly orders: AdminOrdersService,
+    private readonly transitions: StaffOrderTransitionsService,
+  ) {}
+
+  @Get()
+  @Authorize(Permission.OPERATIONS_ORDER_VIEW)
+  @ApiOperation({
+    summary: 'List orders newest first, filtered by status, payment method, placement window and customer, or found by order number or phone',
+  })
+  @ApiOkResponse({ type: PaginatedAdminOrdersResponseDto })
+  @ApiErrorResponses(400, 401, 403)
+  async list(@Query() query: ListAdminOrdersQueryDto): Promise<PaginatedAdminOrdersResponseDto> {
+    const { page, limit, status, paymentMethod, from, to, q, customerId } = query;
+    return toAdminOrderPage(await this.orders.list({ page, limit, status, paymentMethod, from, to, q, customerId }));
+  }
+
+  @Get(':id')
+  @Authorize(Permission.OPERATIONS_ORDER_VIEW)
+  @ApiOperation({
+    summary: 'Get an order with its lines as placed, status history with actor names, allowed actions and COD return-to-sender history',
+  })
+  @ApiOkResponse({ type: AdminOrderDetailDto })
+  @ApiErrorResponses(400, 401, 403, [404, 'Order not found'])
+  async get(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: JwtPayload): Promise<AdminOrderDetailDto> {
+    return toAdminOrderDetail(await this.orders.get(id, { canManage: canManageOrders(user) }));
+  }
+
+  @Post('confirm')
+  @HttpCode(HttpStatus.OK)
+  @Authorize(Permission.OPERATIONS_ORDER_MANAGE)
+  @ApiOperation({
+    summary: 'Confirm several COD orders (T6) in one request; each order gets its own result and a failing one does not stop the rest',
+  })
+  @ApiOkResponse({ type: BulkOrderActionResponseDto })
+  @ApiErrorResponses(400, 401, 403)
+  async confirmMany(@Body() { orderIds }: BulkOrderActionDto, @CurrentUser() user: JwtPayload): Promise<BulkOrderActionResponseDto> {
+    return toBulkOrderResponse(await this.transitions.changeMany(orderIds, 'CONFIRM', { actorUserId: user.sub }));
+  }
+
+  @Post('start-packing')
+  @HttpCode(HttpStatus.OK)
+  @Authorize(Permission.OPERATIONS_ORDER_MANAGE)
+  @ApiOperation({ summary: 'Start packing several confirmed COD orders (T8) in one request; each order gets its own result' })
+  @ApiOkResponse({ type: BulkOrderActionResponseDto })
+  @ApiErrorResponses(400, 401, 403)
+  async startPackingMany(@Body() { orderIds }: BulkOrderActionDto, @CurrentUser() user: JwtPayload): Promise<BulkOrderActionResponseDto> {
+    return toBulkOrderResponse(await this.transitions.changeMany(orderIds, 'START_PACKING', { actorUserId: user.sub }));
+  }
+
+  @Post(':id/confirm')
+  @HttpCode(HttpStatus.OK)
+  @Authorize(Permission.OPERATIONS_ORDER_MANAGE)
+  @ApiOperation({ summary: 'Confirm a placed COD order (T6) and record the change in its history and the audit log' })
+  @ApiOkResponse({ type: AdminOrderDetailDto })
+  @ApiErrorResponses(400, 401, 403, [404, 'Order not found'], [409, 'Order cannot move from its status (code invalid_transition)'])
+  async confirm(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: JwtPayload): Promise<AdminOrderDetailDto> {
+    return toAdminOrderDetail(await this.transitions.change(id, 'CONFIRM', { actorUserId: user.sub }));
+  }
+
+  @Post(':id/start-packing')
+  @HttpCode(HttpStatus.OK)
+  @Authorize(Permission.OPERATIONS_ORDER_MANAGE)
+  @ApiOperation({ summary: 'Move a confirmed COD order to packing (T8); the customer can no longer cancel it' })
+  @ApiOkResponse({ type: AdminOrderDetailDto })
+  @ApiErrorResponses(400, 401, 403, [404, 'Order not found'], [409, 'Order cannot move from its status (code invalid_transition)'])
+  async startPacking(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: JwtPayload): Promise<AdminOrderDetailDto> {
+    return toAdminOrderDetail(await this.transitions.change(id, 'START_PACKING', { actorUserId: user.sub }));
+  }
+
+  @Post(':id/cancel')
+  @HttpCode(HttpStatus.OK)
+  @Authorize(Permission.OPERATIONS_ORDER_MANAGE)
+  @ApiOperation({
+    summary: 'Cancel a placed, confirmed or packing COD order with a reason (T7, T9); returns stock and the voucher use once',
+  })
+  @ApiOkResponse({ type: AdminOrderDetailDto })
+  @ApiErrorResponses(400, 401, 403, [404, 'Order not found'], [409, 'Order cannot move from its status (code invalid_transition)'])
+  async cancel(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() { reason }: CancelOrderDto,
+    @CurrentUser() user: JwtPayload,
+  ): Promise<AdminOrderDetailDto> {
+    return toAdminOrderDetail(await this.transitions.change(id, 'CANCEL', { actorUserId: user.sub, reason }));
+  }
+}
+
+function canManageOrders(user: JwtPayload): boolean {
+  return permissionsOf(user.role).includes(Permission.OPERATIONS_ORDER_MANAGE);
+}

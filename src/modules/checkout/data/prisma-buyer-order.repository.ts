@@ -12,7 +12,8 @@ import type {
   NewOrderStatusChange,
 } from '#src/modules/checkout/models/buyer-order.model.js';
 
-const DETAIL_SELECT = {
+/** Chi tiết đơn theo bản chụp lúc đặt; `prisma-admin-order.repository.ts` dùng lại. */
+export const ORDER_DETAIL_SELECT = {
   orderNumber: true,
   status: true,
   paymentMethod: true,
@@ -45,7 +46,7 @@ const DETAIL_SELECT = {
   },
 } satisfies Prisma.OrderSelect;
 
-type DetailRow = Prisma.OrderGetPayload<{ select: typeof DETAIL_SELECT }>;
+export type OrderDetailRow = Prisma.OrderGetPayload<{ select: typeof ORDER_DETAIL_SELECT }>;
 
 @Injectable()
 export class PrismaBuyerOrderRepository extends BuyerOrderRepository {
@@ -75,8 +76,8 @@ export class PrismaBuyerOrderRepository extends BuyerOrderRepository {
   }
 
   async findByNumberForUser(orderNumber: string, userId: string): Promise<BuyerOrderDetail | null> {
-    const row = await this.txHost.tx.order.findFirst({ where: { orderNumber, userId }, select: DETAIL_SELECT });
-    return row ? toDetail(row) : null;
+    const row = await this.txHost.tx.order.findFirst({ where: { orderNumber, userId }, select: ORDER_DETAIL_SELECT });
+    return row ? toOrderDetail(row) : null;
   }
 
   async lockByNumberForUser(orderNumber: string, userId: string): Promise<LockedOrder | null> {
@@ -101,7 +102,7 @@ export class PrismaBuyerOrderRepository extends BuyerOrderRepository {
   }
 }
 
-function toDetail({ quote, items, subtotal, discountAmount, shippingFee, total, ...order }: DetailRow): BuyerOrderDetail {
+export function toOrderDetail({ quote, items, subtotal, discountAmount, shippingFee, total, ...order }: OrderDetailRow): BuyerOrderDetail {
   return {
     ...order,
     subtotal: Number(subtotal),

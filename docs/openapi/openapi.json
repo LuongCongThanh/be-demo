@@ -101,6 +101,280 @@
         ],
         "type": "object"
       },
+      "AdminOrderDetailDto": {
+        "properties": {
+          "allowedActions": {
+            "description": "Actions the caller may take now, computed from the status, payment method and permissions",
+            "items": {
+              "$ref": "#/components/schemas/StaffOrderAction"
+            },
+            "type": "array"
+          },
+          "contactEmail": {
+            "nullable": true,
+            "type": "string"
+          },
+          "contactName": {
+            "type": "string"
+          },
+          "contactPhone": {
+            "type": "string"
+          },
+          "customerId": {
+            "description": "Customer account of the order; null for a legacy order",
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "discount": {
+            "type": "number"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminOrderLineDto"
+            },
+            "type": "array"
+          },
+          "orderNumber": {
+            "example": "FS2612-7K3QZD",
+            "type": "string"
+          },
+          "paymentMethod": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMethod"
+              }
+            ]
+          },
+          "placedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "previousReturnedToSenderCount": {
+            "description": "Other orders returned to sender with the same contact phone (BR-ORD-11); null for online orders",
+            "nullable": true,
+            "type": "number"
+          },
+          "shippingAddress": {
+            "type": "string"
+          },
+          "shippingFee": {
+            "type": "number"
+          },
+          "shippingProvinceCode": {
+            "type": "string"
+          },
+          "shippingWardCode": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderStatus"
+              }
+            ]
+          },
+          "statusHistory": {
+            "description": "Status changes, oldest first",
+            "items": {
+              "$ref": "#/components/schemas/AdminOrderStatusChangeDto"
+            },
+            "type": "array"
+          },
+          "subtotal": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "voucherCode": {
+            "example": "SALE10",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "orderNumber",
+          "status",
+          "paymentMethod",
+          "placedAt",
+          "customerId",
+          "contactName",
+          "contactPhone",
+          "contactEmail",
+          "shippingProvinceCode",
+          "shippingWardCode",
+          "shippingAddress",
+          "subtotal",
+          "discount",
+          "shippingFee",
+          "total",
+          "voucherCode",
+          "items",
+          "statusHistory",
+          "allowedActions",
+          "previousReturnedToSenderCount"
+        ],
+        "type": "object"
+      },
+      "AdminOrderLineDto": {
+        "properties": {
+          "colorName": {
+            "type": "string"
+          },
+          "lineTotal": {
+            "type": "number"
+          },
+          "listPrice": {
+            "description": "List price in VND at placement",
+            "type": "number"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "sizeName": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "unitPrice": {
+            "description": "Applied unit price in VND at placement",
+            "type": "number"
+          },
+          "voucherDiscount": {
+            "description": "Share of the voucher discount allocated to this line",
+            "type": "number"
+          }
+        },
+        "required": [
+          "productName",
+          "sku",
+          "sizeName",
+          "colorName",
+          "listPrice",
+          "unitPrice",
+          "quantity",
+          "lineTotal",
+          "voucherDiscount"
+        ],
+        "type": "object"
+      },
+      "AdminOrderStatusChangeDto": {
+        "properties": {
+          "actorName": {
+            "description": "Full name of the account that made the change",
+            "nullable": true,
+            "type": "string"
+          },
+          "actorType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderActorType"
+              }
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "fromStatus": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderStatus"
+              }
+            ],
+            "nullable": true
+          },
+          "reason": {
+            "nullable": true,
+            "type": "string"
+          },
+          "toStatus": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderStatus"
+              }
+            ]
+          },
+          "transition": {
+            "description": "Transition code of business/05 §3",
+            "example": "T6",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fromStatus",
+          "toStatus",
+          "transition",
+          "actorType",
+          "actorName",
+          "reason",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "AdminOrderSummaryDto": {
+        "properties": {
+          "contactName": {
+            "description": "Buyer name as entered at placement",
+            "type": "string"
+          },
+          "contactPhone": {
+            "description": "Buyer contact phone",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "orderNumber": {
+            "example": "FS2612-7K3QZD",
+            "type": "string"
+          },
+          "paymentMethod": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMethod"
+              }
+            ]
+          },
+          "placedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderStatus"
+              }
+            ]
+          },
+          "total": {
+            "description": "Order total in VND",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "orderNumber",
+          "placedAt",
+          "contactName",
+          "contactPhone",
+          "total",
+          "status",
+          "paymentMethod"
+        ],
+        "type": "object"
+      },
       "AuthUserResponseDto": {
         "properties": {
           "email": {
@@ -207,6 +481,96 @@
         "required": [
           "enabled",
           "priceFrom"
+        ],
+        "type": "object"
+      },
+      "BulkOrderActionDto": {
+        "properties": {
+          "orderIds": {
+            "example": [
+              "3f8b5c1e-2d4a-4b6c-9e7f-1a2b3c4d5e6f"
+            ],
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "orderIds"
+        ],
+        "type": "object"
+      },
+      "BulkOrderActionResponseDto": {
+        "properties": {
+          "results": {
+            "description": "One result per requested order, in request order",
+            "items": {
+              "$ref": "#/components/schemas/BulkOrderResultDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "results"
+        ],
+        "type": "object"
+      },
+      "BulkOrderErrorDto": {
+        "properties": {
+          "code": {
+            "example": "invalid_transition",
+            "type": "string"
+          },
+          "message": {
+            "example": "Order cannot move from CONFIRMED to CONFIRMED",
+            "type": "string"
+          },
+          "statusCode": {
+            "example": 409,
+            "type": "number"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message"
+        ],
+        "type": "object"
+      },
+      "BulkOrderResultDto": {
+        "properties": {
+          "error": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BulkOrderErrorDto"
+              }
+            ],
+            "description": "Why this order did not move"
+          },
+          "ok": {
+            "description": "Whether this order moved",
+            "type": "boolean"
+          },
+          "orderId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderStatus"
+              }
+            ],
+            "description": "New status when ok"
+          }
+        },
+        "required": [
+          "orderId",
+          "ok"
         ],
         "type": "object"
       },
@@ -383,6 +747,19 @@
           "total",
           "itemCount",
           "placedAt"
+        ],
+        "type": "object"
+      },
+      "CancelOrderDto": {
+        "properties": {
+          "reason": {
+            "example": "Khách đổi ý qua điện thoại",
+            "maxLength": 500,
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
         ],
         "type": "object"
       },
@@ -2256,6 +2633,14 @@
         ],
         "type": "object"
       },
+      "OrderActorType": {
+        "enum": [
+          "BUYER",
+          "STAFF",
+          "SYSTEM"
+        ],
+        "type": "string"
+      },
       "OrderStatus": {
         "enum": [
           "PENDING_PAYMENT",
@@ -2269,6 +2654,24 @@
           "RETURNED_TO_SENDER"
         ],
         "type": "string"
+      },
+      "PaginatedAdminOrdersResponseDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/AdminOrderSummaryDto"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "type": "object"
       },
       "PaginatedBuyerOrdersResponseDto": {
         "properties": {
@@ -2499,6 +2902,8 @@
           "PRICING_VOUCHER_MANAGE",
           "OPERATIONS_INVENTORY_VIEW",
           "OPERATIONS_INVENTORY_MANAGE",
+          "OPERATIONS_ORDER_VIEW",
+          "OPERATIONS_ORDER_MANAGE",
           "ADMINISTRATION_INTERNAL_ACCOUNT_VIEW",
           "ADMINISTRATION_INTERNAL_ACCOUNT_MANAGE",
           "ADMINISTRATION_CUSTOMER_ACCOUNT_VIEW",
@@ -3546,6 +3951,15 @@
           "PENDING",
           "ACCEPTED",
           "EXPIRED"
+        ],
+        "type": "string"
+      },
+      "StaffOrderAction": {
+        "description": "Actions the caller may take now, computed from the status, payment method and permissions",
+        "enum": [
+          "CONFIRM",
+          "START_PACKING",
+          "CANCEL"
         ],
         "type": "string"
       },
@@ -9000,6 +9414,704 @@
         "summary": "Sign a model photo upload for a lapel style (ADMIN only)",
         "tags": [
           "Admin CMS — Lapel & collar styles"
+        ]
+      }
+    },
+    "/api/v1/admin/orders": {
+      "get": {
+        "operationId": "AdminOrdersController_list_v1",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "example": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "example": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/OrderStatus"
+                }
+              ],
+              "example": "PLACED"
+            }
+          },
+          {
+            "in": "query",
+            "name": "paymentMethod",
+            "required": false,
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/PaymentMethod"
+                }
+              ],
+              "example": "COD"
+            }
+          },
+          {
+            "description": "Inclusive start of placedAt",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "example": "2026-12-01T00:00:00.000Z",
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Exclusive end of placedAt",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "example": "2027-01-01T00:00:00.000Z",
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Exact order number (any case) or exact contact phone",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "example": "FS2612-7K3QZD",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Orders of this customer account",
+            "in": "query",
+            "name": "customerId",
+            "required": false,
+            "schema": {
+              "example": "3f8b5c1e-2d4a-4b6c-9e7f-1a2b3c4d5e6f",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedAdminOrdersResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List orders newest first, filtered by status, payment method, placement window and customer, or found by order number or phone",
+        "tags": [
+          "Orders"
+        ]
+      }
+    },
+    "/api/v1/admin/orders/confirm": {
+      "post": {
+        "operationId": "AdminOrdersController_confirmMany_v1",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkOrderActionDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkOrderActionResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Confirm several COD orders (T6) in one request; each order gets its own result and a failing one does not stop the rest",
+        "tags": [
+          "Orders"
+        ]
+      }
+    },
+    "/api/v1/admin/orders/start-packing": {
+      "post": {
+        "operationId": "AdminOrdersController_startPackingMany_v1",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkOrderActionDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkOrderActionResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Start packing several confirmed COD orders (T8) in one request; each order gets its own result",
+        "tags": [
+          "Orders"
+        ]
+      }
+    },
+    "/api/v1/admin/orders/{id}": {
+      "get": {
+        "operationId": "AdminOrdersController_get_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDetailDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Order not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get an order with its lines as placed, status history with actor names, allowed actions and COD return-to-sender history",
+        "tags": [
+          "Orders"
+        ]
+      }
+    },
+    "/api/v1/admin/orders/{id}/cancel": {
+      "post": {
+        "operationId": "AdminOrdersController_cancel_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelOrderDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDetailDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Order not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Order cannot move from its status (code invalid_transition)"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancel a placed, confirmed or packing COD order with a reason (T7, T9); returns stock and the voucher use once",
+        "tags": [
+          "Orders"
+        ]
+      }
+    },
+    "/api/v1/admin/orders/{id}/confirm": {
+      "post": {
+        "operationId": "AdminOrdersController_confirm_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDetailDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Order not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Order cannot move from its status (code invalid_transition)"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Confirm a placed COD order (T6) and record the change in its history and the audit log",
+        "tags": [
+          "Orders"
+        ]
+      }
+    },
+    "/api/v1/admin/orders/{id}/start-packing": {
+      "post": {
+        "operationId": "AdminOrdersController_startPacking_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDetailDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Order not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Order cannot move from its status (code invalid_transition)"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Move a confirmed COD order to packing (T8); the customer can no longer cancel it",
+        "tags": [
+          "Orders"
         ]
       }
     },
@@ -15540,6 +16652,10 @@
     {
       "description": "Back-office customer accounts — list, search, view (needs ADMINISTRATION_CUSTOMER_ACCOUNT_VIEW), disable and enable (needs ADMINISTRATION_CUSTOMER_ACCOUNT_MANAGE)",
       "name": "Admin CMS — Customer Accounts"
+    },
+    {
+      "description": "Back-office order list and detail, confirm, start packing and cancel COD orders one by one or in bulk (needs OPERATIONS_ORDER_VIEW to read, OPERATIONS_ORDER_MANAGE to change)",
+      "name": "Orders"
     },
     {
       "description": "Back-office stock per Variant, movement ledger, adjustments and stock counts (needs OPERATIONS_INVENTORY_VIEW to read, OPERATIONS_INVENTORY_MANAGE to change)",

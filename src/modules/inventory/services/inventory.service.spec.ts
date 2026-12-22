@@ -116,6 +116,18 @@ describe('InventoryService.returnAwaitingDispatch', () => {
     expect(repository.removeAwaitingDispatch).toHaveBeenCalledWith(ORDER);
   });
 
+  it('BR-INV-09: a Staff cancellation records the Staff account on the CANCEL_RESTOCK movement [TC-SORD-006]', async () => {
+    const { service, repository } = setup();
+    repository.findAwaitingDispatch.mockResolvedValue([{ variantId: A, quantity: 1 }]);
+    repository.findLevels.mockResolvedValue([{ variantId: A, quantity: 3, reservedQuantity: 0 }]);
+
+    await service.returnAwaitingDispatch(ORDER, 'staff-1');
+
+    expect(repository.addMovement).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'CANCEL_RESTOCK', actorUserId: 'staff-1', quantityDelta: 1 }),
+    );
+  });
+
   it('an order with no awaiting dispatch changes nothing [TC-ORD-005]', async () => {
     const { service, repository } = setup();
     repository.findAwaitingDispatch.mockResolvedValue([]);

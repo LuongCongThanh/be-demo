@@ -1,0 +1,17 @@
+import type { Paginated } from '#src/common/pagination/paginate.js';
+import type { AdminOrderQuery, AdminOrderRecord, AdminOrderSummary } from '#src/modules/checkout/models/admin-order.model.js';
+import type { LockedOrder, NewOrderStatusChange } from '#src/modules/checkout/models/buyer-order.model.js';
+
+/** Đọc và đổi trạng thái `orders` cho Quản lý shop trên back-office: mọi đơn, không lọc theo chủ đơn. */
+export abstract class AdminOrderRepository {
+  /** Đơn khớp bộ lọc, mới nhất trước (tie-breaker `id`), phân trang trong DB. */
+  abstract findPage(query: AdminOrderQuery): Promise<Paginated<AdminOrderSummary>>;
+  abstract findById(orderId: string): Promise<AdminOrderRecord | null>;
+  /** Số đơn **khác** `orderId` ở `RETURNED_TO_SENDER` có `contact_phone` = `contactPhone` (BR-ORD-11). */
+  abstract countOtherReturnedToSender(contactPhone: string, orderId: string): Promise<number>;
+  /** Khoá dòng `orders` (`FOR UPDATE`) tới hết giao dịch; `null` khi không có. Chỉ dùng trong `TransactionRunner.run()`. */
+  abstract lockById(orderId: string): Promise<LockedOrder | null>;
+  /** `UPDATE orders SET status = to WHERE id AND status = from`; `false` khi trạng thái đã khác `from`. */
+  abstract updateStatusIf(orderId: string, from: LockedOrder['status'], to: LockedOrder['status']): Promise<boolean>;
+  abstract addStatusChange(change: NewOrderStatusChange): Promise<void>;
+}

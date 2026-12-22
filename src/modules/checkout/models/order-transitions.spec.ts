@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findTransition } from '#src/modules/checkout/models/order-transitions.js';
+import { STAFF_ACTION_TARGETS, findTransition, staffActionsFor } from '#src/modules/checkout/models/order-transitions.js';
 import { OrderStatus, PaymentMethod } from '#src/modules/checkout/models/checkout.model.js';
 
 describe('order transitions — customer cancel (business/05 §3)', () => {
@@ -26,8 +26,54 @@ describe('order transitions — customer cancel (business/05 §3)', () => {
   it('online cancellation (T5, T7 with refund) is not in this table yet: Ticket 106', () => {
     expect(findTransition({ from: OrderStatus.PLACED, to: OrderStatus.CANCELLED, actor: 'BUYER', paymentMethod: PaymentMethod.ONLINE })).toBeNull();
   });
+});
 
-  it('Staff cancellation is not in this table yet: Ticket 53', () => {
-    expect(findTransition({ from: OrderStatus.PLACED, to: OrderStatus.CANCELLED, actor: 'STAFF', paymentMethod: PaymentMethod.COD })).toBeNull();
+describe('order transitions — Staff on COD orders (business/05 §3, Ticket 53)', () => {
+  it.each([
+    ['T6', OrderStatus.PLACED, OrderStatus.CONFIRMED],
+    ['T8', OrderStatus.CONFIRMED, OrderStatus.PACKING],
+    ['T7', OrderStatus.PLACED, OrderStatus.CANCELLED],
+    ['T7', OrderStatus.CONFIRMED, OrderStatus.CANCELLED],
+    ['T9', OrderStatus.PACKING, OrderStatus.CANCELLED],
+  ])('T6, T7, T8, T9: Staff moves a COD order with %s from %s to %s [TC-SORD-003]', (id, from, to) => {
+    expect(findTransition({ from, to, actor: 'STAFF', paymentMethod: PaymentMethod.COD })).toEqual({ id, from, to });
+  });
+
+  it.each([
+    [OrderStatus.CONFIRMED, OrderStatus.CONFIRMED],
+    [OrderStatus.PLACED, OrderStatus.PACKING],
+    [OrderStatus.PACKING, OrderStatus.CONFIRMED],
+    [OrderStatus.SHIPPING, OrderStatus.CANCELLED],
+    [OrderStatus.CANCELLED, OrderStatus.CONFIRMED],
+    [OrderStatus.PENDING_PAYMENT, OrderStatus.CONFIRMED],
+  ])('T6, T8, T9: Staff cannot move a COD order from %s to %s [TC-SORD-003]', (from, to) => {
+    expect(findTransition({ from, to, actor: 'STAFF', paymentMethod: PaymentMethod.COD })).toBeNull();
+  });
+
+  it('T6, T7: Staff transitions on online orders wait for Ticket 29 and 33 [TC-SORD-003]', () => {
+    for (const to of [OrderStatus.CONFIRMED, OrderStatus.CANCELLED]) {
+      expect(findTransition({ from: OrderStatus.PLACED, to, actor: 'STAFF', paymentMethod: PaymentMethod.ONLINE })).toBeNull();
+    }
+  });
+
+  it('T9: a Customer still cannot cancel a PACKING order [TC-SORD-003]', () => {
+    expect(findTransition({ from: OrderStatus.PACKING, to: OrderStatus.CANCELLED, actor: 'BUYER', paymentMethod: PaymentMethod.COD })).toBeNull();
+  });
+});
+
+describe('staffActionsFor — allowedActions of the back-office detail', () => {
+  it.each([
+    [OrderStatus.PLACED, PaymentMethod.COD, ['CONFIRM', 'CANCEL']],
+    [OrderStatus.CONFIRMED, PaymentMethod.COD, ['START_PACKING', 'CANCEL']],
+    [OrderStatus.PACKING, PaymentMethod.COD, ['CANCEL']],
+    [OrderStatus.SHIPPING, PaymentMethod.COD, []],
+    [OrderStatus.CANCELLED, PaymentMethod.COD, []],
+    [OrderStatus.PLACED, PaymentMethod.ONLINE, []],
+  ])('US-602, US-604: an order in %s paid by %s offers %j to Staff [TC-SORD-002]', (status, paymentMethod, actions) => {
+    expect(staffActionsFor(status, paymentMethod)).toEqual(actions);
+  });
+
+  it('every action leads to the status of its transition', () => {
+    expect(STAFF_ACTION_TARGETS).toEqual({ CONFIRM: OrderStatus.CONFIRMED, START_PACKING: OrderStatus.PACKING, CANCEL: OrderStatus.CANCELLED });
   });
 });
