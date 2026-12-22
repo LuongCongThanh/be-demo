@@ -48,7 +48,7 @@ Test chạm bộ đếm: `inventory/application/admin-inventory.service.spec.ts`
   - `releaseReservations(orderId, reason)`: `active → released` hoặc `active → expired`, có điều kiện `status = 'active'`.
   - Hai bên (thanh toán và hết hạn) chỉ một bên thắng nhờ điều kiện `status = 'active'` trên cùng dòng.
 - Bỏ `inventory.reserved_quantity`, `inventory_movements.before_reserved`, `after_reserved` bằng migration. `GET /admin/inventory/:variantId` giữ trường `reservedQuantity`, tính từ tổng Giữ hàng `active` còn hạn.
-- `expires_at` do caller truyền vào. Nếu [Ticket 86](86-clock-port.md) đã merge, caller tính bằng `Clock`.
+- `expires_at` do caller truyền vào. Nếu [Ticket 86](../todo/86-clock-port.md) đã merge, caller tính bằng `Clock`.
 
 ### Việc cần làm
 
@@ -69,10 +69,10 @@ Test chạm bộ đếm: `inventory/application/admin-inventory.service.spec.ts`
 
 ### Ngoài phạm vi
 
-- Outbox, worker, BullMQ: [Ticket 35](35-order-notifications.md).
-- Đặt đơn online, IPN, Đối soát, job huỷ đơn `PENDING_PAYMENT` quá hạn: [Ticket 29](29-online-payment/spec.md) (phần 02, 03). Ticket này chỉ làm phần Tồn kho mà Ticket 29 gọi.
+- Outbox, worker, BullMQ: [Ticket 35](../todo/35-order-notifications.md).
+- Đặt đơn online, IPN, Đối soát, job huỷ đơn `PENDING_PAYMENT` quá hạn: [Ticket 29](../todo/29-online-payment/spec.md) (phần 02, 03). Ticket này chỉ làm phần Tồn kho mà Ticket 29 gọi.
 - Kho nhiều vị trí (`warehouses`).
-- Ghi movement khi trừ kho cho đơn: [Ticket 51](../done/51-order-stock-movements-and-inventory-history.md).
+- Ghi movement khi trừ kho cho đơn: [Ticket 51](51-order-stock-movements-and-inventory-history.md).
 
 ### Liên quan tới Ticket khác
 
