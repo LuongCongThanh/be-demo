@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "T8: a wrong status or an online order is 409 invalid_transition with no side effect [TC-SORD-003]",
+  "title": "T8: a wrong status or an online order is 409 invalid_transition with no side effect [TC-SORD-003]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-22T04:15:34.181Z"
+}

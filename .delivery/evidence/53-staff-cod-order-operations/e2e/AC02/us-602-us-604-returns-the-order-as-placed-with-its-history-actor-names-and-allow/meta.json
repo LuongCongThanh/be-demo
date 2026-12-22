@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "US-602, US-604: returns the order as placed with its history, actor names and allowed actions [TC-SORD-002]",
+  "title": "US-602, US-604: returns the order as placed with its history, actor names and allowed actions [TC-SORD-002]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-22T04:15:34.181Z"
+}

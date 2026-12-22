@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "US-602 AC2: no id, a duplicate id, more than 100 ids or a non-UUID id is 400 [TC-SORD-004]",
+  "title": "US-602 AC2: no id, a duplicate id, more than 100 ids or a non-UUID id is 400 [TC-SORD-004]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-22T04:15:34.181Z"
+}

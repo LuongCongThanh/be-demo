@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "T6, T8, T9: Staff cannot move a COD order from PLACED to PACKING [TC-SORD-003]",
+  "title": "T6, T8, T9: Staff cannot move a COD order from PLACED to PACKING [TC-SORD-003]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-22T04:15:34.181Z"
+}

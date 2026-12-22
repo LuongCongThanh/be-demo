@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "US-602 AC2: a bulk confirm reports each order on its own and does not stop at a failing one [TC-SORD-004]",
+  "title": "US-602 AC2: a bulk confirm reports each order on its own and does not stop at a failing one [TC-SORD-004]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-22T04:15:34.181Z"
+}

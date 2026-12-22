@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "T6, T8: a repeated or out-of-order move is 409 invalid_transition and the order stays as it is [TC-SORD-003]",
+  "title": "T6, T8: a repeated or out-of-order move is 409 invalid_transition and the order stays as it is [TC-SORD-003]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.2,
+  "files": [],
+  "collectedAt": "2026-12-22T04:15:34.181Z"
+}
