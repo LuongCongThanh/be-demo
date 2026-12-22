@@ -1,0 +1,154 @@
+{
+  "key": "30-buyer-orders-view-and-cod-cancel",
+  "url": "docs/supporting/plan/tasks/todo/30-buyer-orders-view-and-cod-cancel.md",
+  "title": "Khách hàng xem đơn và huỷ đơn COD",
+  "type": "story",
+  "branch": "feature/30-buyer-orders-view-and-cod-cancel",
+  "phase": "done",
+  "sources": {
+    "ticket": {
+      "kind": "markdown",
+      "ref": "docs/supporting/plan/tasks/todo/30-buyer-orders-view-and-cod-cancel.md",
+      "version": "09e1ca4f220a986f169c1a06843c0a027204073e48b8c1db5616b07306a58d50",
+      "snapshot": ".delivery/30-buyer-orders-view-and-cod-cancel/sources/ticket-09e1ca4f220a986f169c1a06843c0a027204073e48b8c1db5616b07306a58d50.md"
+    },
+    "apiContract": null
+  },
+  "sinceRef": null,
+  "respecFrom": null,
+  "delta": null,
+  "userRequested": [],
+  "acceptedPreexisting": [],
+  "acceptedRedTests": [],
+  "notes": {
+    "Q6": "module doc §3: every transition writes history; 53 displays actor; customer-cancel actor lost otherwise",
+    "Q7": "payments table only for online; cod_collections listed as not yet existing in 11-database §5"
+  },
+  "commits": [
+    {
+      "sha": "87a0b9612a51336a59287722a8a73522902c0449",
+      "date": "2026-12-22T07:28:21+07:00"
+    }
+  ],
+  "blocked": [],
+  "slices": [
+    {
+      "id": "S1",
+      "acs": [
+        "AC01",
+        "AC02",
+        "AC03"
+      ],
+      "dependsOn": [],
+      "status": "done",
+      "startedAt": "2026-12-21T12:00:00Z",
+      "handoff": {
+        "exports": [
+          "BuyerOrderRepository (findPageByUser, findByNumberForUser) + PrismaBuyerOrderRepository; BuyerOrdersService(list,get)",
+          "BuyerOrderDetailDto/mapper reused as cancel response; CodOrderFixtures in test/support"
+        ],
+        "decisions": [
+          "schema + migration 20261221140000 (order_status_history, voucher_usages.released_at) already applied to be_demo_test",
+          "voucherCode read from checkout_quotes.input, not voucher_usages (table ownership)"
+        ],
+        "forNext": [
+          "S2: add lockByNumberForUser/updateStatusIf/addHistory to BuyerOrderRepository; cancel route on BuyerOrdersController"
+        ]
+      }
+    },
+    {
+      "id": "S2",
+      "acs": [
+        "AC04",
+        "AC05",
+        "AC06",
+        "AC07"
+      ],
+      "dependsOn": [
+        "S1"
+      ],
+      "status": "done",
+      "startedAt": "2026-12-22T00:30:00Z",
+      "handoff": {
+        "exports": [
+          "BuyerOrdersService.cancel; findTransition (T7 only); InventoryService.returnAwaitingDispatch; VoucherService.releaseUsage"
+        ],
+        "decisions": [
+          "409 code invalid_transition; history row actor BUYER"
+        ],
+        "forNext": [
+          "53/106 extend TRANSITIONS table in checkout/models/order-transitions.ts"
+        ]
+      }
+    }
+  ],
+  "mode": "full",
+  "next": "delivered",
+  "sessions": [
+    {
+      "id": "461b97a7-d2b2-4960-a817-f52c6fa2637b",
+      "agent": "claude",
+      "since": "2026-12-21T16:28:42.760Z"
+    }
+  ],
+  "lastTransition": {
+    "from": "ship",
+    "to": "done",
+    "at": "2026-12-22T00:28:28.376Z",
+    "reason": "ticket commit created"
+  },
+  "transitions": [
+    {
+      "from": "spec",
+      "to": "plan",
+      "at": "2026-12-21T16:28:42.760Z"
+    },
+    {
+      "from": "plan",
+      "to": "g1",
+      "at": "2026-12-21T16:30:11.822Z"
+    },
+    {
+      "from": "g1",
+      "to": "code",
+      "at": "2026-12-21T16:42:32.421Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-22T00:20:08.317Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-22T00:22:09.700Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-22T00:26:53.575Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-22T00:27:48.457Z"
+    },
+    {
+      "from": "ship",
+      "to": "done",
+      "at": "2026-12-22T00:28:28.376Z"
+    }
+  ],
+  "currentSlice": "S2",
+  "pushMode": "one-commit",
+  "gates": {
+    "g1": "2026-12-21",
+    "g2": "2026-12-22"
+  },
+  "deliveryMetrics": {
+    "workers": 2,
+    "reviewFindings": 14,
+    "fixRounds": 1,
+    "firstPass": false
+  }
+}

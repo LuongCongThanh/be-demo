@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "BR-INV-07, BR-VCH-08: cancelling puts stock back with CANCEL_RESTOCK and gives the voucher use back [TC-ORD-005]",
+  "title": "BR-INV-07, BR-VCH-08: cancelling puts stock back with CANCEL_RESTOCK and gives the voucher use back [TC-ORD-005]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.2,
+  "files": [],
+  "collectedAt": "2026-12-22T00:26:24.784Z"
+}

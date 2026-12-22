@@ -17,6 +17,9 @@ class FakeInventoryRepository extends InventoryRepository {
   confirmStockCount = vi.fn();
   findVariantIdsAvailableBelow = vi.fn();
   findMovements = vi.fn();
+  findAwaitingDispatch = vi.fn();
+  incrementQuantity = vi.fn();
+  removeAwaitingDispatch = vi.fn();
 }
 
 class FakeTransactionRunner extends TransactionRunner {

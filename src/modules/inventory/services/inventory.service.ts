@@ -87,4 +87,41 @@ export class InventoryService {
       await this.inventory.addAwaitingDispatch(orderId, lines);
     });
   }
+
+  /**
+   * Trả Hàng chờ xuất của đơn về Tồn kho khi đơn bị huỷ trước Đang giao (BR-INV-07): mỗi Biến thể cộng lại số chờ
+   * xuất và ghi một movement `CANCEL_RESTOCK` gắn đơn (BR-INV-09), rồi xoá Hàng chờ xuất. Khoá các dòng tồn theo
+   * `variant_id` tăng dần. Đơn không còn Hàng chờ xuất thì không làm gì, nên gọi lặp chỉ trả hàng một lần.
+   */
+  async returnAwaitingDispatch(orderId: string): Promise<void> {
+    await this.transactionRunner.run(async () => {
+      const lines = await this.inventory.findAwaitingDispatch(orderId);
+      if (lines.length === 0) return;
+      const levels = await this.inventory.findLevels(
+        lines.map((line) => line.variantId),
+        { lockForUpdate: true },
+      );
+      const byVariant = new Map(levels.map((level) => [level.variantId, level]));
+      for (const line of lines) {
+        const level = byVariant.get(line.variantId);
+        // Hàng chờ xuất luôn đi kèm dòng tồn (FK cùng Biến thể); thiếu là lỗi dữ liệu, không phải lỗi nghiệp vụ.
+        if (!level) throw new Error(`Missing inventory level for variant ${line.variantId}`);
+        await this.inventory.incrementQuantity(line.variantId, line.quantity);
+        await this.inventory.addMovement({
+          variantId: line.variantId,
+          type: 'CANCEL_RESTOCK',
+          orderId,
+          actorUserId: null,
+          reason: null,
+          note: null,
+          quantityDelta: line.quantity,
+          beforeQuantity: level.quantity,
+          afterQuantity: level.quantity + line.quantity,
+          beforeReserved: level.reservedQuantity,
+          afterReserved: level.reservedQuantity,
+        });
+      }
+      await this.inventory.removeAwaitingDispatch(orderId);
+    });
+  }
 }

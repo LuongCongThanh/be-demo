@@ -14,7 +14,7 @@ PostgreSQL, 52 bảng chia theo module (xem [`architecture/01-system.md`](01-sys
 | voucher            | `vouchers`, `voucher_usages`                                                                                                                                                                                                                                                                                                                                                              |
 | cart               | `carts`, `cart_items`                                                                                                                                                                                                                                                                                                                                                                     |
 | inventory          | `warehouses`, `inventory_levels`, `inventory_reservations`, `awaiting_dispatch_items`, `inventory_movements`, `stock_counts`                                                                                                                                                                                                                                                              |
-| ordering           | `checkout_quotes`, `orders`, `order_items`, `order_status_history`, `order_flags`                                                                                                                                                                                                                                                                                                         |
+| ordering           | `checkout_quotes`, `orders`, `order_items`, `order_status_histories`, `order_flags`                                                                                                                                                                                                                                                                                                       |
 | payment            | `payments`, `payment_notifications`, `cod_collections`                                                                                                                                                                                                                                                                                                                                    |
 | returns-refunds    | `refunds`, `returns`, `return_items`                                                                                                                                                                                                                                                                                                                                                      |
 | fulfillment        | `provinces`, `wards`, `ghn_ward_mappings`, `shipments`, `shipment_events`                                                                                                                                                                                                                                                                                                                 |
@@ -92,7 +92,7 @@ erDiagram
     CHECKOUT_QUOTES ||--o| ORDERS : "khớp Tính thử"
     ORDERS ||--o{ ORDER_ITEMS : ""
     PRODUCT_VARIANTS ||--o{ ORDER_ITEMS : ""
-    ORDERS ||--o{ ORDER_STATUS_HISTORY : ""
+    ORDERS ||--o{ ORDER_STATUS_HISTORIES : ""
     ORDERS ||--o{ ORDER_FLAGS : ""
     ORDERS ||--o{ PAYMENTS : "mỗi lần thử"
     PAYMENTS ||--o{ PAYMENT_NOTIFICATIONS : ""
@@ -675,7 +675,7 @@ Bản chụp lúc đặt (BR-ORD-02, ADR 0012).
 
 UK `(order_id, variant_id)`. Mức giảm KM (BR-PRC-04) tính từ `list_price` và `unit_price`, không lưu số đã làm tròn.
 
-#### `order_status_history`
+#### `order_status_histories`
 
 | Cột                    | Kiểu                          | Ràng buộc                    | Ghi chú                      |
 | ---------------------- | ----------------------------- | ---------------------------- | ---------------------------- |
@@ -1083,4 +1083,5 @@ Các mục §1–§6 là schema mục tiêu. Nguồn schema hiện tại: `prism
 - `Cart.userId` NOT NULL: migration `20261221120000_account_only_carts` (Ticket 105) xoá giỏ vãng lai, bỏ `session_id`, `expires_at`, `carts_owner_check` và giá trị `MERGED`. `Order.userId` và `CheckoutQuote.userId` vẫn nullable để giữ Đơn hàng lịch sử chưa gắn và Tính thử của chúng; Tính thử mới bị CHECK `checkout_quotes_user_required` (`NOT VALID`) chặn khi thiếu chủ, Đơn hàng mới gắn Tài khoản ở use case. Không gán chủ cho dữ liệu cũ.
 - Mã đơn là `orders.order_number`, không phải `orders.code`.
 - Auth: không còn `Role`, `RolePermission`, `UserRole` (bảng `roles`, `role_permissions`, `user_roles` đã xoá ở migration `20261209100000_drop_custom_roles`, Ticket 94); Vai trò của Tài khoản nội bộ là `users.role`. `auth_email_tokens` đã có (Ticket 96); `password_reset_tokens`/`email_verification_tokens` cũ đã xoá ở migration `20261209140000_drop_legacy_auth_tokens` (Ticket 103); `users.password_hash`, `users.phone` đã nullable và có `UserStatus.PENDING`. Liên kết Google còn theo cách cũ, chưa có `user_auth_providers` (chi tiết: [modules/auth.md §10](modules/auth.md#10-hiện-trạng-triển-khai-as-built)). `User.email` là `varchar(255)` unique, không phải `citext`. `users` không có cột khoá đăng nhập, khớp mục tiêu (đã xoá `failed_login_count`, `failed_login_started_at`, `locked_until`, `lock_cycles_24h`, `lock_cycles_started_at` ở migration `20261209090000_drop_login_lockout`).
-- Chưa có bảng: `warehouses`, `product_sales_stats`, `order_status_history`, `order_flags`, `cod_collections`, bảng của `fulfillment` (`provinces`, `wards`, `ghn_ward_mappings`, `shipments`, `shipment_events`), `refunds`, `returns`, `return_items`, `data_erasure_requests`, `data_erasure_request_orders`, `data_access_logs`, `outbox_events`, `email_logs`, `settings`.
+- `order_status_histories` và `voucher_usages.released_at` có từ migration `20261221140000_order_status_history_and_voucher_release` (Ticket 30); `voucher_usages` chưa có UK `order_id` và hai IX `WHERE released_at IS NULL` của mục tiêu (đếm lượt lọc `released_at IS NULL` bằng index thường).
+- Chưa có bảng: `warehouses`, `product_sales_stats`, `order_flags`, `cod_collections`, bảng của `fulfillment` (`provinces`, `wards`, `ghn_ward_mappings`, `shipments`, `shipment_events`), `refunds`, `returns`, `return_items`, `data_erasure_requests`, `data_erasure_request_orders`, `data_access_logs`, `outbox_events`, `email_logs`, `settings`.

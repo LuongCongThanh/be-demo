@@ -448,6 +448,7 @@ model Order {
   inventoryMovements    InventoryMovement[]
   payments              Payment[]
   consents              Consent[]
+  statusHistory         OrderStatusHistory[]
 
   @@index([userId, createdAt(sort: Desc)])
   @@index([status, createdAt(sort: Desc)])
@@ -476,6 +477,27 @@ model OrderItem {
   @@unique([orderId, variantId])
   @@index([orderId])
   @@map("order_items")
+}
+
+// Mỗi lần Đơn hàng đổi trạng thái ghi một dòng (ordering.md §3). Chỉ thêm, không sửa.
+model OrderStatusHistory {
+  id          String         @id @default(uuid()) @db.Uuid
+  orderId     String         @map("order_id") @db.Uuid
+  fromStatus  OrderStatus?   @map("from_status")
+  toStatus    OrderStatus    @map("to_status")
+  // Mã chuyển T1–T14 (business/05 §3).
+  transition  String         @db.VarChar(10)
+  actorType   OrderActorType @map("actor_type")
+  actorUserId String?        @map("actor_user_id") @db.Uuid
+  reason      String?        @db.VarChar(500)
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  actor User? @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([orderId, createdAt])
+  @@index([actorUserId])
+  @@map("order_status_histories")
 }
 
 model AwaitingDispatchItem {
@@ -528,13 +550,15 @@ model IdempotencyKey {
 }
 
 model VoucherUsage {
-  id        String   @id @default(uuid()) @db.Uuid
-  voucherId String   @map("voucher_id") @db.Uuid
-  orderId   String   @map("order_id") @db.Uuid
-  userId    String?  @map("user_id") @db.Uuid
-  phone     String   @db.VarChar(30)
-  discount  BigInt
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  id         String    @id @default(uuid()) @db.Uuid
+  voucherId  String    @map("voucher_id") @db.Uuid
+  orderId    String    @map("order_id") @db.Uuid
+  userId     String?   @map("user_id") @db.Uuid
+  phone      String    @db.VarChar(30)
+  discount   BigInt
+  // Trả lượt khi đơn huỷ trước Đang giao (BR-VCH-08); lượt đã trả không được đếm vào giới hạn.
+  releasedAt DateTime? @map("released_at") @db.Timestamptz(6)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
 
   voucher Voucher @relation(fields: [voucherId], references: [id], onDelete: Restrict)
   order   Order   @relation(fields: [orderId], references: [id], onDelete: Restrict)
@@ -542,6 +566,7 @@ model VoucherUsage {
 
   @@index([voucherId, phone])
   @@index([userId, voucherId])
+  @@index([orderId])
   @@map("voucher_usages")
 }
 

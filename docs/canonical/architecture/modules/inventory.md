@@ -42,13 +42,14 @@ Hàm không nhận `tx`: module gọi bọc lời gọi trong `TransactionRunner
 | `getAvailability(variantIds, { lockForUpdate? })` | Mỗi variant: `quantity`, `reservedQuantity`, `availableQuantity` (không âm); variant chưa có dòng tồn kho tính 0. `lockForUpdate` khoá dòng `inventory` theo `variant_id` tăng dần, chỉ có tác dụng trong `TransactionRunner.run()`                                        |
 | `createEmptyLevel(variantId)`                     | Tạo dòng `inventory` 0/0 cho Biến thể mới; catalog gọi trong cùng `TransactionRunner.run()` với việc tạo Biến thể (task 44).                                                                                                                                               |
 | `commitStockForOrder(orderId, lines)`             | Trừ tồn có điều kiện đủ hàng (`quantity >= số lượng + giữ hàng`), ghi mỗi Biến thể một movement `SALE` gắn `order_id`, `actor_user_id` null (BR-INV-09, Ticket 51), và tạo `awaiting_dispatch_items`; thiếu hàng ném `ConflictError` `Insufficient stock for variant <id>` |
+| `returnAwaitingDispatch(orderId)`                 | Đơn huỷ trước Đang giao (BR-INV-07): cộng lại Hàng chờ xuất vào `quantity`, ghi mỗi Biến thể một movement `CANCEL_RESTOCK` gắn `order_id`, rồi xoá `awaiting_dispatch_items` của đơn; đơn không còn Hàng chờ xuất thì không làm gì (Ticket 30)                             |
 
 Các hàm còn lại trong bảng trên chưa có. Nơi gọi hiện tại:
 
 - `catalog` gọi `createEmptyLevel` khi tạo Biến thể (task 44).
 - `cart` gọi `getAvailability` để kẹp số lượng khi thêm hoặc sửa dòng giỏ (`cart.service.ts`, hàm `availableQuantity`).
 - Ngược chiều, `inventory` đọc Biến thể của `catalog` và tên người thao tác của `user-profile` qua Port `VariantDirectory`, `ActorDirectory` trong `services/contracts/`, ghép ở `src/composition/inventory-directories.module.ts` ([ADR 0035](../../adr/0035-inventory-reads-catalog-and-profile-through-ports.md)); `inventory` không import module nghiệp vụ nào.
-- `checkout` gọi `getAvailability` khi Tính thử, và với `lockForUpdate: true` khi đặt đơn (`checkout-calculator.service.ts`); sau khi tạo đơn COD gọi `commitStockForOrder` trong cùng giao dịch (`place-cod-order.service.ts`).
+- `checkout` gọi `getAvailability` khi Tính thử, và với `lockForUpdate: true` khi đặt đơn (`checkout-calculator.service.ts`); sau khi tạo đơn COD gọi `commitStockForOrder` trong cùng giao dịch (`place-cod-order.service.ts`). Khách hàng huỷ đơn COD gọi `returnAwaitingDispatch` trong giao dịch đổi trạng thái (`buyer-orders.service.ts`).
 
 ## 4. API
 

@@ -1,0 +1,11 @@
+{
+  "ac": "AC07",
+  "test": "BR-INV-07, BR-VCH-08: concurrent cancels change status, stock, voucher and history exactly once [TC-ORD-007]",
+  "title": "BR-INV-07, BR-VCH-08: concurrent cancels change status, stock, voucher and history exactly once [TC-ORD-007]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.3,
+  "files": [],
+  "collectedAt": "2026-12-22T00:26:24.784Z"
+}

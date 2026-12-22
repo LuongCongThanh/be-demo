@@ -210,6 +210,182 @@
         ],
         "type": "object"
       },
+      "BuyerOrderDetailDto": {
+        "properties": {
+          "contactEmail": {
+            "nullable": true,
+            "type": "string"
+          },
+          "contactName": {
+            "type": "string"
+          },
+          "contactPhone": {
+            "type": "string"
+          },
+          "discount": {
+            "type": "number"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BuyerOrderLineDto"
+            },
+            "type": "array"
+          },
+          "orderNumber": {
+            "example": "FS2612-7K3QZD",
+            "type": "string"
+          },
+          "paymentMethod": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMethod"
+              }
+            ]
+          },
+          "placedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "shippingAddress": {
+            "type": "string"
+          },
+          "shippingFee": {
+            "type": "number"
+          },
+          "shippingProvinceCode": {
+            "type": "string"
+          },
+          "shippingWardCode": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderStatus"
+              }
+            ]
+          },
+          "subtotal": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "voucherCode": {
+            "example": "SALE10",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "orderNumber",
+          "status",
+          "paymentMethod",
+          "placedAt",
+          "contactName",
+          "contactPhone",
+          "contactEmail",
+          "shippingProvinceCode",
+          "shippingWardCode",
+          "shippingAddress",
+          "subtotal",
+          "discount",
+          "shippingFee",
+          "total",
+          "voucherCode",
+          "items"
+        ],
+        "type": "object"
+      },
+      "BuyerOrderLineDto": {
+        "properties": {
+          "colorName": {
+            "type": "string"
+          },
+          "lineTotal": {
+            "type": "number"
+          },
+          "listPrice": {
+            "description": "List price in VND at placement",
+            "type": "number"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "sizeName": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "unitPrice": {
+            "description": "Applied unit price in VND at placement",
+            "type": "number"
+          },
+          "voucherDiscount": {
+            "description": "Share of the voucher discount allocated to this line",
+            "type": "number"
+          }
+        },
+        "required": [
+          "productName",
+          "sku",
+          "sizeName",
+          "colorName",
+          "listPrice",
+          "unitPrice",
+          "quantity",
+          "lineTotal",
+          "voucherDiscount"
+        ],
+        "type": "object"
+      },
+      "BuyerOrderSummaryDto": {
+        "properties": {
+          "itemCount": {
+            "description": "Number of order lines",
+            "type": "number"
+          },
+          "orderNumber": {
+            "example": "FS2612-7K3QZD",
+            "type": "string"
+          },
+          "paymentMethod": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMethod"
+              }
+            ]
+          },
+          "placedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderStatus"
+              }
+            ]
+          },
+          "total": {
+            "description": "Order total in VND",
+            "type": "number"
+          }
+        },
+        "required": [
+          "orderNumber",
+          "status",
+          "paymentMethod",
+          "total",
+          "itemCount",
+          "placedAt"
+        ],
+        "type": "object"
+      },
       "CartItemResponseDto": {
         "properties": {
           "id": {
@@ -1463,7 +1639,8 @@
               "invalid_link",
               "consent_required",
               "password_not_set",
-              "current_password_incorrect"
+              "current_password_incorrect",
+              "invalid_transition"
             ],
             "example": "invalid_link",
             "type": "string"
@@ -2092,6 +2269,24 @@
           "RETURNED_TO_SENDER"
         ],
         "type": "string"
+      },
+      "PaginatedBuyerOrdersResponseDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/BuyerOrderSummaryDto"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "type": "object"
       },
       "PaginatedCategoryResponseDto": {
         "properties": {
@@ -14378,6 +14573,110 @@
         ]
       }
     },
+    "/api/v1/me/orders": {
+      "get": {
+        "operationId": "BuyerOrdersController_list_v1",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "example": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "example": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/OrderStatus"
+                }
+              ],
+              "example": "PLACED"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedBuyerOrdersResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the signed-in customer's orders, newest first, optionally filtered by status",
+        "tags": [
+          "Storefront — Orders"
+        ]
+      }
+    },
     "/api/v1/me/password": {
       "put": {
         "operationId": "AccountPasswordController_changePassword_v1",
@@ -14452,6 +14751,172 @@
         "summary": "Change the password of the signed-in account: every other session ends and this browser gets a new token pair (refresh token as an HttpOnly cookie)",
         "tags": [
           "Storefront — Authentication"
+        ]
+      }
+    },
+    "/api/v1/orders/{code}": {
+      "get": {
+        "operationId": "BuyerOrdersController_get_v1",
+        "parameters": [
+          {
+            "description": "Order number (BR-ORD-03)",
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "example": "FS2612-7K3QZD",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuyerOrderDetailDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Order not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get one of the signed-in customer's orders with its lines as placed",
+        "tags": [
+          "Storefront — Orders"
+        ]
+      }
+    },
+    "/api/v1/orders/{code}/cancel": {
+      "post": {
+        "operationId": "BuyerOrdersController_cancel_v1",
+        "parameters": [
+          {
+            "description": "Order number (BR-ORD-03)",
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "example": "FS2612-7K3QZD",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuyerOrderDetailDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Order not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Order cannot be cancelled in its status (code invalid_transition)"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancel one of the signed-in customer's COD orders before packing; returns stock and the voucher use once",
+        "tags": [
+          "Storefront — Orders"
         ]
       }
     },
@@ -15027,6 +15492,10 @@
     {
       "description": "Short-lived checkout quotes and idempotent COD order placement for signed-in customers",
       "name": "Storefront — Checkout"
+    },
+    {
+      "description": "Signed-in customer's own order history, order detail as placed, and COD cancellation before packing",
+      "name": "Storefront — Orders"
     },
     {
       "description": "Product and variant management — writes gated to ADMIN",

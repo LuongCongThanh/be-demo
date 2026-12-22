@@ -122,6 +122,22 @@ export class PrismaInventoryRepository extends InventoryRepository {
     });
   }
 
+  findAwaitingDispatch(orderId: string): Promise<StockLine[]> {
+    return this.txHost.tx.awaitingDispatchItem.findMany({
+      where: { orderId },
+      orderBy: { variantId: 'asc' },
+      select: { variantId: true, quantity: true },
+    });
+  }
+
+  async removeAwaitingDispatch(orderId: string): Promise<void> {
+    await this.txHost.tx.awaitingDispatchItem.deleteMany({ where: { orderId } });
+  }
+
+  async incrementQuantity(variantId: string, quantity: number): Promise<void> {
+    await this.txHost.tx.inventory.update({ where: { variantId }, data: { quantity: { increment: quantity } } });
+  }
+
   createStockCount(count: NewStockCount): Promise<StockCount> {
     return this.txHost.tx.inventoryStockCount.create({ data: count });
   }

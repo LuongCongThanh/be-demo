@@ -95,6 +95,13 @@ enum OrderStatus {
   RETURNED_TO_SENDER
 }
 
+// Ai đổi trạng thái Đơn hàng (`order_status_histories.actor_type`, 11-database §4).
+enum OrderActorType {
+  BUYER
+  STAFF
+  SYSTEM
+}
+
 enum PaymentMethod {
   COD
   ONLINE

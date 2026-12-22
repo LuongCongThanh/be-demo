@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "BR-VCH-08: a use of a voucher that is now expired, inactive and at its total limit is given back [TC-ORD-005]",
+  "title": "BR-VCH-08: a use of a voucher that is now expired, inactive and at its total limit is given back [TC-ORD-005]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.3,
+  "files": [],
+  "collectedAt": "2026-12-22T00:26:24.784Z"
+}

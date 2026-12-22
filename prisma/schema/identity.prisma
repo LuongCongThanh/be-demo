@@ -49,6 +49,7 @@ model User {
   addresses            CustomerAddress[]
   inventoryMovements   InventoryMovement[]
   inventoryStockCounts InventoryStockCount[]
+  orderStatusChanges   OrderStatusHistory[]
 
   @@map("users")
 }
