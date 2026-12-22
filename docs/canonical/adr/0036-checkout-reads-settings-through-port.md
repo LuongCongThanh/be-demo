@@ -35,4 +35,4 @@ Người dùng chọn phương án ngày 2026-12-22 (Ticket 89, câu hỏi Q3).
 
 ## Trạng thái triển khai
 
-Đã triển khai ở Ticket [89](../../supporting/plan/tasks/todo/89-back-office-audit-and-settings.md): Port `CheckoutSettings` trong `src/modules/checkout/services/contracts/`, ghép ở `src/composition/checkout-settings.module.ts`.
+Đã triển khai ở Ticket [89](../../supporting/plan/tasks/done/89-back-office-audit-and-settings.md): Port `CheckoutSettings` trong `src/modules/checkout/services/contracts/`, ghép ở `src/composition/checkout-settings.module.ts`.

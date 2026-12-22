@@ -7,7 +7,7 @@
 
 **Backend Category đã triển khai các chức năng chính:** cây danh mục, tạo/sửa/chuyển cha/ẩn/xoá có phân quyền, slug ổn định, bản dịch theo ngôn ngữ và ảnh thumbnail/banner. Phần đa ngôn ngữ đã có code thực tế; không còn chỉ là thiết kế hoặc chỉ hỗ trợ Việt/Anh.
 
-**Chưa hoàn tất toàn bộ yêu cầu MVP:** các thao tác ghi Category, bản dịch, ảnh và ngôn ngữ chưa ghi lịch sử audit ai làm, lúc nào, giá trị trước/sau. Việc này đã nằm trong [Ticket 89](../../plan/tasks/todo/89-back-office-audit-and-settings.md).
+**Chưa hoàn tất toàn bộ yêu cầu MVP:** các thao tác ghi Category, bản dịch, ảnh và ngôn ngữ chưa ghi lịch sử audit ai làm, lúc nào, giá trị trước/sau. Việc này đã nằm trong [Ticket 89](../../plan/tasks/done/89-back-office-audit-and-settings.md). Cập nhật 2026-12-22: Ticket 89 (PR #341) đã thêm audit cho mọi thao tác này.
 
 Kiểm chứng mới trong phiên này: `npm test -- --dir src/modules/catalog/category` đạt **12 file, 81 test**. Chưa chạy lại E2E trên PostgreSQL, chưa gọi Google/Cloudinary thật, chưa kiểm tra CMS/storefront hoặc trạng thái deploy. Vì vậy, báo cáo xác nhận mức triển khai Backend và kết quả test nêu trên, không xác nhận đã vận hành production.
 
@@ -100,7 +100,7 @@ Nguồn: [controller ảnh](../../../../src/modules/catalog/category/admin/contr
 | Locale bật/tắt, dịch nền, fallback Việt                                 | Đã có                               |
 | Sửa/retry từng locale, bảo vệ bản sửa tay và kết quả cũ                 | Đã có                               |
 | Upload/gắn/gỡ thumbnail và banner                                       | Đã có                               |
-| Audit thao tác ghi Category/bản dịch/ảnh/ngôn ngữ                       | **Chưa có — Ticket 89**             |
+| Audit thao tác ghi Category/bản dịch/ảnh/ngôn ngữ                       | Đã có — Ticket 89 (2026-12-22)      |
 | Nghiệm thu PostgreSQL, Google, Cloudinary, CMS/store và môi trường đích | **Chưa xác minh trong báo cáo này** |
 
 Tracker ghi [Ticket 05](../../plan/tasks/done/05-nested-categories.md), [24](../../plan/tasks/done/24-category-content.md) và [43](../../plan/tasks/done/43-migrate-catalog-category.md) là `done`. Source hiện tại xác nhận các chức năng chính tương ứng đã tồn tại. Trạng thái ticket không tự chứng minh đã deploy hoặc toàn bộ tích hợp bên ngoài đã nghiệm thu.
@@ -138,9 +138,9 @@ Không có API đọc Category theo slug; route chi tiết hiện nhận UUID. A
 
 ### 6.1. Yêu cầu đã chốt nhưng chưa làm: audit
 
-[Nghiệp vụ phân quyền §4](../../../canonical/business/02-actors-permissions.md#4-quy-tắc-kiểm-soát) yêu cầu mọi thao tác ghi back-office lưu người thực hiện, thời điểm và giá trị trước/sau. Các service ghi Category chưa gọi `AuditLog.record`; không có interceptor audit toàn app tự bổ sung phần này. Ví dụ constructor của `AdminCategoryService` chỉ có repository, languages và transaction runner; service ảnh/bản dịch/ngôn ngữ cũng chưa có audit.
+[Nghiệp vụ phân quyền §4](../../../canonical/business/02-actors-permissions.md#4-quy-tắc-kiểm-soát) yêu cầu mọi thao tác ghi back-office lưu người thực hiện, thời điểm và giá trị trước/sau. Lúc viết báo cáo, các service ghi Category chưa gọi `AuditLog.record` (Ticket 89 đã bổ sung ngày 2026-12-22); không có interceptor audit toàn app tự bổ sung phần này. Ví dụ constructor của `AdminCategoryService` chỉ có repository, languages và transaction runner; service ảnh/bản dịch/ngôn ngữ cũng chưa có audit.
 
-[Ticket 89](../../plan/tasks/todo/89-back-office-audit-and-settings.md) đã liệt kê các route còn thiếu: tạo/sửa/xoá Category, sửa/retry bản dịch, gắn/gỡ ảnh và bật/tắt locale. Đây là phần thiếu triển khai thực sự, không phải chỉ thiếu tài liệu. Route presign không ghi DB nên ticket không yêu cầu audit cho thao tác này.
+[Ticket 89](../../plan/tasks/done/89-back-office-audit-and-settings.md) đã liệt kê các route còn thiếu: tạo/sửa/xoá Category, sửa/retry bản dịch, gắn/gỡ ảnh và bật/tắt locale. Đây là phần thiếu triển khai thực sự, không phải chỉ thiếu tài liệu. Route presign không ghi DB nên ticket không yêu cầu audit cho thao tác này.
 
 ### 6.2. Còn phải kiểm chứng để xác nhận vận hành
 
@@ -353,7 +353,7 @@ Ví dụ một Áo vest có Category Áo vest, kiểu hai hàng khuy, ve nhọn 
 | Giữ kiểu dáng ở thông tin riêng             | Tránh Category tổ hợp theo hàng khuy × ve × Phom × số món                                       | Phom/ve/cổ đã có hướng Product riêng; metadata và filter RTW tương ứng chưa được triển khai         |
 | Hoàn thiện quy tắc Danh mục lá              | Chặn gán vào cha; chốt cách thêm/chuyển con vào một lá đang có Sản phẩm                         | Gán vào lá đã được đồng ý; thao tác thay đổi cây còn cần chốt                                       |
 | Hỗ trợ Admin nhìn cây và phụ thuộc          | Đường dẫn đầy đủ, số con/sản phẩm, tìm kiếm và thông báo cách xử lý                             | Đề xuất tiện ích; một số thông tin có thể suy ra từ dữ liệu hiện có, chưa quyết định thêm field/API |
-| Bổ sung audit thao tác ghi                  | Có người thực hiện và giá trị trước/sau cho thay đổi Category, ảnh, dịch, ngôn ngữ              | Yêu cầu đã chốt, còn Ticket 89                                                                      |
+| Bổ sung audit thao tác ghi                  | Có người thực hiện và giá trị trước/sau cho thay đổi Category, ảnh, dịch, ngôn ngữ              | Đã xong ở Ticket 89 (2026-12-22)                                                                    |
 | Chuẩn hoá đặc tả nghiệm thu                 | US-801 phản ánh tạo/cha/slug/ẩn/dịch/ảnh và quy tắc gán lá                                      | Cần cập nhật sau khi các quyết định mới được chốt; không sửa lịch sử các báo cáo cũ                 |
 
 Giới tính và Phương thức bán tiếp tục là thuộc tính Sản phẩm. Không cần thêm trường Giới tính/Phom/Vải vào Category. Category có thể có các nhóm ngoài năm GarmentType; không tự thêm giá trị enum GarmentType chỉ vì thêm một Category.

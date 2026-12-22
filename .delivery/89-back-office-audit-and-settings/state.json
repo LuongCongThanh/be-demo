@@ -114,9 +114,14 @@
   },
   "commits": [
     {
-      "sha": "a7dc2b879a1178cf0acbb13e81ad11661f51f9e4",
+      "sha": "9c5f48dc270f852dd1cd032f45cc6c50789322a7",
       "date": "2026-12-22T13:20:26+07:00",
       "note": "hooks ran in two staged batches (code, then the rest by amend): lint-staged hit the Windows command line length with 164 paths"
+    },
+    {
+      "sha": "3af6abb81919ac32a602eac407ae9cfb92ee704d",
+      "date": "2026-12-22T13:26:28+07:00",
+      "note": "ticket-flow step 9: close ticket with PR #341"
     }
   ],
   "deliveryTarget": "pr",
