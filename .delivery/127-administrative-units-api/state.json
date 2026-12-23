@@ -1,6 +1,6 @@
 {
   "key": "127-administrative-units-api",
-  "url": "docs/supporting/plan/tasks/todo/127-administrative-units-api.md",
+  "url": "docs/supporting/plan/tasks/done/127-administrative-units-api.md",
   "title": "Danh mục đơn vị hành chính 2 cấp: bảng provinces, wards và API public",
   "type": "story",
   "branch": "feature/127-administrative-units-api",
@@ -67,7 +67,7 @@
   "sources": {
     "ticket": {
       "kind": "markdown",
-      "url": "docs/supporting/plan/tasks/todo/127-administrative-units-api.md",
+      "url": "docs/supporting/plan/tasks/done/127-administrative-units-api.md",
       "version": "ee0d1a7303b9",
       "snapshot": ".delivery/127-administrative-units-api/sources/ticket.md",
       "sha256": "ee0d1a7303b9c266fcd3a1cab67be2fc9d1c213a575d560fe6d8f1f1a6838ff8",

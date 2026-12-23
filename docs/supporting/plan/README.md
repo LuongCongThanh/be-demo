@@ -19,8 +19,8 @@ docs/supporting/plan/
 
 | Thư mục                           | Số nhiệm vụ | Ý nghĩa                                                         |
 | --------------------------------- | ----------- | --------------------------------------------------------------- |
-| [tasks/todo/](./tasks/todo)       | 14          | Chưa hoàn tất: 11 `todo`, 3 `in-progress` (36, 104, 127).       |
-| [tasks/done/](./tasks/done)       | 94          | Đã hợp nhất.                                                    |
+| [tasks/todo/](./tasks/todo)       | 13          | Chưa hoàn tất: 11 `todo`, 2 `in-progress` (36, 104).            |
+| [tasks/done/](./tasks/done)       | 95          | Đã hợp nhất.                                                    |
 | [tasks/wontfix/](./tasks/wontfix) | 19          | Không làm hoặc đã gộp vào Ticket khác; lý do trong file Ticket. |
 
 Quy ước:
@@ -83,10 +83,9 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 
 #### `fulfillment`
 
-| #   | Nhiệm vụ                                                                                                                  | Trạng thái  | Phụ thuộc                                                                                    |
-| --- | ------------------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------- |
-| 32  | [Vận đơn GHN và đối soát giao hàng](./tasks/todo/32-ghn-fulfillment.md)                                                   | todo        | 28-cod-checkout, 125-transactional-outbox, 126-cod-receivables, 127-administrative-units-api |
-| 127 | [Danh mục đơn vị hành chính 2 cấp: bảng `provinces`, `wards` và API public](./tasks/todo/127-administrative-units-api.md) | in-progress | —                                                                                            |
+| #   | Nhiệm vụ                                                                | Trạng thái | Phụ thuộc                                                                                    |
+| --- | ----------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------- |
+| 32  | [Vận đơn GHN và đối soát giao hàng](./tasks/todo/32-ghn-fulfillment.md) | todo       | 28-cod-checkout, 125-transactional-outbox, 126-cod-receivables, 127-administrative-units-api |
 
 #### `returns-refunds`
 
@@ -214,6 +213,7 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 | 123 | [Dọn tầng và trùng lặp trong feature Product của Catalog](./tasks/done/123-catalog-product-layering-cleanup.md)                                                             | #327      |
 | 124 | [Kiểm ô PASS của bảng traceability bằng script](./tasks/done/124-traceability-pass-check.md)                                                                                | #331      |
 | 126 | [Ghi Khoản thu COD khi đặt đơn và huỷ khi huỷ đơn](./tasks/done/126-cod-receivables.md)                                                                                     | #351      |
+| 127 | [Danh mục đơn vị hành chính 2 cấp: bảng `provinces`, `wards` và API public](./tasks/done/127-administrative-units-api.md)                                                   | #357      |
 
 Ghi chú:
 

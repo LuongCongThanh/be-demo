@@ -14,7 +14,7 @@
 Chi tiết cột, ràng buộc, enum: [`../11-database.md` §4.9](../11-database.md#49-fulfillment).
 
 - `provinces`, `wards` — đơn vị hành chính 2 cấp
-  - Đã có từ [Ticket 127](../../../supporting/plan/tasks/todo/127-administrative-units-api.md): dữ liệu ở `prisma/administrative-units/`, nạp bằng migration. Bảng `ghn_ward_mappings`, `shipments`, `shipment_events` chưa có.
+  - Đã có từ [Ticket 127](../../../supporting/plan/tasks/done/127-administrative-units-api.md): dữ liệu ở `prisma/administrative-units/`, nạp bằng migration. Bảng `ghn_ward_mappings`, `shipments`, `shipment_events` chưa có.
 - `ghn_ward_mappings` — ánh xạ phường sang mã GHN
 - `shipments` — Vận đơn GHN, một mỗi đơn
 - `shipment_events` — inbox thô sự kiện GHN

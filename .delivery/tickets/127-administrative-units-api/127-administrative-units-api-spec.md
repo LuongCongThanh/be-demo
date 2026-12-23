@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [127](../../../docs/supporting/plan/tasks/todo/127-administrative-units-api.md) |
+| Ticket | [127](../../../docs/supporting/plan/tasks/done/127-administrative-units-api.md) |
 | Linked docs | `modules/fulfillment.md` §2, §4, §10.2; `11-database.md` §4.9, §7; BR-ORD-04; ADR 0008, 0025 |
 | API contract | `docs/openapi/openapi.json` (repo sinh ra) |
 | External status | — |
