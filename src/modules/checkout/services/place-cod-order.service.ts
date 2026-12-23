@@ -6,6 +6,7 @@ import { IdempotencyStore, type IdempotencyJson } from '#src/infrastructure/idem
 import { CartService } from '#src/modules/cart/services/cart.service.js';
 import { InventoryService } from '#src/modules/inventory/services/inventory.service.js';
 import { VoucherService } from '#src/modules/voucher/services/voucher.service.js';
+import { PaymentService } from '#src/modules/payment/services/payment.service.js';
 import { CheckoutCalculatorService } from '#src/modules/checkout/services/checkout-calculator.service.js';
 import { CheckoutQuoteRepository } from '#src/modules/checkout/services/contracts/checkout-quote.repository.js';
 import { OrderNumberGenerator } from '#src/modules/checkout/services/contracts/order-number.port.js';
@@ -23,7 +24,8 @@ const IDEMPOTENCY_SCOPE = 'checkout.place-order';
 
 /**
  * Đặt đơn COD từ một Tính thử còn hạn, trong một giao dịch: khoá Tính thử → giỏ (bỏ dòng đã đặt, ADR 0009) → Biến thể
- * → tồn kho → Voucher, tính lại và so dấu vân tay (ADR-0013), tạo đơn, trừ tồn + hàng chờ xuất, ghi lượt dùng Voucher.
+ * → tồn kho → Voucher, tính lại và so dấu vân tay (ADR-0013), tạo đơn, trừ tồn + hàng chờ xuất, ghi lượt dùng Voucher,
+ * tạo Khoản thu COD `PENDING` bằng Tổng tiền đơn (T2).
  * `Idempotency-Key` bắt buộc: cùng key cùng body trả lại đúng response đã lưu.
  */
 @Injectable()
@@ -37,6 +39,7 @@ export class PlaceCodOrderService {
     private readonly vouchers: VoucherService,
     private readonly cart: CartService,
     private readonly idempotency: IdempotencyStore,
+    private readonly payments: PaymentService,
     private readonly transactionRunner: TransactionRunner,
     private readonly clock: Clock,
   ) {}
@@ -103,6 +106,7 @@ export class PlaceCodOrderService {
       if (calculation.voucher) {
         await this.vouchers.recordUsage(calculation.voucher.id, order.id, { phone: input.contactPhone, userId }, calculation.discount);
       }
+      await this.payments.createCodReceivable({ id: order.id, total: order.total });
 
       const response = toOrderConfirmation(order);
       await this.idempotency.complete(IDEMPOTENCY_SCOPE, key, 201, toJson(response));

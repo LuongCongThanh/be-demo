@@ -7,6 +7,7 @@ import type { CartService } from '#src/modules/cart/services/cart.service.js';
 import type { CatalogService } from '#src/modules/catalog/services/catalog.service.js';
 import type { InventoryService } from '#src/modules/inventory/services/inventory.service.js';
 import type { VoucherService } from '#src/modules/voucher/services/voucher.service.js';
+import type { PaymentService } from '#src/modules/payment/services/payment.service.js';
 import type { CheckoutSettings } from '#src/modules/checkout/services/contracts/checkout-settings.port.js';
 import { CheckoutCalculatorService } from '#src/modules/checkout/services/checkout-calculator.service.js';
 import { CheckoutQuoteService } from '#src/modules/checkout/services/checkout-quote.service.js';
@@ -63,6 +64,7 @@ describe('Checkout quote and COD placement', () => {
   const orderNumbers = { next: vi.fn() };
   const idempotency = { find: vi.fn(), start: vi.fn(), complete: vi.fn() };
   const cart = { checkOutOrderedItems: vi.fn() };
+  const payments = { createCodReceivable: vi.fn() };
   const transactionRunner = { run: vi.fn(<T>(work: () => Promise<T>) => work()) };
   /** Cấu hình vận hành (Ticket 89 AC11); mặc định đúng hằng số trước Ticket 89. */
   const DEFAULT_SETTINGS = { shippingFallbackFee: 30_000, freeShippingThreshold: 500_000, codMaxOrderTotal: 10_000_000 };
@@ -85,6 +87,7 @@ describe('Checkout quote and COD placement', () => {
     vouchers as unknown as VoucherService,
     cart as unknown as CartService,
     idempotency as unknown as IdempotencyStore,
+    payments as unknown as PaymentService,
     transactionRunner as unknown as TransactionRunner,
     clock,
   );
@@ -202,6 +205,26 @@ describe('Checkout quote and COD placement', () => {
     expect(inventory.commitStockForOrder).toHaveBeenCalledWith('order-1', [{ variantId: 'variant-1', quantity: 2 }]);
     expect(orders.create).toHaveBeenCalledOnce();
     expect(idempotency.complete).toHaveBeenCalledOnce();
+  });
+
+  it('T2, BR-SHP-07: placing a COD order creates its COD receivable once, with the order id and total, inside the placement transaction', async () => {
+    await storedQuote();
+
+    await placeService.placeCod({ quoteId: 'quote-1' }, 'key-cod', BUYER);
+
+    expect(payments.createCodReceivable).toHaveBeenCalledExactlyOnceWith({ id: 'order-1', total: 230_000n });
+    const created = payments.createCodReceivable.mock.invocationCallOrder[0];
+    expect(created).toBeGreaterThan(inventory.commitStockForOrder.mock.invocationCallOrder[0]);
+    expect(created).toBeLessThan(idempotency.complete.mock.invocationCallOrder[0]);
+    expect(transactionRunner.run).toHaveBeenCalledOnce();
+  });
+
+  it('T2: a refused placement (stale quote) creates no COD receivable', async () => {
+    await storedQuote();
+    catalog.getPurchasableVariants.mockResolvedValue([{ ...variant, salePrice: 90_000n }]);
+
+    await expect(placeService.placeCod({ quoteId: 'quote-1' }, 'key-cod-stale', BUYER)).rejects.toThrow(ConflictError);
+    expect(payments.createCodReceivable).not.toHaveBeenCalled();
   });
 
   it('rejects a stale quote when the current sale price changes', async () => {

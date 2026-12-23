@@ -1,0 +1,18 @@
+{
+  "BR-SHP-07 AC05: the migration backfills PENDING for open COD orders, CANCELLED for cancelled ones, and nothing for online or other final orders [TC-COD-008]": "AC05",
+  "T7, T9: a buyer cancel and a Staff cancel at the same time cancel the COD receivable exactly once [TC-COD-005]": "AC03",
+  "T7, T9: two transactions cancelling the same COD receivable at once: exactly one changes it [TC-COD-006]": "AC03",
+  "T2 AC07: COD placement that fails after the receivable is written leaves no order, no receivable and the stock as it was [TC-COD-010]": "AC07",
+  "T7, Q7: cancelling a COD order whose receivable is missing is 500 and the order, stock and voucher use stay as they were [TC-COD-011]": "AC03",
+  "BR-SHP-07 AC01: one receivable per order; COLLECTED needs collected_at and the amount is never negative [TC-COD-001]": "AC01",
+  "T11: markCodCollected sets COLLECTED and collected_at once; a collected one cannot be cancelled, a cancelled one cannot be collected [TC-COD-007]": "AC04",
+  "T2 AC07: a failure after createCodReceivable rolls the receivable back with the caller transaction [TC-COD-009]": "AC07",
+  "T7, T9: a Staff cancel of a PLACED COD order moves its COD receivable to CANCELLED; confirm leaves it PENDING [TC-COD-004]": "AC03",
+  "T7, T9: a Staff cancel of a CONFIRMED COD order moves its COD receivable to CANCELLED; confirm leaves it PENDING [TC-COD-004]": "AC03",
+  "T7, T9: a Staff cancel of a PACKING COD order moves its COD receivable to CANCELLED; confirm leaves it PENDING [TC-COD-004]": "AC03",
+  "T7: a Customer cancel moves the COD receivable of the order to CANCELLED; a refused cancel leaves it PENDING [TC-COD-003]": "AC03",
+  "T2, BR-SHP-07: a placed COD order has exactly one PENDING COD receivable of its total; a replay adds none [TC-COD-002]": "AC02",
+  "step:cap:boundaries": "AC06",
+  "step:script:conventions": "AC08",
+  "step:script:swagger": "AC09"
+}

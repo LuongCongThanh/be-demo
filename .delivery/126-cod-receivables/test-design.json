@@ -1,0 +1,353 @@
+{
+  "acs": [
+    {
+      "id": "AC01",
+      "traits": [
+        "validation"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "one receivable per order",
+            "COLLECTED with collected_at",
+            "PENDING without collected_at",
+            "amount 0"
+          ],
+          "invalid": [
+            "second receivable for the same order",
+            "COLLECTED without collected_at",
+            "PENDING with collected_at",
+            "amount -1"
+          ]
+        }
+      },
+      "cases": [
+        "TC-COD-001: the unique key refuses a second receivable for one order",
+        "TC-COD-001: the CHECK constraints refuse COLLECTED without collected_at and a negative amount",
+        "step:script:migrate-drift: migrate diff between the migrated test DB and the schema is empty"
+      ]
+    },
+    {
+      "id": "AC02",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "COD order placed from a valid quote"
+          ],
+          "invalid": [
+            "placement refused for a stale quote",
+            "replay with the same Idempotency-Key"
+          ]
+        }
+      },
+      "cases": [
+        "createCodReceivable writes one PENDING receivable whose amount is the order total",
+        "placing a COD order calls createCodReceivable once with the order id and total; a refused placement calls nothing",
+        "TC-COD-002: a placed COD order has exactly one PENDING receivable of its total and a replay adds none"
+      ]
+    },
+    {
+      "id": "AC03",
+      "traits": [
+        "business-rule",
+        "workflow"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "state-transition"
+      ],
+      "techniqueChecks": {
+        "state-transition": {
+          "valid": [
+            {
+              "from": "PENDING",
+              "event": "cancelCodReceivable (T7 buyer)",
+              "to": "CANCELLED",
+              "outcome": "returns true"
+            },
+            {
+              "from": "PENDING",
+              "event": "cancelCodReceivable (T7 or T9 Staff)",
+              "to": "CANCELLED",
+              "outcome": "returns true"
+            }
+          ],
+          "invalid": [
+            {
+              "from": "CANCELLED",
+              "event": "cancelCodReceivable",
+              "outcome": "returns false, row unchanged"
+            },
+            {
+              "from": "COLLECTED",
+              "event": "cancelCodReceivable",
+              "outcome": "ConflictError, row unchanged"
+            },
+            {
+              "from": "missing row",
+              "event": "cancelCodReceivable",
+              "outcome": "Error, caller transaction rolls back"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "a buyer cancel (T7) and a Staff cancel from CONFIRMED (T7) or PACKING (T9) move the receivable to CANCELLED",
+        "a refused cancel, a confirm or a start-packing does not touch the receivable",
+        "TC-COD-005: a buyer and Staff cancelling one order at once cancel the receivable once",
+        "TC-COD-006: two cancelCodReceivable calls in parallel transactions: exactly one returns true",
+        "TC-COD-011: buyer cancel of a COD order whose receivable is missing is 500; order stays PLACED, stock, awaiting dispatch and voucher use unchanged (Q7)"
+      ]
+    },
+    {
+      "id": "AC04",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "state-transition"
+      ],
+      "techniqueChecks": {
+        "state-transition": {
+          "valid": [
+            {
+              "from": "PENDING",
+              "event": "markCodCollected",
+              "to": "COLLECTED",
+              "outcome": "returns true, collected_at = clock now"
+            }
+          ],
+          "invalid": [
+            {
+              "from": "COLLECTED",
+              "event": "markCodCollected",
+              "outcome": "returns false, collected_at unchanged"
+            },
+            {
+              "from": "CANCELLED",
+              "event": "markCodCollected",
+              "outcome": "ConflictError"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "markCodCollected moves PENDING to COLLECTED with collected_at from the clock",
+        "a repeated markCodCollected returns false; collecting a cancelled receivable or cancelling a collected one is a conflict",
+        "TC-COD-007: the same rules hold on PostgreSQL"
+      ]
+    },
+    {
+      "id": "AC05",
+      "traits": [
+        "workflow"
+      ],
+      "layers": [
+        "service-contract"
+      ],
+      "techniques": [
+        "decision-table",
+        "state-transition"
+      ],
+      "techniqueChecks": {
+        "decision-table": {
+          "conditions": [
+            "payment method",
+            "order status"
+          ],
+          "rules": [
+            {
+              "when": {
+                "payment method": "COD",
+                "order status": "PLACED, CONFIRMED, PACKING, SHIPPING or DELIVERED"
+              },
+              "outcome": "one PENDING row, amount = total"
+            },
+            {
+              "when": {
+                "payment method": "COD",
+                "order status": "CANCELLED"
+              },
+              "outcome": "one CANCELLED row, amount = total"
+            },
+            {
+              "when": {
+                "payment method": "COD",
+                "order status": "COMPLETED or RETURNED_TO_SENDER"
+              },
+              "outcome": "no row"
+            },
+            {
+              "when": {
+                "payment method": "ONLINE",
+                "order status": "any"
+              },
+              "outcome": "no row"
+            }
+          ]
+        },
+        "state-transition": {
+          "valid": [
+            {
+              "from": "open COD order without receivable",
+              "event": "migration",
+              "to": "PENDING",
+              "outcome": "amount = total"
+            },
+            {
+              "from": "CANCELLED COD order without receivable",
+              "event": "migration",
+              "to": "CANCELLED",
+              "outcome": "amount = total"
+            }
+          ],
+          "invalid": [
+            {
+              "from": "COMPLETED or RETURNED_TO_SENDER COD order",
+              "event": "migration",
+              "outcome": "no row"
+            },
+            {
+              "from": "ONLINE order",
+              "event": "migration",
+              "outcome": "no row"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "TC-COD-008: running the migration over COD orders in every status and online orders writes exactly the rows of the table and nothing else"
+      ]
+    },
+    {
+      "id": "AC06",
+      "traits": [
+        "validation"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "checkout imports PaymentService, the public class of payment"
+          ],
+          "invalid": [
+            "checkout imports a payment adapter or port",
+            "payment imports checkout"
+          ]
+        }
+      },
+      "cases": [
+        "checkout services receive PaymentService and call only its public functions",
+        "step:cap:boundaries: module boundary rules pass"
+      ]
+    },
+    {
+      "id": "AC07",
+      "traits": [
+        "workflow"
+      ],
+      "layers": [
+        "service-contract"
+      ],
+      "techniques": [
+        "state-transition"
+      ],
+      "techniqueChecks": {
+        "state-transition": {
+          "valid": [
+            {
+              "from": "no receivable",
+              "event": "createCodReceivable then commit",
+              "to": "one PENDING receivable",
+              "outcome": "row kept"
+            }
+          ],
+          "invalid": [
+            {
+              "from": "no receivable",
+              "event": "createCodReceivable then failure in the same transaction",
+              "outcome": "no row left"
+            },
+            {
+              "from": "no order, no receivable",
+              "event": "POST /checkout/orders/COD fails after createCodReceivable",
+              "outcome": "no order and no receivable left"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "TC-COD-009: a failure after createCodReceivable in the caller transaction leaves no receivable; the committed control leaves one",
+        "TC-COD-010: COD placement over HTTP that fails after createCodReceivable (Idempotency-Key completion fails) is 500 and leaves no order, no receivable and the stock unchanged"
+      ]
+    },
+    {
+      "id": "AC08",
+      "traits": [
+        "validation"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "docs describe cod_collections as built and links resolve"
+          ],
+          "invalid": [
+            "11-database still lists cod_collections as missing"
+          ]
+        }
+      },
+      "cases": [
+        "step:script:conventions: canonical docs and GLOSSARY describe Khoản thu COD as built"
+      ]
+    },
+    {
+      "id": "AC09",
+      "traits": [
+        "endpoint-change"
+      ],
+      "layers": [
+        "service-contract"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "step:script:swagger: the OpenAPI document has no diff; lint, typecheck, unit and e2e gates pass"
+      ]
+    }
+  ]
+}

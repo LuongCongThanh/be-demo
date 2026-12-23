@@ -1,0 +1,11 @@
+{
+  "ac": "AC07",
+  "test": "T2 AC07: a failure after createCodReceivable rolls the receivable back with the caller transaction [TC-COD-009]",
+  "title": "T2 AC07: a failure after createCodReceivable rolls the receivable back with the caller transaction [TC-COD-009]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-23T09:12:40.202Z"
+}

@@ -62,6 +62,7 @@ describe('Checkout — COD (e2e)', () => {
     await prisma.voucherUsage.deleteMany({ where: { orderId: { in: orderIds } } });
     await vouchers.cleanup();
     await prisma.orderItem.deleteMany({ where: { orderId: { in: orderIds } } });
+    await prisma.codCollection.deleteMany({ where: { orderId: { in: orderIds } } });
     await prisma.order.deleteMany({ where: { id: { in: orderIds } } });
     await prisma.idempotencyKey.deleteMany({
       where: { scope: 'checkout.place-order', key: { startsWith: IDEMPOTENCY_PREFIX } },
@@ -123,6 +124,19 @@ describe('Checkout — COD (e2e)', () => {
         where: { orderId_variantId: { orderId: order.id, variantId } },
       }),
     ).toMatchObject({ quantity: 2 });
+  });
+
+  it('T2, BR-SHP-07: a placed COD order has exactly one PENDING COD receivable of its total; a replay adds none [TC-COD-002]', async () => {
+    const variantId = await createVariant();
+    const quote = await createQuote(variantId);
+    const idempotencyKey = `${IDEMPOTENCY_PREFIX}${randomUUID()}`;
+
+    const placed = await place().set('Idempotency-Key', idempotencyKey).send({ quoteId: quote.quoteId }).expect(201);
+    await place().set('Idempotency-Key', idempotencyKey).send({ quoteId: quote.quoteId }).expect(201);
+
+    const receivables = await prisma.codCollection.findMany({ where: { orderId: placed.body.id as string } });
+    expect(receivables).toEqual([expect.objectContaining({ status: 'PENDING', amount: BigInt(quote.total), collectedAt: null })]);
+    expect(quote.total).toBe(330_000);
   });
 
   it('BR-INV-04 AC07: a COD order still decrements stock at once, creates no reservation, and the quote and order bodies keep their fields [TC-RSV-006]', async () => {

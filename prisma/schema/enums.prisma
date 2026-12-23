@@ -124,6 +124,13 @@ enum PaymentConfirmationSource {
   RECONCILIATION
 }
 
+// Khoản thu COD (`cod_collections.status`, 11-database §4.7): chờ thu → đã thu (T11) hoặc đã huỷ (T7, T9).
+enum CodCollectionStatus {
+  PENDING
+  COLLECTED
+  CANCELLED
+}
+
 // English category names: automatic translation or an editorial override.
 enum CategoryTranslationStatus {
   PENDING

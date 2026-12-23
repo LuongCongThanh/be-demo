@@ -55,6 +55,7 @@ describe('Checkout — voucher conditions at quote (e2e)', () => {
     await prisma.voucherUsage.deleteMany({ where: { orderId: { in: orderIds } } });
     await vouchers.cleanup();
     await prisma.orderItem.deleteMany({ where: { orderId: { in: orderIds } } });
+    await prisma.codCollection.deleteMany({ where: { orderId: { in: orderIds } } });
     await prisma.order.deleteMany({ where: { id: { in: orderIds } } });
     await prisma.idempotencyKey.deleteMany({ where: { scope: 'checkout.place-order', key: { startsWith: IDEMPOTENCY_PREFIX } } });
     await prisma.checkoutQuote.deleteMany({ where: { id: { in: quoteIds } } });

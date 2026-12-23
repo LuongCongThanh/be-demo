@@ -5,6 +5,31 @@ import { PaymentService } from '#src/modules/payment/services/payment.service.js
 import type { PaymentGatewayClient } from '#src/modules/payment/services/contracts/payment-gateway.port.js';
 import type { PaymentRepository } from '#src/modules/payment/services/contracts/payment.repository.js';
 import type { NewPayment, Payment } from '#src/modules/payment/models/payment.model.js';
+import { CodCollectionRepository } from '#src/modules/payment/services/contracts/cod-collection.repository.js';
+import type { CodCollection, CodCollectionStatus } from '#src/modules/payment/models/cod-collection.model.js';
+
+/** Bảng `cod_collections` trong bộ nhớ: đổi trạng thái chỉ khi dòng còn `PENDING`, như `UPDATE` có điều kiện. */
+class FakeCodCollections extends CodCollectionRepository {
+  rows = new Map<string, CodCollection>();
+
+  async createPending(orderId: string, amount: bigint): Promise<CodCollection> {
+    if (this.rows.has(orderId)) throw new Error('unique violation on order_id');
+    const row: CodCollection = { id: `cod-${orderId}`, orderId, amount, status: 'PENDING', collectedAt: null };
+    this.rows.set(orderId, row);
+    return { ...row };
+  }
+
+  async changeFromPending(orderId: string, to: Exclude<CodCollectionStatus, 'PENDING'>, collectedAt: Date | null): Promise<boolean> {
+    const row = this.rows.get(orderId);
+    if (!row || row.status !== 'PENDING') return false;
+    this.rows.set(orderId, { ...row, status: to, collectedAt });
+    return true;
+  }
+
+  async findStatus(orderId: string): Promise<CodCollectionStatus | null> {
+    return this.rows.get(orderId)?.status ?? null;
+  }
+}
 
 const placedAt = new Date('2026-11-29T10:00:00.000Z');
 const order = { id: 'order-1', orderNumber: 'FS2611-7K3QZD', total: 230_000n, placedAt };
@@ -34,11 +59,13 @@ describe('PaymentService', () => {
     markNotificationProcessed: vi.fn(),
   };
   const gateways = { createPaymentLink: vi.fn(), verifyNotification: vi.fn(), queryPayment: vi.fn() };
+  const codCollections = new FakeCodCollections();
   const clock = new FakeClock();
-  const service = new PaymentService(payments as unknown as PaymentRepository, gateways as unknown as PaymentGatewayClient, clock);
+  const service = new PaymentService(payments as unknown as PaymentRepository, gateways as unknown as PaymentGatewayClient, codCollections, clock);
 
   beforeEach(() => {
     vi.clearAllMocks();
+    codCollections.rows.clear();
     clock.set(new Date('2026-11-29T10:01:00.000Z'));
   });
 
@@ -186,6 +213,59 @@ describe('PaymentService', () => {
 
       await expect(service.receiveNotification('VNPAY', {})).rejects.toThrow(InvalidInputError);
       expect(payments.addNotification).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('COD receivable', () => {
+    const codOrder = { id: 'order-cod', total: 330_000n };
+    const statusOf = (orderId: string) => codCollections.rows.get(orderId)?.status;
+
+    it('T2, BR-SHP-07: createCodReceivable writes one PENDING receivable whose amount is the order total', async () => {
+      const created = await service.createCodReceivable(codOrder);
+
+      expect(created).toMatchObject({ orderId: 'order-cod', amount: 330_000n, status: 'PENDING', collectedAt: null });
+      expect([...codCollections.rows.values()]).toHaveLength(1);
+    });
+
+    it('T7, T9: cancelCodReceivable moves PENDING to CANCELLED once; a second call changes nothing and returns false', async () => {
+      await service.createCodReceivable(codOrder);
+
+      await expect(service.cancelCodReceivable('order-cod')).resolves.toBe(true);
+      expect(statusOf('order-cod')).toBe('CANCELLED');
+      await expect(service.cancelCodReceivable('order-cod')).resolves.toBe(false);
+      expect(codCollections.rows.get('order-cod')).toMatchObject({ status: 'CANCELLED', collectedAt: null });
+    });
+
+    it('T7, T9: cancelling a COLLECTED receivable is a conflict and keeps it collected', async () => {
+      await service.createCodReceivable(codOrder);
+      await service.markCodCollected('order-cod');
+
+      await expect(service.cancelCodReceivable('order-cod')).rejects.toThrow(ConflictError);
+      expect(statusOf('order-cod')).toBe('COLLECTED');
+    });
+
+    it('T7, T9: cancelling a COD order without a receivable fails so the caller transaction rolls back', async () => {
+      await expect(service.cancelCodReceivable('order-missing')).rejects.toThrow(/COD receivable missing/);
+    });
+
+    it('T11: markCodCollected moves PENDING to COLLECTED with collected_at from the clock; a repeat returns false', async () => {
+      await service.createCodReceivable(codOrder);
+
+      await expect(service.markCodCollected('order-cod')).resolves.toBe(true);
+      expect(codCollections.rows.get('order-cod')).toMatchObject({ status: 'COLLECTED', collectedAt: new Date('2026-11-29T10:01:00.000Z') });
+
+      clock.advance(60_000);
+      await expect(service.markCodCollected('order-cod')).resolves.toBe(false);
+      expect(codCollections.rows.get('order-cod')?.collectedAt).toEqual(new Date('2026-11-29T10:01:00.000Z'));
+    });
+
+    it('T11: collecting a CANCELLED receivable is a conflict; a missing one fails', async () => {
+      await service.createCodReceivable(codOrder);
+      await service.cancelCodReceivable('order-cod');
+
+      await expect(service.markCodCollected('order-cod')).rejects.toThrow(ConflictError);
+      expect(statusOf('order-cod')).toBe('CANCELLED');
+      await expect(service.markCodCollected('order-missing')).rejects.toThrow(/COD receivable missing/);
     });
   });
 });

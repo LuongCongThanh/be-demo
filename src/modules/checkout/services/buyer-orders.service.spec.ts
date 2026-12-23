@@ -4,6 +4,7 @@ import type { Paginated } from '#src/common/pagination/paginate.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import type { InventoryService } from '#src/modules/inventory/services/inventory.service.js';
 import type { VoucherService } from '#src/modules/voucher/services/voucher.service.js';
+import type { PaymentService } from '#src/modules/payment/services/payment.service.js';
 import { BuyerOrdersService } from '#src/modules/checkout/services/buyer-orders.service.js';
 import { BuyerOrderRepository } from '#src/modules/checkout/services/contracts/buyer-order.repository.js';
 import type {
@@ -83,13 +84,15 @@ class InlineTransactionRunner extends TransactionRunner {
 function setup(repo = new FakeBuyerOrders()) {
   const inventory = { returnAwaitingDispatch: vi.fn() };
   const vouchers = { releaseUsage: vi.fn() };
+  const payments = { cancelCodReceivable: vi.fn(() => Promise.resolve(true)) };
   const service = new BuyerOrdersService(
     repo,
     inventory as unknown as InventoryService,
     vouchers as unknown as VoucherService,
+    payments as unknown as PaymentService,
     new InlineTransactionRunner(),
   );
-  return { service, repo, inventory, vouchers };
+  return { service, repo, inventory, vouchers, payments };
 }
 
 describe('BuyerOrdersService — view', () => {
@@ -141,6 +144,32 @@ describe('BuyerOrdersService — cancel', () => {
         reason: null,
       },
     ]);
+  });
+
+  it('T7: a buyer cancel of a COD order cancels its COD receivable once, after the status change', async () => {
+    const { service, repo, payments } = setup();
+    repo.orders.set('FS2612-ABC123', { userId: USER, order: detail({ status: 'CONFIRMED' }) });
+    const statusAtCall: string[] = [];
+    payments.cancelCodReceivable.mockImplementation(async () => {
+      statusAtCall.push(repo.orders.get('FS2612-ABC123')!.order.status);
+      return true;
+    });
+
+    await service.cancel(USER, 'FS2612-ABC123');
+
+    expect(payments.cancelCodReceivable).toHaveBeenCalledExactlyOnceWith('id-FS2612-ABC123');
+    expect(statusAtCall).toEqual(['CANCELLED']);
+  });
+
+  it('T7: a refused cancel (PACKING, or a concurrent cancel won first) leaves the COD receivable alone', async () => {
+    const { service, repo, payments } = setup();
+    repo.orders.set('FS2612-PACK01', { userId: USER, order: detail({ orderNumber: 'FS2612-PACK01', status: 'PACKING' }) });
+    repo.orders.set('FS2612-RACE01', { userId: USER, order: detail({ orderNumber: 'FS2612-RACE01' }) });
+
+    await expect(service.cancel(USER, 'FS2612-PACK01')).rejects.toThrow(ConflictError);
+    repo.concurrentWinner = true;
+    await expect(service.cancel(USER, 'FS2612-RACE01')).rejects.toThrow(ConflictError);
+    expect(payments.cancelCodReceivable).not.toHaveBeenCalled();
   });
 
   it('US-403 AC2: a PACKING order is 409 invalid_transition with no side effect [TC-ORD-004]', async () => {

@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "T7: a Customer cancel moves the COD receivable of the order to CANCELLED; a refused cancel leaves it PENDING [TC-COD-003]",
+  "title": "T7: a Customer cancel moves the COD receivable of the order to CANCELLED; a refused cancel leaves it PENDING [TC-COD-003]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-23T09:12:40.202Z"
+}

@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "T7, T9: a Staff cancel of a PACKING COD order moves its COD receivable to CANCELLED; confirm leaves it PENDING [TC-COD-004]",
+  "title": "T7, T9: a Staff cancel of a PACKING COD order moves its COD receivable to CANCELLED; confirm leaves it PENDING [TC-COD-004]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-23T09:12:40.202Z"
+}

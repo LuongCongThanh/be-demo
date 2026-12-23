@@ -1,0 +1,11 @@
+{
+  "ac": "AC04",
+  "test": "T11: markCodCollected sets COLLECTED and collected_at once; a collected one cannot be cancelled, a cancelled one cannot be collected [TC-COD-007]",
+  "title": "T11: markCodCollected sets COLLECTED and collected_at once; a collected one cannot be cancelled, a cancelled one cannot be collected [TC-COD-007]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-23T09:12:40.202Z"
+}

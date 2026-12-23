@@ -190,6 +190,23 @@ describe('Storefront — buyer orders (e2e)', () => {
       },
     );
 
+    it('T7: a Customer cancel moves the COD receivable of the order to CANCELLED; a refused cancel leaves it PENDING [TC-COD-003]', async () => {
+      const buyer = await accounts.create('CUSTOMER');
+      const { variantId } = await variant();
+      const placed = await orders.place(buyer.token, [{ variantId, quantity: 1 }]);
+      const packing = await orders.place(buyer.token, [{ variantId, quantity: 1 }]);
+      await prisma.order.update({ where: { id: packing.id }, data: { status: 'PACKING' } });
+
+      await cancel(placed.orderNumber, buyer.token).expect(200);
+      await cancel(packing.orderNumber, buyer.token).expect(409);
+
+      expect(await prisma.codCollection.findUniqueOrThrow({ where: { orderId: placed.id } })).toMatchObject({
+        status: 'CANCELLED',
+        collectedAt: null,
+      });
+      expect(await prisma.codCollection.findUniqueOrThrow({ where: { orderId: packing.id } })).toMatchObject({ status: 'PENDING' });
+    });
+
     it.each(['PACKING', 'SHIPPING', 'CANCELLED'] as const)(
       'US-403 AC2: a %s order is 409 invalid_transition and stays unchanged [TC-ORD-004]',
       async (status) => {

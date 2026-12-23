@@ -113,3 +113,12 @@
 - Evidence map keyed by TC ids a third time (after 88); rebuilt from runner titles. Fix: map the
   full title when the TC id sits in brackets at the end.
 - A spec under `models/` imported `FakeClock` (rule 1 of the boundaries lint); models take `now`.
+
+## 126-cod-receivables (2026-12-23, full, 2 slices)
+- Full e2e went red on seed-admin tests: the shared test-DB lock reset the DB without `db:seed`,
+  while CI seeds after migrate. Fix: any local test-DB reset runs the same migrate + seed as CI.
+- Review found the rollback AC proved on a fake transaction, not the real placement path, and no
+  test for the planned 500-on-missing-receivable branch. Fix: plan one e2e per error branch of the
+  spec's API table, through the real caller.
+- The first checkout -> payment edge was not added to the module convention (§7). Fix: the plan
+  lists the convention line whenever a ticket adds a module dependency.

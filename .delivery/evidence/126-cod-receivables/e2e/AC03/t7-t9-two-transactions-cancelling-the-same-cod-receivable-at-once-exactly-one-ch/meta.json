@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "T7, T9: two transactions cancelling the same COD receivable at once: exactly one changes it [TC-COD-006]",
+  "title": "T7, T9: two transactions cancelling the same COD receivable at once: exactly one changes it [TC-COD-006]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-23T09:12:40.202Z"
+}

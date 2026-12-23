@@ -1,0 +1,180 @@
+{
+  "key": "126-cod-receivables",
+  "url": "docs/supporting/plan/tasks/done/126-cod-receivables.md",
+  "title": "Ghi Khoản thu COD khi đặt đơn và huỷ khi huỷ đơn",
+  "type": "story",
+  "branch": "feature/126-cod-receivables",
+  "phase": "ship",
+  "deliveryTarget": "pr",
+  "gates": {
+    "g1": "2026-12-23",
+    "g2": "2026-12-23"
+  },
+  "bug": null,
+  "slices": [
+    {
+      "id": "S1",
+      "acs": [
+        "AC01",
+        "AC04",
+        "AC05",
+        "AC07"
+      ],
+      "dependsOn": [],
+      "status": "done",
+      "startedAt": "2026-12-23T04:11:25Z",
+      "handoff": "PaymentService.createCodReceivable({id,total}) → CodCollection PENDING; cancelCodReceivable(orderId)/markCodCollected(orderId) → boolean (true khi đổi, false khi đã ở trạng thái đích), trạng thái kia → ConflictError, không có dòng → Error.\\nPort CodCollectionRepository (createPending, changeFromPending có điều kiện PENDING, findStatus); adapter Prisma; enum CodCollectionStatus.\\nCheckoutModule đã import PaymentModule (S1, để app có PaymentService); S2 chỉ inject PaymentService vào ba service checkout.\\nMigration 20261223110000_cod_collections: CHECK cod_collections_amount_ck, cod_collections_collected_at_ck; backfill + DO tự kiểm.\\nE2E S1: test/system/cod-receivable.e2e-spec.ts (TC-COD-001/007/009), test/system/cod-collections-migration.e2e-spec.ts (TC-COD-008); 9 file test đã xoá cod_collections trước đơn."
+    },
+    {
+      "id": "S2",
+      "acs": [
+        "AC02",
+        "AC03",
+        "AC06",
+        "AC08",
+        "AC09"
+      ],
+      "dependsOn": [
+        "S1"
+      ],
+      "status": "done",
+      "startedAt": "2026-12-23T04:16:24Z",
+      "handoff": "PlaceCodOrderService gọi payments.createCodReceivable({id,total}) sau recordUsage, trước idempotency.complete (Q12).\\nBuyerOrdersService.cancel và StaffOrderTransitionsService.apply (CANCEL) gọi payments.cancelCodReceivable khi paymentMethod = COD, sau returnAwaitingDispatch/releaseUsage, trong cùng giao dịch đã khoá đơn.\\nE2E: TC-COD-002 checkout.e2e-spec, TC-COD-003 buyer-orders.e2e-spec, TC-COD-004 admin-orders.e2e-spec, TC-COD-005/006 test/system/cod-receivable-race.e2e-spec.ts.\\nTài liệu: 11-database §4.7 + §7, modules/payments §3, modules/ordering §3, GLOSSARY \"Khoản thu COD\"; link Ticket 126 trỏ tasks/todo (đổi khi ticket chuyển sang done)."
+    }
+  ],
+  "blocked": [],
+  "sources": {
+    "ticket": {
+      "kind": "markdown",
+      "url": "docs/supporting/plan/tasks/done/126-cod-receivables.md",
+      "version": "a5b2f2397f0a",
+      "snapshot": ".delivery/126-cod-receivables/sources/ticket.md",
+      "sha256": "a5b2f2397f0ac3d4754ef5073e866ac115703889d2fd59d3cb75ce6de25fcd3a",
+      "fetchedAt": "2026-12-23T03:53:39.736Z"
+    },
+    "apiContract": null
+  },
+  "sinceRef": null,
+  "respecFrom": null,
+  "delta": null,
+  "userRequested": [],
+  "acceptedPreexisting": [],
+  "acceptedRedTests": [],
+  "notes": {
+    "Q5": "Chỉ order-transitions.ts T6–T9 đổi trạng thái đơn COD; seed không tạo đơn; không code nào ghi SHIPPING trở đi. Nên nhánh SHIPPING/DELIVERED/COMPLETED/RETURNED_TO_SENDER chỉ gặp ở dữ liệu sửa tay; theo chữ ticket, test backfill vẫn phủ các nhánh này.",
+    "Q6": "Hai lớp: (1) checkout đã khoá dòng orders FOR UPDATE rồi updateStatusIf; request sau thấy CANCELLED, 409, không gọi payment. (2) payment đổi bằng UPDATE có điều kiện status=PENDING (READ COMMITTED chờ khoá dòng rồi đánh giá lại WHERE) nên lời gọi thứ hai đổi 0 dòng, trả false.",
+    "Q7": "Sau backfill mọi đơn COD có một dòng (migration tự kiểm số dòng). Thiếu dòng là vi phạm bất biến: ném Error để huỷ rollback, không âm thầm bỏ qua. COLLECTED rồi huỷ (hoặc CANCELLED rồi thu) là xung đột nghiệp vụ: ConflictError.",
+    "Q10": "Overlay be-demo: ghi DB ở máy phải hỏi trước. Kiểm kê cần áp migration (có backfill) lên DB dev nestjs_demo. DB test nestjs_demo_test dùng chung với worktree 125, chạy qua script khoá từ phase code.",
+    "Q13": "scripts/check-migrate-drift.sh chạy prisma migrate diff từ DB test tới prisma/schema của nhánh. Áp migration 126 lên DB chung thì nhánh 125 thấy bảng cod_collections thừa (và ngược lại với outbox_events) nên drift đỏ ở cả hai. e2e không tự migrate: phải prisma migrate deploy với .env.test. DB riêng cần tạo DB trên PostgreSQL ở máy (ghi môi trường dùng chung).",
+    "redSeedAdmin": "",
+    "devDb": "DB dev nestjs_demo 2026-12-23: migrate status trước chỉ còn 20261223110000_cod_collections; kiểm kê trước 0 đơn, chưa có bảng; migrate deploy áp đúng migration này; sau: 0 khoản thu, 0 lệch, 0 đơn thiếu khoản thu, schema up to date. Ghi ở report §2, §6 và ticket ## Kết quả. Sửa migration từ đây làm lệch checksum DB dev."
+  },
+  "commits": [
+    {
+      "sha": "337df9f3f670b04fde14cb00c2a5e6aa8f92ede2",
+      "date": "2026-12-23T14:49:50+07:00",
+      "note": "replaces 5e1fc703548bd7805119ab6ca4c99f2607dacdce: rebase onto f6dacc9f"
+    },
+    {
+      "sha": "5e79c208ef906e0ea528feca4ba99d36f6671ace",
+      "date": "2026-12-23T16:02:13+07:00",
+      "note": "replaces 861d5032bf1c0780a19d94d093f8f85758dfdbaa: rebase onto f6dacc9f"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "4cfa9316-2cae-46c7-95eb-68d710f2d7ec",
+      "agent": "claude",
+      "since": "2026-12-23T04:01:07.974Z"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "spec",
+      "to": "plan",
+      "at": "2026-12-23T04:01:07.974Z"
+    },
+    {
+      "from": "plan",
+      "to": "g1",
+      "at": "2026-12-23T04:03:22.416Z"
+    },
+    {
+      "from": "g1",
+      "to": "code",
+      "at": "2026-12-23T04:10:48.300Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-23T04:23:50.827Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-23T06:51:14.175Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-23T07:03:33.576Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-23T07:03:33.781Z"
+    },
+    {
+      "from": "ship",
+      "to": "publish",
+      "at": "2026-12-23T07:50:04.918Z"
+    },
+    {
+      "from": "publish",
+      "to": "code",
+      "at": "2026-12-23T09:13:37.740Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-23T09:14:22.393Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-23T09:14:30.997Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-23T09:14:31.306Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-23T09:14:31.631Z"
+    }
+  ],
+  "lastTransition": {
+    "from": "g2",
+    "to": "ship",
+    "at": "2026-12-23T09:14:31.631Z",
+    "reason": "G2 tự đóng: lặp lại G2 trước, chỉ đổi base sang f6dacc9f; mọi check xanh; người dùng đã duyệt merge #351"
+  },
+  "mode": "full",
+  "next": "commit refreshed verification",
+  "currentSlice": "S2",
+  "pushMode": "one-commit",
+  "approvedMutations": [
+    "áp migration cod_collections (backfill) lên DB dev nestjs_demo bằng prisma migrate deploy, không seed/reset"
+  ],
+  "deliveryMetrics": {
+    "workers": 3,
+    "unnecessaryDelegations": 0,
+    "reviewFindings": 14,
+    "fixRounds": 2,
+    "firstPass": true
+  },
+  "shipStart": 2,
+  "shipBase": "5e79c208ef906e0ea528feca4ba99d36f6671ace"
+}

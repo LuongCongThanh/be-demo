@@ -469,6 +469,7 @@ model Order {
   inventoryMovements    InventoryMovement[]
   inventoryReservations InventoryReservation[]
   payments              Payment[]
+  codCollection         CodCollection?
   consents              Consent[]
   statusHistory         OrderStatusHistory[]
   dataAccessLogs        DataAccessLog[]
@@ -654,6 +655,21 @@ model Payment {
   @@index([orderId, createdAt(sort: Desc)])
   @@index([status, lastReconciledAt, createdAt])
   @@map("payments")
+}
+
+/// Khoản thu COD: một dòng mỗi đơn COD, số tiền = Tổng tiền đơn (BR-SHP-07). CHECK viết tay trong migration.
+model CodCollection {
+  id          String              @id @default(uuid()) @db.Uuid
+  orderId     String              @unique @map("order_id") @db.Uuid
+  amount      BigInt
+  status      CodCollectionStatus @default(PENDING)
+  collectedAt DateTime?           @map("collected_at") @db.Timestamptz(6)
+  createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@map("cod_collections")
 }
 
 /// Inbox IPN/Đối soát đã xác minh chữ ký; UK (gateway, dedup_key) chặn xử lý lặp (BR-PAY-03).

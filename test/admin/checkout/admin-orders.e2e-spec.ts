@@ -287,6 +287,26 @@ describe('Admin — orders (e2e)', () => {
       },
     );
 
+    it.each(['PLACED', 'CONFIRMED', 'PACKING'] as const)(
+      'T7, T9: a Staff cancel of a %s COD order moves its COD receivable to CANCELLED; confirm leaves it PENDING [TC-COD-004]',
+      async (status) => {
+        const buyer = await accounts.create('CUSTOMER');
+        const variantId = await variant({ stock: 10 });
+        const placed = await orders.place(buyer.token, [{ variantId, quantity: 1 }]);
+        const confirmed = await orders.place(buyer.token, [{ variantId, quantity: 1 }]);
+        await prisma.order.update({ where: { id: placed.id }, data: { status } });
+
+        await request(server()).post(`/api/v1/admin/orders/${placed.id}/cancel`).set(auth(staff.token)).send({ reason: 'Hết hàng' }).expect(200);
+        await request(server()).post(`/api/v1/admin/orders/${confirmed.id}/confirm`).set(auth(staff.token)).expect(200);
+
+        expect(await prisma.codCollection.findUniqueOrThrow({ where: { orderId: placed.id } })).toMatchObject({
+          status: 'CANCELLED',
+          collectedAt: null,
+        });
+        expect(await prisma.codCollection.findUniqueOrThrow({ where: { orderId: confirmed.id } })).toMatchObject({ status: 'PENDING' });
+      },
+    );
+
     it('BR-ORD-05: cancelling puts every line of the order back, never a single line [TC-SORD-006]', async () => {
       const buyer = await accounts.create('CUSTOMER');
       const [first, second] = [await variant({ stock: 5 }), await variant({ stock: 5 })];

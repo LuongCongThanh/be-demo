@@ -1,0 +1,11 @@
+{
+  "ac": "AC07",
+  "test": "T2 AC07: COD placement that fails after the receivable is written leaves no order, no receivable and the stock as it was [TC-COD-010]",
+  "title": "T2 AC07: COD placement that fails after the receivable is written leaves no order, no receivable and the stock as it was [TC-COD-010]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.3,
+  "files": [],
+  "collectedAt": "2026-12-23T09:12:40.202Z"
+}

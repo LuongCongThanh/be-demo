@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "T7, Q7: cancelling a COD order whose receivable is missing is 500 and the order, stock and voucher use stay as they were [TC-COD-011]",
+  "title": "T7, Q7: cancelling a COD order whose receivable is missing is 500 and the order, stock and voucher use stay as they were [TC-COD-011]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.2,
+  "files": [],
+  "collectedAt": "2026-12-23T09:12:40.202Z"
+}
