@@ -32,6 +32,8 @@ Evidence index: `evidence/126-cod-receivables/INDEX.md`. Look first: `e2e/AC03/`
 
 Gate `.delivery/126-cod-receivables/logs/gate/verify/summary.md`, `verification.json`: 13 bước GREEN (lint, typecheck, tests, e2e 16 file, `cap:boundaries`, `script:*` gồm `migrate-drift`, scope, ac-trace). Không bỏ qua bước nào, không ngoại lệ. DB test dùng chung với worktree 125 (Q13): mỗi lệnh qua khoá, khoá reset rồi seed như CI.
 
+Rebase onto dev f6dacc9f, verify lại xanh; review main: rebase không đổi code, src/test/prisma giữ nguyên.
+
 Assertion chính: AC01 `test/system/cod-receivable.e2e-spec.ts:61`; AC03 `test/system/cod-receivable-race.e2e-spec.ts:77` (`[200, 409]`), `:92` (`[false, true]`), `test/system/cod-receivable-rollback.e2e-spec.ts` TC-COD-011 (500, đơn `PLACED`, tồn và Voucher giữ nguyên); AC05 `test/system/cod-collections-migration.e2e-spec.ts:54`; AC07 TC-COD-010 (500, không đơn, không khoản thu, tồn giữ nguyên).
 
 DB dev `nestjs_demo` (approvedMutations): trước khi áp chỉ còn `20261223110000_cod_collections` chưa áp; kiểm kê trước 0 đơn, chưa có bảng; `prisma migrate deploy` áp đúng migration này; sau: 0 khoản thu, 0 lệch, schema up to date. Không seed, không reset.

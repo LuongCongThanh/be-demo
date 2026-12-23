@@ -4,7 +4,7 @@
   "title": "Ghi Khoản thu COD khi đặt đơn và huỷ khi huỷ đơn",
   "type": "story",
   "branch": "feature/126-cod-receivables",
-  "phase": "publish",
+  "phase": "ship",
   "deliveryTarget": "pr",
   "gates": {
     "g1": "2026-12-23",
@@ -71,8 +71,14 @@
   },
   "commits": [
     {
-      "sha": "86d1c3d9ac16719e66c1eb2332144d0ef739451e",
-      "date": "2026-12-23T14:49:50+07:00"
+      "sha": "337df9f3f670b04fde14cb00c2a5e6aa8f92ede2",
+      "date": "2026-12-23T14:49:50+07:00",
+      "note": "replaces 5e1fc703548bd7805119ab6ca4c99f2607dacdce: rebase onto f6dacc9f"
+    },
+    {
+      "sha": "5e79c208ef906e0ea528feca4ba99d36f6671ace",
+      "date": "2026-12-23T16:02:13+07:00",
+      "note": "replaces 861d5032bf1c0780a19d94d093f8f85758dfdbaa: rebase onto f6dacc9f"
     }
   ],
   "sessions": [
@@ -122,16 +128,41 @@
       "from": "ship",
       "to": "publish",
       "at": "2026-12-23T07:50:04.918Z"
+    },
+    {
+      "from": "publish",
+      "to": "code",
+      "at": "2026-12-23T09:13:37.740Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-23T09:14:22.393Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-23T09:14:30.997Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-23T09:14:31.306Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-23T09:14:31.631Z"
     }
   ],
   "lastTransition": {
-    "from": "ship",
-    "to": "publish",
-    "at": "2026-12-23T07:50:04.918Z",
-    "reason": "current ticket commit created"
+    "from": "g2",
+    "to": "ship",
+    "at": "2026-12-23T09:14:31.631Z",
+    "reason": "G2 tự đóng: lặp lại G2 trước, chỉ đổi base sang f6dacc9f; mọi check xanh; người dùng đã duyệt merge #351"
   },
   "mode": "full",
-  "next": "finish saved delivery target",
+  "next": "commit refreshed verification",
   "currentSlice": "S2",
   "pushMode": "one-commit",
   "approvedMutations": [
@@ -144,6 +175,6 @@
     "fixRounds": 2,
     "firstPass": true
   },
-  "shipStart": 0,
-  "shipBase": "d03fb1bd87da402f35ec5b8eceb2a31f4f0b4dc7"
+  "shipStart": 2,
+  "shipBase": "5e79c208ef906e0ea528feca4ba99d36f6671ace"
 }
