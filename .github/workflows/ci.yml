@@ -201,6 +201,15 @@ jobs:
           cache: npm
       - if: steps.scope.outputs.run == 'true'
         run: npm ci && npm run prisma:generate
+      # The test DB runs a non-UTC TimeZone, as on developer machines (Asia/Bangkok): a session
+      # that skips PrismaService's UTC option fails here, not only locally (Ticket 88, retro 7).
+      - name: Use a non-UTC TimeZone on the test DB
+        if: steps.scope.outputs.run == 'true'
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          SELECT format('ALTER DATABASE %I SET TimeZone TO %L', current_database(), 'Asia/Bangkok') \gexec
+          SHOW TimeZone;
+          SQL
       - if: steps.scope.outputs.run == 'true'
         run: npx prisma migrate deploy --config prisma7.config.ts
       # Fail if the schema changed without a corresponding migration.
