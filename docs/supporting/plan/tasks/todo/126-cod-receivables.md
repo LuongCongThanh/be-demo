@@ -1,0 +1,33 @@
+---
+status: todo
+pr:
+blocked-by: []
+---
+
+# Ghi Khoản thu COD khi đặt đơn và huỷ khi huỷ đơn
+
+Cross-repo blocked by: —
+
+## Yêu cầu
+
+**Nguồn:** [map COD](../../initiatives/five-day-cod-slice/map.md), quyết định 19 (2026-12-23). [payments.md](../../../../canonical/architecture/modules/payments.md) §2–3, [11-database.md `cod_collections`](../../../../canonical/architecture/11-database.md), business/05 T2, T7, T9, T11.
+
+**Vấn đề.** Đặt đơn COD và huỷ đơn COD (Ticket 28, 30, 53) đã chạy nhưng chưa có `cod_collections`, nên không có Khoản thu COD để huỷ, đánh dấu đã thu hay làm giới hạn Hoàn tiền COD. Ticket 34 (Hoàn tiền COD không vượt `cod_collections.amount`) và Ticket 117 (xuất đơn đã thu tiền) cần bảng này; chưa Ticket nào sở hữu nó.
+
+**Phạm vi.**
+
+- [ ] Bảng `cod_collections` thuộc module `payment` theo [11-database.md](../../../../canonical/architecture/11-database.md): `order_id` UK, `amount` = Tổng tiền đơn (BR-SHP-07), `status` `pending`/`collected`/`cancelled`, `collected_at`.
+- [ ] `payments.createCodReceivable(order)` gọi trong transaction đặt đơn COD (T2), tạo dòng `pending`.
+- [ ] `payments.cancelCodReceivable(orderId)` gọi trong transaction huỷ đơn COD của Khách hàng và Staff (T7, T9), chuyển `cancelled` đúng một lần, kể cả khi huỷ đồng thời.
+- [ ] `payments.markCodCollected(orderId)` có trong interface public và test riêng; caller ở T11 thuộc Ticket 32.
+- [ ] Backfill đơn COD đang có trong cùng migration: đơn chưa ở trạng thái cuối nhận dòng `pending`, đơn `CANCELLED` nhận dòng `cancelled`. Kiểm kê số đơn trước và sau, ghi vào `## Kết quả`.
+- [ ] `checkout` gọi `payment` qua interface public, giữ chiều `checkout → payment` ([payments.md §1](../../../../canonical/architecture/modules/payments.md#1-trách-nhiệm)).
+- [ ] Kiểm thử: đặt đơn tạo `pending` với đúng số tiền, huỷ chuyển `cancelled`, huỷ đồng thời chỉ đổi một lần, rollback đặt đơn không để lại khoản thu, backfill chạy đúng trên dữ liệu có sẵn.
+- [ ] Cập nhật `11-database.md` (bỏ `cod_collections` khỏi danh sách chưa có), `modules/ordering.md`, `modules/payments.md` theo code.
+
+**Ngoài phạm vi.** Gọi `markCodCollected` khi GHN báo Đã giao (Ticket 32). Huỷ khoản thu ở T12, T14 (Ticket 32, 33). Đối soát tiền GHN chuyển về. API đọc Khoản thu COD trên back-office.
+
+**Tiêu chí hoàn tất.**
+
+- [ ] OpenAPI không đổi.
+- [ ] `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:e2e` đạt.

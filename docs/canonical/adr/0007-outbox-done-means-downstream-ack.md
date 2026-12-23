@@ -26,4 +26,4 @@ ADR gốc không ghi riêng mục này.
 
 ## Trạng thái triển khai
 
-- Chưa có: bảng outbox, BullMQ và worker; `package.json` không có thư viện queue nào. Theo dõi: [Ticket 35](../../supporting/plan/tasks/todo/35-order-notifications.md).
+- Chưa có: bảng outbox, BullMQ và worker; `package.json` không có thư viện queue nào. Theo dõi: [Ticket 125](../../supporting/plan/tasks/todo/125-transactional-outbox.md).

@@ -30,4 +30,4 @@ Bảng `refunds` có trạng thái `REQUESTED → REFUNDED`, ràng buộc tổng
 
 ## Trạng thái triển khai
 
-- Chưa có: bảng `refunds`, yêu cầu Hoàn tiền tự tạo khi sai số tiền hoặc tiền về ngoài dự kiến, và thao tác ghi nhận "Đã hoàn tiền". Theo dõi: [Ticket 29](../../supporting/plan/tasks/todo/29-online-payment/spec.md) (yêu cầu tự tạo) và [Ticket 34](../../supporting/plan/tasks/todo/34-returns-refunds.md) (Hoàn tiền, Đổi trả).
+- Chưa có: bảng `refunds`, yêu cầu Hoàn tiền tự tạo khi sai số tiền hoặc tiền về ngoài dự kiến, và thao tác ghi nhận "Đã hoàn tiền". Theo dõi: [Ticket 34](../../supporting/plan/tasks/todo/34-returns-refunds.md) (bảng `refunds`, Hoàn tiền, Đổi trả) và [Ticket 29](../../supporting/plan/tasks/todo/29-online-payment/spec.md) (yêu cầu tự tạo khi sai số tiền hoặc tiền về ngoài dự kiến).
