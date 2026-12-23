@@ -19,7 +19,7 @@ docs/supporting/plan/
 
 | Thư mục                           | Số nhiệm vụ | Ý nghĩa                                                         |
 | --------------------------------- | ----------- | --------------------------------------------------------------- |
-| [tasks/todo/](./tasks/todo)       | 13          | Chưa hoàn tất: 11 `todo`, 2 `in-progress` (36, 104).            |
+| [tasks/todo/](./tasks/todo)       | 14          | Chưa hoàn tất: 12 `todo`, 2 `in-progress` (36, 104).            |
 | [tasks/done/](./tasks/done)       | 94          | Đã hợp nhất.                                                    |
 | [tasks/wontfix/](./tasks/wontfix) | 19          | Không làm hoặc đã gộp vào Ticket khác; lý do trong file Ticket. |
 
@@ -84,9 +84,10 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 
 #### `fulfillment`
 
-| #   | Nhiệm vụ                                                                | Trạng thái | Phụ thuộc                                                      |
-| --- | ----------------------------------------------------------------------- | ---------- | -------------------------------------------------------------- |
-| 32  | [Vận đơn GHN và đối soát giao hàng](./tasks/todo/32-ghn-fulfillment.md) | todo       | 28-cod-checkout, 125-transactional-outbox, 126-cod-receivables |
+| #   | Nhiệm vụ                                                                                                                  | Trạng thái | Phụ thuộc                                                      |
+| --- | ------------------------------------------------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------------- |
+| 32  | [Vận đơn GHN và đối soát giao hàng](./tasks/todo/32-ghn-fulfillment.md)                                                   | todo       | 28-cod-checkout, 125-transactional-outbox, 126-cod-receivables |
+| 127 | [Danh mục đơn vị hành chính 2 cấp: bảng `provinces`, `wards` và API public](./tasks/todo/127-administrative-units-api.md) | todo       | —                                                              |
 
 #### `returns-refunds`
 
