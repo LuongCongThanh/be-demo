@@ -31,7 +31,7 @@ Hàm không nhận `tx`: caller bọc lời gọi trong `TransactionRunner.run()
 | `issueLink(paymentId, orderNumber, clientIp)` | Gọi Cổng tạo link (ngoài giao dịch); retry trả lại link đã lưu, cùng `gateway_txn_ref`                        |
 | `receiveNotification(gateway, payload)`       | Xác minh chữ ký (sai → 400, không ghi), ghi `payment_notifications` theo UK `(gateway, dedup_key)`, báo trùng |
 
-Khoản thu COD ([Ticket 126](../../../supporting/plan/tasks/todo/126-cod-receivables.md)), trong giao dịch của caller:
+Khoản thu COD ([Ticket 126](../../../supporting/plan/tasks/done/126-cod-receivables.md)), trong giao dịch của caller:
 
 - `createCodReceivable({ id, total })`: ghi `cod_collections` `PENDING`, số tiền = Tổng tiền đơn. `ordering` gọi ở T2.
 - `cancelCodReceivable(orderId)`: `PENDING` → `CANCELLED`. `ordering` gọi ở T7, T9 với đơn COD.

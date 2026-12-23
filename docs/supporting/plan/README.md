@@ -77,10 +77,9 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 
 #### `payment`
 
-| #   | Nhiệm vụ                                                                                | Trạng thái                                                                                                            | Phụ thuộc                                                    |
-| --- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| 29  | [Thanh toán online và đối soát](./tasks/todo/29-online-payment/spec.md)                 | todo (tạm dừng tới sau 35 theo [map COD](./initiatives/five-day-cod-slice/map.md) mục 16; phần 01 đã merge ở PR #156) | 28-cod-checkout, 46-migrate-checkout, 35-order-notifications |
-| 126 | [Ghi Khoản thu COD khi đặt đơn và huỷ khi huỷ đơn](./tasks/todo/126-cod-receivables.md) | todo                                                                                                                  | —                                                            |
+| #   | Nhiệm vụ                                                                | Trạng thái                                                                                                            | Phụ thuộc                                                    |
+| --- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| 29  | [Thanh toán online và đối soát](./tasks/todo/29-online-payment/spec.md) | todo (tạm dừng tới sau 35 theo [map COD](./initiatives/five-day-cod-slice/map.md) mục 16; phần 01 đã merge ở PR #156) | 28-cod-checkout, 46-migrate-checkout, 35-order-notifications |
 
 #### `fulfillment`
 
@@ -214,6 +213,7 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 | 122 | [Danh sách, tìm kiếm và bộ lọc Storefront cho Phương thức bán (tách từ 80)](./tasks/done/122-storefront-offering-listing.md)                                                | #325      |
 | 123 | [Dọn tầng và trùng lặp trong feature Product của Catalog](./tasks/done/123-catalog-product-layering-cleanup.md)                                                             | #327      |
 | 124 | [Kiểm ô PASS của bảng traceability bằng script](./tasks/done/124-traceability-pass-check.md)                                                                                | #331      |
+| 126 | [Ghi Khoản thu COD khi đặt đơn và huỷ khi huỷ đơn](./tasks/done/126-cod-receivables.md)                                                                                     | #351      |
 
 Ghi chú:
 
@@ -243,7 +243,7 @@ Cập nhật ngày 2026-12-23. Phase là nhóm thứ tự trong repo này. Trạ
 5. **Merge khác với triển khai.** 94, 99, 103, 98, 97, 100 phá tương thích. CMS và Storefront là client bên ngoài, pin Contract Version; Backend chỉ triển khai khi chủ các client đó báo sẵn sàng với Contract Version cuối của loạt. PR trung gian được giữ handler/bảng cũ để kiểm thử, nhưng không chạy migration hay triển khai riêng. Bản cuối gỡ route cũ, không giữ hai bộ API.
 6. **Điều kiện phát hành:** kiểm Contract Version cuối, header, `/me`, path `/set-password`, checkbox/`consent_required`, `PRIVACY_POLICY_VERSION` khớp nội dung chính sách đang hiển thị, CORS/cookie; thử E2E liên repo. Sao lưu/thử khôi phục trước chuyển đổi; dừng phục vụ Auth cũ khi chạy migration/chuyển ứng dụng; chỉ mở lại sau smoke test các luồng đăng nhập/kích hoạt/Google/đổi mật khẩu và thu hồi phiên. 101 chỉ thêm route nhưng vẫn thuộc bản Auth hoàn chỉnh. Kế hoạch này không tự cho phép chạy migration, deploy hay ghi GitHub.
 
-**Phase 3 (chuỗi COD, chốt 2026-12-23):** [125 outbox](./tasks/todo/125-transactional-outbox.md) ∥ [126 Khoản thu COD](./tasks/todo/126-cod-receivables.md) → [32 GHN](./tasks/todo/32-ghn-fulfillment.md) → [33 Staff xử lý đơn](./tasks/todo/33-staff-order-operations.md) → [34 Đổi trả và Hoàn tiền](./tasks/todo/34-returns-refunds.md) → [35 email](./tasks/todo/35-order-notifications.md) ∥ [114 xoá dữ liệu](./tasks/todo/114-data-erasure-requests.md) ∥ [117 báo cáo kế toán](./tasks/todo/117-accounting-reports-exports.md).
+**Phase 3 (chuỗi COD, chốt 2026-12-23):** [125 outbox](./tasks/todo/125-transactional-outbox.md) ∥ [126 Khoản thu COD](./tasks/done/126-cod-receivables.md) (xong, PR #351) → [32 GHN](./tasks/todo/32-ghn-fulfillment.md) → [33 Staff xử lý đơn](./tasks/todo/33-staff-order-operations.md) → [34 Đổi trả và Hoàn tiền](./tasks/todo/34-returns-refunds.md) → [35 email](./tasks/todo/35-order-notifications.md) ∥ [114 xoá dữ liệu](./tasks/todo/114-data-erasure-requests.md) ∥ [117 báo cáo kế toán](./tasks/todo/117-accounting-reports-exports.md).
 
 **Phase 4 (thanh toán online):** [29](./tasks/todo/29-online-payment/spec.md) sau 35, rồi [106](./tasks/todo/106-buyer-cancellation-online.md).
 

@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [126-cod-receivables](../../../docs/supporting/plan/tasks/todo/126-cod-receivables.md) — Ghi Khoản thu COD khi đặt đơn và huỷ khi huỷ đơn |
+| Ticket | [126-cod-receivables](../../../docs/supporting/plan/tasks/done/126-cod-receivables.md) — Ghi Khoản thu COD khi đặt đơn và huỷ khi huỷ đơn |
 | Code | `feature/126-cod-receivables` — commits: `git log --oneline --grep "(126)"` |
 | Date | 2026-12-23 |
 | Mode | full (slices S1–S2) |

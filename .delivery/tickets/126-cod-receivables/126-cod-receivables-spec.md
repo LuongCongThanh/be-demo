@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [126](../../../docs/supporting/plan/tasks/todo/126-cod-receivables.md) |
+| Ticket | [126](../../../docs/supporting/plan/tasks/done/126-cod-receivables.md) |
 | Linked docs | map COD quyết định 15, 19, 20; `modules/payments.md` §1–3; `11-database.md` §4.7, §7; `modules/ordering.md` §2; business/05 T2, T7, T9, T11 |
 | API contract | `docs/openapi/openapi.json` (repo sinh ra) |
 | External status | — |

@@ -1,6 +1,6 @@
 {
   "key": "126-cod-receivables",
-  "url": "docs/supporting/plan/tasks/todo/126-cod-receivables.md",
+  "url": "docs/supporting/plan/tasks/done/126-cod-receivables.md",
   "title": "Ghi Khoản thu COD khi đặt đơn và huỷ khi huỷ đơn",
   "type": "story",
   "branch": "feature/126-cod-receivables",
@@ -46,7 +46,7 @@
   "sources": {
     "ticket": {
       "kind": "markdown",
-      "url": "docs/supporting/plan/tasks/todo/126-cod-receivables.md",
+      "url": "docs/supporting/plan/tasks/done/126-cod-receivables.md",
       "version": "a5b2f2397f0a",
       "snapshot": ".delivery/126-cod-receivables/sources/ticket.md",
       "sha256": "a5b2f2397f0ac3d4754ef5073e866ac115703889d2fd59d3cb75ce6de25fcd3a",
