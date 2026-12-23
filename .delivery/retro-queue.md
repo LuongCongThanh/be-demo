@@ -122,3 +122,12 @@
   spec's API table, through the real caller.
 - The first checkout -> payment edge was not added to the module convention (§7). Fix: the plan
   lists the convention line whenever a ticket adds a module dependency.
+
+## 125-transactional-outbox (2026-12-23, full, 3 slices)
+- Review found `Symbol` + `@Inject(TOKEN)` for queue options, banned by `.claude/rules/module-architecture.md`;
+  the path-scoped rule was not read for the new `infrastructure/` files. Fix: code phase reads the
+  `.claude/rules/` files matching each new path before writing it.
+- The enqueued-age gauge used `created_at`, so a retried row looked hours stuck; the test only checked
+  the metric existed. Fix: plan an assertion on the metric value for each alert in 08-operations.
+- Run in a worktree beside 126: the repo git hook reads the main checkout's branch, so every commit
+  and push had to be run by the user. Fix: hook resolves the branch from the command's `cd`/`-C`.

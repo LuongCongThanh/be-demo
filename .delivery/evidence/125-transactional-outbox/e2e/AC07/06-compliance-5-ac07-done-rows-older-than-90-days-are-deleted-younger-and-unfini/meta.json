@@ -1,0 +1,11 @@
+{
+  "ac": "AC07",
+  "test": "06-compliance §5 AC07: DONE rows older than 90 days are deleted, younger and unfinished rows are kept [TC-OBX-013]",
+  "title": "06-compliance §5 AC07: DONE rows older than 90 days are deleted, younger and unfinished rows are kept [TC-OBX-013]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-23T04:52:00.160Z"
+}

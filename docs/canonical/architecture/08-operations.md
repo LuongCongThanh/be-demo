@@ -29,6 +29,8 @@ Mục tiêu: luôn trả lời được "tiền và tồn kho của đơn này �
 
 Xuất theo chuẩn Prometheus (OpenTelemetry metrics).
 
+Đã có cho outbox (Ticket 125), trên `/metrics` của API, đọc PostgreSQL lúc scrape vì worker không có cổng HTTP: `outbox_events_failed` (số dòng `FAILED`), `outbox_oldest_pending_age_seconds` (tuổi dòng `PENDING` cũ nhất) và `outbox_enqueued_overdue_seconds` (dòng `ENQUEUED` quá hạn kiểm 15 phút lâu nhất bao nhiêu giây; lớn hơn 0 là có dòng kẹt, cảnh báo ở §4). Dòng sang `FAILED` còn ghi log lỗi `outbox.event.failed` kèm `eventId`, `type`, `attempts`.
+
 ## 3. Tracing
 
 OpenTelemetry trace cho HTTP, Prisma và lời gọi ra ngoài (VNPay, MoMo, GHN, email). Trace id gắn với `request_id` và được truyền qua job BullMQ để nối được đường đi request → outbox → consumer.
@@ -52,7 +54,7 @@ OpenTelemetry trace cho HTTP, Prisma và lời gọi ra ngoài (VNPay, MoMo, GHN
 | `GET /health/live`  | Process còn chạy            | Restart container             |
 | `GET /health/ready` | Kết nối được **PostgreSQL** | Load balancer nhận/bỏ replica |
 
-Redis **không** nằm trong readiness: Redis lỗi chỉ làm suy giảm tính năng (ADR 0008, [04](04-data-flows.md#13-vai-trò-của-redisbullmq-và-khi-redis-lỗi) mục 13), được báo qua metric và cảnh báo. Worker có health riêng: còn kết nối PostgreSQL và job định kỳ chạy đúng lịch.
+Redis **không** nằm trong readiness: Redis lỗi chỉ làm suy giảm tính năng (ADR 0008, [04](04-data-flows.md#13-vai-trò-của-redisbullmq-và-khi-redis-lỗi) mục 13), được báo qua metric và cảnh báo. Worker có health riêng: còn kết nối PostgreSQL và job định kỳ chạy đúng lịch (chưa có: worker chưa mở cổng HTTP, Ticket 125).
 
 > Triển khai (§6–13): chạy local trước; AWS là môi trường mục tiêu sau ([phạm vi sản phẩm](../business/01-vision-scope.md) mục 6).
 
@@ -61,7 +63,7 @@ Redis **không** nằm trong readiness: Redis lỗi chỉ làm suy giảm tính 
 Cùng một image NestJS, chạy hai vai trò:
 
 - **api**: HTTP stateless, nhiều replica.
-- **worker**: outbox dispatcher, consumer BullMQ, job định kỳ ([04](04-data-flows.md)). Scale riêng với API.
+- **worker**: outbox dispatcher, consumer BullMQ, job định kỳ ([04](04-data-flows.md)). Scale riêng với API. Entrypoint `dist/worker.js` (`npm run start:worker`; local `npm run start:worker:dev`); image chạy API mặc định, worker đổi lệnh thành `node dist/worker.js`. Nhiều worker chạy song song an toàn: dispatcher khoá dòng bằng `SKIP LOCKED`, job lặp lại chỉ có một lịch.
 
 Phụ thuộc: PostgreSQL (nguồn dữ liệu duy nhất), Redis (queue, rate limit, cache), object storage tương thích S3 (ảnh Sản phẩm).
 

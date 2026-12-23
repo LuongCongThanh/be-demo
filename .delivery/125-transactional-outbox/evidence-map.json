@@ -1,0 +1,19 @@
+{
+  "ADR 0007 AC01: the status enum and the partial index on next_attempt_at for PENDING and ENQUEUED rows exist [TC-OBX-001]": "AC01",
+  "ADR 0003 AC02: an outbox row written in a rolled back transaction is gone [TC-OBX-002]": "AC02",
+  "ADR 0003 AC02: an outbox row written in a committed transaction is PENDING and due now [TC-OBX-003]": "AC02",
+  "ADR 0007 AC03: dispatch adds a due PENDING row to BullMQ and marks it ENQUEUED [TC-OBX-004]": "AC03",
+  "ADR 0007 AC03: reconcile enqueues again a row stuck in ENQUEUED past 15 minutes and leaves a fresh one [TC-OBX-005]": "AC03",
+  "ADR 0007 AC03: the worker schedules reconcile every 5 minutes and purge every day [TC-OBX-014]": "AC03",
+  "ADR 0007 AC04: a row becomes DONE only after its consumer acknowledges [TC-OBX-006]": "AC04",
+  "ADR 0007 AC04: a failing consumer sends the row back to PENDING with backoff and a later run makes it DONE [TC-OBX-007]": "AC04",
+  "ADR 0007 AC04: the tenth failure makes the row FAILED with an error alert, never DONE [TC-OBX-008]": "AC04",
+  "ADR 0007 AC04: the metrics endpoint shows the FAILED count, the oldest PENDING age and how long ENQUEUED rows are overdue [TC-OBX-009]": "AC04",
+  "ADR 0007 AC05: a redelivered event gives a consumer the same dedup key and its side effect happens once [TC-OBX-010]": "AC05",
+  "ADR 0007 AC04: an event type with no consumer takes the retry path and is not DONE [TC-OBX-011]": "AC04",
+  "ADR 0003 AC06: the API application runs no dispatcher, the worker context does [TC-OBX-012]": "AC06",
+  "06-compliance §5 AC07: DONE rows older than 90 days are deleted, younger and unfinished rows are kept [TC-OBX-013]": "AC07",
+  "step:script:conventions": "AC08",
+  "step:script:swagger": "AC09",
+  "step:script:migrate-drift": "AC09"
+}

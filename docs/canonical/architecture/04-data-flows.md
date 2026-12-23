@@ -172,6 +172,13 @@ flowchart LR
 - **Payload không chứa PII**: chỉ ID và mã (order_id, payment_id, mã đơn). Consumer đọc dữ liệu cần thiết từ DB lúc chạy.
 - Dòng `done` được xoá sau **90 ngày** (business/06 mục 5).
 
+**Cách chạy (Ticket 125, `src/infrastructure/outbox`):**
+
+- Ghi: port `Outbox.publish({ type, aggregateType, aggregateId, payload })` dùng client của giao dịch đang mở; gọi ngoài giao dịch thì ném lỗi. `type` dạng `<module>.<sự-kiện>`, payload phẳng (chuỗi, số, boolean, null).
+- Dispatcher trong worker, mỗi giây: khoá lô 100 dòng `pending` đến hạn (`FOR UPDATE SKIP LOCKED`), chuyển `enqueued` với hạn kiểm 15 phút và commit, rồi mới thêm job BullMQ (`jobId` = `event_id`). Redis từ chối thì dòng về `pending`. Quét dòng kẹt mỗi 5 phút enqueue lại dòng `enqueued` quá hạn kiểm.
+- Một job mỗi sự kiện chạy mọi consumer đăng ký cho `type` (port `OutboxConsumers`); tất cả xác nhận thì `done`. Một consumer lỗi, hoặc `type` chưa có consumer, thì tăng `attempts` và về `pending` sau 1 phút × 2^(lần − 1), trần 6 giờ; lần thứ 10 thì `failed` kèm log lỗi `outbox.event.failed`. Lần chạy lại gọi mọi consumer với cùng dedup key. Retry nằm ở PostgreSQL, job BullMQ chỉ chạy một lần.
+- Giờ so hạn lấy từ `Clock` (ADR 0016). Enum trong DB viết hoa (`PENDING`, `ENQUEUED`, `DONE`, `FAILED`).
+
 **Danh mục sự kiện (MVP):**
 
 | Sự kiện                                                                      | Phát sinh khi                                        | Consumer                                                 |

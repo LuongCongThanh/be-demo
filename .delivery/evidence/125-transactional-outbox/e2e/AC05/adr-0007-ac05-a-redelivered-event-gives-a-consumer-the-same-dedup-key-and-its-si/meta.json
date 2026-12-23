@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "ADR 0007 AC05: a redelivered event gives a consumer the same dedup key and its side effect happens once [TC-OBX-010]",
+  "title": "ADR 0007 AC05: a redelivered event gives a consumer the same dedup key and its side effect happens once [TC-OBX-010]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-23T04:52:00.160Z"
+}

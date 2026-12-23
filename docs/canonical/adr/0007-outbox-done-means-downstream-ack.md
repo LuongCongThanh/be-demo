@@ -1,7 +1,7 @@
 ---
 status: accepted
 date: 2026-09-18
-implementation: not-started
+implementation: done
 supersedes: []
 superseded-by: []
 ---
@@ -26,4 +26,5 @@ ADR gốc không ghi riêng mục này.
 
 ## Trạng thái triển khai
 
-- Chưa có: bảng outbox, BullMQ và worker; `package.json` không có thư viện queue nào. Theo dõi: [Ticket 125](../../supporting/plan/tasks/todo/125-transactional-outbox.md).
+- Đã có ([Ticket 125](../../supporting/plan/tasks/todo/125-transactional-outbox.md)): bảng `outbox_events` (`PENDING → ENQUEUED → DONE | FAILED`), BullMQ và tiến trình worker `src/worker.ts`. Dòng chỉ `DONE` khi mọi consumer của `type` xác nhận; lỗi thì về `PENDING` có backoff, lần thứ 10 thì `FAILED` kèm log lỗi và số liệu `/metrics`; `type` chưa có consumer không bao giờ `DONE`. Quét mỗi 5 phút enqueue lại dòng `ENQUEUED` quá 15 phút. Chi tiết: [04-data-flows.md §10](../architecture/04-data-flows.md#10-transactional-outbox-và-danh-mục-sự-kiện).
+- Chưa có consumer nghiệp vụ nào (Ticket 32, 35, 29).

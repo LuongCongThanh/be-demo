@@ -174,3 +174,11 @@ enum DataAccessAction {
   VIEW_ORDER
   SEARCH_BY_PHONE
 }
+
+// Vòng đời dòng outbox: PENDING → ENQUEUED → DONE | FAILED; DONE chỉ khi downstream xác nhận (ADR 0007).
+enum OutboxEventStatus {
+  PENDING
+  ENQUEUED
+  DONE
+  FAILED
+}

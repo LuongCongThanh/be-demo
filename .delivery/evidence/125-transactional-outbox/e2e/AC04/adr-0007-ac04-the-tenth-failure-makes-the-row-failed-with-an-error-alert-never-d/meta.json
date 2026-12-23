@@ -1,0 +1,11 @@
+{
+  "ac": "AC04",
+  "test": "ADR 0007 AC04: the tenth failure makes the row FAILED with an error alert, never DONE [TC-OBX-008]",
+  "title": "ADR 0007 AC04: the tenth failure makes the row FAILED with an error alert, never DONE [TC-OBX-008]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-23T04:52:00.160Z"
+}

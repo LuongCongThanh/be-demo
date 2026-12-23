@@ -1,0 +1,11 @@
+{
+  "ac": "AC04",
+  "test": "ADR 0007 AC04: the metrics endpoint shows the FAILED count, the oldest PENDING age and how long ENQUEUED rows are overdue [TC-OBX-009]",
+  "title": "ADR 0007 AC04: the metrics endpoint shows the FAILED count, the oldest PENDING age and how long ENQUEUED rows are overdue [TC-OBX-009]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.3,
+  "files": [],
+  "collectedAt": "2026-12-23T04:52:00.160Z"
+}

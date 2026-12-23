@@ -688,3 +688,22 @@ model PaymentNotification {
   @@index([processedAt, receivedAt])
   @@map("payment_notifications")
 }
+
+// Transactional outbox dùng chung (ADR 0003, ADR 0007, 11-database §4.10): id = event_id, payload chỉ ID và mã.
+// Không FK tới aggregate. Trong migration: partial IX (next_attempt_at) WHERE status IN ('PENDING','ENQUEUED').
+model OutboxEvent {
+  id            String            @id @default(uuid()) @db.Uuid
+  type          String
+  aggregateType String            @map("aggregate_type")
+  aggregateId   String            @map("aggregate_id") @db.Uuid
+  payload       Json
+  status        OutboxEventStatus @default(PENDING)
+  attempts      Int               @default(0)
+  // PENDING: lúc được gửi đi; ENQUEUED: hạn kiểm dòng kẹt (ADR 0007).
+  nextAttemptAt DateTime?         @map("next_attempt_at") @db.Timestamptz(6)
+  processedAt   DateTime?         @map("processed_at") @db.Timestamptz(6)
+  createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([status, processedAt])
+  @@map("outbox_events")
+}
