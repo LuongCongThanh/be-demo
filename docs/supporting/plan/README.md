@@ -19,8 +19,8 @@ docs/supporting/plan/
 
 | Thư mục                           | Số nhiệm vụ | Ý nghĩa                                                         |
 | --------------------------------- | ----------- | --------------------------------------------------------------- |
-| [tasks/todo/](./tasks/todo)       | 13          | Chưa hoàn tất: 11 `todo`, 2 `in-progress` (36, 104).            |
-| [tasks/done/](./tasks/done)       | 95          | Đã hợp nhất.                                                    |
+| [tasks/todo/](./tasks/todo)       | 11          | Chưa hoàn tất: 9 `todo`, 2 `in-progress` (36, 104).             |
+| [tasks/done/](./tasks/done)       | 97          | Đã hợp nhất.                                                    |
 | [tasks/wontfix/](./tasks/wontfix) | 19          | Không làm hoặc đã gộp vào Ticket khác; lý do trong file Ticket. |
 
 Quy ước:
