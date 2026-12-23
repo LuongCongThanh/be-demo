@@ -6,9 +6,9 @@
 
 - Đặt đơn online tạo Giữ hàng (T1), Thanh toán thành công (T3) và job hết hạn (T4) (§2.1, §3): bảng `inventory_reservations` và các hàm `InventoryService.reserve`, `convertReservations`, `releaseReservations` đã có ([Ticket 88](../../supporting/plan/tasks/done/88-inventory-reservation-rows.md)), chưa có caller ([Ticket 29](../../supporting/plan/tasks/todo/29-online-payment/spec.md)).
 - Cuộc đua thanh toán ↔ hết hạn (§3) và Hoàn tiền (§5): chưa có IPN, `refunds` ([Ticket 29](../../supporting/plan/tasks/todo/29-online-payment/spec.md), [Ticket 34](../../supporting/plan/tasks/todo/34-returns-refunds.md)).
-- Outbox, dispatcher, BullMQ và worker (§1, §8, §10–13): chưa có bảng outbox, chưa có thư viện queue, `src/worker.ts` chưa có ([ADR 0007](../adr/0007-outbox-done-means-downstream-ack.md), [Ticket 125](../../supporting/plan/tasks/todo/125-transactional-outbox.md)). Redis mới dùng cho rate limit ([03-api.md §1](./03-api.md#1-request-pipeline)).
+- Outbox (§10): bảng, dispatcher, BullMQ và worker `src/worker.ts` đã có ([Ticket 125](../../supporting/plan/tasks/done/125-transactional-outbox.md)), nhưng chưa có producer hay consumer nghiệp vụ nào (Ticket 32, 35, 29). Redis dùng cho rate limit ([03-api.md §1](./03-api.md#1-request-pipeline)) và hàng đợi BullMQ của worker.
 - Nhận IPN (§9): bảng `payment_notifications` đã có, endpoint và xử lý chưa có ([Ticket 29](../../supporting/plan/tasks/todo/29-online-payment/spec.md)). Webhook GHN và `shipment_events`: [Ticket 32](../../supporting/plan/tasks/todo/32-ghn-fulfillment.md).
-- Job định kỳ (§12): chưa job nào chạy. Riêng hàng đợi dịch tên Danh mục chạy bằng `setInterval` trong process API (`CategoryTranslationService`), không qua BullMQ.
+- Job định kỳ (§12): mới có quét dòng outbox kẹt (5 phút) và dọn outbox `done` (hằng ngày) trong worker (Ticket 125). Riêng hàng đợi dịch tên Danh mục chạy bằng `setInterval` trong process API (`CategoryTranslationService`), không qua BullMQ.
 - Email hiện gửi đồng bộ trong request (xác thực email, quên mật khẩu) qua `infrastructure/mail`.
 
 Request của Người mua không chờ tác dụng phụ không thiết yếu (email, tạo Vận đơn, thống kê). Mọi việc đó đi qua outbox hoặc job, chạy trong **worker** tách khỏi API.

@@ -895,7 +895,7 @@ ADR 0003, ADR 0007, [04-data-flows.md](04-data-flows.md#10-transactional-outbox-
 
 Partial IX `(next_attempt_at) WHERE status IN ('pending','enqueued')`.
 
-Đã có từ migration `20261223100000_outbox_events` ([Ticket 125](../../supporting/plan/tasks/todo/125-transactional-outbox.md)): enum Prisma `OutboxEventStatus` viết hoa (`PENDING`, `ENQUEUED`, `DONE`, `FAILED`) như các enum khác; `attempts` default 0; partial IX `outbox_events_due_idx` viết tay trong migration; thêm IX `(status, processed_at)` cho job dọn dòng `DONE`. Với dòng `ENQUEUED`, `next_attempt_at` là hạn kiểm dòng kẹt.
+Đã có từ migration `20261223100000_outbox_events` ([Ticket 125](../../supporting/plan/tasks/done/125-transactional-outbox.md)): enum Prisma `OutboxEventStatus` viết hoa (`PENDING`, `ENQUEUED`, `DONE`, `FAILED`) như các enum khác; `attempts` default 0; partial IX `outbox_events_due_idx` viết tay trong migration; thêm IX `(status, processed_at)` cho job dọn dòng `DONE`. Với dòng `ENQUEUED`, `next_attempt_at` là hạn kiểm dòng kẹt.
 
 #### `email_logs`
 

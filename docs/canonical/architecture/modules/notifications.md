@@ -88,7 +88,7 @@ BR-NTF-01..03, business/06 §5 (EmailLog, outbox), US-605 AC1; ADR 0003, 0007, 0
 ### 10.1. Gửi email
 
 - Chỉ các sự kiện ở BR-NTF-01 sinh email. Ngôn ngữ theo Khách hàng đã chọn; tên Sản phẩm luôn tiếng Việt (BR-NTF-02). MVP không gửi email marketing (CMP-03).
-- Provider email (SMTP/API) đứng sau adapter email (`Mailer` trong thiết kế), chạy trong worker. Retry với backoff; lỗi vĩnh viễn (địa chỉ không hợp lệ) không retry. Trạng thái `sent`/`failed`/`cancelled` ghi vào nhật ký bên dưới. Đây là luồng mục tiêu; email xác thực hiện gửi đồng bộ qua `infrastructure/mail`, outbox/worker chưa triển khai ([Ticket 125](../../../supporting/plan/tasks/todo/125-transactional-outbox.md); email theo vòng đời đơn: [Ticket 35](../../../supporting/plan/tasks/todo/35-order-notifications.md)).
+- Provider email (SMTP/API) đứng sau adapter email (`Mailer` trong thiết kế), chạy trong worker. Retry với backoff; lỗi vĩnh viễn (địa chỉ không hợp lệ) không retry. Trạng thái `sent`/`failed`/`cancelled` ghi vào nhật ký bên dưới. Đây là luồng mục tiêu; email xác thực hiện gửi đồng bộ qua `infrastructure/mail`; outbox và worker đã có ([Ticket 125](../../../supporting/plan/tasks/done/125-transactional-outbox.md)) nhưng chưa có consumer email (email theo vòng đời đơn: [Ticket 35](../../../supporting/plan/tasks/todo/35-order-notifications.md)).
 
 ### 10.2. Nhật ký email (`email_logs`)
 
