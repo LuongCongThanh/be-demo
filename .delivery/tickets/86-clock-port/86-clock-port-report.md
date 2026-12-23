@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [86-clock-port](../../../docs/supporting/plan/tasks/todo/86-clock-port.md) — Đưa Clock port vào cho luật dựa trên thời gian |
+| Ticket | [86-clock-port](../../../docs/supporting/plan/tasks/done/86-clock-port.md) — Đưa Clock port vào cho luật dựa trên thời gian |
 | Code | `chore/86-clock-port` — commits: `git log --oneline --grep "(86)"` |
 | Date | 2026-12-23 |
 | Mode | full (slices S1–S3; S4 thêm ở G2) |
@@ -22,7 +22,7 @@ Cả 4 AC đạt. Port `Clock` nằm ở `src/infrastructure/clock/`, cùng `Sys
 | AC04 | ADR 0016 `implementation: done`, sửa `testing/strategy.md` | `step:script:format` | — | ✅ | `evidence/86-clock-port/logs/` |
 | AC05 | Unit test mốc qua `FakeClock` cho 5 luật | TC-CLOCK-009 `sale-price-status.spec.ts`; 010 `voucher.service.spec.ts`; 011 `set-password.service.spec.ts`; 012 `session.service.spec.ts`, `token.service.spec.ts` | — | ✅ | `evidence/86-clock-port/e2e/AC05/` |
 | AC06 | API test các luật, mốc qua `Clock` | TC-CLOCK-013, 014 `test/shared/auth/auth-time-limits.e2e-spec.ts`; 015 `test/storefront/checkout/checkout-voucher.e2e-spec.ts` | DB `be_demo_test` | ✅ | `evidence/86-clock-port/e2e/AC06/` |
-| AC07 | 5 dòng P0 sang `PASS` | `step:script:conventions` (`Traceability PASS cells checked.`) | — | ✅ (SHA tạm, xem R3) | `evidence/86-clock-port/logs/` |
+| AC07 | 5 dòng P0 sang `PASS` | `step:script:conventions` (`Traceability PASS cells checked.`) | — | ✅ | `evidence/86-clock-port/logs/` |
 
 Evidence index: `evidence/86-clock-port/INDEX.md`. Look first: `scripts/check-conventions.ts` (`checkClockUsage`, R18) và TC-CLOCK-006..008.
 
@@ -65,7 +65,7 @@ Mode `main`: main session tự review hai lượt tách biệt (Standards lưu t
 | AC04 | `step:script:format` | yes | tài liệu; nội dung kiểm bằng review |
 | AC05 | TC-CLOCK-009..012 | yes | ±1 ms; đột biến bị bắt |
 | AC06 | TC-CLOCK-013..015 | yes | status, body, DB |
-| AC07 | `step:script:conventions` | yes | SHA tạm (R3) |
+| AC07 | `step:script:conventions` | yes | `@ f9f5173` |
 
 ### 4.4 Scope
 
@@ -82,7 +82,7 @@ Mode `main`: main session tự review hai lượt tách biệt (Standards lưu t
 | # | Item | Severity | Owner |
 | --- | --- | --- | --- |
 | R1 | `FakeClock` của app không tua `clock_timestamp()` trong SQL (Giữ hàng) và hạn JWT; các mốc đó vẫn dời timestamp trong DB | LOW | Ticket cần các mốc đó (29-03) |
-| R3 | Ô PASS ghi SHA tạm `0000000`; commit đóng Ticket thay bằng SHA commit code | LOW | publish |
+| R3 | Ô PASS ghi SHA của commit trên branch `f9f5173`; squash merge đổi SHA trên `dev` (cùng cách các Ticket trước) | LOW | — |
 | R4 | Refresh token hết hạn khi `expiresAt < now`, link email khi `expiresAt <= now` (lệch 1 ms, Q11); test kiểm ±1 ms | LOW | — |
 | R2 | `data/` và `src/infrastructure/` vẫn đọc giờ hệ thống cho timestamp kỹ thuật (spec Q2); R18 không quét hai nơi này | LOW | — |
 

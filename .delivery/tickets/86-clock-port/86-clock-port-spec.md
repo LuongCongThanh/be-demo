@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [86-clock-port](../../../docs/supporting/plan/tasks/todo/86-clock-port.md) |
+| Ticket | [86-clock-port](../../../docs/supporting/plan/tasks/done/86-clock-port.md) |
 | Linked docs | ADR 0016 (`d4e41ccef296`) |
 | API contract | — |
 | External status | — |
