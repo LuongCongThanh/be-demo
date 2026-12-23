@@ -97,6 +97,11 @@
       "sha": "efdda7a906f7c381255fc26171228da55e2a8231",
       "date": "2026-12-23T16:02:37+07:00",
       "note": "replaces 21517f6c: rebase onto f6017ed9"
+    },
+    {
+      "sha": "1d3c1625ff33e777ac44bfca6ad608797e207215",
+      "date": "2026-12-23T16:34:54+07:00",
+      "note": "verification refresh after rebase onto f6017ed9"
     }
   ],
   "sessions": [
@@ -201,16 +206,41 @@
       "from": "g2",
       "to": "ship",
       "at": "2026-12-23T09:28:33.458Z"
+    },
+    {
+      "from": "ship",
+      "to": "code",
+      "at": "2026-12-23T09:35:15.313Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-23T09:35:36.673Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-23T09:36:33.332Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-23T09:36:33.758Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-23T09:36:34.180Z"
     }
   ],
   "lastTransition": {
     "from": "g2",
     "to": "ship",
-    "at": "2026-12-23T09:28:33.458Z",
-    "reason": "G2 tự đóng: lặp lại G2 trước sau rebase, mọi check xanh; người dùng đã duyệt merge #350 sau #351"
+    "at": "2026-12-23T09:36:34.180Z",
+    "reason": "G2 tự đóng: lặp lại, mọi check xanh; người dùng đã duyệt merge #350"
   },
   "mode": "full",
-  "next": "commit refreshed verification",
+  "next": "amend refresh commit",
   "currentSlice": "S1",
   "deliveryMetrics": {
     "workers": 3,
@@ -219,6 +249,6 @@
     "fixRounds": 2,
     "firstPass": true
   },
-  "shipStart": 3,
-  "shipBase": "efdda7a906f7c381255fc26171228da55e2a8231"
+  "shipStart": 4,
+  "shipBase": "1d3c1625ff33e777ac44bfca6ad608797e207215"
 }
