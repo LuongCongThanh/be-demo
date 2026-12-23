@@ -120,11 +120,11 @@ Một cách duy nhất cho toàn app: "hộp giao dịch" dựa trên `AsyncLoca
 - **Chiều gọi một chiều, không vòng:**
 
   ```text
-  checkout     ──> cart, catalog, inventory, voucher, user-profile, payment, auth (guard)
+  checkout     ──> cart, catalog, inventory, voucher, user-profile, payment, fulfillment, auth (guard)
   cart         ──> catalog, inventory, auth (guard)
-  user-profile ──> auth
+  user-profile ──> auth, fulfillment
   catalog      ──> inventory
-  inventory, voucher ──> không gọi module nghiệp vụ nào
+  inventory, voucher, fulfillment ──> không gọi module nghiệp vụ nào
   ```
 
   Consumer hỏi thẳng module sở hữu dữ liệu, không nhờ module trung gian hỏi hộ. Khi module dưới cần báo ngược lên, dùng domain event qua outbox ([04-data-flows.md](../architecture/04-data-flows.md)).

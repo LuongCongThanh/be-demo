@@ -707,3 +707,31 @@ model OutboxEvent {
   @@index([status, processedAt])
   @@map("outbox_events")
 }
+
+/// Tỉnh/thành sau 07/2025 (BR-ORD-04). Dữ liệu nạp bằng migration sinh từ `prisma/administrative-units/`.
+model Province {
+  code      String   @id
+  name      String
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  wards Ward[]
+
+  @@map("provinces")
+}
+
+/// Phường/xã. Địa chỉ và đơn hàng giữ mã nhưng không có FK tới đây: dữ liệu cũ có mã ngoài danh mục (Ticket 127).
+model Ward {
+  code         String   @id
+  provinceCode String   @map("province_code")
+  name         String
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  province Province @relation(fields: [provinceCode], references: [code], onDelete: Restrict)
+
+  @@index([provinceCode])
+  @@map("wards")
+}

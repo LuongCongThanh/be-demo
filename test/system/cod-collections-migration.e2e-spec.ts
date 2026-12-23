@@ -31,7 +31,7 @@ it('BR-SHP-07 AC05: the migration backfills PENDING for open COD orders, CANCELL
     db.query(
       `INSERT INTO orders (id, order_number, status, payment_method, contact_name, contact_phone, shipping_province_code,
          shipping_ward_code, shipping_address, subtotal, shipping_fee, total, total_weight_grams, updated_at)
-       VALUES ($1, $2, $3::"OrderStatus", $4::"PaymentMethod", 'CodMig', '0999127000', '79', '26734', '1 Le Loi', $5, 0, $5, 100, now())`,
+       VALUES ($1, $2, $3::"OrderStatus", $4::"PaymentMethod", 'CodMig', '0999127000', '79', '26740', '1 Le Loi', $5, 0, $5, 100, now())`,
       [id(n), `CODMIG-${n}`, status, method, total],
     );
   try {

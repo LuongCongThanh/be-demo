@@ -19,6 +19,7 @@ Backend cho cửa hàng thời trang bán online tại Việt Nam, phục vụ S
 | `voucher`        | Voucher: quản lý ở Back-office, áp vào đơn                                            |
 | `checkout`       | Báo giá đơn và đặt đơn COD                                                            |
 | `payment`        | Adapter VNPay và MoMo ở tầng service; chưa có route HTTP                              |
+| `fulfillment`    | Danh mục tỉnh/thành và phường/xã để chọn địa chỉ giao hàng                            |
 
 **Dự kiến** (chưa có code hoặc chưa mở route): Thanh toán online (VNPay, MoMo, IPN), Vận chuyển (GHN), Đổi trả & Hoàn tiền, Redis cho queue/cache.
 

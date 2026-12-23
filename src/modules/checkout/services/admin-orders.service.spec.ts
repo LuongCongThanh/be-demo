@@ -19,7 +19,7 @@ function record(overrides: Partial<AdminOrderRecord> = {}): AdminOrderRecord {
     contactPhone: '0999000111',
     contactEmail: null,
     shippingProvinceCode: '79',
-    shippingWardCode: '26734',
+    shippingWardCode: '26740',
     shippingAddress: '1 Street',
     subtotal: 100_000,
     discount: 0,

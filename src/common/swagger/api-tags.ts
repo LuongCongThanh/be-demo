@@ -24,6 +24,10 @@ export const API_TAGS = {
     name: 'Storefront — Checkout',
     description: 'Short-lived checkout quotes and idempotent COD order placement for signed-in customers',
   },
+  STOREFRONT_PROVINCES: {
+    name: 'Storefront — Provinces & Wards',
+    description: 'Public two-level administrative units (since 07/2025) used to pick a delivery address',
+  },
   STOREFRONT_ORDERS: {
     name: 'Storefront — Orders',
     description: "Signed-in customer's own order history, order detail as placed, and COD cancellation before packing",

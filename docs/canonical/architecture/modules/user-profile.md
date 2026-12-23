@@ -41,7 +41,7 @@ Không route nào ở đây đọc header này ([auth.md §4.1](./auth.md#41-hea
 
 ### 4.3. Chỉ storefront
 
-`/me/addresses` (4 route, chỉ Khách hàng): liệt kê, tạo, sửa, xoá địa chỉ giao hàng; đặt `isDefault` thì bỏ mặc định của địa chỉ khác trong cùng giao dịch.
+`/me/addresses` (4 route, chỉ Khách hàng): liệt kê, tạo, sửa, xoá địa chỉ giao hàng; đặt `isDefault` thì bỏ mặc định của địa chỉ khác trong cùng giao dịch. Tạo và sửa kiểm mã tỉnh, mã phường qua `FulfillmentService.assertDeliveryArea` (BR-ORD-04): sai → 400 `invalid_province` hoặc `invalid_ward`.
 
 ### 4.4. Chỉ back-office, chỉ Admin (7)
 

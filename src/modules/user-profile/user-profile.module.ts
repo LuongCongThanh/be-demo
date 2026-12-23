@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { AuditModule } from '#src/infrastructure/audit/audit.module.js';
 import { DataAccessLogModule } from '#src/infrastructure/data-access-log/data-access-log.module.js';
 import { AuthModule } from '#src/modules/auth/auth.module.js';
+import { FulfillmentModule } from '#src/modules/fulfillment/fulfillment.module.js';
 import { AdminStaffController } from '#src/modules/user-profile/admin/controllers/admin-staff.controller.js';
 import { AdminCustomersController } from '#src/modules/user-profile/admin/controllers/admin-customers.controller.js';
 import { CustomerAccountService } from '#src/modules/user-profile/services/customer-account.service.js';
@@ -31,7 +32,7 @@ import { PrismaAccountNameRepository } from '#src/modules/user-profile/data/pris
  * theo id) cho composition root (ADR 0035).
  */
 @Module({
-  imports: [AuthModule, AuditModule, DataAccessLogModule],
+  imports: [AuthModule, FulfillmentModule, AuditModule, DataAccessLogModule],
   controllers: [MeController, MeAddressesController, AdminStaffController, AdminCustomersController],
   providers: [
     CustomerProfileService,

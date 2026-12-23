@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "BR-ORD-04: clients and CDNs may cache both lists, never a 404 [TC-ADM-005]",
+  "title": "BR-ORD-04: clients and CDNs may cache both lists, never a 404 [TC-ADM-005]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-23T18:57:24.043Z"
+}

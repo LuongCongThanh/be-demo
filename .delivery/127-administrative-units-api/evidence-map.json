@@ -1,0 +1,15 @@
+{
+  "BR-ORD-04: a ward cannot name a province that does not exist [TC-ADM-001]": "AC01",
+  "BR-ORD-04: running the data migration again adds no row, restores changed units and deactivates dropped ones without deleting them [TC-ADM-002]": "AC02",
+  "BR-ORD-04: anyone lists the active provinces as code and name in Vietnamese order [TC-ADM-003]": "AC03",
+  "BR-ORD-04: anyone lists the active wards of one province; an unknown, inactive or malformed province is 404 [TC-ADM-004]": "AC04",
+  "BR-ORD-04: clients and CDNs may cache both lists, never a 404 [TC-ADM-005]": "AC05",
+  "BR-ORD-04: one address picker gets 120 ward lists a minute; the 121st is 429 [TC-ADM-006]": "AC05",
+  "BR-ORD-04: a quote with a missing, unknown or dropped province or ward, or a ward of another province, is 400 and stores no quote [TC-ADM-007]": "AC06",
+  "BR-ORD-04: POST with a missing, unknown or inactive province or ward, or a ward of another province, is 400 and saves nothing [TC-ADM-008]": "AC06",
+  "BR-ORD-04: PATCH with refused codes is 400 with its code and leaves the address as it was [TC-ADM-009]": "AC06",
+  "step:script:swagger": "AC07",
+  "step:tests": "AC08",
+  "step:e2e": "AC08",
+  "step:script:conventions": "AC09"
+}

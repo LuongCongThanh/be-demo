@@ -146,6 +146,7 @@ this.prisma.product.findMany({
 - Seed phải **idempotent**: dùng `upsert` theo khoá tự nhiên (email, `settings.key`, `sku`) để chạy lại nhiều lần không lỗi/trùng.
 - Seed phải giữ mọi thao tác ghi trong cùng transaction có PostgreSQL advisory lock để các tiến trình chạy đồng thời được tuần tự hóa; không đưa thao tác ghi ra ngoài vùng khóa.
 - Chỉ seed dữ liệu khởi tạo cần thiết (Master Admin, settings, danh mục tra cứu); dữ liệu demo tách hàm riêng.
+- Ngoại lệ: `provinces` và `wards` nạp bằng migration sinh từ [`prisma/administrative-units/`](../../../prisma/administrative-units/README.md), không bằng seed. Seed kèm dữ liệu demo nên không chạy ở production, mà bảng trống thì checkout từ chối mọi địa chỉ (Ticket 127).
 - CI chạy `db:seed` trước e2e test.
 
 ## 6. Testing

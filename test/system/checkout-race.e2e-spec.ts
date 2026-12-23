@@ -75,7 +75,7 @@ describe('Checkout — concurrent COD placement (e2e)', () => {
         contactName: 'Race Test',
         contactPhone: options.phone ?? phone(),
         shippingProvinceCode: '79',
-        shippingWardCode: '26734',
+        shippingWardCode: '26740',
         shippingAddress: '1 Le Loi',
         ...(options.voucherCode ? { voucherCode: options.voucherCode } : {}),
       })
@@ -195,7 +195,7 @@ describe('Checkout — concurrent COD placement (e2e)', () => {
           contactName: 'Race Test',
           contactPhone: phone(),
           shippingProvinceCode: '79',
-          shippingWardCode: '26734',
+          shippingWardCode: '26740',
           shippingAddress: '1 Le Loi',
         })
         .expect(201);

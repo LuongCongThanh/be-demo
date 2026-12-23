@@ -147,7 +147,7 @@ describe('Sale price and COD placement — product_variants lock order (e2e)', (
           contactName: 'Lock Order',
           contactPhone: `${PHONE_PREFIX}${String(1000 + i)}`,
           shippingProvinceCode: '79',
-          shippingWardCode: '26734',
+          shippingWardCode: '26740',
           shippingAddress: '1 Le Loi',
         })
         .expect(201);

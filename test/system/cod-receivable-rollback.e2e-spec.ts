@@ -67,7 +67,7 @@ describe('COD receivable rollback with the order (system)', () => {
         contactName: 'Rollback Test',
         contactPhone: orders.phone(),
         shippingProvinceCode: '79',
-        shippingWardCode: '26734',
+        shippingWardCode: '26740',
         shippingAddress: '123 Nguyen Hue',
       })
       .expect(201);

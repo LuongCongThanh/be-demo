@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { NotFoundError } from '#src/common/errors/business-errors.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
+import { FulfillmentService } from '#src/modules/fulfillment/services/fulfillment.service.js';
 import { CustomerProfileRepository } from '#src/modules/user-profile/services/contracts/customer-profile.repository.js';
 import type { AddressFields, CustomerAddress } from '#src/modules/user-profile/models/customer-profile.model.js';
 
@@ -9,6 +10,7 @@ import type { AddressFields, CustomerAddress } from '#src/modules/user-profile/m
 export class CustomerProfileService {
   constructor(
     private readonly profiles: CustomerProfileRepository,
+    private readonly fulfillment: FulfillmentService,
     private readonly transactionRunner: TransactionRunner,
   ) {}
 
@@ -16,7 +18,8 @@ export class CustomerProfileService {
     return this.profiles.listAddresses(userId);
   }
 
-  createAddress(userId: string, fields: AddressFields): Promise<CustomerAddress> {
+  async createAddress(userId: string, fields: AddressFields): Promise<CustomerAddress> {
+    await this.fulfillment.assertDeliveryArea(fields);
     return this.transactionRunner.run(async () => {
       if (fields.isDefault) await this.profiles.clearDefaultAddress(userId);
       return this.profiles.createAddress(userId, fields);
@@ -27,6 +30,7 @@ export class CustomerProfileService {
     return this.transactionRunner.run(async () => {
       const existing = await this.profiles.findAddress(userId, addressId);
       if (!existing) throw new NotFoundError('Address not found');
+      await this.fulfillment.assertDeliveryArea(fields);
       if (fields.isDefault) await this.profiles.clearDefaultAddress(userId);
       return this.profiles.updateAddress(addressId, fields);
     });

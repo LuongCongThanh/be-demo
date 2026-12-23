@@ -1,0 +1,296 @@
+{
+  "acs": [
+    {
+      "id": "AC01",
+      "traits": [
+        "validation"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "ward of an existing province"
+          ],
+          "invalid": [
+            "ward of a missing province"
+          ]
+        }
+      },
+      "cases": [
+        "every ward in the data file names a province of the data file",
+        "TC-ADM-001: the foreign key refuses a ward of a missing province"
+      ]
+    },
+    {
+      "id": "AC02",
+      "traits": [
+        "validation"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "first run",
+            "second run",
+            "renamed unit is restored"
+          ],
+          "invalid": [
+            "unit missing from the data is deactivated, not deleted"
+          ]
+        }
+      },
+      "cases": [
+        "the committed migration equals the SQL generated from the data file",
+        "TC-ADM-002: running the data migration again adds no row, restores names and deactivates dropped units"
+      ]
+    },
+    {
+      "id": "AC03",
+      "traits": [
+        "endpoint-change"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "active province"
+          ],
+          "invalid": [
+            "inactive province is left out"
+          ]
+        }
+      },
+      "cases": [
+        "TC-ADM-003: 200 without a token, active provinces only, in Vietnamese order"
+      ]
+    },
+    {
+      "id": "AC04",
+      "traits": [
+        "endpoint-change"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "active ward of an active province"
+          ],
+          "invalid": [
+            "unknown province",
+            "inactive province",
+            "inactive ward is left out"
+          ]
+        }
+      },
+      "cases": [
+        "TC-ADM-004: 200 with the active wards; 404 for an unknown or inactive province"
+      ]
+    },
+    {
+      "id": "AC05",
+      "traits": [
+        "endpoint-change",
+        "numeric-boundary"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "boundary-value"
+      ],
+      "techniqueChecks": {
+        "boundary-value": [
+          {
+            "variable": "requests per minute",
+            "points": [
+              "120",
+              "121"
+            ]
+          }
+        ]
+      },
+      "cases": [
+        "TC-ADM-005: 200 is cacheable, 404 is not",
+        "TC-ADM-006: request 120 is 200, request 121 is 429"
+      ]
+    },
+    {
+      "id": "AC06",
+      "traits": [
+        "business-rule",
+        "validation",
+        "multi-condition",
+        "endpoint-change"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition",
+        "decision-table"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "active ward of its active province"
+          ],
+          "invalid": [
+            "unknown province",
+            "inactive province",
+            "unknown ward",
+            "inactive ward",
+            "ward of another province"
+          ]
+        },
+        "decision-table": {
+          "conditions": [
+            "province",
+            "ward"
+          ],
+          "rules": [
+            {
+              "when": {
+                "province": "active",
+                "ward": "active, same province"
+              },
+              "outcome": "accepted"
+            },
+            {
+              "when": {
+                "province": "unknown",
+                "ward": "any"
+              },
+              "outcome": "400 invalid_province"
+            },
+            {
+              "when": {
+                "province": "inactive",
+                "ward": "any"
+              },
+              "outcome": "400 invalid_province"
+            },
+            {
+              "when": {
+                "province": "active",
+                "ward": "unknown"
+              },
+              "outcome": "400 invalid_ward"
+            },
+            {
+              "when": {
+                "province": "active",
+                "ward": "inactive"
+              },
+              "outcome": "400 invalid_ward"
+            },
+            {
+              "when": {
+                "province": "active",
+                "ward": "other province"
+              },
+              "outcome": "400 invalid_ward"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "TC-ADM-007: quote is 400 with the code and stores nothing",
+        "TC-ADM-008: POST address is 400 with the code and stores nothing",
+        "TC-ADM-009: PATCH address is 400 with the code and changes nothing"
+      ]
+    },
+    {
+      "id": "AC07",
+      "traits": [
+        "endpoint-change"
+      ],
+      "layers": [
+        "service-contract"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "TC-ADM-003, TC-ADM-004 call both documented operations without a bearer token",
+        "step:script:swagger"
+      ]
+    },
+    {
+      "id": "AC08",
+      "traits": [
+        "validation"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "79/26740 is in the data file"
+          ],
+          "invalid": [
+            "26734 is not in the data file"
+          ]
+        }
+      },
+      "cases": [
+        "the codes the fixtures use are in the data file",
+        "step:tests",
+        "step:e2e"
+      ]
+    },
+    {
+      "id": "AC09",
+      "traits": [
+        "validation"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "BR-ORD-04 is PASS and its tests carry the code"
+          ],
+          "invalid": [
+            "11-database lists provinces and wards as missing"
+          ]
+        }
+      },
+      "cases": [
+        "step:script:conventions"
+      ]
+    }
+  ]
+}

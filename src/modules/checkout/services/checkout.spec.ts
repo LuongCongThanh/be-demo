@@ -5,6 +5,7 @@ import type { TransactionRunner } from '#src/infrastructure/database/transaction
 import type { IdempotencyStore } from '#src/infrastructure/idempotency/idempotency.port.js';
 import type { CartService } from '#src/modules/cart/services/cart.service.js';
 import type { CatalogService } from '#src/modules/catalog/services/catalog.service.js';
+import type { FulfillmentService } from '#src/modules/fulfillment/services/fulfillment.service.js';
 import type { InventoryService } from '#src/modules/inventory/services/inventory.service.js';
 import type { VoucherService } from '#src/modules/voucher/services/voucher.service.js';
 import type { PaymentService } from '#src/modules/payment/services/payment.service.js';
@@ -24,7 +25,7 @@ const request: CheckoutRequest = {
   contactName: 'Nguyen Van A',
   contactPhone: '0901234567',
   shippingProvinceCode: '79',
-  shippingWardCode: '26734',
+  shippingWardCode: '26740',
   shippingAddress: '123 Nguyen Hue',
 };
 
@@ -65,6 +66,7 @@ describe('Checkout quote and COD placement', () => {
   const idempotency = { find: vi.fn(), start: vi.fn(), complete: vi.fn() };
   const cart = { checkOutOrderedItems: vi.fn() };
   const payments = { createCodReceivable: vi.fn() };
+  const fulfillment = { assertDeliveryArea: vi.fn() };
   const transactionRunner = { run: vi.fn(<T>(work: () => Promise<T>) => work()) };
   /** Cấu hình vận hành (Ticket 89 AC11); mặc định đúng hằng số trước Ticket 89. */
   const DEFAULT_SETTINGS = { shippingFallbackFee: 30_000, freeShippingThreshold: 500_000, codMaxOrderTotal: 10_000_000 };
@@ -77,7 +79,12 @@ describe('Checkout quote and COD placement', () => {
     settings as unknown as CheckoutSettings,
   );
   const clock = new FakeClock();
-  const quoteService = new CheckoutQuoteService(calculator, quotes as unknown as CheckoutQuoteRepository, clock);
+  const quoteService = new CheckoutQuoteService(
+    fulfillment as unknown as FulfillmentService,
+    calculator,
+    quotes as unknown as CheckoutQuoteRepository,
+    clock,
+  );
   const placeService = new PlaceCodOrderService(
     calculator,
     quotes as unknown as CheckoutQuoteRepository,
@@ -95,6 +102,7 @@ describe('Checkout quote and COD placement', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     settings.getOperationalSettings.mockResolvedValue(DEFAULT_SETTINGS);
+    fulfillment.assertDeliveryArea.mockResolvedValue(undefined);
     clock.set(new Date('2026-11-22T12:00:00.000Z'));
 
     catalog.getPurchasableVariants.mockResolvedValue([variant]);
@@ -118,6 +126,15 @@ describe('Checkout quote and COD placement', () => {
       expiresAt: saved.expiresAt,
     });
   }
+
+  it('BR-ORD-04: a quote checks the trimmed delivery codes and stores nothing when they are refused', async () => {
+    fulfillment.assertDeliveryArea.mockRejectedValue(new InvalidInputError('Ward is not valid', { code: 'invalid_ward' }));
+
+    await expect(quoteService.quote({ ...request, shippingWardCode: ' 26740 ' }, BUYER)).rejects.toMatchObject({ code: 'invalid_ward' });
+
+    expect(fulfillment.assertDeliveryArea).toHaveBeenCalledWith({ provinceCode: '79', wardCode: '26740' });
+    expect(quotes.create).not.toHaveBeenCalled();
+  });
 
   describe('Ticket 89 AC11: checkout reads the operational settings', () => {
     it('a quote uses the configured fallback fee, free shipping threshold and COD limit', async () => {
@@ -266,9 +283,9 @@ describe('Checkout quote and COD placement', () => {
   });
 
   it('BR-ORD-07 AC07: the quote fingerprint is the one computed before Ticket 88 and a line carries no reserved count', async () => {
-    const result = await calculator.calculate(request, BUYER, new Date(), 'quote');
+    // Recorded from the calculator before Ticket 88 removed the reserved count, for this request (with the ward code used then) and stock.
+    const result = await calculator.calculate({ ...request, shippingWardCode: '26734' }, BUYER, new Date(), 'quote');
 
-    // Recorded from the calculator before Ticket 88 removed the reserved count, for this request and stock.
     expect(result.fingerprint).toBe('9f7a0f191097d37bc42c9ba60f55103d8f85270f7222c7c2548b0abfd7e0f8e8');
     expect(result.lines[0]).not.toHaveProperty('reservedQuantity');
     expect(result.lines[0]).toMatchObject({ variantId: 'variant-1', quantity: 2, availableQuantity: 4 });

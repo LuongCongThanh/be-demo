@@ -5,6 +5,7 @@ import { IdempotencyModule } from '#src/infrastructure/idempotency/idempotency.m
 import { AuthModule } from '#src/modules/auth/auth.module.js';
 import { CartModule } from '#src/modules/cart/cart.module.js';
 import { CatalogModule } from '#src/modules/catalog/catalog.module.js';
+import { FulfillmentModule } from '#src/modules/fulfillment/fulfillment.module.js';
 import { AdminOrdersService } from '#src/modules/checkout/services/admin-orders.service.js';
 import { StaffOrderTransitionsService } from '#src/modules/checkout/services/staff-order-transitions.service.js';
 import { BuyerOrdersService } from '#src/modules/checkout/services/buyer-orders.service.js';
@@ -46,6 +47,7 @@ import { VoucherModule } from '#src/modules/voucher/voucher.module.js';
     PaymentModule,
     VoucherModule,
     UserProfileModule,
+    FulfillmentModule,
   ],
   controllers: [CheckoutController, BuyerOrdersController, AdminOrdersController],
   providers: [
