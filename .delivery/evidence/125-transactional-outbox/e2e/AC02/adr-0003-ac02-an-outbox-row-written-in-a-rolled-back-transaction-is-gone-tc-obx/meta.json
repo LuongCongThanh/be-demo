@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "ADR 0003 AC02: an outbox row written in a rolled back transaction is gone [TC-OBX-002]",
+  "title": "ADR 0003 AC02: an outbox row written in a rolled back transaction is gone [TC-OBX-002]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-23T09:36:27.525Z"
+}

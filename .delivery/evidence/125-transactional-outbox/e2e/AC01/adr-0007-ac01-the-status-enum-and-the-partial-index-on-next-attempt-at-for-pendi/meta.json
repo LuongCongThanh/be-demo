@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "ADR 0007 AC01: the status enum and the partial index on next_attempt_at for PENDING and ENQUEUED rows exist [TC-OBX-001]",
+  "title": "ADR 0007 AC01: the status enum and the partial index on next_attempt_at for PENDING and ENQUEUED rows exist [TC-OBX-001]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-23T09:36:27.525Z"
+}

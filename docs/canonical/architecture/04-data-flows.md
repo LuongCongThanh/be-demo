@@ -6,9 +6,9 @@
 
 - Đặt đơn online tạo Giữ hàng (T1), Thanh toán thành công (T3) và job hết hạn (T4) (§2.1, §3): bảng `inventory_reservations` và các hàm `InventoryService.reserve`, `convertReservations`, `releaseReservations` đã có ([Ticket 88](../../supporting/plan/tasks/done/88-inventory-reservation-rows.md)), chưa có caller ([Ticket 29](../../supporting/plan/tasks/todo/29-online-payment/spec.md)).
 - Cuộc đua thanh toán ↔ hết hạn (§3) và Hoàn tiền (§5): chưa có IPN, `refunds` ([Ticket 29](../../supporting/plan/tasks/todo/29-online-payment/spec.md), [Ticket 34](../../supporting/plan/tasks/todo/34-returns-refunds.md)).
-- Outbox, dispatcher, BullMQ và worker (§1, §8, §10–13): chưa có bảng outbox, chưa có thư viện queue, `src/worker.ts` chưa có ([ADR 0007](../adr/0007-outbox-done-means-downstream-ack.md), [Ticket 125](../../supporting/plan/tasks/todo/125-transactional-outbox.md)). Redis mới dùng cho rate limit ([03-api.md §1](./03-api.md#1-request-pipeline)).
+- Outbox (§10): bảng, dispatcher, BullMQ và worker `src/worker.ts` đã có ([Ticket 125](../../supporting/plan/tasks/done/125-transactional-outbox.md)), nhưng chưa có producer hay consumer nghiệp vụ nào (Ticket 32, 35, 29). Redis dùng cho rate limit ([03-api.md §1](./03-api.md#1-request-pipeline)) và hàng đợi BullMQ của worker.
 - Nhận IPN (§9): bảng `payment_notifications` đã có, endpoint và xử lý chưa có ([Ticket 29](../../supporting/plan/tasks/todo/29-online-payment/spec.md)). Webhook GHN và `shipment_events`: [Ticket 32](../../supporting/plan/tasks/todo/32-ghn-fulfillment.md).
-- Job định kỳ (§12): chưa job nào chạy. Riêng hàng đợi dịch tên Danh mục chạy bằng `setInterval` trong process API (`CategoryTranslationService`), không qua BullMQ.
+- Job định kỳ (§12): mới có quét dòng outbox kẹt (5 phút) và dọn outbox `done` (hằng ngày) trong worker (Ticket 125). Riêng hàng đợi dịch tên Danh mục chạy bằng `setInterval` trong process API (`CategoryTranslationService`), không qua BullMQ.
 - Email hiện gửi đồng bộ trong request (xác thực email, quên mật khẩu) qua `infrastructure/mail`.
 
 Request của Người mua không chờ tác dụng phụ không thiết yếu (email, tạo Vận đơn, thống kê). Mọi việc đó đi qua outbox hoặc job, chạy trong **worker** tách khỏi API.
@@ -171,6 +171,13 @@ flowchart LR
 - Một dòng chỉ **xong** khi downstream xác nhận thành công hoặc đã dùng hết retry và được escalate — không phải khi enqueue (ADR 0007). Trạng thái: `pending → enqueued → done | failed`. Quét đối chiếu định kỳ phát hiện dòng kẹt ở `enqueued` quá ngưỡng và enqueue lại.
 - **Payload không chứa PII**: chỉ ID và mã (order_id, payment_id, mã đơn). Consumer đọc dữ liệu cần thiết từ DB lúc chạy.
 - Dòng `done` được xoá sau **90 ngày** (business/06 mục 5).
+
+**Cách chạy (Ticket 125, `src/infrastructure/outbox`):**
+
+- Ghi: port `Outbox.publish({ type, aggregateType, aggregateId, payload })` dùng client của giao dịch đang mở; gọi ngoài giao dịch thì ném lỗi. `type` dạng `<module>.<sự-kiện>`, payload phẳng (chuỗi, số, boolean, null).
+- Dispatcher trong worker, mỗi giây: khoá lô 100 dòng `pending` đến hạn (`FOR UPDATE SKIP LOCKED`), chuyển `enqueued` với hạn kiểm 15 phút và commit, rồi mới thêm job BullMQ (`jobId` = `event_id`). Redis từ chối thì dòng về `pending`. Quét dòng kẹt mỗi 5 phút enqueue lại dòng `enqueued` quá hạn kiểm.
+- Một job mỗi sự kiện chạy mọi consumer đăng ký cho `type` (port `OutboxConsumers`); tất cả xác nhận thì `done`. Một consumer lỗi, hoặc `type` chưa có consumer, thì tăng `attempts` và về `pending` sau 1 phút × 2^(lần − 1), trần 6 giờ; lần thứ 10 thì `failed` kèm log lỗi `outbox.event.failed`. Lần chạy lại gọi mọi consumer với cùng dedup key. Retry nằm ở PostgreSQL, job BullMQ chỉ chạy một lần.
+- Giờ so hạn lấy từ `Clock` (ADR 0016). Enum trong DB viết hoa (`PENDING`, `ENQUEUED`, `DONE`, `FAILED`).
 
 **Danh mục sự kiện (MVP):**
 

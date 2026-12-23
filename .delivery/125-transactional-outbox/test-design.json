@@ -1,0 +1,314 @@
+{
+  "acs": [
+    {
+      "id": "AC01",
+      "traits": [
+        "validation"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "flat payload of ids and codes",
+            "payload with a null value"
+          ],
+          "invalid": [
+            "nested object in the payload",
+            "array in the payload"
+          ]
+        }
+      },
+      "cases": [
+        "the status enum holds PENDING, ENQUEUED, DONE and FAILED",
+        "the partial index on next_attempt_at covers only PENDING and ENQUEUED rows",
+        "a payload that is not flat ids and codes is refused"
+      ]
+    },
+    {
+      "id": "AC02",
+      "traits": [
+        "business-rule",
+        "validation"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "publish inside an open transaction with a type module.event-name"
+          ],
+          "invalid": [
+            "publish with no open transaction",
+            "type without a module prefix",
+            "type with uppercase letters"
+          ]
+        }
+      },
+      "cases": [
+        "a rolled back transaction leaves no outbox row",
+        "a committed transaction leaves one PENDING row with attempts 0 due now",
+        "publishing outside a transaction or with a malformed type throws"
+      ]
+    },
+    {
+      "id": "AC03",
+      "traits": [
+        "workflow",
+        "numeric-boundary"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "state-transition",
+        "boundary-value"
+      ],
+      "techniqueChecks": {
+        "state-transition": {
+          "valid": [
+            {
+              "from": "PENDING",
+              "event": "dispatch when due",
+              "to": "ENQUEUED",
+              "outcome": "job added to BullMQ, check deadline now + 15 min"
+            },
+            {
+              "from": "ENQUEUED",
+              "event": "reconcile after the deadline",
+              "to": "ENQUEUED",
+              "outcome": "job added again, deadline moved"
+            }
+          ],
+          "invalid": [
+            {
+              "from": "PENDING",
+              "event": "dispatch while Redis is down",
+              "outcome": "row stays PENDING"
+            },
+            {
+              "from": "DONE",
+              "event": "dispatch",
+              "outcome": "row not picked"
+            }
+          ]
+        },
+        "boundary-value": [
+          {
+            "variable": "next_attempt_at vs now",
+            "points": [
+              "now - 1 ms",
+              "now",
+              "now + 1 ms"
+            ]
+          }
+        ]
+      },
+      "cases": [
+        "a due PENDING row becomes ENQUEUED and its job is in the queue",
+        "a row not yet due is not dispatched",
+        "an ENQUEUED row past its 15 minute deadline is enqueued again, a fresh one is not",
+        "a queue failure leaves the row PENDING"
+      ]
+    },
+    {
+      "id": "AC04",
+      "traits": [
+        "business-rule",
+        "multi-condition",
+        "numeric-boundary"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "decision-table",
+        "boundary-value"
+      ],
+      "techniqueChecks": {
+        "decision-table": {
+          "conditions": [
+            "every consumer acknowledged",
+            "attempts after this run",
+            "row status on arrival"
+          ],
+          "rules": [
+            {
+              "when": {
+                "every consumer acknowledged": true,
+                "attempts after this run": "any",
+                "row status on arrival": "ENQUEUED"
+              },
+              "outcome": "DONE with processed_at"
+            },
+            {
+              "when": {
+                "every consumer acknowledged": false,
+                "attempts after this run": "below 10",
+                "row status on arrival": "ENQUEUED"
+              },
+              "outcome": "PENDING, next_attempt_at = now + backoff"
+            },
+            {
+              "when": {
+                "every consumer acknowledged": false,
+                "attempts after this run": "10",
+                "row status on arrival": "ENQUEUED"
+              },
+              "outcome": "FAILED and an error alert, never DONE"
+            },
+            {
+              "when": {
+                "every consumer acknowledged": "not run",
+                "attempts after this run": "unchanged",
+                "row status on arrival": "DONE or FAILED"
+              },
+              "outcome": "skipped, no consumer called"
+            }
+          ]
+        },
+        "boundary-value": [
+          {
+            "variable": "attempt number",
+            "points": [
+              "1",
+              "2",
+              "9",
+              "10"
+            ]
+          }
+        ]
+      },
+      "cases": [
+        "an acknowledged event becomes DONE",
+        "a failing consumer puts the row back to PENDING with a one minute backoff and a later run makes it DONE",
+        "the tenth failure makes the row FAILED and logs an error alert",
+        "a type with no consumer takes the retry path and never becomes DONE",
+        "the metrics endpoint exposes the FAILED count and the oldest PENDING and ENQUEUED age"
+      ]
+    },
+    {
+      "id": "AC05",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "two consumers with different side effects for one type"
+          ],
+          "invalid": [
+            "a second consumer with the same type and side effect"
+          ]
+        }
+      },
+      "cases": [
+        "consumers are found by event type",
+        "a duplicate type and side effect registration throws",
+        "a redelivered event gives a consumer the same dedup key and its side effect happens once"
+      ]
+    },
+    {
+      "id": "AC06",
+      "traits": [
+        "backend-dependent"
+      ],
+      "layers": [
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "worker context resolves the dispatcher and the BullMQ worker"
+          ],
+          "invalid": [
+            "API application resolves the dispatcher or a BullMQ worker"
+          ]
+        }
+      },
+      "cases": [
+        "the API application has no dispatcher and no BullMQ worker, the worker context has both"
+      ]
+    },
+    {
+      "id": "AC07",
+      "traits": [
+        "business-rule",
+        "numeric-boundary"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "boundary-value"
+      ],
+      "techniqueChecks": {
+        "boundary-value": [
+          {
+            "variable": "age of a DONE row",
+            "points": [
+              "89 days",
+              "90 days",
+              "91 days"
+            ]
+          }
+        ]
+      },
+      "cases": [
+        "a DONE row older than 90 days is deleted",
+        "a DONE row of 89 days and old FAILED or PENDING rows are kept"
+      ]
+    },
+    {
+      "id": "AC08",
+      "traits": [
+        "endpoint-change"
+      ],
+      "layers": [
+        "service-contract"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "canonical docs and ADR status describe the outbox, the worker and the metrics as built"
+      ]
+    },
+    {
+      "id": "AC09",
+      "traits": [
+        "endpoint-change"
+      ],
+      "layers": [
+        "service-contract"
+      ],
+      "techniques": [],
+      "techniqueChecks": {},
+      "cases": [
+        "bullmq is a dependency, the OpenAPI document has no diff and the migration has no drift"
+      ]
+    }
+  ]
+}

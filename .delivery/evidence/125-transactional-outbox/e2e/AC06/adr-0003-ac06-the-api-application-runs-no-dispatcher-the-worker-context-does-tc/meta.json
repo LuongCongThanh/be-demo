@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "ADR 0003 AC06: the API application runs no dispatcher, the worker context does [TC-OBX-012]",
+  "title": "ADR 0003 AC06: the API application runs no dispatcher, the worker context does [TC-OBX-012]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-23T09:36:27.525Z"
+}

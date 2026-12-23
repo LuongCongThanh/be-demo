@@ -1,0 +1,15 @@
+feat(outbox): add a shared transactional outbox, BullMQ dispatcher and worker (125)
+
+- Add the outbox_events table, status enum and partial due index; payload holds IDs only [AC01]
+- Write outbox rows inside the caller's transaction through the Outbox port [AC02]
+- Dispatch due rows to BullMQ and re-enqueue rows stuck in enqueued every 5 minutes [AC03]
+- Mark a row done only after the consumer acks; retry with backoff (10 tries, 1 min doubling,
+  6 h cap), then failed with an error log and /metrics gauges [AC04]
+- Register consumers by event type with a stable dedup key per side effect [AC05]
+- Run the dispatcher in a separate worker process (src/worker.ts, npm run start:worker) [AC06]
+- Purge done rows after 90 days with a daily job [AC07]
+- Update 01-system, 04-data-flows, 08-operations, 11-database, 12-configuration, ADR 0003 and
+  ADR 0007 to match the code [AC08]
+- Add the bullmq dependency; OpenAPI unchanged [AC09]
+- Tests: unit specs for the outbox services and system e2e outbox.e2e-spec.ts
+- Docs: spec, plan, report, state and evidence under .delivery/

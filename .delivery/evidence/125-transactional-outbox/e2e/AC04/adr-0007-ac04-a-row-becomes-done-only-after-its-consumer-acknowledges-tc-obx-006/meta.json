@@ -1,0 +1,11 @@
+{
+  "ac": "AC04",
+  "test": "ADR 0007 AC04: a row becomes DONE only after its consumer acknowledges [TC-OBX-006]",
+  "title": "ADR 0007 AC04: a row becomes DONE only after its consumer acknowledges [TC-OBX-006]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-23T09:36:27.525Z"
+}

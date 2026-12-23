@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "ADR 0007 AC03: dispatch adds a due PENDING row to BullMQ and marks it ENQUEUED [TC-OBX-004]",
+  "title": "ADR 0007 AC03: dispatch adds a due PENDING row to BullMQ and marks it ENQUEUED [TC-OBX-004]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-23T09:36:27.525Z"
+}
