@@ -2,6 +2,14 @@
 
 All changes to this skill. Versions follow semver; the `version` in `SKILL.md` frontmatter matches the latest entry.
 
+## 0.3.1
+
+### Added: plan and code rules from retro 7
+
+- *Plan rules by change*: a table from each kind of change a plan makes (table, module edge, test, traceability row, API errors, metric) to the rule it must name. Review found one missing on tickets 55, 86, 88, 112, 125 and 126.
+- *Evidence map*: while the base is older than 0.6.3, keys are full test titles from the runner's JSON. The base read the id only at the start of a title, which here holds the rule code, so TC-keyed maps collected 0 rows on nine tickets.
+- *Path rules*: the code phase reads the `.claude/rules/` files matching each new path before writing it (125).
+
 ## 0.3.0
 
 ### Changed: runs on delivering-tickets 0.6.0

@@ -48,11 +48,29 @@
     "evidence-media": { "enabled": false, "reason": "e2e capability off; text evidence only" }
   },
   "projectScripts": [
-    { "name": "conventions", "command": "npm run conventions:check", "phase": "verify", "required": true },
+    {
+      "name": "conventions",
+      "command": "npm run conventions:check",
+      "phase": "always",
+      "required": true,
+      "note": "every slice gate too (about 1 s): R7 and R11 used to turn red only at the final gate"
+    },
     { "name": "boundaries-config", "command": "npm run lint:boundaries:check", "phase": "verify", "required": true },
-    { "name": "swagger", "command": "npm run swagger:check", "phase": "verify", "required": true },
+    {
+      "name": "swagger",
+      "command": "npm run swagger:check",
+      "phase": "always",
+      "required": true,
+      "note": "every slice gate too (about 1 s): R8 used to turn red only at the final gate"
+    },
     { "name": "secrets", "command": "npm run secrets:check", "phase": "verify", "required": true },
-    { "name": "format", "command": "npm run format:check", "phase": "verify", "required": true },
+    {
+      "name": "format",
+      "command": "npm run format:check",
+      "phase": "always",
+      "required": true,
+      "note": "every slice gate too (about 8 s), so formatting is fixed with the slice, not at verify"
+    },
     {
       "name": "migrate-drift",
       "command": "bash scripts/check-migrate-drift.sh",

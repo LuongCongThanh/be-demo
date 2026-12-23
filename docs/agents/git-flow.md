@@ -56,7 +56,7 @@ Trước khi commit, agent bắt buộc chạy test và lint của phần vừa 
 
 ## 4. Commit
 
-Conventional Commits, tiêu đề commit và tiêu đề PR tối đa 90 ký tự (không tính ` (#số PR)`), mỗi dòng body tối đa 100 ký tự. `commitlint` kiểm commit ở hook `commit-msg` và ở CI; `pr-body` kiểm tiêu đề PR. Phải chừa 10 ký tự vì khi squash GitHub thêm ` (#số PR)` vào tiêu đề PR và `* ` vào tiêu đề từng commit, sau khi mọi check của PR đã xanh; dòng quá 100 ký tự lúc đó làm đỏ `dev` và không sửa được.
+Conventional Commits, tiêu đề commit và tiêu đề PR tối đa 90 ký tự (không tính ` (#số PR)`); nhắm ≤ 80 để còn chỗ khi sửa (Ticket 30), mỗi dòng body tối đa 100 ký tự. `commitlint` kiểm commit ở hook `commit-msg` và ở CI; `pr-body` kiểm tiêu đề PR. Phải chừa 10 ký tự vì khi squash GitHub thêm ` (#số PR)` vào tiêu đề PR và `* ` vào tiêu đề từng commit, sau khi mọi check của PR đã xanh; dòng quá 100 ký tự lúc đó làm đỏ `dev` và không sửa được.
 
 Mỗi commit và mỗi PR có đúng một type. Chọn theo thứ tự dưới đây, dừng ở bước đầu tiên khớp:
 
@@ -110,6 +110,7 @@ Commit, tiêu đề PR và PR body không được nhắc tên công cụ AI, mo
 - `dev` → `main`: **Create a merge commit**, để giữ mốc release.
 - GitHub tự xoá branch sau khi merge.
 - Merge xong PR mà người dùng bảo merge thì dọn luôn, không chờ nhắc: `git switch dev && git pull --ff-only`, rồi xoá branch local bằng `git branch -D <branch>` sau khi `gh pr view <N> --json state` trả `MERGED` (squash merge làm `git branch -d` không nhận ra branch đã merge). PR có thư mục mới trong `prisma/migrations/` thì hỏi người dùng trước khi chạy `npm run db:sync` (ghi vào DB dev).
+- Dọn xong, xem các PR khác còn mở: `gh pr list --author @me --state open --json number,headRefName,mergeable` (`UNKNOWN` thì đợi vài giây rồi hỏi lại). PR nào `CONFLICTING` thì báo người dùng và đề nghị rebase ngay theo mục 3, khi xung đột còn nhỏ (PR #320 của Ticket 123 để lâu sau khi 81, 83, 122 merge, phải làm lại từ đầu).
 
 ## 8. Release
 
