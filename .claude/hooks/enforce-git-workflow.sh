@@ -9,6 +9,18 @@ if ! COMMAND=$(node "$REPO_ROOT/scripts/hooks/read-tool-command.js" <<< "$INPUT"
   exit 2
 fi
 
+# A directory argument, bare or quoted; dir_text reads the text of a match.
+DIR_ARG='("([^"]*)"|'\''([^'\'']*)'\''|([^[:space:]]+))'
+# The text of the DIR_ARG whose outer group is BASH_REMATCH[$1], with a leading `~` expanded.
+dir_text() {
+  local text="${BASH_REMATCH[$(($1 + 1))]}${BASH_REMATCH[$(($1 + 2))]}${BASH_REMATCH[$(($1 + 3))]}"
+  [[ "$text" == "~" || "$text" == "~/"* ]] && text="$HOME${text:1}"
+  printf '%s' "$text"
+}
+RAW_COMMAND="$COMMAND"
+# Read `git -C <dir> push` as `git push`, so every rule also sees git run in another directory.
+COMMAND=$(sed -E "s/git[[:space:]]+-C[[:space:]]+$DIR_ARG/git/g" <<< "$RAW_COMMAND")
+
 # Only care about commands that touch git commit/push
 if [[ "$COMMAND" != *"git commit"* && "$COMMAND" != *"git push"* ]]; then
   if [[ "$COMMAND" != *"git worktree"* ]]; then
@@ -16,12 +28,10 @@ if [[ "$COMMAND" != *"git commit"* && "$COMMAND" != *"git push"* ]]; then
   fi
 fi
 
-CURRENT_BRANCH=$(git -C "$REPO_ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null)
-
 # One shell command per line, split on && || ; | and &, so each rule checks the
 # command it is about and not a neighbour chained to it.
 segments() {
-  sed -E 's/(&&|\|\||;|\||&)/\n/g' <<< "$COMMAND"
+  sed -E 's/(&&|\|\||;|\||&)/\n/g' <<< "${1:-$COMMAND}"
 }
 
 # `git worktree list` only reads, so it stays allowed; every other worktree subcommand needs the user.
@@ -49,11 +59,34 @@ fi
 # 2) No direct commit while on a protected branch. A push from a protected branch is
 # left to rule 3 (explicit refspec) and .husky/pre-push (the refs git actually sends),
 # so deleting a merged remote branch or pushing a tag from dev still works.
+# A commit is judged by the branch of the directory it runs in: `git -C <dir>`, the `cd <dir>`
+# before it, relative to the tool's cwd, so a worktree keeps its own branch. A directory the
+# hook cannot resolve (`$VAR`, `cd -`) falls back to the cwd's branch, then this checkout's.
 PROTECTED='main|master|dev'
-
-if [[ "$CURRENT_BRANCH" =~ ^($PROTECTED)$ ]] && [[ "$COMMAND" == *"git commit"* ]]; then
-  echo "Blocked: direct commit to protected branch '$CURRENT_BRANCH' is not allowed — create a feature/fix/chore/docs branch from dev (CONTRIBUTING.md §13)" >&2
-  exit 2
+if [[ "$RAW_COMMAND" == *commit* ]]; then
+  BASE=$(node -e 'let s="";process.stdin.on("data",(c)=>(s+=c)).on("end",()=>{try{process.stdout.write(String(JSON.parse(s).cwd??""))}catch{}})' <<< "$INPUT")
+  [[ -n "$BASE" && -d "$BASE" ]] || BASE="$REPO_ROOT"
+  branch_of() { (cd -- "$BASE" 2>/dev/null && cd -- "$1" 2>/dev/null && git rev-parse --abbrev-ref HEAD 2>/dev/null); }
+  # A path relative to the directory before it; an absolute or home path stands alone.
+  join_dir() { if [[ "$2" == /* || "$2" =~ ^[A-Za-z]: ]]; then printf '%s' "$2"; else printf '%s/%s' "$1" "$2"; fi; }
+  FALLBACK=$(branch_of .)
+  [[ -n "$FALLBACK" ]] || FALLBACK=$(git -C "$REPO_ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null)
+  DIR=.
+  while IFS= read -r SEG; do
+    if [[ "$SEG" =~ ^[[:space:]]*cd[[:space:]]+$DIR_ARG ]]; then
+      DIR=$(join_dir "$DIR" "$(dir_text 1)")
+      continue
+    fi
+    [[ "$SEG" =~ git([[:space:]]+-C[[:space:]]+$DIR_ARG)?[[:space:]]+commit([[:space:]]|$) ]] || continue
+    TARGET="$DIR"
+    [[ -n "${BASH_REMATCH[1]}" ]] && TARGET=$(join_dir "$DIR" "$(dir_text 2)")
+    BRANCH=$(branch_of "$TARGET")
+    [[ -n "$BRANCH" ]] || BRANCH="$FALLBACK"
+    if [[ "$BRANCH" =~ ^($PROTECTED)$ ]]; then
+      echo "Blocked: direct commit to protected branch '$BRANCH' is not allowed — create a feature/fix/chore/docs branch from dev (CONTRIBUTING.md §13)" >&2
+      exit 2
+    fi
+  done < <(segments "$RAW_COMMAND")
 fi
 
 # 3) No push to a protected branch via explicit refspec, regardless of current branch.

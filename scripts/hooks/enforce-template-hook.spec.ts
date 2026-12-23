@@ -1,6 +1,6 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { join, relative, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -224,44 +224,44 @@ describe('Copilot-compatible command hooks', () => {
     },
   );
 
-  describe('git workflow hook on the dev branch', () => {
-    // Pin the branch the hook sees: GIT_DIR points at a throwaway repo on `dev`.
+  describe('git workflow hook', () => {
+    // Throwaway repositories. `main` stands in for this checkout: it sits on dev and holds a copy
+    // of each hook, so the branch the hook falls back to is pinned whatever this checkout is on.
     const gitEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
-    const devRepo = mkdtempSync(join(tmpdir(), 'hook-dev-branch-'));
-    afterAll(() => rmSync(devRepo, { recursive: true, force: true }));
-    spawnSync('git', ['init', '-q', '-b', 'dev', devRepo], { env: gitEnv });
-    // An unborn branch has no name for `rev-parse --abbrev-ref HEAD`, so give it a commit.
-    spawnSync(
-      'git',
-      [
-        '-C',
-        devRepo,
-        '-c',
-        'user.name=t',
-        '-c',
-        'user.email=t@example.com',
-        '-c',
-        'commit.gpgsign=false',
-        'commit',
-        '-q',
-        '--allow-empty',
-        '-m',
-        'init',
-      ],
-      {
-        env: gitEnv,
-      },
-    );
-    const onDev = (command: string) =>
-      spawnSync(bash, [resolve(repoRoot, '.claude/hooks/enforce-git-workflow.sh')], {
-        cwd: repoRoot,
+    const git = (args: string[]): string => {
+      const result = spawnSync('git', args, { env: gitEnv, encoding: 'utf8' });
+      if (result.status !== 0) throw new Error(`git ${args.join(' ')} failed: ${result.stderr}`);
+      return result.stdout.trim();
+    };
+    const repoOn = (branch: string): string => {
+      const dir = mkdtempSync(join(tmpdir(), 'hook repo-')).replaceAll('\\', '/');
+      git(['init', '-q', '-b', branch, dir]);
+      // An unborn branch has no name for `rev-parse --abbrev-ref HEAD`, so give it a commit.
+      const identity = ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false'];
+      git(['-C', dir, ...identity, 'commit', '-q', '--allow-empty', '-m', 'init']);
+      if (git(['-C', dir, 'rev-parse', '--abbrev-ref', 'HEAD']) !== branch) throw new Error(`${dir} is not on ${branch}`);
+      return dir;
+    };
+    const hooks = ['.claude/hooks/enforce-git-workflow.sh', '.codex/hooks/enforce-git-workflow.sh'];
+    const main = repoOn('dev');
+    const devDir = repoOn('dev');
+    const featureDir = repoOn('feature/1-x');
+    for (const file of [...hooks, 'scripts/hooks/read-tool-command.js']) {
+      mkdirSync(dirname(join(main, file)), { recursive: true });
+      copyFileSync(resolve(repoRoot, file), join(main, file));
+    }
+    afterAll(() => [main, devDir, featureDir].forEach((dir) => rmSync(dir, { recursive: true, force: true })));
+    const run = (hookPath: string, command: string, cwd?: string) =>
+      spawnSync(bash, [join(main, hookPath)], {
+        cwd: main,
         encoding: 'utf8',
-        env: { ...gitEnv, GIT_DIR: join(devRepo, '.git'), GIT_WORK_TREE: repoRoot },
-        input: JSON.stringify({ tool_input: { command } }),
+        env: gitEnv,
+        input: JSON.stringify({ cwd, tool_input: { command } }),
       });
+    const onDev = (command: string) => run(hooks[0], command);
 
     it.each(['git push origin --delete feature/1-merged', 'git push origin v1.2.3', 'git status --short && git worktree list'])(
-      'allows %s',
+      'on dev allows %s',
       (command) => {
         expect(onDev(command)).toMatchObject({ status: 0 });
       },
@@ -274,8 +274,34 @@ describe('Copilot-compatible command hooks', () => {
       'git worktree add ../x',
       'git worktree list && git worktree remove ../x',
       'git worktree list & git worktree add ../x',
-    ])('blocks %s', (command) => {
+    ])('on dev blocks %s', (command) => {
       expect(onDev(command)).toMatchObject({ status: 2 });
+    });
+
+    it.each(hooks)('%s judges a commit by the branch of its -C or cd directory', (hookPath) => {
+      expect(run(hookPath, `git -C "${devDir}" commit -m x`, featureDir)).toMatchObject({ status: 2 });
+      expect(run(hookPath, `cd "${devDir}" && git add -A && git commit -m x`, featureDir)).toMatchObject({ status: 2 });
+      expect(run(hookPath, `git -C "${featureDir}" commit -m x`)).toMatchObject({ status: 0 });
+      expect(run(hookPath, `cd "${featureDir}" && git commit -m x`)).toMatchObject({ status: 0 });
+    });
+
+    it.each(hooks)('%s reads a plain commit and a relative cd from the tool cwd', (hookPath) => {
+      expect(run(hookPath, 'git commit -m x', featureDir)).toMatchObject({ status: 0 });
+      expect(run(hookPath, 'git commit -m x', devDir)).toMatchObject({ status: 2 });
+      const featureName = featureDir.split('/').pop() ?? '';
+      expect(run(hookPath, `cd "../${featureName}" && git commit -m x`, devDir)).toMatchObject({ status: 0 });
+    });
+
+    it.each(hooks)('%s falls back to the cwd branch when it cannot resolve the directory', (hookPath) => {
+      for (const command of ['cd "$WORKTREE" && git commit -m x', 'cd - && git commit -m x', 'cd ~/no-such-dir-31 && git commit -m x']) {
+        expect(run(hookPath, command)).toMatchObject({ status: 2 });
+      }
+    });
+
+    it.each(hooks)('%s blocks a force push run with -C', (hookPath) => {
+      const result = run(hookPath, `git -C "${featureDir}" push --force origin feature/1-x`);
+      expect(result.status).toBe(2);
+      expect(result.stderr).toContain('--force-with-lease');
     });
   });
 

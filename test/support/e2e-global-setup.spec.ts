@@ -1,5 +1,58 @@
 import { createServer, type AddressInfo, type Server } from 'node:net';
-import { assertRedisReachable, assertTestDatabase } from './e2e-global-setup.js';
+import {
+  assertRedisReachable,
+  assertTestDatabase,
+  localMigrations,
+  migrationMismatch,
+  type MigrationRow,
+  type MigrationState,
+} from './e2e-global-setup.js';
+
+describe('migrationMismatch', () => {
+  const local = ['20261201000000_a', '20261202000000_b'];
+  const rows = (state: MigrationState, ...names: string[]): MigrationRow[] => names.map((name) => ({ name, state }));
+
+  it('nhận khi DB đã chạy đúng các migration của checkout', () => {
+    expect(migrationMismatch(rows('applied', ...local), local)).toBeUndefined();
+  });
+
+  it('chỉ thiếu migration: nhắc script đồng bộ không reset', () => {
+    const message = migrationMismatch(rows('applied', '20261201000000_a'), local);
+    expect(message).toMatch(/chưa chạy: 20261202000000_b/);
+    expect(message).toMatch(/Sửa: bash scripts\/test-db-sync\.sh$/);
+  });
+
+  it('migration đã chạy mà checkout không có (đổi tên sau rebase): nhắc reset và hỏi người dùng', () => {
+    const message = migrationMismatch(rows('applied', ...local, '20261203000000_old_name'), local);
+    expect(message).toMatch(/chỉ có ở DB: 20261203000000_old_name/);
+    expect(message).toMatch(/test-db-sync\.sh --reset .*hỏi người dùng/);
+  });
+
+  it('migration chạy lỗi thì phải reset, kể cả khi checkout không có nó', () => {
+    const message = migrationMismatch([...rows('applied', ...local), ...rows('failed', '20261203000000_gone')], local);
+    expect(message).toMatch(/chạy lỗi: 20261203000000_gone/);
+    expect(message).toMatch(/--reset/);
+  });
+
+  it('migration đã rolled back chỉ cần chạy lại, không reset', () => {
+    const message = migrationMismatch([...rows('applied', '20261201000000_a'), ...rows('rolled_back', '20261202000000_b')], local);
+    expect(message).toMatch(/chưa chạy: 20261202000000_b/);
+    expect(message).not.toMatch(/--reset/);
+  });
+
+  it('một dòng lỗi hay rolled back đã được chạy lại sau đó thì tính là đã chạy', () => {
+    const history = [...rows('failed', '20261202000000_b'), ...rows('rolled_back', '20261202000000_b'), ...rows('applied', ...local)];
+    expect(migrationMismatch(history, local)).toBeUndefined();
+  });
+});
+
+describe('localMigrations', () => {
+  it('đọc thư mục migration của checkout, bỏ migration_lock.toml', () => {
+    const names = localMigrations();
+    expect(names.length).toBeGreaterThan(0);
+    expect(names.every((name) => /^\d{14}_/.test(name))).toBe(true);
+  });
+});
 
 describe('assertTestDatabase', () => {
   it('nhận DB có tên kết thúc bằng _test', () => {
