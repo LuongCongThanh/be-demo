@@ -230,10 +230,9 @@
     {
       "id": "AC06",
       "traits": [
-        "validation"
+        "backend-dependent"
       ],
       "layers": [
-        "unit",
         "service-contract"
       ],
       "techniques": [
@@ -241,8 +240,12 @@
       ],
       "techniqueChecks": {
         "equivalence-partition": {
-          "valid": ["worker context resolves the dispatcher and the BullMQ worker"],
-          "invalid": ["API application resolves the dispatcher or a BullMQ worker"]
+          "valid": [
+            "worker context resolves the dispatcher and the BullMQ worker"
+          ],
+          "invalid": [
+            "API application resolves the dispatcher or a BullMQ worker"
+          ]
         }
       },
       "cases": [

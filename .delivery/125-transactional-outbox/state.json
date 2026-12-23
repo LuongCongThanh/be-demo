@@ -1,10 +1,10 @@
 {
   "key": "125-transactional-outbox",
-  "url": "docs/supporting/plan/tasks/todo/125-transactional-outbox.md",
+  "url": "docs/supporting/plan/tasks/done/125-transactional-outbox.md",
   "title": "Transactional outbox dùng chung: bảng outbox_events, dispatcher và worker",
   "type": "story",
   "branch": "feature/125-transactional-outbox",
-  "phase": "publish",
+  "phase": "ship",
   "deliveryTarget": "pr",
   "pushMode": "one-commit",
   "gates": {
@@ -35,8 +35,8 @@
         "S1"
       ],
       "status": "done",
-      "startedAt": "2026-12-23T04:07:23Z",
-      "handoff": "JobQueue port (queue/job-queue.port.ts: add(name, jobId, data), schedule(name, everyMs), process(handlers)); adapter BullmqJobQueue (bullmq 6, connection { url: REDIS_URL }, job attempts 1, removeOnComplete/Fail); token JOB_QUEUE_OPTIONS { name, prefix }.\nOutboxStore port + PrismaOutboxStore (claimDue/claimStuck SKIP LOCKED, markEnqueued, release, find, markDone, recordFailure, purgeDone, stats); OutboxModule export Outbox + OutboxStore.\nOutboxDispatcherService: dispatchDue/reconcileStuck đánh dấu ENQUEUED (hạn kiểm +15 phút) và commit rồi mới add job 'process' jobId=eventId; Redis từ chối -> release về PENDING. startPolling 1 giây.\nOutboxWorkerModule.start(): queue.process({ reconcile }), schedule reconcile 5 phút, polling; S3 thêm handler process và purge. OUTBOX_WORKER_OPTIONS { autoStart } (test: false).\nsrc/worker.ts + worker.module.ts; scripts start:worker, start:worker:dev; test/support/create-test-worker.ts (prefix ngẫu nhiên, obliterate khi close). E2E TC-OBX-004, 005, 012."
+      "startedAt": "2026-12-23T08:37:18Z",
+      "handoff": "Repair S2 (CI unit-test đỏ, run 51284655423): xoá src/worker.module.spec.ts (import AppModule/WorkerModule làm ConfigModule.forRoot validate ném unhandled rejection khi không có .env). AC06 do TC-OBX-012 phủ; test-design AC06 = backend-dependent + service-contract. npm test và test:cov xanh khi không có .env."
     },
     {
       "id": "S3",
@@ -58,7 +58,7 @@
   "sources": {
     "ticket": {
       "kind": "markdown",
-      "url": "docs/supporting/plan/tasks/todo/125-transactional-outbox.md",
+      "url": "docs/supporting/plan/tasks/done/125-transactional-outbox.md",
       "version": "e6e7eeed2f71d07a04be1e22b47038602ba57626e2e7b40b63e7372e9dc051d4",
       "snapshot": ".delivery/125-transactional-outbox/sources/ticket.md",
       "sha256": "e6e7eeed2f71d07a04be1e22b47038602ba57626e2e7b40b63e7372e9dc051d4",
@@ -135,24 +135,49 @@
       "from": "ship",
       "to": "publish",
       "at": "2026-12-23T06:51:09.246Z"
+    },
+    {
+      "from": "publish",
+      "to": "code",
+      "at": "2026-12-23T08:34:23.300Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-23T08:41:51.573Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-23T08:48:13.999Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-23T08:49:14.589Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-23T08:49:15.137Z"
     }
   ],
   "lastTransition": {
-    "from": "ship",
-    "to": "publish",
-    "at": "2026-12-23T06:51:09.246Z",
-    "reason": "current ticket commit created"
+    "from": "g2",
+    "to": "ship",
+    "at": "2026-12-23T08:49:15.137Z",
+    "reason": "G2 tự đóng: Repair S2 chỉ xoá spec wiring gây CI unit-test đỏ (S5 đã đề xuất), AC06 vẫn có TC-OBX-012, mọi check xanh"
   },
   "mode": "full",
-  "next": "finish saved delivery target",
-  "currentSlice": "S3",
+  "next": "phase 6: commit repair",
+  "currentSlice": "S2",
   "deliveryMetrics": {
     "workers": 3,
     "unnecessaryDelegations": 0,
     "reviewFindings": 13,
-    "fixRounds": 1,
+    "fixRounds": 2,
     "firstPass": true
   },
-  "shipStart": 0,
-  "shipBase": "d03fb1bd87da402f35ec5b8eceb2a31f4f0b4dc7"
+  "shipStart": 1,
+  "shipBase": "051db927379f44584f6b14514c83da97965c8175"
 }

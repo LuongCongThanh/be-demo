@@ -2,11 +2,11 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [125-transactional-outbox](../../../docs/supporting/plan/tasks/todo/125-transactional-outbox.md) — Transactional outbox dùng chung: bảng `outbox_events`, dispatcher và worker |
+| Ticket | [125-transactional-outbox](../../../docs/supporting/plan/tasks/done/125-transactional-outbox.md) — Transactional outbox dùng chung: bảng `outbox_events`, dispatcher và worker |
 | Code | `feature/125-transactional-outbox` — commits: `git log --oneline --grep "(125)"` |
 | Date | 2026-12-23 |
 | Mode | full (slices S1–S3) |
-| Results | unit 1545/1545 · e2e 16/16 · real API — |
+| Results | unit 1543/1543 (`npm test` 1115/1115, cả khi không có `.env`) · e2e 16/16 · real API — |
 
 ## 1. Summary
 
@@ -21,7 +21,7 @@ AC01–AC09 đạt, không AC nào bị chặn. Bảng `outbox_events` (enum `Ou
 | AC03 | Dispatcher đưa dòng đến hạn vào BullMQ; quét lại dòng kẹt; lịch 5 phút | `outbox.e2e-spec.ts:101` TC-OBX-004, `:115` TC-OBX-005, `:173` TC-OBX-014; `outbox-dispatcher.service.spec.ts` (cả vòng 1 giây), `outbox-worker.service.spec.ts` | nestjs_demo_test, Redis prefix riêng | ✅ | `…/e2e/AC03/` |
 | AC04 | `DONE` chỉ khi consumer xác nhận; backoff; lần 10 `FAILED` + cảnh báo; `/metrics` | `outbox.e2e-spec.ts:182` TC-OBX-006, `:192` TC-OBX-007, `:206` TC-OBX-008, `:238` TC-OBX-011, `:249` TC-OBX-009; `outbox-processor.service.spec.ts` | nestjs_demo_test, Redis prefix riêng | ✅ | `…/e2e/AC04/` |
 | AC05 | Giao lại cùng dedup key | `outbox.e2e-spec.ts:224` TC-OBX-010; `outbox-consumer-registry.service.spec.ts` | nestjs_demo_test | ✅ | `…/e2e/AC05/` |
-| AC06 | API không chạy dispatcher, worker context có | `outbox.e2e-spec.ts:295` TC-OBX-012; `worker.module.spec.ts` | nestjs_demo_test | ✅ | `…/e2e/AC06/` |
+| AC06 | API không chạy dispatcher, worker context có | `outbox.e2e-spec.ts:295` TC-OBX-012 | nestjs_demo_test | ✅ | `…/e2e/AC06/` |
 | AC07 | Xoá `DONE` quá 90 ngày, giữ dòng trẻ hơn và chưa xong; lịch hằng ngày | `outbox.e2e-spec.ts:276` TC-OBX-013, `:173` TC-OBX-014; `outbox-event.util.spec.ts` | nestjs_demo_test | ✅ | `…/e2e/AC07/` |
 | AC08 | Tài liệu canonical và ADR 0003/0007 khớp code | `step:script:conventions` | — | ✅ | `…/logs/` |
 | AC09 | Thêm `bullmq`; `openapi.json` không diff; migration không lệch | `step:script:swagger`, `step:script:migrate-drift` | — | ✅ | `…/logs/` |
@@ -53,7 +53,7 @@ Mode `parallel`: hai worker riêng, chỉ đọc (Standards: `logs/review-standa
 | S2 | minor | `outbox-worker.module.ts` | module chứa logic start, cờ `autoStart` chỉ cho test | module là composition root | fixed: `OutboxWorker.start()` (`outbox-worker.service.ts:19`), `worker.ts` gọi; test gọi `startJobs()` cùng service để không chạy vòng 1 giây |
 | S3 | minor | `queue.module.ts:4` | `queue/` import hằng của `outbox/` (vòng) | code-quality §2 | fixed: `QueueModule.register(options)` |
 | S4 | minor | `outbox-dispatcher.service.ts:74` | `catch {}` bỏ mất lỗi | error-logging | fixed: warn kèm lỗi đầu tiên (`:82`), có test |
-| S5 | minor | `worker.module.spec.ts` | test wiring | strategy NT5 | reported: TC-OBX-012 phủ hành vi; xoá phải sửa test-design AC06 |
+| S5 | minor | `worker.module.spec.ts` | test wiring | strategy NT5 | fixed (Repair S2): xoá spec; nó import `AppModule`/`WorkerModule`, `ConfigModule.forRoot({ validate })` ném 2 unhandled rejection khi không có `.env` (CI unit-test đỏ, run 51284655423); AC06 còn TC-OBX-012; review Repair: mode main |
 | S6 | minor | `outbox-dispatcher.service.spec.ts:27`, processor, service spec | stub `vi.fn` + `as unknown as` | strategy: fake theo port | reported: mẫu có sẵn ở 29 spec |
 | S7 | minor | `12-configuration.md:28` | "Đọc ở" của `REDIS_URL` thiếu adapter BullMQ | AC08 | fixed (bảng được prettier căn lại) |
 | S8a | nit | `outbox-event.util.ts:32` | `FailureOutcome` trùng `OutboxRetry` | DRY | fixed: dùng `OutboxRetry` |
@@ -105,6 +105,7 @@ Mode `parallel`: hai worker riêng, chỉ đọc (Standards: `logs/review-standa
 | 1 | Chưa có producer/consumer nghiệp vụ; `type` chưa có consumer retry đến `FAILED` (tổng backoff 511 phút) | Thấp | Ticket 32, 35, 29 |
 | 2 | Worker chưa có health riêng; `docker-compose.yml` chưa có service `worker` | Thấp | Ticket sau |
 | 3 | Dòng Outbox trong traceability còn `Not assessed` (T1) | Thấp | Ticket có producer Order |
+| 4 | E2E toàn bộ ở máy local: TC-LOCK-002 (`sale-price-lock-order.e2e-spec.ts`, ngoài ticket) timeout 5 giây khi máy tải nặng; `e2e-test` trên CI của PR #350 xanh | Thấp | — |
 
 ## 6. Data left on shared environments
 
@@ -116,7 +117,7 @@ Mode `parallel`: hai worker riêng, chỉ đọc (Standards: `logs/review-standa
 ## 7. Re-run
 
 ```bash
-npx vitest run --project app src/infrastructure/outbox src/worker.module.spec.ts
+npx vitest run --project app src/infrastructure/outbox src/infrastructure/queue
 npx vitest run --config ./vitest.config.e2e.ts test/system/outbox.e2e-spec.ts test/system/metrics.e2e-spec.ts
 dt slice-gate --key 125-transactional-outbox --label verify --trace --specs test/system/outbox.e2e-spec.ts,test/system/metrics.e2e-spec.ts
 dt collect-evidence --key 125-transactional-outbox --results .delivery/125-transactional-outbox/logs/e2e.json

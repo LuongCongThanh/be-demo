@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [125](../../../docs/supporting/plan/tasks/todo/125-transactional-outbox.md) |
+| Ticket | [125](../../../docs/supporting/plan/tasks/done/125-transactional-outbox.md) |
 | Linked docs | ADR 0003, ADR 0007, ADR 0008, ADR 0016, `04-data-flows.md` §10/§12/§13, `11-database.md` §4.10/§7, `08-operations.md`, `business/06` mục 5, map COD quyết định 18 |
 | API contract | `docs/openapi/openapi.json` (repo sinh ra; không đổi) |
 | External status | — |
