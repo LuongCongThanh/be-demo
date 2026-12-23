@@ -86,7 +86,7 @@ Mẫu để chép khi viết API test mới: `test/admin/voucher/vouchers.e2e-sp
 | `npm run e2e:contract-report` | Operation của contract chưa có e2e, hoặc chỉ có status ≥ 400; đọc file do `test:e2e` ghi | Như `test:e2e`, chặn bằng `--strict` |
 | `npm run test:debug`          | Unit với Node inspector, không song song                                                 | —                                    |
 
-Job `e2e-test` dùng service PostgreSQL (DB `be_demo_test`), chạy `prisma migrate deploy`, kiểm drift schema/migration, `db:seed`, `test:e2e`, rồi in báo cáo operation vào step summary với `--strict`: còn operation chưa có happy path thì job đỏ. PR mà file thay đổi không ảnh hưởng tới app (chỉ docs, workflow khác hoặc tooling) qua job ngay, theo luật ở [git-flow.md mục 9](../../agents/git-flow.md). Push lên `dev`/`main` luôn chạy.
+Job `e2e-test` dùng service PostgreSQL (DB `be_demo_test`), đặt TimeZone của DB test là `Asia/Bangkok` (như máy dev, để phiên DB thiếu option UTC đỏ ngay trên CI), chạy `prisma migrate deploy`, kiểm drift schema/migration, `db:seed`, `test:e2e`, rồi in báo cáo operation vào step summary với `--strict`: còn operation chưa có happy path thì job đỏ. PR mà file thay đổi không ảnh hưởng tới app (chỉ docs, workflow khác hoặc tooling) qua job ngay, theo luật ở [git-flow.md mục 9](../../agents/git-flow.md). Push lên `dev`/`main` luôn chạy.
 
 ### Chạy ở máy
 
