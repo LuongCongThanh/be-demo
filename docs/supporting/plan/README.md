@@ -19,8 +19,8 @@ docs/supporting/plan/
 
 | Thư mục                           | Số nhiệm vụ | Ý nghĩa                                                         |
 | --------------------------------- | ----------- | --------------------------------------------------------------- |
-| [tasks/todo/](./tasks/todo)       | 21          | Chưa hoàn tất: 20 `todo`, 1 `in-progress` (104).                |
-| [tasks/done/](./tasks/done)       | 84          | Đã hợp nhất.                                                    |
+| [tasks/todo/](./tasks/todo)       | 13          | Chưa hoàn tất: 11 `todo`, 2 `in-progress` (36, 104).            |
+| [tasks/done/](./tasks/done)       | 94          | Đã hợp nhất.                                                    |
 | [tasks/wontfix/](./tasks/wontfix) | 19          | Không làm hoặc đã gộp vào Ticket khác; lý do trong file Ticket. |
 
 Quy ước:
@@ -48,7 +48,7 @@ Lát cắt COD trong 5 ngày (lịch, hai track song song, luật chống confli
 
 ### Chưa hoàn tất (`tasks/todo/`)
 
-**Thứ tự ưu tiên hiện tại** (chốt 2026-12-21, ghi đè thứ tự `NN` cho tới khi đổi lại; chi tiết ở [map COD mục 14](./initiatives/five-day-cod-slice/map.md)): 124 → 105 (song song với 51) → 55 → 30 → 53, rồi 89 → 116 → 112 → 86 → 73 → 88. Chỉ 73 làm xen giữa khi chờ review; 86 chỉ làm sau khi 55 merge. Ticket nào chạy độc lập được: [map COD mục 15](./initiatives/five-day-cod-slice/map.md).
+**Thứ tự ưu tiên hiện tại** (chốt 2026-12-23, ghi đè thứ tự `NN` cho tới khi đổi lại; chi tiết ở [map COD mục 16–20](./initiatives/five-day-cod-slice/map.md)): chuỗi COD trước, 125 ∥ 126 → 32 → 33 → 34 → (35 ∥ 114 ∥ 117). 29 rồi 106 tạm dừng tới sau 35. 104 chỉ chờ đợt phát hành. Lát cắt COD và hàng đợi sau nó (thứ tự chốt 2026-12-21: 124 → 105 ∥ 51 → 55 → 30 → 53 → 89 → 116 → 112 → 86 → 73 → 88) đã xong. Ticket nào chạy độc lập được: [map COD mục 15](./initiatives/five-day-cod-slice/map.md).
 
 Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-system.md#7-quyền-sở-hữu-dữ-liệu); ticket chạm nhiều module xếp theo module sở hữu bảng chính mà nó ghi vào. Trong mỗi nhóm, `NN` vẫn là thứ tự thực hiện.
 
@@ -65,169 +65,171 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 
 #### `inventory`
 
-| #   | Nhiệm vụ                                                                                                                                                               | Trạng thái | Phụ thuộc                                                                         |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------- |
-| 51  | [Movement khi trừ kho cho đơn, danh sách Tồn kho và lịch sử biến động (gộp 65, phần inventory của 73)](./tasks/done/51-order-stock-movements-and-inventory-history.md) | done       | 46-migrate-checkout                                                               |
-| 88  | [Giữ hàng bằng bản ghi `inventory_reservations`, bỏ bộ đếm `reserved_quantity`](./tasks/done/88-inventory-reservation-rows.md)                                         | done       | 51-order-stock-movements-and-inventory-history, 55-checkout-transaction-hardening |
+| #   | Nhiệm vụ | Trạng thái | Phụ thuộc |
+| --- | -------- | ---------- | --------- |
 
 #### `ordering`
 
-| #   | Nhiệm vụ                                                                                                                                                                    | Trạng thái | Phụ thuộc                                                                                                                                              |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 30  | [Khách hàng xem đơn và huỷ đơn COD (gộp 31)](./tasks/done/30-buyer-orders-view-and-cod-cancel.md)                                                                           | done       | 28-cod-checkout, 37-customer-identity-profile, 51-order-stock-movements-and-inventory-history                                                          |
-| 33  | [Nghiệp vụ Staff xử lý đơn](./tasks/todo/33-staff-order-operations.md)                                                                                                      | todo       | 27-inventory-availability, 41-migrate-inventory, 32-ghn-fulfillment, 94-two-fixed-roles, 52-after-delivery-rules-design, 53-staff-cod-order-operations |
-| 53  | [Staff xử lý đơn COD cơ bản](./tasks/done/53-staff-cod-order-operations.md)                                                                                                 | done       | 94-two-fixed-roles, 27-inventory-availability, 28-cod-checkout, 41-migrate-inventory, 51-order-stock-movements-and-inventory-history                   |
-| 55  | [Gia cố transaction đặt đơn: thứ tự khoá, khoá và đóng giỏ, sinh lại Mã đơn, bỏ import `PaymentModule` (gộp 87, 91, 92)](./tasks/done/55-checkout-transaction-hardening.md) | done       | —                                                                                                                                                      |
-| 106 | [Huỷ đơn online của Khách hàng và nghĩa vụ hoàn tiền](./tasks/todo/106-buyer-cancellation-online.md)                                                                        | todo       | 29-online-payment, 30-buyer-orders-view-and-cod-cancel                                                                                                 |
+| #   | Nhiệm vụ                                                                                                    | Trạng thái                 | Phụ thuộc                                                                                                                                              |
+| --- | ----------------------------------------------------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 33  | [Nghiệp vụ Staff xử lý đơn](./tasks/todo/33-staff-order-operations.md)                                      | todo                       | 27-inventory-availability, 41-migrate-inventory, 32-ghn-fulfillment, 94-two-fixed-roles, 52-after-delivery-rules-design, 53-staff-cod-order-operations |
+| 106 | [Huỷ đơn online của Khách hàng và Staff, nghĩa vụ hoàn tiền](./tasks/todo/106-buyer-cancellation-online.md) | todo (tạm dừng tới sau 29) | 29-online-payment, 30-buyer-orders-view-and-cod-cancel                                                                                                 |
 
 #### `payment`
 
-| #   | Nhiệm vụ                                                                | Trạng thái                                                                                          | Phụ thuộc                            |
-| --- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| 29  | [Thanh toán online và đối soát](./tasks/todo/29-online-payment/spec.md) | todo (tạm dừng theo [map COD](./initiatives/five-day-cod-slice/map.md); phần 01 đã merge ở PR #156) | 28-cod-checkout, 46-migrate-checkout |
+| #   | Nhiệm vụ                                                                                | Trạng thái                                                                                                                   | Phụ thuộc                                                    |
+| --- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| 29  | [Thanh toán online và đối soát](./tasks/todo/29-online-payment/spec.md)                 | todo (tạm dừng tới sau chuỗi COD theo [map COD](./initiatives/five-day-cod-slice/map.md) mục 16; phần 01 đã merge ở PR #156) | 28-cod-checkout, 46-migrate-checkout, 35-order-notifications |
+| 126 | [Ghi Khoản thu COD khi đặt đơn và huỷ khi huỷ đơn](./tasks/todo/126-cod-receivables.md) | todo                                                                                                                         | —                                                            |
 
 #### `fulfillment`
 
-| #   | Nhiệm vụ                                                                | Trạng thái | Phụ thuộc                          |
-| --- | ----------------------------------------------------------------------- | ---------- | ---------------------------------- |
-| 32  | [Vận đơn GHN và đối soát giao hàng](./tasks/todo/32-ghn-fulfillment.md) | todo       | 28-cod-checkout, 29-online-payment |
+| #   | Nhiệm vụ                                                                | Trạng thái | Phụ thuộc                                                      |
+| --- | ----------------------------------------------------------------------- | ---------- | -------------------------------------------------------------- |
+| 32  | [Vận đơn GHN và đối soát giao hàng](./tasks/todo/32-ghn-fulfillment.md) | todo       | 28-cod-checkout, 125-transactional-outbox, 126-cod-receivables |
 
 #### `returns-refunds`
 
-| #   | Nhiệm vụ                                                              | Trạng thái | Phụ thuộc                                                                    |
-| --- | --------------------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------- |
-| 34  | [Hoàn hàng, Đổi trả và Hoàn tiền](./tasks/todo/34-returns-refunds.md) | todo       | 29-online-payment, 33-staff-order-operations, 52-after-delivery-rules-design |
+| #   | Nhiệm vụ                                                              | Trạng thái | Phụ thuộc                                                                      |
+| --- | --------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------ |
+| 34  | [Hoàn hàng, Đổi trả và Hoàn tiền](./tasks/todo/34-returns-refunds.md) | todo       | 33-staff-order-operations, 52-after-delivery-rules-design, 126-cod-receivables |
 
 #### `notification`
 
-| #   | Nhiệm vụ                                                                    | Trạng thái | Phụ thuộc                                                                  |
-| --- | --------------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------- |
-| 35  | [Thông báo Email theo vòng đời đơn](./tasks/todo/35-order-notifications.md) | todo       | 28-cod-checkout, 29-online-payment, 32-ghn-fulfillment, 34-returns-refunds |
+| #   | Nhiệm vụ                                                                    | Trạng thái | Phụ thuộc                                                                         |
+| --- | --------------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------- |
+| 35  | [Thông báo Email theo vòng đời đơn](./tasks/todo/35-order-notifications.md) | todo       | 28-cod-checkout, 32-ghn-fulfillment, 34-returns-refunds, 125-transactional-outbox |
 
 #### `administration`
 
-| #   | Nhiệm vụ                                                                                                                   | Trạng thái | Phụ thuộc                                                                                                                        |
-| --- | -------------------------------------------------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| 36  | [Đồng ý dữ liệu, vận hành và báo cáo (nhiệm vụ cha)](./tasks/todo/36-compliance-operations-reporting.md)                   | todo       | —                                                                                                                                |
-| 89  | [Audit back-office, Cấu hình vận hành và lịch sử thay đổi (gộp 113)](./tasks/done/89-back-office-audit-and-settings.md)    | done       | 94-two-fixed-roles, 28-cod-checkout, 51-order-stock-movements-and-inventory-history                                              |
-| 112 | [Hoàn thiện lựa chọn email marketing](./tasks/done/112-marketing-consent-management.md)                                    | done       | 103-signup-activation-and-consent, 98-google-login-links-pending-account, 105-remove-guest-checkout                              |
-| 114 | [Yêu cầu xoá dữ liệu cho Tài khoản và đơn lịch sử chưa gắn Tài khoản (gộp 115)](./tasks/todo/114-data-erasure-requests.md) | todo       | 98-google-login-links-pending-account, 28-cod-checkout, 33-staff-order-operations, 34-returns-refunds, 101-back-office-customers |
-| 116 | [Ghi lịch sử truy cập dữ liệu cá nhân](./tasks/done/116-personal-data-access-logs.md)                                      | done       | 53-staff-cod-order-operations, 101-back-office-customers                                                                         |
-| 117 | [Báo cáo doanh thu và xuất dữ liệu kế toán](./tasks/todo/117-accounting-reports-exports.md)                                | todo       | 28-cod-checkout, 29-online-payment, 33-staff-order-operations, 34-returns-refunds                                                |
+| #   | Nhiệm vụ                                                                                                                   | Trạng thái  | Phụ thuộc                                                                                                                        |
+| --- | -------------------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 36  | [Đồng ý dữ liệu, vận hành và báo cáo (nhiệm vụ cha)](./tasks/todo/36-compliance-operations-reporting.md)                   | in-progress | —                                                                                                                                |
+| 114 | [Yêu cầu xoá dữ liệu cho Tài khoản và đơn lịch sử chưa gắn Tài khoản (gộp 115)](./tasks/todo/114-data-erasure-requests.md) | todo        | 98-google-login-links-pending-account, 28-cod-checkout, 33-staff-order-operations, 34-returns-refunds, 101-back-office-customers |
+| 117 | [Báo cáo doanh thu và xuất dữ liệu kế toán](./tasks/todo/117-accounting-reports-exports.md)                                | todo        | 28-cod-checkout, 33-staff-order-operations, 34-returns-refunds, 126-cod-receivables                                              |
 
 #### Xuyên module
 
-| #   | Nhiệm vụ                                                                                                                                        | Trạng thái | Phụ thuộc       |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | --------------- |
-| 25  | [MVP thương mại end-to-end (nhiệm vụ cha)](./tasks/todo/25-mvp-commerce-end-to-end.md)                                                          | todo       | xem frontmatter |
-| 73  | [`addressId` không phải UUID trả 404 hoặc 400, không phải 500 (gộp 74; phần inventory chuyển sang 51)](./tasks/done/73-non-uuid-path-params.md) | done       | —               |
-| 86  | [Đưa `Clock` port vào cho luật dựa trên thời gian](./tasks/done/86-clock-port.md)                                                               | done       | —               |
+| #   | Nhiệm vụ                                                                                                                | Trạng thái | Phụ thuộc       |
+| --- | ----------------------------------------------------------------------------------------------------------------------- | ---------- | --------------- |
+| 25  | [MVP thương mại end-to-end (nhiệm vụ cha)](./tasks/todo/25-mvp-commerce-end-to-end.md)                                  | todo       | xem frontmatter |
+| 125 | [Transactional outbox dùng chung: bảng `outbox_events`, dispatcher và worker](./tasks/todo/125-transactional-outbox.md) | todo       | —               |
 
 ### Đã hoàn tất (`tasks/done/`)
 
-| #   | Nhiệm vụ                                                                                                                                                   | PR        |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| 01  | [Mô hình bốn vai trò](./tasks/done/01-rename-roles.md)                                                                                                     | #60       |
-| 02  | [Đăng nhập trả vai trò, quản lý nhân viên, lệnh tạo quản trị](./tasks/done/02-login-role-staff-cli.md)                                                     | #60       |
-| 03  | [Trạng thái sản phẩm và lưu trữ](./tasks/done/03-product-status-archive.md)                                                                                | #60       |
-| 04  | [Kích cỡ, màu sắc và quy tắc biến thể](./tasks/done/04-sizes-colors-variants.md)                                                                           | #60       |
-| 05  | [Danh mục nhiều cấp](./tasks/done/05-nested-categories.md)                                                                                                 | #60       |
-| 06  | [Gộp chức năng danh mục và sản phẩm thành một mô-đun](./tasks/done/06-catalog-module.md)                                                                   | #63       |
-| 07  | [Gộp `auth` và `staff` vào mô-đun định danh](./tasks/done/07-identity-module.md)                                                                           | #65       |
-| 08  | [Tách `AuthService` theo từng nghiệp vụ](./tasks/done/08-identity-use-case-services.md)                                                                    | #76       |
-| 09  | [Cổng phân quyền `@Authorize` ở `common/auth/`](./tasks/done/09-authorize-decorator.md)                                                                    | #67       |
-| 10  | [Gom hạ tầng vào `infrastructure/`](./tasks/done/10-infrastructure-folder.md)                                                                              | #68       |
-| 12  | [`identity/` theo cấu trúc phẳng](./tasks/done/12-identity-subfolders.md)                                                                                  | #77       |
-| 13  | [`catalog/` theo cấu trúc phẳng](./tasks/done/13-catalog-subfolders.md)                                                                                    | #75       |
-| 14  | [Phát hành hợp đồng OpenAPI theo phiên bản](./tasks/done/14-openapi-contract.md)                                                                           | #80       |
-| 15  | [Lược đồ RBAC và chuyển đổi dữ liệu `ADMIN`/`STAFF`](./tasks/done/15-rbac-schema.md)                                                                       | #81       |
-| 16  | [`PermissionsGuard` và `auth/me`](./tasks/done/16-permissions-guard.md)                                                                                    | #82       |
-| 17  | [API quản lý vai trò và quyền](./tasks/done/17-access-admin-api.md)                                                                                        | #83, #115 |
-| 18  | [Chi tiết tài khoản nội bộ kèm vai trò](./tasks/done/18-staff-detail-roles.md)                                                                             | #85       |
-| 19  | [Tìm kiếm, sắp xếp, lọc giá Sản phẩm](./tasks/done/19-catalog-search-sort.md)                                                                              | #86       |
-| 20  | [Tải ảnh sản phẩm lên Cloudinary](./tasks/done/20-product-image-upload.md)                                                                                 | #87       |
-| 21  | [Slug sản phẩm, giới tính và lọc danh mục con](./tasks/done/21-product-slug-gender.md)                                                                     | #90       |
-| 22  | [Giá khuyến mãi](./tasks/done/22-sale-prices.md)                                                                                                           | #91       |
-| 23  | [Quản lý voucher](./tasks/done/23-vouchers.md)                                                                                                             | #92       |
-| 24  | [Hoàn thiện hợp đồng danh mục cho CMS và cửa hàng](./tasks/done/24-category-content.md)                                                                    | #98, #116 |
-| 26  | [Giỏ hàng Buyer và gộp giỏ](./tasks/done/26-buyer-cart.md)                                                                                                 | #118      |
-| 27  | [Tồn kho và điều chỉnh Staff](./tasks/done/27-inventory-availability.md)                                                                                   | #119      |
-| 28  | [Tính thử và đặt đơn COD](./tasks/done/28-cod-checkout.md)                                                                                                 | #120      |
-| 37  | [Định danh và hồ sơ Khách hàng](./tasks/done/37-customer-identity-profile.md)                                                                              | #117      |
-| 38  | [Viết tài liệu chuẩn kiến trúc module](./tasks/done/38-architecture-standard-docs.md)                                                                      | #141      |
-| 39  | [Nền móng dùng chung cho kiến trúc mới](./tasks/done/39-shared-architecture-foundations.md)                                                                | #142      |
-| 40  | [Script sinh luật lint ranh giới](./tasks/done/40-lint-boundary-generator.md)                                                                              | #143      |
-| 41  | [Chuyển module inventory sang kiến trúc chung](./tasks/done/41-migrate-inventory.md)                                                                       | #144      |
-| 42  | [Chuyển module voucher sang kiến trúc chung](./tasks/done/42-migrate-voucher.md)                                                                           | #146      |
-| 43  | [Chuyển feature catalog/category sang kiến trúc chung](./tasks/done/43-migrate-catalog-category.md)                                                        | #153      |
-| 44  | [Chuyển catalog/product, product-option, pricing và tạo CatalogService](./tasks/done/44-migrate-catalog-product-option-pricing.md)                         | #154      |
-| 45  | [Chuyển module cart sang kiến trúc chung](./tasks/done/45-migrate-cart.md)                                                                                 | #159      |
-| 46  | [Chuyển module checkout sang kiến trúc chung](./tasks/done/46-migrate-checkout.md)                                                                         | #155      |
-| 47  | [Chuyển identity/access và internal-account sang kiến trúc chung](./tasks/done/47-migrate-identity-access-internal-account.md)                             | #160      |
-| 48  | [Chuyển identity/auth sang kiến trúc chung](./tasks/done/48-migrate-identity-auth.md)                                                                      | #161      |
-| 49  | [Hoàn tất chuyển đổi kiến trúc](./tasks/done/49-finalize-architecture-migration.md)                                                                        | #162      |
-| 50  | [Sửa race khi xác nhận phiếu kiểm kê](./tasks/done/50-fix-stock-count-confirm-race.md)                                                                     | #145      |
-| 52  | [Cập nhật thiết kế theo quy tắc sau giao hàng](./tasks/done/52-after-delivery-rules-design.md)                                                             | #195      |
-| 57  | [Lint chặn truy cập `users` ngoài `auth`/`user-profile` và `utils/` import cửa HTTP hoặc `data/` (gộp 109)](./tasks/done/57-lint-module-boundary-rules.md) | #290      |
-| 58  | [E2e chặn merge trong CI và báo cáo operation chưa có e2e](./tasks/done/58-e2e-ci-gate.md)                                                                 | #190      |
-| 59  | [E2e cho Giỏ hàng](./tasks/done/59-cart-e2e.md)                                                                                                            | #196      |
-| 60  | [E2e cho Giá khuyến mãi và Voucher ở Back-office](./tasks/done/60-sale-price-voucher-e2e.md)                                                               | #197      |
-| 61  | [E2e HTTP cho Tồn kho](./tasks/done/61-inventory-http-e2e.md)                                                                                              | #198      |
-| 62  | [E2e cho phần Định danh còn thiếu](./tasks/done/62-identity-e2e-gaps.md)                                                                                   | #199      |
-| 63  | [E2e đồng thời và quote lỗi thời cho đặt đơn COD](./tasks/done/63-checkout-concurrency-e2e.md)                                                             | #200      |
-| 64  | [E2e cho luồng ảnh Sản phẩm](./tasks/done/64-product-image-presign-e2e.md)                                                                                 | #201      |
-| 66  | [Khai header `X-Cart-Session` trong API Contract](./tasks/done/66-cart-session-header-contract.md)                                                         | #191      |
-| 67  | [`agents:check` chạy được trên checkout Windows không có symlink](./tasks/done/67-agents-check-windows.md)                                                 | #194      |
-| 68  | [Chặn PR nâng dependency làm đổi API Contract ngoài ý muốn](./tasks/done/68-contract-change-from-dependency.md)                                            | #193      |
-| 75  | [Fingerprint của Tính thử không chứa số tồn](./tasks/done/75-quote-fingerprint-without-stock.md)                                                           | #204      |
-| 76  | [Bỏ index cũ "một ảnh chính cho mỗi Sản phẩm" để mỗi màu có ảnh chính riêng](./tasks/done/76-drop-one-primary-per-product-index.md)                        | #306      |
-| 77  | [E2e happy path cho 4 operation còn thiếu](./tasks/done/77-e2e-remaining-operations.md)                                                                    | #205      |
-| 78  | [`npm test` đạt trên Windows](./tasks/done/78-windows-unit-tests.md)                                                                                       | #210      |
-| 79  | [Loại trang phục, Phom, luật Giới tính và Bảng số đo (gộp 82)](./tasks/done/79-garment-type-fit-gender-size-charts.md)                                     | #317      |
-| 80  | [Phương thức bán và điều kiện đăng bán (danh sách Storefront tách sang 122)](./tasks/done/80-product-offerings-publish-rule.md)                            | #318      |
-| 81  | [Vải, Kiểu ve, Kiểu cổ](./tasks/done/81-fabrics-and-style-options.md)                                                                                      | #323      |
-| 83  | [Bộ vest](./tasks/done/83-suits.md)                                                                                                                        | #324      |
-| 85  | [Chuẩn hoá ADR và sửa tài liệu chính thống lệch với code](./tasks/done/85-docs-normalization.md)                                                           | #227      |
-| 93  | [Tài liệu cấu hình, hợp đồng lỗi và request pipeline theo code hiện tại](./tasks/done/93-as-built-api-config-docs.md)                                      | #229      |
-| 94  | [Thay RBAC tuỳ biến bằng hai Vai trò cố định](./tasks/done/94-two-fixed-roles.md)                                                                          | #249      |
-| 95  | [Bỏ khoá Tài khoản sau nhiều lần đăng nhập sai](./tasks/done/95-drop-login-lockout.md)                                                                     | #248      |
-| 96  | [Token email và cơ chế đặt mật khẩu dùng chung](./tasks/done/96-shared-email-tokens-and-set-password.md)                                                   | #251      |
-| 97  | [Mời Quản lý shop bằng Lời mời](./tasks/done/97-staff-invitations.md)                                                                                      | #265      |
-| 98  | [Google kích hoạt Khách hàng và bổ sung đồng ý còn thiếu](./tasks/done/98-google-login-links-pending-account.md)                                           | #259      |
-| 100 | [`/me` dùng chung, đổi mật khẩu và thu hồi phiên](./tasks/done/100-me-for-every-account.md)                                                                | #266      |
-| 99  | [Từ chối sai loại Tài khoản lúc đăng nhập bằng `X-Client-Surface`](./tasks/done/99-client-surface-header.md)                                               | #247      |
-| 101 | [Xem và khoá Khách hàng ở back-office](./tasks/done/101-back-office-customers.md)                                                                          | #285      |
-| 102 | [Chuyển luật của repo sang kiểm tra bằng máy cho mọi agent](./tasks/done/102-machine-enforced-agent-rules.md)                                              | #233      |
-| 103 | [Đăng ký, kích hoạt và bằng chứng đồng ý](./tasks/done/103-signup-activation-and-consent.md)                                                               | #252      |
-| 105 | [Bỏ giỏ và checkout cho Khách vãng lai theo ADR 0027, sửa hai lỗi còn lại của giỏ (gộp 70, 72)](./tasks/done/105-remove-guest-checkout.md)                 | #334      |
-| 107 | [Rate limit dùng store Redis chung cho mọi instance](./tasks/done/107-shared-rate-limit-store.md)                                                          | #283      |
-| 108 | [Typecheck không dùng `.d.ts` cũ trong `dist/` khi file nguồn đã xoá](./tasks/done/108-typecheck-ignores-stale-dist.md)                                    | #263      |
-| 110 | [Bỏ `policyVersion` khỏi request; Backend ghi phiên bản đang hiệu lực](./tasks/done/110-drop-policy-version-from-requests.md)                              | #267      |
-| 111 | [Admin dev cố định trên mọi máy và lệnh `db:sync`](./tasks/done/111-fixed-dev-admin-seed.md)                                                               | #269      |
-| 118 | [Chỉ gán Sản phẩm vào Danh mục lá](./tasks/done/118-category-tree-leaf-only.md)                                                                            | #280      |
-| 119 | [Chuyển mọi module sang bố cục thư mục của ADR 0024](./tasks/done/119-migrate-all-modules-to-plain-layout.md)                                              | #281      |
-| 120 | [Seed cây Danh mục mặc định](./tasks/done/120-default-category-tree-seed.md)                                                                               | #307      |
-| 121 | [Chuyển race test của Staff sang `test/system`](./tasks/done/121-staff-race-tests-to-system.md)                                                            | #289      |
-| 122 | [Danh sách, tìm kiếm và bộ lọc Storefront cho Phương thức bán (tách từ 80)](./tasks/done/122-storefront-offering-listing.md)                               | #325      |
-| 123 | [Dọn tầng và trùng lặp trong feature Product của Catalog](./tasks/done/123-catalog-product-layering-cleanup.md)                                            | #327      |
-| 124 | [Kiểm ô PASS của bảng traceability bằng script](./tasks/done/124-traceability-pass-check.md)                                                               | #331      |
+| #   | Nhiệm vụ                                                                                                                                                                    | PR        |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| 01  | [Mô hình bốn vai trò](./tasks/done/01-rename-roles.md)                                                                                                                      | #60       |
+| 02  | [Đăng nhập trả vai trò, quản lý nhân viên, lệnh tạo quản trị](./tasks/done/02-login-role-staff-cli.md)                                                                      | #60       |
+| 03  | [Trạng thái sản phẩm và lưu trữ](./tasks/done/03-product-status-archive.md)                                                                                                 | #60       |
+| 04  | [Kích cỡ, màu sắc và quy tắc biến thể](./tasks/done/04-sizes-colors-variants.md)                                                                                            | #60       |
+| 05  | [Danh mục nhiều cấp](./tasks/done/05-nested-categories.md)                                                                                                                  | #60       |
+| 06  | [Gộp chức năng danh mục và sản phẩm thành một mô-đun](./tasks/done/06-catalog-module.md)                                                                                    | #63       |
+| 07  | [Gộp `auth` và `staff` vào mô-đun định danh](./tasks/done/07-identity-module.md)                                                                                            | #65       |
+| 08  | [Tách `AuthService` theo từng nghiệp vụ](./tasks/done/08-identity-use-case-services.md)                                                                                     | #76       |
+| 09  | [Cổng phân quyền `@Authorize` ở `common/auth/`](./tasks/done/09-authorize-decorator.md)                                                                                     | #67       |
+| 10  | [Gom hạ tầng vào `infrastructure/`](./tasks/done/10-infrastructure-folder.md)                                                                                               | #68       |
+| 12  | [`identity/` theo cấu trúc phẳng](./tasks/done/12-identity-subfolders.md)                                                                                                   | #77       |
+| 13  | [`catalog/` theo cấu trúc phẳng](./tasks/done/13-catalog-subfolders.md)                                                                                                     | #75       |
+| 14  | [Phát hành hợp đồng OpenAPI theo phiên bản](./tasks/done/14-openapi-contract.md)                                                                                            | #80       |
+| 15  | [Lược đồ RBAC và chuyển đổi dữ liệu `ADMIN`/`STAFF`](./tasks/done/15-rbac-schema.md)                                                                                        | #81       |
+| 16  | [`PermissionsGuard` và `auth/me`](./tasks/done/16-permissions-guard.md)                                                                                                     | #82       |
+| 17  | [API quản lý vai trò và quyền](./tasks/done/17-access-admin-api.md)                                                                                                         | #83, #115 |
+| 18  | [Chi tiết tài khoản nội bộ kèm vai trò](./tasks/done/18-staff-detail-roles.md)                                                                                              | #85       |
+| 19  | [Tìm kiếm, sắp xếp, lọc giá Sản phẩm](./tasks/done/19-catalog-search-sort.md)                                                                                               | #86       |
+| 20  | [Tải ảnh sản phẩm lên Cloudinary](./tasks/done/20-product-image-upload.md)                                                                                                  | #87       |
+| 21  | [Slug sản phẩm, giới tính và lọc danh mục con](./tasks/done/21-product-slug-gender.md)                                                                                      | #90       |
+| 22  | [Giá khuyến mãi](./tasks/done/22-sale-prices.md)                                                                                                                            | #91       |
+| 23  | [Quản lý voucher](./tasks/done/23-vouchers.md)                                                                                                                              | #92       |
+| 24  | [Hoàn thiện hợp đồng danh mục cho CMS và cửa hàng](./tasks/done/24-category-content.md)                                                                                     | #98, #116 |
+| 26  | [Giỏ hàng Buyer và gộp giỏ](./tasks/done/26-buyer-cart.md)                                                                                                                  | #118      |
+| 27  | [Tồn kho và điều chỉnh Staff](./tasks/done/27-inventory-availability.md)                                                                                                    | #119      |
+| 28  | [Tính thử và đặt đơn COD](./tasks/done/28-cod-checkout.md)                                                                                                                  | #120      |
+| 30  | [Khách hàng xem đơn và huỷ đơn COD (gộp 31)](./tasks/done/30-buyer-orders-view-and-cod-cancel.md)                                                                           | #339      |
+| 37  | [Định danh và hồ sơ Khách hàng](./tasks/done/37-customer-identity-profile.md)                                                                                               | #117      |
+| 38  | [Viết tài liệu chuẩn kiến trúc module](./tasks/done/38-architecture-standard-docs.md)                                                                                       | #141      |
+| 39  | [Nền móng dùng chung cho kiến trúc mới](./tasks/done/39-shared-architecture-foundations.md)                                                                                 | #142      |
+| 40  | [Script sinh luật lint ranh giới](./tasks/done/40-lint-boundary-generator.md)                                                                                               | #143      |
+| 41  | [Chuyển module inventory sang kiến trúc chung](./tasks/done/41-migrate-inventory.md)                                                                                        | #144      |
+| 42  | [Chuyển module voucher sang kiến trúc chung](./tasks/done/42-migrate-voucher.md)                                                                                            | #146      |
+| 43  | [Chuyển feature catalog/category sang kiến trúc chung](./tasks/done/43-migrate-catalog-category.md)                                                                         | #153      |
+| 44  | [Chuyển catalog/product, product-option, pricing và tạo CatalogService](./tasks/done/44-migrate-catalog-product-option-pricing.md)                                          | #154      |
+| 45  | [Chuyển module cart sang kiến trúc chung](./tasks/done/45-migrate-cart.md)                                                                                                  | #159      |
+| 46  | [Chuyển module checkout sang kiến trúc chung](./tasks/done/46-migrate-checkout.md)                                                                                          | #155      |
+| 47  | [Chuyển identity/access và internal-account sang kiến trúc chung](./tasks/done/47-migrate-identity-access-internal-account.md)                                              | #160      |
+| 48  | [Chuyển identity/auth sang kiến trúc chung](./tasks/done/48-migrate-identity-auth.md)                                                                                       | #161      |
+| 49  | [Hoàn tất chuyển đổi kiến trúc](./tasks/done/49-finalize-architecture-migration.md)                                                                                         | #162      |
+| 50  | [Sửa race khi xác nhận phiếu kiểm kê](./tasks/done/50-fix-stock-count-confirm-race.md)                                                                                      | #145      |
+| 51  | [Movement khi trừ kho cho đơn, danh sách Tồn kho và lịch sử biến động (gộp 65, phần inventory của 73)](./tasks/done/51-order-stock-movements-and-inventory-history.md)      | #336      |
+| 52  | [Cập nhật thiết kế theo quy tắc sau giao hàng](./tasks/done/52-after-delivery-rules-design.md)                                                                              | #195      |
+| 53  | [Staff xử lý đơn COD cơ bản](./tasks/done/53-staff-cod-order-operations.md)                                                                                                 | #340      |
+| 55  | [Gia cố transaction đặt đơn: thứ tự khoá, khoá và đóng giỏ, sinh lại Mã đơn, bỏ import `PaymentModule` (gộp 87, 91, 92)](./tasks/done/55-checkout-transaction-hardening.md) | #338      |
+| 57  | [Lint chặn truy cập `users` ngoài `auth`/`user-profile` và `utils/` import cửa HTTP hoặc `data/` (gộp 109)](./tasks/done/57-lint-module-boundary-rules.md)                  | #290      |
+| 58  | [E2e chặn merge trong CI và báo cáo operation chưa có e2e](./tasks/done/58-e2e-ci-gate.md)                                                                                  | #190      |
+| 59  | [E2e cho Giỏ hàng](./tasks/done/59-cart-e2e.md)                                                                                                                             | #196      |
+| 60  | [E2e cho Giá khuyến mãi và Voucher ở Back-office](./tasks/done/60-sale-price-voucher-e2e.md)                                                                                | #197      |
+| 61  | [E2e HTTP cho Tồn kho](./tasks/done/61-inventory-http-e2e.md)                                                                                                               | #198      |
+| 62  | [E2e cho phần Định danh còn thiếu](./tasks/done/62-identity-e2e-gaps.md)                                                                                                    | #199      |
+| 63  | [E2e đồng thời và quote lỗi thời cho đặt đơn COD](./tasks/done/63-checkout-concurrency-e2e.md)                                                                              | #200      |
+| 64  | [E2e cho luồng ảnh Sản phẩm](./tasks/done/64-product-image-presign-e2e.md)                                                                                                  | #201      |
+| 66  | [Khai header `X-Cart-Session` trong API Contract](./tasks/done/66-cart-session-header-contract.md)                                                                          | #191      |
+| 67  | [`agents:check` chạy được trên checkout Windows không có symlink](./tasks/done/67-agents-check-windows.md)                                                                  | #194      |
+| 68  | [Chặn PR nâng dependency làm đổi API Contract ngoài ý muốn](./tasks/done/68-contract-change-from-dependency.md)                                                             | #193      |
+| 73  | [`addressId` không phải UUID trả 404 hoặc 400, không phải 500 (gộp 74; phần inventory chuyển sang 51)](./tasks/done/73-non-uuid-path-params.md)                             | #344      |
+| 75  | [Fingerprint của Tính thử không chứa số tồn](./tasks/done/75-quote-fingerprint-without-stock.md)                                                                            | #204      |
+| 76  | [Bỏ index cũ "một ảnh chính cho mỗi Sản phẩm" để mỗi màu có ảnh chính riêng](./tasks/done/76-drop-one-primary-per-product-index.md)                                         | #306      |
+| 77  | [E2e happy path cho 4 operation còn thiếu](./tasks/done/77-e2e-remaining-operations.md)                                                                                     | #205      |
+| 78  | [`npm test` đạt trên Windows](./tasks/done/78-windows-unit-tests.md)                                                                                                        | #210      |
+| 79  | [Loại trang phục, Phom, luật Giới tính và Bảng số đo (gộp 82)](./tasks/done/79-garment-type-fit-gender-size-charts.md)                                                      | #317      |
+| 80  | [Phương thức bán và điều kiện đăng bán (danh sách Storefront tách sang 122)](./tasks/done/80-product-offerings-publish-rule.md)                                             | #318      |
+| 81  | [Vải, Kiểu ve, Kiểu cổ](./tasks/done/81-fabrics-and-style-options.md)                                                                                                       | #323      |
+| 83  | [Bộ vest](./tasks/done/83-suits.md)                                                                                                                                         | #324      |
+| 85  | [Chuẩn hoá ADR và sửa tài liệu chính thống lệch với code](./tasks/done/85-docs-normalization.md)                                                                            | #227      |
+| 86  | [Đưa `Clock` port vào cho luật dựa trên thời gian](./tasks/done/86-clock-port.md)                                                                                           | #348      |
+| 88  | [Giữ hàng bằng bản ghi `inventory_reservations`, bỏ bộ đếm `reserved_quantity`](./tasks/done/88-inventory-reservation-rows.md)                                              | #346      |
+| 89  | [Audit back-office, Cấu hình vận hành và lịch sử thay đổi (gộp 113)](./tasks/done/89-back-office-audit-and-settings.md)                                                     | #341      |
+| 93  | [Tài liệu cấu hình, hợp đồng lỗi và request pipeline theo code hiện tại](./tasks/done/93-as-built-api-config-docs.md)                                                       | #229      |
+| 94  | [Thay RBAC tuỳ biến bằng hai Vai trò cố định](./tasks/done/94-two-fixed-roles.md)                                                                                           | #249      |
+| 95  | [Bỏ khoá Tài khoản sau nhiều lần đăng nhập sai](./tasks/done/95-drop-login-lockout.md)                                                                                      | #248      |
+| 96  | [Token email và cơ chế đặt mật khẩu dùng chung](./tasks/done/96-shared-email-tokens-and-set-password.md)                                                                    | #251      |
+| 97  | [Mời Quản lý shop bằng Lời mời](./tasks/done/97-staff-invitations.md)                                                                                                       | #265      |
+| 98  | [Google kích hoạt Khách hàng và bổ sung đồng ý còn thiếu](./tasks/done/98-google-login-links-pending-account.md)                                                            | #259      |
+| 100 | [`/me` dùng chung, đổi mật khẩu và thu hồi phiên](./tasks/done/100-me-for-every-account.md)                                                                                 | #266      |
+| 99  | [Từ chối sai loại Tài khoản lúc đăng nhập bằng `X-Client-Surface`](./tasks/done/99-client-surface-header.md)                                                                | #247      |
+| 101 | [Xem và khoá Khách hàng ở back-office](./tasks/done/101-back-office-customers.md)                                                                                           | #285      |
+| 102 | [Chuyển luật của repo sang kiểm tra bằng máy cho mọi agent](./tasks/done/102-machine-enforced-agent-rules.md)                                                               | #233      |
+| 103 | [Đăng ký, kích hoạt và bằng chứng đồng ý](./tasks/done/103-signup-activation-and-consent.md)                                                                                | #252      |
+| 105 | [Bỏ giỏ và checkout cho Khách vãng lai theo ADR 0027, sửa hai lỗi còn lại của giỏ (gộp 70, 72)](./tasks/done/105-remove-guest-checkout.md)                                  | #334      |
+| 107 | [Rate limit dùng store Redis chung cho mọi instance](./tasks/done/107-shared-rate-limit-store.md)                                                                           | #283      |
+| 108 | [Typecheck không dùng `.d.ts` cũ trong `dist/` khi file nguồn đã xoá](./tasks/done/108-typecheck-ignores-stale-dist.md)                                                     | #263      |
+| 110 | [Bỏ `policyVersion` khỏi request; Backend ghi phiên bản đang hiệu lực](./tasks/done/110-drop-policy-version-from-requests.md)                                               | #267      |
+| 111 | [Admin dev cố định trên mọi máy và lệnh `db:sync`](./tasks/done/111-fixed-dev-admin-seed.md)                                                                                | #269      |
+| 112 | [Hoàn thiện lựa chọn email marketing](./tasks/done/112-marketing-consent-management.md)                                                                                     | #345      |
+| 116 | [Ghi lịch sử truy cập dữ liệu cá nhân](./tasks/done/116-personal-data-access-logs.md)                                                                                       | #342      |
+| 118 | [Chỉ gán Sản phẩm vào Danh mục lá](./tasks/done/118-category-tree-leaf-only.md)                                                                                             | #280      |
+| 119 | [Chuyển mọi module sang bố cục thư mục của ADR 0024](./tasks/done/119-migrate-all-modules-to-plain-layout.md)                                                               | #281      |
+| 120 | [Seed cây Danh mục mặc định](./tasks/done/120-default-category-tree-seed.md)                                                                                                | #307      |
+| 121 | [Chuyển race test của Staff sang `test/system`](./tasks/done/121-staff-race-tests-to-system.md)                                                                             | #289      |
+| 122 | [Danh sách, tìm kiếm và bộ lọc Storefront cho Phương thức bán (tách từ 80)](./tasks/done/122-storefront-offering-listing.md)                                                | #325      |
+| 123 | [Dọn tầng và trùng lặp trong feature Product của Catalog](./tasks/done/123-catalog-product-layering-cleanup.md)                                                             | #327      |
+| 124 | [Kiểm ô PASS của bảng traceability bằng script](./tasks/done/124-traceability-pass-check.md)                                                                                | #331      |
 
 Ghi chú:
 
 - Nhiệm vụ 17 hoàn tất qua hai PR: #83 hợp nhất phần API RBAC, #115 hợp nhất closure tài liệu và guard CLI ngăn tạo Admin thứ hai active.
 - Nhiệm vụ 24 hoàn tất phần BE: ticket 01–03 về locale, backfill và biên tập bản dịch (PR #98, closure tài liệu #116). Danh sách ticket nằm trong [issues của nhiệm vụ](./tasks/done/24-category-content.md#issue). Phần cập nhật CMS/cửa hàng và triển khai chuyển đổi dữ liệu/bản dịch cần kế hoạch riêng, chưa tính vào nhiệm vụ này.
-- Nhiệm vụ 25 là nhiệm vụ cha/điều phối của 26–37, không có PR triển khai riêng. Chỉ chuyển sang `tasks/done/` khi 26–37 đã `done` và kiểm thử end-to-end tổng thể trong spec đã đạt.
+- Nhiệm vụ 25 là nhiệm vụ cha/điều phối của 26–37, 53, 105, 106, 125 và 126, không có PR triển khai riêng. Chỉ chuyển sang `tasks/done/` khi các nhiệm vụ đó đã `done` và kiểm thử end-to-end tổng thể trong spec đã đạt.
 - Nhiệm vụ 28 là một vertical slice độc lập: quote nhận danh sách dòng trực tiếp; tích hợp Cart (26), GHN (32) và cấu hình vận hành là phần mở rộng.
 
 ## Thứ tự thực hiện
 
-Cập nhật ngày 2026-12-21. Phase là nhóm thứ tự trong repo này. Trạng thái chỉ ghi trong frontmatter của file Ticket. Agent chạy song song tối đa năm worktree. Lát cắt COD đi theo [map quyết định](./initiatives/five-day-cod-slice/map.md); 29 tạm dừng theo map đó; 102 đã xong (PR #233).
+Cập nhật ngày 2026-12-23. Phase là nhóm thứ tự trong repo này. Trạng thái chỉ ghi trong frontmatter của file Ticket. Agent chạy song song tối đa năm worktree. Lát cắt COD và chuỗi COD tiếp theo đi theo [map quyết định](./initiatives/five-day-cod-slice/map.md); 29 tạm dừng tới sau chuỗi COD theo map đó; 102 đã xong (PR #233).
 
 **Phase 0 (Foundation): đã xong** (52, 57, 58–64, 66–68).
 
-**Phase 1:** [51 movement khi trừ kho, danh sách Tồn kho và lịch sử biến động](./tasks/done/51-order-stock-movements-and-inventory-history.md); [55 gia cố transaction đặt đơn](./tasks/done/55-checkout-transaction-hardening.md); [73 `addressId` không phải UUID](./tasks/done/73-non-uuid-path-params.md).
+**Phase 1: đã xong:** [51 movement khi trừ kho, danh sách Tồn kho và lịch sử biến động](./tasks/done/51-order-stock-movements-and-inventory-history.md) (PR #336); [55 gia cố transaction đặt đơn](./tasks/done/55-checkout-transaction-hardening.md) (PR #338); [73 `addressId` không phải UUID](./tasks/done/73-non-uuid-path-params.md) (PR #344).
 
-**Phase 2:** [30 Khách hàng xem đơn và huỷ đơn COD](./tasks/done/30-buyer-orders-view-and-cod-cancel.md) sau 51; [53 Staff xử lý đơn COD](./tasks/done/53-staff-cod-order-operations.md) sau 51.
+**Phase 2: đã xong:** [30 Khách hàng xem đơn và huỷ đơn COD](./tasks/done/30-buyer-orders-view-and-cod-cancel.md) (PR #339); [53 Staff xử lý đơn COD](./tasks/done/53-staff-cod-order-operations.md) (PR #340). Sau lát cắt: 89 (PR #341), 116 (PR #342), 112 (PR #345), 88 (PR #346), 86 (PR #348).
 
 **Phase 2, Hàng có sẵn và May đo** ([map quyết định](./initiatives/product-offerings/map.md)): [79 kèm Bảng số đo](./tasks/done/79-garment-type-fit-gender-size-charts.md) (xong, PR #317) → [80](./tasks/done/80-product-offerings-publish-rule.md) (xong, PR #318; Breaking Change, Contract Version `openapi-v0.16.0`; CMS và Storefront tự nâng bản pin) → [81](./tasks/done/81-fabrics-and-style-options.md) (xong, PR #323; Breaking Change ở chi tiết Sản phẩm) → [83](./tasks/done/83-suits.md) (xong, PR #324) → [122 danh sách Storefront](./tasks/done/122-storefront-offering-listing.md) (xong, PR #325; tách từ 80). [123 dọn tầng feature Product](./tasks/done/123-catalog-product-layering-cleanup.md) (xong, PR #327).
 
@@ -240,7 +242,11 @@ Cập nhật ngày 2026-12-21. Phase là nhóm thứ tự trong repo này. Trạ
 5. **Merge khác với triển khai.** 94, 99, 103, 98, 97, 100 phá tương thích. CMS và Storefront là client bên ngoài, pin Contract Version; Backend chỉ triển khai khi chủ các client đó báo sẵn sàng với Contract Version cuối của loạt. PR trung gian được giữ handler/bảng cũ để kiểm thử, nhưng không chạy migration hay triển khai riêng. Bản cuối gỡ route cũ, không giữ hai bộ API.
 6. **Điều kiện phát hành:** kiểm Contract Version cuối, header, `/me`, path `/set-password`, checkbox/`consent_required`, `PRIVACY_POLICY_VERSION` khớp nội dung chính sách đang hiển thị, CORS/cookie; thử E2E liên repo. Sao lưu/thử khôi phục trước chuyển đổi; dừng phục vụ Auth cũ khi chạy migration/chuyển ứng dụng; chỉ mở lại sau smoke test các luồng đăng nhập/kích hoạt/Google/đổi mật khẩu và thu hồi phiên. 101 chỉ thêm route nhưng vẫn thuộc bản Auth hoàn chỉnh. Kế hoạch này không tự cho phép chạy migration, deploy hay ghi GitHub.
 
-**Phase 3–5:** 29, 32–36 và 106 theo `blocked-by`. 25 đóng sau cùng, khi 26–37 đã `done` và kiểm thử end-to-end tổng thể đạt.
+**Phase 3 (chuỗi COD, chốt 2026-12-23):** [125 outbox](./tasks/todo/125-transactional-outbox.md) ∥ [126 Khoản thu COD](./tasks/todo/126-cod-receivables.md) → [32 GHN](./tasks/todo/32-ghn-fulfillment.md) → [33 Staff xử lý đơn](./tasks/todo/33-staff-order-operations.md) → [34 Đổi trả và Hoàn tiền](./tasks/todo/34-returns-refunds.md) → [35 email](./tasks/todo/35-order-notifications.md) ∥ [114 xoá dữ liệu](./tasks/todo/114-data-erasure-requests.md) ∥ [117 báo cáo kế toán](./tasks/todo/117-accounting-reports-exports.md).
+
+**Phase 4 (thanh toán online):** [29](./tasks/todo/29-online-payment/spec.md) sau 35, rồi [106](./tasks/todo/106-buyer-cancellation-online.md).
+
+**Phase 5:** 36 đóng khi 114 và 117 xong. 25 đóng sau cùng, khi 26–37, 53, 105, 106, 125 và 126 đã `done` và kiểm thử end-to-end tổng thể đạt.
 
 ### Không làm (`tasks/wontfix/`)
 

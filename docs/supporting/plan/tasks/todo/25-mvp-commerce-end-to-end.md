@@ -18,6 +18,8 @@ blocked-by:
   - 53-staff-cod-order-operations
   - 105-remove-guest-checkout
   - 106-buyer-cancellation-online
+  - 125-transactional-outbox
+  - 126-cod-receivables
 ---
 
 # MVP thương mại end-to-end
@@ -26,9 +28,9 @@ blocked-by:
 
 ### Vai trò và tiêu chí hoàn thành
 
-Đây là nhiệm vụ cha/điều phối, không phải một lát cắt triển khai độc lập. Các câu chuyện người dùng và quyết định bên dưới mô tả mục tiêu MVP chung; nhiệm vụ 26–37, 53, 105 và 106 sở hữu việc triển khai và tiêu chí nghiệm thu cụ thể. Không tạo một PR triển khai riêng cho nhiệm vụ 25.
+Đây là nhiệm vụ cha/điều phối, không phải một lát cắt triển khai độc lập. Các câu chuyện người dùng và quyết định bên dưới mô tả mục tiêu MVP chung; nhiệm vụ 26–37, 53, 105, 106, 125 và 126 sở hữu việc triển khai và tiêu chí nghiệm thu cụ thể. Không tạo một PR triển khai riêng cho nhiệm vụ 25.
 
-Chỉ đánh dấu nhiệm vụ này hoàn tất khi các nhiệm vụ con 26–37, 53, 105 và 106 đã hoàn tất, các kiểm thử end-to-end tổng thể nêu trong phần Testing Decisions đã đạt, và mọi khoảng trống trong phạm vi MVP đã được xử lý bằng nhiệm vụ con có tiêu chí nghiệm thu và phụ thuộc rõ ràng.
+Chỉ đánh dấu nhiệm vụ này hoàn tất khi các nhiệm vụ con 26–37, 53, 105, 106, 125 và 126 đã hoàn tất, các kiểm thử end-to-end tổng thể nêu trong phần Testing Decisions đã đạt, và mọi khoảng trống trong phạm vi MVP đã được xử lý bằng nhiệm vụ con có tiêu chí nghiệm thu và phụ thuộc rõ ràng.
 
 > Ghi chú 2026-12-12: [ADR 0027](../../../../canonical/adr/0027-customer-account-required-to-buy.md) bắt buộc có Tài khoản Khách hàng cho đơn mới. Các user story về Khách vãng lai (1, 5, 7, 31, 32, 33, 39) được giữ số để không vỡ tham chiếu nhưng đánh dấu bỏ; "Guest or Customer" đọc là Khách hàng. [Ticket 105](../done/105-remove-guest-checkout.md) gỡ phần vãng lai trong code; Đơn hàng lịch sử chưa gắn Tài khoản được giữ nguyên và yêu cầu hỗ trợ ẩn danh theo CMP-05.9 / [Ticket 114 (gộp 115)](114-data-erasure-requests.md). Phần huỷ đơn online của Ticket 31 tách sang [Ticket 106](106-buyer-cancellation-online.md). Trạng thái lát cắt COD hiện tại: [map](../../initiatives/five-day-cod-slice/map.md).
 

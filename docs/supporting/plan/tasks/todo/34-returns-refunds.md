@@ -2,9 +2,9 @@
 status: todo
 pr:
 blocked-by:
-  - 29-online-payment
   - 33-staff-order-operations
   - 52-after-delivery-rules-design
+  - 126-cod-receivables
 ---
 
 # Hoàn hàng, Đổi trả và Hoàn tiền
@@ -13,7 +13,9 @@ blocked-by:
 
 **What to build:** Staff có thể xử lý hàng hoàn về, Đổi trả theo từng dòng và ghi nhận Hoàn tiền thủ công mà không vượt số tiền đã nhận hoặc nhập kho trùng.
 
-**Blocked by:** 29-online-payment, 33-staff-order-operations, 52-after-delivery-rules-design
+**Blocked by:** 33-staff-order-operations, 52-after-delivery-rules-design, 126-cod-receivables
+
+> Sửa 2026-12-23 ([map COD](../../initiatives/five-day-cod-slice/map.md), quyết định 17 và 19): bỏ phụ thuộc 29 và giữ nguyên phạm vi. Bảng `payments` đã có từ phần 01 của Ticket 29 (PR #156); nhánh Hoàn tiền cho Thanh toán online được kiểm thử bằng dòng `payments` seed sẵn. Ticket này tạo bảng `refunds`; Khoản thu COD (`cod_collections`) lấy từ Ticket 126.
 
 Thiết kế: [refunds-returns.md](../../../../canonical/architecture/modules/refunds-returns.md), [11-database.md mục 4.8](../../../../canonical/architecture/11-database.md#48-refunds-returns).
 
