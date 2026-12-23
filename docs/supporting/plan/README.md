@@ -73,14 +73,14 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 | #   | Nhiệm vụ                                                                                                    | Trạng thái                 | Phụ thuộc                                                                                                                                              |
 | --- | ----------------------------------------------------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 33  | [Nghiệp vụ Staff xử lý đơn](./tasks/todo/33-staff-order-operations.md)                                      | todo                       | 27-inventory-availability, 41-migrate-inventory, 32-ghn-fulfillment, 94-two-fixed-roles, 52-after-delivery-rules-design, 53-staff-cod-order-operations |
-| 106 | [Huỷ đơn online của Khách hàng và Staff, nghĩa vụ hoàn tiền](./tasks/todo/106-buyer-cancellation-online.md) | todo (tạm dừng tới sau 29) | 29-online-payment, 30-buyer-orders-view-and-cod-cancel                                                                                                 |
+| 106 | [Huỷ đơn online (Khách hàng và Staff) và nghĩa vụ hoàn tiền](./tasks/todo/106-buyer-cancellation-online.md) | todo (tạm dừng tới sau 29) | 29-online-payment, 30-buyer-orders-view-and-cod-cancel                                                                                                 |
 
 #### `payment`
 
-| #   | Nhiệm vụ                                                                                | Trạng thái                                                                                                                   | Phụ thuộc                                                    |
-| --- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| 29  | [Thanh toán online và đối soát](./tasks/todo/29-online-payment/spec.md)                 | todo (tạm dừng tới sau chuỗi COD theo [map COD](./initiatives/five-day-cod-slice/map.md) mục 16; phần 01 đã merge ở PR #156) | 28-cod-checkout, 46-migrate-checkout, 35-order-notifications |
-| 126 | [Ghi Khoản thu COD khi đặt đơn và huỷ khi huỷ đơn](./tasks/todo/126-cod-receivables.md) | todo                                                                                                                         | —                                                            |
+| #   | Nhiệm vụ                                                                                | Trạng thái                                                                                                            | Phụ thuộc                                                    |
+| --- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| 29  | [Thanh toán online và đối soát](./tasks/todo/29-online-payment/spec.md)                 | todo (tạm dừng tới sau 35 theo [map COD](./initiatives/five-day-cod-slice/map.md) mục 16; phần 01 đã merge ở PR #156) | 28-cod-checkout, 46-migrate-checkout, 35-order-notifications |
+| 126 | [Ghi Khoản thu COD khi đặt đơn và huỷ khi huỷ đơn](./tasks/todo/126-cod-receivables.md) | todo                                                                                                                  | —                                                            |
 
 #### `fulfillment`
 
@@ -223,7 +223,7 @@ Ghi chú:
 
 ## Thứ tự thực hiện
 
-Cập nhật ngày 2026-12-23. Phase là nhóm thứ tự trong repo này. Trạng thái chỉ ghi trong frontmatter của file Ticket. Agent chạy song song tối đa năm worktree. Lát cắt COD và chuỗi COD tiếp theo đi theo [map quyết định](./initiatives/five-day-cod-slice/map.md); 29 tạm dừng tới sau chuỗi COD theo map đó; 102 đã xong (PR #233).
+Cập nhật ngày 2026-12-23. Phase là nhóm thứ tự trong repo này. Trạng thái chỉ ghi trong frontmatter của file Ticket. Agent chạy song song tối đa năm worktree. Lát cắt COD và chuỗi COD tiếp theo đi theo [map quyết định](./initiatives/five-day-cod-slice/map.md); 29 tạm dừng tới sau 35 theo map đó; 102 đã xong (PR #233).
 
 **Phase 0 (Foundation): đã xong** (52, 57, 58–64, 66–68).
 

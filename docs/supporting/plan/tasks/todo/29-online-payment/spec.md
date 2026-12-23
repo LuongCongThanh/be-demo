@@ -13,7 +13,7 @@ blocked-by:
 
 **Blocked by:** 28-cod-checkout, 46-migrate-checkout, 35-order-notifications
 
-> Sửa 2026-12-23 ([map COD](../../../initiatives/five-day-cod-slice/map.md), quyết định 16 và 17): làm sau chuỗi COD. Nhận ba mục email từ [Ticket 35](../35-order-notifications.md) (thanh toán thành công, không gửi email cho đơn online chưa thanh toán, khoản thanh toán bất ngờ) vào phần 02. Bảng `order_flags` và `refunds` khi đó đã có từ Ticket 32 và 34, outbox từ Ticket 125.
+> Sửa 2026-12-23 ([map COD](../../../initiatives/five-day-cod-slice/map.md), quyết định 16, 17 và 20): làm sau Ticket 35 (chờ 35 qua `blocked-by`; không chờ 114, 117). Nhận ba mục email từ [Ticket 35](../35-order-notifications.md) (thanh toán thành công, không gửi email cho đơn online chưa thanh toán, khoản thanh toán bất ngờ) vào phần 02. Bảng `order_flags` và `refunds` khi đó đã có từ Ticket 32 và 34, outbox từ Ticket 125.
 
 **Triển khai:** ba phần tuần tự, xem [issues/](./issues/README.md).
 

@@ -24,7 +24,7 @@ Cross-repo blocked by: —
 - [ ] Tiến trình worker riêng (`src/worker.ts`), không chạy dispatcher trong tiến trình API.
 - [ ] Xoá dòng `done` sau 90 ngày (business/06 mục 5).
 - [ ] Kiểm thử: ghi outbox rollback cùng transaction, dispatch, consumer lỗi rồi retry, hết retry sang `failed`, dòng kẹt `enqueued` được enqueue lại, chạy lại không lặp tác dụng phụ.
-- [ ] Cập nhật `01-system.md`, `04-data-flows.md`, `08-operations.md` (chỉ số outbox, tiến trình worker), `12-configuration.md` (biến mới) và mục trạng thái triển khai của ADR 0003, ADR 0007 theo code.
+- [ ] Cập nhật `01-system.md`, `04-data-flows.md`, `11-database.md` (bỏ `outbox_events` khỏi danh sách chưa có), `08-operations.md` (chỉ số outbox, tiến trình worker), `12-configuration.md` (biến mới) và mục trạng thái triển khai của ADR 0003, ADR 0007 theo code.
 
 **Ngoài phạm vi.** Consumer nghiệp vụ cụ thể (tạo Vận đơn: Ticket 32; email: Ticket 35; sự kiện thanh toán: Ticket 29). Chuyển email xác thực Tài khoản đang gửi đồng bộ qua `infrastructure/mail` sang outbox.
 
