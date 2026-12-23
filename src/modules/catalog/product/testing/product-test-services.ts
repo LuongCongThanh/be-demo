@@ -1,3 +1,4 @@
+import { FakeClock } from '#src/infrastructure/clock/testing/fake-clock.js';
 import { InMemoryAuditLog } from '#src/infrastructure/audit/testing/in-memory-audit-log.js';
 import { ImageStorage } from '#src/infrastructure/storage/storage.port.js';
 import { fakeTransactionContext, type TransactionalPrismaMock } from '#src/infrastructure/database/testing/fake-transaction-context.js';
@@ -83,10 +84,22 @@ export function productTestServices(prisma: PrismaMock, storage: Partial<ImageSt
   const stats = new ReadyToWearStatsService(inventory);
   const suits = new AdminSuitService(products, new PrismaSuitComponentRepository(txHost), transactionRunner, publishState, audit);
   const services = {
-    product: new ProductService(storefront, pricing, stats, productFabrics, styles, new StorefrontSuitService(storefront, inventory)),
-    admin: new AdminProductService(products, categories, transactionRunner, stats, suits, publishState, audit),
-    variants: new AdminProductVariantService(products, options, pricing, inventory, transactionRunner, suits, publishState, audit),
+    product: new ProductService(
+      storefront,
+      pricing,
+      stats,
+      productFabrics,
+      styles,
+      new StorefrontSuitService(storefront, inventory),
+      new FakeClock(),
+    ),
+    admin: new AdminProductService(products, categories, transactionRunner, stats, suits, publishState, audit, new FakeClock()),
+    variants: new AdminProductVariantService(products, options, pricing, inventory, transactionRunner, suits, publishState, audit, new FakeClock()),
     images: new AdminProductImageService(new PrismaProductImageRepository(txHost), products, options, imageStorage, transactionRunner, audit),
   };
-  return { ...productResponseServices(services, imageStorage), list: new StorefrontProductListService(storefront, imageStorage, inventory), audit };
+  return {
+    ...productResponseServices(services, imageStorage),
+    list: new StorefrontProductListService(storefront, imageStorage, inventory, new FakeClock()),
+    audit,
+  };
 }

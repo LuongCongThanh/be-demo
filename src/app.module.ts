@@ -8,6 +8,7 @@ import { RateLimitGuard } from '#src/infrastructure/rate-limit/rate-limit.guard.
 import { createClsModule } from '#src/infrastructure/database/cls.config.js';
 import { IdempotencyModule } from '#src/infrastructure/idempotency/idempotency.module.js';
 import { PrismaModule } from '#src/infrastructure/database/prisma.module.js';
+import { ClockModule } from '#src/infrastructure/clock/clock.module.js';
 import { AuthModule } from '#src/modules/auth/auth.module.js';
 import { UserProfileModule } from '#src/modules/user-profile/user-profile.module.js';
 import { HealthModule } from '#src/infrastructure/observability/health/health.module.js';
@@ -40,6 +41,7 @@ import { CheckoutSettingsModule } from '#src/composition/checkout-settings.modul
     // `RequestContext` dùng AsyncLocalStorage riêng, độc lập với CLS.
     createClsModule({ mountMiddleware: true }),
     PrismaModule,
+    ClockModule,
     IdempotencyModule,
     AuthModule,
     UserProfileModule,

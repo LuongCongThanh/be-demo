@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConflictError, InvalidInputError, NotFoundError } from '#src/common/errors/business-errors.js';
+import { FakeClock } from '#src/infrastructure/clock/testing/fake-clock.js';
 import { PaymentService } from '#src/modules/payment/services/payment.service.js';
 import type { PaymentGatewayClient } from '#src/modules/payment/services/contracts/payment-gateway.port.js';
 import type { PaymentRepository } from '#src/modules/payment/services/contracts/payment.repository.js';
@@ -33,12 +34,12 @@ describe('PaymentService', () => {
     markNotificationProcessed: vi.fn(),
   };
   const gateways = { createPaymentLink: vi.fn(), verifyNotification: vi.fn(), queryPayment: vi.fn() };
-  const service = new PaymentService(payments as unknown as PaymentRepository, gateways as unknown as PaymentGatewayClient);
+  const clock = new FakeClock();
+  const service = new PaymentService(payments as unknown as PaymentRepository, gateways as unknown as PaymentGatewayClient, clock);
 
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date('2026-11-29T10:01:00.000Z'));
+    clock.set(new Date('2026-11-29T10:01:00.000Z'));
   });
 
   describe('startAttempt', () => {
@@ -61,15 +62,29 @@ describe('PaymentService', () => {
       expect(first).not.toBe(second);
     });
 
-    it('refuses a new attempt from minute seven after placement', async () => {
-      vi.setSystemTime(new Date('2026-11-29T10:07:00.000Z'));
+    it('TC-CLOCK-007: a payment attempt is accepted at 6:59.999 and refused at 7:00 after placement', async () => {
+      clock.set(new Date('2026-11-29T10:06:59.999Z'));
+      await expect(service.startAttempt(order, 'VNPAY')).resolves.toMatchObject({ status: 'PENDING' });
 
+      clock.advance(1);
       await expect(service.startAttempt(order, 'VNPAY')).rejects.toThrow(ConflictError);
-      expect(payments.create).not.toHaveBeenCalled();
+      expect(payments.create).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('issueLink', () => {
+    it('TC-CLOCK-008: a payment link is issued 1 ms before minute 10 and refused at minute 10', async () => {
+      payments.findById.mockResolvedValue(payment());
+      gateways.createPaymentLink.mockResolvedValue('https://sandbox.vnpayment.vn/pay?x=1');
+
+      clock.set(new Date('2026-11-29T10:09:59.999Z'));
+      await expect(service.issueLink('payment-1', order.orderNumber, '1.1.1.1')).resolves.toMatchObject({ paymentId: 'payment-1' });
+
+      clock.advance(1);
+      await expect(service.issueLink('payment-1', order.orderNumber, '1.1.1.1')).rejects.toThrow('Payment link has expired');
+      expect(gateways.createPaymentLink).toHaveBeenCalledTimes(1);
+    });
+
     it('asks the gateway for a link with the attempt creation time and shared expiry, then saves it', async () => {
       payments.findById.mockResolvedValue(payment());
       gateways.createPaymentLink.mockResolvedValue('https://sandbox.vnpayment.vn/pay?x=1');
@@ -108,7 +123,7 @@ describe('PaymentService', () => {
       payments.findById.mockResolvedValueOnce(payment({ ...saved, status: 'SUCCEEDED' }));
       await expect(service.issueLink('payment-1', order.orderNumber, '1.1.1.1')).rejects.toThrow(ConflictError);
 
-      vi.setSystemTime(new Date('2026-11-29T10:10:00.000Z'));
+      clock.set(new Date('2026-11-29T10:10:00.000Z'));
       payments.findById.mockResolvedValueOnce(payment(saved));
       await expect(service.issueLink('payment-1', order.orderNumber, '1.1.1.1')).rejects.toThrow(ConflictError);
     });
@@ -120,7 +135,7 @@ describe('PaymentService', () => {
       payments.findById.mockResolvedValueOnce(payment({ status: 'FAILED' }));
       await expect(service.issueLink('payment-1', order.orderNumber, '1.1.1.1')).rejects.toThrow(ConflictError);
 
-      vi.setSystemTime(new Date('2026-11-29T10:10:00.000Z'));
+      clock.set(new Date('2026-11-29T10:10:00.000Z'));
       payments.findById.mockResolvedValueOnce(payment());
       await expect(service.issueLink('payment-1', order.orderNumber, '1.1.1.1')).rejects.toThrow(ConflictError);
       expect(gateways.createPaymentLink).not.toHaveBeenCalled();

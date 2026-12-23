@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Clock } from '#src/infrastructure/clock/clock.port.js';
 import { NotFoundError } from '#src/common/errors/business-errors.js';
 import { paginate, Paginated } from '#src/common/pagination/paginate.js';
 import { PricingService } from '#src/modules/catalog/pricing/services/pricing.service.js';
@@ -32,6 +33,7 @@ export class ProductService {
     private readonly productFabrics: AdminProductFabricService,
     private readonly styles: StyleOptionService,
     private readonly suits: StorefrontSuitService,
+    private readonly clock: Clock,
   ) {}
 
   /** BR-CAT-20.5 cho feature fabric: gọi trong giao dịch, sau khi Vải đã ghi ẩn; xem `AdminProductFabricService`. */
@@ -96,7 +98,7 @@ export class ProductService {
   private async withEffectivePrices(variants: VariantWithOptions[]): Promise<PricedVariant[]> {
     const active = await this.pricing.findActiveSalePrices(
       variants.map((v) => v.id),
-      new Date(),
+      this.clock.now(),
     );
     return variants.map((variant) => {
       const sale = active.get(variant.id);

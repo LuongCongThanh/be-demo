@@ -48,7 +48,7 @@ Test chạm bộ đếm: `inventory/application/admin-inventory.service.spec.ts`
   - `releaseReservations(orderId, reason)`: `active → released` hoặc `active → expired`, có điều kiện `status = 'active'`.
   - Hai bên (thanh toán và hết hạn) chỉ một bên thắng nhờ điều kiện `status = 'active'` trên cùng dòng.
 - Bỏ `inventory.reserved_quantity`, `inventory_movements.before_reserved`, `after_reserved` bằng migration. `GET /admin/inventory/:variantId` giữ trường `reservedQuantity`, tính từ tổng Giữ hàng `active` còn hạn.
-- `expires_at` do caller truyền vào. Nếu [Ticket 86](../todo/86-clock-port.md) đã merge, caller tính bằng `Clock`.
+- `expires_at` do caller truyền vào. Nếu [Ticket 86](86-clock-port.md) đã merge, caller tính bằng `Clock`.
 
 ### Việc cần làm
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { FakeClock } from '#src/infrastructure/clock/testing/fake-clock.js';
 import { ConflictError, NotFoundError } from '#src/common/errors/business-errors.js';
 import { AccountLifecycleService } from '#src/modules/auth/services/account/account-lifecycle.service.js';
 import {
@@ -16,7 +17,15 @@ function setup() {
   const refreshTokens = new InMemoryRefreshTokens();
   const emailTokens = new InMemoryEmailTokens();
   const mailer = new RecordingMailer();
-  const service = new AccountLifecycleService(accounts, disablements, refreshTokens, emailTokens, mailer, new PassThroughTransactionRunner());
+  const service = new AccountLifecycleService(
+    accounts,
+    disablements,
+    refreshTokens,
+    emailTokens,
+    mailer,
+    new PassThroughTransactionRunner(),
+    new FakeClock(),
+  );
   return { service, accounts, disablements, refreshTokens, emailTokens, mailer };
 }
 

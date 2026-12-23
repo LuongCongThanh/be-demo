@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ConflictError, NotFoundError } from '#src/common/errors/business-errors.js';
+import { Clock } from '#src/infrastructure/clock/clock.port.js';
 import { PaymentGatewayClient } from '#src/modules/payment/services/contracts/payment-gateway.port.js';
 import { PaymentRepository } from '#src/modules/payment/services/contracts/payment.repository.js';
 import { canStartAttempt, newGatewayTxnRef, paymentLinkExpiresAt } from '#src/modules/payment/models/payment-window.js';
@@ -22,14 +23,15 @@ export class PaymentService {
   constructor(
     private readonly payments: PaymentRepository,
     private readonly gateways: PaymentGatewayClient,
+    private readonly clock: Clock,
   ) {}
 
   /**
    * Ghi một lần thử `PENDING` cho Đơn hàng (chưa gọi Cổng). Mọi lần thử hết hạn cùng lúc, 10 phút sau khi
    * đặt đơn; từ phút thứ 7 ném `ConflictError`. Checkout kiểm Đơn còn `PENDING_PAYMENT` trước khi gọi.
    */
-  async startAttempt(order: PayableOrder, gateway: PaymentGatewayName, now = new Date()): Promise<Payment> {
-    if (!canStartAttempt(order.placedAt, now)) {
+  async startAttempt(order: PayableOrder, gateway: PaymentGatewayName): Promise<Payment> {
+    if (!canStartAttempt(order.placedAt, this.clock.now())) {
       throw new ConflictError('Payment attempts for this order are closed; the payment window has ended');
     }
     return this.payments.create({
@@ -45,11 +47,11 @@ export class PaymentService {
    * Lấy link thanh toán của lần thử, gọi Cổng nếu chưa có. Gọi lại (retry sau timeout) dùng cùng mã giao
    * dịch và trả lại link đã lưu, không sinh lần thử mới.
    */
-  async issueLink(paymentId: string, orderNumber: string, clientIp: string, now = new Date()): Promise<PaymentLink> {
+  async issueLink(paymentId: string, orderNumber: string, clientIp: string): Promise<PaymentLink> {
     const payment = await this.payments.findById(paymentId);
     if (!payment) throw new NotFoundError('Payment attempt not found');
     if (payment.status !== PaymentStatus.PENDING) throw new ConflictError('Payment attempt is no longer pending');
-    if (now >= payment.paymentUrlExpiresAt) throw new ConflictError('Payment link has expired');
+    if (this.clock.now() >= payment.paymentUrlExpiresAt) throw new ConflictError('Payment link has expired');
     if (payment.paymentUrl) return toLink(payment, payment.paymentUrl);
 
     const paymentUrl = await this.gateways.createPaymentLink(payment.gateway, {
@@ -84,8 +86,8 @@ export class PaymentService {
   }
 
   /** Đánh dấu thông báo đã áp dụng xong; gọi trong cùng giao dịch với tác động nghiệp vụ. */
-  async markNotificationProcessed(notificationId: string, now = new Date()): Promise<void> {
-    await this.payments.markNotificationProcessed(notificationId, now);
+  async markNotificationProcessed(notificationId: string): Promise<void> {
+    await this.payments.markNotificationProcessed(notificationId, this.clock.now());
   }
 }
 

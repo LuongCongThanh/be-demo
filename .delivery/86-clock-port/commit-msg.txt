@@ -1,0 +1,21 @@
+refactor(clock): read business time through a Clock port (86)
+
+- Clock port with SystemClock (global ClockModule) and FakeClock for tests in
+  src/infrastructure/clock/ [AC01]
+- Every services/ file of src/modules takes Clock by DI; models/ take now as a parameter;
+  the order number adapter reads Clock; PaymentService drops its now parameters [AC02]
+- R18 in npm run conventions:check rejects new Date() and Date.now() in services/ and
+  models/ outside specs [AC02]
+- Boundary tests at 1 ms before, at and after the quote TTL and the payment attempt and link
+  limits use FakeClock instead of fake timers [AC03]
+- createTestApp({ clock }) swaps the Clock provider so API tests move business time over HTTP
+  (spec Q10, reverses Q6) [AC06]
+- Tests through Clock for BR-PRC-03, BR-VCH-04, BR-AUTH-02, BR-AUTH-04, BR-AUTH-05: unit
+  boundaries and a voucher decision table; API link expiry, 7-day sessions for every account
+  type and voucher conditions at quote; existing auth API tests named with their rule [AC05,
+  AC06]
+- Traceability rows of those five rules move to PASS (placeholder sha until the closing commit)
+  [AC07]
+- No API or behaviour change
+- Docs: ADR 0016 implementation done, ADR index, testing strategy and traceability, module
+  architecture convention and agent rule [AC04, AC07]; spec, plan, report, state, evidence

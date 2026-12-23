@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "BR-PRC-03: at 2026-12-26T00:00:00.000Z the sale price is ENDED: it applies in [startsAt, endsAt) [TC-CLOCK-009]",
+  "title": "BR-PRC-03: at 2026-12-26T00:00:00.000Z the sale price is ENDED: it applies in [startsAt, endsAt) [TC-CLOCK-009]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-23T01:55:30.394Z"
+}

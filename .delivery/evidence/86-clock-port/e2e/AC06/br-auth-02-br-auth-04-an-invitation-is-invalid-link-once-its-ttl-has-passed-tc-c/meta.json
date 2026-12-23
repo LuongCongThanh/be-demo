@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "BR-AUTH-02, BR-AUTH-04: an invitation is invalid_link once its TTL has passed [TC-CLOCK-013]",
+  "title": "BR-AUTH-02, BR-AUTH-04: an invitation is invalid_link once its TTL has passed [TC-CLOCK-013]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-23T01:55:30.394Z"
+}

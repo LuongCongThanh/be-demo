@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Clock } from '#src/infrastructure/clock/clock.port.js';
 import { ConflictError, InvalidInputError, NotFoundError } from '#src/common/errors/business-errors.js';
 import type { Paginated } from '#src/common/pagination/paginate.js';
 import { auditChanges, auditSnapshot } from '#src/common/utils/audit-changes.util.js';
@@ -51,16 +52,17 @@ export class AdminVoucherService {
     private readonly vouchers: VoucherRepository,
     private readonly transactionRunner: TransactionRunner,
     private readonly audit: AuditLog,
+    private readonly clock: Clock,
   ) {}
 
   async findAll(query: VoucherListQuery): Promise<Paginated<VoucherWithStatus>> {
-    const now = new Date();
+    const now = this.clock.now();
     const result = await this.vouchers.findPage(query, now);
     return { ...result, data: result.data.map((v) => withStatus(v, now)) };
   }
 
   async findOne(id: string): Promise<VoucherWithStatus> {
-    return withStatus(await this.findOrThrow(id), new Date());
+    return withStatus(await this.findOrThrow(id), this.clock.now());
   }
 
   async create(input: CreateVoucherInput, createdById: string): Promise<VoucherWithStatus> {
@@ -85,7 +87,7 @@ export class AdminVoucherService {
       await this.recordAudit(createdById, 'voucher.create', saved.id, { after: auditSnapshot(saved, VOUCHER_AUDIT_FIELDS) });
       return saved;
     });
-    return withStatus(created, new Date());
+    return withStatus(created, this.clock.now());
   }
 
   async update(id: string, changes: VoucherChanges, actorUserId: string): Promise<VoucherWithStatus> {
@@ -128,7 +130,7 @@ export class AdminVoucherService {
       await this.recordAudit(actorUserId, 'voucher.update', id, auditChanges(current, saved, VOUCHER_AUDIT_FIELDS));
       return saved;
     });
-    return withStatus(updated, new Date());
+    return withStatus(updated, this.clock.now());
   }
 
   /** Chỉ xoá Voucher chưa có lượt dùng; đã dùng thì vô hiệu hoá (BR-VCH-11). */

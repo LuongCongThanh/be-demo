@@ -1,6 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { SystemClock } from '#src/infrastructure/clock/system-clock.js';
 import { CategoryTranslationService } from '#src/modules/catalog/category/services/category-translation.service.js';
 import type { CategoryTranslationClient } from '#src/modules/catalog/category/data/translation/category-translation.client.js';
 import { PrismaCategoryTranslationJobRepository } from '#src/modules/catalog/category/data/prisma/prisma-category-translation-job.repository.js';
@@ -270,7 +271,11 @@ describe('Categories — cross-audience flows (e2e)', () => {
           return 'Stale provider result';
         },
       } as unknown as CategoryTranslationClient;
-      await new CategoryTranslationService(new PrismaCategoryTranslationJobRepository(scopedTranslationHost(category.id)), translator).tick();
+      await new CategoryTranslationService(
+        new PrismaCategoryTranslationJobRepository(scopedTranslationHost(category.id)),
+        translator,
+        new SystemClock(),
+      ).tick();
       const response = await request(server()).get(`/api/v1/admin/categories/${category.id}`).set(auth(adminToken));
       const result = response.status === 404 ? null : response.body;
       if (change === 'delete') expect(result).toBeNull();
@@ -283,10 +288,14 @@ describe('Categories — cross-audience flows (e2e)', () => {
 
     it('persists a successful automatic translation and then preserves its slug', async () => {
       const category = await createCategory();
-      await new CategoryTranslationService(new PrismaCategoryTranslationJobRepository(scopedTranslationHost(category.id)), {
-        enabled: true,
-        translate: async () => 'T-shirt',
-      } as unknown as CategoryTranslationClient).tick();
+      await new CategoryTranslationService(
+        new PrismaCategoryTranslationJobRepository(scopedTranslationHost(category.id)),
+        {
+          enabled: true,
+          translate: async () => 'T-shirt',
+        } as unknown as CategoryTranslationClient,
+        new SystemClock(),
+      ).tick();
       const en = await request(server()).get(`/api/v1/categories/${category.id}?locale=en`).expect(200);
       expect(en.body).toMatchObject({ name: 'T-shirt', slug: category.slug });
       const renamed = await patch(category.id, { name: unique('Áo polo') }).expect(200);

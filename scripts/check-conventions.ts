@@ -176,8 +176,35 @@ export function checkUsersTableAccess(root: string): string[] {
   return found.map((entry) => entry.message);
 }
 
+// ADR 0016: business code reads the current time through the `Clock` port; models take `now` as a parameter.
+const CLOCK_LAYER = /^src\/modules\/(?:.+\/)?(?:services|models)\//;
+const SYSTEM_TIME_READ = /\bnew\s+Date\s*\(\s*\)|\bDate\s*\.\s*now\s*\(\s*\)/g;
+
+export function checkClockUsage(root: string): string[] {
+  const modules = join(root, 'src/modules');
+  if (!existsSync(modules)) return [];
+  const found: Array<{ rel: string; line: number }> = [];
+  for (const file of filesUnder(modules, (path) => path.endsWith('.ts') && !path.endsWith('.spec.ts'))) {
+    const rel = relative(root, file).replace(/\\/g, '/');
+    if (!CLOCK_LAYER.test(rel)) continue;
+    const code = blankComments(readFileSync(file, 'utf8'));
+    for (const match of code.matchAll(SYSTEM_TIME_READ)) {
+      found.push({ rel, line: code.slice(0, match.index ?? 0).split('\n').length });
+    }
+  }
+  found.sort((a, b) => a.rel.localeCompare(b.rel) || a.line - b.line);
+  return found.map(({ rel, line }) => `R18: read the current time through Clock, not the system clock: ${rel}:${line}`);
+}
+
 export function checkConventions(root = resolve('.')): string[] {
-  return [...checkEnv(root), ...checkBarrelsAndEntities(root), ...checkFileNames(root), ...checkPrisma(root), ...checkUsersTableAccess(root)];
+  return [
+    ...checkEnv(root),
+    ...checkBarrelsAndEntities(root),
+    ...checkFileNames(root),
+    ...checkPrisma(root),
+    ...checkUsersTableAccess(root),
+    ...checkClockUsage(root),
+  ];
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {

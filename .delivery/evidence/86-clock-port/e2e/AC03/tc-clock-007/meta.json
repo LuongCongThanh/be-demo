@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "TC-CLOCK-007",
+  "title": "TC-CLOCK-007: a payment attempt is accepted at 6:59.999 and refused at 7:00 after placement",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-23T01:55:30.394Z"
+}

@@ -71,7 +71,7 @@ describe('Auth — POST /auth/forgot-password (e2e)', () => {
     expect(customerLink.origin).not.toBe(staffLink.origin);
   });
 
-  it('the mailed reset link sets the new password', async () => {
+  it('BR-AUTH-04: the mailed reset link sets the new password', async () => {
     const active = await user('reset');
     await forgot(active.email).expect(200);
 
@@ -81,7 +81,7 @@ describe('Auth — POST /auth/forgot-password (e2e)', () => {
       .expect(200);
   });
 
-  it('asking twice leaves only the latest link usable', async () => {
+  it('BR-AUTH-04: asking twice leaves only the latest link usable', async () => {
     const active = await user('twice');
 
     await forgot(active.email).expect(200);

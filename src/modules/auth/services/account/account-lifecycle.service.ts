@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { Clock } from '#src/infrastructure/clock/clock.port.js';
 import { ConflictError, NotFoundError } from '#src/common/errors/business-errors.js';
 import { MailSender } from '#src/infrastructure/mail/mail.port.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
@@ -35,6 +36,7 @@ export class AccountLifecycleService {
     private readonly emailTokens: EmailTokenRepository,
     private readonly mailer: MailSender,
     private readonly transactionRunner: TransactionRunner,
+    private readonly clock: Clock,
   ) {}
 
   /** Email đã thuộc bất kỳ Tài khoản nào (kể cả Khách hàng): `409`, ngoại lệ duy nhất của BR-AUTH-01. */
@@ -101,7 +103,7 @@ export class AccountLifecycleService {
 
   /** Lời mời gần nhất của từng Tài khoản; Tài khoản chưa từng được mời không có trong kết quả. */
   async invitationsOf(accountIds: string[]): Promise<Map<string, InvitationView>> {
-    const now = new Date();
+    const now = this.clock.now();
     const latest = await this.emailTokens.findLatestOfType(accountIds, EmailTokenType.INVITATION);
     return new Map(latest.map((token) => [token.userId, invitationViewOf(token, now)]));
   }

@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InvalidInputError } from '#src/common/errors/business-errors.js';
+import { Clock } from '#src/infrastructure/clock/clock.port.js';
 import { CheckoutCalculatorService } from '#src/modules/checkout/services/checkout-calculator.service.js';
 import { CheckoutQuoteRepository } from '#src/modules/checkout/services/contracts/checkout-quote.repository.js';
 import { normalizeInput, type CheckoutRequest } from '#src/modules/checkout/models/checkout-input.js';
@@ -12,11 +13,12 @@ export class CheckoutQuoteService {
   constructor(
     private readonly calculator: CheckoutCalculatorService,
     private readonly quotes: CheckoutQuoteRepository,
+    private readonly clock: Clock,
   ) {}
 
   async quote(dto: CheckoutRequest, userId: string): Promise<CheckoutQuoteResult> {
     const input = normalizeInput(dto);
-    const now = new Date();
+    const now = this.clock.now();
     const calculation = await this.calculator.calculate(input, userId, now, 'quote');
     if (calculation.total <= 0) throw new InvalidInputError('Order total must be greater than zero');
 

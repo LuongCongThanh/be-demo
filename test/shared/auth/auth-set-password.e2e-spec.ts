@@ -131,7 +131,7 @@ describe('Auth — POST /auth/set-password (e2e)', () => {
     await withConsent(token).expect(200);
   });
 
-  it('activates a PENDING Customer with consent: ACTIVE, verified email, signed in, ACCOUNT consent with the configured policy version', async () => {
+  it('BR-AUTH-02: activates a PENDING Customer with consent: ACTIVE, verified email, signed in, ACCOUNT consent with the configured policy version', async () => {
     const user = await pendingCustomer();
     const token = await issue(user.id, 'ACTIVATION');
 
@@ -199,7 +199,7 @@ describe('Auth — POST /auth/set-password (e2e)', () => {
     expect((await setPassword(token)).body.code).toBe('consent_required');
   });
 
-  it('checks the link before consent: a used activation link is invalid_link even without consent', async () => {
+  it('BR-AUTH-02: checks the link before consent: a used activation link is invalid_link even without consent', async () => {
     const user = await pendingCustomer();
     const token = await issue(user.id, 'ACTIVATION');
     await withConsent(token).expect(200);
@@ -232,7 +232,7 @@ describe('Auth — POST /auth/set-password (e2e)', () => {
     await withConsent(token).expect(200);
   });
 
-  it('accepts a link only once', async () => {
+  it('BR-AUTH-04: accepts a link only once', async () => {
     const user = await activeCustomer();
     const token = await issue(user.id);
 
@@ -242,7 +242,7 @@ describe('Auth — POST /auth/set-password (e2e)', () => {
     await login(user.email, NEW_PASSWORD).expect(200);
   });
 
-  it('keeps only the latest link valid when a new one is issued', async () => {
+  it('BR-AUTH-04: keeps only the latest link valid when a new one is issued', async () => {
     const user = await activeCustomer();
     const first = await issue(user.id);
     const second = await issue(user.id);

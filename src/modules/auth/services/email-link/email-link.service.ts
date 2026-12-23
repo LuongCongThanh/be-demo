@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { Clock } from '#src/infrastructure/clock/clock.port.js';
 import { NotFoundError } from '#src/common/errors/business-errors.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import { AccountRepository } from '#src/modules/auth/services/contracts/account.repository.js';
@@ -20,6 +21,7 @@ export class EmailLinkService {
     private readonly tokenService: TokenService,
     private readonly transactionRunner: TransactionRunner,
     private readonly config: ConfigService,
+    private readonly clock: Clock,
   ) {}
 
   /**
@@ -53,7 +55,7 @@ export class EmailLinkService {
       if (!account) throw new NotFoundError(`Account #${accountId} not found`);
       if (!accountAcceptsToken(type, account)) return null;
       if (expectedEmail !== undefined && account.email !== expectedEmail) return null;
-      await this.emailTokens.replace(accountId, type, tokenHash, new Date(Date.now() + EMAIL_TOKEN_TTL_MS[type]));
+      await this.emailTokens.replace(accountId, type, tokenHash, new Date(this.clock.now().getTime() + EMAIL_TOKEN_TTL_MS[type]));
       return account.role;
     });
     return role ? this.setPasswordUrl(role, rawToken) : null;

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Clock } from '#src/infrastructure/clock/clock.port.js';
 import { ConflictError, InvalidInputError, NotFoundError } from '#src/common/errors/business-errors.js';
 import { auditChanges, auditSnapshot } from '#src/common/utils/audit-changes.util.js';
 import { AuditLog, type AuditEntry } from '#src/infrastructure/audit/audit-log.port.js';
@@ -30,6 +31,7 @@ export class AdminProductVariantService {
     private readonly suits: AdminSuitService,
     private readonly publishState: ProductPublishStateService,
     private readonly audit: AuditLog,
+    private readonly clock: Clock,
   ) {}
 
   async createVariant(productId: string, dto: CreateVariantInput, actorUserId: string): Promise<VariantWithOptions> {
@@ -72,7 +74,7 @@ export class AdminProductVariantService {
       let before: ProductVariant = current;
       if (price !== undefined) {
         before = (await this.products.findVariant(productId, variantId, { lockForUpdate: true })) ?? current;
-        await this.pricing.assertPriceAboveSalePrices(variantId, price, new Date());
+        await this.pricing.assertPriceAboveSalePrices(variantId, price, this.clock.now());
       }
       const result = await this.products.updateVariant(variantId, dto);
       if (status === 'ARCHIVED' && statusChanged) await this.assertStillPublishable(productId);

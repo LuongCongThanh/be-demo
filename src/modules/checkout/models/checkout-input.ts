@@ -56,7 +56,7 @@ export function safeAmount(value: bigint): number {
 /** Số lần sinh Mã đơn tối đa trong một request đặt đơn (04-data-flows §7). */
 export const MAX_ORDER_NUMBER_ATTEMPTS = 3;
 
-export function newOrderNumber(now = new Date()): string {
+export function newOrderNumber(now: Date): string {
   const month = `${String(now.getUTCFullYear()).slice(-2)}${String(now.getUTCMonth() + 1).padStart(2, '0')}`;
   const suffix = Array.from({ length: 6 }, () => ORDER_CODE_ALPHABET[randomInt(ORDER_CODE_ALPHABET.length)]).join('');
   return `FS${month}-${suffix}`;

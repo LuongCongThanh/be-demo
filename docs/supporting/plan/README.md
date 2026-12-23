@@ -121,7 +121,7 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | --------------- |
 | 25  | [MVP thương mại end-to-end (nhiệm vụ cha)](./tasks/todo/25-mvp-commerce-end-to-end.md)                                                          | todo       | xem frontmatter |
 | 73  | [`addressId` không phải UUID trả 404 hoặc 400, không phải 500 (gộp 74; phần inventory chuyển sang 51)](./tasks/done/73-non-uuid-path-params.md) | done       | —               |
-| 86  | [Đưa `Clock` port vào cho luật dựa trên thời gian](./tasks/todo/86-clock-port.md)                                                               | todo       | —               |
+| 86  | [Đưa `Clock` port vào cho luật dựa trên thời gian](./tasks/done/86-clock-port.md)                                                               | done       | —               |
 
 ### Đã hoàn tất (`tasks/done/`)
 

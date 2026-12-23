@@ -2,6 +2,7 @@ import { randomBytes, createHash } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import ms from 'ms';
+import { Clock } from '#src/infrastructure/clock/clock.port.js';
 import { AuthTokenRepository } from '#src/modules/auth/services/contracts/auth-token.repository.js';
 
 /**
@@ -17,6 +18,7 @@ export class TokenService {
   constructor(
     private readonly tokens: AuthTokenRepository,
     private readonly config: ConfigService,
+    private readonly clock: Clock,
   ) {}
 
   /** Sinh chuỗi hex 32-byte ngẫu nhiên (raw) + hash SHA-256 — dùng cho refresh token và link email (không cần user gõ tay, xem quyết định #18). */
@@ -39,6 +41,6 @@ export class TokenService {
   }
 
   private expiryFromNow(ttl: ms.StringValue): Date {
-    return new Date(Date.now() + ms(ttl));
+    return new Date(this.clock.now().getTime() + ms(ttl));
   }
 }

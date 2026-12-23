@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Clock } from '#src/infrastructure/clock/clock.port.js';
 import { ConflictError, InvalidInputError, NotFoundError } from '#src/common/errors/business-errors.js';
 import { paginate, Paginated } from '#src/common/pagination/paginate.js';
 import { toSlug } from '#src/common/utils/slug.util.js';
@@ -44,6 +45,7 @@ export class AdminProductService {
     private readonly suits: AdminSuitService,
     private readonly publishState: ProductPublishStateService,
     private readonly audit: AuditLog,
+    private readonly clock: Clock,
   ) {}
 
   /** Gán Sản phẩm chỉ vào Danh mục lá, dưới khoá cây Danh mục (ADR 0033). */
@@ -186,7 +188,7 @@ export class AdminProductService {
     }
     return {
       status: next,
-      ...(next === 'ACTIVE' && !current.publishedAt && { publishedAt: new Date() }),
+      ...(next === 'ACTIVE' && !current.publishedAt && { publishedAt: this.clock.now() }),
     };
   }
 

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Clock } from '#src/infrastructure/clock/clock.port.js';
 import { ConflictError, NotFoundError } from '#src/common/errors/business-errors.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import { InventoryRepository } from '#src/modules/inventory/services/contracts/inventory.repository.js';
@@ -14,6 +15,7 @@ export class AdminInventoryService {
   constructor(
     private readonly inventory: InventoryRepository,
     private readonly transactionRunner: TransactionRunner,
+    private readonly clock: Clock,
   ) {}
 
   async getAvailability(variantId: string) {
@@ -92,7 +94,7 @@ export class AdminInventoryService {
         onShelfAtCount: inventory.quantity,
         awaitingAtCount: awaitingQuantity,
         discrepancy: delta,
-        confirmedAt: new Date(),
+        confirmedAt: this.clock.now(),
       });
       if (!confirmed) {
         const stored = await this.inventory.findStockCount(countId);

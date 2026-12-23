@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Clock } from '#src/infrastructure/clock/clock.port.js';
 import { NotFoundError } from '#src/common/errors/business-errors.js';
 import type { Paginated } from '#src/common/pagination/paginate.js';
 import { PurchasableVariantRepository } from '#src/modules/catalog/services/contracts/purchasable-variant.repository.js';
@@ -18,6 +19,7 @@ export class CatalogService {
   constructor(
     private readonly variants: PurchasableVariantRepository,
     private readonly variantCards: VariantCardRepository,
+    private readonly clock: Clock,
   ) {}
 
   /**
@@ -29,7 +31,7 @@ export class CatalogService {
    */
   getPurchasableVariants(variantIds: string[], options?: { lockForUpdate?: boolean; at?: Date }): Promise<PurchasableVariant[]> {
     if (variantIds.length === 0) return Promise.resolve([]);
-    return this.variants.findPurchasable(variantIds, options?.at ?? new Date(), {
+    return this.variants.findPurchasable(variantIds, options?.at ?? this.clock.now(), {
       lockForUpdate: options?.lockForUpdate ?? false,
     });
   }
@@ -50,7 +52,7 @@ export class CatalogService {
    */
   getVariantSummaries(variantIds: string[], options?: { at?: Date }): Promise<VariantSummary[]> {
     if (variantIds.length === 0) return Promise.resolve([]);
-    return this.variants.findSummaries(variantIds, options?.at ?? new Date());
+    return this.variants.findSummaries(variantIds, options?.at ?? this.clock.now());
   }
 
   /**

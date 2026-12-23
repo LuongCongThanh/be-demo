@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ConflictError, ForbiddenError, NotFoundError } from '#src/common/errors/business-errors.js';
+import { Clock } from '#src/infrastructure/clock/clock.port.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import { IdempotencyStore, type IdempotencyJson } from '#src/infrastructure/idempotency/idempotency.port.js';
 import { CartService } from '#src/modules/cart/services/cart.service.js';
@@ -37,6 +38,7 @@ export class PlaceCodOrderService {
     private readonly cart: CartService,
     private readonly idempotency: IdempotencyStore,
     private readonly transactionRunner: TransactionRunner,
+    private readonly clock: Clock,
   ) {}
 
   async placeCod(dto: { quoteId: string }, idempotencyKey: string | undefined, userId: string): Promise<OrderConfirmation> {
@@ -59,14 +61,14 @@ export class PlaceCodOrderService {
       if (quote.userId !== userId) {
         throw new ForbiddenError('Checkout quote belongs to a different buyer');
       }
-      if (quote.expiresAt <= new Date()) {
+      if (quote.expiresAt <= this.clock.now()) {
         throw new ConflictError('Checkout quote expired; request a new quote');
       }
 
       const { input } = quote;
       // Khoá giỏ ngay sau Tính thử: thao tác sửa giỏ cùng lúc chờ đơn này; giỏ chỉ đóng khi hết dòng.
       await this.cart.checkOutOrderedItems(userId, input.items);
-      const calculation = await this.calculator.calculate(input, userId, new Date(), 'placement');
+      const calculation = await this.calculator.calculate(input, userId, this.clock.now(), 'placement');
       if (calculation.fingerprint !== quote.fingerprint) {
         throw new ConflictError('Price, stock, voucher, or shipping changed; request a new quote');
       }

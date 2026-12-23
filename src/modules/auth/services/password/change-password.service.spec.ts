@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
+import { FakeClock } from '#src/infrastructure/clock/testing/fake-clock.js';
 import { InvalidInputError, UnauthenticatedError } from '#src/common/errors/business-errors.js';
 import { ChangePasswordService } from '#src/modules/auth/services/password/change-password.service.js';
 import { SessionIssuerService } from '#src/modules/auth/services/login/session-issuer.service.js';
@@ -18,7 +19,7 @@ function setup() {
   const accounts = new InMemoryAccounts(events);
   const refreshTokens = new InMemoryRefreshTokens(events);
   const jwt = new JwtService({ secret: 'unit-test-secret' });
-  const issuer = new SessionIssuerService(new TokenService(refreshTokens, new ConfigService({})), jwt);
+  const issuer = new SessionIssuerService(new TokenService(refreshTokens, new ConfigService({}), new FakeClock()), jwt);
   const service = new ChangePasswordService(accounts, refreshTokens, new PlainPasswords(), issuer, new PassThroughTransactionRunner(events));
   return { service, accounts, refreshTokens, jwt, events };
 }

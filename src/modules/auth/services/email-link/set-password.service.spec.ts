@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
+import { FakeClock } from '#src/infrastructure/clock/testing/fake-clock.js';
 import { InvalidInputError } from '#src/common/errors/business-errors.js';
+import { EMAIL_TOKEN_TTL_MS } from '#src/modules/auth/models/email-token.model.js';
 import { SetPasswordService } from '#src/modules/auth/services/email-link/set-password.service.js';
 
 const HOUR = 60 * 60 * 1000;
@@ -29,7 +31,7 @@ function account(overrides: Record<string, unknown> = {}) {
   };
 }
 
-function setup(found = token(), acc: Record<string, unknown> | null = account(), hasConsent = true) {
+function setup(found = token(), acc: Record<string, unknown> | null = account(), hasConsent = true, clock = new FakeClock()) {
   const steps: string[] = [];
   const consents = {
     hasDataProcessingConsent: vi.fn().mockResolvedValue(hasConsent),
@@ -60,6 +62,7 @@ function setup(found = token(), acc: Record<string, unknown> | null = account(),
     tokenService as never,
     issuer as never,
     transactionRunner as never,
+    clock,
   );
   return { service, steps, consents, emailTokens, accounts, refreshTokens, issuer };
 }
@@ -90,7 +93,7 @@ describe('SetPasswordService.setPassword', () => {
     expect(h.issuer.issueLogin).toHaveBeenCalledWith(expect.objectContaining({ sessionVersion: 4 }));
   });
 
-  it('activates a PENDING Customer, verifies the email and does not touch existing sessions', async () => {
+  it('BR-AUTH-02: activates a PENDING Customer, verifies the email and does not touch existing sessions', async () => {
     const h = setup(token({ type: 'ACTIVATION' }), account({ status: 'PENDING', emailVerifiedAt: null }));
 
     await h.service.setPassword(input);
@@ -122,7 +125,7 @@ describe('SetPasswordService.setPassword', () => {
     ['a reset link on a DISABLED account', token(), account({ status: 'DISABLED' })],
     ['an activation link on an ACTIVE account', token({ type: 'ACTIVATION' }), account()],
     ['an activation link on a PENDING Staff account', token({ type: 'ACTIVATION' }), account({ role: 'STAFF', status: 'PENDING' })],
-  ])('rejects a link that is %s with invalid_link and changes nothing', async (_label, found, acc) => {
+  ])('BR-AUTH-02, BR-AUTH-04: rejects a link that is %s with invalid_link and changes nothing', async (_label, found, acc) => {
     const h = setup(found as never, acc);
 
     await expectInvalidLink(h.service.setPassword(input));
@@ -132,7 +135,7 @@ describe('SetPasswordService.setPassword', () => {
     expect(h.issuer.issueLogin).not.toHaveBeenCalled();
   });
 
-  it('rejects with invalid_link when another request consumed the link first', async () => {
+  it('BR-AUTH-02, BR-AUTH-04: rejects with invalid_link when another request consumed the link first', async () => {
     const h = setup();
     h.emailTokens.consume.mockResolvedValue(false);
 
@@ -149,6 +152,36 @@ describe('SetPasswordService.setPassword', () => {
     await expectInvalidLink(h.service.setPassword(input));
 
     expect(h.emailTokens.consume).not.toHaveBeenCalled();
+  });
+});
+
+describe('SetPasswordService.setPassword — link expiry by the clock', () => {
+  const ISSUED = new Date('2026-12-23T08:00:00.000Z');
+  const links = [
+    ['an activation link (24 h)', 'ACTIVATION', { status: 'PENDING', emailVerifiedAt: null }],
+    ['an invitation (24 h)', 'INVITATION', { role: 'STAFF', status: 'PENDING', emailVerifiedAt: null }],
+    ['a password reset link (1 h)', 'PASSWORD_RESET', {}],
+  ] as const;
+
+  function expiringLink(type: (typeof links)[number][1], acc: Record<string, unknown>, ageMs: (ttl: number) => number) {
+    const ttl = EMAIL_TOKEN_TTL_MS[type];
+    const clock = new FakeClock(new Date(ISSUED.getTime() + ageMs(ttl)));
+    return setup(token({ type, expiresAt: new Date(ISSUED.getTime() + ttl) }), account(acc), true, clock);
+  }
+
+  it.each(links)('BR-AUTH-02, BR-AUTH-04: %s still works 1 ms before its TTL ends [TC-CLOCK-011]', async (_label, type, acc) => {
+    const h = expiringLink(type, acc, (ttl) => ttl - 1);
+
+    await expect(h.service.setPassword(input)).resolves.toEqual({ accessToken: 'at', rawRefreshToken: 'rt' });
+    expect(h.emailTokens.consume).toHaveBeenCalledOnce();
+  });
+
+  it.each(links)('BR-AUTH-02, BR-AUTH-04: %s is invalid_link once its TTL has passed [TC-CLOCK-011]', async (_label, type, acc) => {
+    const h = expiringLink(type, acc, (ttl) => ttl);
+
+    await expectInvalidLink(h.service.setPassword(input));
+    expect(h.emailTokens.consume).not.toHaveBeenCalled();
+    expect(h.issuer.issueLogin).not.toHaveBeenCalled();
   });
 });
 

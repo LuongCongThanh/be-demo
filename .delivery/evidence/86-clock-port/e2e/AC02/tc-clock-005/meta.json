@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "TC-CLOCK-005",
+  "title": "TC-CLOCK-005: the real repository has no R18 violation",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-23T01:55:30.394Z"
+}

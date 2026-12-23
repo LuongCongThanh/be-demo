@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConflictError, ForbiddenError, InvalidInputError } from '#src/common/errors/business-errors.js';
+import { FakeClock } from '#src/infrastructure/clock/testing/fake-clock.js';
 import type { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import type { IdempotencyStore } from '#src/infrastructure/idempotency/idempotency.port.js';
 import type { CartService } from '#src/modules/cart/services/cart.service.js';
@@ -73,7 +74,8 @@ describe('Checkout quote and COD placement', () => {
     vouchers as unknown as VoucherService,
     settings as unknown as CheckoutSettings,
   );
-  const quoteService = new CheckoutQuoteService(calculator, quotes as unknown as CheckoutQuoteRepository);
+  const clock = new FakeClock();
+  const quoteService = new CheckoutQuoteService(calculator, quotes as unknown as CheckoutQuoteRepository, clock);
   const placeService = new PlaceCodOrderService(
     calculator,
     quotes as unknown as CheckoutQuoteRepository,
@@ -84,13 +86,13 @@ describe('Checkout quote and COD placement', () => {
     cart as unknown as CartService,
     idempotency as unknown as IdempotencyStore,
     transactionRunner as unknown as TransactionRunner,
+    clock,
   );
 
   beforeEach(() => {
     vi.clearAllMocks();
     settings.getOperationalSettings.mockResolvedValue(DEFAULT_SETTINGS);
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date('2026-11-22T12:00:00.000Z'));
+    clock.set(new Date('2026-11-22T12:00:00.000Z'));
 
     catalog.getPurchasableVariants.mockResolvedValue([variant]);
     inventory.getAvailability.mockResolvedValue([{ variantId: 'variant-1', quantity: 5, availableQuantity: 4 }]);
@@ -160,6 +162,21 @@ describe('Checkout quote and COD placement', () => {
     expect(result.expiresAt.toISOString()).toBe('2026-11-22T12:15:00.000Z');
     expect(quotes.create).toHaveBeenCalledOnce();
     expect(inventory.commitStockForOrder).not.toHaveBeenCalled();
+  });
+
+  it('TC-CLOCK-006: a quote expires 15 minutes after the clock time; placement passes 1 ms before, fails at and after expiry', async () => {
+    await storedQuote();
+    const expiry = 'Checkout quote expired; request a new quote';
+
+    clock.set(new Date('2026-11-22T12:15:00.001Z'));
+    await expect(placeService.placeCod({ quoteId: 'quote-1' }, 'key-after', BUYER)).rejects.toThrow(expiry);
+    clock.set(new Date('2026-11-22T12:15:00.000Z'));
+    await expect(placeService.placeCod({ quoteId: 'quote-1' }, 'key-at', BUYER)).rejects.toThrow(expiry);
+    expect(orders.create).not.toHaveBeenCalled();
+
+    clock.set(new Date('2026-11-22T12:14:59.999Z'));
+    await expect(placeService.placeCod({ quoteId: 'quote-1' }, 'key-before', BUYER)).resolves.toMatchObject({ id: 'order-1' });
+    expect(orders.create).toHaveBeenCalledOnce();
   });
 
   it('rejects quote totals that cannot be represented exactly in the numeric API contract', async () => {

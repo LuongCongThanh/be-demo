@@ -1,6 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { SystemClock } from '#src/infrastructure/clock/system-clock.js';
 import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
 import { PasswordService } from '#src/modules/auth/services/password/password.service.js';
 import type { AccountType } from '#src/generated/prisma/enums.js';
@@ -238,7 +239,11 @@ describe('Categories — Admin CMS (e2e)', () => {
 
         fakeTranslator.enabled = true;
         fakeTranslator.translate.mockClear();
-        const worker = new CategoryTranslationService(app.get(PrismaCategoryTranslationJobRepository), app.get(CategoryTranslationClient));
+        const worker = new CategoryTranslationService(
+          app.get(PrismaCategoryTranslationJobRepository),
+          app.get(CategoryTranslationClient),
+          new SystemClock(),
+        );
         let translatedRows = translations;
         for (let attempt = 0; attempt < 30; attempt++) {
           await worker.tick();
@@ -338,7 +343,11 @@ describe('Categories — Admin CMS (e2e)', () => {
           }),
         ).toMatchObject({ name: null, status: 'PENDING' });
 
-        const resumedWorker = new CategoryTranslationService(app.get(PrismaCategoryTranslationJobRepository), app.get(CategoryTranslationClient));
+        const resumedWorker = new CategoryTranslationService(
+          app.get(PrismaCategoryTranslationJobRepository),
+          app.get(CategoryTranslationClient),
+          new SystemClock(),
+        );
         let resumedTranslation = await prisma.categoryTranslation.findUnique({
           where: { categoryId_locale: { categoryId: category.id, locale: 'es' } },
         });
@@ -373,7 +382,11 @@ describe('Categories — Admin CMS (e2e)', () => {
           data: { createdAt: new Date(0) },
         });
         fakeTranslator.enabled = true;
-        const worker = new CategoryTranslationService(app.get(PrismaCategoryTranslationJobRepository), app.get(CategoryTranslationClient));
+        const worker = new CategoryTranslationService(
+          app.get(PrismaCategoryTranslationJobRepository),
+          app.get(CategoryTranslationClient),
+          new SystemClock(),
+        );
         for (let attempt = 0; attempt < 3; attempt++) {
           await worker.tick();
         }
@@ -505,12 +518,20 @@ describe('Categories — Admin CMS (e2e)', () => {
             return `${targetLocale}: ${name}`;
           });
 
-          const worker = new CategoryTranslationService(app.get(PrismaCategoryTranslationJobRepository), app.get(CategoryTranslationClient));
+          const worker = new CategoryTranslationService(
+            app.get(PrismaCategoryTranslationJobRepository),
+            app.get(CategoryTranslationClient),
+            new SystemClock(),
+          );
           const tick = worker.tick();
           await started.promise;
           try {
             if (testTwoWorkers) {
-              await new CategoryTranslationService(app.get(PrismaCategoryTranslationJobRepository), app.get(CategoryTranslationClient)).tick();
+              await new CategoryTranslationService(
+                app.get(PrismaCategoryTranslationJobRepository),
+                app.get(CategoryTranslationClient),
+                new SystemClock(),
+              ).tick();
               expect(
                 fakeTranslator.translate.mock.calls.filter(([name, targetLocale]) => name === categoryName && targetLocale === locale),
               ).toHaveLength(1);

@@ -1,0 +1,219 @@
+{
+  "key": "86-clock-port",
+  "url": "docs/supporting/plan/tasks/todo/86-clock-port.md",
+  "title": "Đưa Clock port vào cho luật dựa trên thời gian",
+  "type": "story",
+  "branch": "chore/86-clock-port",
+  "phase": "publish",
+  "deliveryTarget": "pr",
+  "sources": {
+    "ticket": {
+      "kind": "markdown",
+      "ref": "docs/supporting/plan/tasks/todo/86-clock-port.md",
+      "version": "5dfdc754452be152af012c7f8a23760c77813924409a4218615a5c5ef7458e46",
+      "snapshot": ".delivery/86-clock-port/sources/ticket-5dfdc754452be152af012c7f8a23760c77813924409a4218615a5c5ef7458e46.md"
+    },
+    "apiContract": null,
+    "adr0016": {
+      "kind": "file",
+      "version": "d4e41ccef296",
+      "snapshot": ".delivery/86-clock-port/sources/adr0016.md",
+      "sha256": "d4e41ccef2960d82d062c7ff9d8bb02400032ee831c5f3c7f1a86102475237d7",
+      "fetchedAt": "2026-12-22T18:35:39.386Z"
+    }
+  },
+  "sinceRef": null,
+  "respecFrom": null,
+  "delta": null,
+  "userRequested": [
+    {
+      "date": "2026-12-23",
+      "request": "mở rộng Ticket 86: test U+A qua Clock cho 5 dòng P0 (BR-PRC-03, BR-VCH-04, BR-AUTH-02/04/05) và đổi sang PASS",
+      "files": [
+        "test/support/create-test-app.ts",
+        "docs/canonical/testing/traceability.md"
+      ]
+    }
+  ],
+  "acceptedPreexisting": [],
+  "acceptedRedTests": [],
+  "notes": {
+    "Q2": "AC02 names application/ and domain/, which ADR 0024 renamed services/ and models/; data/ adapters only stamp revokedAt/usedAt or sign gateway requests",
+    "Q6": "reversed by Q10 at G2: the user extended the ticket so U+A rows of Task 86 can pass; Clock is overridden per spec, SQL clock_timestamp() stays real"
+  },
+  "commits": [
+    {
+      "sha": "dcc46a309bfedeb0d9ac4a535776e91c1f9aca25",
+      "date": "2026-12-23T08:50:56+07:00"
+    },
+    {
+      "sha": "7250fa5adecdea3b80757624d0f3b5c4f9ff08b9",
+      "date": "2026-12-23T08:54:26+07:00",
+      "note": "closing commit: ticket done, PASS sha"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "7112107c-8be4-46e6-afe9-d77b117ae621",
+      "agent": "claude",
+      "since": "2026-12-22T18:36:09.250Z"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "spec",
+      "to": "plan",
+      "at": "2026-12-22T18:36:09.250Z"
+    },
+    {
+      "from": "plan",
+      "to": "g1",
+      "at": "2026-12-22T18:38:46.825Z"
+    },
+    {
+      "from": "g1",
+      "to": "code",
+      "at": "2026-12-22T18:39:00.555Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-22T18:47:36.698Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-22T18:49:37.200Z"
+    },
+    {
+      "from": "review",
+      "to": "code",
+      "at": "2026-12-23T01:35:46.592Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-23T01:45:25.528Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-23T01:47:52.721Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-23T01:50:07.352Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-23T01:50:22.697Z"
+    },
+    {
+      "from": "ship",
+      "to": "publish",
+      "at": "2026-12-23T01:51:06.286Z"
+    }
+  ],
+  "lastTransition": {
+    "from": "ship",
+    "to": "publish",
+    "at": "2026-12-23T01:51:06.286Z",
+    "reason": "current ticket commit created"
+  },
+  "blocked": [],
+  "slices": [
+    {
+      "id": "S1",
+      "acs": [
+        "AC01",
+        "AC02",
+        "AC03"
+      ],
+      "dependsOn": [],
+      "status": "done",
+      "startedAt": "2026-12-22T18:39:11Z",
+      "handoff": {
+        "exports": [
+          "Clock (#src/infrastructure/clock/clock.port.js), FakeClock(start?) set/advance (#src/infrastructure/clock/testing/fake-clock.js); ClockModule global in AppModule"
+        ],
+        "decisions": [
+          "services take Clock as last constructor param; models take now as a required param"
+        ]
+      }
+    },
+    {
+      "id": "S2",
+      "acs": [
+        "AC02"
+      ],
+      "dependsOn": [
+        "S1"
+      ],
+      "status": "done",
+      "startedAt": "2026-12-22T18:41:43Z",
+      "handoff": {
+        "exports": [
+          "checkClockUsage(root) in scripts/check-conventions.ts (R18)"
+        ],
+        "decisions": [
+          "API tests that build a service by hand pass SystemClock; unit specs pass FakeClock"
+        ]
+      }
+    },
+    {
+      "id": "S3",
+      "acs": [
+        "AC04"
+      ],
+      "dependsOn": [
+        "S2"
+      ],
+      "status": "done",
+      "startedAt": "2026-12-22T18:45:48Z",
+      "handoff": {
+        "decisions": [
+          "ADR 0016 implementation done; links to todo/86 move with the ticket at publish"
+        ]
+      }
+    },
+    {
+      "id": "S4",
+      "acs": [
+        "AC05",
+        "AC06",
+        "AC07"
+      ],
+      "dependsOn": [
+        "S3"
+      ],
+      "status": "done",
+      "startedAt": "2026-12-23T01:35:57Z",
+      "handoff": {
+        "decisions": [
+          "createTestApp({ clock }) overrides the Clock provider for one spec (Q10)",
+          "PASS cells use placeholder sha 0000000: replace with the ship commit sha in the closing commit",
+          "S4 tests pin shipped behaviour (no red phase); mutation of each boundary comparison was killed"
+        ]
+      }
+    }
+  ],
+  "mode": "full",
+  "next": "finish saved delivery target",
+  "currentSlice": null,
+  "pushMode": "one-commit",
+  "gates": {
+    "g1": "2026-12-22",
+    "g2": "2026-12-23"
+  },
+  "deliveryMetrics": {
+    "workers": 0,
+    "unnecessaryDelegations": 0,
+    "reviewFindings": 11,
+    "fixRounds": 0,
+    "firstPass": true
+  },
+  "shipStart": 0,
+  "shipBase": "233287fef544155b283f6c8478b906ea0b4f75b9"
+}
