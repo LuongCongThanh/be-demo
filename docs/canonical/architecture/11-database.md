@@ -742,15 +742,17 @@ IX `(order_id, created_at DESC)` cho lần thử mới nhất của đơn; IX `(
 
 #### `cod_collections`
 
-Khoản thu COD (`business/05` T2, T7, T11).
+Khoản thu COD (`business/05` T2, T7, T9, T11). Đổi trạng thái chỉ từ `pending` (`UPDATE … WHERE status = 'pending'`), nên huỷ hoặc thu đồng thời chỉ đổi một lần.
 
-| Cột          | Kiểu                                   | Ràng buộc                    | Ghi chú                     |
-| ------------ | -------------------------------------- | ---------------------------- | --------------------------- |
-| id           | uuid                                   | PK                           |                             |
-| order_id     | uuid                                   | FK → orders RESTRICT, UK, NN |                             |
-| amount       | bigint                                 | NN                           | = Tổng tiền đơn (BR-SHP-07) |
-| status       | enum `pending`/`collected`/`cancelled` | NN                           |                             |
-| collected_at | timestamptz                            |                              |                             |
+| Cột          | Kiểu                                   | Ràng buộc                                            | Ghi chú                     |
+| ------------ | -------------------------------------- | ---------------------------------------------------- | --------------------------- |
+| id           | uuid                                   | PK                                                   |                             |
+| order_id     | uuid                                   | FK → orders RESTRICT, UK, NN                         |                             |
+| amount       | bigint                                 | NN, CHECK `>= 0`                                     | = Tổng tiền đơn (BR-SHP-07) |
+| status       | enum `pending`/`collected`/`cancelled` | NN, default `pending`                                |                             |
+| collected_at | timestamptz                            | CHECK có giá trị khi và chỉ khi `status = collected` | giờ ghi nhận đã thu (T11)   |
+| created_at   | timestamptz                            | NN                                                   |                             |
+| updated_at   | timestamptz                            | NN                                                   |                             |
 
 ### 4.8. Refunds-returns
 
@@ -1087,4 +1089,5 @@ Các mục §1–§6 là schema mục tiêu. Nguồn schema hiện tại: `prism
 - Mã đơn là `orders.order_number`, không phải `orders.code`.
 - Auth: không còn `Role`, `RolePermission`, `UserRole` (bảng `roles`, `role_permissions`, `user_roles` đã xoá ở migration `20261209100000_drop_custom_roles`, Ticket 94); Vai trò của Tài khoản nội bộ là `users.role`. `auth_email_tokens` đã có (Ticket 96); `password_reset_tokens`/`email_verification_tokens` cũ đã xoá ở migration `20261209140000_drop_legacy_auth_tokens` (Ticket 103); `users.password_hash`, `users.phone` đã nullable và có `UserStatus.PENDING`. Liên kết Google còn theo cách cũ, chưa có `user_auth_providers` (chi tiết: [modules/auth.md §10](modules/auth.md#10-hiện-trạng-triển-khai-as-built)). `User.email` là `varchar(255)` unique, không phải `citext`. `users` không có cột khoá đăng nhập, khớp mục tiêu (đã xoá `failed_login_count`, `failed_login_started_at`, `locked_until`, `lock_cycles_24h`, `lock_cycles_started_at` ở migration `20261209090000_drop_login_lockout`).
 - `order_status_histories` và `voucher_usages.released_at` có từ migration `20261221140000_order_status_history_and_voucher_release` (Ticket 30); `voucher_usages` chưa có UK `order_id` và hai IX `WHERE released_at IS NULL` của mục tiêu (đếm lượt lọc `released_at IS NULL` bằng index thường).
-- Chưa có bảng: `warehouses`, `product_sales_stats`, `order_flags`, `cod_collections`, bảng của `fulfillment` (`provinces`, `wards`, `ghn_ward_mappings`, `shipments`, `shipment_events`), `refunds`, `returns`, `return_items`, `data_erasure_requests`, `data_erasure_request_orders`, `outbox_events`, `email_logs`.
+- `cod_collections` có từ migration `20261223110000_cod_collections` ([Ticket 126](../../supporting/plan/tasks/todo/126-cod-receivables.md)): enum Prisma `CodCollectionStatus` viết hoa (`PENDING`/`COLLECTED`/`CANCELLED`) như các enum khác; CHECK `cod_collections_amount_ck`, `cod_collections_collected_at_ck`. Migration tạo khoản thu cho đơn COD đã có: chưa ở trạng thái cuối → `PENDING`, `CANCELLED` → `CANCELLED`, `COMPLETED`/`RETURNED_TO_SENDER` không tạo.
+- Chưa có bảng: `warehouses`, `product_sales_stats`, `order_flags`, bảng của `fulfillment` (`provinces`, `wards`, `ghn_ward_mappings`, `shipments`, `shipment_events`), `refunds`, `returns`, `return_items`, `data_erasure_requests`, `data_erasure_request_orders`, `outbox_events`, `email_logs`.

@@ -31,3 +31,7 @@ Cross-repo blocked by: —
 
 - [ ] OpenAPI không đổi.
 - [ ] `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:e2e` đạt.
+
+## Kết quả
+
+- Kiểm kê DB dev `nestjs_demo` quanh migration `20261223110000_cod_collections` (2026-12-23): trước khi áp, 0 đơn (mọi phương thức, mọi trạng thái), chưa có `cod_collections`; sau `prisma migrate deploy`, 0 khoản thu, 0 dòng lệch Tổng tiền đơn, 0 đơn COD chưa cuối hoặc đã huỷ thiếu khoản thu. Backfill trên dữ liệu có đủ trạng thái kiểm bằng TC-COD-008.

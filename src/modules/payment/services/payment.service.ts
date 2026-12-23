@@ -3,6 +3,8 @@ import { ConflictError, NotFoundError } from '#src/common/errors/business-errors
 import { Clock } from '#src/infrastructure/clock/clock.port.js';
 import { PaymentGatewayClient } from '#src/modules/payment/services/contracts/payment-gateway.port.js';
 import { PaymentRepository } from '#src/modules/payment/services/contracts/payment.repository.js';
+import { CodCollectionRepository } from '#src/modules/payment/services/contracts/cod-collection.repository.js';
+import { CodCollectionStatus, type CodCollection, type CodReceivableOrder } from '#src/modules/payment/models/cod-collection.model.js';
 import { canStartAttempt, newGatewayTxnRef, paymentLinkExpiresAt } from '#src/modules/payment/models/payment-window.js';
 import {
   PaymentStatus,
@@ -23,8 +25,40 @@ export class PaymentService {
   constructor(
     private readonly payments: PaymentRepository,
     private readonly gateways: PaymentGatewayClient,
+    private readonly codCollections: CodCollectionRepository,
     private readonly clock: Clock,
   ) {}
+
+  /** Khoản thu COD `PENDING` của đơn vừa đặt (T2), số tiền = Tổng tiền đơn (BR-SHP-07). Gọi trong giao dịch đặt đơn. */
+  createCodReceivable(order: CodReceivableOrder): Promise<CodCollection> {
+    return this.codCollections.createPending(order.id, order.total);
+  }
+
+  /**
+   * Huỷ khoản thu COD khi huỷ đơn (T7, T9; sau này T12, T14). `true` khi lời gọi này đổi `PENDING` → `CANCELLED`;
+   * đã `CANCELLED` (lời gọi khác thắng trước) → `false`, không đổi gì; đã thu → `ConflictError`.
+   */
+  cancelCodReceivable(orderId: string): Promise<boolean> {
+    return this.changeCodReceivable(orderId, CodCollectionStatus.CANCELLED, null);
+  }
+
+  /** Ghi đã thu khi GHN báo giao thành công (T11, Ticket 32). Lặp → `false`; khoản thu đã huỷ → `ConflictError`. */
+  markCodCollected(orderId: string): Promise<boolean> {
+    return this.changeCodReceivable(orderId, CodCollectionStatus.COLLECTED, this.clock.now());
+  }
+
+  private async changeCodReceivable(
+    orderId: string,
+    to: typeof CodCollectionStatus.CANCELLED | typeof CodCollectionStatus.COLLECTED,
+    collectedAt: Date | null,
+  ): Promise<boolean> {
+    if (await this.codCollections.changeFromPending(orderId, to, collectedAt)) return true;
+    const status = await this.codCollections.findStatus(orderId);
+    // Mọi đơn COD có một khoản thu (đặt đơn tạo, migration backfill): thiếu là lỗi dữ liệu, để caller rollback.
+    if (!status) throw new Error(`COD receivable missing for order ${orderId}`);
+    if (status === to) return false;
+    throw new ConflictError(`COD receivable is ${status}; it cannot become ${to}`);
+  }
 
   /**
    * Ghi một lần thử `PENDING` cho Đơn hàng (chưa gọi Cổng). Mọi lần thử hết hạn cùng lúc, 10 phút sau khi

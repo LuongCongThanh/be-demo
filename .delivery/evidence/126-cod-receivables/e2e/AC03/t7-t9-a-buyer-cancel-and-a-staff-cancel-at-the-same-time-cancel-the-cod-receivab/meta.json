@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "T7, T9: a buyer cancel and a Staff cancel at the same time cancel the COD receivable exactly once [TC-COD-005]",
+  "title": "T7, T9: a buyer cancel and a Staff cancel at the same time cancel the COD receivable exactly once [TC-COD-005]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.5,
+  "files": [],
+  "collectedAt": "2026-12-23T07:02:52.740Z"
+}

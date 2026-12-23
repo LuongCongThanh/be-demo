@@ -318,6 +318,10 @@ _Tránh_: payment provider, PSP
 Một lần Người mua trả tiền cho đơn qua một Cổng thanh toán, hoặc khoản thu COD của đơn.
 _Tránh_: payment attempt, transaction
 
+**Khoản thu COD** (`CodCollection`):
+Số tiền shop chờ thu khi giao một đơn COD, bằng Tổng tiền đơn; mỗi đơn COD một khoản, tạo lúc đặt đơn, chuyển sang đã thu khi giao thành công hoặc đã huỷ khi đơn bị huỷ.
+_Tránh_: COD payment, công nợ COD
+
 **IPN** (`Ipn`):
 Thông báo server-to-server từ Cổng thanh toán về kết quả một Thanh toán; là một trong hai nguồn xác nhận tiền về.
 _Tránh_: callback, return URL, webhook (khi nói về Cổng thanh toán)

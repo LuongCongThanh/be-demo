@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "BR-SHP-07 AC05: the migration backfills PENDING for open COD orders, CANCELLED for cancelled ones, and nothing for online or other final orders [TC-COD-008]",
+  "title": "BR-SHP-07 AC05: the migration backfills PENDING for open COD orders, CANCELLED for cancelled ones, and nothing for online or other final orders [TC-COD-008]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-23T07:02:52.740Z"
+}

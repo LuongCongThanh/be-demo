@@ -1,0 +1,17 @@
+feat(payment): record a COD receivable when a COD order is placed and cancel it (126)
+
+- Add the cod_collections table to the payment module: order_id unique, amount = order total
+  (BR-SHP-07), status pending/collected/cancelled, collected_at, with CHECK constraints [AC01]
+- Create a pending receivable in the COD order placement transaction (T2) [AC02]
+- Cancel the receivable exactly once in customer and staff cancel transactions (T7, T9), also
+  under concurrent cancels; a missing receivable fails the cancel with 500 and rolls back [AC03]
+- Add markCodCollected to the payment public interface; its T11 caller belongs to Ticket 32 [AC04]
+- Backfill existing COD orders in the same migration: non-final orders get pending, CANCELLED
+  orders get cancelled; dev DB inventory recorded in the ticket [AC05]
+- Checkout calls payment only through PaymentService (checkout -> payment) [AC06]
+- A failed order placement leaves no receivable [AC07]
+- Update 11-database, modules/ordering, modules/payments, the module convention and the glossary
+  [AC08]; OpenAPI unchanged [AC09]
+- Tests: payment and checkout unit specs; system e2e for the receivable, cancel race, rollback and
+  backfill; e2e cleanups delete cod_collections before orders (FK restrict)
+- Docs: spec, plan, report, state and evidence under .delivery/

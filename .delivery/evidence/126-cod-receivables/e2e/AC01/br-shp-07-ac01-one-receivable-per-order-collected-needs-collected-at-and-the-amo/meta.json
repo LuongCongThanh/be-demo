@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "BR-SHP-07 AC01: one receivable per order; COLLECTED needs collected_at and the amount is never negative [TC-COD-001]",
+  "title": "BR-SHP-07 AC01: one receivable per order; COLLECTED needs collected_at and the amount is never negative [TC-COD-001]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.3,
+  "files": [],
+  "collectedAt": "2026-12-23T07:02:52.740Z"
+}

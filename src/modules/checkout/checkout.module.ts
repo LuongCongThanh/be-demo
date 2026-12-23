@@ -25,12 +25,14 @@ import { AdminOrdersController } from '#src/modules/checkout/admin/controllers/a
 import { BuyerOrdersController } from '#src/modules/checkout/storefront/controllers/buyer-orders.controller.js';
 import { CheckoutController } from '#src/modules/checkout/storefront/controllers/checkout.controller.js';
 import { InventoryModule } from '#src/modules/inventory/inventory.module.js';
+import { PaymentModule } from '#src/modules/payment/payment.module.js';
 import { UserProfileModule } from '#src/modules/user-profile/user-profile.module.js';
 import { VoucherModule } from '#src/modules/voucher/voucher.module.js';
 
 /**
  * Tính thử và đặt đơn COD (ADR-0013); Khách hàng xem và huỷ đơn của mình; Quản lý shop xem và xử lý đơn COD trên
- * back-office (Ticket 53). Gọi Cart/Catalog/Inventory/Voucher/User-profile qua class công khai của từng module.
+ * back-office (Ticket 53). Gọi Cart/Catalog/Inventory/Voucher/User-profile/Payment qua class công khai của từng module;
+ * chỉ có chiều `checkout → payment` (Khoản thu COD, Ticket 126).
  */
 @Module({
   imports: [
@@ -41,6 +43,7 @@ import { VoucherModule } from '#src/modules/voucher/voucher.module.js';
     CartModule,
     CatalogModule,
     InventoryModule,
+    PaymentModule,
     VoucherModule,
     UserProfileModule,
   ],

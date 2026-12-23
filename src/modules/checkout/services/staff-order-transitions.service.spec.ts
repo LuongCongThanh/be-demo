@@ -5,6 +5,7 @@ import { AuditLog, type AuditEntry } from '#src/infrastructure/audit/audit-log.p
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import type { InventoryService } from '#src/modules/inventory/services/inventory.service.js';
 import type { VoucherService } from '#src/modules/voucher/services/voucher.service.js';
+import type { PaymentService } from '#src/modules/payment/services/payment.service.js';
 import type { AdminOrdersService } from '#src/modules/checkout/services/admin-orders.service.js';
 import { StaffOrderTransitionsService } from '#src/modules/checkout/services/staff-order-transitions.service.js';
 import { AdminOrderRepository } from '#src/modules/checkout/services/contracts/admin-order.repository.js';
@@ -61,16 +62,24 @@ function setup() {
   const calls: string[] = [];
   const inventory = { returnAwaitingDispatch: async (id: string, actor: string | null) => void calls.push(`stock:${id}:${actor}`) };
   const vouchers = { releaseUsage: async (id: string) => void calls.push(`voucher:${id}`) };
+  const codCancels: string[] = [];
+  const payments = {
+    cancelCodReceivable: async (id: string) => {
+      codCancels.push(id);
+      return true;
+    },
+  };
   const reads = { get: async (id: string) => ({ id, status: orders.orders.get(id)?.status }) as AdminOrderDetail };
   const service = new StaffOrderTransitionsService(
     orders,
     inventory as unknown as InventoryService,
     vouchers as unknown as VoucherService,
+    payments as unknown as PaymentService,
     audit,
     new InlineTransactionRunner(),
     reads as unknown as AdminOrdersService,
   );
-  return { orders, audit, calls, service };
+  return { orders, audit, calls, codCancels, service };
 }
 
 describe('StaffOrderTransitionsService', () => {
@@ -111,6 +120,28 @@ describe('StaffOrderTransitionsService', () => {
       after: { status: 'CANCELLED' },
       reason: 'Buyer asked',
     });
+  });
+
+  it('T7, T9: a Staff cancel from PLACED, CONFIRMED or PACKING cancels the COD receivable of that order once', async () => {
+    const { orders, codCancels, service } = setup();
+    for (const status of ['PLACED', 'CONFIRMED', 'PACKING'] as const) orders.orders.set(status, { id: status, status, paymentMethod: 'COD' });
+
+    for (const id of ['PLACED', 'CONFIRMED', 'PACKING']) await service.change(id, 'CANCEL', { actorUserId: STAFF, reason: 'r' });
+
+    expect(codCancels).toEqual(['PLACED', 'CONFIRMED', 'PACKING']);
+  });
+
+  it('T6, T8: confirm and start-packing never touch the COD receivable; a cancel lost to a concurrent request neither', async () => {
+    const { orders, codCancels, service } = setup();
+    orders.orders.set('o1', { id: 'o1', status: 'PLACED', paymentMethod: 'COD' });
+    orders.orders.set('o2', { id: 'o2', status: 'PLACED', paymentMethod: 'COD' });
+
+    await service.change('o1', 'CONFIRM', { actorUserId: STAFF });
+    await service.change('o1', 'START_PACKING', { actorUserId: STAFF });
+    orders.concurrentWinner = true;
+    await expect(service.change('o2', 'CANCEL', { actorUserId: STAFF, reason: 'r' })).rejects.toBeInstanceOf(ConflictError);
+
+    expect(codCancels).toEqual([]);
   });
 
   it('T8: a wrong status or an online order is 409 invalid_transition with no side effect [TC-SORD-003]', async () => {

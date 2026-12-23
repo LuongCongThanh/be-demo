@@ -51,6 +51,7 @@ describe('Sale price and COD placement — product_variants lock order (e2e)', (
     await prisma.inventoryMovement.deleteMany({ where: { orderId: { in: orderIds } } });
     await prisma.awaitingDispatchItem.deleteMany({ where: { orderId: { in: orderIds } } });
     await prisma.orderItem.deleteMany({ where: { orderId: { in: orderIds } } });
+    await prisma.codCollection.deleteMany({ where: { orderId: { in: orderIds } } });
     await prisma.order.deleteMany({ where: { id: { in: orderIds } } });
     await prisma.idempotencyKey.deleteMany({ where: { key: { startsWith: IDEMPOTENCY_PREFIX } } });
     await prisma.checkoutQuote.deleteMany({ where: { id: { in: quoteIds } } });
