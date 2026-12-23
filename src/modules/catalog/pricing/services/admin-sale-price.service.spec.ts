@@ -1,5 +1,6 @@
+import { FakeClock } from '#src/infrastructure/clock/testing/fake-clock.js';
 import { ConflictError, InvalidInputError } from '#src/common/errors/business-errors.js';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeTransactionContext } from '#src/infrastructure/database/testing/fake-transaction-context.js';
 import { PrismaSalePriceRepository } from '#src/modules/catalog/pricing/data/prisma-sale-price.repository.js';
 import { AdminSalePriceService } from '#src/modules/catalog/pricing/services/admin-sale-price.service.js';
@@ -29,11 +30,11 @@ describe('AdminSalePriceService.end', () => {
   const { txHost, transactionRunner } = fakeTransactionContext(prismaMock);
   const audit = new InMemoryAuditLog();
   audit.inTransaction = () => txHost.isTransactionActive();
-  const service = new AdminSalePriceService(new PrismaSalePriceRepository(txHost), transactionRunner, audit);
+  const clock = new FakeClock();
+  const service = new AdminSalePriceService(new PrismaSalePriceRepository(txHost), transactionRunner, audit, clock);
 
   beforeEach(() => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date('2026-11-22T12:00:00.000Z'));
+    clock.set(new Date('2026-11-22T12:00:00.000Z'));
     vi.clearAllMocks();
     prismaMock.salePrice.findUnique.mockResolvedValue({
       ...activeSale,
@@ -43,8 +44,6 @@ describe('AdminSalePriceService.end', () => {
     tx.salePrice.findUnique.mockResolvedValue(activeSale);
     tx.salePrice.update.mockImplementation(async ({ data }) => ({ ...activeSale, ...data }));
   });
-
-  afterEach(() => vi.useRealTimers());
 
   it('locks the variant and rechecks the sale before ending it', async () => {
     await expect(service.end('sale-1', ACTOR)).resolves.toMatchObject({ status: 'ENDED', price: 80_000 });
@@ -86,8 +85,6 @@ describe('AdminSalePriceService audit (ADR 0005, ticket 89)', () => {
   let service: AdminSalePriceService;
 
   beforeEach(() => {
-    vi.useFakeTimers();
-    vi.setSystemTime(NOW);
     vi.clearAllMocks();
     prisma.$transaction.mockImplementation(async (work: (tx: unknown) => Promise<unknown>) => work(prisma));
     prisma.$queryRaw.mockResolvedValue([]);
@@ -103,10 +100,8 @@ describe('AdminSalePriceService audit (ADR 0005, ticket 89)', () => {
     prisma.salePrice.update.mockImplementation(async ({ data }) => ({ ...upcoming, ...data }));
     audit = new InMemoryAuditLog();
     audit.inTransaction = () => txHost.isTransactionActive();
-    service = new AdminSalePriceService(new PrismaSalePriceRepository(txHost), transactionRunner, audit);
+    service = new AdminSalePriceService(new PrismaSalePriceRepository(txHost), transactionRunner, audit, new FakeClock(NOW));
   });
-
-  afterEach(() => vi.useRealTimers());
 
   it('create records one row per sale price created, with the period and price', async () => {
     await service.create('p1', { variantIds: ['v1', 'v2'], percentOff: 10, startsAt: upcoming.startsAt, endsAt: upcoming.endsAt }, ACTOR);

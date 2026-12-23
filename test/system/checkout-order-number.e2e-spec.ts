@@ -19,7 +19,7 @@ const IDEMPOTENCY_PREFIX = 'checkout-order-number-e2e-';
 class QueuedOrderNumbers extends OrderNumberGenerator {
   readonly queue: string[] = [];
   next(): string {
-    return this.queue.shift() ?? newOrderNumber();
+    return this.queue.shift() ?? newOrderNumber(new Date());
   }
 }
 

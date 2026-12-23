@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "BR-AUTH-02, BR-AUTH-04: an activation link still sets the password 1 ms before its TTL ends [TC-CLOCK-013]",
+  "title": "BR-AUTH-02, BR-AUTH-04: an activation link still sets the password 1 ms before its TTL ends [TC-CLOCK-013]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.2,
+  "files": [],
+  "collectedAt": "2026-12-23T01:49:37.241Z"
+}

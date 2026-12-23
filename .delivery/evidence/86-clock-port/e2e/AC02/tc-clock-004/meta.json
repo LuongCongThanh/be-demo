@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "TC-CLOCK-004",
+  "title": "TC-CLOCK-004: R18 ignores specs, data/, src/infrastructure, new Date(value) and comments",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-23T01:49:37.241Z"
+}

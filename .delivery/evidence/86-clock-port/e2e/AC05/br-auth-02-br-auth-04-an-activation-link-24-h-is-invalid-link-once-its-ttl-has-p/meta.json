@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "BR-AUTH-02, BR-AUTH-04: an activation link (24 h) is invalid_link once its TTL has passed [TC-CLOCK-011]",
+  "title": "BR-AUTH-02, BR-AUTH-04: an activation link (24 h) is invalid_link once its TTL has passed [TC-CLOCK-011]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-23T01:49:37.241Z"
+}

@@ -1,7 +1,7 @@
 ---
 status: accepted
 date: 2026-11-28
-implementation: not-started
+implementation: done
 supersedes: []
 superseded-by: []
 ---
@@ -30,4 +30,6 @@ ADR gốc không ghi riêng mục này.
 
 ## Trạng thái triển khai
 
-- Chưa có: `src/` không có `Clock`; `src/modules` gọi `new Date()` hoặc `Date.now()` trực tiếp 52 lần (không tính file test). Một số service nhận `now` làm tham số mặc định (ví dụ `PaymentService`). Chuỗi migrate kiến trúc (Ticket 41–49) đã xong mà chưa đưa port vào. Theo dõi: [Ticket 86](../../supporting/plan/tasks/todo/86-clock-port.md).
+- Đã có ([Ticket 86](../../supporting/plan/tasks/done/86-clock-port.md)): port `Clock` (`now(): Date`) ở `src/infrastructure/clock/clock.port.ts`, adapter `SystemClock` đăng ký global qua `ClockModule`, fake `FakeClock` (`set`, `advance`) ở `src/infrastructure/clock/testing/fake-clock.ts`. Mọi `services/` của `src/modules` nhận `Clock` qua DI; `models/` nhận `now` làm tham số. Luật R18 của `npm run conventions:check` cấm `new Date()` và `Date.now()` trong `services/` và `models/` (trừ spec).
+- Ngoài phạm vi: adapter trong `data/` (timestamp `revokedAt`, `usedAt`, chữ ký và thời điểm gửi Cổng ngoài) và `src/infrastructure/` (rate limit, ký Cloudinary) vẫn đọc giờ hệ thống.
+- API test tua giờ bằng `createTestApp({ clock: new FakeClock() })` (`test/support/create-test-app.ts`), thay provider `Clock` cho riêng spec đó; không có endpoint tua giờ. Chỉ code đọc `Clock` theo đồng hồ giả: SQL so hạn bằng `clock_timestamp()` của Postgres (Giữ hàng) và hạn JWT vẫn theo giờ thật, nên spec dùng đồng hồ giả không kiểm các mốc đó.

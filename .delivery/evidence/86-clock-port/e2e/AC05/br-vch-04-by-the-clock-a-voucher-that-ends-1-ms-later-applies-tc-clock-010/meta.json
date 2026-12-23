@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "BR-VCH-04: by the clock, a voucher that ends 1 ms later applies [TC-CLOCK-010]",
+  "title": "BR-VCH-04: by the clock, a voucher that ends 1 ms later applies [TC-CLOCK-010]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-23T01:49:37.241Z"
+}

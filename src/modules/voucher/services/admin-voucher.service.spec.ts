@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { FakeClock } from '#src/infrastructure/clock/testing/fake-clock.js';
 import { ConflictError, NotFoundError } from '#src/common/errors/business-errors.js';
 import { InMemoryAuditLog } from '#src/infrastructure/audit/testing/in-memory-audit-log.js';
 import type { Voucher } from '#src/modules/voucher/models/voucher.model.js';
@@ -40,7 +41,7 @@ describe('AdminVoucherService audit (ADR 0005, ticket 89)', () => {
     vouchers.update.mockImplementation(async (_id: string, changes: Partial<Voucher>) => ({ ...VOUCHER, ...changes }));
     // Runner của fake audit: ghi audit ngoài `run()` thì ném lỗi, lần chạy ném lỗi thì bỏ dòng audit của nó.
     audit = new InMemoryAuditLog();
-    service = new AdminVoucherService(vouchers as unknown as VoucherRepository, audit.runner, audit);
+    service = new AdminVoucherService(vouchers as unknown as VoucherRepository, audit.runner, audit, new FakeClock());
   });
 
   it('create records the voucher terms; the use counter is not part of the row', async () => {

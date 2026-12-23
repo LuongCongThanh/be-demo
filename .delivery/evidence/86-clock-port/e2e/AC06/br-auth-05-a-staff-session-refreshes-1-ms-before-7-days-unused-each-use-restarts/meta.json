@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "BR-AUTH-05: a STAFF session refreshes 1 ms before 7 days unused, each use restarts the 7 days, and it expires 1 ms after [TC-CLOCK-014]",
+  "title": "BR-AUTH-05: a STAFF session refreshes 1 ms before 7 days unused, each use restarts the 7 days, and it expires 1 ms after [TC-CLOCK-014]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-23T01:49:37.241Z"
+}

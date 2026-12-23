@@ -1,4 +1,5 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { Clock } from '#src/infrastructure/clock/clock.port.js';
 import { CategoryTranslationJobRepository } from '#src/modules/catalog/category/services/contracts/category-translation-job.repository.js';
 import { CategoryTranslator } from '#src/modules/catalog/category/services/contracts/category-translator.port.js';
 
@@ -16,6 +17,7 @@ export class CategoryTranslationService implements OnModuleInit, OnModuleDestroy
   constructor(
     private readonly worker: CategoryTranslationJobRepository,
     private readonly translator: CategoryTranslator,
+    private readonly clock: Clock,
   ) {}
 
   onModuleInit() {
@@ -46,7 +48,7 @@ export class CategoryTranslationService implements OnModuleInit, OnModuleDestroy
   }
 
   private async processBatch(): Promise<void> {
-    const at = new Date();
+    const at = this.clock.now();
     const enabledLanguages = await this.worker.findEnabledLocales();
     const enabled = new Map(enabledLanguages.map((language) => [language.locale, language.generation]));
     if (!enabled.size) return;
@@ -56,7 +58,7 @@ export class CategoryTranslationService implements OnModuleInit, OnModuleDestroy
       const generation = enabled.get(category.locale);
       if (generation === undefined || category.enableGeneration !== generation) continue;
       // A fresh lease per claim, not per batch (HTTP may take ten seconds each).
-      const now = new Date();
+      const now = this.clock.now();
       const lease = new Date(now.getTime() + LEASE_MS);
       const claimed = await this.worker.claimTranslation(category, now, lease);
       if (!claimed) continue;

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Clock } from '#src/infrastructure/clock/clock.port.js';
 import { ConflictError, InvalidInputError } from '#src/common/errors/business-errors.js';
 import { VoucherRepository } from '#src/modules/voucher/services/contracts/voucher.repository.js';
 import { isApplicable, toSnapshot } from '#src/modules/voucher/models/voucher-rules.js';
@@ -7,7 +8,10 @@ import type { VoucherBuyer, VoucherSnapshot } from '#src/modules/voucher/models/
 /** Class công khai duy nhất của `VoucherModule`: chỉ chứa hàm module khác cần. */
 @Injectable()
 export class VoucherService {
-  constructor(private readonly vouchers: VoucherRepository) {}
+  constructor(
+    private readonly vouchers: VoucherRepository,
+    private readonly clock: Clock,
+  ) {}
 
   /**
    * Kiểm Voucher `code` áp dụng được cho `buyer` với `subtotal` (VND) tại `options.now` (mặc định
@@ -21,7 +25,7 @@ export class VoucherService {
    */
   async evaluate(code: string, buyer: VoucherBuyer, subtotal: number, options?: { lockForUpdate?: boolean; now?: Date }): Promise<VoucherSnapshot> {
     const voucher = await this.vouchers.findByCode(code, { lockForUpdate: options?.lockForUpdate });
-    if (!voucher || !isApplicable(voucher, subtotal, options?.now ?? new Date())) {
+    if (!voucher || !isApplicable(voucher, subtotal, options?.now ?? this.clock.now())) {
       throw new InvalidInputError(`Voucher "${code}" is unavailable or does not meet its conditions`);
     }
     if (voucher.perBuyerLimit !== null) {

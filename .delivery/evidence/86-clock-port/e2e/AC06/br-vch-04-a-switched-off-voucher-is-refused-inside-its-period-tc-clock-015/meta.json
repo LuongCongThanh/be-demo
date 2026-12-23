@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "BR-VCH-04: a switched-off voucher is refused inside its period [TC-CLOCK-015]",
+  "title": "BR-VCH-04: a switched-off voucher is refused inside its period [TC-CLOCK-015]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-23T01:49:37.241Z"
+}

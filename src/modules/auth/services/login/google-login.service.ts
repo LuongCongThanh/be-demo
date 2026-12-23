@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { Clock } from '#src/infrastructure/clock/clock.port.js';
 import { ConflictError, UnauthenticatedError } from '#src/common/errors/business-errors.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import { AccountRepository } from '#src/modules/auth/services/contracts/account.repository.js';
@@ -47,6 +48,7 @@ export class GoogleLoginService {
     private readonly issuer: SessionIssuerService,
     private readonly transactionRunner: TransactionRunner,
     private readonly config: ConfigService,
+    private readonly clock: Clock,
   ) {}
 
   async googleLogin(input: GoogleLoginInput, surface: ClientSurface): Promise<LoginResult> {
@@ -65,7 +67,7 @@ export class GoogleLoginService {
           email: identity.email,
           fullName: identity.name ?? identity.email,
           googleSubject: identity.subject,
-          emailVerifiedAt: new Date(),
+          emailVerifiedAt: this.clock.now(),
           locale: input.locale ?? 'vi',
         });
         await this.consents.recordDataProcessingConsent(created.id, 'SIGNUP');
@@ -118,7 +120,7 @@ export class GoogleLoginService {
       googleSubject: identity.subject,
       activate: true,
       // Google đã xác minh email (`email_verified`), như mở được Link kích hoạt (ADR 0022).
-      emailVerifiedAt: account.emailVerifiedAt ?? new Date(),
+      emailVerifiedAt: account.emailVerifiedAt ?? this.clock.now(),
     });
     await this.emailTokens.revokeUsable(account.id, EmailTokenType.ACTIVATION);
     if (mustRecordConsent) await this.consents.recordDataProcessingConsent(account.id, 'ACCOUNT');

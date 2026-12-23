@@ -3,7 +3,7 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { checkBarrelsAndEntities, checkEnv, checkFileNames, checkPrisma, checkUsersTableAccess } from './check-conventions.js';
+import { checkBarrelsAndEntities, checkClockUsage, checkEnv, checkFileNames, checkPrisma, checkUsersTableAccess } from './check-conventions.js';
 
 const roots: string[] = [];
 function fixture(files: Record<string, string>): string {
@@ -210,6 +210,39 @@ describe('R17 users table ownership', () => {
 
   it('TC-BOUND-009 (AC03): the real repository has no R17 violation', () => {
     expect(checkUsersTableAccess(resolve('.'))).toEqual([]);
+  });
+});
+
+describe('R18 business time through Clock', () => {
+  it('TC-CLOCK-003: R18 reports new Date() and Date.now() in services/ and models/ with file:line', () => {
+    const root = fixture({
+      'src/modules/order/services/a.service.ts': 'const x = 1;\nconst now = new Date();\n',
+      'src/modules/order/models/b.ts': 'export const at = (ttl: number) => Date.now() + ttl;\n',
+      'src/modules/catalog/product/services/c.service.ts': 'const at = new Date( );\nconst later = new Date(Date.now() + 1);\n',
+    });
+    expect(checkClockUsage(root)).toEqual([
+      expect.stringMatching(/^R18: .*: src\/modules\/catalog\/product\/services\/c\.service\.ts:1$/),
+      expect.stringMatching(/^R18: .*: src\/modules\/catalog\/product\/services\/c\.service\.ts:2$/),
+      expect.stringMatching(/^R18: .*: src\/modules\/order\/models\/b\.ts:1$/),
+      expect.stringMatching(/^R18: .*: src\/modules\/order\/services\/a\.service\.ts:2$/),
+    ]);
+  });
+
+  it('TC-CLOCK-004: R18 ignores specs, data/, src/infrastructure, new Date(value) and comments', () => {
+    const code = 'const now = new Date();\nconst ms = Date.now();\n';
+    const root = fixture({
+      'src/modules/order/services/a.service.spec.ts': code,
+      'src/modules/order/data/prisma-order.repository.ts': code,
+      'src/modules/order/testing/fakes.ts': code,
+      'src/infrastructure/clock/system-clock.ts': code,
+      'src/modules/order/services/b.service.ts':
+        '// new Date() is read through Clock\n/* Date.now() */\nconst at = new Date(value);\nconst copy = new Date(at.getTime() + 1);\nconst up = updatedAt.now;\n',
+    });
+    expect(checkClockUsage(root)).toEqual([]);
+  });
+
+  it('TC-CLOCK-005: the real repository has no R18 violation', () => {
+    expect(checkClockUsage(resolve('.'))).toEqual([]);
   });
 });
 

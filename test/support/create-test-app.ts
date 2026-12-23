@@ -4,6 +4,7 @@ import { ThrottlerGuard } from '@nestjs/throttler';
 import { AppModule } from '#src/app.module.js';
 import { EmailThrottlerGuard } from '#src/modules/auth/api/guards/email-throttler.guard.js';
 import { configureApp } from '#src/bootstrap/configure-app.js';
+import { Clock } from '#src/infrastructure/clock/clock.port.js';
 import { MailSender } from '#src/infrastructure/mail/mail.port.js';
 import { CloudinaryClient } from '#src/infrastructure/storage/cloudinary.client.js';
 import { CategoryTranslationClient } from '#src/modules/catalog/category/data/translation/category-translation.client.js';
@@ -16,6 +17,11 @@ const ALWAYS_ALLOW = { canActivate: () => true };
 
 type TestAppOptions = {
   categoryTranslationClient?: Pick<CategoryTranslationClient, 'enabled' | 'translate'>;
+  /**
+   * Đồng hồ của app (thường là `FakeClock`), để spec tua giờ của luật nghiệp vụ qua HTTP (ADR 0016).
+   * Chỉ code đọc `Clock` theo nó; `clock_timestamp()` trong SQL và hạn JWT vẫn theo giờ thật.
+   */
+  clock?: Clock;
   /** Replaces the Google ID token check (test/support/fake-google-identity-verifier.ts). */
   googleIdentityVerifier?: GoogleIdentityVerifier;
   /** Kho ảnh giả của spec (mặc định một `FakeImageStorage` mới: mọi key là JPEG 1 KB). */
@@ -61,6 +67,9 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<{ app
   }
   if (options.orderNumberGenerator) {
     moduleBuilder.overrideProvider(OrderNumberGenerator).useValue(options.orderNumberGenerator);
+  }
+  if (options.clock) {
+    moduleBuilder.overrideProvider(Clock).useValue(options.clock);
   }
   if (options.googleIdentityVerifier) {
     moduleBuilder.overrideProvider(GoogleIdentityVerifier).useValue(options.googleIdentityVerifier);

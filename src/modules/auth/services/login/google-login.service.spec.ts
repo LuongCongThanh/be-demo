@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { FakeClock } from '#src/infrastructure/clock/testing/fake-clock.js';
 import { ConflictError, InvalidInputError, UnauthenticatedError } from '#src/common/errors/business-errors.js';
 import { GoogleLoginService, type GoogleLoginInput } from '#src/modules/auth/services/login/google-login.service.js';
 import { EMAIL_IN_USE_MESSAGE } from '#src/modules/auth/models/auth-rules.js';
@@ -77,6 +78,7 @@ function createHarness(
     issuer as never,
     transactionRunner as never,
     config as never,
+    new FakeClock(),
   );
   return { service, steps, accounts, google, consents, writes, emailTokens, issuer };
 }

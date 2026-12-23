@@ -28,7 +28,8 @@ Every module in `src/modules` uses one Hexagonal architecture. No module is exem
 - Services never use `PrismaService` or `#src/generated/**`. All database access goes through a Persistence Port; by default one port per feature, split only when a port serves unrelated use-case groups.
 - Declare a port as an `abstract class` used as both type and DI token: `constructor(private readonly carts: CartRepository) {}`, bound with `{ provide: CartRepository, useExisting: PrismaCartRepository }` in the module. Do not add `Symbol` tokens or `@Inject(TOKEN)`.
 - Ports never expose Prisma types; adapters map Prisma records to Domain Models.
-- Mail, Storage, AuditLog, and Idempotency use one shared port next to their code in `src/infrastructure/` (`*.port.ts`); modules do not wrap them again. I/O owned by one module (for example Google `OAuth2Client`) gets a port in that module's `services/contracts/`. Pure in-process libraries (`JwtService` signing) need no port.
+- Mail, Storage, AuditLog, Idempotency, and Clock use one shared port next to their code in `src/infrastructure/` (`*.port.ts`); modules do not wrap them again. I/O owned by one module (for example Google `OAuth2Client`) gets a port in that module's `services/contracts/`. Pure in-process libraries (`JwtService` signing) need no port.
+- Services read the current time through `Clock` (`#src/infrastructure/clock/clock.port.js`), never `new Date()` or `Date.now()`; `models/` take `now` as a parameter; unit specs pass `FakeClock` (ADR 0016, checked by R18 of `npm run conventions:check`).
 
 ## Errors
 
@@ -66,4 +67,4 @@ Every module in `src/modules` uses one Hexagonal architecture. No module is exem
 
 - `src/common/errors/business-errors.ts` (the seven business errors) and `AllExceptionsFilter` mapping them.
 - `TransactionRunner` (`src/infrastructure/database/transaction-runner.port.ts`, `run(work, opts?)` with `isolationLevel`/`timeout`/`maxWait`), implemented with `nestjs-cls` in `src/infrastructure/database/`.
-- Shared ports: `MailSender`, `ImageStorage`, `AuditLog`, `IdempotencyStore` (`*.port.ts` next to their adapters).
+- Shared ports: `MailSender`, `ImageStorage`, `AuditLog`, `IdempotencyStore`, `Clock` (`*.port.ts` next to their adapters).

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { FakeClock } from '#src/infrastructure/clock/testing/fake-clock.js';
 import { CategoryTranslationService } from '#src/modules/catalog/category/services/category-translation.service.js';
 import type {
   CategoryTranslationJob,
@@ -57,7 +58,7 @@ function setup(locale = 'en') {
     }),
   };
   const translator = { enabled: true, translate: vi.fn(async () => 'T-shirts') };
-  const service = new CategoryTranslationService(worker, translator);
+  const service = new CategoryTranslationService(worker, translator, new FakeClock());
   return {
     row,
     worker,

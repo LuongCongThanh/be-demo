@@ -66,7 +66,7 @@ describe('Auth — POST /auth/register and /auth/resend-activation (e2e)', () =>
     expect(mail.to(email)).toEqual([{ kind: 'activation', to: email, link: expect.stringContaining('/set-password?token='), locale: 'en' }]);
   });
 
-  it('the activation link from the mail sets the password and signs in without asking for consent again', async () => {
+  it('BR-AUTH-02: the activation link from the mail sets the password and signs in without asking for consent again', async () => {
     const email = uniqueEmail('activate');
     await register(payload(email)).expect(202);
 

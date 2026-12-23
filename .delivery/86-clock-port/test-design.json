@@ -1,0 +1,365 @@
+{
+  "acs": [
+    {
+      "id": "AC01",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "system clock",
+            "fake clock set then advanced"
+          ],
+          "invalid": [
+            "caller mutates the returned Date"
+          ]
+        }
+      },
+      "cases": [
+        "TC-CLOCK-001: SystemClock returns the system time",
+        "TC-CLOCK-002: FakeClock returns the time it was set to, moves forward on advance and hands out a copy"
+      ]
+    },
+    {
+      "id": "AC02",
+      "traits": [
+        "validation"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "new Date(value) in services",
+            "new Date() in data/ or src/infrastructure",
+            "new Date() in a spec or a comment"
+          ],
+          "invalid": [
+            "new Date() in services/",
+            "Date.now() in models/"
+          ]
+        }
+      },
+      "cases": [
+        "TC-CLOCK-003: R18 reports new Date() and Date.now() in services/ and models/ with file:line",
+        "TC-CLOCK-004: R18 ignores specs, data/, src/infrastructure, new Date(value) and comments",
+        "TC-CLOCK-005: the real repository has no R18 violation"
+      ]
+    },
+    {
+      "id": "AC03",
+      "traits": [
+        "business-rule",
+        "numeric-boundary"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [
+        "boundary-value"
+      ],
+      "techniqueChecks": {
+        "boundary-value": [
+          {
+            "variable": "quote age",
+            "points": [
+              "15m-1ms",
+              "15m",
+              "15m+1ms"
+            ]
+          },
+          {
+            "variable": "attempt time after placement",
+            "points": [
+              "7m-1ms",
+              "7m"
+            ]
+          },
+          {
+            "variable": "link request time after placement",
+            "points": [
+              "10m-1ms",
+              "10m"
+            ]
+          }
+        ]
+      },
+      "cases": [
+        "TC-CLOCK-006: a quote expires 15 minutes after the clock time; placement passes 1 ms before, fails at and after expiry",
+        "TC-CLOCK-007: a payment attempt is accepted at 6:59.999 and refused at 7:00 after placement",
+        "TC-CLOCK-008: a payment link is issued 1 ms before minute 10 and refused at minute 10"
+      ]
+    },
+    {
+      "id": "AC04",
+      "traits": [
+        "validation"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "docs formatted and links resolve"
+          ],
+          "invalid": [
+            "ADR still not-started"
+          ]
+        }
+      },
+      "cases": [
+        "ADR 0016 reads implementation: done and testing/strategy.md no longer says Clock is missing"
+      ]
+    },
+    {
+      "id": "AC05",
+      "traits": [
+        "business-rule",
+        "numeric-boundary"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [
+        "boundary-value",
+        "decision-table"
+      ],
+      "techniqueChecks": {
+        "boundary-value": [
+          {
+            "variable": "sale price time vs startsAt/endsAt",
+            "points": [
+              "start-1ms",
+              "start",
+              "end-1ms",
+              "end"
+            ]
+          },
+          {
+            "variable": "voucher time vs startsAt/endsAt",
+            "points": [
+              "start-1ms",
+              "start",
+              "end-1ms",
+              "end"
+            ]
+          },
+          {
+            "variable": "email link age (24h activation/invitation, 1h reset)",
+            "points": [
+              "ttl-1ms",
+              "ttl"
+            ]
+          },
+          {
+            "variable": "refresh token age (7d)",
+            "points": [
+              "7d-1ms",
+              "7d+1ms"
+            ]
+          }
+        ],
+        "decision-table": {
+          "conditions": [
+            "period",
+            "subtotal",
+            "totalLimit",
+            "perBuyerLimit"
+          ],
+          "rules": [
+            {
+              "when": {
+                "period": "running",
+                "subtotal": "equal to minimum",
+                "totalLimit": "below",
+                "perBuyerLimit": "below"
+              },
+              "outcome": "voucher applies"
+            },
+            {
+              "when": {
+                "period": "not started or ended",
+                "subtotal": "above minimum",
+                "totalLimit": "below",
+                "perBuyerLimit": "below"
+              },
+              "outcome": "refused"
+            },
+            {
+              "when": {
+                "period": "running",
+                "subtotal": "below minimum",
+                "totalLimit": "below",
+                "perBuyerLimit": "below"
+              },
+              "outcome": "refused"
+            },
+            {
+              "when": {
+                "period": "running",
+                "subtotal": "above minimum",
+                "totalLimit": "reached",
+                "perBuyerLimit": "below"
+              },
+              "outcome": "refused"
+            },
+            {
+              "when": {
+                "period": "running",
+                "subtotal": "above minimum",
+                "totalLimit": "below",
+                "perBuyerLimit": "reached"
+              },
+              "outcome": "refused"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "TC-CLOCK-009: BR-PRC-03 a sale price is not yet active 1 ms before start, active at start and 1 ms before end, ended at end",
+        "TC-CLOCK-010: BR-VCH-04 the voucher decision table: period, minimum subtotal, total and per-buyer limits, expiry by the clock",
+        "TC-CLOCK-011: BR-AUTH-02, BR-AUTH-04 a link works 1 ms before its TTL and is invalid_link at the TTL",
+        "TC-CLOCK-012: BR-AUTH-05 a session refreshes 1 ms before 7 days unused and expires 1 ms after, for every account type"
+      ]
+    },
+    {
+      "id": "AC06",
+      "traits": [
+        "user-flow"
+      ],
+      "layers": [
+        "service-contract"
+      ],
+      "techniques": [
+        "boundary-value",
+        "decision-table"
+      ],
+      "techniqueChecks": {
+        "boundary-value": [
+          {
+            "variable": "link age through HTTP",
+            "points": [
+              "ttl-1ms",
+              "ttl"
+            ]
+          },
+          {
+            "variable": "time since last refresh through HTTP",
+            "points": [
+              "7d-1ms",
+              "7d+1ms"
+            ]
+          },
+          {
+            "variable": "quote time vs voucher endsAt",
+            "points": [
+              "end-1ms",
+              "end"
+            ]
+          }
+        ],
+        "decision-table": {
+          "conditions": [
+            "period",
+            "subtotal",
+            "totalLimit",
+            "perBuyerLimit"
+          ],
+          "rules": [
+            {
+              "when": {
+                "period": "running",
+                "subtotal": "equal to minimum",
+                "totalLimit": "below",
+                "perBuyerLimit": "below"
+              },
+              "outcome": "voucher applies"
+            },
+            {
+              "when": {
+                "period": "not started or ended",
+                "subtotal": "above minimum",
+                "totalLimit": "below",
+                "perBuyerLimit": "below"
+              },
+              "outcome": "refused"
+            },
+            {
+              "when": {
+                "period": "running",
+                "subtotal": "below minimum",
+                "totalLimit": "below",
+                "perBuyerLimit": "below"
+              },
+              "outcome": "refused"
+            },
+            {
+              "when": {
+                "period": "running",
+                "subtotal": "above minimum",
+                "totalLimit": "reached",
+                "perBuyerLimit": "below"
+              },
+              "outcome": "refused"
+            },
+            {
+              "when": {
+                "period": "running",
+                "subtotal": "above minimum",
+                "totalLimit": "below",
+                "perBuyerLimit": "reached"
+              },
+              "outcome": "refused"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "TC-CLOCK-013: BR-AUTH-02, BR-AUTH-04 activation, invitation and reset links expire through POST /auth/set-password by the clock",
+        "TC-CLOCK-014: BR-AUTH-05 POST /auth/refresh works within 7 days of the last use and fails after, for every account type",
+        "TC-CLOCK-015: BR-VCH-04 POST /checkout/quote applies or refuses a voucher by the decision table, expiry by the clock"
+      ]
+    },
+    {
+      "id": "AC07",
+      "traits": [
+        "validation"
+      ],
+      "layers": [
+        "unit"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "PASS cell whose tests carry the row code"
+          ],
+          "invalid": [
+            "PASS cell pointing at a test without the code"
+          ]
+        }
+      },
+      "cases": [
+        "step:script:conventions: every PASS cell of the five rows points at a test that carries the row code"
+      ]
+    }
+  ]
+}

@@ -105,3 +105,11 @@
 - Evidence map keyed by TC ids again and AC09 written backwards; rebuilt from runner titles.
 - Review: new test titles used `Ticket 88 ACxx` instead of rule codes, and the new table lacked
   created_at/updated_at. Fix: plan names the rule code per test and the timestamp columns.
+
+## 86-clock-port (2026-12-23, full, 4 slices)
+- G2 found five P0 traceability rows owned only by Task 86 still Not assessed: ticket-flow says the
+  ticket is done only when they PASS. The user extended the ticket (S4). Fix: the plan phase reads
+  the traceability rows whose Task column names the ticket and plans their tests up front.
+- Evidence map keyed by TC ids a third time (after 88); rebuilt from runner titles. Fix: map the
+  full title when the TC id sits in brackets at the end.
+- A spec under `models/` imported `FakeClock` (rule 1 of the boundaries lint); models take `now`.

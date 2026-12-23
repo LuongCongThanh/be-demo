@@ -1,3 +1,4 @@
+import { FakeClock } from '#src/infrastructure/clock/testing/fake-clock.js';
 import { ConflictError } from '#src/common/errors/business-errors.js';
 import { AdminInventoryService } from '#src/modules/inventory/services/admin-inventory.service.js';
 import { InventoryRepository } from '#src/modules/inventory/services/contracts/inventory.repository.js';
@@ -33,7 +34,7 @@ class FakeTransactionRunner extends TransactionRunner {
 
 function setup() {
   const repository = new FakeInventoryRepository();
-  return { service: new AdminInventoryService(repository, new FakeTransactionRunner()), tx: repository };
+  return { service: new AdminInventoryService(repository, new FakeTransactionRunner(), new FakeClock()), tx: repository };
 }
 
 describe('AdminInventoryService', () => {

@@ -82,8 +82,9 @@ constructor(private readonly carts: CartRepository) {}
 { provide: CartRepository, useExisting: PrismaCartRepository }
 ```
 
-- **Port dùng chung:** Mail, Storage, AuditLog, Idempotency mỗi thứ có **một** port đặt cạnh code hạ tầng (`src/infrastructure/**/*.port.ts`, ví dụ `src/infrastructure/mail/mail.port.ts`); module không bọc lại. `IdempotencyStore.start` trả `boolean` (`false` = khoá đã tồn tại, không ném P2002). Prisma không có port dùng chung (chỉ adapter dùng).
+- **Port dùng chung:** Mail, Storage, AuditLog, Idempotency, Clock mỗi thứ có **một** port đặt cạnh code hạ tầng (`src/infrastructure/**/*.port.ts`, ví dụ `src/infrastructure/mail/mail.port.ts`); module không bọc lại. `IdempotencyStore.start` trả `boolean` (`false` = khoá đã tồn tại, không ném P2002). Prisma không có port dùng chung (chỉ adapter dùng).
 - **Port riêng của module:** I/O chỉ một module dùng (Google `OAuth2Client` của identity, Translation của Category) có port trong `services/contracts/` của module đó. Đặt tên theo khả năng, không gắn tên nhà cung cấp.
+- **Giờ hiện tại** ([ADR 0016](../adr/0016-clock-port-for-time-based-rules.md)): `services/` đọc qua `Clock` (`src/infrastructure/clock/clock.port.ts`, `ClockModule` global), `models/` nhận `now` làm tham số; unit test truyền `FakeClock`. Luật R18 của `npm run conventions:check` cấm `new Date()` và `Date.now()` trong `services/` và `models/` (trừ spec); `data/` và `src/infrastructure/` không bị quét.
 - **Không port** cho thư viện thuần, deterministic, không I/O (`JwtService` ký token) và cho logic nội bộ không có outbound I/O.
 - Binding Port → adapter nằm ở file module sở hữu Port; không bind cùng Port ở hai nơi. Với `useExisting`, adapter phải được đăng ký và export từ module được import.
 - Thành phần dùng chung toàn `src` (xem [01-system.md §8](../architecture/01-system.md#8-quy-tắc-phụ-thuộc)): tiện ích thuần ở `common/`, hạ tầng ở `infrastructure/`, bảo mật ở `security/`. Ba thư mục này không import `modules/`.

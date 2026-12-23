@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Clock } from '#src/infrastructure/clock/clock.port.js';
 import { NotFoundError } from '#src/common/errors/business-errors.js';
 import { paginate, type Paginated } from '#src/common/pagination/paginate.js';
 import { ImageStorage } from '#src/infrastructure/storage/storage.port.js';
@@ -27,6 +28,7 @@ export class StorefrontProductListService {
     private readonly products: ProductStorefrontRepository,
     private readonly storage: ImageStorage,
     private readonly inventory: InventoryService,
+    private readonly clock: Clock,
   ) {}
 
   async findAll(query: ProductSearch & { page: number; limit: number }): Promise<Paginated<ProductListEntry>> {
@@ -36,7 +38,7 @@ export class StorefrontProductListService {
         throw new NotFoundError(`Category #${query.categoryId} not found`);
       }
     }
-    const at = new Date();
+    const at = this.clock.now();
     return paginate(
       query.page,
       query.limit,

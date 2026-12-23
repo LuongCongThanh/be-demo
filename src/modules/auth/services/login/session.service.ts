@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Clock } from '#src/infrastructure/clock/clock.port.js';
 import { UnauthenticatedError } from '#src/common/errors/business-errors.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import { PasswordService } from '#src/modules/auth/services/password/password.service.js';
@@ -26,6 +27,7 @@ export class SessionService {
     private readonly tokenService: TokenService,
     private readonly issuer: SessionIssuerService,
     private readonly transactionRunner: TransactionRunner,
+    private readonly clock: Clock,
   ) {}
 
   async login(input: { email: string; password: string }, surface: ClientSurface): Promise<LoginResult> {
@@ -82,7 +84,7 @@ export class SessionService {
       throw new UnauthenticatedError('Invalid refresh token');
     }
 
-    if (record.expiresAt < new Date()) {
+    if (record.expiresAt < this.clock.now()) {
       throw new UnauthenticatedError('Refresh token has expired');
     }
 

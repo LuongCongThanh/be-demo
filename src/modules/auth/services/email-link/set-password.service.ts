@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Clock } from '#src/infrastructure/clock/clock.port.js';
 import { InvalidInputError } from '#src/common/errors/business-errors.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import { PasswordService } from '#src/modules/auth/services/password/password.service.js';
@@ -34,6 +35,7 @@ export class SetPasswordService {
     private readonly tokenService: TokenService,
     private readonly issuer: SessionIssuerService,
     private readonly transactionRunner: TransactionRunner,
+    private readonly clock: Clock,
   ) {}
 
   async setPassword(input: SetPasswordInput): Promise<LoginResult> {
@@ -50,7 +52,7 @@ export class SetPasswordService {
       // này, nên trạng thái token và Tài khoản đọc dưới đây không đổi tới khi giao dịch kết thúc.
       const account = await this.accounts.findById(found.userId, { lockForUpdate: true });
       const token = await this.emailTokens.findByHash(tokenHash);
-      if (!account || !token || !isUsable(token, new Date()) || !accountAcceptsToken(token.type, account)) throw invalidLink();
+      if (!account || !token || !isUsable(token, this.clock.now()) || !accountAcceptsToken(token.type, account)) throw invalidLink();
       const resetting = token.type === EmailTokenType.PASSWORD_RESET;
       // Link đã hợp lệ mới xét đồng ý: link sai luôn trả `invalid_link`. Thiếu đồng ý thì dừng trước khi dùng token.
       // Chỉ Khách hàng kích hoạt cần Bằng chứng đồng ý; Lời mời Quản lý shop không (Ticket 97).
@@ -63,7 +65,7 @@ export class SetPasswordService {
         // Đặt lại: access token cũ (version cũ) bị JWT strategy từ chối; refresh token cũ thu hồi ngay dưới đây.
         bumpSessionVersion: resetting,
         // Mở được link là chứng minh sở hữu email (ADR 0022).
-        emailVerifiedAt: account.emailVerifiedAt ?? new Date(),
+        emailVerifiedAt: account.emailVerifiedAt ?? this.clock.now(),
       });
       if (resetting) await this.refreshTokens.revokeRefreshTokensOf([account.id]);
       if (mustRecordConsent) await this.consents.recordDataProcessingConsent(account.id, 'ACCOUNT');

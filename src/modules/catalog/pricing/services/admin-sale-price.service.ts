@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Clock } from '#src/infrastructure/clock/clock.port.js';
 import { ConflictError, InvalidInputError, NotFoundError } from '#src/common/errors/business-errors.js';
 import { auditChanges, auditSnapshot } from '#src/common/utils/audit-changes.util.js';
 import { AuditLog, type AuditEntry } from '#src/infrastructure/audit/audit-log.port.js';
@@ -39,12 +40,13 @@ export class AdminSalePriceService {
     private readonly salePrices: SalePriceRepository,
     private readonly transactionRunner: TransactionRunner,
     private readonly audit: AuditLog,
+    private readonly clock: Clock,
   ) {}
 
   async listForProduct(productId: string): Promise<SalePriceView[]> {
     await this.assertProduct(productId);
     const rows = await this.salePrices.listForProduct(productId);
-    const now = new Date();
+    const now = this.clock.now();
     return rows.map((row) => toSalePriceView(row, now));
   }
 
@@ -53,7 +55,7 @@ export class AdminSalePriceService {
       throw new InvalidInputError('Send exactly one of price or percentOff');
     }
     await this.assertProduct(productId);
-    const now = new Date();
+    const now = this.clock.now();
     const startsAt = this.validStart(dto.startsAt ?? now, now);
     this.assertPeriod(startsAt, dto.endsAt);
 
@@ -95,7 +97,7 @@ export class AdminSalePriceService {
 
   async update(id: string, dto: UpdateSalePriceInput, actorUserId: string): Promise<SalePriceView> {
     const current = await this.findOrThrow(id);
-    const now = new Date();
+    const now = this.clock.now();
     const status = salePriceStatus(current, now);
     if (status === 'ENDED') throw new ConflictError('An ended sale price cannot change');
     if (status === 'ACTIVE' && (dto.price !== undefined || dto.startsAt !== undefined)) {
@@ -125,7 +127,7 @@ export class AdminSalePriceService {
   /** Kết thúc ngay một Giá khuyến mãi đang hiệu lực. */
   async end(id: string, actorUserId: string): Promise<SalePriceView> {
     const current = await this.findOrThrow(id);
-    const now = new Date();
+    const now = this.clock.now();
     if (salePriceStatus(current, now) !== 'ACTIVE') throw new ConflictError('Only an active sale price can be ended');
     const updated = await this.transactionRunner.run(async () => {
       await this.salePrices.lockVariants([current.variantId]);
@@ -142,7 +144,7 @@ export class AdminSalePriceService {
   /** Chỉ xoá được Giá khuyến mãi chưa bắt đầu; cái đã bắt đầu là lịch sử. */
   async remove(id: string, actorUserId: string): Promise<void> {
     const current = await this.findOrThrow(id);
-    if (salePriceStatus(current, new Date()) !== 'UPCOMING') {
+    if (salePriceStatus(current, this.clock.now()) !== 'UPCOMING') {
       throw new ConflictError('Only an upcoming sale price can be deleted');
     }
     await this.transactionRunner.run(async () => {

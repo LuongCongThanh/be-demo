@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "BR-AUTH-05: a session last used 7 days ago 1 ms before its 7 days run out is rotated, by the clock [TC-CLOCK-012]",
+  "title": "BR-AUTH-05: a session last used 7 days ago 1 ms before its 7 days run out is rotated, by the clock [TC-CLOCK-012]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-23T01:49:37.241Z"
+}

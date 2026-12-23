@@ -1,3 +1,4 @@
+import { FakeClock } from '#src/infrastructure/clock/testing/fake-clock.js';
 import { TokenService } from '#src/modules/auth/services/token.service.js';
 
 function createConfigMock() {
@@ -7,7 +8,7 @@ function createConfigMock() {
 // Repository giả cài đặt port `AuthTokenRepository`.
 function createHarness(config: unknown = createConfigMock()) {
   const tokens = { createRefreshToken: vi.fn().mockResolvedValue(undefined) };
-  const service = new TokenService(tokens as never, config as never);
+  const service = new TokenService(tokens as never, config as never, new FakeClock(new Date('2026-12-23T08:00:00.000Z')));
   return { service, tokens };
 }
 
@@ -47,17 +48,22 @@ describe('TokenService.createRefreshToken', () => {
     expect(first).not.toBe(second);
   });
 
+  it('BR-AUTH-05: by default a refresh token lasts 7 days from the clock time, whatever the account type [TC-CLOCK-012]', async () => {
+    const { service, tokens } = createHarness();
+
+    await service.createRefreshToken('user-1');
+
+    expect(tokens.createRefreshToken).toHaveBeenCalledWith('user-1', expect.any(String), new Date('2026-12-30T08:00:00.000Z'));
+  });
+
   it('sets expiresAt using REFRESH_TOKEN_TTL from config, not a hardcoded value', async () => {
     const config = { get: vi.fn().mockReturnValue('1h') };
     const { service, tokens } = createHarness(config);
 
-    const before = Date.now();
     await service.createRefreshToken('user-1');
-    const after = Date.now();
 
     expect(config.get).toHaveBeenCalledWith('REFRESH_TOKEN_TTL', '7d');
     const expiresAt = tokens.createRefreshToken.mock.calls[0][2] as Date;
-    expect(expiresAt.getTime()).toBeGreaterThanOrEqual(before + 60 * 60 * 1000);
-    expect(expiresAt.getTime()).toBeLessThanOrEqual(after + 60 * 60 * 1000);
+    expect(expiresAt.toISOString()).toBe('2026-12-23T09:00:00.000Z');
   });
 });

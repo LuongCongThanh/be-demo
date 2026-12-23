@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { FakeClock } from '#src/infrastructure/clock/testing/fake-clock.js';
 import { NotFoundError } from '#src/common/errors/business-errors.js';
 import type { ImageStorage } from '#src/infrastructure/storage/storage.port.js';
 import type { InventoryService } from '#src/modules/inventory/services/inventory.service.js';
@@ -35,7 +36,7 @@ function service(rows: PricedProduct[], products: Array<Product & { images: [] }
   } as unknown as ProductStorefrontRepository;
   const storage = { publicUrl: () => null } as unknown as ImageStorage;
   const inventory = { getAvailability } as unknown as InventoryService;
-  return { list: new StorefrontProductListService(repository, storage, inventory), getAvailability };
+  return { list: new StorefrontProductListService(repository, storage, inventory, new FakeClock()), getAvailability };
 }
 
 describe('StorefrontProductListService', () => {

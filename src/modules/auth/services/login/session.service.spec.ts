@@ -1,3 +1,4 @@
+import { FakeClock } from '#src/infrastructure/clock/testing/fake-clock.js';
 import { UnauthenticatedError } from '#src/common/errors/business-errors.js';
 import { JwtService } from '@nestjs/jwt';
 import { SessionService } from '#src/modules/auth/services/login/session.service.js';
@@ -5,7 +6,7 @@ import { SessionIssuerService } from '#src/modules/auth/services/login/session-i
 import { PasswordService } from '#src/modules/auth/services/password/password.service.js';
 import { TokenService } from '#src/modules/auth/services/token.service.js';
 
-function createHarness() {
+function createHarness(clock = new FakeClock()) {
   const accounts = {
     findByEmail: vi.fn().mockResolvedValue(null),
     // Tài khoản đọc sau khi khoá dòng `users` trong giao dịch refresh.
@@ -44,6 +45,7 @@ function createHarness() {
     tokenService as unknown as TokenService,
     issuer,
     transactionRunner as never,
+    clock,
   );
 
   return { service, accounts, tokens, passwordService, tokenService, jwtService, transactionRunner };
@@ -265,6 +267,25 @@ describe('SessionService.refreshToken', () => {
 
     await expect(service.refreshToken('valid-token')).rejects.toThrow(new UnauthenticatedError('Invalid refresh token'));
     expect(tokens.revokeRefreshTokensOf).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['1 ms before its 7 days run out is rotated', -1, true],
+    ['1 ms after its 7 days ran out is expired', 1, false],
+  ])('BR-AUTH-05: a session last used 7 days ago %s, by the clock [TC-CLOCK-012]', async (_label, offsetMs, rotates) => {
+    const expiresAt = new Date('2026-12-30T08:00:00.000Z');
+    const { service, tokens } = createHarness(new FakeClock(new Date(expiresAt.getTime() + offsetMs)));
+    tokens.findRefreshSession.mockResolvedValue(validRefreshTokenRecord({ expiresAt }));
+
+    const result = service.refreshToken('valid-token');
+
+    if (rotates) {
+      await expect(result).resolves.toEqual({ accessToken: 'signed-access-token', newRawRefreshToken: 'raw-refresh-token-abc' });
+      expect(tokens.claimRefreshToken).toHaveBeenCalledWith('token-1');
+    } else {
+      await expect(result).rejects.toThrow(new UnauthenticatedError('Refresh token has expired'));
+      expect(tokens.claimRefreshToken).not.toHaveBeenCalled();
+    }
   });
 
   it('throws UnauthenticatedError when the token has expired', async () => {
