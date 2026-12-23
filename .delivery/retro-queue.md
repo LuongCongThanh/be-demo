@@ -131,3 +131,6 @@
   the metric existed. Fix: plan an assertion on the metric value for each alert in 08-operations.
 - Run in a worktree beside 126: the repo git hook reads the main checkout's branch, so every commit
   and push had to be run by the user. Fix: hook resolves the branch from the command's `cd`/`-C`.
+- After each rebase onto dev, `dt check-ship` compared HEAD with the old `origin/<branch>`, so the
+  new dev commit was "not this ticket's" until the push (126 and 125). Fix (delivery-ticket issue):
+  after a rebase compare with `origin/<base>`, or let `--before-push` accept commits on the base.

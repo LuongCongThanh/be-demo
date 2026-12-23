@@ -4,7 +4,7 @@
   "title": "Transactional outbox dùng chung: bảng outbox_events, dispatcher và worker",
   "type": "story",
   "branch": "feature/125-transactional-outbox",
-  "phase": "publish",
+  "phase": "ship",
   "deliveryTarget": "pr",
   "pushMode": "one-commit",
   "gates": {
@@ -84,12 +84,19 @@
   },
   "commits": [
     {
-      "sha": "b8bfde06712706d15b861ef8e979660287d3fc23",
-      "date": "2026-12-23T13:50:59+07:00"
+      "sha": "1f95a9ea3b16f35efb8cf47576583ae9c368b400",
+      "date": "2026-12-23T13:50:59+07:00",
+      "note": "replaces 051db927: rebase onto f6017ed9"
     },
     {
-      "sha": "686e714ad217e68732a591e129e92eb04fb1779f",
-      "date": "2026-12-23T16:02:33+07:00"
+      "sha": "57cf5fbf0f1856f1b6de8c3cea8032d41c4e2298",
+      "date": "2026-12-23T16:02:33+07:00",
+      "note": "replaces 686e714a: rebase onto f6017ed9"
+    },
+    {
+      "sha": "efdda7a906f7c381255fc26171228da55e2a8231",
+      "date": "2026-12-23T16:02:37+07:00",
+      "note": "replaces 21517f6c: rebase onto f6017ed9"
     }
   ],
   "sessions": [
@@ -169,17 +176,42 @@
       "from": "ship",
       "to": "publish",
       "at": "2026-12-23T09:02:37.597Z"
+    },
+    {
+      "from": "publish",
+      "to": "code",
+      "at": "2026-12-23T09:26:34.912Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-23T09:27:23.424Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-23T09:28:32.744Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-23T09:28:33.100Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-23T09:28:33.458Z"
     }
   ],
   "lastTransition": {
-    "from": "ship",
-    "to": "publish",
-    "at": "2026-12-23T09:02:37.597Z",
-    "reason": "repair commit created"
+    "from": "g2",
+    "to": "ship",
+    "at": "2026-12-23T09:28:33.458Z",
+    "reason": "G2 tự đóng: lặp lại G2 trước sau rebase, mọi check xanh; người dùng đã duyệt merge #350 sau #351"
   },
   "mode": "full",
-  "next": "push, then watch CI on PR #350",
-  "currentSlice": "S2",
+  "next": "commit refreshed verification",
+  "currentSlice": "S1",
   "deliveryMetrics": {
     "workers": 3,
     "unnecessaryDelegations": 0,
@@ -187,6 +219,6 @@
     "fixRounds": 2,
     "firstPass": true
   },
-  "shipStart": 1,
-  "shipBase": "051db927379f44584f6b14514c83da97965c8175"
+  "shipStart": 3,
+  "shipBase": "efdda7a906f7c381255fc26171228da55e2a8231"
 }

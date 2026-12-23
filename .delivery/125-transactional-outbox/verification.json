@@ -1,12 +1,12 @@
 {
-  "fingerprint": "e30b929e0a56980f1396df947dec32ea12ce468d9230fd7801b41b67a19d868d",
+  "fingerprint": "c236bba4d78ad1fa5b3a0306415f4131346aeab0578f6dd0e994dc4264ecff77",
   "checks": [
     {
       "name": "lint",
       "status": "PASS",
       "required": true,
       "exitCode": 0,
-      "durationMs": 1254,
+      "durationMs": 879,
       "reason": "",
       "evidence": "logs/gate/verify/summary.md"
     },
@@ -15,7 +15,7 @@
       "status": "PASS",
       "required": true,
       "exitCode": 0,
-      "durationMs": 3536,
+      "durationMs": 5881,
       "reason": "",
       "evidence": "logs/gate/verify/summary.md"
     },
@@ -24,7 +24,7 @@
       "status": "PASS",
       "required": true,
       "exitCode": 0,
-      "durationMs": 61209,
+      "durationMs": 17868,
       "reason": "",
       "evidence": "logs/gate/verify/summary.md"
     },
@@ -33,7 +33,7 @@
       "status": "PASS",
       "required": true,
       "exitCode": 0,
-      "durationMs": 8138,
+      "durationMs": 6455,
       "reason": "",
       "evidence": "logs/gate/verify/summary.md"
     },
@@ -42,7 +42,7 @@
       "status": "PASS",
       "required": true,
       "exitCode": 0,
-      "durationMs": 2031,
+      "durationMs": 748,
       "reason": "",
       "evidence": "logs/gate/verify/summary.md"
     },
@@ -51,7 +51,7 @@
       "status": "PASS",
       "required": true,
       "exitCode": 0,
-      "durationMs": 2577,
+      "durationMs": 1127,
       "reason": "",
       "evidence": "logs/gate/verify/summary.md"
     },
@@ -60,7 +60,7 @@
       "status": "PASS",
       "required": true,
       "exitCode": 0,
-      "durationMs": 1100,
+      "durationMs": 737,
       "reason": "",
       "evidence": "logs/gate/verify/summary.md"
     },
@@ -69,7 +69,7 @@
       "status": "PASS",
       "required": true,
       "exitCode": 0,
-      "durationMs": 1413,
+      "durationMs": 936,
       "reason": "",
       "evidence": "logs/gate/verify/summary.md"
     },
@@ -78,7 +78,7 @@
       "status": "PASS",
       "required": true,
       "exitCode": 0,
-      "durationMs": 3171,
+      "durationMs": 2794,
       "reason": "",
       "evidence": "logs/gate/verify/summary.md"
     },
@@ -87,7 +87,7 @@
       "status": "PASS",
       "required": true,
       "exitCode": 0,
-      "durationMs": 11873,
+      "durationMs": 7731,
       "reason": "",
       "evidence": "logs/gate/verify/summary.md"
     },
@@ -96,7 +96,7 @@
       "status": "PASS",
       "required": true,
       "exitCode": 0,
-      "durationMs": 2249,
+      "durationMs": 1927,
       "reason": "",
       "evidence": "logs/gate/verify/summary.md"
     },
@@ -105,7 +105,7 @@
       "status": "PASS",
       "required": true,
       "exitCode": null,
-      "durationMs": 298,
+      "durationMs": 141,
       "reason": "ok",
       "evidence": "logs/gate/verify/summary.md"
     },
@@ -114,10 +114,10 @@
       "status": "PASS",
       "required": true,
       "exitCode": 0,
-      "durationMs": 583,
+      "durationMs": 347,
       "reason": "",
       "evidence": "logs/gate/verify/summary.md"
     }
   ],
-  "summaryHash": "0f0afb25c0268f5f618681b9ce7fafb027d2e4bfaa73d8640800495131e78b0b"
+  "summaryHash": "363c24ca81676a6b49756aa6e14e4e0e79c1343528aeea3dcfe5f3df9ab35647"
 }

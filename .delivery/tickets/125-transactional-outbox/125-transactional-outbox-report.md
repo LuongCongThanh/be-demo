@@ -6,7 +6,7 @@
 | Code | `feature/125-transactional-outbox` — commits: `git log --oneline --grep "(125)"` |
 | Date | 2026-12-23 |
 | Mode | full (slices S1–S3) |
-| Results | unit 1543/1543 (`npm test` 1115/1115, cả khi không có `.env`) · e2e 16/16 · real API — |
+| Results | unit 1543/1543 (`npm test` 1115/1115, cả khi không có `.env`) · e2e 16/16 · rebase f6017ed9: xanh · real API — |
 
 ## 1. Summary
 
