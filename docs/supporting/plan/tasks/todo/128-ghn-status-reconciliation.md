@@ -13,7 +13,7 @@ blocked-by:
 
 **Blocked by:** 32-ghn-fulfillment
 
-> Tách từ [Ticket 32](32-ghn-fulfillment.md) ngày 2026-12-24 (người dùng chốt khi bắt đầu giao 32). Webhook xác thực bằng secret trong header: biến môi trường `GHN_WEBHOOK_SECRET`, so sánh constant-time, sai trả 401; ghi vào [12-configuration.md](../../../../canonical/architecture/12-configuration.md).
+> Tách từ [Ticket 32](../done/32-ghn-fulfillment.md) ngày 2026-12-24 (người dùng chốt khi bắt đầu giao 32). Webhook xác thực bằng secret trong header: biến môi trường `GHN_WEBHOOK_SECRET`, so sánh constant-time, sai trả 401; ghi vào [12-configuration.md](../../../../canonical/architecture/12-configuration.md).
 
 > Sửa 2026-12-24 (người dùng chốt khi xem lại PR #359): trạng thái GHN `return*` → T12; `waiting_to_return`, `delivery_fail` không đổi trạng thái đơn. Sự cố (BR-SHP-08): `exception`, `lost`, `damage`, `scrap`, và `cancel` khi hệ thống không yêu cầu huỷ.
 
