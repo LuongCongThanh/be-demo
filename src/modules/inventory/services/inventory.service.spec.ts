@@ -309,3 +309,15 @@ describe('InventoryService.releaseReservations', () => {
     expect(repository.releaseActiveReservations).not.toHaveBeenCalled();
   });
 });
+
+describe('InventoryService.clearAwaitingDispatch', () => {
+  it('BR-INV-10: a shipped order leaves the awaiting-dispatch list without touching stock or writing a movement', async () => {
+    const { service, repository } = setup();
+
+    await service.clearAwaitingDispatch(ORDER);
+
+    expect(repository.removeAwaitingDispatch).toHaveBeenCalledWith(ORDER);
+    expect(repository.incrementQuantity).not.toHaveBeenCalled();
+    expect(repository.addMovement).not.toHaveBeenCalled();
+  });
+});

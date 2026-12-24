@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "TC-SHP-007",
+  "title": "BR-SHP-05: a GHN rejection keeps the order PACKING with one shipment_creation_failed flag holding the GHN error [TC-SHP-007]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-24T05:46:45.141Z"
+}

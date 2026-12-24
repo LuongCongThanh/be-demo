@@ -137,6 +137,14 @@ describe('check-traceability: what counts as a test title', () => {
     }
   });
 
+  it('TC-TRACE-013: a section code of the order lifecycle ("Mục 4.5") counts like a rule code', () => {
+    const passed: [string, string] = ['Mục 4.5', 'PASS: test/a.e2e-spec.ts @ 1a2b3c4, npm run test:e2e'];
+    const titled = fixture({ [TABLE]: table(passed), 'test/a.e2e-spec.ts': "it('Mục 4.5, T9: refuses the cancel', () => {});\n" });
+    const other = fixture({ [TABLE]: table(passed), 'test/a.e2e-spec.ts': "it('Mục 4.51: another section', () => {});\n" });
+    expect(checkTraceability(titled)).toEqual([]);
+    expect(checkTraceability(other)).toEqual([`${TABLE}:5 Mục 4.5: no it/test titled with a code of the row: test/a.e2e-spec.ts`]);
+  });
+
   it('TC-TRACE-012: a table file without a Mã and Test header is an error, not a silent pass', () => {
     const root = fixture({ [TABLE]: '# Traceability\n\n| Code | Test |\n| --- | --- |\n| BR-VCH-10 | PASS: x.spec.ts @ 1a2b3c4 |\n' });
     expect(checkTraceability(root)).toEqual([`${TABLE}: no table with the columns Mã and Test`]);

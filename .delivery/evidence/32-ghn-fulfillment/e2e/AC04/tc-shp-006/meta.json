@@ -1,0 +1,11 @@
+{
+  "ac": "AC04",
+  "test": "TC-SHP-006",
+  "title": "T10: running the event again ships nothing twice and does not call GHN again [TC-SHP-006]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-24T05:46:45.141Z"
+}

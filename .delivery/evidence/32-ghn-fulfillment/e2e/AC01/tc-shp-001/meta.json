@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "TC-SHP-001",
+  "title": "BR-SHP-05: order_flags keeps the flag type, details and who resolved it, with an index of open flags [TC-SHP-001]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-24T05:46:45.141Z"
+}

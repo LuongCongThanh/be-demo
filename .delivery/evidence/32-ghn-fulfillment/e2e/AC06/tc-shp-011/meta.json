@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "TC-SHP-011",
+  "title": "BR-SHP-05: two simultaneous hand-overs of one order make one shipment and one event; the other is 409 shipment_in_progress [TC-SHP-011]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.2,
+  "files": [],
+  "collectedAt": "2026-12-24T05:46:45.141Z"
+}

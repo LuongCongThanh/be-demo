@@ -5,6 +5,7 @@ import { TransactionRunner } from '#src/infrastructure/database/transaction-runn
 import { InventoryService } from '#src/modules/inventory/services/inventory.service.js';
 import { VoucherService } from '#src/modules/voucher/services/voucher.service.js';
 import { PaymentService } from '#src/modules/payment/services/payment.service.js';
+import { FulfillmentService } from '#src/modules/fulfillment/services/fulfillment.service.js';
 import { AdminOrdersService, ORDER_NOT_FOUND } from '#src/modules/checkout/services/admin-orders.service.js';
 import { AdminOrderRepository } from '#src/modules/checkout/services/contracts/admin-order.repository.js';
 import type { AdminOrderDetail } from '#src/modules/checkout/models/admin-order.model.js';
@@ -45,6 +46,7 @@ export class StaffOrderTransitionsService {
     private readonly auditLog: AuditLog,
     private readonly transactionRunner: TransactionRunner,
     private readonly reads: AdminOrdersService,
+    private readonly fulfillment: FulfillmentService,
   ) {}
 
   async change(orderId: string, action: StaffOrderAction, actor: StaffActor): Promise<AdminOrderDetail> {
@@ -72,6 +74,10 @@ export class StaffOrderTransitionsService {
       const order = await this.orders.lockById(orderId);
       if (!order) throw new NotFoundError(ORDER_NOT_FOUND);
       const transition = findTransition({ from: order.status, to, actor: 'STAFF', paymentMethod: order.paymentMethod });
+      // business/05 §4.5: GHN đang tạo hoặc chưa rõ đã tạo Vận đơn chưa thì chưa huỷ được. Bàn giao cũng khoá đơn này.
+      if (transition && to === OrderStatus.CANCELLED && (await this.fulfillment.hasPendingCreation(order.id))) {
+        throw new ConflictError('Order has a shipment being created at GHN', { code: 'shipment_creation_pending' });
+      }
       if (!transition || !(await this.orders.updateStatusIf(order.id, transition.from, transition.to))) {
         throw new ConflictError(`Order cannot move from ${order.status} to ${to}`, { code: 'invalid_transition' });
       }

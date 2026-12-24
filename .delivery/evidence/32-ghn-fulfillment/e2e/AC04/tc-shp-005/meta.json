@@ -1,0 +1,11 @@
+{
+  "ac": "AC04",
+  "test": "TC-SHP-005",
+  "title": "T10, BR-INV-10: once GHN creates the shipment the system ships the order and clears awaiting dispatch, stock unchanged [TC-SHP-005]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.2,
+  "files": [],
+  "collectedAt": "2026-12-24T05:46:45.141Z"
+}

@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "TC-SHP-008",
+  "title": "BR-SHP-05: an unanswered GHN call leaves the shipment creation_unknown without a flag and retries the event [TC-SHP-008]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-24T05:46:45.141Z"
+}

@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "TC-SHP-004",
+  "title": "BR-SHP-05: an unknown order is 404, an order not packing is 409 invalid_transition, a shipment in progress is 409 shipment_in_progress, only Staff may hand over [TC-SHP-004]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-24T05:46:45.141Z"
+}

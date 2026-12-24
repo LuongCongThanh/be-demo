@@ -1,0 +1,29 @@
+import type { ShipmentItem } from '#src/modules/fulfillment/models/shipment.model.js';
+
+/** Đơn gửi GHN tạo Vận đơn, địa chỉ 2 cấp sau 07/2025 (`is_new_to_address`, tài liệu tạo đơn của GHN). */
+export interface GhnOrderRequest {
+  clientOrderCode: string;
+  toName: string;
+  toPhone: string;
+  toAddress: string;
+  toWardName: string;
+  toProvinceName: string;
+  weightGrams: number;
+  serviceTypeId: 2 | 5;
+  /** VND, 0 với đơn đã thanh toán online (BR-SHP-07). */
+  codAmount: number;
+  items: ShipmentItem[];
+}
+
+/** `rejected`: GHN từ chối hẳn (HTTP 4xx trừ 408/429), gửi lại y nguyên vẫn bị từ chối. */
+export type GhnCreateResult = { ok: true; orderCode: string; totalFee: number | null } | { ok: false; rejected: string };
+
+/**
+ * Port gọi API GHN. Lỗi tạm thời (timeout, mạng, 5xx, 408, 429) ném `UnavailableError`: chưa biết GHN đã tạo hay chưa,
+ * nhưng gửi lại cùng `clientOrderCode` chỉ trả lại Vận đơn cũ nên thử lại an toàn.
+ */
+export abstract class GhnClient {
+  abstract createOrder(request: GhnOrderRequest): Promise<GhnCreateResult>;
+  /** `true` khi GHN đã huỷ (hoặc Vận đơn đã huỷ sẵn); `false` khi GHN không cho huỷ (đã lấy hàng). */
+  abstract cancelOrder(orderCode: string): Promise<boolean>;
+}

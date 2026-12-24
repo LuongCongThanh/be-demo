@@ -19,7 +19,7 @@ docs/supporting/plan/
 
 | Thư mục                           | Số nhiệm vụ | Ý nghĩa                                                         |
 | --------------------------------- | ----------- | --------------------------------------------------------------- |
-| [tasks/todo/](./tasks/todo)       | 11          | Chưa hoàn tất: 9 `todo`, 2 `in-progress` (36, 104).             |
+| [tasks/todo/](./tasks/todo)       | 13          | Chưa hoàn tất: 10 `todo`, 3 `in-progress` (32, 36, 104).        |
 | [tasks/done/](./tasks/done)       | 97          | Đã hợp nhất.                                                    |
 | [tasks/wontfix/](./tasks/wontfix) | 19          | Không làm hoặc đã gộp vào Ticket khác; lý do trong file Ticket. |
 
@@ -48,7 +48,7 @@ Lát cắt COD trong 5 ngày (lịch, hai track song song, luật chống confli
 
 ### Chưa hoàn tất (`tasks/todo/`)
 
-**Thứ tự ưu tiên hiện tại** (chốt 2026-12-23, ghi đè thứ tự `NN` cho tới khi đổi lại; chi tiết ở [map COD mục 16–20](./initiatives/five-day-cod-slice/map.md)): chuỗi COD trước, 125 ∥ 126 → 32 → 33 → 34 → (35 ∥ 114 ∥ 117). 29 rồi 106 tạm dừng tới sau 35. 104 chỉ chờ đợt phát hành. Lát cắt COD và hàng đợi sau nó (thứ tự chốt 2026-12-21: 124 → 105 ∥ 51 → 55 → 30 → 53 → 89 → 116 → 112 → 86 → 73 → 88) đã xong. Ticket nào chạy độc lập được: [map COD mục 15](./initiatives/five-day-cod-slice/map.md).
+**Thứ tự ưu tiên hiện tại** (chốt 2026-12-23, ghi đè thứ tự `NN` cho tới khi đổi lại; chi tiết ở [map COD mục 16–20](./initiatives/five-day-cod-slice/map.md)): chuỗi COD trước, 125 ∥ 126 → 32 → 128 → 33 → 34 (129, 130 sau 32) → (35 ∥ 114 ∥ 117). 29 rồi 106 tạm dừng tới sau 35. 104 chỉ chờ đợt phát hành. Lát cắt COD và hàng đợi sau nó (thứ tự chốt 2026-12-21: 124 → 105 ∥ 51 → 55 → 30 → 53 → 89 → 116 → 112 → 86 → 73 → 88) đã xong. Ticket nào chạy độc lập được: [map COD mục 15](./initiatives/five-day-cod-slice/map.md).
 
 Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-system.md#7-quyền-sở-hữu-dữ-liệu); ticket chạm nhiều module xếp theo module sở hữu bảng chính mà nó ghi vào. Trong mỗi nhóm, `NN` vẫn là thứ tự thực hiện.
 
@@ -70,10 +70,10 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 
 #### `ordering`
 
-| #   | Nhiệm vụ                                                                                                    | Trạng thái                 | Phụ thuộc                                                                                                                                              |
-| --- | ----------------------------------------------------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 33  | [Nghiệp vụ Staff xử lý đơn](./tasks/todo/33-staff-order-operations.md)                                      | todo                       | 27-inventory-availability, 41-migrate-inventory, 32-ghn-fulfillment, 94-two-fixed-roles, 52-after-delivery-rules-design, 53-staff-cod-order-operations |
-| 106 | [Huỷ đơn online (Khách hàng và Staff) và nghĩa vụ hoàn tiền](./tasks/todo/106-buyer-cancellation-online.md) | todo (tạm dừng tới sau 29) | 29-online-payment, 30-buyer-orders-view-and-cod-cancel                                                                                                 |
+| #   | Nhiệm vụ                                                                                                    | Trạng thái                 | Phụ thuộc                                                                                                                                                                             |
+| --- | ----------------------------------------------------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 33  | [Nghiệp vụ Staff xử lý đơn](./tasks/todo/33-staff-order-operations.md)                                      | todo                       | 27-inventory-availability, 41-migrate-inventory, 32-ghn-fulfillment, 94-two-fixed-roles, 52-after-delivery-rules-design, 53-staff-cod-order-operations, 128-ghn-status-reconciliation |
+| 106 | [Huỷ đơn online (Khách hàng và Staff) và nghĩa vụ hoàn tiền](./tasks/todo/106-buyer-cancellation-online.md) | todo (tạm dừng tới sau 29) | 29-online-payment, 30-buyer-orders-view-and-cod-cancel                                                                                                                                |
 
 #### `payment`
 
@@ -83,9 +83,12 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 
 #### `fulfillment`
 
-| #   | Nhiệm vụ                                                                | Trạng thái | Phụ thuộc                                                                                    |
-| --- | ----------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------- |
-| 32  | [Vận đơn GHN và đối soát giao hàng](./tasks/todo/32-ghn-fulfillment.md) | todo       | 28-cod-checkout, 125-transactional-outbox, 126-cod-receivables, 127-administrative-units-api |
+| #   | Nhiệm vụ                                                                                       | Trạng thái  | Phụ thuộc                                                                                    |
+| --- | ---------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------- |
+| 32  | [Bàn giao và tạo Vận đơn GHN](./tasks/todo/32-ghn-fulfillment.md)                              | in-progress | 28-cod-checkout, 125-transactional-outbox, 126-cod-receivables, 127-administrative-units-api |
+| 128 | [Webhook GHN, Đối soát và trạng thái giao hàng](./tasks/todo/128-ghn-status-reconciliation.md) | todo        | 32-ghn-fulfillment                                                                           |
+| 129 | [Admin ánh xạ phường/xã sang GHN](./tasks/todo/129-ghn-ward-mapping-admin.md)                  | todo        | 32-ghn-fulfillment                                                                           |
+| 130 | [Phí ship GHN thời gian thực](./tasks/todo/130-ghn-live-shipping-fee.md)                       | todo        | 32-ghn-fulfillment, 129-ghn-ward-mapping-admin                                               |
 
 #### `returns-refunds`
 
@@ -95,9 +98,9 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 
 #### `notification`
 
-| #   | Nhiệm vụ                                                                    | Trạng thái | Phụ thuộc                                                                         |
-| --- | --------------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------- |
-| 35  | [Thông báo Email theo vòng đời đơn](./tasks/todo/35-order-notifications.md) | todo       | 28-cod-checkout, 32-ghn-fulfillment, 34-returns-refunds, 125-transactional-outbox |
+| #   | Nhiệm vụ                                                                    | Trạng thái | Phụ thuộc                                                                                                        |
+| --- | --------------------------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------- |
+| 35  | [Thông báo Email theo vòng đời đơn](./tasks/todo/35-order-notifications.md) | todo       | 28-cod-checkout, 32-ghn-fulfillment, 128-ghn-status-reconciliation, 34-returns-refunds, 125-transactional-outbox |
 
 #### `administration`
 

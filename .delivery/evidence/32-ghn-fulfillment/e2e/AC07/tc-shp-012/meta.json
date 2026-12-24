@@ -1,0 +1,11 @@
+{
+  "ac": "AC07",
+  "test": "TC-SHP-012",
+  "title": "Mục 4.5, T9: cancelling an order whose shipment is being created is 409 shipment_creation_pending and returns nothing [TC-SHP-012]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-24T05:46:45.141Z"
+}

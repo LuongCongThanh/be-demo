@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
-import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiAcceptedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ApiErrorResponses } from '#src/common/swagger/api-error-responses.decorator.js';
 import { API_TAGS } from '#src/common/swagger/api-tags.js';
 import { Authorize } from '#src/security/authorization/permissions/authorize.decorator.js';
@@ -8,6 +8,7 @@ import type { JwtPayload } from '#src/security/contracts/jwt-payload.js';
 import { Permission } from '#src/security/contracts/permission.enum.js';
 import { permissionsOf } from '#src/security/contracts/role-permissions.js';
 import { AdminOrdersService } from '#src/modules/checkout/services/admin-orders.service.js';
+import { OrderHandoverService } from '#src/modules/checkout/services/order-handover.service.js';
 import { StaffOrderTransitionsService } from '#src/modules/checkout/services/staff-order-transitions.service.js';
 import { ListAdminOrdersQueryDto } from '#src/modules/checkout/admin/dto/admin-order-query.dto.js';
 import { AdminOrderDetailDto, PaginatedAdminOrdersResponseDto } from '#src/modules/checkout/admin/dto/admin-order-response.dto.js';
@@ -24,6 +25,7 @@ export class AdminOrdersController {
   constructor(
     private readonly orders: AdminOrdersService,
     private readonly transitions: StaffOrderTransitionsService,
+    private readonly handover: OrderHandoverService,
   ) {}
 
   @Get()
@@ -92,6 +94,24 @@ export class AdminOrdersController {
     return toAdminOrderDetail(await this.transitions.change(id, 'START_PACKING', { actorUserId: user.sub }));
   }
 
+  @Post(':id/hand-over')
+  @HttpCode(HttpStatus.ACCEPTED)
+  @Authorize(Permission.OPERATIONS_ORDER_MANAGE)
+  @ApiOperation({
+    summary: 'Hand a packing order over to GHN: the shipment is created in the background and the order ships once GHN accepts it',
+  })
+  @ApiAcceptedResponse({ type: AdminOrderDetailDto })
+  @ApiErrorResponses(
+    400,
+    401,
+    403,
+    [404, 'Order not found'],
+    [409, 'Order is not packing (code invalid_transition) or already has a shipment in progress (code shipment_in_progress)'],
+  )
+  async handOver(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: JwtPayload): Promise<AdminOrderDetailDto> {
+    return toAdminOrderDetail(await this.handover.handOver(id, user.sub));
+  }
+
   @Post(':id/cancel')
   @HttpCode(HttpStatus.OK)
   @Authorize(Permission.OPERATIONS_ORDER_MANAGE)
@@ -99,7 +119,13 @@ export class AdminOrdersController {
     summary: 'Cancel a placed, confirmed or packing COD order with a reason (T7, T9); returns stock and the voucher use once',
   })
   @ApiOkResponse({ type: AdminOrderDetailDto })
-  @ApiErrorResponses(400, 401, 403, [404, 'Order not found'], [409, 'Order cannot move from its status (code invalid_transition)'])
+  @ApiErrorResponses(
+    400,
+    401,
+    403,
+    [404, 'Order not found'],
+    [409, 'Order cannot move from its status (code invalid_transition) or GHN is still creating its shipment (code shipment_creation_pending)'],
+  )
   async cancel(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() { reason }: CancelOrderDto,

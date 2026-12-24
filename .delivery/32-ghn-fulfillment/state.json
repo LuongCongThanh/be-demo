@@ -1,0 +1,143 @@
+{
+  "key": "32-ghn-fulfillment",
+  "url": "docs/supporting/plan/tasks/todo/32-ghn-fulfillment.md",
+  "title": "Vận đơn GHN và đối soát giao hàng",
+  "type": "story",
+  "branch": "feature/32-ghn-fulfillment",
+  "phase": "publish",
+  "mode": "full",
+  "deliveryTarget": "pr",
+  "gates": {
+    "g1": "2026-12-24",
+    "g2": "2026-12-24"
+  },
+  "bug": null,
+  "slices": [
+    {
+      "id": "S1",
+      "acs": [
+        "AC01",
+        "AC02",
+        "AC03",
+        "AC04",
+        "AC06"
+      ],
+      "dependsOn": [],
+      "status": "done",
+      "startedAt": "2026-12-24T05:00:23.000Z",
+      "handoff": "FulfillmentService: requestHandover, hasPendingCreation, createShipment (failed chưa ghi), recordCreationFailure, cancelShipment. Checkout: OrderHandoverService (route), HandoverCompletionService (consumer, CheckoutWorkerModule). Worker import thêm InventoryDirectories, ConsentEvidence, RateLimit vì InventoryModule→AuthModule. GHN_TIMEOUT dạng ms (Q12). Không có route huỷ hàng loạt."
+    },
+    {
+      "id": "S2",
+      "acs": [
+        "AC05",
+        "AC07"
+      ],
+      "dependsOn": [
+        "S1"
+      ],
+      "status": "done",
+      "startedAt": "2026-12-24T05:40:00.000Z",
+      "handoff": "Guard T9 409 shipment_creation_pending; Cờ shipment_creation_failed cùng giao dịch với recordCreationFailure; đơn huỷ khi GHN tạo xong → Cờ shipment_exception + cancelShipment. Tài liệu canonical theo code. check-traceability nhận mã Mục x.y (TC-TRACE-013); dòng T10 tách khỏi T10–T14. PASS traceability ghi lúc ship (cần SHA)."
+    }
+  ],
+  "blocked": [],
+  "sources": {
+    "ticket": {
+      "kind": "markdown",
+      "url": "docs/supporting/plan/tasks/todo/32-ghn-fulfillment.md",
+      "version": "f6501648bcb2",
+      "snapshot": ".delivery/32-ghn-fulfillment/sources/ticket.md",
+      "sha256": "f6501648bcb2b2de7c1d0348c787f4e1b5261b664d424333476e6336e792f3ac",
+      "fetchedAt": "2026-12-24T04:49:29Z"
+    },
+    "apiContract": null
+  },
+  "sinceRef": null,
+  "respecFrom": null,
+  "delta": null,
+  "userRequested": [],
+  "acceptedPreexisting": [],
+  "acceptedRedTests": [],
+  "notes": {
+    "split": "researcher: ~4 new tables (order_flags, shipments, shipment_events, ghn_ward_mappings), 2 jobs, GHN adapter, webhook; map COD #18 already split outbox out because 32 was large",
+    "edges": "module-architecture §7: fulfillment calls no business module; checkout orchestrates T10-T12 + payments + order_flags",
+    "Q5": "developer.ghn.vn/en/docs/order/create: is_new_to_address=true uses ward+province, to_district_name empty; sandbox not run (no token); 129 kept todo as fallback",
+    "Q8": "GHN docs: resending used client_order_code returns old order_code, so outbox retry of create is safe",
+    "Q13": "creation_input would hold name/phone/address; retention rule business/06 §5 unresolved",
+    "Q12": "GHN_REQUIRED_NOTE default CHOXEMHANGKHONGTHU (buyer may view, not try on) - G1 shows it"
+  },
+  "commits": [
+    {
+      "sha": "f71fc8acdafba5cd93e5209586991744f59cc8b3",
+      "date": "2026-12-24T14:18:40+07:00"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "6ad9546f-1f30-4aaf-aff1-9e53cf6d66f8",
+      "agent": "claude",
+      "since": "2026-12-24T04:54:39.348Z"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "spec",
+      "to": "plan",
+      "at": "2026-12-24T04:54:39.348Z"
+    },
+    {
+      "from": "plan",
+      "to": "g1",
+      "at": "2026-12-24T04:59:23.159Z"
+    },
+    {
+      "from": "g1",
+      "to": "code",
+      "at": "2026-12-24T05:00:11.101Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-24T05:42:24.948Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-24T05:48:49.544Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-24T05:51:50.030Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-24T07:16:28.370Z"
+    },
+    {
+      "from": "ship",
+      "to": "publish",
+      "at": "2026-12-24T07:23:15.616Z"
+    }
+  ],
+  "lastTransition": {
+    "from": "ship",
+    "to": "publish",
+    "at": "2026-12-24T07:23:15.616Z",
+    "reason": "current ticket commit created"
+  },
+  "next": "finish saved delivery target",
+  "currentSlice": "S2",
+  "pushMode": "one-commit",
+  "deliveryMetrics": {
+    "workers": 0,
+    "reviewFindings": 4,
+    "fixRounds": 0,
+    "firstPass": true
+  },
+  "shipStart": 0,
+  "shipBase": "aaf4744d43f163920717eecb8d86209d3690aedd",
+  "retroFile": "docs/supporting/reports/retro/tickets/2026-12-24-32-ghn-fulfillment.md"
+}

@@ -179,6 +179,32 @@ export class EnvironmentVariables {
   @IsString()
   MOMO_ENDPOINT?: string;
 
+  // GHN (Ticket 32): thiếu thì app vẫn chạy, chỉ lần tạo Vận đơn bị từ chối và đơn được gắn Cờ.
+  @emptyStringToUndefined()
+  @IsOptional()
+  @IsString()
+  GHN_API_URL?: string;
+
+  @emptyStringToUndefined()
+  @IsOptional()
+  @IsString()
+  GHN_TOKEN?: string;
+
+  @emptyStringToUndefined()
+  @IsOptional()
+  @IsString()
+  GHN_SHOP_ID?: string;
+
+  @emptyStringToUndefined()
+  @IsOptional()
+  @IsString()
+  GHN_TIMEOUT?: string;
+
+  @emptyStringToUndefined()
+  @IsOptional()
+  @IsString()
+  GHN_REQUIRED_NOTE?: string;
+
   // Đọc chuỗi gốc `obj[key]`: `enableImplicitConversion` biến mọi chuỗi khác
   // rỗng (kể cả 'false') thành `true`. Giá trị lạ giữ nguyên để @IsBoolean() báo lỗi.
   @Transform(({ obj, key }: { obj: Record<string, unknown>; key: string }) => {

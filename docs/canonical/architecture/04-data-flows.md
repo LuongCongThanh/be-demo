@@ -7,7 +7,7 @@
 - Đặt đơn online tạo Giữ hàng (T1), Thanh toán thành công (T3) và job hết hạn (T4) (§2.1, §3): bảng `inventory_reservations` và các hàm `InventoryService.reserve`, `convertReservations`, `releaseReservations` đã có ([Ticket 88](../../supporting/plan/tasks/done/88-inventory-reservation-rows.md)), chưa có caller ([Ticket 29](../../supporting/plan/tasks/todo/29-online-payment/spec.md)).
 - Cuộc đua thanh toán ↔ hết hạn (§3) và Hoàn tiền (§5): chưa có IPN, `refunds` ([Ticket 29](../../supporting/plan/tasks/todo/29-online-payment/spec.md), [Ticket 34](../../supporting/plan/tasks/todo/34-returns-refunds.md)).
 - Outbox (§10): bảng, dispatcher, BullMQ và worker `src/worker.ts` đã có ([Ticket 125](../../supporting/plan/tasks/done/125-transactional-outbox.md)), nhưng chưa có producer hay consumer nghiệp vụ nào (Ticket 32, 35, 29). Redis dùng cho rate limit ([03-api.md §1](./03-api.md#1-request-pipeline)) và hàng đợi BullMQ của worker.
-- Nhận IPN (§9): bảng `payment_notifications` đã có, endpoint và xử lý chưa có ([Ticket 29](../../supporting/plan/tasks/todo/29-online-payment/spec.md)). Webhook GHN và `shipment_events`: [Ticket 32](../../supporting/plan/tasks/todo/32-ghn-fulfillment.md).
+- Nhận IPN (§9): bảng `payment_notifications` đã có, endpoint và xử lý chưa có ([Ticket 29](../../supporting/plan/tasks/todo/29-online-payment/spec.md)). Webhook GHN và `shipment_events`: [Ticket 128](../../supporting/plan/tasks/todo/128-ghn-status-reconciliation.md).
 - Job định kỳ (§12): mới có quét dòng outbox kẹt (5 phút) và dọn outbox `done` (hằng ngày) trong worker (Ticket 125). Riêng hàng đợi dịch tên Danh mục chạy bằng `setInterval` trong process API (`CategoryTranslationService`), không qua BullMQ.
 - Email hiện gửi đồng bộ trong request (xác thực email, quên mật khẩu) qua `infrastructure/mail`.
 
@@ -181,25 +181,25 @@ flowchart LR
 
 **Danh mục sự kiện (MVP):**
 
-| Sự kiện                                                                      | Phát sinh khi                                        | Consumer                                                 |
-| ---------------------------------------------------------------------------- | ---------------------------------------------------- | -------------------------------------------------------- |
-| `ordering.order-placed`                                                      | T2 (COD)                                             | Email "Đặt đơn thành công"                               |
-| `ordering.order-paid`                                                        | T3                                                   | Email "Thanh toán thành công"                            |
-| `ordering.order-cancelled`                                                   | T7, T9, T14 (không gồm T4/T5 — BR-NTF-01)            | Email "Đơn đã huỷ"; huỷ Vận đơn nếu có                   |
-| `ordering.order-expired`                                                     | T4                                                   | Không gửi email; chỉ thống kê                            |
-| `ordering.unexpected-payment-received`                                       | Tiền về cho đơn không còn chờ thanh toán (BR-PAY-05) | Email báo tiền sẽ được hoàn; cảnh báo Staff              |
-| `payments.amount-mismatch`                                                   | BR-PAY-04                                            | Cảnh báo Staff (Cờ `amount_mismatch`)                    |
-| `refunds.refund-requested`                                                   | Tạo yêu cầu Hoàn tiền                                | Cảnh báo Staff                                           |
-| `refunds.refund-recorded`                                                    | Staff ghi nhận Đã hoàn tiền                          | Email "Hoàn tiền được ghi nhận"                          |
-| `fulfillment.handover-requested`                                             | Staff bàn giao                                       | Tạo Vận đơn GHN                                          |
-| `fulfillment.shipment-created`                                               | T10                                                  | Email "Đơn đang được giao"                               |
-| `fulfillment.shipment-delivered`                                             | T11                                                  | Email "Đã giao"                                          |
-| `fulfillment.returned-to-sender`                                             | T12                                                  | Cảnh báo Staff chờ nhận hàng về Kho                      |
-| `fulfillment.shipment-exception`                                             | BR-SHP-08                                            | Cảnh báo Staff (`shipment_exception`)                    |
-| `identity.email-verified`                                                    | Email Tài khoản được xác thực (kể cả qua Google)     | Không gắn Đơn hàng lịch sử chưa gắn Tài khoản (ADR 0027) |
-| `compliance.erasure-step-requested`                                          | Yêu cầu xoá dữ liệu được duyệt (US-1101)             | Mỗi module xoá/ẩn danh phần dữ liệu của mình             |
-| `compliance.erasure-completed`                                               | Mọi bước xoá đã xác nhận                             | Email xác nhận cho Người mua                             |
-| `identity.email-verification-requested`, `identity.password-reset-requested` | Đăng ký, quên mật khẩu                               | Email tài khoản                                          |
+| Sự kiện                                                                      | Phát sinh khi                                        | Consumer                                                                |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------- |
+| `ordering.order-placed`                                                      | T2 (COD)                                             | Email "Đặt đơn thành công"                                              |
+| `ordering.order-paid`                                                        | T3                                                   | Email "Thanh toán thành công"                                           |
+| `ordering.order-cancelled`                                                   | T7, T9, T14 (không gồm T4/T5 — BR-NTF-01)            | Email "Đơn đã huỷ"; huỷ Vận đơn nếu có                                  |
+| `ordering.order-expired`                                                     | T4                                                   | Không gửi email; chỉ thống kê                                           |
+| `ordering.unexpected-payment-received`                                       | Tiền về cho đơn không còn chờ thanh toán (BR-PAY-05) | Email báo tiền sẽ được hoàn; cảnh báo Staff                             |
+| `payments.amount-mismatch`                                                   | BR-PAY-04                                            | Cảnh báo Staff (Cờ `amount_mismatch`)                                   |
+| `refunds.refund-requested`                                                   | Tạo yêu cầu Hoàn tiền                                | Cảnh báo Staff                                                          |
+| `refunds.refund-recorded`                                                    | Staff ghi nhận Đã hoàn tiền                          | Email "Hoàn tiền được ghi nhận"                                         |
+| `fulfillment.handover-requested`                                             | Staff bàn giao (đã có, Ticket 32)                    | `checkout`: tạo Vận đơn GHN, rồi T10 hoặc Cờ `shipment_creation_failed` |
+| `fulfillment.shipment-created`                                               | GHN tạo xong Vận đơn (đã có, Ticket 32)              | Email "Đơn đang được giao" (Ticket 35; chưa có consumer)                |
+| `fulfillment.shipment-delivered`                                             | T11                                                  | Email "Đã giao"                                                         |
+| `fulfillment.returned-to-sender`                                             | T12                                                  | Cảnh báo Staff chờ nhận hàng về Kho                                     |
+| `fulfillment.shipment-exception`                                             | BR-SHP-08                                            | Cảnh báo Staff (`shipment_exception`)                                   |
+| `identity.email-verified`                                                    | Email Tài khoản được xác thực (kể cả qua Google)     | Không gắn Đơn hàng lịch sử chưa gắn Tài khoản (ADR 0027)                |
+| `compliance.erasure-step-requested`                                          | Yêu cầu xoá dữ liệu được duyệt (US-1101)             | Mỗi module xoá/ẩn danh phần dữ liệu của mình                            |
+| `compliance.erasure-completed`                                               | Mọi bước xoá đã xác nhận                             | Email xác nhận cho Người mua                                            |
+| `identity.email-verification-requested`, `identity.password-reset-requested` | Đăng ký, quên mật khẩu                               | Email tài khoản                                                         |
 
 ## 11. Thông báo cho Người mua (email)
 

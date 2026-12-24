@@ -14,6 +14,8 @@ export const ERROR_CODES = [
   'invalid_transition',
   'invalid_province',
   'invalid_ward',
+  'shipment_in_progress',
+  'shipment_creation_pending',
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 

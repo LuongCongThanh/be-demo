@@ -6,6 +6,7 @@ import { TransactionRunner } from '#src/infrastructure/database/transaction-runn
 import type { InventoryService } from '#src/modules/inventory/services/inventory.service.js';
 import type { VoucherService } from '#src/modules/voucher/services/voucher.service.js';
 import type { PaymentService } from '#src/modules/payment/services/payment.service.js';
+import type { FulfillmentService } from '#src/modules/fulfillment/services/fulfillment.service.js';
 import type { AdminOrdersService } from '#src/modules/checkout/services/admin-orders.service.js';
 import { StaffOrderTransitionsService } from '#src/modules/checkout/services/staff-order-transitions.service.js';
 import { AdminOrderRepository } from '#src/modules/checkout/services/contracts/admin-order.repository.js';
@@ -27,6 +28,9 @@ class FakeAdminOrders extends AdminOrderRepository {
     throw new Error('not used');
   }
   countOtherReturnedToSender(): Promise<number> {
+    throw new Error('not used');
+  }
+  findShipmentSource(): Promise<null> {
     throw new Error('not used');
   }
   async lockById(orderId: string): Promise<LockedOrder | null> {
@@ -70,6 +74,8 @@ function setup() {
     },
   };
   const reads = { get: async (id: string) => ({ id, status: orders.orders.get(id)?.status }) as AdminOrderDetail };
+  const pendingShipments = new Set<string>();
+  const fulfillment = { hasPendingCreation: async (id: string) => pendingShipments.has(id) };
   const service = new StaffOrderTransitionsService(
     orders,
     inventory as unknown as InventoryService,
@@ -78,8 +84,9 @@ function setup() {
     audit,
     new InlineTransactionRunner(),
     reads as unknown as AdminOrdersService,
+    fulfillment as unknown as FulfillmentService,
   );
-  return { orders, audit, calls, codCancels, service };
+  return { orders, audit, calls, codCancels, service, pendingShipments };
 }
 
 describe('StaffOrderTransitionsService', () => {
@@ -200,5 +207,31 @@ describe('StaffOrderTransitionsService', () => {
     };
 
     await expect(service.changeMany(['a'], 'CONFIRM', { actorUserId: STAFF })).rejects.toBeInstanceOf(InvalidInputError);
+  });
+});
+
+describe('StaffOrderTransitionsService — shipment being created (business/05 §4.5)', () => {
+  it('T9: a PACKING order whose shipment GHN is still creating is not cancelled and nothing is returned', async () => {
+    const { orders, audit, calls, codCancels, service, pendingShipments } = setup();
+    orders.orders.set('o1', { id: 'o1', status: 'PACKING', paymentMethod: 'COD' });
+    pendingShipments.add('o1');
+
+    const error = await service.change('o1', 'CANCEL', { actorUserId: STAFF, reason: 'r' }).catch((reason: unknown) => reason);
+
+    expect(error).toBeInstanceOf(ConflictError);
+    expect(error).toMatchObject({ code: 'shipment_creation_pending' });
+    expect(orders.orders.get('o1')?.status).toBe('PACKING');
+    expect([calls, codCancels, orders.changes, audit.entries]).toEqual([[], [], [], []]);
+  });
+
+  it('T9: a bulk cancel reports the pending order on its own', async () => {
+    const { orders, service, pendingShipments } = setup();
+    orders.orders.set('o1', { id: 'o1', status: 'PACKING', paymentMethod: 'COD' });
+    orders.orders.set('o2', { id: 'o2', status: 'PACKING', paymentMethod: 'COD' });
+    pendingShipments.add('o1');
+
+    const results = await service.changeMany(['o1', 'o2'], 'CANCEL', { actorUserId: STAFF, reason: 'r' });
+
+    expect(results.map((result) => result.ok)).toEqual([false, true]);
   });
 });
