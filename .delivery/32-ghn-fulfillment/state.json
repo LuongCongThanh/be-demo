@@ -1,0 +1,51 @@
+{
+  "key": "32-ghn-fulfillment",
+  "url": "docs/supporting/plan/tasks/todo/32-ghn-fulfillment.md",
+  "title": "Vận đơn GHN và đối soát giao hàng",
+  "type": "story",
+  "branch": "docs/32-ghn-spec-notes",
+  "phase": "spec",
+  "mode": "full",
+  "deliveryTarget": "pr",
+  "gates": {
+    "g1": null,
+    "g2": null
+  },
+  "bug": null,
+  "slices": [],
+  "currentSlice": null,
+  "next": "write spec digest",
+  "approvedMutations": [],
+  "devRecords": [],
+  "blocked": [],
+  "sources": {
+    "ticket": {
+      "kind": "markdown",
+      "ref": "docs/supporting/plan/tasks/todo/32-ghn-fulfillment.md",
+      "version": "edfaa0201d98f7979eafacff14c7382b9bbfe3ef290c0b11bd7d66827d389a2c",
+      "snapshot": ".delivery/32-ghn-fulfillment/sources/ticket.md"
+    },
+    "research": {
+      "kind": "file",
+      "ref": ".delivery/32-ghn-fulfillment/sources/research.md",
+      "version": "98e98152202c9a061375ce32f6044982b7a68bd12d83febc2dad5f08f2ceec96",
+      "snapshot": ".delivery/32-ghn-fulfillment/sources/research.md"
+    },
+    "apiContract": null
+  },
+  "sinceRef": null,
+  "respecFrom": null,
+  "delta": null,
+  "userRequested": [],
+  "acceptedPreexisting": [],
+  "acceptedRedTests": [],
+  "notes": {
+    "Q1": "GHN create nhận tên 2 cấp nguyên văn, fee nhận ID riêng: vẫn cần bảng để giữ cả tên và ID, bỏ quận.",
+    "Q4": "module-architecture-conventions §7: fulfillment không gọi module nghiệp vụ nào; báo ngược lên bằng domain event qua outbox."
+  },
+  "commits": [],
+  "pushMode": "one-commit",
+  "sessions": [],
+  "transitions": [],
+  "lastTransition": null
+}
