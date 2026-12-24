@@ -2,6 +2,14 @@
 
 All changes to this skill. Versions follow semver; the `version` in `SKILL.md` frontmatter matches the latest entry.
 
+## 0.4.0
+
+### Changed: runs on delivering-tickets 0.6.3
+
+- Needs the base skill 0.6.3 or newer; an older base is updated with `dt update`, and the run stops until it is started again.
+- Removed *Test design (plan)*: the base's plan phase now reads the project gotchas before writing `test-design.json`, and `.delivery/gotchas/test-design.md` keeps the be-demo layer mapping for supertest e2e specs.
+- Removed *Evidence map (plan)*: the base's `collect-evidence` now matches a `[TC-…]` id anywhere in a title, so maps keyed by TC id work with titles that start with the rule code.
+
 ## 0.3.1
 
 ### Added: plan and code rules from retro 7
