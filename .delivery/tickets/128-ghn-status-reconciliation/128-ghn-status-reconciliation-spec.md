@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [128](../../../docs/supporting/plan/tasks/todo/128-ghn-status-reconciliation.md) |
+| Ticket | [128](../../../docs/supporting/plan/tasks/done/128-ghn-status-reconciliation.md) |
 | Linked docs | `fulfillment.md` §4–§7; `ordering.md` §3; `payments.md` §3; `11-database.md` §4.9; business/05 §4.2, §4.7; `04-data-flows.md` §9.3; `sources/research*.md` |
 | API contract | `docs/openapi/openapi.json` (repo sinh ra) |
 | External status | GHN: API công khai; chưa thử sandbox (không có token) |

@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [128-ghn-status-reconciliation](../../../docs/supporting/plan/tasks/todo/128-ghn-status-reconciliation.md) — Webhook GHN, Đối soát và trạng thái giao hàng |
+| Ticket | [128-ghn-status-reconciliation](../../../docs/supporting/plan/tasks/done/128-ghn-status-reconciliation.md) — Webhook GHN, Đối soát và trạng thái giao hàng |
 | Code | `feature/128-ghn-status-reconciliation` — commits: `git log --oneline --grep "128-ghn-status-reconciliation"` |
 | Date | 2026-12-24 |
 | Mode | full (slices S1, S2, S3) |

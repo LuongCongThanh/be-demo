@@ -19,8 +19,8 @@ docs/supporting/plan/
 
 | Thư mục                           | Số nhiệm vụ | Ý nghĩa                                                         |
 | --------------------------------- | ----------- | --------------------------------------------------------------- |
-| [tasks/todo/](./tasks/todo)       | 12          | Chưa hoàn tất: 10 `todo`, 2 `in-progress` (36, 104).            |
-| [tasks/done/](./tasks/done)       | 98          | Đã hợp nhất.                                                    |
+| [tasks/todo/](./tasks/todo)       | 11          | Chưa hoàn tất: 9 `todo`, 2 `in-progress` (36, 104).             |
+| [tasks/done/](./tasks/done)       | 99          | Đã hợp nhất.                                                    |
 | [tasks/wontfix/](./tasks/wontfix) | 19          | Không làm hoặc đã gộp vào Ticket khác; lý do trong file Ticket. |
 
 Quy ước:
@@ -86,7 +86,7 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 | #   | Nhiệm vụ                                                                                       | Trạng thái | Phụ thuộc                                                                                    |
 | --- | ---------------------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------- |
 | 32  | [Bàn giao và tạo Vận đơn GHN](./tasks/done/32-ghn-fulfillment.md)                              | done       | 28-cod-checkout, 125-transactional-outbox, 126-cod-receivables, 127-administrative-units-api |
-| 128 | [Webhook GHN, Đối soát và trạng thái giao hàng](./tasks/todo/128-ghn-status-reconciliation.md) | todo       | 32-ghn-fulfillment                                                                           |
+| 128 | [Webhook GHN, Đối soát và trạng thái giao hàng](./tasks/done/128-ghn-status-reconciliation.md) | done       | 32-ghn-fulfillment                                                                           |
 | 129 | [Admin ánh xạ phường/xã sang GHN](./tasks/todo/129-ghn-ward-mapping-admin.md)                  | todo       | 32-ghn-fulfillment                                                                           |
 | 130 | [Phí ship GHN thời gian thực](./tasks/todo/130-ghn-live-shipping-fee.md)                       | todo       | 32-ghn-fulfillment, 129-ghn-ward-mapping-admin                                               |
 

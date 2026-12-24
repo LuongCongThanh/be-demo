@@ -21,7 +21,7 @@ blocked-by:
 
 > Sửa 2026-12-23 ([map COD](../../initiatives/five-day-cod-slice/map.md), quyết định 17): mục Staff huỷ đơn đã thanh toán online tạo yêu cầu Hoàn tiền (US-604 AC2) chuyển sang [Ticket 106](106-buyer-cancellation-online.md), vì cần thanh toán online của Ticket 29.
 >
-> Sửa 2026-12-24 (người dùng chốt khi giao [Ticket 32](../done/32-ghn-fulfillment.md)): bàn giao cho GHN, xoá Hàng chờ xuất khi Vận đơn tạo xong và từ chối T9 khi Vận đơn đang tạo chuyển sang 32. Vận đơn sự cố (cho T14) đến từ [Ticket 128](128-ghn-status-reconciliation.md).
+> Sửa 2026-12-24 (người dùng chốt khi giao [Ticket 32](../done/32-ghn-fulfillment.md)): bàn giao cho GHN, xoá Hàng chờ xuất khi Vận đơn tạo xong và từ chối T9 khi Vận đơn đang tạo chuyển sang 32. Vận đơn sự cố (cho T14) đến từ [Ticket 128](../done/128-ghn-status-reconciliation.md).
 
 - [ ] Danh sách đơn lọc thêm theo từng loại Cờ; Staff gỡ Cờ khi xử lý xong (US-601 AC2).
 - [ ] Mọi thao tác mới ghi audit với người thực hiện và giá trị trước/sau.
