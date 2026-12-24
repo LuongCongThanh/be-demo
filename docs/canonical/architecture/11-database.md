@@ -854,27 +854,32 @@ US-1004, [fulfillment.md](modules/fulfillment.md#102-địa-chỉ-2-cấp-và-á
 | carrier_fee            | bigint                                                                                                                                          |                              | Cước vận chuyển cửa hàng trả (BR-SHP-03)                                                           |
 | last_error             | text                                                                                                                                            |                              | lỗi tạo/huỷ gần nhất                                                                               |
 | last_event_at          | timestamptz                                                                                                                                     |                              | sắp thứ tự sự kiện ([04-data-flows.md](04-data-flows.md#93-thông-báo-tới-không-theo-thứ-tự) §9.3)  |
+| poll_attempts          | int                                                                                                                                             | NN, default 0                | số lần Đối soát lỗi tạm thời liên tiếp; tới 10 thì ngừng tra Vận đơn này                           |
+| next_poll_at           | timestamptz                                                                                                                                     |                              | lần Đối soát kế tiếp khi đang backoff; null = tra ở lượt kế                                        |
 | handed_over_by         | uuid                                                                                                                                            | FK → users                   |                                                                                                    |
 | created_at, updated_at | timestamptz                                                                                                                                     | NN                           |                                                                                                    |
 
-IX `(status, updated_at)` cho Đối soát 15 phút. Không lưu payload gửi GHN (`creation_input`): chứa dữ liệu cá nhân mà thời hạn lưu chưa chốt; gửi lại dựng lại từ bản chụp đơn. CHECK `shipments_cod_amount_ck`, `shipments_carrier_fee_ck` (không âm), `shipments_ghn_order_code_ck` (ngoài `creating`/`creation_unknown`/`creation_failed` phải có `ghn_order_code`). `carrier_fee` lấy từ `total_fee` GHN trả khi tạo.
+IX `(status, updated_at)` cho Đối soát 15 phút. Không lưu payload gửi GHN (`creation_input`): chứa dữ liệu cá nhân mà thời hạn lưu chưa chốt; gửi lại dựng lại từ bản chụp đơn. CHECK `shipments_cod_amount_ck`, `shipments_carrier_fee_ck` (không âm), `shipments_ghn_order_code_ck` (ngoài `creating`/`creation_unknown`/`creation_failed` phải có `ghn_order_code`). `carrier_fee` lấy từ `total_fee` GHN trả khi tạo. CHECK `shipments_poll_attempts_ck` (`poll_attempts >= 0`); backoff Đối soát: [modules/fulfillment.md §10.1](modules/fulfillment.md#101-các-api-dùng).
 
 #### `shipment_events`
 
 Inbox thô sự kiện GHN.
 
-| Cột             | Kiểu                            | Ràng buộc                   | Ghi chú                                          |
-| --------------- | ------------------------------- | --------------------------- | ------------------------------------------------ |
-| id              | uuid                            | PK                          |                                                  |
-| shipment_id     | uuid                            | FK → shipments RESTRICT, NN |                                                  |
-| source          | enum `webhook`/`reconciliation` | NN                          | BR-SHP-06                                        |
-| dedup_key       | text                            | NN                          | UK `(shipment_id, dedup_key)`                    |
-| ghn_status      | text                            | NN                          |                                                  |
-| occurred_at     | timestamptz                     | NN                          |                                                  |
-| raw_payload     | jsonb                           | NN                          |                                                  |
-| applied_at      | timestamptz                     |                             | null = đang giữ chờ áp dụng (`business/05` §4.2) |
-| attempts        | int                             | NN, default 0               |                                                  |
-| next_attempt_at | timestamptz                     |                             | lần thử áp dụng lại kế tiếp                      |
+| Cột                    | Kiểu                            | Ràng buộc                   | Ghi chú                                                                                                     |
+| ---------------------- | ------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| id                     | uuid                            | PK                          |                                                                                                             |
+| shipment_id            | uuid                            | FK → shipments RESTRICT, NN |                                                                                                             |
+| source                 | enum `webhook`/`reconciliation` | NN                          | BR-SHP-06                                                                                                   |
+| dedup_key              | text                            | NN                          | UK `(shipment_id, dedup_key)`; `<ghn_status>@<occurred_at ISO>`                                             |
+| ghn_status             | text                            | NN                          |                                                                                                             |
+| occurred_at            | timestamptz                     | NN                          |                                                                                                             |
+| raw_payload            | jsonb                           | NN                          | chỉ `OrderCode`, `ClientOrderCode`, `Type`, `Status`, `Time`, `Reason`, `ReasonCode`; không dữ liệu cá nhân |
+| applied_at             | timestamptz                     |                             | null = đang giữ chờ áp dụng (`business/05` §4.2)                                                            |
+| attempts               | int                             | NN, default 0               |                                                                                                             |
+| next_attempt_at        | timestamptz                     |                             | lần thử áp dụng lại kế tiếp                                                                                 |
+| created_at, updated_at | timestamptz                     | NN                          |                                                                                                             |
+
+Partial IX `shipment_events_pending_next_attempt_at_idx` `(next_attempt_at) WHERE applied_at IS NULL` cho job áp dụng sự kiện. CHECK `shipment_events_attempts_ck` (`attempts >= 0`).
 
 ### 4.10. Notifications
 
@@ -1095,4 +1100,5 @@ Các mục §1–§6 là schema mục tiêu. Nguồn schema hiện tại: `prism
 - `cod_collections` có từ migration `20261223110000_cod_collections` ([Ticket 126](../../supporting/plan/tasks/done/126-cod-receivables.md)): enum Prisma `CodCollectionStatus` viết hoa (`PENDING`/`COLLECTED`/`CANCELLED`) như các enum khác; CHECK `cod_collections_amount_ck`, `cod_collections_collected_at_ck`. Migration tạo khoản thu cho đơn COD đã có: chưa ở trạng thái cuối → `PENDING`, `CANCELLED` → `CANCELLED`, `COMPLETED`/`RETURNED_TO_SENDER` không tạo.
 - `provinces`, `wards` có từ migration `20261224090000_administrative_units`, dữ liệu từ `20261224090100_administrative_units_data` ([Ticket 127](../../supporting/plan/tasks/done/127-administrative-units-api.md)).
 - `order_flags` và `shipments` có từ migration `20261224120000_order_flags_shipments` (Ticket 32): enum Prisma `OrderFlagType`, `ShipmentStatus` viết hoa như các enum khác; partial IX `order_flags_open_created_at_idx`; CHECK của `shipments` như §4.9. `ghn_ward_mappings` không tạo (§4.9).
-- Chưa có bảng: `warehouses`, `product_sales_stats`, `shipment_events` (Ticket 128), `refunds`, `returns`, `return_items`, `data_erasure_requests`, `data_erasure_request_orders`, `email_logs`.
+- `shipment_events`, `shipments.poll_attempts`, `shipments.next_poll_at` và `orders.delivered_at` có từ migration `20261224150000_shipment_events` (Ticket 128): enum Prisma `ShipmentEventSource` viết hoa (`WEBHOOK`/`RECONCILIATION`) như các enum khác; partial IX và CHECK như §4.9. `orders.delivered_at` do T11 ghi.
+- Chưa có bảng: `warehouses`, `product_sales_stats`, `refunds`, `returns`, `return_items`, `data_erasure_requests`, `data_erasure_request_orders`, `email_logs`.

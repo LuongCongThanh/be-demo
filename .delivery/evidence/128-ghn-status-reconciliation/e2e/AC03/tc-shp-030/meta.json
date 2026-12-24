@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "TC-SHP-030",
+  "title": "BR-SHP-06: temporary GHN failures back off per shipment and stop after 10 in a row with an error log [TC-SHP-030]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-24T11:56:47.042Z"
+}

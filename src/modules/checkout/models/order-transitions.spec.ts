@@ -95,3 +95,35 @@ describe('order transitions — hand-over to GHN (business/05 §3)', () => {
     expect(findTransition({ from, to: OrderStatus.SHIPPING, actor: 'SYSTEM', paymentMethod: PaymentMethod.COD })).toBeNull();
   });
 });
+
+describe('order transitions — GHN delivery outcome (business/05 §3, Ticket 128)', () => {
+  it.each([PaymentMethod.COD, PaymentMethod.ONLINE])(
+    'T11, T12: the system closes a SHIPPING %s order as delivered or returned to sender',
+    (paymentMethod) => {
+      expect(findTransition({ from: OrderStatus.SHIPPING, to: OrderStatus.DELIVERED, actor: 'SYSTEM', paymentMethod })).toEqual({
+        id: 'T11',
+        from: OrderStatus.SHIPPING,
+        to: OrderStatus.DELIVERED,
+      });
+      expect(findTransition({ from: OrderStatus.SHIPPING, to: OrderStatus.RETURNED_TO_SENDER, actor: 'SYSTEM', paymentMethod })).toEqual({
+        id: 'T12',
+        from: OrderStatus.SHIPPING,
+        to: OrderStatus.RETURNED_TO_SENDER,
+      });
+    },
+  );
+
+  it.each([OrderStatus.PACKING, OrderStatus.DELIVERED, OrderStatus.RETURNED_TO_SENDER, OrderStatus.CANCELLED])(
+    'T11, T12: an order in %s cannot become delivered or returned to sender',
+    (from) => {
+      for (const to of [OrderStatus.DELIVERED, OrderStatus.RETURNED_TO_SENDER]) {
+        expect(findTransition({ from, to, actor: 'SYSTEM', paymentMethod: PaymentMethod.COD })).toBeNull();
+      }
+    },
+  );
+
+  it.each(['STAFF', 'BUYER'] as const)('T11, T12: %s cannot record a GHN outcome by hand', (actor) => {
+    expect(findTransition({ from: OrderStatus.SHIPPING, to: OrderStatus.DELIVERED, actor, paymentMethod: PaymentMethod.COD })).toBeNull();
+    expect(findTransition({ from: OrderStatus.SHIPPING, to: OrderStatus.RETURNED_TO_SENDER, actor, paymentMethod: PaymentMethod.COD })).toBeNull();
+  });
+});

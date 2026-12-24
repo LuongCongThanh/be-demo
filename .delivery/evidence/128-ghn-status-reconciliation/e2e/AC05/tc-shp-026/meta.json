@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "TC-SHP-026",
+  "title": "T11: when the COD receivable is missing the transaction rolls back and the event waits for another try [TC-SHP-026]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-24T11:56:47.042Z"
+}

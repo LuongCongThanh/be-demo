@@ -41,14 +41,19 @@ export class HandoverCompletionService implements OutboxConsumer, OnModuleInit {
     const result = await this.fulfillment.createShipment(toShipmentOrder(source));
     if (result.outcome === 'skipped') return;
     if (result.outcome === 'failed') return this.recordFailure(orderId, result.error);
-    if (await this.ship(orderId)) {
-      // Đơn đã huỷ trong lúc GHN tạo Vận đơn (business/05 §4.5): huỷ ở GHN; Cờ đã ghi để Staff theo dõi.
-      await this.fulfillment.cancelShipment(orderId);
-    }
+    await this.completeCreatedShipment(orderId);
+  }
+
+  /**
+   * GHN đã tạo Vận đơn (consumer này hoặc Đối soát, Ticket 128): T10. Đơn đã huỷ trong lúc GHN tạo (business/05 §4.5)
+   * thì huỷ ở GHN; Cờ đã ghi để Staff theo dõi.
+   */
+  async completeCreatedShipment(orderId: string): Promise<void> {
+    if (await this.ship(orderId)) await this.fulfillment.cancelShipment(orderId);
   }
 
   /** Vận đơn `creation_failed` và Cờ cùng một giao dịch: chạy lại giữa chừng không mất Cờ, không ghi hai Cờ. */
-  private recordFailure(orderId: string, error: string): Promise<void> {
+  recordFailure(orderId: string, error: string): Promise<void> {
     return this.transactionRunner.run(async () => {
       if (!(await this.fulfillment.recordCreationFailure(orderId, error))) return;
       await this.flags.add({ orderId, type: OrderFlagType.SHIPMENT_CREATION_FAILED, details: { error } });

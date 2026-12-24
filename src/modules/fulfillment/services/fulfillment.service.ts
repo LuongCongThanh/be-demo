@@ -13,6 +13,17 @@ import { AdministrativeUnitRepository } from '#src/modules/fulfillment/services/
 import { GhnClient } from '#src/modules/fulfillment/services/contracts/ghn-client.port.js';
 import { ShipmentRepository } from '#src/modules/fulfillment/services/contracts/shipment.repository.js';
 import { ShipmentCreationService } from '#src/modules/fulfillment/services/shipment-creation.service.js';
+import { ShipmentEventService } from '#src/modules/fulfillment/services/shipment-event.service.js';
+import { ShipmentPollingService, type PollResult, type UnknownCreationResult } from '#src/modules/fulfillment/services/shipment-polling.service.js';
+import type { PendingShipmentEvent } from '#src/modules/fulfillment/models/shipment-event.model.js';
+import type { PolledShipment } from '#src/modules/fulfillment/models/shipment-polling.model.js';
+
+export type { PollResult, UnknownCreationResult };
+/** Vận đơn `creation_unknown` Đối soát trả về; caller chỉ đọc `orderId` và chuyển lại nguyên vẹn. */
+export type UnknownCreation = PolledShipment;
+
+/** Sự kiện GHN chờ worker `checkout` áp dụng vào đơn (Ticket 128). */
+export type DueShipmentEvent = PendingShipmentEvent;
 
 export const HANDOVER_REQUESTED_EVENT = 'fulfillment.handover-requested';
 
@@ -32,6 +43,8 @@ export class FulfillmentService {
     private readonly creation: ShipmentCreationService,
     private readonly ghn: GhnClient,
     private readonly outbox: Outbox,
+    private readonly shipmentEvents: ShipmentEventService,
+    private readonly polling: ShipmentPollingService,
   ) {}
 
   /**
@@ -83,5 +96,30 @@ export class FulfillmentService {
     const cancelled = await this.ghn.cancelOrder(shipment.ghnOrderCode);
     await this.shipments.recordCancellation(orderId, cancelled, cancelled ? null : shortError('GHN refused to cancel the shipment'));
     return cancelled;
+  }
+
+  /** Sự kiện GHN đã tới lượt áp dụng vào đơn, theo thứ tự GHN. */
+  findDueShipmentEvents(limit: number): Promise<DueShipmentEvent[]> {
+    return this.shipmentEvents.findDue(limit);
+  }
+
+  /** Đánh dấu sự kiện đã áp dụng, trong giao dịch của caller; `false` khi lần chạy khác đã áp dụng. */
+  settleShipmentEvent(eventId: string): Promise<boolean> {
+    return this.shipmentEvents.settle(eventId);
+  }
+
+  /** Hẹn áp dụng lại sự kiện tới sớm hoặc lỗi; `null` khi đã ngừng thử. */
+  retryShipmentEventLater(event: DueShipmentEvent): Promise<Date | null> {
+    return this.shipmentEvents.retryLater(event);
+  }
+
+  /** Đối soát (gọi ngoài giao dịch): tra GHN cho Vận đơn tới lượt, trả Vận đơn `creation_unknown` cần tra theo Mã đơn. */
+  pollShipments(limit: number, deadline: Date): Promise<PollResult> {
+    return this.polling.pollShipments(limit, deadline);
+  }
+
+  /** Chốt Vận đơn `creation_unknown` theo Mã đơn (gọi ngoài giao dịch), xem `ShipmentPollingService`. */
+  resolveUnknownCreation(shipment: UnknownCreation, orderNumber: string): Promise<UnknownCreationResult> {
+    return this.polling.resolveUnknownCreation(shipment, orderNumber);
   }
 }

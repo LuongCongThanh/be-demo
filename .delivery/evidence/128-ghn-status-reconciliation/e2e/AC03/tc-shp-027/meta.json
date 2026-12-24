@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "TC-SHP-027",
+  "title": "BR-SHP-06: reconciliation stores the GHN status as an event, the order becomes DELIVERED and the late webhook is a duplicate [TC-SHP-027]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.3,
+  "files": [],
+  "collectedAt": "2026-12-24T11:56:47.042Z"
+}

@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "TC-SHP-014",
+  "title": "Mục 4.2: shipment_events keeps one row per shipment and dedup key, its source, and the retry schedule [TC-SHP-014]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-24T11:56:47.042Z"
+}

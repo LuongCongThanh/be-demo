@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import type { PrismaTransactionHost } from '#src/infrastructure/database/cls-transaction-runner.js';
+import { MAX_POLL_ATTEMPTS, POLLED_STATUSES, type PolledShipment } from '#src/modules/fulfillment/models/shipment-polling.model.js';
 import { ShipmentStatus, type Shipment } from '#src/modules/fulfillment/models/shipment.model.js';
 import { ShipmentRepository, type ShipmentStart } from '#src/modules/fulfillment/services/contracts/shipment.repository.js';
 
@@ -15,6 +16,17 @@ export class PrismaShipmentRepository extends ShipmentRepository {
 
   findByOrderId(orderId: string): Promise<Shipment | null> {
     return this.txHost.tx.shipment.findUnique({ where: { orderId }, select: SHIPMENT_SELECT });
+  }
+
+  findByGhnOrderCode(ghnOrderCode: string): Promise<Shipment | null> {
+    return this.txHost.tx.shipment.findUnique({ where: { ghnOrderCode }, select: SHIPMENT_SELECT });
+  }
+
+  async recordGhnEvent(shipmentId: string, occurredAt: Date, status: ShipmentStatus | null): Promise<void> {
+    await this.txHost.tx.shipment.updateMany({
+      where: { id: shipmentId, OR: [{ lastEventAt: null }, { lastEventAt: { lt: occurredAt } }] },
+      data: status ? { lastEventAt: occurredAt, status } : { lastEventAt: occurredAt },
+    });
   }
 
   /**
@@ -52,5 +64,22 @@ export class PrismaShipmentRepository extends ShipmentRepository {
       where: { orderId },
       data: cancelled ? { status: ShipmentStatus.CANCELLED, lastError: null } : { lastError: error },
     });
+  }
+
+  findDueForPolling(now: Date, limit: number): Promise<PolledShipment[]> {
+    return this.txHost.tx.shipment.findMany({
+      where: {
+        status: { in: [...POLLED_STATUSES] },
+        pollAttempts: { lt: MAX_POLL_ATTEMPTS },
+        OR: [{ nextPollAt: null }, { nextPollAt: { lte: now } }],
+      },
+      orderBy: [{ updatedAt: 'asc' }, { id: 'asc' }],
+      take: limit,
+      select: { ...SHIPMENT_SELECT, pollAttempts: true, updatedAt: true },
+    });
+  }
+
+  async recordPoll(shipmentId: string, pollAttempts: number, nextPollAt: Date | null): Promise<void> {
+    await this.txHost.tx.shipment.update({ where: { id: shipmentId }, data: { pollAttempts, nextPollAt } });
   }
 }

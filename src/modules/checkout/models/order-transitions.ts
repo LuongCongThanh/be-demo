@@ -17,7 +17,8 @@ interface TransitionRule extends OrderTransition {
 /**
  * Bảng chuyển trạng thái duy nhất của Đơn hàng (ordering.md §3, business/05 §3). Cặp không có trong bảng bị từ chối.
  * Hiện có T7 của Khách hàng (Ticket 30) và T6–T9 của Quản lý shop (Ticket 53), chỉ với đơn COD; T5 và huỷ online thêm
- * ở Ticket 106, chuyển online của Staff ở Ticket 29/33. T10 do hệ thống chuyển khi GHN đã tạo Vận đơn (Ticket 32).
+ * ở Ticket 106, chuyển online của Staff ở Ticket 29/33. T10 do hệ thống chuyển khi GHN đã tạo Vận đơn (Ticket 32); T11,
+ * T12 khi GHN báo đã giao hoặc hoàn về người gửi (Ticket 128).
  * Actor `STAFF` gồm cả Admin.
  */
 const TRANSITIONS: readonly TransitionRule[] = [
@@ -27,6 +28,14 @@ const TRANSITIONS: readonly TransitionRule[] = [
   { id: 'T8', from: OrderStatus.CONFIRMED, to: OrderStatus.PACKING, actors: ['STAFF'], paymentMethods: [PaymentMethod.COD] },
   { id: 'T9', from: OrderStatus.PACKING, to: OrderStatus.CANCELLED, actors: ['STAFF'], paymentMethods: [PaymentMethod.COD] },
   { id: 'T10', from: OrderStatus.PACKING, to: OrderStatus.SHIPPING, actors: ['SYSTEM'], paymentMethods: [PaymentMethod.COD, PaymentMethod.ONLINE] },
+  { id: 'T11', from: OrderStatus.SHIPPING, to: OrderStatus.DELIVERED, actors: ['SYSTEM'], paymentMethods: [PaymentMethod.COD, PaymentMethod.ONLINE] },
+  {
+    id: 'T12',
+    from: OrderStatus.SHIPPING,
+    to: OrderStatus.RETURNED_TO_SENDER,
+    actors: ['SYSTEM'],
+    paymentMethods: [PaymentMethod.COD, PaymentMethod.ONLINE],
+  },
 ];
 
 /** Thao tác của Quản lý shop trên back-office, theo thứ tự hiển thị; mỗi thao tác dẫn tới một trạng thái. */

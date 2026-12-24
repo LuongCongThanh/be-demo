@@ -28,6 +28,10 @@ export const API_TAGS = {
     name: 'Storefront — Provinces & Wards',
     description: 'Public two-level administrative units (since 07/2025) used to pick a delivery address',
   },
+  CALLBACK_GHN: {
+    name: 'Callbacks — GHN',
+    description: 'GHN order status callbacks, authenticated by a shared secret header; not for browsers',
+  },
   STOREFRONT_ORDERS: {
     name: 'Storefront — Orders',
     description: "Signed-in customer's own order history, order detail as placed, and COD cancellation before packing",

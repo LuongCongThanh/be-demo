@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "TC-SHP-028",
+  "title": "T10, BR-SHP-05: a creation_unknown shipment GHN did create becomes created and the order SHIPPING [TC-SHP-028]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-24T11:56:47.042Z"
+}

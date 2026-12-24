@@ -1,5 +1,11 @@
 import { UnavailableError } from '#src/common/errors/business-errors.js';
-import { GhnClient, type GhnCreateResult, type GhnOrderRequest } from '#src/modules/fulfillment/services/contracts/ghn-client.port.js';
+import {
+  GhnAccessDeniedError,
+  GhnClient,
+  type GhnCreateResult,
+  type GhnOrderLookup,
+  type GhnOrderRequest,
+} from '#src/modules/fulfillment/services/contracts/ghn-client.port.js';
 
 /**
  * Câu trả lời của fake cho lần gọi tạo tiếp theo: thành công, từ chối hẳn (4xx), lỗi tạm thời, hoặc `lost`: GHN đã tạo
@@ -17,6 +23,14 @@ export class FakeGhnClient extends GhnClient {
   readonly answers: FakeGhnAnswer[] = [];
   /** Kết quả huỷ trả về; `false` giống Vận đơn GHN đã lấy hàng. */
   cancelAllowed = true;
+  /** Lỗi cho các lần tra cứu tới, dùng lần lượt; hết thì GHN trả lời bình thường. */
+  readonly lookupFailures: ('unavailable' | 'denied')[] = [];
+  /** Như `lookupFailures` nhưng chỉ cho một request (`code:<mã GHN>` hoặc `client:<Mã đơn>`), dùng trước. */
+  readonly lookupFailuresFor = new Map<string, ('unavailable' | 'denied')[]>();
+  readonly lookups: string[] = [];
+  /** Trạng thái GHN của từng mã GHN; mặc định `ready_to_pick` lúc `statusTime`. */
+  readonly statuses = new Map<string, { status: string; updatedAt: Date }>();
+  statusTime = new Date('2026-12-24T00:00:00.000Z');
   private readonly created = new Map<string, string>();
 
   /** `codePrefix`: mã GHN là `<prefix><n>`; spec e2e chạy song song dùng tiền tố riêng vì `ghn_order_code` là UK. */
@@ -38,6 +52,31 @@ export class FakeGhnClient extends GhnClient {
   cancelOrder(orderCode: string): Promise<boolean> {
     this.cancelRequests.push(orderCode);
     return Promise.resolve(this.cancelAllowed);
+  }
+
+  /** GHN đã có Vận đơn cho `clientOrderCode` (như tạo xong mà câu trả lời không về); trả mã GHN. */
+  seed(clientOrderCode: string): string {
+    const orderCode = this.created.get(clientOrderCode) ?? `${this.codePrefix}${this.created.size + 1}`;
+    this.created.set(clientOrderCode, orderCode);
+    return orderCode;
+  }
+
+  findOrder(orderCode: string): Promise<GhnOrderLookup> {
+    return this.lookUp(`code:${orderCode}`, [...this.created.values()].includes(orderCode) ? orderCode : null);
+  }
+
+  findOrderByClientCode(clientOrderCode: string): Promise<GhnOrderLookup> {
+    return this.lookUp(`client:${clientOrderCode}`, this.created.get(clientOrderCode) ?? null);
+  }
+
+  private lookUp(request: string, orderCode: string | null): Promise<GhnOrderLookup> {
+    this.lookups.push(request);
+    const failure = this.lookupFailuresFor.get(request)?.shift() ?? this.lookupFailures.shift();
+    if (failure === 'unavailable') return Promise.reject(new UnavailableError('GHN returned HTTP 500'));
+    if (failure === 'denied') return Promise.reject(new GhnAccessDeniedError('HTTP 403: Forbidden'));
+    if (!orderCode) return Promise.resolve({ found: false });
+    const current = this.statuses.get(orderCode) ?? { status: 'ready_to_pick', updatedAt: this.statusTime };
+    return Promise.resolve({ found: true, orderCode, ...current });
   }
 
   /** Số Vận đơn khác nhau GHN đã tạo. */

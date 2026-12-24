@@ -51,18 +51,21 @@ export class ShipmentCreationService {
     }
     if (!result.ok) return { outcome: 'failed', error: shortError(result.rejected) };
 
-    const ghnOrderCode = result.orderCode;
     const carrierFee = result.totalFee === null ? null : BigInt(result.totalFee);
-    await this.transactionRunner.run(async () => {
-      if (!(await this.shipments.markCreated(order.orderId, { ghnOrderCode, carrierFee }))) return;
-      await this.outbox.publish({
-        type: SHIPMENT_CREATED_EVENT,
-        aggregateType: 'order',
-        aggregateId: order.orderId,
-        payload: { orderId: order.orderId },
-      });
+    await this.confirmCreated(order.orderId, result.orderCode, carrierFee);
+    return { outcome: 'created', ghnOrderCode: result.orderCode };
+  }
+
+  /**
+   * Vận đơn chờ tạo sang `created` cùng outbox `fulfillment.shipment-created`, một giao dịch. Dùng cả khi Đối soát thấy
+   * GHN đã tạo Vận đơn `creation_unknown` (Ticket 128). `false` khi Vận đơn không còn chờ tạo.
+   */
+  confirmCreated(orderId: string, ghnOrderCode: string, carrierFee: bigint | null): Promise<boolean> {
+    return this.transactionRunner.run(async () => {
+      if (!(await this.shipments.markCreated(orderId, { ghnOrderCode, carrierFee }))) return false;
+      await this.outbox.publish({ type: SHIPMENT_CREATED_EVENT, aggregateType: 'order', aggregateId: orderId, payload: { orderId } });
+      return true;
     });
-    return { outcome: 'created', ghnOrderCode };
   }
 
   /** Request gửi GHN, hoặc lý do không gửi được (chuỗi). Tên phường và tỉnh lấy từ danh mục 2 cấp. */

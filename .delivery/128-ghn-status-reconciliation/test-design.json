@@ -1,0 +1,351 @@
+{
+  "acs": [
+    {
+      "id": "AC01",
+      "traits": [
+        "validation"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "first event of a shipment with a new dedup key"
+          ],
+          "invalid": [
+            "second event with the same shipment and dedup key",
+            "event of a missing shipment"
+          ]
+        }
+      },
+      "cases": [
+        "the adapter stores a new event and reports a duplicate as not stored",
+        "TC-SHP-014: shipment_events has its columns, source enum and unique (shipment_id, dedup_key); shipments has poll_attempts and next_poll_at; orders has delivered_at"
+      ]
+    },
+    {
+      "id": "AC06",
+      "traits": [
+        "validation",
+        "endpoint-change"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "header equal to GHN_WEBHOOK_SECRET"
+          ],
+          "invalid": [
+            "wrong secret of the same length",
+            "secret of another length",
+            "missing header",
+            "GHN_WEBHOOK_SECRET not configured",
+            "body without OrderCode, Status or Time"
+          ]
+        }
+      },
+      "cases": [
+        "the guard accepts only the configured secret and rejects every other header without throwing on a length mismatch",
+        "TC-SHP-016: a wrong or missing secret answers 401 and stores nothing",
+        "TC-SHP-017: a body without OrderCode, Status or Time answers 400"
+      ]
+    },
+    {
+      "id": "AC02",
+      "traits": [
+        "business-rule",
+        "multi-condition",
+        "workflow",
+        "endpoint-change",
+        "numeric-boundary"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "decision-table",
+        "state-transition",
+        "boundary-value"
+      ],
+      "techniqueChecks": {
+        "decision-table": {
+          "conditions": [
+            "ghnOutcome",
+            "orderStatus"
+          ],
+          "rules": [
+            {
+              "when": {
+                "ghnOutcome": "progress",
+                "orderStatus": "any"
+              },
+              "outcome": "shipment status only, applied at once"
+            },
+            {
+              "when": {
+                "ghnOutcome": "delivered",
+                "orderStatus": "SHIPPING"
+              },
+              "outcome": "T11"
+            },
+            {
+              "when": {
+                "ghnOutcome": "delivered",
+                "orderStatus": "PACKING"
+              },
+              "outcome": "early: retry later"
+            },
+            {
+              "when": {
+                "ghnOutcome": "delivered",
+                "orderStatus": "DELIVERED"
+              },
+              "outcome": "already passed: applied, no change"
+            },
+            {
+              "when": {
+                "ghnOutcome": "delivered",
+                "orderStatus": "RETURNED_TO_SENDER"
+              },
+              "outcome": "contradiction: applied, log only"
+            },
+            {
+              "when": {
+                "ghnOutcome": "returned",
+                "orderStatus": "SHIPPING"
+              },
+              "outcome": "T12"
+            },
+            {
+              "when": {
+                "ghnOutcome": "returned",
+                "orderStatus": "RETURNED_TO_SENDER"
+              },
+              "outcome": "already passed: applied, no change"
+            },
+            {
+              "when": {
+                "ghnOutcome": "incident",
+                "orderStatus": "SHIPPING"
+              },
+              "outcome": "flag shipment_exception, order stays SHIPPING"
+            }
+          ]
+        },
+        "state-transition": {
+          "valid": [
+            {
+              "from": "SHIPPING",
+              "event": "ghn delivered",
+              "to": "DELIVERED",
+              "outcome": "T11 by SYSTEM"
+            },
+            {
+              "from": "SHIPPING",
+              "event": "ghn return*",
+              "to": "RETURNED_TO_SENDER",
+              "outcome": "T12 by SYSTEM"
+            }
+          ],
+          "invalid": [
+            {
+              "from": "RETURNED_TO_SENDER",
+              "event": "ghn delivered",
+              "outcome": "order unchanged, logged"
+            },
+            {
+              "from": "DELIVERED",
+              "event": "ghn delivered again",
+              "outcome": "stored once, no second transition"
+            }
+          ]
+        },
+        "boundary-value": [
+          {
+            "variable": "apply attempts",
+            "points": [
+              "9",
+              "10"
+            ]
+          }
+        ]
+      },
+      "cases": [
+        "every one of the 24 GHN codes maps to its shipment status and outcome; the dedup key is status plus GHN time",
+        "TC-SHP-015: a webhook answers 200 and the same callback sent again is stored once",
+        "TC-SHP-018: a callback for an unknown OrderCode answers 200 and stores nothing",
+        "TC-SHP-023: delivered before T10 waits, then applies after the order ships",
+        "TC-SHP-024: delivered after return to sender is marked applied and changes nothing",
+        "TC-SHP-025: after 10 failed attempts the event stops retrying and an alert is logged"
+      ]
+    },
+    {
+      "id": "AC04",
+      "traits": [
+        "business-rule"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "exception",
+            "lost",
+            "damage",
+            "scrap",
+            "cancel the system did not ask for"
+          ],
+          "invalid": [
+            "cancel after the system cancelled the shipment",
+            "delivery_fail",
+            "waiting_to_return"
+          ]
+        }
+      },
+      "cases": [
+        "TC-SHP-021: lost flags the order once, keeps it SHIPPING and sets the shipment to EXCEPTION",
+        "TC-SHP-022: cancel after cancelShipment is skipped; an unrequested cancel flags the order"
+      ]
+    },
+    {
+      "id": "AC05",
+      "traits": [
+        "business-rule",
+        "workflow"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "state-transition"
+      ],
+      "techniqueChecks": {
+        "state-transition": {
+          "valid": [
+            {
+              "from": "pending",
+              "event": "T11 of a COD order",
+              "to": "collected",
+              "outcome": "receivable collected in the same transaction"
+            },
+            {
+              "from": "pending",
+              "event": "T12 of a COD order",
+              "to": "cancelled",
+              "outcome": "receivable cancelled in the same transaction"
+            }
+          ],
+          "invalid": [
+            {
+              "from": "missing",
+              "event": "T11 of a COD order",
+              "outcome": "transaction rolled back, event still waiting"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "T11 and T12 are allowed only for the SYSTEM actor, for COD and online orders",
+        "TC-SHP-019: delivered moves the COD order to DELIVERED with delivered_at and collects the receivable",
+        "TC-SHP-020: return moves the COD order to RETURNED_TO_SENDER and cancels the receivable; a later returned changes nothing",
+        "TC-SHP-026: a COD order without a receivable rolls back and the event keeps waiting"
+      ]
+    },
+    {
+      "id": "AC03",
+      "traits": [
+        "business-rule",
+        "numeric-boundary",
+        "backend-dependent",
+        "workflow"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "boundary-value",
+        "equivalence-partition",
+        "state-transition"
+      ],
+      "techniqueChecks": {
+        "boundary-value": [
+          {
+            "variable": "creation_unknown age",
+            "points": [
+              "23h59m",
+              "24h"
+            ]
+          },
+          {
+            "variable": "poll attempts",
+            "points": [
+              "9",
+              "10"
+            ]
+          }
+        ],
+        "equivalence-partition": {
+          "valid": [
+            "GHN returns the order status",
+            "GHN finds a creation_unknown order by order number"
+          ],
+          "invalid": [
+            "GHN 400 not found",
+            "GHN 403",
+            "GHN timeout or 5xx"
+          ]
+        },
+        "state-transition": {
+          "valid": [
+            {
+              "from": "CREATION_UNKNOWN",
+              "event": "GHN finds the order",
+              "to": "CREATED",
+              "outcome": "order moves to SHIPPING (T10)"
+            },
+            {
+              "from": "CREATION_UNKNOWN",
+              "event": "GHN 400 after 24 hours",
+              "to": "CREATION_FAILED",
+              "outcome": "flag shipment_creation_failed"
+            }
+          ],
+          "invalid": [
+            {
+              "from": "CREATION_UNKNOWN",
+              "event": "GHN 400 before 24 hours",
+              "outcome": "shipment unchanged, outbox may still create it"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "the adapter calls detail and detail-by-client-code; 400 means not found, 403 rejected, 5xx and timeout unavailable",
+        "TC-SHP-027: reconciliation stores a reconciliation event and the order reaches DELIVERED",
+        "TC-SHP-028: a creation_unknown shipment found at GHN becomes CREATED and the order SHIPPING",
+        "TC-SHP-029: a creation_unknown shipment GHN does not know stays below 24 hours and becomes creation_failed with a flag at 24 hours",
+        "TC-SHP-030: transient GHN errors back off and stop with an alert after 10 attempts",
+        "TC-SHP-031: GHN 403 stops polling the shipment and logs an alert"
+      ]
+    }
+  ]
+}

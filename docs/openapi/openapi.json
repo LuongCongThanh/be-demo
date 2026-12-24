@@ -2313,6 +2313,53 @@
         ],
         "type": "string"
       },
+      "GhnWebhookAckDto": {
+        "properties": {
+          "received": {
+            "description": "The callback was accepted (stored, a duplicate, or for an unknown order code)",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "received"
+        ],
+        "type": "object"
+      },
+      "GhnWebhookDto": {
+        "properties": {
+          "ClientOrderCode": {
+            "description": "Shop order code sent at creation (the order number)",
+            "example": "ORD-20261224-0001",
+            "type": "string"
+          },
+          "OrderCode": {
+            "description": "GHN order code of the shipment",
+            "example": "5ENLKKHD",
+            "type": "string"
+          },
+          "Status": {
+            "description": "GHN order status code",
+            "example": "delivered",
+            "type": "string"
+          },
+          "Time": {
+            "description": "When GHN updated the order (ISO 8601)",
+            "example": "2026-12-24T03:15:00.000Z",
+            "type": "string"
+          },
+          "Type": {
+            "description": "Callback event type",
+            "example": "switch_status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "OrderCode",
+          "Status",
+          "Time"
+        ],
+        "type": "object"
+      },
       "GoogleLoginDto": {
         "properties": {
           "consent": {
@@ -17917,6 +17964,78 @@
           "Storefront — Sizes & Colors"
         ]
       }
+    },
+    "/api/v1/webhooks/ghn": {
+      "post": {
+        "operationId": "GhnWebhookController_receive_v1",
+        "parameters": [
+          {
+            "description": "Shared secret configured as a GHN custom header",
+            "in": "header",
+            "name": "x-ghn-webhook-secret",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GhnWebhookDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GhnWebhookAckDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "OrderCode, Status or Time is missing or invalid"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing or wrong GHN webhook secret"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "summary": "Receive a GHN order status callback, store it once and apply it in the background",
+        "tags": [
+          "Callbacks — GHN"
+        ]
+      }
     }
   },
   "servers": [],
@@ -17944,6 +18063,10 @@
     {
       "description": "Public two-level administrative units (since 07/2025) used to pick a delivery address",
       "name": "Storefront — Provinces & Wards"
+    },
+    {
+      "description": "GHN order status callbacks, authenticated by a shared secret header; not for browsers",
+      "name": "Callbacks — GHN"
     },
     {
       "description": "Signed-in customer's own order history, order detail as placed, and COD cancellation before packing",

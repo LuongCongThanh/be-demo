@@ -1,0 +1,190 @@
+{
+  "key": "128-ghn-status-reconciliation",
+  "url": "docs/supporting/plan/tasks/todo/128-ghn-status-reconciliation.md",
+  "title": "Webhook GHN, Đối soát và trạng thái giao hàng",
+  "type": "story",
+  "branch": "feature/128-ghn-status-reconciliation",
+  "phase": "publish",
+  "deliveryTarget": "pr",
+  "gates": {
+    "g1": "2026-12-24",
+    "g2": "2026-12-24"
+  },
+  "bug": null,
+  "slices": [
+    {
+      "id": "S1",
+      "acs": [
+        "AC01",
+        "AC06"
+      ],
+      "dependsOn": [],
+      "status": "done",
+      "startedAt": "2026-12-24T10:04:01Z",
+      "handoff": "ShipmentEventService.record(shipment, source, {ghnStatus, occurredAt, payload}) lưu + recordGhnEvent (chỉ khi mới hơn); sự kiện cần đổi đơn: applied_at null, next_attempt_at = now. Model: meaningOfGhnStatus, needsOrderChange (cancel khi Vận đơn CANCELLED = đã qua), nextAttemptAt, MAX_APPLY_ATTEMPTS. Webhook body không qua DTO (forbidNonWhitelisted), parseGhnWebhook. e2e secret qua vitest.config.e2e env. Python ghi file: newline=\"\" (CRLF)."
+    },
+    {
+      "id": "S2",
+      "acs": [
+        "AC02",
+        "AC04",
+        "AC05"
+      ],
+      "dependsOn": [
+        "S1"
+      ],
+      "status": "done",
+      "startedAt": "2026-12-24T10:17:08Z",
+      "handoff": "Sau G2 (R1): DueShipmentEvent mang occurredAt (thời điểm GHN); T11 ghi delivered_at = occurredAt; bỏ Clock khỏi ShipmentEventApplicationService."
+    },
+    {
+      "id": "S3",
+      "acs": [
+        "AC03"
+      ],
+      "dependsOn": [
+        "S2"
+      ],
+      "status": "done",
+      "startedAt": "2026-12-24T10:26:43Z",
+      "handoff": "GhnClient.findOrder/findOrderByClientCode (400=không có, 401/403/thiếu cấu hình=GhnAccessDeniedError, tạm=UnavailableError). fulfillment ShipmentPollingService (poll_attempts/next_poll_at, 15/30/60/120/240 phút, 10 lần ngừng; mốc 24h = shipments.updated_at). checkout ShipmentReconciliationService 15 phút; HandoverCompletionService.completeCreatedShipment/recordFailure công khai; ShipmentCreationService.confirmCreated tách ra. Tài liệu Q19 do sub-agent cập nhật."
+    }
+  ],
+  "blocked": [],
+  "sources": {
+    "apiContract": null,
+    "ticket": {
+      "kind": "markdown",
+      "url": "docs/supporting/plan/tasks/todo/128-ghn-status-reconciliation.md",
+      "version": "e57aa3e30b87",
+      "snapshot": ".delivery/128-ghn-status-reconciliation/sources/ticket.md",
+      "sha256": "e57aa3e30b87c53cca41d359c2ad5da351bafba71a785f0975973a153d783997",
+      "fetchedAt": "2026-12-24T09:42:34.135Z"
+    }
+  },
+  "sinceRef": null,
+  "respecFrom": null,
+  "delta": null,
+  "userRequested": [
+    {
+      "date": "2026-12-24",
+      "request": "G2 gap R1: delivered_at = thời điểm GHN báo (Time của sự kiện delivered), không phải lúc worker áp dụng",
+      "files": [
+        "src/modules/checkout/services/shipment-event-application.service.ts",
+        "src/modules/fulfillment/models/shipment-event.model.ts",
+        "src/modules/fulfillment/services/contracts/shipment-event.repository.ts",
+        "src/modules/fulfillment/data/prisma/prisma-shipment-event.repository.ts",
+        "src/modules/fulfillment/testing/in-memory-shipment-event.repository.ts",
+        "test/system/shipment-status.e2e-spec.ts"
+      ],
+      "acs": [
+        "AC05"
+      ]
+    }
+  ],
+  "acceptedPreexisting": [],
+  "acceptedRedTests": [],
+  "notes": {
+    "Q1": "GHN 24 codes (research-ghn-status.md); user kept proposal incl. return_fail as T12 (ticket wording return*)",
+    "Q2": "outbox gives up after ~8.5h (10 attempts, 60s doubling, cap 6h); 24h threshold never fails a shipment outbox could still create",
+    "Q5": "GHN payload includes ClientOrderCode, so a creation_unknown shipment (no ghn_order_code) is matched by order number",
+    "Q6": "GHN webhook auth = Portal custom headers only, no HMAC",
+    "design": "recurring jobs on outbox queue via RecurringJobs port: BullmqJobQueue.process once per queue, createTestWorker overrides JobQueueOptions for every queue",
+    "testDbSync": "user 2026-12-24: allowed scripts/test-db-sync.sh for the whole ticket"
+  },
+  "commits": [
+    {
+      "sha": "fe7c1be75fe056c2d36c31ffc52169075d25aef3",
+      "date": "2026-12-24T18:58:13+07:00"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "d8662a9a-8bd9-4470-8e81-9afa80d45c52",
+      "agent": "claude",
+      "since": "2026-12-24T09:58:45.919Z"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "spec",
+      "to": "plan",
+      "at": "2026-12-24T09:58:45.919Z"
+    },
+    {
+      "from": "plan",
+      "to": "g1",
+      "at": "2026-12-24T10:03:35.427Z"
+    },
+    {
+      "from": "g1",
+      "to": "code",
+      "at": "2026-12-24T10:03:46.075Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-24T10:50:30.861Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-24T10:53:08.553Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-24T11:10:19.932Z"
+    },
+    {
+      "from": "g2",
+      "to": "code",
+      "at": "2026-12-24T11:51:51.655Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-24T11:53:52.802Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-24T11:56:47.531Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-24T11:57:33.100Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-24T11:57:41.328Z"
+    },
+    {
+      "from": "ship",
+      "to": "publish",
+      "at": "2026-12-24T11:58:28.839Z"
+    }
+  ],
+  "lastTransition": {
+    "from": "ship",
+    "to": "publish",
+    "at": "2026-12-24T11:58:28.839Z",
+    "reason": "current ticket commit created"
+  },
+  "pushMode": "one-commit",
+  "mode": "full",
+  "next": "finish saved delivery target: retro, rebase, push, PR, CI",
+  "currentSlice": "S2",
+  "deliveryMetrics": {
+    "workers": 4,
+    "unnecessaryDelegations": 0,
+    "reviewFindings": 15,
+    "fixRounds": 1,
+    "firstPass": true
+  },
+  "shipStart": 0,
+  "shipBase": "568c501edfadb862f6f3fe8a4c76df534e35491f",
+  "retroFile": "docs/supporting/reports/retro/tickets/2026-12-24-128-ghn-status-reconciliation.md"
+}

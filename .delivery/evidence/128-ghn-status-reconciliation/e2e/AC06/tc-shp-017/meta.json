@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "TC-SHP-017",
+  "title": "BR-SHP-06: a callback whose Time is not a date is refused with 400 [TC-SHP-017]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-24T11:56:47.042Z"
+}
