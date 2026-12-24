@@ -125,7 +125,7 @@ describe('Admin — orders (e2e)', () => {
         customerId: buyer.id,
         contactName: 'Buyer Orders Test',
         shippingProvinceCode: '79',
-        shippingWardCode: '26734',
+        shippingWardCode: '26740',
         shippingAddress: '123 Nguyen Hue',
         subtotal: 400_000,
         discount: 0,

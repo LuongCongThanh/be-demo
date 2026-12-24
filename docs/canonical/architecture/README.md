@@ -34,7 +34,7 @@ Mỗi tài liệu mô tả trách nhiệm, mô hình, interface, API, luồng, s
 | [ordering.md](modules/ordering.md)               | Tính thử, đặt đơn, Đơn hàng và state machine                                                 | `src/modules/checkout/`                                                                                          |
 | [payments.md](modules/payments.md)               | COD/online, IPN, Đối soát và adapter VNPay/MoMo                                              | `src/modules/payment/`; phần mục tiêu và hiện trạng ghi trong tài liệu                                           |
 | [refunds-returns.md](modules/refunds-returns.md) | Đổi trả và Hoàn tiền                                                                         | Chưa có                                                                                                          |
-| [fulfillment.md](modules/fulfillment.md)         | Phí ship, Vận đơn, GHN và ánh xạ địa chỉ                                                     | Chưa có                                                                                                          |
+| [fulfillment.md](modules/fulfillment.md)         | Phí ship, Vận đơn, GHN và ánh xạ địa chỉ                                                     | `src/modules/fulfillment/` có danh mục tỉnh/thành, phường/xã; phần còn lại theo Ticket 32                        |
 | [notifications.md](modules/notifications.md)     | Email giao dịch, adapter gửi và nhật ký email                                                | Chưa có module nghiệp vụ; email xác thực gửi qua `infrastructure/mail`                                           |
 
 ## 3. Quy ước viết

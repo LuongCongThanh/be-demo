@@ -30,7 +30,7 @@ export class ReservationFixtures {
         contactName: 'Reservation Test',
         contactPhone: `${this.phonePrefix}${String(Math.floor(Math.random() * 9000) + 1000)}`,
         shippingProvinceCode: '79',
-        shippingWardCode: '26734',
+        shippingWardCode: '26740',
         shippingAddress: '1 Le Loi',
         subtotal: 100_000n,
         shippingFee: 0n,

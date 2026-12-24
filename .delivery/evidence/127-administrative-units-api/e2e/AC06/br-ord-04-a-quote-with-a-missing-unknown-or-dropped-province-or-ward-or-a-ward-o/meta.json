@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "BR-ORD-04: a quote with a missing, unknown or dropped province or ward, or a ward of another province, is 400 and stores no quote [TC-ADM-007]",
+  "title": "BR-ORD-04: a quote with a missing, unknown or dropped province or ward, or a ward of another province, is 400 and stores no quote [TC-ADM-007]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-23T18:57:24.043Z"
+}

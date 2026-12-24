@@ -2,21 +2,37 @@ import { randomUUID } from 'node:crypto';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { PrismaService } from '#src/infrastructure/database/prisma.service.js';
 import { createTestApp } from '../../support/create-test-app.js';
 import { TestAccounts, type TestAccount } from '../../support/test-accounts.js';
 
 const EMAIL_DOMAIN = '@me-addresses.e2e-test.local';
+/** Mã ngoài danh mục thật, xoá sau khi chạy. */
+const INACTIVE_PROVINCE = '903';
+const INACTIVE_WARD = '90399';
 
 type Address = { id: string; isDefault: boolean; addressLine: string };
 
 describe('Me — Customer addresses (e2e)', () => {
   let app: INestApplication;
+  let prisma: PrismaService;
   let accounts: TestAccounts;
   let staff: TestAccount;
+
+  const removeInactiveUnits = async () => {
+    await prisma.ward.deleteMany({ where: { OR: [{ code: INACTIVE_WARD }, { provinceCode: INACTIVE_PROVINCE }] } });
+    await prisma.province.deleteMany({ where: { code: INACTIVE_PROVINCE } });
+  };
 
   beforeAll(async () => {
     const created = await createTestApp();
     app = created.app;
+    prisma = created.moduleFixture.get(PrismaService);
+    await removeInactiveUnits();
+    await prisma.province.create({
+      data: { code: INACTIVE_PROVINCE, name: 'Tỉnh Đã Bỏ', isActive: false, wards: { create: { code: '90301', name: 'Xã Còn Lại' } } },
+    });
+    await prisma.ward.create({ data: { code: INACTIVE_WARD, provinceCode: '79', name: 'Phường Đã Bỏ', isActive: false } });
     accounts = new TestAccounts(app, created.moduleFixture, EMAIL_DOMAIN);
     staff = await accounts.create('STAFF');
   });
@@ -24,6 +40,7 @@ describe('Me — Customer addresses (e2e)', () => {
   afterAll(async () => {
     // Địa chỉ xoá theo tài khoản (cascade).
     await accounts.cleanup();
+    await removeInactiveUnits();
     await app.close();
   });
 
@@ -34,8 +51,8 @@ describe('Me — Customer addresses (e2e)', () => {
     phone: '0912345678',
     provinceCode: '79',
     provinceName: 'TP Ho Chi Minh',
-    wardCode: '26734',
-    wardName: 'Phuong Ben Nghe',
+    wardCode: '26740',
+    wardName: 'Phuong Sai Gon',
     addressLine: `${randomUUID().slice(0, 4)} Le Loi`,
     ...overrides,
   });
@@ -110,6 +127,42 @@ describe('Me — Customer addresses (e2e)', () => {
       await create(owner, body).expect(400);
     }
     expect(await list(owner)).toEqual([]);
+  });
+
+  const REFUSED_CODES = [
+    [{ provinceCode: '99' }, 'invalid_province'],
+    [{ provinceCode: INACTIVE_PROVINCE, wardCode: '90301' }, 'invalid_province'],
+    [{ wardCode: '26734' }, 'invalid_ward'],
+    [{ wardCode: INACTIVE_WARD }, 'invalid_ward'],
+    [{ wardCode: '00004' }, 'invalid_ward'],
+  ] as const;
+
+  it('BR-ORD-04: POST with a missing, unknown or inactive province or ward, or a ward of another province, is 400 and saves nothing [TC-ADM-008]', async () => {
+    const owner = await accounts.create('CUSTOMER');
+
+    for (const missing of ['provinceCode', 'wardCode']) {
+      const { body } = await create(owner, address({ [missing]: undefined })).expect(400);
+      expect(JSON.stringify(body.message)).toContain(missing);
+    }
+    for (const [codes, code] of REFUSED_CODES) {
+      expect((await create(owner, address(codes)).expect(400)).body).toMatchObject({ statusCode: 400, code });
+    }
+    expect(await list(owner)).toEqual([]);
+  });
+
+  it('BR-ORD-04: PATCH with refused codes is 400 with its code and leaves the address as it was [TC-ADM-009]', async () => {
+    const owner = await accounts.create('CUSTOMER');
+    const mine = (await create(owner).expect(201)).body as Address;
+
+    for (const [codes, code] of REFUSED_CODES) {
+      const response = await request(server())
+        .patch(`/api/v1/me/addresses/${mine.id}`)
+        .set(as(owner))
+        .send(address({ ...codes, isDefault: true }))
+        .expect(400);
+      expect(response.body).toMatchObject({ statusCode: 400, code });
+    }
+    expect(await list(owner)).toEqual([mine]);
   });
 
   it('is 401 without a token and 403 for Staff', async () => {

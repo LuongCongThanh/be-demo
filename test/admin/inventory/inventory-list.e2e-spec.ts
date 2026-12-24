@@ -94,7 +94,7 @@ describe('Inventory — stock list and movement ledger over HTTP (e2e)', () => {
         contactName: 'Inventory List Test',
         contactPhone: `${PHONE_PREFIX}${String(Math.floor(Math.random() * 9000) + 1000)}`,
         shippingProvinceCode: '79',
-        shippingWardCode: '26734',
+        shippingWardCode: '26740',
         shippingAddress: '1 Le Loi',
       })
       .expect(201);

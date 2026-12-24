@@ -22,7 +22,7 @@ export class CustomerAddressDto {
   @MaxLength(255)
   provinceName: string;
 
-  @ApiProperty({ example: '767' })
+  @ApiProperty({ example: '26740' })
   @IsString()
   @MaxLength(20)
   wardCode: string;

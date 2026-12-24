@@ -90,7 +90,7 @@ describe('Checkout — COD (e2e)', () => {
       contactName: 'Checkout Test',
       contactPhone: phone,
       shippingProvinceCode: '79',
-      shippingWardCode: '26734',
+      shippingWardCode: '26740',
       shippingAddress: '123 Nguyen Hue',
     };
   }
@@ -100,6 +100,34 @@ describe('Checkout — COD (e2e)', () => {
     quoteIds.push(response.body.quoteId as string);
     return response.body as { quoteId: string; total: number; expiresAt: string };
   }
+
+  it('BR-ORD-04: a quote with a missing, unknown or dropped province or ward, or a ward of another province, is 400 and stores no quote [TC-ADM-007]', async () => {
+    const variantId = await createVariant();
+    const before = await prisma.checkoutQuote.count({ where: { userId: customerId } });
+
+    for (const missing of ['shippingProvinceCode', 'shippingWardCode']) {
+      const { body } = await request(server())
+        .post('/api/v1/checkout/quote')
+        .set(auth(customerToken))
+        .send({ ...quoteBody(variantId), [missing]: undefined })
+        .expect(400);
+      expect(JSON.stringify(body.message)).toContain(missing);
+    }
+
+    for (const [codes, code] of [
+      [{ shippingProvinceCode: '99' }, 'invalid_province'],
+      [{ shippingWardCode: '26734' }, 'invalid_ward'],
+      [{ shippingWardCode: '00004' }, 'invalid_ward'],
+    ] as const) {
+      const response = await request(server())
+        .post('/api/v1/checkout/quote')
+        .set(auth(customerToken))
+        .send({ ...quoteBody(variantId), ...codes })
+        .expect(400);
+      expect(response.body).toMatchObject({ statusCode: 400, code });
+    }
+    expect(await prisma.checkoutQuote.count({ where: { userId: customerId } })).toBe(before);
+  });
 
   it('BR-ORD-08, BR-ORD-12: creates a Customer COD order atomically and replays idempotently', async () => {
     const variantId = await createVariant();

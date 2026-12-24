@@ -80,7 +80,7 @@ describe('Checkout — voucher conditions at quote (e2e)', () => {
         contactName: 'Voucher Test',
         contactPhone: PHONE,
         shippingProvinceCode: '79',
-        shippingWardCode: '26734',
+        shippingWardCode: '26740',
         shippingAddress: '123 Nguyen Hue',
         voucherCode,
       });

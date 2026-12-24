@@ -1,0 +1,10 @@
+feat(fulfillment): add province and ward API and check delivery codes (127)
+
+- Add the provinces and wards tables and load the post-07/2025 catalogue (34 provinces,
+  3,321 wards) in a migration generated from prisma/administrative-units [AC01, AC02].
+- Add public GET /provinces and GET /provinces/:code/wards, cacheable and limited to 120
+  requests a minute [AC03, AC04, AC05, AC07].
+- Checkout quote and the address book refuse unknown, inactive or mismatched codes with 400
+  invalid_province or invalid_ward [AC06].
+- Move fixtures from the dropped ward 26734 to 26740 [AC08]; update the canonical docs [AC09].
+- Tests: unit and e2e TC-ADM-001 to TC-ADM-009.

@@ -49,7 +49,7 @@ Every module in `src/modules` uses one Hexagonal architecture. No module is exem
 
 - Only the owning module writes or reads its tables (ownership matrix: `docs/canonical/architecture/11-database.md` §1).
 - Module A may import from module B only `#src/modules/<b>/<b>.module.js` and B's single public class `#src/modules/<b>/services/<b>.service.js`. Public classes contain only methods other modules need, return plain types, and are the only provider B exports for business use.
-- Allowed call direction: checkout → cart, catalog, inventory, voucher, payment, user-profile, auth; cart → catalog, inventory, auth; user-profile → auth; catalog → inventory; inventory, voucher and payment call no business module (checkout orchestrates online payment: IPN, settlement and expiry live in checkout).
+- Allowed call direction: checkout → cart, catalog, inventory, voucher, payment, user-profile, fulfillment, auth; cart → catalog, inventory, auth; user-profile → auth, fulfillment; catalog → inventory; inventory, voucher, payment and fulfillment call no business module (checkout orchestrates online payment: IPN, settlement and expiry live in checkout).
 - Inside one module, feature X may import only `models/`, `api/` and `services/<y>.service.ts` (Y's public service) of feature Y; never Y's `services/contracts/`, `data/` or other `services/` files.
 - `common/`, `infrastructure/`, and `security/` never import `modules/`.
 

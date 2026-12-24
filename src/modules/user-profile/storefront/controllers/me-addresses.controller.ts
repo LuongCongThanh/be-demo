@@ -10,6 +10,11 @@ import { CustomerAddressDto } from '#src/modules/user-profile/storefront/dto/cus
 import { CustomerAddressResponseDto } from '#src/modules/user-profile/storefront/dto/customer-address-response.dto.js';
 import { toCustomerAddressResponse } from '#src/modules/user-profile/storefront/mappers/customer-address-response.mapper.js';
 
+const INVALID_ADDRESS: [400, string] = [
+  400,
+  'Invalid input; code `invalid_province` or `invalid_ward` when the delivery codes are not in GET /provinces',
+];
+
 /**
  * Sổ địa chỉ giao hàng, chỉ `CUSTOMER` (user-profile.md §4.3). `operationId` giữ tên từ khi route còn chung
  * controller với `/me`: client sinh từ OpenAPI không phải đổi tên hàm.
@@ -33,6 +38,7 @@ export class MeAddressesController {
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ operationId: 'MeController_createAddress_v1', summary: 'Create a customer delivery address' })
   @ApiCreatedResponse({ type: CustomerAddressResponseDto })
+  @ApiErrorResponses(INVALID_ADDRESS, 401, 403)
   async createAddress(@CurrentUser() user: JwtPayload, @Body() dto: CustomerAddressDto): Promise<CustomerAddressResponseDto> {
     const address = await this.customerProfileService.createAddress(user.sub, dto);
     return toCustomerAddressResponse(address);
@@ -42,7 +48,7 @@ export class MeAddressesController {
   @AuthorizeAccountType('CUSTOMER')
   @ApiOperation({ operationId: 'MeController_updateAddress_v1', summary: 'Update a customer delivery address' })
   @ApiOkResponse({ type: CustomerAddressResponseDto })
-  @ApiErrorResponses(400, 401, 403, [404, 'Address not found'])
+  @ApiErrorResponses(INVALID_ADDRESS, 401, 403, [404, 'Address not found'])
   async updateAddress(
     @CurrentUser() user: JwtPayload,
     @Param('addressId', ParseUUIDPipe) addressId: string,

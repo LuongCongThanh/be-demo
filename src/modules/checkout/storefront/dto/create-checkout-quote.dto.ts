@@ -65,7 +65,7 @@ export class CreateCheckoutQuoteDto {
   @MaxLength(20)
   shippingProvinceCode: string;
 
-  @ApiProperty({ example: '26734' })
+  @ApiProperty({ example: '26740' })
   @IsString()
   @MinLength(1)
   @MaxLength(20)

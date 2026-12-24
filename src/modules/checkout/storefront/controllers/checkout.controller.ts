@@ -26,7 +26,10 @@ export class CheckoutController {
   @Post('quote')
   @ApiOperation({ summary: 'Calculate a 15-minute checkout quote without reserving inventory' })
   @ApiCreatedResponse({ type: CheckoutQuoteResponseDto })
-  @ApiErrorResponses(400, 401, 403, [404, 'Variant not found'])
+  @ApiErrorResponses([400, 'Invalid input; code `invalid_province` or `invalid_ward` when the delivery codes are not in GET /provinces'], 401, 403, [
+    404,
+    'Variant not found',
+  ])
   async quote(@Body() dto: CreateCheckoutQuoteDto, @CurrentUser() user: JwtPayload): Promise<CheckoutQuoteResponseDto> {
     return toQuoteResponse(await this.quotes.quote(dto, user.sub));
   }

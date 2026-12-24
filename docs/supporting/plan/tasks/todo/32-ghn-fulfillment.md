@@ -5,6 +5,7 @@ blocked-by:
   - 28-cod-checkout
   - 125-transactional-outbox
   - 126-cod-receivables
+  - 127-administrative-units-api
 ---
 
 # Vận đơn GHN và đối soát giao hàng
@@ -13,7 +14,7 @@ blocked-by:
 
 **What to build:** Hệ thống tạo và theo dõi Vận đơn GHN một cách idempotent, đồng thời xử lý webhook, polling dự phòng và trạng thái vận chuyển bất thường.
 
-**Blocked by:** 28-cod-checkout, 125-transactional-outbox, 126-cod-receivables
+**Blocked by:** 28-cod-checkout, 125-transactional-outbox, 126-cod-receivables, 127-administrative-units-api
 
 > Sửa 2026-12-23 ([map COD](../../initiatives/five-day-cod-slice/map.md), quyết định 16–19): bỏ phụ thuộc 29. GHN xử lý được đơn COD mà không cần thanh toán online; đơn online đi cùng luồng này khi 29 xong. Tạo Vận đơn chạy nền qua outbox của 125.
 

@@ -1,0 +1,155 @@
+{
+  "key": "127-administrative-units-api",
+  "url": "docs/supporting/plan/tasks/done/127-administrative-units-api.md",
+  "title": "Danh mục đơn vị hành chính 2 cấp: bảng provinces, wards và API public",
+  "type": "story",
+  "branch": "feature/127-administrative-units-api",
+  "phase": "publish",
+  "mode": "full",
+  "deliveryTarget": "pr",
+  "gates": {
+    "g1": "2026-12-23",
+    "g2": "2026-12-23"
+  },
+  "bug": null,
+  "slices": [
+    {
+      "id": "S1",
+      "acs": [
+        "AC01",
+        "AC02",
+        "AC03",
+        "AC04",
+        "AC05",
+        "AC07"
+      ],
+      "dependsOn": [],
+      "status": "done",
+      "startedAt": "2026-12-23T18:42:15.081Z",
+      "handoff": {
+        "exports": [
+          "AdministrativeUnitRepository, InMemoryAdministrativeUnitRepository"
+        ],
+        "decisions": [
+          "Cache-Control đặt sau service, không dùng @Header"
+        ],
+        "forNext": [
+          "S2 thêm FulfillmentService và export"
+        ]
+      }
+    },
+    {
+      "id": "S2",
+      "acs": [
+        "AC06",
+        "AC08",
+        "AC09"
+      ],
+      "dependsOn": [
+        "S1"
+      ],
+      "status": "done",
+      "startedAt": "2026-12-23T18:49:56.928Z",
+      "handoff": {
+        "exports": [
+          "FulfillmentService.assertDeliveryArea"
+        ],
+        "decisions": [
+          "Kiểm mã trước khi tính hoặc ghi; đặt đơn không kiểm lại"
+        ],
+        "forNext": [
+          "Ticket 32 dùng bảng wards"
+        ]
+      }
+    }
+  ],
+  "blocked": [],
+  "sources": {
+    "ticket": {
+      "kind": "markdown",
+      "url": "docs/supporting/plan/tasks/done/127-administrative-units-api.md",
+      "version": "ee0d1a7303b9",
+      "snapshot": ".delivery/127-administrative-units-api/sources/ticket.md",
+      "sha256": "ee0d1a7303b9c266fcd3a1cab67be2fc9d1c213a575d560fe6d8f1f1a6838ff8",
+      "fetchedAt": "2026-12-23T18:41:08.205Z"
+    },
+    "apiContract": null
+  },
+  "sinceRef": null,
+  "respecFrom": null,
+  "delta": null,
+  "userRequested": [],
+  "acceptedPreexisting": [],
+  "acceptedRedTests": [],
+  "notes": {},
+  "commits": [
+    {
+      "sha": "69ca8aff96650078b5aea2721a05425ce9e5ef12",
+      "date": "2026-12-24T01:57:59+07:00"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "5ce104a6-2d12-4ee4-9646-b4282b4a193b",
+      "agent": "claude",
+      "since": "2026-12-23T18:41:08.216Z"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "spec",
+      "to": "plan",
+      "at": "2026-12-23T18:41:08.216Z"
+    },
+    {
+      "from": "plan",
+      "to": "g1",
+      "at": "2026-12-23T18:42:15.050Z"
+    },
+    {
+      "from": "g1",
+      "to": "code",
+      "at": "2026-12-23T18:42:15.059Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-23T18:55:06.204Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-23T18:55:06.303Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-23T18:57:42.676Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-23T18:57:42.784Z"
+    },
+    {
+      "from": "ship",
+      "to": "publish",
+      "at": "2026-12-23T18:58:02.936Z"
+    }
+  ],
+  "lastTransition": {
+    "from": "ship",
+    "to": "publish",
+    "at": "2026-12-23T18:58:02.936Z",
+    "reason": "current ticket commit created"
+  },
+  "next": "open PR, follow CI",
+  "currentSlice": "S2",
+  "pushMode": "one-commit",
+  "approvedMutations": [
+    "prisma migrate deploy lên DB test be_demo_test"
+  ],
+  "shipStart": 0,
+  "shipBase": "9df7248f7e0ad526681defc17075a08e52c96e7c",
+  "retroFile": "docs/supporting/reports/retro/tickets/2026-12-24-127-administrative-units-api.md"
+}

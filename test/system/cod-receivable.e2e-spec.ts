@@ -45,7 +45,7 @@ describe('COD receivables on PostgreSQL (e2e)', () => {
         contactName: 'COD Receivable Test',
         contactPhone: `${PHONE_PREFIX}${String(Math.floor(Math.random() * 9000) + 1000)}`,
         shippingProvinceCode: '79',
-        shippingWardCode: '26734',
+        shippingWardCode: '26740',
         shippingAddress: '1 Le Loi',
         subtotal: total,
         shippingFee: 0n,

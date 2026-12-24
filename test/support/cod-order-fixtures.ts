@@ -35,7 +35,7 @@ export class CodOrderFixtures {
         contactName: 'Buyer Orders Test',
         contactPhone: options.phone ?? this.phone(),
         shippingProvinceCode: '79',
-        shippingWardCode: '26734',
+        shippingWardCode: '26740',
         shippingAddress: '123 Nguyen Hue',
         ...(options.voucherCode ? { voucherCode: options.voucherCode } : {}),
       })

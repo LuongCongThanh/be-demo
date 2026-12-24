@@ -14,6 +14,7 @@
 Chi tiết cột, ràng buộc, enum: [`../11-database.md` §4.9](../11-database.md#49-fulfillment).
 
 - `provinces`, `wards` — đơn vị hành chính 2 cấp
+  - Đã có từ [Ticket 127](../../../supporting/plan/tasks/done/127-administrative-units-api.md): dữ liệu ở `prisma/administrative-units/`, nạp bằng migration. Bảng `ghn_ward_mappings`, `shipments`, `shipment_events` chưa có.
 - `ghn_ward_mappings` — ánh xạ phường sang mã GHN
 - `shipments` — Vận đơn GHN, một mỗi đơn
 - `shipment_events` — inbox thô sự kiện GHN
@@ -28,17 +29,18 @@ Hàm không nhận `tx`: caller bọc lời gọi trong `TransactionRunner.run()
 | `requestHandover(orderId)`                                     | `ordering` (Staff bàn giao)                            | Upsert `shipments` `creating`, ghi outbox `fulfillment.handover-requested`                                                                                                       |
 | `hasPendingCreation(orderId)`                                  | `ordering` (guard T9)                                  | `true` khi `creating`/`creation_unknown` (business/05 §4.5)                                                                                                                      |
 | `hasShipmentInProgress(orderId)`                               | `ordering` (sửa thông tin giao hàng, BR-ORD-10)        | `true` khi đơn có Vận đơn `creating`, `creation_unknown` hoặc đã tạo xong và chưa huỷ: từ lúc đó thông tin giao hàng chỉ sửa được ở phía GHN                                     |
+| `assertDeliveryArea({ provinceCode, wardCode })`               | `ordering` (Tính thử), `user-profile` (sổ địa chỉ)     | Đã có. Tỉnh không có hoặc không hoạt động → 400 `invalid_province`; phường không có, không hoạt động hoặc không thuộc tỉnh → 400 `invalid_ward` (BR-ORD-04)                      |
 | `cancelShipment(orderId)`                                      | `ordering` (T14, hoặc Vận đơn tạo xong cho đơn đã huỷ) |                                                                                                                                                                                  |
 
 ## 4. API
 
-| Method | Path                                     | Actor  | Ghi chú                                                                                                                  |
-| ------ | ---------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------ |
-| `GET`  | `/provinces`, `/provinces/:code/wards`   | public | Chọn địa chỉ ở checkout / sổ địa chỉ                                                                                     |
-| `POST` | `/webhooks/ghn`                          | GHN    | Xác minh token/IP, lưu `shipment_events`, trả `200`                                                                      |
-| `GET`  | `/admin/shipments?orderId=`              | staff  | Trạng thái, lỗi cuối                                                                                                     |
-| `GET`  | `/admin/ghn-ward-mappings?unmapped=true` | admin  | Phường chưa ánh xạ + số đơn có Cờ `shipment_creation_failed` do phường chưa ánh xạ (`order_flags.details`) (US-1004 AC1) |
-| `PUT`  | `/admin/ghn-ward-mappings/:wardCode`     | admin  | Lưu ánh xạ, ghi `verified_by` (US-1004 AC2)                                                                              |
+| Method | Path                                     | Actor  | Ghi chú                                                                                                                                                                                                                                                                                    |
+| ------ | ---------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET`  | `/provinces`, `/provinces/:code/wards`   | public | Đã có. Chọn địa chỉ ở checkout / sổ địa chỉ: `[{ code, name }]` chỉ đơn vị đang hoạt động, tên đầy đủ ("Phường Sài Gòn"), xếp theo tiếng Việt; tỉnh không có hoặc không hoạt động → 404. `Cache-Control: public, max-age=3600, s-maxage=86400` (404 không có header này). 120 request/phút |
+| `POST` | `/webhooks/ghn`                          | GHN    | Xác minh token/IP, lưu `shipment_events`, trả `200`                                                                                                                                                                                                                                        |
+| `GET`  | `/admin/shipments?orderId=`              | staff  | Trạng thái, lỗi cuối                                                                                                                                                                                                                                                                       |
+| `GET`  | `/admin/ghn-ward-mappings?unmapped=true` | admin  | Phường chưa ánh xạ + số đơn có Cờ `shipment_creation_failed` do phường chưa ánh xạ (`order_flags.details`) (US-1004 AC1)                                                                                                                                                                   |
+| `PUT`  | `/admin/ghn-ward-mappings/:wardCode`     | admin  | Lưu ánh xạ, ghi `verified_by` (US-1004 AC2)                                                                                                                                                                                                                                                |
 
 ## 5. Luồng
 

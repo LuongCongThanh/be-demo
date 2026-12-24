@@ -79,7 +79,7 @@ describe('Checkout — order number collision retry (e2e)', () => {
         contactName: 'Order Number',
         contactPhone: `${PHONE_PREFIX}${String(Math.floor(Math.random() * 9000) + 1000)}`,
         shippingProvinceCode: '79',
-        shippingWardCode: '26734',
+        shippingWardCode: '26740',
         shippingAddress: '1 Le Loi',
         voucherCode,
       })

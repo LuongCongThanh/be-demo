@@ -139,7 +139,7 @@ describe('Storefront — suit detail, cart and COD (e2e)', () => {
         contactName: 'Suit Buyer',
         contactPhone: PHONE,
         shippingProvinceCode: '79',
-        shippingWardCode: '26734',
+        shippingWardCode: '26740',
         shippingAddress: '1 Le Loi',
       })
       .expect(201);

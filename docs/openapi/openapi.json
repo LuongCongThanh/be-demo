@@ -1381,7 +1381,7 @@
             "type": "string"
           },
           "shippingWardCode": {
-            "example": "26734",
+            "example": "26740",
             "type": "string"
           },
           "voucherCode": {
@@ -1861,7 +1861,7 @@
             "type": "string"
           },
           "wardCode": {
-            "example": "767",
+            "example": "26740",
             "type": "string"
           },
           "wardName": {
@@ -2132,7 +2132,9 @@
               "consent_required",
               "password_not_set",
               "current_password_incorrect",
-              "invalid_transition"
+              "invalid_transition",
+              "invalid_province",
+              "invalid_ward"
             ],
             "example": "invalid_link",
             "type": "string"
@@ -3672,6 +3674,25 @@
           "ARCHIVED"
         ],
         "type": "string"
+      },
+      "ProvinceResponseDto": {
+        "properties": {
+          "code": {
+            "description": "Administrative code in force since 07/2025",
+            "example": "79",
+            "type": "string"
+          },
+          "name": {
+            "description": "Full Vietnamese name, unit type included",
+            "example": "Thành phố Hồ Chí Minh",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ],
+        "type": "object"
       },
       "PublicCategoryResponseDto": {
         "properties": {
@@ -5518,6 +5539,25 @@
           "FIXED"
         ],
         "type": "string"
+      },
+      "WardResponseDto": {
+        "properties": {
+          "code": {
+            "description": "Administrative code in force since 07/2025",
+            "example": "26740",
+            "type": "string"
+          },
+          "name": {
+            "description": "Full Vietnamese name, unit type included",
+            "example": "Phường Sài Gòn",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ],
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -15916,7 +15956,7 @@
                 }
               }
             },
-            "description": "Invalid input (validation failed or malformed id)"
+            "description": "Invalid input; code `invalid_province` or `invalid_ward` when the delivery codes are not in GET /provinces"
           },
           "401": {
             "content": {
@@ -16415,6 +16455,36 @@
             },
             "description": ""
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input; code `invalid_province` or `invalid_ward` when the delivery codes are not in GET /provinces"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
           "429": {
             "content": {
               "application/json": {
@@ -16556,7 +16626,7 @@
                 }
               }
             },
-            "description": "Invalid input (validation failed or malformed id)"
+            "description": "Invalid input; code `invalid_province` or `invalid_ward` when the delivery codes are not in GET /provinces"
           },
           "401": {
             "content": {
@@ -17604,6 +17674,117 @@
         ]
       }
     },
+    "/api/v1/provinces": {
+      "get": {
+        "operationId": "ProvinceController_listProvinces_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProvinceResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit store unavailable — retry later"
+          }
+        },
+        "summary": "List active provinces and cities in Vietnamese name order (public, cacheable)",
+        "tags": [
+          "Storefront — Provinces & Wards"
+        ]
+      }
+    },
+    "/api/v1/provinces/{code}/wards": {
+      "get": {
+        "operationId": "ProvinceController_listWards_v1",
+        "parameters": [
+          {
+            "description": "Province code",
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "example": "79",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WardResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Province not found or no longer active"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit store unavailable — retry later"
+          }
+        },
+        "summary": "List active wards and communes of a province in Vietnamese name order (public, cacheable)",
+        "tags": [
+          "Storefront — Provinces & Wards"
+        ]
+      }
+    },
     "/api/v1/sizes": {
       "get": {
         "operationId": "ProductOptionController_listSizes_v1",
@@ -17661,6 +17842,10 @@
     {
       "description": "Short-lived checkout quotes and idempotent COD order placement for signed-in customers",
       "name": "Storefront — Checkout"
+    },
+    {
+      "description": "Public two-level administrative units (since 07/2025) used to pick a delivery address",
+      "name": "Storefront — Provinces & Wards"
     },
     {
       "description": "Signed-in customer's own order history, order detail as placed, and COD cancellation before packing",

@@ -1,5 +1,5 @@
 ---
-status: todo
+status: in-progress
 pr:
 blocked-by: []
 ---
@@ -32,14 +32,19 @@ Cross-repo blocked by: —
 
 **Ngoài phạm vi.** `ghn_ward_mappings`, ánh xạ sang GHN và US-1004 (Ticket 32). Tính phí ship thật theo phường. Tên tiếng Anh cho đơn vị hành chính. Màn hình Admin sửa danh mục.
 
-**Câu hỏi mở (chốt trước khi bắt đầu).**
+**Quyết định (chủ dự án chốt 2026-12-24).**
 
-1. Nguồn dữ liệu chính thức cho danh mục sau 07/2025, và ai cập nhật khi có thay đổi.
-2. Ràng buộc khoá ngoại ở DB cho `customer_addresses.province_code` và `orders.shipping_province_code`/`shipping_ward_code` (11-database.md đã ghi FK), hay chỉ kiểm ở tầng ứng dụng. Dữ liệu đã có có thể chứa mã không thuộc danh mục mới; nếu thêm FK thì cần bước đối soát trước migration.
-3. Lỗi mã sai có `code` riêng trong `ErrorResponseDto` không, để client chỉ ra đúng trường (Storefront đã đề xuất thêm `code` cho lỗi giỏ, quote và đặt COD).
-4. Ticket 32 thêm `127-administrative-units-api` vào `blocked-by` (`ghn_ward_mappings` cần FK → `wards`).
+1. Nguồn: [ThangLeQuoc/vietnamese-provinces-database](https://github.com/ThangLeQuoc/vietnamese-provinces-database) v5.2.0 (giấy phép MIT), chép vào repo kèm nguồn, phiên bản và ngày lấy. Có nghị quyết mới thì dev backend mở PR cập nhật.
+2. Nạp danh mục trong migration, không trong `db:seed`: mọi môi trường có danh mục ngay khi API mới chạy. Lần cập nhật sau là một migration mới sinh từ file dữ liệu.
+3. Không thêm khoá ngoại từ `customer_addresses` và `orders` sang `provinces`/`wards`: chỉ kiểm ở tầng ứng dụng, dữ liệu cũ giữ nguyên. `wards.province_code` vẫn có khoá ngoại.
+4. Lỗi 400 có `code`: `invalid_province` (tỉnh không có hoặc không hoạt động), `invalid_ward` (phường không có, không hoạt động hoặc không thuộc tỉnh).
+5. Ticket 32 thêm `127-administrative-units-api` vào `blocked-by`.
 
 **Tiêu chí hoàn tất.**
 
 - [ ] Tag Contract Version mới chứa hai path, OpenAPI khai báo không cần Bearer.
 - [ ] `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:e2e` đạt.
+
+## Kế hoạch
+
+Spec và plan: `.delivery/tickets/127-administrative-units-api/`. Hai lát: (1) module `fulfillment`, hai bảng, dữ liệu và hai endpoint; (2) kiểm mã ở Tính thử và sổ địa chỉ, sửa fixture và tài liệu.
