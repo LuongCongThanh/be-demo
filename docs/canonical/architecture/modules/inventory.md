@@ -46,13 +46,14 @@ Hàm không nhận `tx`: module gọi bọc lời gọi trong `TransactionRunner
 | `convertReservations(orderId)`                    | Khoá Giữ hàng của đơn, rồi một câu `UPDATE` chỉ đổi khi mọi Biến thể còn dòng `ACTIVE` chưa hết hạn: thắng → `{ converted: true }` và trừ tồn, movement `SALE`, Hàng chờ xuất như `commitStockForOrder`; thua → `{ converted: false }`, không đổi gì (04-data-flows §3)                                                    |
 | `releaseReservations(orderId, status)`            | `ACTIVE → RELEASED` hoặc `EXPIRED`, ghi `resolved_at`; trả số dòng đã đổi, 0 khi bên chuyển đổi đã thắng                                                                                                                                                                                                                   |
 | `returnAwaitingDispatch(orderId, actorUserId?)`   | Đơn huỷ trước Đang giao (BR-INV-07): cộng lại Hàng chờ xuất vào `quantity`, ghi mỗi Biến thể một movement `CANCEL_RESTOCK` gắn `order_id` và `actor_user_id` (Quản lý shop huỷ, Ticket 53; Khách hàng tự huỷ để null), rồi xoá `awaiting_dispatch_items` của đơn; đơn không còn Hàng chờ xuất thì không làm gì (Ticket 30) |
+| `clearAwaitingDispatch(orderId)`                  | T10 (BR-INV-10, Ticket 32): xoá `awaiting_dispatch_items` của đơn trong giao dịch của caller; Tồn kho không đổi (đã trừ lúc đặt), không ghi movement; gọi lặp không làm gì thêm                                                                                                                                            |
 
 Các hàm còn lại trong bảng trên chưa có; `reserve`, `convertReservations`, `releaseReservations` chưa có caller (Ticket 29). Nơi gọi hiện tại:
 
 - `catalog` gọi `createEmptyLevel` khi tạo Biến thể (task 44).
 - `cart` gọi `getAvailability` để kẹp số lượng khi thêm hoặc sửa dòng giỏ (`cart.service.ts`, hàm `availableQuantity`).
 - Ngược chiều, `inventory` đọc Biến thể của `catalog` và tên người thao tác của `user-profile` qua Port `VariantDirectory`, `ActorDirectory` trong `services/contracts/`, ghép ở `src/composition/inventory-directories.module.ts` ([ADR 0035](../../adr/0035-inventory-reads-catalog-and-profile-through-ports.md)); `inventory` không import module nghiệp vụ nào.
-- `checkout` gọi `getAvailability` khi Tính thử, và với `lockForUpdate: true` khi đặt đơn (`checkout-calculator.service.ts`); sau khi tạo đơn COD gọi `commitStockForOrder` trong cùng giao dịch (`place-cod-order.service.ts`). Khách hàng huỷ đơn COD gọi `returnAwaitingDispatch` trong giao dịch đổi trạng thái (`buyer-orders.service.ts`).
+- `checkout` gọi `getAvailability` khi Tính thử, và với `lockForUpdate: true` khi đặt đơn (`checkout-calculator.service.ts`); sau khi tạo đơn COD gọi `commitStockForOrder` trong cùng giao dịch (`place-cod-order.service.ts`). Khách hàng huỷ đơn COD gọi `returnAwaitingDispatch` trong giao dịch đổi trạng thái (`buyer-orders.service.ts`). Consumer bàn giao trong worker gọi `clearAwaitingDispatch` cùng giao dịch T10 (`handover-completion.service.ts`, Ticket 32).
 
 ## 4. API
 

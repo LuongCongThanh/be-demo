@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "TC-SHP-010",
+  "title": "BR-SHP-05: while the outcome is unknown a second hand-over is 409 shipment_in_progress [TC-SHP-010]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-24T05:46:45.141Z"
+}

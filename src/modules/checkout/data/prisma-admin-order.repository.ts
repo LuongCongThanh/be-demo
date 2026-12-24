@@ -5,7 +5,7 @@ import { NEWEST_FIRST, paginate, type Paginated } from '#src/common/pagination/p
 import type { PrismaTransactionHost } from '#src/infrastructure/database/cls-transaction-runner.js';
 import { AdminOrderRepository } from '#src/modules/checkout/services/contracts/admin-order.repository.js';
 import { ORDER_DETAIL_SELECT, toOrderDetail } from '#src/modules/checkout/data/prisma-buyer-order.repository.js';
-import type { AdminOrderQuery, AdminOrderRecord, AdminOrderSummary } from '#src/modules/checkout/models/admin-order.model.js';
+import type { AdminOrderQuery, AdminOrderRecord, AdminOrderSummary, OrderShipmentSource } from '#src/modules/checkout/models/admin-order.model.js';
 import type { LockedOrder, NewOrderStatusChange } from '#src/modules/checkout/models/buyer-order.model.js';
 
 const SUMMARY_SELECT = {
@@ -27,6 +27,21 @@ const RECORD_SELECT = {
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     select: { fromStatus: true, toStatus: true, transition: true, actorType: true, actorUserId: true, reason: true, createdAt: true },
   },
+} satisfies Prisma.OrderSelect;
+
+const SHIPMENT_SOURCE_SELECT = {
+  id: true,
+  orderNumber: true,
+  status: true,
+  paymentMethod: true,
+  total: true,
+  contactName: true,
+  contactPhone: true,
+  shippingProvinceCode: true,
+  shippingWardCode: true,
+  shippingAddress: true,
+  totalWeightGrams: true,
+  items: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { productName: true, sku: true, quantity: true, unitPrice: true } },
 } satisfies Prisma.OrderSelect;
 
 @Injectable()
@@ -52,6 +67,16 @@ export class PrismaAdminOrderRepository extends AdminOrderRepository {
     if (!row) return null;
     const { id, userId, statusHistory, ...detail } = row;
     return { ...toOrderDetail(detail), id, customerId: userId, statusHistory };
+  }
+
+  async findShipmentSource(orderId: string): Promise<OrderShipmentSource | null> {
+    const row = await this.txHost.tx.order.findUnique({ where: { id: orderId }, select: SHIPMENT_SOURCE_SELECT });
+    if (!row) return null;
+    return {
+      ...row,
+      total: Number(row.total),
+      items: row.items.map((item) => ({ ...item, unitPrice: Number(item.unitPrice) })),
+    };
   }
 
   countOtherReturnedToSender(contactPhone: string, orderId: string): Promise<number> {

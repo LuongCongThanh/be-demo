@@ -273,7 +273,7 @@ Mọi module tuân thủ [module-architecture-conventions.md](../conventions/mod
 
 ## 10. Code còn khác mục tiêu (phần dùng chung)
 
-- Outbox, queue và tiến trình worker đã có (Ticket 125) nhưng chưa có producer hay consumer nghiệp vụ nào (Ticket 32, 35, 29). Redis dùng cho rate limit ([03-api.md §1](03-api.md#1-request-pipeline), Ticket 107) và hàng đợi BullMQ của worker.
+- Outbox, queue và tiến trình worker đã có (Ticket 125) ; producer và consumer nghiệp vụ đầu tiên là bàn giao tạo Vận đơn GHN (Ticket 32), chạy trong worker qua `CheckoutWorkerModule`. Email (Ticket 35) và thanh toán online (Ticket 29) chưa có. Redis dùng cho rate limit ([03-api.md §1](03-api.md#1-request-pipeline), Ticket 107) và hàng đợi BullMQ của worker.
 - Log chưa che PII và chưa ghi IP dạng HMAC tập trung; các cơ chế bảo mật khác còn thiếu: [05-auth-security.md §9](05-auth-security.md#9-code-còn-khác-mục-tiêu).
 - Kho ảnh là Cloudinary, chưa phải kho chuẩn S3 ([catalog §12](modules/catalog.md#12-object-storage-cho-ảnh-sản-phẩm)).
 - Schema: [11-database.md §7](11-database.md#7-schema-hiện-tại-khác-mục-tiêu). Module: mục "hiện trạng" trong từng `modules/<module>.md`, ví dụ [modules/auth.md §10](modules/auth.md#10-hiện-trạng-triển-khai-as-built).

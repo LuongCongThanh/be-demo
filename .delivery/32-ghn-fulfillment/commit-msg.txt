@@ -1,0 +1,19 @@
+feat(fulfillment): hand orders over to GHN and ship them once the shipment exists (32)
+
+- Add order_flags and shipments tables with their enums, partial index and CHECKs [AC01, AC02]
+- Add POST /admin/orders/:id/hand-over (202): records a creating shipment and an outbox event
+  in the order lock; COD collects the order total, online orders collect 0 [AC03]
+- The worker consumes fulfillment.handover-requested, creates the GHN order outside the
+  transaction (client_order_code = order number, 2-level address), then applies T10 as SYSTEM
+  and clears awaiting dispatch in one transaction [AC03, AC04]
+- A GHN rejection keeps the order PACKING with one shipment_creation_failed flag; a timeout,
+  5xx, 408 or 429 leaves the shipment creation_unknown for the outbox retry [AC05]
+- A new hand-over reuses the creation_failed shipment row; any other state is 409
+  shipment_in_progress, also under concurrent requests [AC06]
+- Cancelling while GHN creates the shipment is 409 shipment_creation_pending; a shipment
+  created for an order cancelled meanwhile is cancelled at GHN and flagged shipment_exception [AC07]
+- Add the GHN_* settings, the GHN HTTP adapter and a fake GHN client for tests
+- check-traceability accepts lifecycle section codes (Mục 4.5); the T10 row is split from T11-T14
+- Tests: unit (adapters, services, transitions), e2e TC-SHP-001..013, TC-TRACE-013
+- Docs: fulfillment, ordering, inventory, database, configuration, API, data flows,
+  traceability; tickets 128-130 split from 32; spec, plan, report, state, evidence

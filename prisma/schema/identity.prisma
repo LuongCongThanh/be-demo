@@ -53,6 +53,8 @@ model User {
   orderStatusChanges   OrderStatusHistory[]
   dataAccessesMade     DataAccessLog[]       @relation("DataAccessLogStaff")
   dataAccessesAbout    DataAccessLog[]       @relation("DataAccessLogSubject")
+  orderFlagsResolved   OrderFlag[]
+  shipmentsHandedOver  Shipment[]
 
   @@map("users")
 }

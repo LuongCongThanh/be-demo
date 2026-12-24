@@ -10,6 +10,9 @@ blocked-by:
   - 29-online-payment
   - 30-buyer-orders-view-and-cod-cancel
   - 32-ghn-fulfillment
+  - 128-ghn-status-reconciliation
+  - 129-ghn-ward-mapping-admin
+  - 130-ghn-live-shipping-fee
   - 33-staff-order-operations
   - 34-returns-refunds
   - 35-order-notifications

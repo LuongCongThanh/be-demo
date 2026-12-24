@@ -182,3 +182,27 @@ enum OutboxEventStatus {
   DONE
   FAILED
 }
+
+// Loại Cờ cần xử lý của đơn (11-database `order_flags`; BR-SHP-02, BR-PAY-04, BR-PAY-05, BR-SHP-05, BR-SHP-08).
+enum OrderFlagType {
+  SHIPPING_FEE_FALLBACK
+  AMOUNT_MISMATCH
+  UNEXPECTED_PAYMENT
+  SHIPMENT_CREATION_FAILED
+  SHIPMENT_EXCEPTION
+}
+
+// Trạng thái Vận đơn GHN (fulfillment.md §5; CREATION_UNKNOWN: gọi GHN bị timeout, Đối soát chốt, business/05 §4.5).
+enum ShipmentStatus {
+  CREATING
+  CREATION_UNKNOWN
+  CREATED
+  CREATION_FAILED
+  PICKED
+  DELIVERING
+  DELIVERED
+  RETURNING
+  RETURNED
+  EXCEPTION
+  CANCELLED
+}

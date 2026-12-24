@@ -52,3 +52,19 @@ export interface AdminOrderDetail extends Omit<AdminOrderRecord, 'statusHistory'
   /** Số đơn khác `RETURNED_TO_SENDER` cùng SĐT liên hệ (BR-ORD-11); `null` với đơn online. */
   previousReturnedToSenderCount: number | null;
 }
+
+/** Bản chụp đơn lúc đặt mà `fulfillment` cần để tạo Vận đơn GHN (Ticket 32). Tiền là VND. */
+export interface OrderShipmentSource {
+  id: string;
+  orderNumber: string;
+  status: OrderStatus;
+  paymentMethod: PaymentMethod;
+  total: number;
+  contactName: string;
+  contactPhone: string;
+  shippingProvinceCode: string;
+  shippingWardCode: string;
+  shippingAddress: string;
+  totalWeightGrams: number;
+  items: { productName: string; sku: string; quantity: number; unitPrice: number }[];
+}

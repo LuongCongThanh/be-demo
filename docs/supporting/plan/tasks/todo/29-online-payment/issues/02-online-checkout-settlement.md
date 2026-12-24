@@ -3,7 +3,7 @@
 Status: todo
 Blocked by: 01, 88-inventory-reservation-rows, 35-order-notifications
 
-- Dùng bảng `inventory_reservations` và API Giữ hàng của [Ticket 88](../../../done/88-inventory-reservation-rows.md) (07/12/2026: chuyển sang Ticket 88, không tạo bảng riêng ở đây). Dùng bảng `order_flags` của [Ticket 32](../../32-ghn-fulfillment.md) và `refunds` của [Ticket 34](../../34-returns-refunds.md) (23/12/2026: chuỗi COD làm trước nên hai bảng đã có; không tạo bản tối thiểu ở đây); thêm `voucher_usages.released_at` nếu chưa có.
+- Dùng bảng `inventory_reservations` và API Giữ hàng của [Ticket 88](../../../done/88-inventory-reservation-rows.md) (07/12/2026: chuyển sang Ticket 88, không tạo bảng riêng ở đây). Dùng bảng `order_flags` của [Ticket 32](../../../done/32-ghn-fulfillment.md) và `refunds` của [Ticket 34](../../34-returns-refunds.md) (23/12/2026: chuỗi COD làm trước nên hai bảng đã có; không tạo bản tối thiểu ở đây); thêm `voucher_usages.released_at` nếu chưa có.
 - `POST /checkout/orders/ONLINE`: tạo Order `PENDING_PAYMENT`, lượt Voucher, Giữ hàng 15' trong một giao dịch, khoá theo thứ tự hiện có (sửa bug bán vượt tồn của #129).
 - `POST /orders/:code/payments` (Idempotency-Key) và `GET /orders/:code/payments/latest`.
 - Webhook `/webhooks/vnpay/ipn`, `/webhooks/momo/ipn`; bước xác nhận dùng chung với Đối soát: khoá Đơn → ghi Payment → chuyển Giữ hàng thành trừ tồn + Hàng chờ xuất → `PLACED`. Sai số tiền hoặc tiền về cho đơn không còn chờ: Cờ + yêu cầu Hoàn tiền, không đổi Đơn.

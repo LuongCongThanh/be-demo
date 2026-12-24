@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "TC-SHP-003",
+  "title": "BR-SHP-05, BR-SHP-07: hand-over is 202, the order stays PACKING, the shipment is creating with the total as COD and the event holds only ids [TC-SHP-003]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.2,
+  "files": [],
+  "collectedAt": "2026-12-24T05:46:45.141Z"
+}

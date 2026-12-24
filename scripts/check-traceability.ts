@@ -97,6 +97,8 @@ function testTitles(text: string): string[] {
 // A full code (`BR-CAT-20.3`, `US-502`), and a short one that takes the family of the code before it (`25.1`).
 const FULL_CODE = /^[A-Z][A-Z\d]*(?:-[A-Z\d]+)*(?:\.\d+)*(?=[\s,:]|$)/;
 const SHORT_CODE = /^\d+(?:\.\d+)*(?=[\s,:]|$)/;
+// A section of business/05 (`Mục 4.5`), the code of the lifecycle rows that have no rule id.
+const SECTION_CODE = /^Mục \d+(?:\.\d+)*(?=[\s,:]|$)/;
 
 /**
  * The codes a title starts with. Before a colon each comma-separated item counts when it starts with a code:
@@ -110,7 +112,7 @@ export function leadingCodes(title: string): string[] {
   for (const item of items.map((text) => text.trim())) {
     const previous = codes.at(-1);
     const family = previous?.slice(0, previous.lastIndexOf('-') + 1);
-    const full = FULL_CODE.exec(item)?.[0];
+    const full = FULL_CODE.exec(item)?.[0] ?? SECTION_CODE.exec(item)?.[0];
     const short = family ? SHORT_CODE.exec(item)?.[0] : undefined;
     if (full) codes.push(full);
     else if (short) codes.push(family + short);

@@ -1,10 +1,21 @@
-import { describe, expect, it } from 'vitest';
-import { InvalidInputError } from '#src/common/errors/business-errors.js';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { ConflictError, InvalidInputError } from '#src/common/errors/business-errors.js';
+import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import { FulfillmentService } from '#src/modules/fulfillment/services/fulfillment.service.js';
+import { ShipmentCreationService } from '#src/modules/fulfillment/services/shipment-creation.service.js';
+import { FakeGhnClient } from '#src/modules/fulfillment/testing/fake-ghn-client.js';
 import { InMemoryAdministrativeUnitRepository } from '#src/modules/fulfillment/testing/in-memory-administrative-unit.repository.js';
+import { InMemoryShipmentRepository } from '#src/modules/fulfillment/testing/in-memory-shipment.repository.js';
+import { RecordingOutbox } from '#src/modules/fulfillment/testing/recording-outbox.js';
 
-const service = new FulfillmentService(
-  new InMemoryAdministrativeUnitRepository(
+class InlineTransactionRunner extends TransactionRunner {
+  run<T>(work: () => Promise<T>): Promise<T> {
+    return work();
+  }
+}
+
+function createService() {
+  const units = new InMemoryAdministrativeUnitRepository(
     [
       { code: '79', name: 'Thành phố Hồ Chí Minh', isActive: true },
       { code: '01', name: 'Thành phố Hà Nội', isActive: true },
@@ -16,8 +27,16 @@ const service = new FulfillmentService(
       { code: '00004', provinceCode: '01', name: 'Phường Ba Đình', isActive: true },
       { code: '10001', provinceCode: '10', name: 'Xã Còn Lại', isActive: true },
     ],
-  ),
-);
+  );
+  const shipments = new InMemoryShipmentRepository();
+  const ghn = new FakeGhnClient();
+  const outbox = new RecordingOutbox();
+  const runner = new InlineTransactionRunner();
+  const creation = new ShipmentCreationService(shipments, units, ghn, outbox, runner);
+  return { service: new FulfillmentService(units, shipments, creation, ghn, outbox), shipments, ghn, outbox };
+}
+
+const { service } = createService();
 
 describe('FulfillmentService.assertDeliveryArea', () => {
   it('BR-ORD-04: accepts an active ward of its active province', async () => {
@@ -36,5 +55,85 @@ describe('FulfillmentService.assertDeliveryArea', () => {
     const error = await service.assertDeliveryArea({ provinceCode, wardCode }).catch((reason: unknown) => reason);
     expect(error).toBeInstanceOf(InvalidInputError);
     expect(error).toMatchObject({ code });
+  });
+});
+
+describe('FulfillmentService hand-over', () => {
+  let ctx: ReturnType<typeof createService>;
+  const handover = { orderId: 'order-1', codAmount: 700_000n, actorUserId: 'staff-1' };
+
+  beforeEach(() => {
+    ctx = createService();
+  });
+
+  it('BR-SHP-05: a hand-over starts a creating shipment and publishes one event holding only the order id', async () => {
+    await ctx.service.requestHandover(handover);
+
+    await expect(ctx.shipments.findByOrderId('order-1')).resolves.toMatchObject({ status: 'CREATING', codAmount: 700_000n });
+    expect(ctx.outbox.events).toEqual([
+      { type: 'fulfillment.handover-requested', aggregateType: 'order', aggregateId: 'order-1', payload: { orderId: 'order-1' } },
+    ]);
+    await expect(ctx.service.hasPendingCreation('order-1')).resolves.toBe(true);
+  });
+
+  it('BR-SHP-05: a second hand-over after a failure reuses the same shipment row', async () => {
+    await ctx.service.requestHandover(handover);
+    const first = await ctx.shipments.findByOrderId('order-1');
+    await ctx.shipments.markPendingAs('order-1', 'CREATION_FAILED', 'Sai số điện thoại');
+    await expect(ctx.service.hasPendingCreation('order-1')).resolves.toBe(false);
+
+    await ctx.service.requestHandover(handover);
+
+    await expect(ctx.shipments.findByOrderId('order-1')).resolves.toMatchObject({ id: first?.id, status: 'CREATING', lastError: null });
+    expect(ctx.outbox.events).toHaveLength(2);
+  });
+
+  it('BR-SHP-05: recording a creation failure keeps the GHN message and only applies while the shipment waits', async () => {
+    await ctx.service.requestHandover(handover);
+
+    await expect(ctx.service.recordCreationFailure('order-1', 'PHONE_INVALID: sai số')).resolves.toBe(true);
+    await expect(ctx.service.recordCreationFailure('order-1', 'again')).resolves.toBe(false);
+    await expect(ctx.shipments.findByOrderId('order-1')).resolves.toMatchObject({
+      status: 'CREATION_FAILED',
+      lastError: 'PHONE_INVALID: sai số',
+    });
+  });
+
+  it.each(['CREATING', 'CREATION_UNKNOWN', 'CREATED'] as const)(
+    'BR-SHP-05: a hand-over while the shipment is %s is refused with shipment_in_progress',
+    async (status) => {
+      await ctx.service.requestHandover(handover);
+      if (status === 'CREATION_UNKNOWN') await ctx.shipments.markPendingAs('order-1', status, 'timeout');
+      if (status === 'CREATED') await ctx.shipments.markCreated('order-1', { ghnOrderCode: 'GHN9', carrierFee: null });
+
+      const error = await ctx.service.requestHandover(handover).catch((reason: unknown) => reason);
+
+      expect(error).toBeInstanceOf(ConflictError);
+      expect(error).toMatchObject({ code: 'shipment_in_progress' });
+      expect(ctx.outbox.events).toHaveLength(1);
+    },
+  );
+
+  it('Mục 4.5: cancelling a created shipment asks GHN and marks it cancelled', async () => {
+    await ctx.service.requestHandover(handover);
+    await ctx.shipments.markCreated('order-1', { ghnOrderCode: 'GHN9', carrierFee: null });
+
+    await expect(ctx.service.cancelShipment('order-1')).resolves.toBe(true);
+
+    expect(ctx.ghn.cancelRequests).toEqual(['GHN9']);
+    await expect(ctx.shipments.findByOrderId('order-1')).resolves.toMatchObject({ status: 'CANCELLED' });
+  });
+
+  it('Mục 4.5: a shipment GHN refuses to cancel keeps its status and records why', async () => {
+    await ctx.service.requestHandover(handover);
+    await ctx.shipments.markCreated('order-1', { ghnOrderCode: 'GHN9', carrierFee: null });
+    ctx.ghn.cancelAllowed = false;
+
+    await expect(ctx.service.cancelShipment('order-1')).resolves.toBe(false);
+
+    await expect(ctx.shipments.findByOrderId('order-1')).resolves.toMatchObject({
+      status: 'CREATED',
+      lastError: 'GHN refused to cancel the shipment',
+    });
   });
 });

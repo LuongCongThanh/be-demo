@@ -4,6 +4,7 @@ pr:
 blocked-by:
   - 28-cod-checkout
   - 32-ghn-fulfillment
+  - 128-ghn-status-reconciliation
   - 34-returns-refunds
   - 125-transactional-outbox
 ---
@@ -14,7 +15,7 @@ blocked-by:
 
 **What to build:** Buyer nhận Email giao dịch chính xác và theo ngôn ngữ ở mỗi cột mốc đặt đơn, vận chuyển, huỷ và hoàn tiền.
 
-**Blocked by:** 28-cod-checkout, 32-ghn-fulfillment, 34-returns-refunds, 125-transactional-outbox
+**Blocked by:** 28-cod-checkout, 32-ghn-fulfillment, 128-ghn-status-reconciliation, 34-returns-refunds, 125-transactional-outbox
 
 > Sửa 2026-12-23 ([map COD](../../initiatives/five-day-cod-slice/map.md), quyết định 17 và 18): bỏ phụ thuộc 29. Ba mục cần sự kiện của thanh toán online (email thanh toán thành công, không gửi email cho đơn online chưa thanh toán, email khoản thanh toán bất ngờ) chuyển sang [Ticket 29](29-online-payment/issues/README.md) phần 02; Ticket phát sự kiện thì nối email. Ticket này dựng luồng gửi email qua outbox của Ticket 125.
 

@@ -8,6 +8,7 @@ import { CatalogModule } from '#src/modules/catalog/catalog.module.js';
 import { FulfillmentModule } from '#src/modules/fulfillment/fulfillment.module.js';
 import { AdminOrdersService } from '#src/modules/checkout/services/admin-orders.service.js';
 import { StaffOrderTransitionsService } from '#src/modules/checkout/services/staff-order-transitions.service.js';
+import { OrderHandoverService } from '#src/modules/checkout/services/order-handover.service.js';
 import { BuyerOrdersService } from '#src/modules/checkout/services/buyer-orders.service.js';
 import { CheckoutCalculatorService } from '#src/modules/checkout/services/checkout-calculator.service.js';
 import { CheckoutQuoteService } from '#src/modules/checkout/services/checkout-quote.service.js';
@@ -32,8 +33,8 @@ import { VoucherModule } from '#src/modules/voucher/voucher.module.js';
 
 /**
  * Tính thử và đặt đơn COD (ADR-0013); Khách hàng xem và huỷ đơn của mình; Quản lý shop xem và xử lý đơn COD trên
- * back-office (Ticket 53). Gọi Cart/Catalog/Inventory/Voucher/User-profile/Payment qua class công khai của từng module;
- * chỉ có chiều `checkout → payment` (Khoản thu COD, Ticket 126).
+ * back-office (Ticket 53) và bàn giao cho GHN (Ticket 32; phần worker ở `CheckoutWorkerModule`). Gọi Cart/Catalog/
+ * Inventory/Voucher/User-profile/Payment/Fulfillment qua class công khai của từng module.
  */
 @Module({
   imports: [
@@ -57,6 +58,7 @@ import { VoucherModule } from '#src/modules/voucher/voucher.module.js';
     BuyerOrdersService,
     AdminOrdersService,
     StaffOrderTransitionsService,
+    OrderHandoverService,
     PrismaAdminOrderRepository,
     { provide: AdminOrderRepository, useExisting: PrismaAdminOrderRepository },
     PrismaBuyerOrderRepository,

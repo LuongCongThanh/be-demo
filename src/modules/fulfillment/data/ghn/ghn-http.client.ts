@@ -1,0 +1,105 @@
+import { Injectable, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import ms from 'ms';
+import { UnavailableError } from '#src/common/errors/business-errors.js';
+import { GhnClient, type GhnCreateResult, type GhnOrderRequest } from '#src/modules/fulfillment/services/contracts/ghn-client.port.js';
+
+const CREATE_PATH = '/shiip/public-api/v2/shipping-order/create';
+const CANCEL_PATH = '/shiip/public-api/v2/switch-status/cancel';
+const DEFAULT_URL = 'https://dev-online-gateway.ghn.vn';
+const DEFAULT_TIMEOUT = '10s';
+const DEFAULT_REQUIRED_NOTE = 'CHOXEMHANGKHONGTHU';
+/** Shop trả phí ship cho GHN; người nhận chỉ trả `cod_amount` (BR-SHP-07). */
+const SHOP_PAYS = 1;
+
+type GhnAnswer = { kind: 'ok'; data: unknown } | { kind: 'rejected'; reason: string };
+
+/** Adapter HTTP của API GHN (`sources/research.md`): header `Token`, `ShopId`; địa chỉ 2 cấp. */
+@Injectable()
+export class GhnHttpClient extends GhnClient {
+  private readonly logger = new Logger(GhnHttpClient.name);
+
+  constructor(private readonly config: ConfigService) {
+    super();
+  }
+
+  async createOrder(request: GhnOrderRequest): Promise<GhnCreateResult> {
+    const answer = await this.post(CREATE_PATH, {
+      payment_type_id: SHOP_PAYS,
+      required_note: this.config.get<string>('GHN_REQUIRED_NOTE')?.trim() || DEFAULT_REQUIRED_NOTE,
+      client_order_code: request.clientOrderCode,
+      to_name: request.toName,
+      to_phone: request.toPhone,
+      to_address: request.toAddress,
+      to_ward_name: request.toWardName,
+      to_province_name: request.toProvinceName,
+      is_new_to_address: true,
+      weight: request.weightGrams,
+      service_type_id: request.serviceTypeId,
+      cod_amount: request.codAmount,
+      items: request.items,
+    });
+    if (answer.kind === 'rejected') return { ok: false, rejected: answer.reason };
+    const data = isRecord(answer.data) ? answer.data : {};
+    if (typeof data.order_code !== 'string' || data.order_code === '') throw new UnavailableError('GHN returned no order code');
+    return { ok: true, orderCode: data.order_code, totalFee: typeof data.total_fee === 'number' ? data.total_fee : null };
+  }
+
+  async cancelOrder(orderCode: string): Promise<boolean> {
+    const answer = await this.post(CANCEL_PATH, { order_codes: [orderCode] });
+    if (answer.kind === 'rejected') return false;
+    const rows = Array.isArray(answer.data) ? answer.data : [];
+    return rows.some((row) => isRecord(row) && row.order_code === orderCode && row.result === true);
+  }
+
+  /**
+   * GHN trả lời 2xx → `ok`; 4xx trừ 408/429 → `rejected` (gửi lại vẫn bị từ chối); thiếu cấu hình cũng `rejected`.
+   * Mạng lỗi, timeout, 408, 429, 5xx hay body lạ → `UnavailableError`: chưa biết GHN đã làm chưa.
+   */
+  private async post(path: string, body: Record<string, unknown>): Promise<GhnAnswer> {
+    const token = this.config.get<string>('GHN_TOKEN')?.trim();
+    const shopId = this.config.get<string>('GHN_SHOP_ID')?.trim();
+    if (!token || !shopId) {
+      this.logger.error(`GHN configuration: ${token ? 'GHN_SHOP_ID' : 'GHN_TOKEN'} is missing`);
+      return { kind: 'rejected', reason: 'GHN is not configured' };
+    }
+    const base = this.config.get<string>('GHN_API_URL')?.trim() || DEFAULT_URL;
+    let response: Response;
+    try {
+      response = await fetch(`${base.replace(/\/+$/, '')}${path}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', Token: token, ShopId: shopId },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(this.timeoutMs()),
+      });
+    } catch (error) {
+      throw new UnavailableError('GHN is unavailable', { cause: error });
+    }
+    const parsed: unknown = await response.json().catch(() => null);
+    if (response.ok && isRecord(parsed)) return { kind: 'ok', data: parsed.data };
+    if (isDefinitive(response.status)) return { kind: 'rejected', reason: rejectionOf(parsed, response.status) };
+    throw new UnavailableError(`GHN returned HTTP ${response.status}`);
+  }
+
+  private timeoutMs(): number {
+    const value = this.config.get<string>('GHN_TIMEOUT')?.trim() || DEFAULT_TIMEOUT;
+    const parsed = ms(value as ms.StringValue);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : ms(DEFAULT_TIMEOUT);
+  }
+}
+
+function isDefinitive(status: number): boolean {
+  return status >= 400 && status < 500 && status !== 408 && status !== 429;
+}
+
+/** `code_message` (ví dụ `PHONE_INVALID`) và lời GHN, để Staff biết sửa gì. */
+function rejectionOf(body: unknown, status: number): string {
+  if (!isRecord(body)) return `GHN rejected the request (HTTP ${status})`;
+  const code = typeof body.code_message === 'string' ? body.code_message : `HTTP ${status}`;
+  const message = typeof body.message === 'string' ? body.message : 'rejected';
+  return `${code}: ${message}`;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}

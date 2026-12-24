@@ -77,3 +77,21 @@ describe('staffActionsFor — allowedActions of the back-office detail', () => {
     expect(STAFF_ACTION_TARGETS).toEqual({ CONFIRM: OrderStatus.CONFIRMED, START_PACKING: OrderStatus.PACKING, CANCEL: OrderStatus.CANCELLED });
   });
 });
+
+describe('order transitions — hand-over to GHN (business/05 §3)', () => {
+  it.each([PaymentMethod.COD, PaymentMethod.ONLINE])('T10: the system ships a PACKING %s order once GHN created the shipment', (paymentMethod) => {
+    expect(findTransition({ from: OrderStatus.PACKING, to: OrderStatus.SHIPPING, actor: 'SYSTEM', paymentMethod })).toEqual({
+      id: 'T10',
+      from: OrderStatus.PACKING,
+      to: OrderStatus.SHIPPING,
+    });
+  });
+
+  it.each(['STAFF', 'BUYER'] as const)('T10: %s cannot move an order to SHIPPING by hand', (actor) => {
+    expect(findTransition({ from: OrderStatus.PACKING, to: OrderStatus.SHIPPING, actor, paymentMethod: PaymentMethod.COD })).toBeNull();
+  });
+
+  it.each([OrderStatus.CONFIRMED, OrderStatus.CANCELLED, OrderStatus.SHIPPING])('T10: an order in %s is not shipped', (from) => {
+    expect(findTransition({ from, to: OrderStatus.SHIPPING, actor: 'SYSTEM', paymentMethod: PaymentMethod.COD })).toBeNull();
+  });
+});

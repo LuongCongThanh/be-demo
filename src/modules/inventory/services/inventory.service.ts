@@ -157,6 +157,14 @@ export class InventoryService {
     });
   }
 
+  /**
+   * Hàng đã giao cho GHN (T10, BR-INV-10): xoá Hàng chờ xuất của đơn, Tồn kho không đổi vì đã trừ lúc đặt. Gọi lặp
+   * không làm gì thêm.
+   */
+  async clearAwaitingDispatch(orderId: string): Promise<void> {
+    await this.inventory.removeAwaitingDispatch(orderId);
+  }
+
   /** Trong giao dịch đang mở: khoá dòng tồn, trừ có điều kiện, movement `SALE` mỗi Biến thể, rồi Hàng chờ xuất. */
   private async deductForOrder(orderId: string, lines: StockLine[]): Promise<void> {
     const levels = await this.inventory.findLevels(

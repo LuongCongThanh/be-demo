@@ -54,6 +54,9 @@ class FakeAdminOrders extends AdminOrderRepository {
   lockById(): Promise<null> {
     throw new Error('not used');
   }
+  findShipmentSource(): Promise<null> {
+    throw new Error('not used');
+  }
   updateStatusIf(): Promise<boolean> {
     throw new Error('not used');
   }

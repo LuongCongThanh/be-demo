@@ -4,6 +4,7 @@ pr:
 blocked-by:
   - 27-inventory-availability
   - 32-ghn-fulfillment
+  - 128-ghn-status-reconciliation
   - 94-two-fixed-roles
   - 41-migrate-inventory
   - 52-after-delivery-rules-design
@@ -14,15 +15,16 @@ blocked-by:
 
 ## Yêu cầu
 
-**What to build:** Staff bàn giao đơn cho GHN, xử lý Cờ, huỷ đơn gặp sự cố vận chuyển, và hoàn tất đơn đã giao. Danh sách, chi tiết, xác nhận, đóng gói và huỷ đơn COD trước Bàn giao đã làm ở [53-staff-cod-order-operations](../done/53-staff-cod-order-operations.md).
+**What to build:** Staff xử lý Cờ, huỷ đơn gặp sự cố vận chuyển, và hoàn tất đơn đã giao. Danh sách, chi tiết, xác nhận, đóng gói và huỷ đơn COD trước Bàn giao đã làm ở [53-staff-cod-order-operations](../done/53-staff-cod-order-operations.md).
 
-**Blocked by:** 27-inventory-availability, 32-ghn-fulfillment, 94-two-fixed-roles, 41-migrate-inventory, 52-after-delivery-rules-design, 53-staff-cod-order-operations
+**Blocked by:** 27-inventory-availability, 32-ghn-fulfillment, 128-ghn-status-reconciliation, 94-two-fixed-roles, 41-migrate-inventory, 52-after-delivery-rules-design, 53-staff-cod-order-operations
 
 > Sửa 2026-12-23 ([map COD](../../initiatives/five-day-cod-slice/map.md), quyết định 17): mục Staff huỷ đơn đã thanh toán online tạo yêu cầu Hoàn tiền (US-604 AC2) chuyển sang [Ticket 106](106-buyer-cancellation-online.md), vì cần thanh toán online của Ticket 29.
+>
+> Sửa 2026-12-24 (người dùng chốt khi giao [Ticket 32](../done/32-ghn-fulfillment.md)): bàn giao cho GHN, xoá Hàng chờ xuất khi Vận đơn tạo xong và từ chối T9 khi Vận đơn đang tạo chuyển sang 32. Vận đơn sự cố (cho T14) đến từ [Ticket 128](128-ghn-status-reconciliation.md).
 
 - [ ] Danh sách đơn lọc thêm theo từng loại Cờ; Staff gỡ Cờ khi xử lý xong (US-601 AC2).
-- [ ] Bàn giao theo quy trình GHN chỉ xoá Hàng chờ xuất sau khi Vận đơn tạo thành công.
-- [ ] T9 bị từ chối khi Vận đơn đang được tạo (05-order-lifecycle mục 4.5); mọi thao tác mới ghi audit với người thực hiện và giá trị trước/sau.
+- [ ] Mọi thao tác mới ghi audit với người thực hiện và giá trị trước/sau.
 - [ ] Huỷ vận đơn gặp sự cố xác nhận hàng chưa rời kho hay mất/hư. Đơn COD bị huỷ khi Đang giao (T14) gọi `payments.cancelCodReceivable` của Ticket 126 trong cùng giao dịch; đơn online ở T14 thuộc Ticket 106.
 - [ ] Đơn đã giao chuyển Hoàn tất sau 7 ngày chỉ khi không còn Đổi trả mở; thời điểm chốt ghi Doanh thu.
 - [ ] Chi tiết đơn COD back-office có `previousReturnedToSenderCount`: số đơn khác ở `RETURNED_TO_SENDER` cùng SĐT liên hệ hiện tại, đếm bằng partial index `(contact_phone) WHERE status = 'RETURNED_TO_SENDER'`; không chặn xác nhận (US-602 AC3, BR-ORD-11, [ordering.md](../../../../canonical/architecture/modules/ordering.md) mục 5.5).

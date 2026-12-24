@@ -62,6 +62,9 @@ export class CodOrderFixtures {
     await this.prisma.voucherUsage.deleteMany({ where: { orderId: { in: orderIds } } });
     await this.prisma.orderItem.deleteMany({ where: { orderId: { in: orderIds } } });
     await this.prisma.codCollection.deleteMany({ where: { orderId: { in: orderIds } } });
+    await this.prisma.orderFlag.deleteMany({ where: { orderId: { in: orderIds } } });
+    await this.prisma.shipment.deleteMany({ where: { orderId: { in: orderIds } } });
+    await this.prisma.outboxEvent.deleteMany({ where: { aggregateType: 'order', aggregateId: { in: orderIds } } });
     await this.prisma.order.deleteMany({ where: { id: { in: orderIds } } });
     await this.prisma.idempotencyKey.deleteMany({ where: { scope: 'checkout.place-order', key: { startsWith: `${this.phonePrefix}-` } } });
     await this.prisma.checkoutQuote.deleteMany({ where: { id: { in: this.quoteIds } } });

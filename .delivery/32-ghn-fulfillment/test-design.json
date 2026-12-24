@@ -1,0 +1,295 @@
+{
+  "acs": [
+    {
+      "id": "AC01",
+      "traits": [
+        "validation"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "flag of an existing order with a known type"
+          ],
+          "invalid": [
+            "flag of a missing order"
+          ]
+        }
+      },
+      "cases": [
+        "the adapter writes the flag type and details for the order",
+        "TC-SHP-001: order_flags has its columns, its type enum and the partial index on open flags; a flag of a missing order is refused"
+      ]
+    },
+    {
+      "id": "AC02",
+      "traits": [
+        "validation"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "first shipment of an order"
+          ],
+          "invalid": [
+            "second shipment of the same order",
+            "two shipments with one GHN order code"
+          ]
+        }
+      },
+      "cases": [
+        "the adapter upserts a shipment only when none exists or it is creation_failed",
+        "TC-SHP-002: shipments keeps one row per order and one row per GHN order code"
+      ]
+    },
+    {
+      "id": "AC03",
+      "traits": [
+        "business-rule",
+        "numeric-boundary",
+        "endpoint-change"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "boundary-value",
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "boundary-value": [
+          {
+            "variable": "totalWeightGrams",
+            "points": [
+              "19999",
+              "20000",
+              "20001"
+            ]
+          }
+        ],
+        "equivalence-partition": {
+          "valid": [
+            "COD order collects the order total",
+            "online order collects 0",
+            "PACKING order is handed over"
+          ],
+          "invalid": [
+            "order not in PACKING",
+            "unknown order",
+            "caller without order manage permission"
+          ]
+        }
+      },
+      "cases": [
+        "GHN request carries client_order_code = order number, the 2-level address and the COD amount",
+        "service_type_id is 2 below 20 kg and 5 from 20 kg",
+        "TC-SHP-003: hand-over answers 202, the shipment is creating and one handover event holds only ids",
+        "TC-SHP-004: hand-over of an unknown order is 404, of an order outside PACKING is 409, without permission is 403"
+      ]
+    },
+    {
+      "id": "AC04",
+      "traits": [
+        "business-rule",
+        "workflow"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "state-transition"
+      ],
+      "techniqueChecks": {
+        "state-transition": {
+          "valid": [
+            {
+              "from": "PACKING",
+              "event": "shipment created",
+              "to": "SHIPPING",
+              "outcome": "awaiting dispatch cleared, T10 history by system"
+            }
+          ],
+          "invalid": [
+            {
+              "from": "SHIPPING",
+              "event": "shipment created again",
+              "outcome": "no second transition"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "T10 is allowed only for the system actor",
+        "clearing awaiting dispatch removes the rows and leaves stock unchanged",
+        "TC-SHP-005: the worker moves the order to SHIPPING, writes T10 and clears awaiting dispatch",
+        "TC-SHP-006: processing the event again neither transitions twice nor calls GHN twice"
+      ]
+    },
+    {
+      "id": "AC05",
+      "traits": [
+        "business-rule",
+        "multi-condition"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "decision-table"
+      ],
+      "techniqueChecks": {
+        "decision-table": {
+          "conditions": [
+            "ghnAnswered",
+            "httpStatus"
+          ],
+          "rules": [
+            {
+              "when": {
+                "ghnAnswered": true,
+                "httpStatus": "400"
+              },
+              "outcome": "creation_failed and one shipment_creation_failed flag"
+            },
+            {
+              "when": {
+                "ghnAnswered": true,
+                "httpStatus": "408"
+              },
+              "outcome": "creation_unknown, retried, no flag"
+            },
+            {
+              "when": {
+                "ghnAnswered": true,
+                "httpStatus": "429"
+              },
+              "outcome": "creation_unknown, retried, no flag"
+            },
+            {
+              "when": {
+                "ghnAnswered": true,
+                "httpStatus": "500"
+              },
+              "outcome": "creation_unknown, retried, no flag"
+            },
+            {
+              "when": {
+                "ghnAnswered": false,
+                "httpStatus": "none"
+              },
+              "outcome": "creation_unknown, retried, no flag"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "GHN answers are classified per the decision table",
+        "TC-SHP-007: a GHN 400 keeps the order in PACKING with one flag holding the GHN error",
+        "TC-SHP-008: a GHN timeout leaves the shipment creation_unknown, fails the event for retry and adds no flag"
+      ]
+    },
+    {
+      "id": "AC06",
+      "traits": [
+        "workflow"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "state-transition"
+      ],
+      "techniqueChecks": {
+        "state-transition": {
+          "valid": [
+            {
+              "from": "creation_failed",
+              "event": "hand over again",
+              "to": "creating",
+              "outcome": "same shipment row, same client_order_code"
+            }
+          ],
+          "invalid": [
+            {
+              "from": "creating",
+              "event": "hand over again",
+              "outcome": "409 shipment_in_progress"
+            },
+            {
+              "from": "creation_unknown",
+              "event": "hand over again",
+              "outcome": "409 shipment_in_progress"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "hand over again is allowed only from creation_failed",
+        "TC-SHP-009: a second hand-over after a failure reuses the shipment row and the client_order_code",
+        "TC-SHP-010: hand-over while a shipment is creating, unknown or created is 409",
+        "TC-SHP-011: two concurrent hand-overs create one shipment and one event"
+      ]
+    },
+    {
+      "id": "AC07",
+      "traits": [
+        "business-rule",
+        "workflow"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "state-transition"
+      ],
+      "techniqueChecks": {
+        "state-transition": {
+          "valid": [
+            {
+              "from": "PACKING with creation_failed shipment",
+              "event": "staff cancel",
+              "to": "CANCELLED",
+              "outcome": "cancelled as before"
+            }
+          ],
+          "invalid": [
+            {
+              "from": "PACKING with creating shipment",
+              "event": "staff cancel",
+              "outcome": "409 shipment_creation_pending"
+            },
+            {
+              "from": "PACKING with creation_unknown shipment",
+              "event": "staff cancel",
+              "outcome": "409 shipment_creation_pending"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "T9 is refused while the shipment is creating or creation_unknown",
+        "TC-SHP-012: staff cancel during creation is 409 and succeeds after creation_failed",
+        "TC-SHP-013: a shipment created for a cancelled order is cancelled at GHN and flagged, without T10",
+        "TC-TRACE-013: a traceability row coded Mục 4.5 passes with a test titled Mục 4.5"
+      ]
+    }
+  ]
+}

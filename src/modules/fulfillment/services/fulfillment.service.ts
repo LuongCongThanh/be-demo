@@ -1,12 +1,38 @@
 import { Injectable } from '@nestjs/common';
-import { InvalidInputError } from '#src/common/errors/business-errors.js';
+import { ConflictError, InvalidInputError } from '#src/common/errors/business-errors.js';
+import { Outbox } from '#src/infrastructure/outbox/outbox.port.js';
 import { isAdministrativeCode } from '#src/modules/fulfillment/models/administrative-unit.model.js';
+import {
+  isCreatedAtGhn,
+  isCreationPending,
+  shortError,
+  type ShipmentCreation,
+  type ShipmentOrder,
+} from '#src/modules/fulfillment/models/shipment.model.js';
 import { AdministrativeUnitRepository } from '#src/modules/fulfillment/services/contracts/administrative-unit.repository.js';
+import { GhnClient } from '#src/modules/fulfillment/services/contracts/ghn-client.port.js';
+import { ShipmentRepository } from '#src/modules/fulfillment/services/contracts/shipment.repository.js';
+import { ShipmentCreationService } from '#src/modules/fulfillment/services/shipment-creation.service.js';
+
+export const HANDOVER_REQUESTED_EVENT = 'fulfillment.handover-requested';
+
+export interface HandoverRequest {
+  orderId: string;
+  /** Tổng tiền với đơn COD, 0 với đơn đã thanh toán online (BR-SHP-07). */
+  codAmount: bigint;
+  actorUserId: string;
+}
 
 /** Class công khai của module: phần `checkout` và `user-profile` cần. */
 @Injectable()
 export class FulfillmentService {
-  constructor(private readonly units: AdministrativeUnitRepository) {}
+  constructor(
+    private readonly units: AdministrativeUnitRepository,
+    private readonly shipments: ShipmentRepository,
+    private readonly creation: ShipmentCreationService,
+    private readonly ghn: GhnClient,
+    private readonly outbox: Outbox,
+  ) {}
 
   /**
    * Địa chỉ giao hàng phải là một phường/xã đang hoạt động thuộc đúng tỉnh/thành đang hoạt động (BR-ORD-04). Lỗi có
@@ -21,5 +47,41 @@ export class FulfillmentService {
     if (!ward?.isActive || ward.provinceCode !== provinceCode) {
       throw new InvalidInputError('Ward does not exist, is no longer active or is not in the province', { code: 'invalid_ward' });
     }
+  }
+
+  /**
+   * Bàn giao (caller mở giao dịch và khoá đơn): Vận đơn sang `CREATING` và outbox `fulfillment.handover-requested`, nên
+   * Vận đơn chỉ được tạo nếu giao dịch commit. Chỉ bàn giao lại được khi lần trước thất bại (BR-SHP-05).
+   */
+  async requestHandover({ orderId, codAmount, actorUserId }: HandoverRequest): Promise<void> {
+    if (!(await this.shipments.startCreation({ orderId, codAmount, handedOverById: actorUserId }))) {
+      throw new ConflictError('Order already has a shipment in progress', { code: 'shipment_in_progress' });
+    }
+    await this.outbox.publish({ type: HANDOVER_REQUESTED_EVENT, aggregateType: 'order', aggregateId: orderId, payload: { orderId } });
+  }
+
+  /** Vận đơn đang `CREATING`/`CREATION_UNKNOWN`: guard của T9 (business/05 §4.5). */
+  async hasPendingCreation(orderId: string): Promise<boolean> {
+    const shipment = await this.shipments.findByOrderId(orderId);
+    return shipment !== null && isCreationPending(shipment.status);
+  }
+
+  /** Gọi GHN tạo Vận đơn (ngoài giao dịch); idempotent, xem `ShipmentCreationService`. */
+  createShipment(order: ShipmentOrder): Promise<ShipmentCreation> {
+    return this.creation.create(order);
+  }
+
+  /** Ghi `creation_failed` (gọi trong giao dịch của caller, cùng Cờ). `false` khi Vận đơn không còn chờ tạo. */
+  recordCreationFailure(orderId: string, error: string): Promise<boolean> {
+    return this.shipments.markPendingAs(orderId, 'CREATION_FAILED', error);
+  }
+
+  /** Yêu cầu GHN huỷ Vận đơn đã tạo (gọi ngoài giao dịch). `false` khi không có Vận đơn ở GHN hoặc GHN không cho huỷ. */
+  async cancelShipment(orderId: string): Promise<boolean> {
+    const shipment = await this.shipments.findByOrderId(orderId);
+    if (!shipment?.ghnOrderCode || !isCreatedAtGhn(shipment.status)) return false;
+    const cancelled = await this.ghn.cancelOrder(shipment.ghnOrderCode);
+    await this.shipments.recordCancellation(orderId, cancelled, cancelled ? null : shortError('GHN refused to cancel the shipment'));
+    return cancelled;
   }
 }

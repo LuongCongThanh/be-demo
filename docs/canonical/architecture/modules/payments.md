@@ -35,7 +35,7 @@ Khoản thu COD ([Ticket 126](../../../supporting/plan/tasks/done/126-cod-receiv
 
 - `createCodReceivable({ id, total })`: ghi `cod_collections` `PENDING`, số tiền = Tổng tiền đơn. `ordering` gọi ở T2.
 - `cancelCodReceivable(orderId)`: `PENDING` → `CANCELLED`. `ordering` gọi ở T7, T9 với đơn COD.
-- `markCodCollected(orderId)`: `PENDING` → `COLLECTED`, `collected_at` lấy từ Clock. Chưa có caller (T11 thuộc [Ticket 32](../../../supporting/plan/tasks/todo/32-ghn-fulfillment.md)).
+- `markCodCollected(orderId)`: `PENDING` → `COLLECTED`, `collected_at` lấy từ Clock. Chưa có caller (T11 thuộc [Ticket 128](../../../supporting/plan/tasks/todo/128-ghn-status-reconciliation.md)).
 
 Hai hàm đổi trạng thái trả `true` khi đổi, `false` khi khoản đã ở trạng thái đích; trạng thái cuối còn lại ném `ConflictError` (409); đơn không có khoản thu ném lỗi để giao dịch của caller rollback.
 

@@ -473,6 +473,8 @@ model Order {
   consents              Consent[]
   statusHistory         OrderStatusHistory[]
   dataAccessLogs        DataAccessLog[]
+  flags                 OrderFlag[]
+  shipment              Shipment?
 
   @@index([userId, createdAt(sort: Desc)])
   @@index([status, createdAt(sort: Desc)])
@@ -670,6 +672,48 @@ model CodCollection {
   order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
 
   @@map("cod_collections")
+}
+
+/// Cờ cần xử lý của đơn cho Staff (11-database `order_flags`); module ordering (checkout) ghi. Partial IX
+/// `(created_at) WHERE resolved_at IS NULL` viết tay trong migration.
+model OrderFlag {
+  id           String        @id @default(uuid()) @db.Uuid
+  orderId      String        @map("order_id") @db.Uuid
+  type         OrderFlagType
+  details      Json?
+  resolvedAt   DateTime?     @map("resolved_at") @db.Timestamptz(6)
+  resolvedById String?       @map("resolved_by") @db.Uuid
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  order      Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  resolvedBy User? @relation(fields: [resolvedById], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([resolvedById])
+  @@map("order_flags")
+}
+
+/// Vận đơn GHN của đơn, một dòng mỗi đơn: bàn giao lại dùng lại dòng (BR-SHP-05); module fulfillment ghi.
+model Shipment {
+  id             String         @id @default(uuid()) @db.Uuid
+  orderId        String         @unique @map("order_id") @db.Uuid
+  ghnOrderCode   String?        @unique @map("ghn_order_code") @db.VarChar(50)
+  status         ShipmentStatus
+  codAmount      BigInt         @map("cod_amount")
+  carrierFee     BigInt?        @map("carrier_fee")
+  lastError      String?        @map("last_error")
+  lastEventAt    DateTime?      @map("last_event_at") @db.Timestamptz(6)
+  handedOverById String?        @map("handed_over_by") @db.Uuid
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  order        Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  handedOverBy User? @relation(fields: [handedOverById], references: [id], onDelete: Restrict)
+
+  @@index([status, updatedAt])
+  @@index([handedOverById])
+  @@map("shipments")
 }
 
 /// Inbox IPN/Đối soát đã xác minh chữ ký; UK (gateway, dedup_key) chặn xử lý lặp (BR-PAY-03).

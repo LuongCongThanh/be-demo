@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "TC-SHP-009",
+  "title": "BR-SHP-05: a hand-over after a failure reuses the shipment row, and a retry after a lost answer gets the same GHN shipment [TC-SHP-009]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-24T05:46:45.141Z"
+}

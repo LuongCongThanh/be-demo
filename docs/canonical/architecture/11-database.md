@@ -690,17 +690,17 @@ UK `(order_id, variant_id)`. Mức giảm KM (BR-PRC-04) tính từ `list_price`
 
 Cờ cần xử lý cho Staff.
 
-| Cột         | Kiểu                                                                                                                | Ràng buộc                | Ghi chú                                               |
-| ----------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------ | ----------------------------------------------------- |
-| id          | uuid                                                                                                                | PK                       |                                                       |
-| order_id    | uuid                                                                                                                | FK → orders RESTRICT, NN |                                                       |
-| type        | enum `shipping_fee_fallback`/`amount_mismatch`/`unexpected_payment`/`shipment_creation_failed`/`shipment_exception` | NN                       | BR-SHP-02, BR-PAY-04, BR-PAY-05, BR-SHP-05, BR-SHP-08 |
-| details     | jsonb                                                                                                               |                          |                                                       |
-| resolved_at | timestamptz                                                                                                         |                          |                                                       |
-| resolved_by | uuid                                                                                                                | FK → users               |                                                       |
-| created_at  | timestamptz                                                                                                         | NN                       |                                                       |
+| Cột                    | Kiểu                                                                                                                | Ràng buộc                | Ghi chú                                               |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------ | ----------------------------------------------------- |
+| id                     | uuid                                                                                                                | PK                       |                                                       |
+| order_id               | uuid                                                                                                                | FK → orders RESTRICT, NN |                                                       |
+| type                   | enum `shipping_fee_fallback`/`amount_mismatch`/`unexpected_payment`/`shipment_creation_failed`/`shipment_exception` | NN                       | BR-SHP-02, BR-PAY-04, BR-PAY-05, BR-SHP-05, BR-SHP-08 |
+| details                | jsonb                                                                                                               |                          |                                                       |
+| resolved_at            | timestamptz                                                                                                         |                          |                                                       |
+| resolved_by            | uuid                                                                                                                | FK → users               |                                                       |
+| created_at, updated_at | timestamptz                                                                                                         | NN                       |                                                       |
 
-Partial IX `(created_at) WHERE resolved_at IS NULL` cho danh sách cần xử lý.
+Partial IX `(created_at) WHERE resolved_at IS NULL` cho danh sách cần xử lý. `details` không chứa dữ liệu cá nhân: `shipment_creation_failed` ghi `{ error }` (lỗi GHN), `shipment_exception` ghi `{ reason }`.
 
 ### 4.7. Payments
 
@@ -832,7 +832,7 @@ Dữ liệu nạp bằng migration sinh từ `prisma/administrative-units/` ([Ti
 
 #### `ghn_ward_mappings`
 
-US-1004, [fulfillment.md](modules/fulfillment.md#102-địa-chỉ-2-cấp-và-ánh-xạ-sang-ghn) §10.2. Bỏ bảng này nếu GHN nhận địa chỉ 2 cấp.
+US-1004, [fulfillment.md](modules/fulfillment.md#102-địa-chỉ-2-cấp-và-ánh-xạ-sang-ghn) §10.2. **Chưa tạo:** Ticket 129, cần trước phí ship GHN (Ticket 130) vì API tính phí nhận ID phường của GHN. Đích khi làm: ID và tên phường, tỉnh 2 cấp của GHN, không có quận; cột dưới đây là thiết kế 3 cấp cũ, 129 sửa.
 
 | Cột                              | Kiểu        | Ràng buộc      | Ghi chú |
 | -------------------------------- | ----------- | -------------- | ------- |
@@ -852,13 +852,12 @@ US-1004, [fulfillment.md](modules/fulfillment.md#102-địa-chỉ-2-cấp-và-á
 | status                 | enum `creating`/`creation_unknown`/`created`/`creation_failed`/`picked`/`delivering`/`delivered`/`returning`/`returned`/`exception`/`cancelled` | NN                           | `creation_unknown`: gọi GHN tạo bị timeout, chưa biết kết quả — Đối soát chốt (`business/05` §4.5) |
 | cod_amount             | bigint                                                                                                                                          | NN                           | BR-SHP-07                                                                                          |
 | carrier_fee            | bigint                                                                                                                                          |                              | Cước vận chuyển cửa hàng trả (BR-SHP-03)                                                           |
-| creation_input         | jsonb                                                                                                                                           |                              | payload gửi GHN; thời hạn lưu chờ chốt (`business/06` §5)                                          |
 | last_error             | text                                                                                                                                            |                              | lỗi tạo/huỷ gần nhất                                                                               |
 | last_event_at          | timestamptz                                                                                                                                     |                              | sắp thứ tự sự kiện ([04-data-flows.md](04-data-flows.md#93-thông-báo-tới-không-theo-thứ-tự) §9.3)  |
 | handed_over_by         | uuid                                                                                                                                            | FK → users                   |                                                                                                    |
 | created_at, updated_at | timestamptz                                                                                                                                     | NN                           |                                                                                                    |
 
-IX `(status, updated_at)` cho Đối soát 15 phút.
+IX `(status, updated_at)` cho Đối soát 15 phút. Không lưu payload gửi GHN (`creation_input`): chứa dữ liệu cá nhân mà thời hạn lưu chưa chốt; gửi lại dựng lại từ bản chụp đơn. CHECK `shipments_cod_amount_ck`, `shipments_carrier_fee_ck` (không âm), `shipments_ghn_order_code_ck` (ngoài `creating`/`creation_unknown`/`creation_failed` phải có `ghn_order_code`). `carrier_fee` lấy từ `total_fee` GHN trả khi tạo.
 
 #### `shipment_events`
 
@@ -1072,16 +1071,16 @@ Tổng Hoàn tiền ≤ số thực nhận (BR-REF-06); lượt Voucher (BR-VCH-
 
 Thời hạn theo [`business/06-compliance.md`](../business/06-compliance.md) §5; job ở [`architecture/04-data-flows.md`](04-data-flows.md#12-job-định-kỳ) §12.
 
-| Bảng                                                                                   | Xử lý                                                                                          |
-| -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `outbox_events`                                                                        | xoá dòng `done` sau 90 ngày                                                                    |
-| `email_logs`                                                                           | sau 90 ngày đặt `recipient`, `amount` = null, giữ dòng                                         |
-| `refresh_tokens`                                                                       | xoá dòng hết hạn/đã dùng (job định kỳ); không áp dụng cho lịch sử `auth_email_tokens` (103/97) |
-| `checkout_quotes`                                                                      | xoá dòng hết hạn không gắn đơn                                                                 |
-| `idempotency_keys`                                                                     | xoá sau `expires_at`                                                                           |
-| `carts`                                                                                | TTL chưa được business quy định; không tự hết hạn/xoá cho tới khi có quyết định                |
-| `payment_notifications.raw_payload`, `shipments.creation_input`, địa chỉ trên `orders` | **[Cần xác minh trước go-live]**, chỉ ẩn danh khi có Yêu cầu xoá dữ liệu                       |
-| `users`, `orders`, `customer_addresses`, `consents`                                    | ẩn danh theo CMP-05, không xoá dòng                                                            |
+| Bảng                                                       | Xử lý                                                                                          |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `outbox_events`                                            | xoá dòng `done` sau 90 ngày                                                                    |
+| `email_logs`                                               | sau 90 ngày đặt `recipient`, `amount` = null, giữ dòng                                         |
+| `refresh_tokens`                                           | xoá dòng hết hạn/đã dùng (job định kỳ); không áp dụng cho lịch sử `auth_email_tokens` (103/97) |
+| `checkout_quotes`                                          | xoá dòng hết hạn không gắn đơn                                                                 |
+| `idempotency_keys`                                         | xoá sau `expires_at`                                                                           |
+| `carts`                                                    | TTL chưa được business quy định; không tự hết hạn/xoá cho tới khi có quyết định                |
+| `payment_notifications.raw_payload`, địa chỉ trên `orders` | **[Cần xác minh trước go-live]**, chỉ ẩn danh khi có Yêu cầu xoá dữ liệu                       |
+| `users`, `orders`, `customer_addresses`, `consents`        | ẩn danh theo CMP-05, không xoá dòng                                                            |
 
 ## 7. Schema hiện tại khác mục tiêu
 
@@ -1095,4 +1094,5 @@ Các mục §1–§6 là schema mục tiêu. Nguồn schema hiện tại: `prism
 - `order_status_histories` và `voucher_usages.released_at` có từ migration `20261221140000_order_status_history_and_voucher_release` (Ticket 30); `voucher_usages` chưa có UK `order_id` và hai IX `WHERE released_at IS NULL` của mục tiêu (đếm lượt lọc `released_at IS NULL` bằng index thường).
 - `cod_collections` có từ migration `20261223110000_cod_collections` ([Ticket 126](../../supporting/plan/tasks/done/126-cod-receivables.md)): enum Prisma `CodCollectionStatus` viết hoa (`PENDING`/`COLLECTED`/`CANCELLED`) như các enum khác; CHECK `cod_collections_amount_ck`, `cod_collections_collected_at_ck`. Migration tạo khoản thu cho đơn COD đã có: chưa ở trạng thái cuối → `PENDING`, `CANCELLED` → `CANCELLED`, `COMPLETED`/`RETURNED_TO_SENDER` không tạo.
 - `provinces`, `wards` có từ migration `20261224090000_administrative_units`, dữ liệu từ `20261224090100_administrative_units_data` ([Ticket 127](../../supporting/plan/tasks/done/127-administrative-units-api.md)).
-- Chưa có bảng: `warehouses`, `product_sales_stats`, `order_flags`, bảng của `fulfillment` (`ghn_ward_mappings`, `shipments`, `shipment_events`), `refunds`, `returns`, `return_items`, `data_erasure_requests`, `data_erasure_request_orders`, `email_logs`.
+- `order_flags` và `shipments` có từ migration `20261224120000_order_flags_shipments` (Ticket 32): enum Prisma `OrderFlagType`, `ShipmentStatus` viết hoa như các enum khác; partial IX `order_flags_open_created_at_idx`; CHECK của `shipments` như §4.9. `ghn_ward_mappings` không tạo (§4.9).
+- Chưa có bảng: `warehouses`, `product_sales_stats`, `shipment_events` (Ticket 128), `refunds`, `returns`, `return_items`, `data_erasure_requests`, `data_erasure_request_orders`, `email_logs`.

@@ -2134,7 +2134,9 @@
               "current_password_incorrect",
               "invalid_transition",
               "invalid_province",
-              "invalid_ward"
+              "invalid_ward",
+              "shipment_in_progress",
+              "shipment_creation_pending"
             ],
             "example": "invalid_link",
             "type": "string"
@@ -10547,7 +10549,7 @@
                 }
               }
             },
-            "description": "Order cannot move from its status (code invalid_transition)"
+            "description": "Order cannot move from its status (code invalid_transition) or GHN is still creating its shipment (code shipment_creation_pending)"
           },
           "429": {
             "content": {
@@ -10662,6 +10664,102 @@
           }
         ],
         "summary": "Confirm a placed COD order (T6) and record the change in its history and the audit log",
+        "tags": [
+          "Orders"
+        ]
+      }
+    },
+    "/api/v1/admin/orders/{id}/hand-over": {
+      "post": {
+        "operationId": "AdminOrdersController_handOver_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDetailDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Order not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Order is not packing (code invalid_transition) or already has a shipment in progress (code shipment_in_progress)"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Hand a packing order over to GHN: the shipment is created in the background and the order ships once GHN accepts it",
         "tags": [
           "Orders"
         ]
