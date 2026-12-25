@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "TC-SHP-015",
+  "title": "BR-SHP-06: a callback is stored once with only its status fields; progress is applied at once, delivered waits for the worker [TC-SHP-015]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-24T11:56:47.042Z"
+}

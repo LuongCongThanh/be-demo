@@ -34,8 +34,8 @@ Hàm không nhận `tx`: caller bọc lời gọi trong `TransactionRunner.run()
 Khoản thu COD ([Ticket 126](../../../supporting/plan/tasks/done/126-cod-receivables.md)), trong giao dịch của caller:
 
 - `createCodReceivable({ id, total })`: ghi `cod_collections` `PENDING`, số tiền = Tổng tiền đơn. `ordering` gọi ở T2.
-- `cancelCodReceivable(orderId)`: `PENDING` → `CANCELLED`. `ordering` gọi ở T7, T9 với đơn COD.
-- `markCodCollected(orderId)`: `PENDING` → `COLLECTED`, `collected_at` lấy từ Clock. Chưa có caller (T11 thuộc [Ticket 128](../../../supporting/plan/tasks/todo/128-ghn-status-reconciliation.md)).
+- `cancelCodReceivable(orderId)`: `PENDING` → `CANCELLED`. `ordering` gọi ở T7, T9 với đơn COD; worker `checkout` gọi ở T12 với đơn COD ([Ticket 128](../../../supporting/plan/tasks/done/128-ghn-status-reconciliation.md)).
+- `markCodCollected(orderId)`: `PENDING` → `COLLECTED`, `collected_at` lấy từ Clock. Worker `checkout` gọi ở T11 với đơn COD, cùng giao dịch chuyển đơn ([Ticket 128](../../../supporting/plan/tasks/done/128-ghn-status-reconciliation.md)).
 
 Hai hàm đổi trạng thái trả `true` khi đổi, `false` khi khoản đã ở trạng thái đích; trạng thái cuối còn lại ném `ConflictError` (409); đơn không có khoản thu ném lỗi để giao dịch của caller rollback.
 
@@ -45,7 +45,7 @@ Bảng dưới là thiết kế ban đầu; phần hoàn tiền làm ở task sa
 | ------------------------------------------------------------ | ----------------------------------- | ---------------------------------------------------- |
 | `createPending(order)`                                       | `ordering` (T1)                     | Ghi nhận đơn online chờ thanh toán; chưa tạo link    |
 | `createCodReceivable(order)`                                 | `ordering` (T2)                     | Đã có, xem trên                                      |
-| `markCodCollected(orderId)` / `cancelCodReceivable(orderId)` | `ordering` (T11 / T7, T9, T12, T14) | Đã có; T7, T9 đã gọi, T11, T12, T14 chưa             |
+| `markCodCollected(orderId)` / `cancelCodReceivable(orderId)` | `ordering` (T11 / T7, T9, T12, T14) | Đã có; T7, T9, T11, T12 đã gọi, T14 chưa             |
 | `capturedPaymentsOf(orderId)`                                | `refunds-returns`                   | Thanh toán đã nhận tiền để gắn Hoàn tiền (BR-REF-01) |
 
 ## 4. API

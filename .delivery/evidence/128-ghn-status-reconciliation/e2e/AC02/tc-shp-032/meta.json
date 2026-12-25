@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "TC-SHP-032",
+  "title": "T11, BR-SHP-06: two overlapping runs apply a delivered event once: one T11, one COD collected [TC-SHP-032]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.4,
+  "files": [],
+  "collectedAt": "2026-12-24T11:56:47.042Z"
+}

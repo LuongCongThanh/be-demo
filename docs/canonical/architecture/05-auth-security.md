@@ -65,7 +65,7 @@ Các sự kiện ở BR-AUTH-06 (đặt lại mật khẩu, đăng xuất mọi 
 
 Webhook (VNPay, MoMo, GHN) **không** bị rate limit chung và không cần Redis.
 
-**Webhook:** xác minh chữ ký/HMAC của từng Cổng trước khi đọc nội dung; sai chữ ký → từ chối và ghi cảnh báo. Không bao giờ tin Return URL (BR-PAY-02). Chi tiết: [04-data-flows.md](04-data-flows.md#14-nguyên-tắc-tích-hợp-bên-ngoài).
+**Webhook:** xác minh chữ ký/HMAC của từng Cổng trước khi đọc nội dung; sai chữ ký → từ chối và ghi cảnh báo. GHN không ký callback: `POST /webhooks/ghn` so sánh constant-time header `x-ghn-webhook-secret` với `GHN_WEBHOOK_SECRET`, sai hoặc thiếu → 401 (Ticket 128). Không bao giờ tin Return URL (BR-PAY-02). Chi tiết: [04-data-flows.md](04-data-flows.md#14-nguyên-tắc-tích-hợp-bên-ngoài).
 
 **Secret:** chỉ đọc qua biến môi trường được validate lúc khởi động; production lấy từ secret manager; không commit `.env`. Khoá webhook, khoá JWT, khoá HMAC log tách riêng và xoay vòng được.
 

@@ -3,6 +3,8 @@ import { ConflictError, InvalidInputError } from '#src/common/errors/business-er
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import { FulfillmentService } from '#src/modules/fulfillment/services/fulfillment.service.js';
 import { ShipmentCreationService } from '#src/modules/fulfillment/services/shipment-creation.service.js';
+import type { ShipmentEventService } from '#src/modules/fulfillment/services/shipment-event.service.js';
+import type { ShipmentPollingService } from '#src/modules/fulfillment/services/shipment-polling.service.js';
 import { FakeGhnClient } from '#src/modules/fulfillment/testing/fake-ghn-client.js';
 import { InMemoryAdministrativeUnitRepository } from '#src/modules/fulfillment/testing/in-memory-administrative-unit.repository.js';
 import { InMemoryShipmentRepository } from '#src/modules/fulfillment/testing/in-memory-shipment.repository.js';
@@ -33,7 +35,10 @@ function createService() {
   const outbox = new RecordingOutbox();
   const runner = new InlineTransactionRunner();
   const creation = new ShipmentCreationService(shipments, units, ghn, outbox, runner);
-  return { service: new FulfillmentService(units, shipments, creation, ghn, outbox), shipments, ghn, outbox };
+  // Sự kiện GHN và Đối soát có spec riêng (`shipment-event`, `shipment-polling`); FulfillmentService chỉ chuyển tiếp.
+  const events = {} as ShipmentEventService;
+  const polling = {} as ShipmentPollingService;
+  return { service: new FulfillmentService(units, shipments, creation, ghn, outbox, events, polling), shipments, ghn, outbox };
 }
 
 const { service } = createService();

@@ -23,6 +23,7 @@ export default defineConfig({
     // E2E specs share one PostgreSQL database and mutate global locale state.
     fileParallelism: false,
     // One Google client id locally and in CI; the Google ID token check itself is stubbed per spec.
-    env: { GOOGLE_CLIENT_ID: 'e2e-google-client-id' },
+    // GHN webhook secret: the callback specs send it in the x-ghn-webhook-secret header.
+    env: { GOOGLE_CLIENT_ID: 'e2e-google-client-id', GHN_WEBHOOK_SECRET: 'e2e-ghn-webhook-secret' },
   },
 });

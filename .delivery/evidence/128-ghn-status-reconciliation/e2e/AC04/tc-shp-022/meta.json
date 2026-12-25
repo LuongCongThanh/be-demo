@@ -1,0 +1,11 @@
+{
+  "ac": "AC04",
+  "test": "TC-SHP-022",
+  "title": "BR-SHP-08: GHN confirming a cancellation the system asked for is no incident; a cancel nobody asked for is flagged [TC-SHP-022]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-24T11:56:47.042Z"
+}

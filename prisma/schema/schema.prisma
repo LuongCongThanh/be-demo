@@ -458,6 +458,8 @@ model Order {
   total                BigInt
   totalWeightGrams     Int           @map("total_weight_grams")
   placedAt             DateTime      @default(now()) @map("placed_at") @db.Timestamptz(6)
+  /// T11 (Ticket 128); T13 tính 7 × 24 giờ từ đây.
+  deliveredAt          DateTime?     @map("delivered_at") @db.Timestamptz(6)
   createdAt            DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt            DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
 
@@ -704,16 +706,41 @@ model Shipment {
   carrierFee     BigInt?        @map("carrier_fee")
   lastError      String?        @map("last_error")
   lastEventAt    DateTime?      @map("last_event_at") @db.Timestamptz(6)
+  /// Đối soát lỗi tạm thời liên tiếp; `next_poll_at` null = theo lịch 15 phút (Ticket 128, fulfillment §10.1).
+  pollAttempts   Int            @default(0) @map("poll_attempts")
+  nextPollAt     DateTime?      @map("next_poll_at") @db.Timestamptz(6)
   handedOverById String?        @map("handed_over_by") @db.Uuid
   createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   order        Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
   handedOverBy User? @relation(fields: [handedOverById], references: [id], onDelete: Restrict)
+  events       ShipmentEvent[]
 
   @@index([status, updatedAt])
   @@index([handedOverById])
   @@map("shipments")
+}
+
+/// Inbox sự kiện GHN từ webhook và Đối soát; UK (shipment_id, dedup_key) chặn lưu lặp (Ticket 128, business/05 §4.2).
+model ShipmentEvent {
+  id            String              @id @default(uuid()) @db.Uuid
+  shipmentId    String              @map("shipment_id") @db.Uuid
+  source        ShipmentEventSource
+  dedupKey      String              @map("dedup_key")
+  ghnStatus     String              @map("ghn_status")
+  occurredAt    DateTime            @map("occurred_at") @db.Timestamptz(6)
+  rawPayload    Json                @map("raw_payload")
+  appliedAt     DateTime?           @map("applied_at") @db.Timestamptz(6)
+  attempts      Int                 @default(0)
+  nextAttemptAt DateTime?           @map("next_attempt_at") @db.Timestamptz(6)
+  createdAt     DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  shipment Shipment @relation(fields: [shipmentId], references: [id], onDelete: Restrict)
+
+  @@unique([shipmentId, dedupKey])
+  @@map("shipment_events")
 }
 
 /// Inbox IPN/Đối soát đã xác minh chữ ký; UK (gateway, dedup_key) chặn xử lý lặp (BR-PAY-03).

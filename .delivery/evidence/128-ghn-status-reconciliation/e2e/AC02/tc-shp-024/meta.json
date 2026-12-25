@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "TC-SHP-024",
+  "title": "BR-SHP-06: a return after delivery contradicts the final status and is only logged [TC-SHP-024]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-24T11:56:47.042Z"
+}

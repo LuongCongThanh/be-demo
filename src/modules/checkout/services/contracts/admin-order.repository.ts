@@ -13,7 +13,15 @@ export abstract class AdminOrderRepository {
   abstract countOtherReturnedToSender(contactPhone: string, orderId: string): Promise<number>;
   /** Khoá dòng `orders` (`FOR UPDATE`) tới hết giao dịch; `null` khi không có. Chỉ dùng trong `TransactionRunner.run()`. */
   abstract lockById(orderId: string): Promise<LockedOrder | null>;
-  /** `UPDATE orders SET status = to WHERE id AND status = from`; `false` khi trạng thái đã khác `from`. */
-  abstract updateStatusIf(orderId: string, from: LockedOrder['status'], to: LockedOrder['status']): Promise<boolean>;
+  /**
+   * `UPDATE orders SET status = to WHERE id AND status = from`; `false` khi trạng thái đã khác `from`. `deliveredAt` ghi
+   * cùng câu lệnh (T11).
+   */
+  abstract updateStatusIf(
+    orderId: string,
+    from: LockedOrder['status'],
+    to: LockedOrder['status'],
+    changes?: { deliveredAt?: Date },
+  ): Promise<boolean>;
   abstract addStatusChange(change: NewOrderStatusChange): Promise<void>;
 }

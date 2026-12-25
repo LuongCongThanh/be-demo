@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "TC-SHP-019",
+  "title": "T11: delivered makes the COD order DELIVERED with delivered_at at the GHN time and records the COD collected [TC-SHP-019]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.3,
+  "files": [],
+  "collectedAt": "2026-12-24T11:56:47.042Z"
+}

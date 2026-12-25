@@ -2,7 +2,7 @@ import { ConfigService } from '@nestjs/config';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { UnavailableError } from '#src/common/errors/business-errors.js';
 import { GhnHttpClient } from '#src/modules/fulfillment/data/ghn/ghn-http.client.js';
-import type { GhnOrderRequest } from '#src/modules/fulfillment/services/contracts/ghn-client.port.js';
+import { GhnAccessDeniedError, type GhnOrderRequest } from '#src/modules/fulfillment/services/contracts/ghn-client.port.js';
 
 const CONFIG = { GHN_API_URL: 'https://ghn.test/', GHN_TOKEN: 'token-1', GHN_SHOP_ID: '885' };
 
@@ -24,7 +24,8 @@ function client(config: Record<string, string> = CONFIG) {
 }
 
 function answer(status: number, body: unknown) {
-  const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status }));
+  // Mỗi lần gọi một Response mới: body chỉ đọc được một lần.
+  const fetchMock = vi.fn().mockImplementation(() => Promise.resolve(new Response(JSON.stringify(body), { status })));
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;
 }
@@ -105,5 +106,56 @@ describe('GhnHttpClient.cancelOrder', () => {
     answer(200, { code: 200, data: [{ order_code: 'LBK6YU', result: false, message: 'Đơn đã lấy' }] });
 
     await expect(client().cancelOrder('LBK6YU')).resolves.toBe(false);
+  });
+});
+
+describe('GhnHttpClient.findOrder / findOrderByClientCode', () => {
+  const DETAIL = { code: 200, message: 'Success', data: { order_code: 'LBK6YU', status: 'delivering', updated_date: '2026-12-24T03:15:00Z' } };
+
+  it('BR-SHP-06: reads the status and its GHN time by GHN code and by order number, with the shop token', async () => {
+    const fetchMock = answer(200, DETAIL);
+
+    await expect(client().findOrder('LBK6YU')).resolves.toEqual({
+      found: true,
+      orderCode: 'LBK6YU',
+      status: 'delivering',
+      updatedAt: new Date('2026-12-24T03:15:00Z'),
+    });
+    await client().findOrderByClientCode('DH 240001');
+
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe('https://ghn.test/shiip/public-api/v2/shipping-order/detail?order_code=LBK6YU');
+    expect(init.method).toBe('GET');
+    expect(init.headers).toMatchObject({ Token: 'token-1', ShopId: '885' });
+    expect(fetchMock.mock.calls[1]?.[0]).toBe(
+      'https://ghn.test/shiip/public-api/v2/shipping-order/detail-by-client-code?client_order_code=DH%20240001',
+    );
+  });
+
+  it('BR-SHP-06: HTTP 400 means GHN has no such order for the shop', async () => {
+    answer(400, { code: 400, message: 'Đơn hàng không tồn tại' });
+
+    await expect(client().findOrderByClientCode('DH240001')).resolves.toEqual({ found: false });
+  });
+
+  it.each([
+    ['HTTP 403', () => answer(403, { code: 403, message: 'Forbidden' }), CONFIG],
+    ['HTTP 401', () => answer(401, { code: 401, message: 'Token invalid' }), CONFIG],
+    ['a missing token', () => answer(200, DETAIL), { GHN_SHOP_ID: '885' }],
+  ])('BR-SHP-06: %s is refused access, which retrying cannot fix', async (_case, arrange, config) => {
+    arrange();
+
+    await expect(client(config).findOrder('LBK6YU')).rejects.toBeInstanceOf(GhnAccessDeniedError);
+  });
+
+  it.each([
+    ['HTTP 500', () => answer(500, { code: 500 })],
+    ['HTTP 429', () => answer(429, {})],
+    ['a body without status time', () => answer(200, { code: 200, data: { order_code: 'LBK6YU', status: 'delivering' } })],
+    ['a network error', () => vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('fetch failed')))],
+  ])('BR-SHP-06: %s is a temporary failure to retry later', async (_case, arrange) => {
+    arrange();
+
+    await expect(client().findOrder('LBK6YU')).rejects.toBeInstanceOf(UnavailableError);
   });
 });

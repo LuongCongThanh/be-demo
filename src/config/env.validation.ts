@@ -205,6 +205,12 @@ export class EnvironmentVariables {
   @IsString()
   GHN_REQUIRED_NOTE?: string;
 
+  // Ticket 128: secret trong custom header của callback GHN; thiếu thì mọi callback bị từ chối 401.
+  @emptyStringToUndefined()
+  @IsOptional()
+  @IsString()
+  GHN_WEBHOOK_SECRET?: string;
+
   // Đọc chuỗi gốc `obj[key]`: `enableImplicitConversion` biến mọi chuỗi khác
   // rỗng (kể cả 'false') thành `true`. Giá trị lạ giữ nguyên để @IsBoolean() báo lỗi.
   @Transform(({ obj, key }: { obj: Record<string, unknown>; key: string }) => {

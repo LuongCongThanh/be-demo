@@ -1,0 +1,11 @@
+{
+  "ac": "AC04",
+  "test": "TC-SHP-021",
+  "title": "BR-SHP-08: lost flags the order once, leaves it SHIPPING and the shipment in EXCEPTION [TC-SHP-021]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-24T11:56:47.042Z"
+}

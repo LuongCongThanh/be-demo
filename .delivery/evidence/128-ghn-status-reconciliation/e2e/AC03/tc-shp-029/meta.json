@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "TC-SHP-029",
+  "title": "BR-SHP-05: a creation_unknown shipment GHN does not have waits, and 24 hours on becomes creation_failed with a flag [TC-SHP-029]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-24T11:56:47.042Z"
+}

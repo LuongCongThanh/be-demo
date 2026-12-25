@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "TC-SHP-020",
+  "title": "T12: the first return makes the order RETURNED_TO_SENDER and cancels the COD receivable; returned later changes nothing [TC-SHP-020]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-24T11:56:47.042Z"
+}

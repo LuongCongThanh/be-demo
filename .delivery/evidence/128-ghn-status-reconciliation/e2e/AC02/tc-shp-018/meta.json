@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "TC-SHP-018",
+  "title": "BR-SHP-06: a callback for an order code no shipment has is acknowledged and dropped [TC-SHP-018]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-24T11:56:47.042Z"
+}

@@ -171,7 +171,9 @@ describe('Transactional outbox on PostgreSQL and BullMQ (e2e)', () => {
     });
 
     it('ADR 0007 AC03: the worker schedules reconcile every 5 minutes and purge every day [TC-OBX-014]', async () => {
-      const schedulers = await worker.queue.getJobSchedulers();
+      // Other modules register their own recurring jobs on this queue (RecurringJobs); only the outbox's two matter here.
+      const outboxJobs = new Set(['purge', 'reconcile']);
+      const schedulers = (await worker.queue.getJobSchedulers()).filter(({ name }) => outboxJobs.has(name));
 
       expect(schedulers.map(({ name, every }) => ({ name, every })).sort((a, b) => a.name.localeCompare(b.name))).toEqual([
         { name: 'purge', every: 86_400_000 },

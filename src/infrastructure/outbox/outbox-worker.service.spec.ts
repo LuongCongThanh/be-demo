@@ -4,6 +4,7 @@ import type { OutboxMaintenanceService } from '#src/infrastructure/outbox/outbox
 import type { OutboxProcessorService } from '#src/infrastructure/outbox/outbox-processor.service.js';
 import { OutboxWorker } from '#src/infrastructure/outbox/outbox-worker.service.js';
 import { JobQueue, type JobData, type JobHandlers } from '#src/infrastructure/queue/job-queue.port.js';
+import { RecurringJobRegistry } from '#src/infrastructure/queue/recurring-job-registry.service.js';
 
 /** JobQueue trong bộ nhớ: ghi handler và lịch đã đăng ký. */
 class InMemoryJobQueue extends JobQueue {
@@ -30,13 +31,15 @@ function setup() {
   const processor = { process: vi.fn(async () => undefined) };
   const maintenance = { purgeDone: vi.fn(async () => 0) };
   const queue = new InMemoryJobQueue();
+  const recurring = new RecurringJobRegistry();
   const worker = new OutboxWorker(
     dispatcher as unknown as OutboxDispatcherService,
     processor as unknown as OutboxProcessorService,
     maintenance as unknown as OutboxMaintenanceService,
     queue,
+    recurring,
   );
-  return { worker, dispatcher, processor, maintenance, queue };
+  return { worker, dispatcher, processor, maintenance, queue, recurring };
 }
 
 describe('OutboxWorker', () => {
@@ -64,5 +67,28 @@ describe('OutboxWorker', () => {
     expect(dispatcher.reconcileStuck).toHaveBeenCalledTimes(1);
     expect(maintenance.purgeDone).toHaveBeenCalledTimes(1);
     expect(dispatcher.startPolling).not.toHaveBeenCalled();
+  });
+
+  it('BR-SHP-06: jobs a module registers are scheduled and run on the outbox queue next to the outbox jobs', async () => {
+    const { worker, queue, recurring } = setup();
+    const poll = vi.fn(async () => undefined);
+    recurring.register({ name: 'fulfillment.reconcile-shipments', everyMs: 900_000, run: poll });
+
+    await worker.startJobs();
+    await queue.run('fulfillment.reconcile-shipments');
+
+    expect(queue.schedules).toEqual([
+      ['reconcile', 300_000],
+      ['purge', 86_400_000],
+      ['fulfillment.reconcile-shipments', 900_000],
+    ]);
+    expect(poll).toHaveBeenCalledTimes(1);
+  });
+
+  it('BR-SHP-06: a registered job cannot take the name of an outbox job', async () => {
+    const { worker, recurring } = setup();
+    recurring.register({ name: 'purge', everyMs: 1_000, run: async () => undefined });
+
+    await expect(worker.startJobs()).rejects.toThrow('Recurring job purge clashes with an outbox job');
   });
 });

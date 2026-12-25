@@ -93,8 +93,13 @@ export class PrismaAdminOrderRepository extends AdminOrderRepository {
     return row ? { id: row.id, status: row.status, paymentMethod: row.payment_method } : null;
   }
 
-  async updateStatusIf(orderId: string, from: LockedOrder['status'], to: LockedOrder['status']): Promise<boolean> {
-    const { count } = await this.txHost.tx.order.updateMany({ where: { id: orderId, status: from }, data: { status: to } });
+  async updateStatusIf(
+    orderId: string,
+    from: LockedOrder['status'],
+    to: LockedOrder['status'],
+    changes: { deliveredAt?: Date } = {},
+  ): Promise<boolean> {
+    const { count } = await this.txHost.tx.order.updateMany({ where: { id: orderId, status: from }, data: { status: to, ...changes } });
     return count === 1;
   }
 

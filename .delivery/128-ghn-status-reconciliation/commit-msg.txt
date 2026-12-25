@@ -1,0 +1,21 @@
+feat(fulfillment): apply GHN delivery status from webhook and reconciliation (128)
+
+- Add the shipment_events inbox, shipments poll backoff columns and orders.delivered_at [AC01]
+- Add POST /webhooks/ghn: checks the x-ghn-webhook-secret header in constant time (401, fail
+  closed without GHN_WEBHOOK_SECRET), stores each GHN status once by status and GHN time and
+  answers 200, also for an unknown OrderCode [AC06, AC02]
+- A worker job applies events every minute, one transaction per event under the order lock:
+  delivered -> T11 with COD collected, any return* -> T12 with the COD receivable cancelled,
+  incidents and an unrequested cancel -> one shipment_exception flag [AC02, AC04, AC05]
+- Early events retry on 1-60 minute backoff and stop after 10 tries or 24 hours with an error
+  log; contradictions and repeats are skipped; overlapping runs apply an event once [AC02]
+- Reconciliation every 15 minutes looks shipments up at GHN, records the status as an event
+  and settles creation_unknown shipments (found -> T10, absent after 24 hours ->
+  creation_failed with a flag); per-shipment backoff, error logs, 60-second run budget [AC03]
+- Recurring jobs run on the outbox queue through a RecurringJobs port (one processor per queue)
+- Not published yet: shipment-delivered/returned-to-sender/shipment-exception outbox events,
+  which need consumers (Ticket 35)
+- Tests: unit (models, services, adapters, guard), e2e TC-SHP-014..032; TC-OBX-014 compares
+  only the outbox's own schedulers
+- Docs: fulfillment, ordering, payments, database, configuration, operations, data flows, API,
+  auth, testing strategy, COD slice map; OpenAPI; spec, plan, report, state, evidence

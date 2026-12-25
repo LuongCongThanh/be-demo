@@ -206,3 +206,9 @@ enum ShipmentStatus {
   EXCEPTION
   CANCELLED
 }
+
+// Nguồn của sự kiện GHN (BR-SHP-06, Ticket 128).
+enum ShipmentEventSource {
+  WEBHOOK
+  RECONCILIATION
+}

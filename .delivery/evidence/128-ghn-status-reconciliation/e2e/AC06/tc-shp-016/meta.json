@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "TC-SHP-016",
+  "title": "BR-SHP-06: a wrong or missing secret is refused with 401 and nothing is stored [TC-SHP-016]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-24T11:56:47.042Z"
+}
