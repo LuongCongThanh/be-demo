@@ -28,7 +28,7 @@ The **base** skill `delivering-tickets` holds the whole flow: phases, gates, sta
 
 **Ticket source.** Tickets live in `docs/supporting/plan/tasks/{todo,done,wontfix}/`, exactly one file per ticket number (`pr-policy` R15). The spec phase reads the ticket file and its status the way `docs/agents/issue-tracker.md` (config `docs.issueTracker`) describes; the file changes status only by `docs/agents/ticket-flow.md` step 9, the `docs.ticketFlow` step of the publish phase's PR step. The skill's spec, plan and report go to `.delivery/tickets/<KEY>/` (config `paths.tickets`).
 
-**Open PRs of the ticket (spec).** Before writing the spec, run `gh pr list --state open --search "<number>"` and compare branch names with `<number>-`: another machine may already be delivering the ticket with other decisions (#359 for ticket 32). One found → *Needs user*: continue there, close it, or keep both.
+**Open PRs of the ticket (spec).** Before writing the spec, list the open PRs whose branch or title names the ticket: `gh pr list --state open --json number,title,headRefName --jq '.[] | select((.headRefName | test("/<number>-")) or (.title | test("\\(<number>\\)")))'`. `--search` alone misses them, because it does not read branch names. Another machine may already be delivering the ticket with other decisions (#359 for ticket 32). One found → *Needs user*: continue there, close it, or keep both.
 
 **Plan rules by change (plan).** The plan names, for each kind of change it makes, the rule below and how it meets it; review found each one missing from a plan.
 

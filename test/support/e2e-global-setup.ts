@@ -85,16 +85,17 @@ export function environmentProblem(processEnv: Record<string, string | undefined
     return undefined;
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
-    return `E2E cần đủ biến môi trường của app: thêm biến còn thiếu vào .env.test theo .env.test.example.\n${detail}`;
+    return `E2E dừng: biến môi trường của app thiếu hoặc sai. Sửa trong .env.test theo .env.test.example (app đọc thêm .env, .env.test thắng).\n${detail}`;
   }
 }
 
-/** Biến của `.env` mà `ConfigModule` của app đọc thêm (process.env thắng); không có file thì rỗng. */
-function readEnvFile(path = '.env'): Record<string, string> {
-  if (!existsSync(path)) return {};
-  return Object.fromEntries(
-    Object.entries(parseEnv(readFileSync(path, 'utf8'))).filter((entry): entry is [string, string] => entry[1] !== undefined),
-  );
+/** Dừng e2e một lần, nêu tên biến, khi app sẽ không khởi động được vì biến môi trường. */
+export function assertEnvironmentValid(): void {
+  const envFile = existsSync('.env')
+    ? Object.fromEntries(Object.entries(parseEnv(readFileSync('.env', 'utf8'))).filter((entry): entry is [string, string] => entry[1] !== undefined))
+    : {};
+  const problem = environmentProblem(process.env, envFile);
+  if (problem) throw new Error(problem);
 }
 
 /** E2E ghi thẳng vào DB; chỉ chạy trên DB có tên kết thúc bằng `_test` để không bao giờ chạm DB dev. */
@@ -131,8 +132,7 @@ export function assertRedisReachable(redisUrl: string | undefined, timeoutMs = 2
 export default async function setup(): Promise<void> {
   const databaseUrl = process.env['DATABASE_URL'];
   assertTestDatabase(databaseUrl);
-  const envProblem = environmentProblem(process.env, readEnvFile());
-  if (envProblem) throw new Error(envProblem);
+  assertEnvironmentValid();
   await assertRedisReachable(process.env['REDIS_URL']);
   await assertMigrationsMatch(databaseUrl);
   rmSync(CONTRACT_OPERATIONS_FILE, { force: true });
