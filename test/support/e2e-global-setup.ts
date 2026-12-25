@@ -1,6 +1,8 @@
-import { readdirSync, rmSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { connect } from 'node:net';
+import { parseEnv } from 'node:util';
 import { Client } from 'pg';
+import { validate } from '#src/config/env.validation.js';
 import { CONTRACT_OPERATIONS_FILE } from './contract-operation-recorder.js';
 
 const MIGRATIONS_DIR = new URL('../../prisma/migrations/', import.meta.url);
@@ -72,6 +74,29 @@ export async function assertMigrationsMatch(databaseUrl: string): Promise<void> 
   }
 }
 
+/**
+ * Kiểm biến môi trường như `ConfigModule` của app (`.env` rồi `process.env` đè lên, cùng hàm `validate`); trả lời
+ * lỗi nêu tên biến, hoặc `undefined` khi app khởi động được. Không có bước này, thiếu một biến bắt buộc làm mọi
+ * spec lỗi lúc dựng app.
+ */
+export function environmentProblem(processEnv: Record<string, string | undefined>, envFile: Record<string, string>): string | undefined {
+  try {
+    validate({ ...envFile, ...processEnv });
+    return undefined;
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    return `E2E cần đủ biến môi trường của app: thêm biến còn thiếu vào .env.test theo .env.test.example.\n${detail}`;
+  }
+}
+
+/** Biến của `.env` mà `ConfigModule` của app đọc thêm (process.env thắng); không có file thì rỗng. */
+function readEnvFile(path = '.env'): Record<string, string> {
+  if (!existsSync(path)) return {};
+  return Object.fromEntries(
+    Object.entries(parseEnv(readFileSync(path, 'utf8'))).filter((entry): entry is [string, string] => entry[1] !== undefined),
+  );
+}
+
 /** E2E ghi thẳng vào DB; chỉ chạy trên DB có tên kết thúc bằng `_test` để không bao giờ chạm DB dev. */
 export function assertTestDatabase(databaseUrl: string | undefined): asserts databaseUrl is string {
   if (!databaseUrl) throw new Error('E2E cần DATABASE_URL: tạo .env.test từ .env.test.example.');
@@ -106,6 +131,8 @@ export function assertRedisReachable(redisUrl: string | undefined, timeoutMs = 2
 export default async function setup(): Promise<void> {
   const databaseUrl = process.env['DATABASE_URL'];
   assertTestDatabase(databaseUrl);
+  const envProblem = environmentProblem(process.env, readEnvFile());
+  if (envProblem) throw new Error(envProblem);
   await assertRedisReachable(process.env['REDIS_URL']);
   await assertMigrationsMatch(databaseUrl);
   rmSync(CONTRACT_OPERATIONS_FILE, { force: true });

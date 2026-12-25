@@ -2,6 +2,14 @@
 
 All changes to this skill. Versions follow semver; the `version` in `SKILL.md` frontmatter matches the latest entry.
 
+## 0.4.1
+
+### Added: spec and plan rules from retro 8
+
+- *Open PRs of the ticket*: the spec phase looks for an open PR of the same ticket first. Ticket 32 found PR #359 from another machine only after its spec.
+- *Plan rules by change*: a traceability row's test checks the row's scenario as written, and its `PASS` cell waits for the closing commit (127 missed a scenario of BR-ORD-04; 128 left `TODO-SHA`).
+- *Plan rules by change*: a change to the outbox queue or the worker's modules lists the outbox and worker e2e specs. Ticket 128 broke TC-OBX-014, seen only in the full e2e run; ticket 32's worker failed to start three times.
+
 ## 0.4.0
 
 ### Changed: runs on delivering-tickets 0.6.3

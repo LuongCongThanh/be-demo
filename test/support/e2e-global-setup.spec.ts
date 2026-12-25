@@ -2,6 +2,7 @@ import { createServer, type AddressInfo, type Server } from 'node:net';
 import {
   assertRedisReachable,
   assertTestDatabase,
+  environmentProblem,
   localMigrations,
   migrationMismatch,
   type MigrationRow,
@@ -51,6 +52,37 @@ describe('localMigrations', () => {
     const names = localMigrations();
     expect(names.length).toBeGreaterThan(0);
     expect(names.every((name) => /^\d{14}_/.test(name))).toBe(true);
+  });
+});
+
+describe('environmentProblem', () => {
+  const required = {
+    DATABASE_URL: 'postgresql://u:p@localhost:5432/be_demo_test',
+    JWT_ACCESS_SECRET: 'a'.repeat(32),
+    PII_HMAC_SECRET: 'p'.repeat(32),
+    ADMIN_BOOTSTRAP_EMAIL: 'admin@example.com',
+    ADMIN_BOOTSTRAP_PASSWORD: 'Abcde@123456789',
+    PRIVACY_POLICY_VERSION: '2026-12-01',
+    REDIS_URL: 'redis://localhost:6379',
+  };
+  const { PII_HMAC_SECRET, ...withoutPiiSecret } = required;
+
+  it('nhận khi đủ biến bắt buộc', () => {
+    expect(environmentProblem(required, {})).toBeUndefined();
+  });
+
+  it('thiếu biến bắt buộc: nêu tên biến và nhắc .env.test', () => {
+    const message = environmentProblem(withoutPiiSecret, {});
+    expect(message).toMatch(/PII_HMAC_SECRET/);
+    expect(message).toMatch(/\.env\.test\.example/);
+  });
+
+  it('biến chỉ có ở .env vẫn tính, như ConfigModule của app', () => {
+    expect(environmentProblem(withoutPiiSecret, { PII_HMAC_SECRET })).toBeUndefined();
+  });
+
+  it('process.env thắng .env, như ConfigModule của app', () => {
+    expect(environmentProblem({ ...required, PII_HMAC_SECRET: 'short' }, { PII_HMAC_SECRET })).toMatch(/PII_HMAC_SECRET/);
   });
 });
 
