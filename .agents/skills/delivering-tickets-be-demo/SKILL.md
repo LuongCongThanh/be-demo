@@ -2,7 +2,7 @@
 name: delivering-tickets-be-demo
 description: Deliver or resume one be-demo ticket end to end, spec through PR, by running the shared delivering-tickets skill with this repository's rules on top. Use it instead of delivering-tickets whenever the user names a ticket to work on in this repository ("làm ticket 104", "làm tiếp #45", "deliver docs/supporting/plan/tasks/todo/<file>.md"). A code review with no ticket to deliver is out of scope.
 argument-hint: <ticket-url-or-key-or-file> [spec|plan|code|test-real|verify|review|ship|publish|done] [--lite|--full] [--onboard] | --update
-version: 0.4.0
+version: 0.4.1
 ---
 
 # delivering-tickets-be-demo
@@ -28,6 +28,8 @@ The **base** skill `delivering-tickets` holds the whole flow: phases, gates, sta
 
 **Ticket source.** Tickets live in `docs/supporting/plan/tasks/{todo,done,wontfix}/`, exactly one file per ticket number (`pr-policy` R15). The spec phase reads the ticket file and its status the way `docs/agents/issue-tracker.md` (config `docs.issueTracker`) describes; the file changes status only by `docs/agents/ticket-flow.md` step 9, the `docs.ticketFlow` step of the publish phase's PR step. The skill's spec, plan and report go to `.delivery/tickets/<KEY>/` (config `paths.tickets`).
 
+**Open PRs of the ticket (spec).** Before writing the spec, list the open PRs whose branch or title names the ticket: `gh pr list --state open --json number,title,headRefName --jq '.[] | select((.headRefName | test("/<number>-")) or (.title | test("\\(<number>\\)")))'`. `--search` alone misses them, because it does not read branch names. Another machine may already be delivering the ticket with other decisions (#359 for ticket 32). One found → *Needs user*: continue there, close it, or keep both.
+
 **Plan rules by change (plan).** The plan names, for each kind of change it makes, the rule below and how it meets it; review found each one missing from a plan.
 
 | The plan… | Read, and write into the plan |
@@ -35,9 +37,10 @@ The **base** skill `delivering-tickets` holds the whole flow: phases, gates, sta
 | adds a table or column | `docs/canonical/conventions/prisma-conventions.md`: `created_at`/`updated_at`, plural `@@map` |
 | adds a call from one module to another | `docs/canonical/conventions/module-architecture-conventions.md` §7 (the new edge line it adds) and §9 rule 5 (what the caller may import) |
 | adds a test | `docs/canonical/testing/strategy.md`: the title starts with the rule code it tests (*Tên test*); ports get in-memory fakes; an API e2e sits under `test/<admin|storefront|shared>/<m>/`, `<m>` the module that owns the route |
-| has a ticket number in a traceability Task column | `docs/canonical/testing/traceability.md`: a test for every row that names the ticket; the ticket is done only when they PASS |
+| has a ticket number in a traceability Task column | `docs/canonical/testing/traceability.md`: a test for every row that names the ticket, checking the row's scenario as written there (copy it into `test-design.json`); the ticket is done only when they PASS. The rows stay `Not assessed` until the closing commit, which writes the `PASS` cells with the feature commit's SHA |
 | adds an API with error responses | one e2e per error row of the spec's API table, through the real caller |
 | adds a metric or alert of `docs/canonical/architecture/08-operations.md` | an assertion on the metric's value, not only that it exists |
+| changes the outbox queue, `RecurringJobs` or a module the worker imports (`src/worker.module.ts`) | its E2E column lists `test/system/outbox.e2e-spec.ts` and the `test/system/` specs that start the worker: the slice gate runs only the ticket's own specs |
 
 **Path rules (code).** Before writing a new file, read each `.claude/rules/*.md` whose `paths` match it: an agent loads such a rule when it reads a matching file, which a file not yet written never triggers.
 
