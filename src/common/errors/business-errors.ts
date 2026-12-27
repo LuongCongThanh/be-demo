@@ -14,6 +14,7 @@ export const ERROR_CODES = [
   'invalid_transition',
   'invalid_province',
   'invalid_ward',
+  'invalid_ghn_ward',
   'shipment_in_progress',
   'shipment_creation_pending',
 ] as const;

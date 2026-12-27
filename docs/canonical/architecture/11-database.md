@@ -700,7 +700,7 @@ Cờ cần xử lý cho Staff.
 | resolved_by            | uuid                                                                                                                | FK → users               |                                                       |
 | created_at, updated_at | timestamptz                                                                                                         | NN                       |                                                       |
 
-Partial IX `(created_at) WHERE resolved_at IS NULL` cho danh sách cần xử lý. `details` không chứa dữ liệu cá nhân: `shipment_creation_failed` ghi `{ error }` (lỗi GHN), `shipment_exception` ghi `{ reason }`.
+Partial IX `(created_at) WHERE resolved_at IS NULL` cho danh sách cần xử lý. `details` không chứa dữ liệu cá nhân: `shipment_creation_failed` ghi `{ error }` (lỗi GHN), thêm `reason: ghn_ward_unmapped` khi có thể do phường chưa ánh xạ (US-1004), `shipment_exception` ghi `{ reason }`.
 
 ### 4.7. Payments
 
@@ -832,15 +832,15 @@ Dữ liệu nạp bằng migration sinh từ `prisma/administrative-units/` ([Ti
 
 #### `ghn_ward_mappings`
 
-US-1004, [fulfillment.md](modules/fulfillment.md#102-địa-chỉ-2-cấp-và-ánh-xạ-sang-ghn) §10.2. **Chưa tạo:** Ticket 129, cần trước phí ship GHN (Ticket 130) vì API tính phí nhận ID phường của GHN. Đích khi làm: ID và tên phường, tỉnh 2 cấp của GHN, không có quận; cột dưới đây là thiết kế 3 cấp cũ, 129 sửa.
+US-1004, [fulfillment.md](modules/fulfillment.md#102-địa-chỉ-2-cấp-và-ánh-xạ-sang-ghn) §10.2. Có từ migration `20261228090000_ghn_ward_mappings` (Ticket 129). Địa chỉ 2 cấp, không có quận.
 
-| Cột                              | Kiểu        | Ràng buộc      | Ghi chú |
-| -------------------------------- | ----------- | -------------- | ------- |
-| ward_code                        | text        | PK, FK → wards |         |
-| ghn_province_id, ghn_district_id | int         | NN             |         |
-| ghn_ward_code                    | text        | NN             |         |
-| verified_by                      | uuid        | FK → users     |         |
-| updated_at                       | timestamptz | NN             |         |
+| Cột                              | Kiểu        | Ràng buộc               | Ghi chú                                             |
+| -------------------------------- | ----------- | ----------------------- | --------------------------------------------------- |
+| ward_code                        | text        | PK, FK → wards RESTRICT |                                                     |
+| ghn_province_id, ghn_ward_id     | int         | NN, CHECK > 0           | `_id` của danh mục GHN v3                           |
+| ghn_province_name, ghn_ward_name | text        | NN                      | nguyên văn của GHN, gửi khi tạo Vận đơn             |
+| verified_by                      | uuid        | FK → users RESTRICT, IX | Admin xác nhận; null khi lệnh đồng bộ khớp theo tên |
+| created_at, updated_at           | timestamptz | NN                      |                                                     |
 
 #### `shipments`
 
@@ -1099,6 +1099,6 @@ Các mục §1–§6 là schema mục tiêu. Nguồn schema hiện tại: `prism
 - `order_status_histories` và `voucher_usages.released_at` có từ migration `20261221140000_order_status_history_and_voucher_release` (Ticket 30); `voucher_usages` chưa có UK `order_id` và hai IX `WHERE released_at IS NULL` của mục tiêu (đếm lượt lọc `released_at IS NULL` bằng index thường).
 - `cod_collections` có từ migration `20261223110000_cod_collections` ([Ticket 126](../../supporting/plan/tasks/done/126-cod-receivables.md)): enum Prisma `CodCollectionStatus` viết hoa (`PENDING`/`COLLECTED`/`CANCELLED`) như các enum khác; CHECK `cod_collections_amount_ck`, `cod_collections_collected_at_ck`. Migration tạo khoản thu cho đơn COD đã có: chưa ở trạng thái cuối → `PENDING`, `CANCELLED` → `CANCELLED`, `COMPLETED`/`RETURNED_TO_SENDER` không tạo.
 - `provinces`, `wards` có từ migration `20261224090000_administrative_units`, dữ liệu từ `20261224090100_administrative_units_data` ([Ticket 127](../../supporting/plan/tasks/done/127-administrative-units-api.md)).
-- `order_flags` và `shipments` có từ migration `20261224120000_order_flags_shipments` (Ticket 32): enum Prisma `OrderFlagType`, `ShipmentStatus` viết hoa như các enum khác; partial IX `order_flags_open_created_at_idx`; CHECK của `shipments` như §4.9. `ghn_ward_mappings` không tạo (§4.9).
+- `order_flags` và `shipments` có từ migration `20261224120000_order_flags_shipments` (Ticket 32): enum Prisma `OrderFlagType`, `ShipmentStatus` viết hoa như các enum khác; partial IX `order_flags_open_created_at_idx`; CHECK của `shipments` như §4.9. `ghn_ward_mappings` có từ Ticket 129 (§4.9).
 - `shipment_events`, `shipments.poll_attempts`, `shipments.next_poll_at` và `orders.delivered_at` có từ migration `20261224150000_shipment_events` (Ticket 128): enum Prisma `ShipmentEventSource` viết hoa (`WEBHOOK`/`RECONCILIATION`) như các enum khác; partial IX và CHECK như §4.9. `orders.delivered_at` do T11 ghi.
 - Chưa có bảng: `warehouses`, `product_sales_stats`, `refunds`, `returns`, `return_items`, `data_erasure_requests`, `data_erasure_request_orders`, `email_logs`.

@@ -10,6 +10,7 @@ import { CloudinaryClient } from '#src/infrastructure/storage/cloudinary.client.
 import { CategoryTranslationClient } from '#src/modules/catalog/category/data/translation/category-translation.client.js';
 import { GoogleIdentityVerifier } from '#src/modules/auth/services/contracts/google-identity.verifier.js';
 import { OrderNumberGenerator } from '#src/modules/checkout/services/contracts/order-number.port.js';
+import { GhnClient } from '#src/modules/fulfillment/services/contracts/ghn-client.port.js';
 import { recordContractOperations } from './contract-operation-recorder.js';
 import { FakeImageStorage } from './fake-image-storage.js';
 
@@ -28,6 +29,8 @@ type TestAppOptions = {
   imageStorage?: FakeImageStorage;
   /** Hộp thư giả (test/support/mail-sink.ts) thay SMTP thật, để spec đọc link trong thư. */
   mailSender?: MailSender;
+  /** GHN giả cho route gọi GHN (mặc định adapter HTTP thật, chưa cấu hình trong e2e). */
+  ghn?: GhnClient;
   /** Bộ sinh Mã đơn của spec (mặc định bộ sinh ngẫu nhiên thật), để tạo Mã đơn trùng. */
   orderNumberGenerator?: OrderNumberGenerator;
 };
@@ -67,6 +70,9 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<{ app
   }
   if (options.orderNumberGenerator) {
     moduleBuilder.overrideProvider(OrderNumberGenerator).useValue(options.orderNumberGenerator);
+  }
+  if (options.ghn) {
+    moduleBuilder.overrideProvider(GhnClient).useValue(options.ghn);
   }
   if (options.clock) {
     moduleBuilder.overrideProvider(Clock).useValue(options.clock);

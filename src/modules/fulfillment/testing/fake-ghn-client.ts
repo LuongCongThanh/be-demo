@@ -1,4 +1,5 @@
 import { UnavailableError } from '#src/common/errors/business-errors.js';
+import type { GhnUnit } from '#src/modules/fulfillment/models/ghn-ward-mapping.model.js';
 import {
   GhnAccessDeniedError,
   GhnClient,
@@ -11,7 +12,8 @@ import {
  * Câu trả lời của fake cho lần gọi tạo tiếp theo: thành công, từ chối hẳn (4xx), lỗi tạm thời, hoặc `lost`: GHN đã tạo
  * nhưng câu trả lời không về (timeout sau khi GHN ghi).
  */
-export type FakeGhnAnswer = { kind: 'created' } | { kind: 'lost' } | { kind: 'rejected'; message: string } | { kind: 'unavailable'; message: string };
+export type FakeGhnAnswer =
+  { kind: 'created' } | { kind: 'lost' } | { kind: 'rejected'; message: string; mayBeAddress?: boolean } | { kind: 'unavailable'; message: string };
 
 /**
  * Fake GHN: idempotent theo `clientOrderCode` như GHN thật (gửi lại trả mã cũ). Ghi lại mọi request để spec kiểm.
@@ -30,6 +32,8 @@ export class FakeGhnClient extends GhnClient {
   readonly lookups: string[] = [];
   /** Trạng thái GHN của từng mã GHN; mặc định `ready_to_pick` lúc `statusTime`. */
   readonly statuses = new Map<string, { status: string; updatedAt: Date }>();
+  /** Danh mục 2 cấp của GHN; `lookupFailures` cũng áp cho hai hàm đọc danh mục. */
+  readonly catalogue: { province: GhnUnit; wards: GhnUnit[] }[] = [];
   statusTime = new Date('2026-12-24T00:00:00.000Z');
   private readonly created = new Map<string, string>();
 
@@ -42,7 +46,7 @@ export class FakeGhnClient extends GhnClient {
     this.createRequests.push(request);
     const answer = this.answers.shift() ?? { kind: 'created' };
     if (answer.kind === 'unavailable') return Promise.reject(new UnavailableError(answer.message));
-    if (answer.kind === 'rejected') return Promise.resolve({ ok: false, rejected: answer.message });
+    if (answer.kind === 'rejected') return Promise.resolve({ ok: false, rejected: answer.message, mayBeAddress: answer.mayBeAddress ?? false });
     const orderCode = this.created.get(request.clientOrderCode) ?? `${this.codePrefix}${this.created.size + 1}`;
     this.created.set(request.clientOrderCode, orderCode);
     if (answer.kind === 'lost') return Promise.reject(new UnavailableError('GHN is unavailable'));
@@ -67,6 +71,22 @@ export class FakeGhnClient extends GhnClient {
 
   findOrderByClientCode(clientOrderCode: string): Promise<GhnOrderLookup> {
     return this.lookUp(`client:${clientOrderCode}`, this.created.get(clientOrderCode) ?? null);
+  }
+
+  async listProvinces(): Promise<GhnUnit[]> {
+    this.failIfAsked();
+    return this.catalogue.map(({ province }) => province);
+  }
+
+  async listWards(ghnProvinceId: number): Promise<GhnUnit[]> {
+    this.failIfAsked();
+    return [...(this.catalogue.find(({ province }) => province.id === ghnProvinceId)?.wards ?? [])];
+  }
+
+  private failIfAsked(): void {
+    const failure = this.lookupFailures.shift();
+    if (failure === 'unavailable') throw new UnavailableError('GHN returned HTTP 500');
+    if (failure === 'denied') throw new GhnAccessDeniedError('HTTP 401: Unauthorized');
   }
 
   private lookUp(request: string, orderCode: string | null): Promise<GhnOrderLookup> {

@@ -5,6 +5,7 @@ import type { ShipmentOrder } from '#src/modules/fulfillment/models/shipment.mod
 import { ShipmentCreationService } from '#src/modules/fulfillment/services/shipment-creation.service.js';
 import { FakeGhnClient } from '#src/modules/fulfillment/testing/fake-ghn-client.js';
 import { InMemoryAdministrativeUnitRepository } from '#src/modules/fulfillment/testing/in-memory-administrative-unit.repository.js';
+import { InMemoryGhnWardMappingRepository } from '#src/modules/fulfillment/testing/in-memory-ghn-ward-mapping.repository.js';
 import { InMemoryShipmentRepository } from '#src/modules/fulfillment/testing/in-memory-shipment.repository.js';
 import { RecordingOutbox } from '#src/modules/fulfillment/testing/recording-outbox.js';
 
@@ -28,19 +29,21 @@ const ORDER: ShipmentOrder = {
 
 describe('ShipmentCreationService', () => {
   let shipments: InMemoryShipmentRepository;
+  let mappings: InMemoryGhnWardMappingRepository;
   let ghn: FakeGhnClient;
   let outbox: RecordingOutbox;
   let service: ShipmentCreationService;
 
   beforeEach(async () => {
     shipments = new InMemoryShipmentRepository();
+    mappings = new InMemoryGhnWardMappingRepository();
     ghn = new FakeGhnClient();
     outbox = new RecordingOutbox();
     const units = new InMemoryAdministrativeUnitRepository(
       [{ code: '79', name: 'Thành phố Hồ Chí Minh', isActive: true }],
       [{ code: '26740', provinceCode: '79', name: 'Phường Sài Gòn', isActive: true }],
     );
-    service = new ShipmentCreationService(shipments, units, ghn, outbox, new InlineTransactionRunner());
+    service = new ShipmentCreationService(shipments, units, mappings, ghn, outbox, new InlineTransactionRunner());
     await shipments.startCreation({ orderId: ORDER.orderId, codAmount: 700_000n, handedOverById: 'staff-1' });
   });
 
@@ -101,6 +104,35 @@ describe('ShipmentCreationService', () => {
     await expect(service.create(ORDER)).resolves.toEqual({ outcome: 'failed', error: 'Sai thông tin Required Note' });
     await expect(shipments.findByOrderId(ORDER.orderId)).resolves.toMatchObject({ status: 'CREATING' });
     expect(outbox.events).toEqual([]);
+  });
+
+  const MAPPING = {
+    wardCode: '26740',
+    ghnProvinceId: 10,
+    ghnProvinceName: 'Hồ Chí Minh',
+    ghnWardId: 101,
+    ghnWardName: 'P. Sài Gòn',
+    verifiedById: 'admin-1',
+  };
+
+  it('US-1004: a mapped ward is sent with the names of the GHN catalogue', async () => {
+    mappings.rows.set('26740', MAPPING);
+
+    await service.create(ORDER);
+
+    expect(ghn.createRequests[0]).toMatchObject({ toWardName: 'P. Sài Gòn', toProvinceName: 'Hồ Chí Minh' });
+  });
+
+  it.each([
+    [false, true, true],
+    [false, false, undefined],
+    [true, true, undefined],
+    [true, false, undefined],
+  ])('US-1004: mapped %s, rejection maybe about the address %s: ward reported as unmapped %s', async (mapped, mayBeAddress, wardUnmapped) => {
+    if (mapped) mappings.rows.set('26740', MAPPING);
+    ghn.answers.push({ kind: 'rejected', message: 'USER_ERR_COMMON: sai', mayBeAddress });
+
+    await expect(service.create(ORDER)).resolves.toEqual({ outcome: 'failed', error: 'USER_ERR_COMMON: sai', wardUnmapped });
   });
 
   it('BR-SHP-05: an unanswered GHN call leaves the shipment creation_unknown and fails for a retry', async () => {

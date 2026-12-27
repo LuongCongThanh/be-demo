@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "TC-SHP-039",
+  "title": "US-1004: an order flagged for its unmapped ward ships with the GHN names once the Admin maps it and Staff hands it over again [TC-SHP-039]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.3,
+  "files": [],
+  "collectedAt": "2026-12-27T18:33:23.355Z"
+}

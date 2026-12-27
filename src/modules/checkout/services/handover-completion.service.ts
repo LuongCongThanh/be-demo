@@ -7,7 +7,7 @@ import { AdminOrderRepository } from '#src/modules/checkout/services/contracts/a
 import { OrderFlagRepository } from '#src/modules/checkout/services/contracts/order-flag.repository.js';
 import type { OrderShipmentSource } from '#src/modules/checkout/models/admin-order.model.js';
 import { OrderStatus } from '#src/modules/checkout/models/checkout.model.js';
-import { OrderFlagType } from '#src/modules/checkout/models/order-flag.model.js';
+import { GHN_WARD_UNMAPPED, OrderFlagType } from '#src/modules/checkout/models/order-flag.model.js';
 import { t10From } from '#src/modules/checkout/models/order-transitions.js';
 
 /**
@@ -40,7 +40,7 @@ export class HandoverCompletionService implements OutboxConsumer, OnModuleInit {
     if (!source) throw new Error(`Order ${orderId} does not exist`);
     const result = await this.fulfillment.createShipment(toShipmentOrder(source));
     if (result.outcome === 'skipped') return;
-    if (result.outcome === 'failed') return this.recordFailure(orderId, result.error);
+    if (result.outcome === 'failed') return this.recordFailure(orderId, result.error, result.wardUnmapped ? GHN_WARD_UNMAPPED : undefined);
     await this.completeCreatedShipment(orderId);
   }
 
@@ -52,11 +52,14 @@ export class HandoverCompletionService implements OutboxConsumer, OnModuleInit {
     if (await this.ship(orderId)) await this.fulfillment.cancelShipment(orderId);
   }
 
-  /** Vận đơn `creation_failed` và Cờ cùng một giao dịch: chạy lại giữa chừng không mất Cờ, không ghi hai Cờ. */
-  recordFailure(orderId: string, error: string): Promise<void> {
+  /**
+   * Vận đơn `creation_failed` và Cờ cùng một giao dịch: chạy lại giữa chừng không mất Cờ, không ghi hai Cờ. `reason` là
+   * nguyên nhân hệ thống biết cách xử lý (US-1004).
+   */
+  recordFailure(orderId: string, error: string, reason?: string): Promise<void> {
     return this.transactionRunner.run(async () => {
       if (!(await this.fulfillment.recordCreationFailure(orderId, error))) return;
-      await this.flags.add({ orderId, type: OrderFlagType.SHIPMENT_CREATION_FAILED, details: { error } });
+      await this.flags.add({ orderId, type: OrderFlagType.SHIPMENT_CREATION_FAILED, details: { error, ...(reason ? { reason } : {}) } });
       this.logger.log(`Shipment creation failed for order ${orderId}`);
     });
   }

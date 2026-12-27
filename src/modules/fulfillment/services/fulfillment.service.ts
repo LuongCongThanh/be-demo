@@ -12,13 +12,15 @@ import {
 import { AdministrativeUnitRepository } from '#src/modules/fulfillment/services/contracts/administrative-unit.repository.js';
 import { GhnClient } from '#src/modules/fulfillment/services/contracts/ghn-client.port.js';
 import { ShipmentRepository } from '#src/modules/fulfillment/services/contracts/shipment.repository.js';
+import { GhnWardMappingService, type GhnWardChoice } from '#src/modules/fulfillment/services/ghn-ward-mapping.service.js';
 import { ShipmentCreationService } from '#src/modules/fulfillment/services/shipment-creation.service.js';
 import { ShipmentEventService } from '#src/modules/fulfillment/services/shipment-event.service.js';
 import { ShipmentPollingService, type PollResult, type UnknownCreationResult } from '#src/modules/fulfillment/services/shipment-polling.service.js';
+import type { GhnWardMapping, GhnWardTarget, WardWithMapping } from '#src/modules/fulfillment/models/ghn-ward-mapping.model.js';
 import type { PendingShipmentEvent } from '#src/modules/fulfillment/models/shipment-event.model.js';
 import type { PolledShipment } from '#src/modules/fulfillment/models/shipment-polling.model.js';
 
-export type { PollResult, UnknownCreationResult };
+export type { GhnWardChoice, PollResult, UnknownCreationResult, WardWithMapping };
 /** Vận đơn `creation_unknown` Đối soát trả về; caller chỉ đọc `orderId` và chuyển lại nguyên vẹn. */
 export type UnknownCreation = PolledShipment;
 
@@ -45,6 +47,7 @@ export class FulfillmentService {
     private readonly outbox: Outbox,
     private readonly shipmentEvents: ShipmentEventService,
     private readonly polling: ShipmentPollingService,
+    private readonly wardMappings: GhnWardMappingService,
   ) {}
 
   /**
@@ -121,5 +124,24 @@ export class FulfillmentService {
   /** Chốt Vận đơn `creation_unknown` theo Mã đơn (gọi ngoài giao dịch), xem `ShipmentPollingService`. */
   resolveUnknownCreation(shipment: UnknownCreation, orderNumber: string): Promise<UnknownCreationResult> {
     return this.polling.resolveUnknownCreation(shipment, orderNumber);
+  }
+
+  /** Phường/xã đang hoạt động kèm ánh xạ GHN, chưa xếp thứ tự (US-1004). */
+  listWardMappings(unmappedOnly: boolean): Promise<WardWithMapping[]> {
+    return this.wardMappings.list(unmappedOnly);
+  }
+
+  getWardMapping(wardCode: string): Promise<WardWithMapping> {
+    return this.wardMappings.get(wardCode);
+  }
+
+  /** Kiểm ID phường GHN với danh mục GHN và lấy tên (gọi ngoài giao dịch). */
+  findGhnWardTarget(wardCode: string, choice: GhnWardChoice): Promise<GhnWardTarget> {
+    return this.wardMappings.findTarget(wardCode, choice);
+  }
+
+  /** Lưu ánh xạ Admin xác nhận, trong giao dịch của caller; trả ánh xạ bị thay. */
+  confirmWardMapping(wardCode: string, target: GhnWardTarget, adminId: string): Promise<GhnWardMapping | null> {
+    return this.wardMappings.confirm(wardCode, target, adminId);
   }
 }

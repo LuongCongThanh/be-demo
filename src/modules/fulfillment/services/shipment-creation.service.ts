@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { UnavailableError } from '#src/common/errors/business-errors.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import { Outbox } from '#src/infrastructure/outbox/outbox.port.js';
+import type { GhnWardTarget } from '#src/modules/fulfillment/models/ghn-ward-mapping.model.js';
 import {
   ShipmentStatus,
   ghnServiceTypeFor,
@@ -13,6 +14,7 @@ import {
 } from '#src/modules/fulfillment/models/shipment.model.js';
 import { AdministrativeUnitRepository } from '#src/modules/fulfillment/services/contracts/administrative-unit.repository.js';
 import { GhnClient, type GhnOrderRequest } from '#src/modules/fulfillment/services/contracts/ghn-client.port.js';
+import { GhnWardMappingRepository } from '#src/modules/fulfillment/services/contracts/ghn-ward-mapping.repository.js';
 import { ShipmentRepository } from '#src/modules/fulfillment/services/contracts/shipment.repository.js';
 
 export const SHIPMENT_CREATED_EVENT = 'fulfillment.shipment-created';
@@ -26,6 +28,7 @@ export class ShipmentCreationService {
   constructor(
     private readonly shipments: ShipmentRepository,
     private readonly units: AdministrativeUnitRepository,
+    private readonly wardMappings: GhnWardMappingRepository,
     private readonly ghn: GhnClient,
     private readonly outbox: Outbox,
     private readonly transactionRunner: TransactionRunner,
@@ -39,7 +42,8 @@ export class ShipmentCreationService {
     }
     if (!isCreationPending(shipment.status)) return { outcome: 'skipped' };
 
-    const request = await this.toRequest(order, shipment);
+    const [mapping] = await this.wardMappings.findByWardCodes([order.wardCode]);
+    const request = await this.toRequest(order, shipment, mapping);
     if (typeof request === 'string') return { outcome: 'failed', error: request };
     let result;
     try {
@@ -49,7 +53,10 @@ export class ShipmentCreationService {
       if (error instanceof UnavailableError) await this.shipments.markPendingAs(order.orderId, 'CREATION_UNKNOWN', shortError(error.message));
       throw error;
     }
-    if (!result.ok) return { outcome: 'failed', error: shortError(result.rejected) };
+    if (!result.ok) {
+      const wardUnmapped = !mapping && result.mayBeAddress;
+      return { outcome: 'failed', error: shortError(result.rejected), ...(wardUnmapped ? { wardUnmapped } : {}) };
+    }
 
     const carrierFee = result.totalFee === null ? null : BigInt(result.totalFee);
     await this.confirmCreated(order.orderId, result.orderCode, carrierFee);
@@ -68,8 +75,8 @@ export class ShipmentCreationService {
     });
   }
 
-  /** Request gửi GHN, hoặc lý do không gửi được (chuỗi). Tên phường và tỉnh lấy từ danh mục 2 cấp. */
-  private async toRequest(order: ShipmentOrder, shipment: Shipment): Promise<GhnOrderRequest | string> {
+  /** Request gửi GHN, hoặc lý do không gửi được (chuỗi). Đã ánh xạ thì gửi tên nguyên văn của GHN, chưa thì tên danh mục 2 cấp. */
+  private async toRequest(order: ShipmentOrder, shipment: Shipment, mapping: GhnWardTarget | undefined): Promise<GhnOrderRequest | string> {
     const [ward, province] = await Promise.all([this.units.findWard(order.wardCode), this.units.findProvince(order.provinceCode)]);
     if (!ward) return `Ward ${order.wardCode} is not in the administrative catalogue`;
     if (!province) return `Province ${order.provinceCode} is not in the administrative catalogue`;
@@ -78,8 +85,8 @@ export class ShipmentCreationService {
       toName: order.contactName,
       toPhone: order.contactPhone,
       toAddress: order.address,
-      toWardName: ward.name,
-      toProvinceName: province.name,
+      toWardName: mapping?.ghnWardName ?? ward.name,
+      toProvinceName: mapping?.ghnProvinceName ?? province.name,
       weightGrams: order.totalWeightGrams,
       serviceTypeId: ghnServiceTypeFor(order.totalWeightGrams),
       codAmount: Number(shipment.codAmount),

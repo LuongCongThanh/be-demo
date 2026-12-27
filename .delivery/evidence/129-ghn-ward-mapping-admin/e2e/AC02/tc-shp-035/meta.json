@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "TC-SHP-035",
+  "title": "US-1004: lists unmapped wards, the most affected first, counting only open flags caused by the missing mapping [TC-SHP-035]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.4,
+  "files": [],
+  "collectedAt": "2026-12-27T18:33:23.355Z"
+}

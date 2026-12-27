@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "TC-SHP-033",
+  "title": "US-1004: ghn_ward_mappings holds one GHN ward per ward, without a district, and who confirmed it [TC-SHP-033]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-27T18:33:23.355Z"
+}

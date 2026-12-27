@@ -159,6 +159,7 @@ Chỉ xem xét tách Nest feature module khi có nhu cầu độc lập thực t
 src/
 ├── main.ts
 ├── worker.ts                # tiến trình worker: outbox dispatcher + consumer BullMQ (Ticket 125)
+├── sync-ghn-wards.ts        # lệnh chạy một lần: đồng bộ ánh xạ phường/xã sang GHN (Ticket 129)
 ├── app.module.ts
 ├── worker.module.ts         # gốc của worker, không HTTP
 ├── bootstrap/               # configure-app.ts, openapi.ts
@@ -189,7 +190,7 @@ src/
     ├── checkout/            # phần đặt đơn COD của ordering; không export
     ├── ordering/            # (chưa có) phần còn lại của ordering
     ├── payment/             # export PaymentService; chưa có route HTTP
-    ├── fulfillment/         # danh mục tỉnh/thành, phường/xã; export FulfillmentService; Vận đơn GHN chưa có
+    ├── fulfillment/         # danh mục tỉnh/thành, phường/xã, ánh xạ sang GHN, Vận đơn và sự kiện GHN; export FulfillmentService
     ├── notification/        # (chưa có)
     ├── returns-refunds/     # (chưa có)
     └── administration/      # settings/ audit/ compliance/; export AdministrationService (chỉ composition root dùng); reporting/ chưa có

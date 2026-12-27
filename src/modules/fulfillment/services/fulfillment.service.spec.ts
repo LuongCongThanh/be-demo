@@ -2,11 +2,13 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { ConflictError, InvalidInputError } from '#src/common/errors/business-errors.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import { FulfillmentService } from '#src/modules/fulfillment/services/fulfillment.service.js';
+import { GhnWardMappingService } from '#src/modules/fulfillment/services/ghn-ward-mapping.service.js';
 import { ShipmentCreationService } from '#src/modules/fulfillment/services/shipment-creation.service.js';
 import type { ShipmentEventService } from '#src/modules/fulfillment/services/shipment-event.service.js';
 import type { ShipmentPollingService } from '#src/modules/fulfillment/services/shipment-polling.service.js';
 import { FakeGhnClient } from '#src/modules/fulfillment/testing/fake-ghn-client.js';
 import { InMemoryAdministrativeUnitRepository } from '#src/modules/fulfillment/testing/in-memory-administrative-unit.repository.js';
+import { InMemoryGhnWardMappingRepository } from '#src/modules/fulfillment/testing/in-memory-ghn-ward-mapping.repository.js';
 import { InMemoryShipmentRepository } from '#src/modules/fulfillment/testing/in-memory-shipment.repository.js';
 import { RecordingOutbox } from '#src/modules/fulfillment/testing/recording-outbox.js';
 
@@ -34,11 +36,13 @@ function createService() {
   const ghn = new FakeGhnClient();
   const outbox = new RecordingOutbox();
   const runner = new InlineTransactionRunner();
-  const creation = new ShipmentCreationService(shipments, units, ghn, outbox, runner);
+  const mappings = new InMemoryGhnWardMappingRepository();
+  const wardMappings = new GhnWardMappingService(units, mappings, ghn);
+  const creation = new ShipmentCreationService(shipments, units, mappings, ghn, outbox, runner);
   // Sự kiện GHN và Đối soát có spec riêng (`shipment-event`, `shipment-polling`); FulfillmentService chỉ chuyển tiếp.
   const events = {} as ShipmentEventService;
   const polling = {} as ShipmentPollingService;
-  return { service: new FulfillmentService(units, shipments, creation, ghn, outbox, events, polling), shipments, ghn, outbox };
+  return { service: new FulfillmentService(units, shipments, creation, ghn, outbox, events, polling, wardMappings), shipments, ghn, outbox };
 }
 
 const { service } = createService();

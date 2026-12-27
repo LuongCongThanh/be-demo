@@ -23,6 +23,8 @@ const STAFF_DENIED_BY_MATRIX: ReadonlyArray<[row: string, permission: Permission
   ['Xem audit log back-office', Permission.ADMINISTRATION_AUDIT_LOG_VIEW],
   // Ticket 116 Q7 (CMP-07): lịch sử truy cập dữ liệu cá nhân chỉ Admin đọc.
   ['Xem lịch sử truy cập dữ liệu cá nhân', Permission.ADMINISTRATION_DATA_ACCESS_LOG_VIEW],
+  ['Xem và sửa ánh xạ phường/xã sang GHN', Permission.ADMINISTRATION_GHN_WARD_MAPPING_VIEW],
+  ['Xem và sửa ánh xạ phường/xã sang GHN', Permission.ADMINISTRATION_GHN_WARD_MAPPING_MANAGE],
 ];
 
 /** Quản lý shop xem hàng hoá để vận hành (Tồn kho, đơn hàng), không sửa. */

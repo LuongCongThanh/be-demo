@@ -1,0 +1,140 @@
+{
+  "key": "129-ghn-ward-mapping-admin",
+  "url": "docs/supporting/plan/tasks/todo/129-ghn-ward-mapping-admin.md",
+  "title": "Admin ánh xạ phường/xã sang GHN",
+  "type": "story",
+  "branch": "feature/129-ghn-ward-mapping-admin",
+  "phase": "publish",
+  "mode": "full",
+  "deliveryTarget": "pr",
+  "pushMode": "one-commit",
+  "next": "push, open the PR, closing commit",
+  "gates": {
+    "g1": "2026-12-27",
+    "g2": "2026-12-27"
+  },
+  "bug": null,
+  "slices": [
+    {
+      "id": "S1",
+      "acs": [
+        "AC01"
+      ],
+      "dependsOn": [],
+      "status": "done",
+      "startedAt": "2026-12-27T18:20:47Z",
+      "handoff": "GhnWardMappingRepository (findByWardCodes, addAutomatic, updateAutomatic); GhnClient.listProvinces/listWards trả GhnUnit đang hoạt động; FakeGhnClient.catalogue; npm run ghn:sync-wards = dist/sync-ghn-wards"
+    },
+    {
+      "id": "S2",
+      "acs": [
+        "AC02",
+        "AC03",
+        "AC04"
+      ],
+      "dependsOn": [
+        "S1"
+      ],
+      "status": "done",
+      "startedAt": "2026-12-27T18:24:13Z",
+      "handoff": "FulfillmentService.listWardMappings/getWardMapping/findGhnWardTarget/confirmWardMapping; Cờ details.reason=ghn_ward_unmapped (GHN_WARD_UNMAPPED); route ở checkout/admin; createTestApp({ ghn })"
+    }
+  ],
+  "blocked": [],
+  "sources": {
+    "apiContract": null,
+    "ticket": {
+      "kind": "markdown",
+      "url": "docs/supporting/plan/tasks/todo/129-ghn-ward-mapping-admin.md",
+      "ref": "docs/supporting/plan/tasks/todo/129-ghn-ward-mapping-admin.md",
+      "version": "9237ea08bd49",
+      "snapshot": ".delivery/129-ghn-ward-mapping-admin/sources/ticket.md",
+      "sha256": "9237ea08bd49c06d75d9842bb9230f61d9539b2d3274bbeffe6b0139940fa875",
+      "fetchedAt": "2026-12-27T18:19:49Z"
+    }
+  },
+  "sinceRef": null,
+  "respecFrom": null,
+  "delta": null,
+  "userRequested": [],
+  "acceptedPreexisting": [],
+  "acceptedRedTests": [],
+  "notes": {
+    "openPr": "gh pr list is refused by the auto-dev broker, so open PRs of ticket 129 could not be listed (overlay rule)",
+    "Q2": "US-1004 names the flag ghn_ward_unmapped; the enum has only shipment_creation_failed (11-database §4.6, ticket). GHN has no code for an unknown ward name, so the reason is set only when the ward has no mapping and GHN answered 400 with a code that is not about phone, shop or fee",
+    "Q5": "business/02 §3.2 gives the row to Admin only; every back-office area has a VIEW/MANAGE pair",
+    "Q6": "FulfillmentModule is imported by the worker; a guarded admin route there would pull AuthModule into it, and fulfillment may not call checkout",
+    "review": "Review chạy ở phiên chính (main): môi trường không cho tạo sub-agent khi người dùng không yêu cầu"
+  },
+  "commits": [
+    {
+      "sha": "8abe86e1c67854da84872715cbd9f67a7e2333c7",
+      "date": "2026-12-28T01:38:36+07:00"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "01a2b8b8-71c8-71b5-bfad-7c9a1e9be9a8",
+      "agent": "claude",
+      "since": "2026-12-27T18:19:49.874Z"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "spec",
+      "to": "plan",
+      "at": "2026-12-27T18:19:49.874Z"
+    },
+    {
+      "from": "plan",
+      "to": "g1",
+      "at": "2026-12-27T18:20:38.754Z"
+    },
+    {
+      "from": "g1",
+      "to": "code",
+      "at": "2026-12-27T18:20:47.656Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-27T18:32:10.647Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-27T18:33:28.583Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-27T18:38:35.815Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-27T18:38:35.888Z"
+    },
+    {
+      "from": "ship",
+      "to": "publish",
+      "at": "2026-12-27T18:38:44.923Z"
+    }
+  ],
+  "lastTransition": {
+    "from": "ship",
+    "to": "publish",
+    "at": "2026-12-27T18:38:44.923Z",
+    "reason": "current ticket commit created"
+  },
+  "currentSlice": "S2",
+  "deliveryMetrics": {
+    "workers": 0,
+    "reviewFindings": 4,
+    "fixRounds": 0,
+    "firstPass": true
+  },
+  "shipStart": 0,
+  "shipBase": "f60620e07805e4bde48f2b3305e48ae9c23a3a39",
+  "retroFile": "docs/supporting/reports/retro/tickets/2026-12-28-129-ghn-ward-mapping-admin.md"
+}

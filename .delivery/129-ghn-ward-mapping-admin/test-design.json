@@ -1,0 +1,187 @@
+{
+  "acs": [
+    {
+      "id": "AC01",
+      "traits": [
+        "business-rule",
+        "validation"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "same name in another case or tone-mark position",
+            "full name listed in extension_names",
+            "automatic row whose GHN unit changed"
+          ],
+          "invalid": [
+            "no GHN unit with the name",
+            "two GHN units with the name",
+            "disabled GHN unit",
+            "row confirmed by the Admin",
+            "province absent at GHN"
+          ]
+        }
+      },
+      "cases": [
+        "a ward maps to exactly one active GHN unit with the same name, otherwise it stays unmapped",
+        "the GHN catalogue is read in pages of 200 and data null is empty",
+        "TC-SHP-033: ghn_ward_mappings has its columns, foreign keys and positive id checks",
+        "TC-SHP-034: the sync stores matches, a second run changes nothing and an Admin row is kept"
+      ]
+    },
+    {
+      "id": "AC02",
+      "traits": [
+        "validation",
+        "endpoint-change",
+        "business-rule"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "GHN ward id of the given GHN province"
+          ],
+          "invalid": [
+            "GHN province id unknown",
+            "GHN ward id not in the province",
+            "ids missing or not positive integers",
+            "ward code not in the catalogue",
+            "GHN unavailable"
+          ]
+        }
+      },
+      "cases": [
+        "wards with flagged orders come first, then by ward code",
+        "TC-SHP-035: the unmapped list shows the ward with its number of flagged orders",
+        "TC-SHP-036: saving a mapping stores the GHN names and removes the ward from the unmapped list",
+        "TC-SHP-037: invalid ids answer 400 and an unknown ward 404",
+        "TC-SHP-038: GHN unavailable answers 503 and stores nothing"
+      ]
+    },
+    {
+      "id": "AC03",
+      "traits": [
+        "business-rule",
+        "multi-condition",
+        "workflow"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "decision-table",
+        "state-transition"
+      ],
+      "techniqueChecks": {
+        "decision-table": {
+          "conditions": [
+            "mapped",
+            "ghnAnswer"
+          ],
+          "rules": [
+            {
+              "when": {
+                "mapped": false,
+                "ghnAnswer": "400 maybe address"
+              },
+              "outcome": "flag with reason ghn_ward_unmapped"
+            },
+            {
+              "when": {
+                "mapped": false,
+                "ghnAnswer": "400 phone, shop or fee"
+              },
+              "outcome": "flag without reason"
+            },
+            {
+              "when": {
+                "mapped": true,
+                "ghnAnswer": "400 maybe address"
+              },
+              "outcome": "flag without reason"
+            },
+            {
+              "when": {
+                "mapped": true,
+                "ghnAnswer": "created"
+              },
+              "outcome": "shipment created with the GHN names"
+            },
+            {
+              "when": {
+                "mapped": false,
+                "ghnAnswer": "created"
+              },
+              "outcome": "shipment created with the catalogue names"
+            }
+          ]
+        },
+        "state-transition": {
+          "valid": [
+            {
+              "from": "CREATION_FAILED",
+              "event": "hand over after mapping",
+              "to": "CREATED",
+              "outcome": "order ships"
+            }
+          ],
+          "invalid": [
+            {
+              "from": "CREATION_FAILED",
+              "event": "mapping saved only",
+              "outcome": "order stays PACKING with its flag"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "TC-SHP-039: a flagged order ships after the Admin maps its ward and Staff hands it over again; verified_by and the audit log name the Admin"
+      ]
+    },
+    {
+      "id": "AC04",
+      "traits": [
+        "validation",
+        "endpoint-change"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "ADMIN"
+          ],
+          "invalid": [
+            "no token",
+            "STAFF",
+            "CUSTOMER"
+          ]
+        }
+      },
+      "cases": [
+        "STAFF lacks both permissions and ADMIN has them",
+        "TC-SHP-040: no token answers 401, STAFF and CUSTOMER 403 on both routes and nothing is stored"
+      ]
+    }
+  ]
+}

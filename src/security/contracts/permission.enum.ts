@@ -41,6 +41,9 @@ export enum Permission {
   // Administration — Cấu hình vận hành (admin/settings) và lịch sử sửa; chỉ Admin (Ticket 89)
   ADMINISTRATION_SETTINGS_VIEW = 'ADMINISTRATION_SETTINGS_VIEW',
   ADMINISTRATION_SETTINGS_MANAGE = 'ADMINISTRATION_SETTINGS_MANAGE',
+  // Administration — ánh xạ phường/xã sang GHN (admin/ghn-ward-mappings); chỉ Admin (Ticket 129)
+  ADMINISTRATION_GHN_WARD_MAPPING_VIEW = 'ADMINISTRATION_GHN_WARD_MAPPING_VIEW',
+  ADMINISTRATION_GHN_WARD_MAPPING_MANAGE = 'ADMINISTRATION_GHN_WARD_MAPPING_MANAGE',
   // Administration — audit log back-office (admin/audit-logs); chỉ Admin (Ticket 89 Q2)
   ADMINISTRATION_AUDIT_LOG_VIEW = 'ADMINISTRATION_AUDIT_LOG_VIEW',
   // Administration — lịch sử truy cập dữ liệu cá nhân (admin/data-access-logs); chỉ Admin (Ticket 116 Q7)

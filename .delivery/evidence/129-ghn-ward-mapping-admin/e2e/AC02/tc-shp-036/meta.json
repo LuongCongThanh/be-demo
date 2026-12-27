@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "TC-SHP-036",
+  "title": "US-1004: a confirmed mapping keeps the GHN names, the Admin and an audit entry, and the ward leaves the unmapped list [TC-SHP-036]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-27T18:33:23.355Z"
+}
