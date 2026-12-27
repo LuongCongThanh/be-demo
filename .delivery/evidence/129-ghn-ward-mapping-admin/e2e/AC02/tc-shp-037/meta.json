@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "TC-SHP-037",
+  "title": "US-1004: ids GHN does not have are 400 invalid_ghn_ward, malformed input is 400, an unknown ward is 404 [TC-SHP-037]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-27T18:33:23.355Z"
+}

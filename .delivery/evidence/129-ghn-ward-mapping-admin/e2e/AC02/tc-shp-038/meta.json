@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "TC-SHP-038",
+  "title": "US-1004: when GHN is denied the mapping cannot be checked: 503, nothing saved [TC-SHP-038]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-27T18:33:23.355Z"
+}

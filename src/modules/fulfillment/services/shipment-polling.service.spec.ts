@@ -9,6 +9,7 @@ import { ShipmentPollingService } from '#src/modules/fulfillment/services/shipme
 import { FakeGhnClient } from '#src/modules/fulfillment/testing/fake-ghn-client.js';
 import { InMemoryAdministrativeUnitRepository } from '#src/modules/fulfillment/testing/in-memory-administrative-unit.repository.js';
 import { InMemoryShipmentEventRepository } from '#src/modules/fulfillment/testing/in-memory-shipment-event.repository.js';
+import { InMemoryGhnWardMappingRepository } from '#src/modules/fulfillment/testing/in-memory-ghn-ward-mapping.repository.js';
 import { InMemoryShipmentRepository } from '#src/modules/fulfillment/testing/in-memory-shipment.repository.js';
 import { RecordingOutbox } from '#src/modules/fulfillment/testing/recording-outbox.js';
 
@@ -31,7 +32,14 @@ function setup() {
   const runner = new InlineTransactionRunner();
   const orderOf = (shipmentId: string) => [...shipments.rows.values()].find((row) => row.id === shipmentId)!.orderId;
   const events = new InMemoryShipmentEventRepository(orderOf, () => clock.now());
-  const creation = new ShipmentCreationService(shipments, new InMemoryAdministrativeUnitRepository([], []), ghn, outbox, runner);
+  const creation = new ShipmentCreationService(
+    shipments,
+    new InMemoryAdministrativeUnitRepository([], []),
+    new InMemoryGhnWardMappingRepository(),
+    ghn,
+    outbox,
+    runner,
+  );
   const service = new ShipmentPollingService(shipments, ghn, new ShipmentEventService(shipments, events, runner, clock), creation, clock);
   const add = (orderId: string, status: ShipmentStatus, ghnOrderCode: string | null, updatedAt = NOW) =>
     shipments.rows.set(orderId, {

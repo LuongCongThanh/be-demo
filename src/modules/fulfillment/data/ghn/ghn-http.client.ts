@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import ms from 'ms';
 import { UnavailableError } from '#src/common/errors/business-errors.js';
+import type { GhnUnit } from '#src/modules/fulfillment/models/ghn-ward-mapping.model.js';
 import {
   GhnAccessDeniedError,
   GhnClient,
@@ -14,13 +15,21 @@ const CREATE_PATH = '/shiip/public-api/v2/shipping-order/create';
 const CANCEL_PATH = '/shiip/public-api/v2/switch-status/cancel';
 const DETAIL_PATH = '/shiip/public-api/v2/shipping-order/detail';
 const DETAIL_BY_CLIENT_CODE_PATH = '/shiip/public-api/v2/shipping-order/detail-by-client-code';
+const PROVINCES_PATH = '/shiip/public-api/v3/master-data/province/all';
+const WARDS_PATH = '/shiip/public-api/v3/master-data/ward/all-by-province-id';
+/** GHN trả tối đa 200 dòng mỗi lần; tỉnh lớn nhất có 168 phường (tài liệu GHN, 12/2026). */
+const CATALOGUE_PAGE = 200;
+const MAX_CATALOGUE_PAGES = 10;
+const GHN_UNIT_ACTIVE = 1;
 const DEFAULT_URL = 'https://dev-online-gateway.ghn.vn';
 const DEFAULT_TIMEOUT = '10s';
 const DEFAULT_REQUIRED_NOTE = 'CHOXEMHANGKHONGTHU';
 /** Shop trả phí ship cho GHN; người nhận chỉ trả `cod_amount` (BR-SHP-07). */
 const SHOP_PAYS = 1;
+/** `code_message` của API tạo đơn chắc chắn không do địa chỉ (tài liệu GHN, Create Order → Error Codes). */
+const NOT_ADDRESS_CODES = new Set(['PHONE_INVALID', 'CLIENT_NOT_OWNER_OF_SHOP', 'SERVICE_NOT_FOUND_CONFIG_FEE']);
 
-type GhnAnswer = { kind: 'ok'; data: unknown } | { kind: 'rejected'; reason: string; status: number | null };
+type GhnAnswer = { kind: 'ok'; data: unknown } | { kind: 'rejected'; reason: string; status: number | null; code: string | null };
 
 /** Adapter HTTP của API GHN (`sources/research.md`): header `Token`, `ShopId`; địa chỉ 2 cấp. */
 @Injectable()
@@ -47,7 +56,10 @@ export class GhnHttpClient extends GhnClient {
       cod_amount: request.codAmount,
       items: request.items,
     });
-    if (answer.kind === 'rejected') return { ok: false, rejected: answer.reason };
+    if (answer.kind === 'rejected') {
+      const mayBeAddress = answer.status === 400 && !NOT_ADDRESS_CODES.has(answer.code ?? '');
+      return { ok: false, rejected: answer.reason, mayBeAddress };
+    }
     const data = isRecord(answer.data) ? answer.data : {};
     if (typeof data.order_code !== 'string' || data.order_code === '') throw new UnavailableError('GHN returned no order code');
     return { ok: true, orderCode: data.order_code, totalFee: typeof data.total_fee === 'number' ? data.total_fee : null };
@@ -66,6 +78,27 @@ export class GhnHttpClient extends GhnClient {
 
   findOrderByClientCode(clientOrderCode: string): Promise<GhnOrderLookup> {
     return this.lookUp(`${DETAIL_BY_CLIENT_CODE_PATH}?client_order_code=${encodeURIComponent(clientOrderCode)}`);
+  }
+
+  listProvinces(): Promise<GhnUnit[]> {
+    return this.listUnits(`${PROVINCES_PATH}?`);
+  }
+
+  listWards(ghnProvinceId: number): Promise<GhnUnit[]> {
+    return this.listUnits(`${WARDS_PATH}?province_id=${ghnProvinceId}&`);
+  }
+
+  /** Đọc hết các trang của một danh mục; `data: null` (tỉnh lạ) là danh sách rỗng. */
+  private async listUnits(pathWithQuery: string): Promise<GhnUnit[]> {
+    const units: GhnUnit[] = [];
+    for (let page = 0; page < MAX_CATALOGUE_PAGES; page += 1) {
+      const answer = await this.send('GET', `${pathWithQuery}offset=${page * CATALOGUE_PAGE}&limit=${CATALOGUE_PAGE}`);
+      if (answer.kind === 'rejected') throw new GhnAccessDeniedError(answer.reason);
+      const rows = Array.isArray(answer.data) ? answer.data : [];
+      units.push(...rows.filter((row) => isRecord(row) && row.status === GHN_UNIT_ACTIVE).map(toGhnUnit));
+      if (rows.length < CATALOGUE_PAGE) return units;
+    }
+    throw new UnavailableError('GHN catalogue does not end');
   }
 
   /** 400 = GHN không có đơn cho shop (trang Order Info); 4xx khác hay thiếu cấu hình = bị từ chối quyền. */
@@ -92,7 +125,7 @@ export class GhnHttpClient extends GhnClient {
     const shopId = this.config.get<string>('GHN_SHOP_ID')?.trim();
     if (!token || !shopId) {
       this.logger.error(`GHN configuration: ${token ? 'GHN_SHOP_ID' : 'GHN_TOKEN'} is missing`);
-      return { kind: 'rejected', reason: 'GHN is not configured', status: null };
+      return { kind: 'rejected', reason: 'GHN is not configured', status: null, code: null };
     }
     const base = this.config.get<string>('GHN_API_URL')?.trim() || DEFAULT_URL;
     let response: Response;
@@ -108,7 +141,10 @@ export class GhnHttpClient extends GhnClient {
     }
     const parsed: unknown = await response.json().catch(() => null);
     if (response.ok && isRecord(parsed)) return { kind: 'ok', data: parsed.data };
-    if (isDefinitive(response.status)) return { kind: 'rejected', reason: rejectionOf(parsed, response.status), status: response.status };
+    if (isDefinitive(response.status)) {
+      const code = isRecord(parsed) && typeof parsed.code_message === 'string' ? parsed.code_message : null;
+      return { kind: 'rejected', reason: rejectionOf(parsed, response.status), status: response.status, code };
+    }
     throw new UnavailableError(`GHN returned HTTP ${response.status}`);
   }
 
@@ -129,6 +165,12 @@ function rejectionOf(body: unknown, status: number): string {
   const code = typeof body.code_message === 'string' ? body.code_message : `HTTP ${status}`;
   const message = typeof body.message === 'string' ? body.message : 'rejected';
   return `${code}: ${message}`;
+}
+
+function toGhnUnit(row: Record<string, unknown>): GhnUnit {
+  if (!Number.isInteger(row._id) || typeof row.name !== 'string') throw new UnavailableError('GHN returned a unit without id or name');
+  const aliases = Array.isArray(row.extension_names) ? row.extension_names.filter((alias) => typeof alias === 'string') : [];
+  return { id: row._id as number, name: row.name, aliases };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

@@ -55,6 +55,7 @@ model User {
   dataAccessesAbout    DataAccessLog[]       @relation("DataAccessLogSubject")
   orderFlagsResolved   OrderFlag[]
   shipmentsHandedOver  Shipment[]
+  ghnWardsVerified     GhnWardMapping[]
 
   @@map("users")
 }

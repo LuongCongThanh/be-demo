@@ -428,8 +428,8 @@ Luồng và sơ đồ của epic này: [07-identity-access.md](./07-identity-acc
 
 ### US-1004 · Ánh xạ phường/xã sang GHN · P1
 
-- AC1: Admin xem danh sách phường/xã chưa có ánh xạ sang GHN, kèm số đơn đang có Cờ cần xử lý `ghn_ward_unmapped`.
-- AC2: Admin chọn ID tỉnh, quận, phường của GHN cho một phường/xã; lưu xong thì Quản lý shop bàn giao các đơn đó như bình thường rồi gỡ cờ.
+- AC1: Admin xem danh sách phường/xã chưa có ánh xạ sang GHN, kèm số đơn đang có Cờ cần xử lý `shipment_creation_failed` do phường chưa ánh xạ (`details.reason = ghn_ward_unmapped`).
+- AC2: Admin chọn ID tỉnh và phường của GHN (địa chỉ 2 cấp, không có quận) cho một phường/xã; lưu xong thì Quản lý shop bàn giao các đơn đó như bình thường rồi gỡ cờ.
 - AC3: Story này có thể bỏ nếu kiểm tra cho thấy API GHN đã dùng địa chỉ 2 cấp (xem [fulfillment.md](../architecture/modules/fulfillment.md#102-địa-chỉ-2-cấp-và-ánh-xạ-sang-ghn) mục 10.2).
 
 ---

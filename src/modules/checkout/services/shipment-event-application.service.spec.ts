@@ -53,6 +53,9 @@ class FakeFlags extends OrderFlagRepository {
   async hasOpen(orderId: string, type: OrderFlagType): Promise<boolean> {
     return this.flags.some((flag) => flag.orderId === orderId && flag.type === type);
   }
+  countOpenByWard(): Promise<Map<string, number>> {
+    throw new Error('not used');
+  }
 }
 
 class InlineTransactionRunner extends TransactionRunner {

@@ -66,6 +66,8 @@ Cùng một image NestJS, chạy hai vai trò:
 - **api**: HTTP stateless, nhiều replica.
 - **worker**: outbox dispatcher, consumer BullMQ, job định kỳ ([04](04-data-flows.md)). Scale riêng với API. Entrypoint `dist/worker.js` (`npm run start:worker`; local `npm run start:worker:dev`); image chạy API mặc định, worker đổi lệnh thành `node dist/worker.js`. Nhiều worker chạy song song an toàn: dispatcher khoá dòng bằng `SKIP LOCKED`, job lặp lại chỉ có một lịch.
 
+Lệnh chạy một lần, cùng image: `node dist/sync-ghn-wards.js` (`npm run ghn:sync-wards`) đồng bộ ánh xạ phường/xã sang GHN; chạy tay sau lần triển khai đầu và khi danh mục đổi ([fulfillment.md §10.2](modules/fulfillment.md#102-địa-chỉ-2-cấp-và-ánh-xạ-sang-ghn)).
+
 Phụ thuộc: PostgreSQL (nguồn dữ liệu duy nhất), Redis (queue, rate limit, cache), object storage tương thích S3 (ảnh Sản phẩm).
 
 ## 7. Môi trường phát triển (Docker Compose)

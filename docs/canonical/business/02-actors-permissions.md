@@ -77,7 +77,7 @@ Cột Khách hàng là Khách hàng Hoạt động đang đăng nhập.
 | Tạo, sửa, vô hiệu Voucher                                                                                                    | —            | ✅    |
 | Mời, gửi lại Lời mời, sửa họ tên và email, vô hiệu hoá và bật lại Tài khoản Quản lý shop                                     | —            | ✅    |
 | Cấu hình vận hành: Phí ship dự phòng, Ngưỡng miễn phí ship, Hạn mức COD (thời gian Giữ hàng là cố định, không cấu hình)      | —            | ✅    |
-| Sửa ánh xạ phường/xã sang GHN                                                                                                | —            | ✅    |
+| Xem và sửa ánh xạ phường/xã sang GHN (US-1004, Quyền `ADMINISTRATION_GHN_WARD_MAPPING_*`)                                    | —            | ✅    |
 | Xem lịch sử truy cập dữ liệu cá nhân (US-1102, CMP-07, Quyền `ADMINISTRATION_DATA_ACCESS_LOG_VIEW`)                          | —            | ✅    |
 | Xem báo cáo Doanh thu, xuất danh sách đơn đã thu tiền cho kế toán                                                            | —            | ✅    |
 

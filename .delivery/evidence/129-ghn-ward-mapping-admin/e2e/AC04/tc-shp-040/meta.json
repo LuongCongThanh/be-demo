@@ -1,0 +1,11 @@
+{
+  "ac": "AC04",
+  "test": "TC-SHP-040",
+  "title": "US-1004: only the Admin may read or change mappings [TC-SHP-040]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2026-12-27T18:33:23.355Z"
+}

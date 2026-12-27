@@ -63,7 +63,26 @@ describe('GhnHttpClient.createOrder', () => {
   it('BR-SHP-05: a GHN 400 is a definitive rejection carrying its code_message', async () => {
     answer(400, { code: 400, message: 'Số điện thoại không hợp lệ', code_message: 'PHONE_INVALID' });
 
-    await expect(client().createOrder(REQUEST)).resolves.toEqual({ ok: false, rejected: 'PHONE_INVALID: Số điện thoại không hợp lệ' });
+    await expect(client().createOrder(REQUEST)).resolves.toEqual({
+      ok: false,
+      rejected: 'PHONE_INVALID: Số điện thoại không hợp lệ',
+      mayBeAddress: false,
+    });
+  });
+
+  it.each([
+    [400, 'USER_ERR_COMMON', true],
+    [400, 'ROUTE_NOT_FOUND_SERVICE', true],
+    [400, undefined, true],
+    [400, 'PHONE_INVALID', false],
+    [400, 'CLIENT_NOT_OWNER_OF_SHOP', false],
+    [400, 'SERVICE_NOT_FOUND_CONFIG_FEE', false],
+    [401, undefined, false],
+    [403, undefined, false],
+  ])('US-1004: HTTP %i with code %s may be about the address: %s', async (status, codeMessage, mayBeAddress) => {
+    answer(status, { code: status, message: 'sai', code_message: codeMessage });
+
+    await expect(client().createOrder(REQUEST)).resolves.toMatchObject({ ok: false, mayBeAddress });
   });
 
   it.each([408, 429, 500, 503])('BR-SHP-05: HTTP %i leaves the outcome unknown', async (status) => {
@@ -87,7 +106,11 @@ describe('GhnHttpClient.createOrder', () => {
   it('BR-SHP-05: a missing token is rejected without calling GHN, so the order gets a flag', async () => {
     const fetchMock = answer(200, {});
 
-    await expect(client({ GHN_SHOP_ID: '885' }).createOrder(REQUEST)).resolves.toEqual({ ok: false, rejected: 'GHN is not configured' });
+    await expect(client({ GHN_SHOP_ID: '885' }).createOrder(REQUEST)).resolves.toEqual({
+      ok: false,
+      rejected: 'GHN is not configured',
+      mayBeAddress: false,
+    });
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
@@ -157,5 +180,47 @@ describe('GhnHttpClient.findOrder / findOrderByClientCode', () => {
     arrange();
 
     await expect(client().findOrder('LBK6YU')).rejects.toBeInstanceOf(UnavailableError);
+  });
+});
+
+describe('GhnHttpClient catalogue', () => {
+  const row = (id: number, name: string, status = 1) => ({ _id: id, name, extension_names: [name.toLowerCase()], type: 'ward', status });
+
+  it('US-1004: reads the 2-level provinces and keeps only active units, with their exact names', async () => {
+    const fetchMock = answer(200, { code: 200, data: [row(1000001, 'Hồ Chí Minh'), row(1000002, 'Tỉnh Cũ', 2), row(1000003, 'Đã Xoá', 10)] });
+
+    await expect(client().listProvinces()).resolves.toEqual([{ id: 1000001, name: 'Hồ Chí Minh', aliases: ['hồ chí minh'] }]);
+
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe('https://ghn.test/shiip/public-api/v3/master-data/province/all?offset=0&limit=200');
+    expect(init.headers).toMatchObject({ Token: 'token-1', ShopId: '885' });
+  });
+
+  it('US-1004: reads the next page of wards after a full page of 200', async () => {
+    const pages = [Array.from({ length: 200 }, (_, n) => row(n + 1, `Phường ${n + 1}`)), [row(201, 'Phường 201')]];
+    const fetchMock = vi.fn().mockImplementation(() => Promise.resolve(new Response(JSON.stringify({ code: 200, data: pages.shift() }))));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(client().listWards(1000001)).resolves.toHaveLength(201);
+
+    expect(fetchMock.mock.calls.map(([url]) => String(url).split('?')[1])).toEqual([
+      'province_id=1000001&offset=0&limit=200',
+      'province_id=1000001&offset=200&limit=200',
+    ]);
+  });
+
+  it('US-1004: an unknown province answers data null, which is an empty list', async () => {
+    answer(200, { code: 200, message: 'Success', data: null });
+
+    await expect(client().listWards(1)).resolves.toEqual([]);
+  });
+
+  it('US-1004: a refused token is access denied; a server error or a unit without id is unavailable', async () => {
+    answer(401, { code: 401, message: 'Authorization header is required!' });
+    await expect(client().listProvinces()).rejects.toBeInstanceOf(GhnAccessDeniedError);
+    answer(500, {});
+    await expect(client().listProvinces()).rejects.toBeInstanceOf(UnavailableError);
+    answer(200, { code: 200, data: [{ name: 'Phường A', status: 1 }] });
+    await expect(client().listWards(1)).rejects.toBeInstanceOf(UnavailableError);
   });
 });

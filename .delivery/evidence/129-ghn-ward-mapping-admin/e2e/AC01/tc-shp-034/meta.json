@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "TC-SHP-034",
+  "title": "US-1004: stores the wards GHN has under the same name, repeats without change and never touches an Admin mapping [TC-SHP-034]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.2,
+  "files": [],
+  "collectedAt": "2026-12-27T18:33:23.355Z"
+}

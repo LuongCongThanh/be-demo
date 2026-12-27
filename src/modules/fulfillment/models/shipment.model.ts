@@ -58,9 +58,11 @@ export interface ShipmentOrder {
 /**
  * Kết quả tạo Vận đơn. `created`: đã có ở GHN (cả khi lần chạy trước đã tạo). `failed`: GHN từ chối hẳn; Vận đơn vẫn
  * chờ tạo tới khi caller gọi `recordCreationFailure` cùng giao dịch với Cờ, nên chạy lại giữa chừng không mất Cờ.
+ * `wardUnmapped`: phường chưa ánh xạ sang GHN và lỗi có thể do tên địa chỉ, nên Admin cần ánh xạ (US-1004).
  * `skipped`: Vận đơn không còn chờ tạo (đã thất bại hoặc đã huỷ trước đó), không gọi GHN.
  */
-export type ShipmentCreation = { outcome: 'created'; ghnOrderCode: string } | { outcome: 'failed'; error: string } | { outcome: 'skipped' };
+export type ShipmentCreation =
+  { outcome: 'created'; ghnOrderCode: string } | { outcome: 'failed'; error: string; wardUnmapped?: true } | { outcome: 'skipped' };
 
 /** GHN: gói từ 20 kg dùng dịch vụ hàng nặng (`service_type_id` 5), dưới 20 kg dùng hàng nhẹ (2). */
 export const HEAVY_PARCEL_GRAMS = 20_000;

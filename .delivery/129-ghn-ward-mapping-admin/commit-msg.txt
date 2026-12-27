@@ -1,0 +1,15 @@
+feat(fulfillment): map wards to GHN wards for the Admin and the hand-over (129)
+
+- Add ghn_ward_mappings: the GHN 2-level province and ward id and name of a ward, and the Admin
+  who confirmed it [AC01, AC03]
+- Add npm run ghn:sync-wards: matches wards by name with the GHN v3 catalogue, keeps mappings the
+  Admin confirmed and prints unmatched wards with the unused GHN wards of the province [AC01]
+- Add GET /admin/ghn-ward-mappings (unmapped=true) with the orders each missing mapping blocks,
+  and PUT /admin/ghn-ward-mappings/:wardCode, checked against GHN and audited [AC02]
+- Create shipments with the GHN names of a mapped ward; a GHN 400 that may be about the address of
+  an unmapped ward adds reason ghn_ward_unmapped to the shipment_creation_failed flag, so the
+  order can be handed over again after mapping [AC03]
+- Two new permissions, ADMINISTRATION_GHN_WARD_MAPPING_VIEW and _MANAGE, for the Admin only [AC04]
+- Tests: unit (matching, sync, services, adapters, permissions), e2e TC-SHP-033..040
+- Docs: fulfillment, ordering, API, auth, database, configuration, operations, US-1004; OpenAPI;
+  spec, plan, report, state, evidence

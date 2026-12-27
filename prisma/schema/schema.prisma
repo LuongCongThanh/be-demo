@@ -801,8 +801,27 @@ model Ward {
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  province Province @relation(fields: [provinceCode], references: [code], onDelete: Restrict)
+  province   Province        @relation(fields: [provinceCode], references: [code], onDelete: Restrict)
+  ghnMapping GhnWardMapping?
 
   @@index([provinceCode])
   @@map("wards")
+}
+
+/// Phường/xã của danh mục → ID và tên 2 cấp của GHN (US-1004, Ticket 129). `verifiedById` null: lệnh đồng bộ khớp theo tên.
+model GhnWardMapping {
+  wardCode        String   @id @map("ward_code")
+  ghnProvinceId   Int      @map("ghn_province_id")
+  ghnProvinceName String   @map("ghn_province_name")
+  ghnWardId       Int      @map("ghn_ward_id")
+  ghnWardName     String   @map("ghn_ward_name")
+  verifiedById    String?  @map("verified_by") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  ward       Ward  @relation(fields: [wardCode], references: [code], onDelete: Restrict)
+  verifiedBy User? @relation(fields: [verifiedById], references: [id], onDelete: Restrict)
+
+  @@index([verifiedById])
+  @@map("ghn_ward_mappings")
 }

@@ -1303,6 +1303,25 @@
         ],
         "type": "object"
       },
+      "ConfirmGhnWardMappingDto": {
+        "properties": {
+          "ghnProvinceId": {
+            "description": "GHN province id (_id of the GHN v3 province catalogue)",
+            "example": 1000001,
+            "type": "number"
+          },
+          "ghnWardId": {
+            "description": "GHN ward id (_id of the GHN v3 ward catalogue), in that province",
+            "example": 1003646,
+            "type": "number"
+          }
+        },
+        "required": [
+          "ghnProvinceId",
+          "ghnWardId"
+        ],
+        "type": "object"
+      },
       "CreateCategoryDto": {
         "properties": {
           "description": {
@@ -2135,6 +2154,7 @@
               "invalid_transition",
               "invalid_province",
               "invalid_ward",
+              "invalid_ghn_ward",
               "shipment_in_progress",
               "shipment_creation_pending"
             ],
@@ -2312,6 +2332,85 @@
           "UNISEX"
         ],
         "type": "string"
+      },
+      "GhnWardMappingDto": {
+        "properties": {
+          "flaggedOrderCount": {
+            "description": "Orders with an open shipment_creation_failed flag because the ward had no mapping",
+            "example": 3,
+            "type": "number"
+          },
+          "mapping": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GhnWardTargetDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "provinceCode": {
+            "example": "79",
+            "type": "string"
+          },
+          "provinceName": {
+            "example": "Thành phố Hồ Chí Minh",
+            "type": "string"
+          },
+          "wardCode": {
+            "example": "26740",
+            "type": "string"
+          },
+          "wardName": {
+            "example": "Phường Sài Gòn",
+            "type": "string"
+          }
+        },
+        "required": [
+          "wardCode",
+          "wardName",
+          "provinceCode",
+          "provinceName",
+          "flaggedOrderCount",
+          "mapping"
+        ],
+        "type": "object"
+      },
+      "GhnWardTargetDto": {
+        "properties": {
+          "ghnProvinceId": {
+            "example": 1000001,
+            "type": "number"
+          },
+          "ghnProvinceName": {
+            "description": "Exactly as in the GHN catalogue",
+            "example": "Hồ Chí Minh",
+            "type": "string"
+          },
+          "ghnWardId": {
+            "example": 1003646,
+            "type": "number"
+          },
+          "ghnWardName": {
+            "description": "Exactly as in the GHN catalogue",
+            "example": "Phường Vũng Tàu",
+            "type": "string"
+          },
+          "verifiedById": {
+            "description": "Admin who confirmed the mapping; null when the sync matched it by name",
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "ghnProvinceId",
+          "ghnProvinceName",
+          "ghnWardId",
+          "ghnWardName",
+          "verifiedById"
+        ],
+        "type": "object"
       },
       "GhnWebhookAckDto": {
         "properties": {
@@ -2954,6 +3053,24 @@
         ],
         "type": "object"
       },
+      "PaginatedGhnWardMappingsResponseDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/GhnWardMappingDto"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
       "PaginatedInventoryMovementsDto": {
         "properties": {
           "data": {
@@ -3155,6 +3272,8 @@
           "ADMINISTRATION_CUSTOMER_ACCOUNT_MANAGE",
           "ADMINISTRATION_SETTINGS_VIEW",
           "ADMINISTRATION_SETTINGS_MANAGE",
+          "ADMINISTRATION_GHN_WARD_MAPPING_VIEW",
+          "ADMINISTRATION_GHN_WARD_MAPPING_MANAGE",
           "ADMINISTRATION_AUDIT_LOG_VIEW",
           "ADMINISTRATION_DATA_ACCESS_LOG_VIEW"
         ],
@@ -8802,6 +8921,217 @@
         "summary": "Sign a fabric image upload (ADMIN only)",
         "tags": [
           "Admin CMS — Fabrics"
+        ]
+      }
+    },
+    "/api/v1/admin/ghn-ward-mappings": {
+      "get": {
+        "operationId": "AdminGhnWardMappingsController_list_v1",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "example": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "example": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "true: only wards without a GHN mapping; otherwise every active ward",
+            "in": "query",
+            "name": "unmapped",
+            "required": false,
+            "schema": {
+              "enum": [
+                "true",
+                "false"
+              ],
+              "example": "true",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedGhnWardMappingsResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List wards with their GHN mapping and the orders flagged for a missing one, most affected first; unmapped=true for gaps only",
+        "tags": [
+          "Admin CMS — GHN ward mappings"
+        ]
+      }
+    },
+    "/api/v1/admin/ghn-ward-mappings/{wardCode}": {
+      "put": {
+        "operationId": "AdminGhnWardMappingsController_confirm_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "wardCode",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmGhnWardMappingDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GhnWardMappingDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing or invalid ids, or GHN has no such active ward in the province (code invalid_ghn_ward)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Ward not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "GHN is not configured, refused the request or did not answer; nothing is saved"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Map a ward to a GHN ward checked against the GHN catalogue; its flagged orders can then be handed over again",
+        "tags": [
+          "Admin CMS — GHN ward mappings"
         ]
       }
     },
@@ -18119,6 +18449,10 @@
     {
       "description": "Back-office order list and detail, confirm, start packing and cancel COD orders one by one or in bulk (needs OPERATIONS_ORDER_VIEW to read, OPERATIONS_ORDER_MANAGE to change)",
       "name": "Orders"
+    },
+    {
+      "description": "Which GHN ward each ward is, wards still unmapped and the orders they block; every edit audited (needs ADMINISTRATION_GHN_WARD_MAPPING_VIEW to read, ADMINISTRATION_GHN_WARD_MAPPING_MANAGE to change)",
+      "name": "Admin CMS — GHN ward mappings"
     },
     {
       "description": "Back-office stock per Variant, movement ledger, adjustments and stock counts (needs OPERATIONS_INVENTORY_VIEW to read, OPERATIONS_INVENTORY_MANAGE to change)",

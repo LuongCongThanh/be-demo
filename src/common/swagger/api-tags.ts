@@ -89,6 +89,11 @@ export const API_TAGS = {
     description:
       'Back-office order list and detail, confirm, start packing and cancel COD orders one by one or in bulk (needs OPERATIONS_ORDER_VIEW to read, OPERATIONS_ORDER_MANAGE to change)',
   },
+  ADMIN_GHN_WARD_MAPPINGS: {
+    name: 'Admin CMS — GHN ward mappings',
+    description:
+      'Which GHN ward each ward is, wards still unmapped and the orders they block; every edit audited (needs ADMINISTRATION_GHN_WARD_MAPPING_VIEW to read, ADMINISTRATION_GHN_WARD_MAPPING_MANAGE to change)',
+  },
   ADMIN_INVENTORY: {
     name: 'Inventory',
     description:

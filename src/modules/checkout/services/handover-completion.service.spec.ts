@@ -65,6 +65,9 @@ class FakeFlags extends OrderFlagRepository {
   async hasOpen(orderId: string, type: OrderFlagType): Promise<boolean> {
     return this.flags.some((flag) => flag.orderId === orderId && flag.type === type);
   }
+  countOpenByWard(): Promise<Map<string, number>> {
+    throw new Error('not used');
+  }
 }
 
 class FakeConsumers extends OutboxConsumers {
@@ -168,6 +171,20 @@ describe('HandoverCompletionService', () => {
 
     expect(ctx.orders.order?.status).toBe('PACKING');
     expect(ctx.flags.flags).toEqual([{ orderId: 'order-1', type: 'SHIPMENT_CREATION_FAILED', details: { error: 'PHONE_INVALID: sai số' } }]);
+  });
+
+  it('US-1004: the flag of an order whose ward has no GHN mapping says so', async () => {
+    ctx.fulfillment.creation = { outcome: 'failed', error: 'USER_ERR_COMMON: sai địa chỉ', wardUnmapped: true };
+
+    await ctx.handle();
+
+    expect(ctx.flags.flags).toEqual([
+      {
+        orderId: 'order-1',
+        type: 'SHIPMENT_CREATION_FAILED',
+        details: { error: 'USER_ERR_COMMON: sai địa chỉ', reason: 'ghn_ward_unmapped' },
+      },
+    ]);
   });
 
   it('BR-SHP-05: an unanswered GHN call fails the event for a retry without a flag', async () => {
