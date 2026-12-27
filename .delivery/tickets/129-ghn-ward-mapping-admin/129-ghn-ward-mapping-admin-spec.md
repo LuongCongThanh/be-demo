@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [129](../../../docs/supporting/plan/tasks/todo/129-ghn-ward-mapping-admin.md) |
+| Ticket | [129](../../../docs/supporting/plan/tasks/done/129-ghn-ward-mapping-admin.md) |
 | Linked docs | business/03 US-1004; business/02 §3.2; `modules/fulfillment.md` §4, §10.2; `11-database.md` `ghn_ward_mappings`; `sources/research.md` (danh mục GHN v3) |
 | API contract | `docs/openapi/openapi.json` (repo sinh ra) |
 | External status | GHN: API công khai; chưa thử sandbox (không có token) |
