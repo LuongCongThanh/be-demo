@@ -87,3 +87,17 @@ describe('validate() — PII_HMAC_SECRET (Ticket 116)', () => {
     expect(() => validate({ ...base, PII_HMAC_SECRET: raw })).toThrow(/PII_HMAC_SECRET/);
   });
 });
+
+describe('validate() — GHN_PACKAGE_SIZE_CM (Ticket 130)', () => {
+  it.each(['1x1x1', '25x20x8', '200x200x200'])('BR-SHP-01: keeps %s', (raw) => {
+    expect(validate({ ...base, GHN_PACKAGE_SIZE_CM: raw }).GHN_PACKAGE_SIZE_CM).toBe(raw);
+  });
+
+  it.each([undefined, ''])('BR-SHP-01: treats %j as unset so the default size applies', (raw) => {
+    expect(validate({ ...base, GHN_PACKAGE_SIZE_CM: raw }).GHN_PACKAGE_SIZE_CM).toBeUndefined();
+  });
+
+  it.each(['25x20', '25x20x8x1', '25 x 20 x 8', '25x20x0', '25x20x201', '25x20x8.5', 'small'])("BR-SHP-01: rejects '%s'", (raw) => {
+    expect(() => validate({ ...base, GHN_PACKAGE_SIZE_CM: raw })).toThrow(/GHN_PACKAGE_SIZE_CM/);
+  });
+});

@@ -205,6 +205,18 @@ export class EnvironmentVariables {
   @IsString()
   GHN_REQUIRED_NOTE?: string;
 
+  // Ticket 130: hạn chờ riêng của API tính phí ship; Người mua đang chờ nên ngắn hơn GHN_TIMEOUT.
+  @emptyStringToUndefined()
+  @IsOptional()
+  @IsString()
+  GHN_FEE_TIMEOUT?: string;
+
+  // Ticket 130: gói mặc định dài x rộng x cao (cm, 1–200 mỗi cạnh) để GHN tính phí ship (BR-SHP-01).
+  @emptyStringToUndefined()
+  @IsOptional()
+  @Matches(/^([1-9]\d?|1\d\d|200)(x([1-9]\d?|1\d\d|200)){2}$/, { message: 'GHN_PACKAGE_SIZE_CM must be LxWxH in whole cm, each 1 to 200' })
+  GHN_PACKAGE_SIZE_CM?: string;
+
   // Ticket 128: secret trong custom header của callback GHN; thiếu thì mọi callback bị từ chối 401.
   @emptyStringToUndefined()
   @IsOptional()

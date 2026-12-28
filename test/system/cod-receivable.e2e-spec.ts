@@ -29,6 +29,7 @@ describe('COD receivables on PostgreSQL (e2e)', () => {
     try {
       const orderId = { in: (await prisma.order.findMany({ where: { contactPhone: { startsWith: PHONE_PREFIX } } })).map(({ id }) => id) };
       await prisma.codCollection.deleteMany({ where: { orderId } });
+      await prisma.orderFlag.deleteMany({ where: { orderId } });
       await prisma.order.deleteMany({ where: { id: orderId } });
     } finally {
       await app.close();

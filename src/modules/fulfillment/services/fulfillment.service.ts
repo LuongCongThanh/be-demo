@@ -16,11 +16,13 @@ import { GhnWardMappingService, type GhnWardChoice } from '#src/modules/fulfillm
 import { ShipmentCreationService } from '#src/modules/fulfillment/services/shipment-creation.service.js';
 import { ShipmentEventService } from '#src/modules/fulfillment/services/shipment-event.service.js';
 import { ShipmentPollingService, type PollResult, type UnknownCreationResult } from '#src/modules/fulfillment/services/shipment-polling.service.js';
+import { ShippingFeeService } from '#src/modules/fulfillment/services/shipping-fee.service.js';
+import type { ShippingFee, ShippingFeeRequest } from '#src/modules/fulfillment/models/shipping-fee.model.js';
 import type { GhnWardMapping, GhnWardTarget, WardWithMapping } from '#src/modules/fulfillment/models/ghn-ward-mapping.model.js';
 import type { PendingShipmentEvent } from '#src/modules/fulfillment/models/shipment-event.model.js';
 import type { PolledShipment } from '#src/modules/fulfillment/models/shipment-polling.model.js';
 
-export type { GhnWardChoice, PollResult, UnknownCreationResult, WardWithMapping };
+export type { GhnWardChoice, PollResult, ShippingFee, UnknownCreationResult, WardWithMapping };
 /** Vận đơn `creation_unknown` Đối soát trả về; caller chỉ đọc `orderId` và chuyển lại nguyên vẹn. */
 export type UnknownCreation = PolledShipment;
 
@@ -48,6 +50,7 @@ export class FulfillmentService {
     private readonly shipmentEvents: ShipmentEventService,
     private readonly polling: ShipmentPollingService,
     private readonly wardMappings: GhnWardMappingService,
+    private readonly shippingFees: ShippingFeeService,
   ) {}
 
   /**
@@ -63,6 +66,11 @@ export class FulfillmentService {
     if (!ward?.isActive || ward.provinceCode !== provinceCode) {
       throw new InvalidInputError('Ward does not exist, is no longer active or is not in the province', { code: 'invalid_ward' });
     }
+  }
+
+  /** Phí ship GHN, hoặc `fallbackFee` khi không có phí của GHN (BR-SHP-01, 02). Gọi GHN nên caller gọi ngoài giao dịch. */
+  quoteShippingFee(request: ShippingFeeRequest): Promise<ShippingFee> {
+    return this.shippingFees.quote(request);
   }
 
   /**

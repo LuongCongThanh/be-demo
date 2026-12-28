@@ -6,6 +6,7 @@ import { GhnWardMappingService } from '#src/modules/fulfillment/services/ghn-war
 import { ShipmentCreationService } from '#src/modules/fulfillment/services/shipment-creation.service.js';
 import type { ShipmentEventService } from '#src/modules/fulfillment/services/shipment-event.service.js';
 import type { ShipmentPollingService } from '#src/modules/fulfillment/services/shipment-polling.service.js';
+import { ShippingFeeService } from '#src/modules/fulfillment/services/shipping-fee.service.js';
 import { FakeGhnClient } from '#src/modules/fulfillment/testing/fake-ghn-client.js';
 import { InMemoryAdministrativeUnitRepository } from '#src/modules/fulfillment/testing/in-memory-administrative-unit.repository.js';
 import { InMemoryGhnWardMappingRepository } from '#src/modules/fulfillment/testing/in-memory-ghn-ward-mapping.repository.js';
@@ -42,7 +43,8 @@ function createService() {
   // Sự kiện GHN và Đối soát có spec riêng (`shipment-event`, `shipment-polling`); FulfillmentService chỉ chuyển tiếp.
   const events = {} as ShipmentEventService;
   const polling = {} as ShipmentPollingService;
-  return { service: new FulfillmentService(units, shipments, creation, ghn, outbox, events, polling, wardMappings), shipments, ghn, outbox };
+  const fees = new ShippingFeeService(mappings, ghn);
+  return { service: new FulfillmentService(units, shipments, creation, ghn, outbox, events, polling, wardMappings, fees), shipments, ghn, outbox };
 }
 
 const { service } = createService();

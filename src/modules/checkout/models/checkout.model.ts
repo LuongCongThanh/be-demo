@@ -63,7 +63,8 @@ export interface CheckoutCalculation {
   subtotal: number;
   discount: number;
   shippingFee: number;
-  shippingFeeFallback: true;
+  /** Phí ship là Phí ship dự phòng vì không có phí của GHN (BR-SHP-02). */
+  shippingFeeFallback: boolean;
   total: number;
   /** Hạn mức COD lúc tính (Cấu hình vận hành, Ticket 89); thuộc fingerprint. */
   codLimit: number;
@@ -75,6 +76,9 @@ export interface CheckoutQuote {
   id: string;
   userId: string | null;
   input: CheckoutInput;
+  lines: CheckoutLine[];
+  subtotal: number;
+  discount: number;
   fingerprint: string;
   expiresAt: Date;
 }

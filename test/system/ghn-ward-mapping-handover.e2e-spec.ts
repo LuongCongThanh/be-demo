@@ -86,7 +86,11 @@ describe('Hand-over after mapping a ward to GHN (e2e)', () => {
 
     expect(await statusOf(order.id)).toBe('PACKING');
     expect(ghn.createRequests.at(-1)).toMatchObject({ toWardName: 'Phường Sài Gòn', toProvinceName: 'Thành phố Hồ Chí Minh' });
-    const flags = await prisma.orderFlag.findMany({ where: { orderId: order.id }, select: { type: true, details: true, resolvedAt: true } });
+    // Phường chưa ánh xạ nên đơn còn có Cờ `SHIPPING_FEE_FALLBACK` từ lúc đặt.
+    const flags = await prisma.orderFlag.findMany({
+      where: { orderId: order.id, type: { not: 'SHIPPING_FEE_FALLBACK' } },
+      select: { type: true, details: true, resolvedAt: true },
+    });
     expect(flags).toEqual([
       { type: 'SHIPMENT_CREATION_FAILED', details: { error: 'USER_ERR_COMMON: Sai phường/xã', reason: 'ghn_ward_unmapped' }, resolvedAt: null },
     ]);

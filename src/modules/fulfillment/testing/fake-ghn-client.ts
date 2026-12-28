@@ -4,6 +4,8 @@ import {
   GhnAccessDeniedError,
   GhnClient,
   type GhnCreateResult,
+  type GhnFeeRequest,
+  type GhnFeeResult,
   type GhnOrderLookup,
   type GhnOrderRequest,
 } from '#src/modules/fulfillment/services/contracts/ghn-client.port.js';
@@ -15,12 +17,20 @@ import {
 export type FakeGhnAnswer =
   { kind: 'created' } | { kind: 'lost' } | { kind: 'rejected'; message: string; mayBeAddress?: boolean } | { kind: 'unavailable'; message: string };
 
+/** Câu trả lời của fake cho lần hỏi phí tiếp theo. */
+export type FakeGhnFeeAnswer = { kind: 'fee'; fee: number } | { kind: 'rejected'; message: string } | { kind: 'unavailable'; message: string };
+
 /**
  * Fake GHN: idempotent theo `clientOrderCode` như GHN thật (gửi lại trả mã cũ). Ghi lại mọi request để spec kiểm.
  * `answers` dùng lần lượt; hết thì tạo thành công.
  */
 export class FakeGhnClient extends GhnClient {
   readonly createRequests: GhnOrderRequest[] = [];
+  readonly feeRequests: GhnFeeRequest[] = [];
+  /** Dùng lần lượt; hết thì phí là `fee`. */
+  readonly feeAnswers: FakeGhnFeeAnswer[] = [];
+  /** Phí ship VND khi `feeAnswers` rỗng; đổi giá trị để giả GHN đổi phí. */
+  fee = 22_000;
   readonly cancelRequests: string[] = [];
   readonly answers: FakeGhnAnswer[] = [];
   /** Kết quả huỷ trả về; `false` giống Vận đơn GHN đã lấy hàng. */
@@ -51,6 +61,14 @@ export class FakeGhnClient extends GhnClient {
     this.created.set(request.clientOrderCode, orderCode);
     if (answer.kind === 'lost') return Promise.reject(new UnavailableError('GHN is unavailable'));
     return Promise.resolve({ ok: true, orderCode, totalFee: 22_000 });
+  }
+
+  quoteFee(request: GhnFeeRequest): Promise<GhnFeeResult> {
+    this.feeRequests.push(request);
+    const answer = this.feeAnswers.shift() ?? { kind: 'fee', fee: this.fee };
+    if (answer.kind === 'unavailable') return Promise.reject(new UnavailableError(answer.message));
+    if (answer.kind === 'rejected') return Promise.resolve({ ok: false, rejected: answer.message });
+    return Promise.resolve({ ok: true, fee: answer.fee });
   }
 
   cancelOrder(orderCode: string): Promise<boolean> {

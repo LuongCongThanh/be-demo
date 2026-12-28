@@ -700,7 +700,7 @@ Cờ cần xử lý cho Staff.
 | resolved_by            | uuid                                                                                                                | FK → users               |                                                       |
 | created_at, updated_at | timestamptz                                                                                                         | NN                       |                                                       |
 
-Partial IX `(created_at) WHERE resolved_at IS NULL` cho danh sách cần xử lý. `details` không chứa dữ liệu cá nhân: `shipment_creation_failed` ghi `{ error }` (lỗi GHN), thêm `reason: ghn_ward_unmapped` khi có thể do phường chưa ánh xạ (US-1004), `shipment_exception` ghi `{ reason }`.
+Partial IX `(created_at) WHERE resolved_at IS NULL` cho danh sách cần xử lý. `details` không chứa dữ liệu cá nhân: `shipment_creation_failed` ghi `{ error }` (lỗi GHN), thêm `reason: ghn_ward_unmapped` khi có thể do phường chưa ánh xạ (US-1004), `shipment_exception` ghi `{ reason }`, `shipping_fee_fallback` ghi `{ shippingFee }` (VND).
 
 ### 4.7. Payments
 
@@ -1007,7 +1007,7 @@ CMP-07, US-1102. Không ghi khi chỉ mở danh sách đơn. Có từ Ticket 116
 
 #### `settings`
 
-US-1002. Giá trị cấu hình được: hạn mức COD (BR-PAY-06), Phí ship dự phòng, ngưỡng miễn phí ship (BR-SHP-04), kích thước gói mặc định (BR-SHP-01). Các thời hạn cố định (15/10/7 phút, 7 ngày) **không** nằm ở đây (BR-INV-05).
+US-1002. Giá trị cấu hình được: hạn mức COD (BR-PAY-06), Phí ship dự phòng, ngưỡng miễn phí ship (BR-SHP-04). Kích thước gói mặc định (BR-SHP-01) là biến môi trường `GHN_PACKAGE_SIZE_CM` ([12-configuration.md](./12-configuration.md)). Các thời hạn cố định (15/10/7 phút, 7 ngày) **không** nằm ở đây (BR-INV-05).
 
 | Cột        | Kiểu        | Ràng buộc                           | Ghi chú                     |
 | ---------- | ----------- | ----------------------------------- | --------------------------- |
@@ -1016,7 +1016,7 @@ US-1002. Giá trị cấu hình được: hạn mức COD (BR-PAY-06), Phí ship
 | updated_by | uuid        | FK → users (RESTRICT), IX, nullable | `null` cho dòng mặc định    |
 | updated_at | timestamptz | NN                                  | thay đổi ghi `audit_logs`   |
 
-Đã có từ migration `20261222130000_settings` (Ticket 89) với ba key `shipping.fallback_fee`, `shipping.free_threshold`, `cod.max_order_total`; kích thước gói mặc định (BR-SHP-01) chưa có key. Thiếu dòng thì service dùng giá trị mặc định; dòng tạo khi Admin sửa lần đầu.
+Đã có từ migration `20261222130000_settings` (Ticket 89) với ba key `shipping.fallback_fee`, `shipping.free_threshold`, `cod.max_order_total`. Thiếu dòng thì service dùng giá trị mặc định; dòng tạo khi Admin sửa lần đầu.
 
 ---
 

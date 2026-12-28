@@ -87,7 +87,9 @@ describe('GHN reconciliation through the worker (e2e)', () => {
 
   const orderOf = (orderId: string) => prisma.order.findUniqueOrThrow({ where: { id: orderId }, select: { status: true } });
   const shipmentOf = (orderId: string) => prisma.shipment.findUniqueOrThrow({ where: { orderId } });
-  const flagsOf = (orderId: string) => prisma.orderFlag.findMany({ where: { orderId }, select: { type: true, details: true } });
+  /** Cờ do Vận đơn; Tính thử của spec dùng Phí ship dự phòng nên đơn nào cũng có thêm Cờ `SHIPPING_FEE_FALLBACK`. */
+  const flagsOf = (orderId: string) =>
+    prisma.orderFlag.findMany({ where: { orderId, type: { not: 'SHIPPING_FEE_FALLBACK' } }, select: { type: true, details: true } });
 
   it('BR-SHP-06: reconciliation stores the GHN status as an event, the order becomes DELIVERED and the late webhook is a duplicate [TC-SHP-027]', async () => {
     const order = await handedOver();

@@ -1,0 +1,11 @@
+{
+  "ac": "AC04",
+  "test": "TC-SHP-044",
+  "title": "BR-ORD-07: a GHN fee that changed after the quote is 409 and creates nothing; a new quote places [TC-SHP-044]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.3,
+  "files": [],
+  "collectedAt": "2026-12-28T08:22:55.980Z"
+}

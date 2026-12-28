@@ -1,0 +1,15 @@
+feat(fulfillment): charge the live GHN shipping fee at quote and order (130)
+
+- Add FulfillmentService.quoteShippingFee: asks the GHN fee API by GHN ward ID, weight times
+  quantity and the default package size (GHN_PACKAGE_SIZE_CM), within GHN_FEE_TIMEOUT [AC01]
+- GHN down, refusing, slow or not configured, or a ward without a mapping: the fallback fee, a
+  shipping_fee_fallback warning with the reason, and one SHIPPING_FEE_FALLBACK flag written in the
+  transaction that creates the order [AC02]
+- Orders at the free-shipping threshold after the voucher ship free without asking GHN [AC03]
+- Placement asks GHN again before the transaction opens; a fee or fallback mark that differs from
+  the confirmed quote is 409 [AC04]
+- Remove the duplicated GHN block of .env.example, whose URL overrode the right one
+- Tests: unit (adapter, fee service, pricing, checkout, env), e2e TC-SHP-041..045; e2e apps use a
+  fake GHN by default and clean order flags before orders
+- Docs: fulfillment, ordering, database, configuration, operations, ADR 0013; spec, plan, report,
+  state, evidence, retro

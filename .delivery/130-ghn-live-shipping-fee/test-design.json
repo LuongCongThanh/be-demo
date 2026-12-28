@@ -1,0 +1,164 @@
+{
+  "acs": [
+    {
+      "id": "AC01",
+      "traits": [
+        "business-rule",
+        "endpoint-change"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "mapped ward, parcel below 20 kg",
+            "mapped ward, parcel from 20 kg",
+            "configured package size"
+          ],
+          "invalid": [
+            "package size not in LxWxH format",
+            "GHN total missing or not positive"
+          ]
+        }
+      },
+      "cases": [
+        "TC-SHP-041: the quote and the order charge the GHN fee for the ward ID and weight times quantity, without a flag",
+        "GHN gets the documented 2-level address body with the configured package size"
+      ]
+    },
+    {
+      "id": "AC02",
+      "traits": [
+        "business-rule",
+        "endpoint-change"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "decision-table"
+      ],
+      "techniqueChecks": {
+        "decision-table": {
+          "conditions": [
+            "wardMapped",
+            "ghnAnswer"
+          ],
+          "rules": [
+            {
+              "when": {
+                "wardMapped": true,
+                "ghnAnswer": "fee"
+              },
+              "outcome": "GHN fee, no flag"
+            },
+            {
+              "when": {
+                "wardMapped": true,
+                "ghnAnswer": "unavailable"
+              },
+              "outcome": "fallback fee, flag"
+            },
+            {
+              "when": {
+                "wardMapped": true,
+                "ghnAnswer": "rejected"
+              },
+              "outcome": "fallback fee, flag"
+            },
+            {
+              "when": {
+                "wardMapped": false,
+                "ghnAnswer": "not asked"
+              },
+              "outcome": "fallback fee, flag"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "TC-SHP-042: an order placed with the fallback fee gets exactly one open flag, also after a replay",
+        "an unexpected error is not hidden by the fallback fee"
+      ]
+    },
+    {
+      "id": "AC03",
+      "traits": [
+        "business-rule",
+        "numeric-boundary"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "boundary-value"
+      ],
+      "techniqueChecks": {
+        "boundary-value": [
+          {
+            "variable": "subtotal after voucher",
+            "points": [
+              "499999",
+              "500000",
+              "500001"
+            ]
+          }
+        ]
+      },
+      "cases": [
+        "free shipping starts at 500000 after the voucher discount",
+        "TC-SHP-043: an order at the threshold pays no shipping, GHN is not asked and there is no flag"
+      ]
+    },
+    {
+      "id": "AC04",
+      "traits": [
+        "workflow",
+        "endpoint-change"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "state-transition"
+      ],
+      "techniqueChecks": {
+        "state-transition": {
+          "valid": [
+            {
+              "from": "quoted",
+              "event": "place with the same GHN fee",
+              "to": "placed",
+              "outcome": "201 with the quoted fee"
+            }
+          ],
+          "invalid": [
+            {
+              "from": "quoted",
+              "event": "place after GHN changed the fee",
+              "outcome": "409, no order"
+            },
+            {
+              "from": "quoted",
+              "event": "place while GHN is unavailable",
+              "outcome": "409, no order"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "TC-SHP-044: a changed GHN fee is 409 and creates nothing; a new quote can be placed",
+        "TC-SHP-045: GHN failing after a live quote is 409",
+        "GHN is asked before the transaction opens"
+      ]
+    }
+  ]
+}

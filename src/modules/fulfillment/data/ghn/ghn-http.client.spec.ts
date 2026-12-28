@@ -2,7 +2,7 @@ import { ConfigService } from '@nestjs/config';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { UnavailableError } from '#src/common/errors/business-errors.js';
 import { GhnHttpClient } from '#src/modules/fulfillment/data/ghn/ghn-http.client.js';
-import { GhnAccessDeniedError, type GhnOrderRequest } from '#src/modules/fulfillment/services/contracts/ghn-client.port.js';
+import { GhnAccessDeniedError, type GhnFeeRequest, type GhnOrderRequest } from '#src/modules/fulfillment/services/contracts/ghn-client.port.js';
 
 const CONFIG = { GHN_API_URL: 'https://ghn.test/', GHN_TOKEN: 'token-1', GHN_SHOP_ID: '885' };
 
@@ -112,6 +112,78 @@ describe('GhnHttpClient.createOrder', () => {
       mayBeAddress: false,
     });
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('GhnHttpClient.quoteFee', () => {
+  const FEE_REQUEST: GhnFeeRequest = {
+    ghnWardId: 1_003_646,
+    address: '15 Thùy Vân, Phường Vũng Tàu, Hồ Chí Minh',
+    weightGrams: 600,
+    serviceTypeId: 2,
+  };
+
+  it('BR-SHP-01: asks the fee by GHN ward ID, weight and the default package size, and reads the total', async () => {
+    const fetchMock = answer(200, { code: 200, message: 'Success', data: { total: 36_300, service_fee: 36_300 } });
+
+    await expect(client().quoteFee(FEE_REQUEST)).resolves.toEqual({ ok: true, fee: 36_300 });
+
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe('https://ghn.test/shiip/public-api/v2/shipping-order/fee');
+    expect(init.headers).toMatchObject({ Token: 'token-1', ShopId: '885' });
+    expect(JSON.parse(init.body as string)).toEqual({
+      is_new_to_address: true,
+      to_ward_id_v2: 1_003_646,
+      to_address_v2: '15 Thùy Vân, Phường Vũng Tàu, Hồ Chí Minh',
+      service_type_id: 2,
+      weight: 600,
+      length: 25,
+      width: 20,
+      height: 8,
+    });
+  });
+
+  it('BR-SHP-01: sends the package size of the shop when it is configured', async () => {
+    const fetchMock = answer(200, { code: 200, data: { total: 36_300 } });
+
+    await client({ ...CONFIG, GHN_PACKAGE_SIZE_CM: '40x30x12' }).quoteFee(FEE_REQUEST);
+
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(JSON.parse(init.body as string)).toMatchObject({ length: 40, width: 30, height: 12 });
+  });
+
+  it('BR-SHP-02: waits for the fee as long as GHN_FEE_TIMEOUT (default 3s), not GHN_TIMEOUT', async () => {
+    answer(200, { code: 200, data: { total: 36_300 } });
+    const timeout = vi.spyOn(AbortSignal, 'timeout');
+
+    await client({ ...CONFIG, GHN_TIMEOUT: '20s' }).quoteFee(FEE_REQUEST);
+    await client({ ...CONFIG, GHN_FEE_TIMEOUT: '1500ms' }).quoteFee(FEE_REQUEST);
+    await client({ ...CONFIG, GHN_TIMEOUT: '20s' })
+      .createOrder(REQUEST)
+      .catch(() => undefined);
+
+    expect(timeout.mock.calls.map(([delay]) => delay)).toEqual([3_000, 1_500, 20_000]);
+    timeout.mockRestore();
+  });
+
+  it('BR-SHP-02: a GHN 400 and a missing token are refusals with their reason', async () => {
+    answer(400, { code: 400, message: 'Phường không hợp lệ', code_message: 'WARD_IS_INVALID' });
+    await expect(client().quoteFee(FEE_REQUEST)).resolves.toEqual({ ok: false, rejected: 'WARD_IS_INVALID: Phường không hợp lệ' });
+
+    await expect(client({ GHN_SHOP_ID: '885' }).quoteFee(FEE_REQUEST)).resolves.toEqual({ ok: false, rejected: 'GHN is not configured' });
+  });
+
+  it.each([
+    ['HTTP 500', () => answer(500, { code: 500 })],
+    ['HTTP 429', () => answer(429, {})],
+    ['a body without a total', () => answer(200, { code: 200, data: {} })],
+    ['a total of 0', () => answer(200, { code: 200, data: { total: 0 } })],
+    ['a fractional total', () => answer(200, { code: 200, data: { total: 36_300.5 } })],
+    ['a timeout', () => vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new DOMException('timed out', 'TimeoutError')))],
+  ])('BR-SHP-02: %s gives no fee', async (_case, arrange) => {
+    arrange();
+
+    await expect(client().quoteFee(FEE_REQUEST)).rejects.toBeInstanceOf(UnavailableError);
   });
 });
 

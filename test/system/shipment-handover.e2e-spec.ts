@@ -77,7 +77,9 @@ describe('Shipment hand-over through the worker (e2e)', () => {
 
   const orderOf = (orderId: string) => prisma.order.findUniqueOrThrow({ where: { id: orderId }, select: { status: true } });
   const shipmentOf = (orderId: string) => prisma.shipment.findUniqueOrThrow({ where: { orderId } });
-  const flagsOf = (orderId: string) => prisma.orderFlag.findMany({ where: { orderId }, select: { type: true, details: true } });
+  /** Cờ do Vận đơn; Tính thử của spec dùng Phí ship dự phòng nên đơn nào cũng có thêm Cờ `SHIPPING_FEE_FALLBACK`. */
+  const flagsOf = (orderId: string) =>
+    prisma.orderFlag.findMany({ where: { orderId, type: { not: 'SHIPPING_FEE_FALLBACK' } }, select: { type: true, details: true } });
   const stockOf = async () => (await prisma.inventory.findUniqueOrThrow({ where: { variantId } })).quantity;
 
   it('T10, BR-INV-10: once GHN creates the shipment the system ships the order and clears awaiting dispatch, stock unchanged [TC-SHP-005]', async () => {

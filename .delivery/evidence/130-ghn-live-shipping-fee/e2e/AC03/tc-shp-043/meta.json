@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "TC-SHP-043",
+  "title": "BR-SHP-03: an order at the free-shipping threshold ships free, without asking GHN and without a flag [TC-SHP-043]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-28T08:22:55.980Z"
+}

@@ -11,6 +11,7 @@ import { CategoryTranslationClient } from '#src/modules/catalog/category/data/tr
 import { GoogleIdentityVerifier } from '#src/modules/auth/services/contracts/google-identity.verifier.js';
 import { OrderNumberGenerator } from '#src/modules/checkout/services/contracts/order-number.port.js';
 import { GhnClient } from '#src/modules/fulfillment/services/contracts/ghn-client.port.js';
+import { FakeGhnClient } from '#src/modules/fulfillment/testing/fake-ghn-client.js';
 import { recordContractOperations } from './contract-operation-recorder.js';
 import { FakeImageStorage } from './fake-image-storage.js';
 
@@ -29,7 +30,7 @@ type TestAppOptions = {
   imageStorage?: FakeImageStorage;
   /** Hộp thư giả (test/support/mail-sink.ts) thay SMTP thật, để spec đọc link trong thư. */
   mailSender?: MailSender;
-  /** GHN giả cho route gọi GHN (mặc định adapter HTTP thật, chưa cấu hình trong e2e). */
+  /** GHN giả của spec (mặc định một `FakeGhnClient` mới: Tính thử hỏi phí GHN, spec không gọi GHN thật). */
   ghn?: GhnClient;
   /** Bộ sinh Mã đơn của spec (mặc định bộ sinh ngẫu nhiên thật), để tạo Mã đơn trùng. */
   orderNumberGenerator?: OrderNumberGenerator;
@@ -45,7 +46,7 @@ type TestAppOptions = {
  *
  * Rate limiting itself is verified for real, unstubbed, in
  * `auth-rate-limiting.e2e-spec.ts`. The image storage adapter is replaced by
- * `FakeImageStorage` too, so specs never call Cloudinary.
+ * `FakeImageStorage` and GHN by `FakeGhnClient`, so specs never call Cloudinary or GHN.
  */
 export async function createTestApp(options: TestAppOptions = {}): Promise<{ app: INestApplication; moduleFixture: TestingModule }> {
   const moduleBuilder = Test.createTestingModule({
@@ -60,7 +61,9 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<{ app
     .overrideGuard(EmailThrottlerGuard)
     .useValue(ALWAYS_ALLOW)
     .overrideProvider(CloudinaryClient)
-    .useValue(options.imageStorage ?? new FakeImageStorage());
+    .useValue(options.imageStorage ?? new FakeImageStorage())
+    .overrideProvider(GhnClient)
+    .useValue(options.ghn ?? new FakeGhnClient());
 
   if (options.categoryTranslationClient) {
     moduleBuilder.overrideProvider(CategoryTranslationClient).useValue(options.categoryTranslationClient);
@@ -70,9 +73,6 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<{ app
   }
   if (options.orderNumberGenerator) {
     moduleBuilder.overrideProvider(OrderNumberGenerator).useValue(options.orderNumberGenerator);
-  }
-  if (options.ghn) {
-    moduleBuilder.overrideProvider(GhnClient).useValue(options.ghn);
   }
   if (options.clock) {
     moduleBuilder.overrideProvider(Clock).useValue(options.clock);

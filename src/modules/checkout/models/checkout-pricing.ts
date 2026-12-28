@@ -1,9 +1,6 @@
 import { createHash } from 'node:crypto';
 
 export const CHECKOUT_QUOTE_TTL_MS = 15 * 60 * 1000;
-export const DEFAULT_SHIPPING_FEE = 30_000;
-export const DEFAULT_FREE_SHIPPING_THRESHOLD = 500_000;
-export const DEFAULT_COD_LIMIT = 10_000_000;
 
 export interface VoucherTerms {
   type: 'PERCENT' | 'FIXED';
@@ -18,13 +15,14 @@ export function calculateVoucherDiscount(subtotal: number, voucher: VoucherTerms
   return Math.min(amount, voucher.maxDiscount ?? amount, subtotal);
 }
 
-export function calculateShippingFee(
-  subtotal: number,
-  discount: number,
-  fallbackFee = DEFAULT_SHIPPING_FEE,
-  freeShippingThreshold = DEFAULT_FREE_SHIPPING_THRESHOLD,
-): number {
-  return subtotal - discount >= freeShippingThreshold ? 0 : fallbackFee;
+/** Tạm tính sau Voucher đạt Ngưỡng miễn phí ship (BR-SHP-03). */
+export function isShippingFree(subtotal: number, discount: number, freeShippingThreshold: number): boolean {
+  return subtotal - discount >= freeShippingThreshold;
+}
+
+/** Cân nặng Sản phẩm × số lượng, cộng mọi dòng (BR-SHP-01). */
+export function totalWeight(lines: { weightGrams: number; quantity: number }[]): number {
+  return lines.reduce((sum, line) => sum + line.weightGrams * line.quantity, 0);
 }
 
 export function distributeDiscount(lines: { lineTotal: number }[], discount: number): number[] {
