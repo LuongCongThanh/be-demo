@@ -1,6 +1,6 @@
 {
   "key": "130-ghn-live-shipping-fee",
-  "url": "docs/supporting/plan/tasks/todo/130-ghn-live-shipping-fee.md",
+  "url": "docs/supporting/plan/tasks/done/130-ghn-live-shipping-fee.md",
   "title": "Phí ship GHN thời gian thực",
   "type": "story",
   "branch": "feature/130-ghn-live-shipping-fee",
@@ -45,8 +45,8 @@
     "apiContract": null,
     "ticket": {
       "kind": "markdown",
-      "url": "docs/supporting/plan/tasks/todo/130-ghn-live-shipping-fee.md",
-      "ref": "docs/supporting/plan/tasks/todo/130-ghn-live-shipping-fee.md",
+      "url": "docs/supporting/plan/tasks/done/130-ghn-live-shipping-fee.md",
+      "ref": "docs/supporting/plan/tasks/done/130-ghn-live-shipping-fee.md",
       "version": "d6a21e786df6",
       "snapshot": ".delivery/130-ghn-live-shipping-fee/sources/ticket.md",
       "sha256": "d6a21e786df6b6154f296f635e90bbe78b45b6d19fa43e79ed4c985e60f0938e",

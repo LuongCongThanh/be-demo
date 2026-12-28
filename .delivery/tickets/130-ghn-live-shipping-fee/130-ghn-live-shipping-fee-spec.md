@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [130](../../../docs/supporting/plan/tasks/todo/130-ghn-live-shipping-fee.md) |
+| Ticket | [130](../../../docs/supporting/plan/tasks/done/130-ghn-live-shipping-fee.md) |
 | Linked docs | business/04 BR-SHP-01..03; business/03 US-303; ADR 0013; `modules/fulfillment.md` §3, §10.1; `08-operations.md` §15; `sources/research.md` (API tính phí GHN) |
 | API contract | `docs/openapi/openapi.json` (repo sinh ra), không đổi |
 | External status | GHN: API công khai; chưa thử sandbox (không có token) |

@@ -83,12 +83,12 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 
 #### `fulfillment`
 
-| #   | Nhiệm vụ                                                                                       | Trạng thái  | Phụ thuộc                                                                                    |
-| --- | ---------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------- |
-| 32  | [Bàn giao và tạo Vận đơn GHN](./tasks/done/32-ghn-fulfillment.md)                              | done        | 28-cod-checkout, 125-transactional-outbox, 126-cod-receivables, 127-administrative-units-api |
-| 128 | [Webhook GHN, Đối soát và trạng thái giao hàng](./tasks/done/128-ghn-status-reconciliation.md) | done        | 32-ghn-fulfillment                                                                           |
-| 129 | [Admin ánh xạ phường/xã sang GHN](./tasks/done/129-ghn-ward-mapping-admin.md)                  | done        | 32-ghn-fulfillment                                                                           |
-| 130 | [Phí ship GHN thời gian thực](./tasks/todo/130-ghn-live-shipping-fee.md)                       | in-progress | 32-ghn-fulfillment, 129-ghn-ward-mapping-admin                                               |
+| #   | Nhiệm vụ                                                                                       | Trạng thái | Phụ thuộc                                                                                    |
+| --- | ---------------------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------- |
+| 32  | [Bàn giao và tạo Vận đơn GHN](./tasks/done/32-ghn-fulfillment.md)                              | done       | 28-cod-checkout, 125-transactional-outbox, 126-cod-receivables, 127-administrative-units-api |
+| 128 | [Webhook GHN, Đối soát và trạng thái giao hàng](./tasks/done/128-ghn-status-reconciliation.md) | done       | 32-ghn-fulfillment                                                                           |
+| 129 | [Admin ánh xạ phường/xã sang GHN](./tasks/done/129-ghn-ward-mapping-admin.md)                  | done       | 32-ghn-fulfillment                                                                           |
+| 130 | [Phí ship GHN thời gian thực](./tasks/done/130-ghn-live-shipping-fee.md)                       | done       | 32-ghn-fulfillment, 129-ghn-ward-mapping-admin                                               |
 
 #### `returns-refunds`
 
