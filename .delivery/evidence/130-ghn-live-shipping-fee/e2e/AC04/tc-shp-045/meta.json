@@ -1,0 +1,11 @@
+{
+  "ac": "AC04",
+  "test": "TC-SHP-045",
+  "title": "BR-ORD-07: GHN failing at placement after a GHN-priced quote is 409, not a silent fallback [TC-SHP-045]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2026-12-28T08:22:55.980Z"
+}

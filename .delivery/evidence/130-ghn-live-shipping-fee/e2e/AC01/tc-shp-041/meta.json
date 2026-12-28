@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "TC-SHP-041",
+  "title": "BR-SHP-01: the quote and the order charge the GHN fee for the ward ID and weight times quantity, without a flag [TC-SHP-041]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.3,
+  "files": [],
+  "collectedAt": "2026-12-28T08:22:55.980Z"
+}

@@ -19,6 +19,7 @@ import { GhnWardSyncService } from '#src/modules/fulfillment/services/ghn-ward-s
 import { ShipmentCreationService } from '#src/modules/fulfillment/services/shipment-creation.service.js';
 import { ShipmentEventService } from '#src/modules/fulfillment/services/shipment-event.service.js';
 import { ShipmentPollingService } from '#src/modules/fulfillment/services/shipment-polling.service.js';
+import { ShippingFeeService } from '#src/modules/fulfillment/services/shipping-fee.service.js';
 import { ProvinceController } from '#src/modules/fulfillment/storefront/controllers/province.controller.js';
 
 /** Danh mục đơn vị hành chính 2 cấp (`provinces`, `wards`), Vận đơn GHN (`shipments`, Ticket 32) và sự kiện GHN (`shipment_events`, Ticket 128), ánh xạ phường/xã sang GHN (`ghn_ward_mappings`, Ticket 129). */
@@ -31,6 +32,7 @@ import { ProvinceController } from '#src/modules/fulfillment/storefront/controll
     ShipmentCreationService,
     ShipmentEventService,
     ShipmentPollingService,
+    ShippingFeeService,
     GhnWardMappingService,
     GhnWardSyncService,
     GhnWebhookSecretGuard,

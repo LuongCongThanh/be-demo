@@ -13,12 +13,14 @@ import type { CheckoutSettings } from '#src/modules/checkout/services/contracts/
 import { CheckoutCalculatorService } from '#src/modules/checkout/services/checkout-calculator.service.js';
 import { CheckoutQuoteService } from '#src/modules/checkout/services/checkout-quote.service.js';
 import { PlaceCodOrderService } from '#src/modules/checkout/services/place-cod-order.service.js';
+import { OrderFlagRepository } from '#src/modules/checkout/services/contracts/order-flag.repository.js';
 import type { CheckoutQuoteRepository } from '#src/modules/checkout/services/contracts/checkout-quote.repository.js';
 import type { OrderNumberGenerator } from '#src/modules/checkout/services/contracts/order-number.port.js';
 import type { OrderRepository } from '#src/modules/checkout/services/contracts/order.repository.js';
 import type { CheckoutRequest } from '#src/modules/checkout/models/checkout-input.js';
 import { fingerprint } from '#src/modules/checkout/models/checkout-pricing.js';
-import type { NewCheckoutQuote } from '#src/modules/checkout/models/checkout.model.js';
+import type { CheckoutQuote, NewCheckoutQuote } from '#src/modules/checkout/models/checkout.model.js';
+import type { NewOrderFlag } from '#src/modules/checkout/models/order-flag.model.js';
 
 const request: CheckoutRequest = {
   items: [{ variantId: 'variant-1', quantity: 2 }],
@@ -56,6 +58,29 @@ const variant = {
   salePrice: null as bigint | null,
 };
 
+class FakeFlags extends OrderFlagRepository {
+  flags: NewOrderFlag[] = [];
+
+  add(flag: NewOrderFlag): Promise<void> {
+    this.flags.push(flag);
+    return Promise.resolve();
+  }
+
+  hasOpen(orderId: string, type: string): Promise<boolean> {
+    return Promise.resolve(this.flags.some((flag) => flag.orderId === orderId && flag.type === type));
+  }
+
+  countOpenByWard(): Promise<Map<string, number>> {
+    return Promise.resolve(new Map());
+  }
+}
+
+/** Tính thử vừa lưu, như đọc lại từ DB. */
+function asStored(saved: NewCheckoutQuote): CheckoutQuote {
+  const { userId, input, lines, fingerprint: print, expiresAt } = saved;
+  return { id: 'quote-1', userId, input, lines, subtotal: Number(saved.subtotal), discount: Number(saved.discount), fingerprint: print, expiresAt };
+}
+
 describe('Checkout quote and COD placement', () => {
   const catalog = { getPurchasableVariants: vi.fn() };
   const inventory = { getAvailability: vi.fn(), commitStockForOrder: vi.fn() };
@@ -66,7 +91,10 @@ describe('Checkout quote and COD placement', () => {
   const idempotency = { find: vi.fn(), start: vi.fn(), complete: vi.fn() };
   const cart = { checkOutOrderedItems: vi.fn() };
   const payments = { createCodReceivable: vi.fn() };
-  const fulfillment = { assertDeliveryArea: vi.fn() };
+  const fulfillment = { assertDeliveryArea: vi.fn(), quoteShippingFee: vi.fn() };
+  const flags = new FakeFlags();
+  /** GHN không trả phí: `fulfillment` trả đúng Phí ship dự phòng nó nhận. */
+  const ghnDown = ({ fallbackFee }: { fallbackFee: number }) => Promise.resolve({ fee: fallbackFee, isFallback: true });
   const transactionRunner = { run: vi.fn(<T>(work: () => Promise<T>) => work()) };
   /** Cấu hình vận hành (Ticket 89 AC11); mặc định đúng hằng số trước Ticket 89. */
   const DEFAULT_SETTINGS = { shippingFallbackFee: 30_000, freeShippingThreshold: 500_000, codMaxOrderTotal: 10_000_000 };
@@ -77,6 +105,7 @@ describe('Checkout quote and COD placement', () => {
     inventory as unknown as InventoryService,
     vouchers as unknown as VoucherService,
     settings as unknown as CheckoutSettings,
+    fulfillment as unknown as FulfillmentService,
   );
   const clock = new FakeClock();
   const quoteService = new CheckoutQuoteService(
@@ -95,6 +124,7 @@ describe('Checkout quote and COD placement', () => {
     cart as unknown as CartService,
     idempotency as unknown as IdempotencyStore,
     payments as unknown as PaymentService,
+    flags,
     transactionRunner as unknown as TransactionRunner,
     clock,
   );
@@ -103,6 +133,8 @@ describe('Checkout quote and COD placement', () => {
     vi.clearAllMocks();
     settings.getOperationalSettings.mockResolvedValue(DEFAULT_SETTINGS);
     fulfillment.assertDeliveryArea.mockResolvedValue(undefined);
+    fulfillment.quoteShippingFee.mockImplementation(ghnDown);
+    flags.flags = [];
     clock.set(new Date('2026-11-22T12:00:00.000Z'));
 
     catalog.getPurchasableVariants.mockResolvedValue([variant]);
@@ -117,14 +149,7 @@ describe('Checkout quote and COD placement', () => {
   /** Tính thử rồi cho `findById` trả đúng Tính thử vừa lưu (như đọc lại từ DB). */
   async function storedQuote() {
     await quoteService.quote(request, BUYER);
-    const saved = quotes.create.mock.calls[0][0] as NewCheckoutQuote;
-    quotes.findById.mockResolvedValue({
-      id: 'quote-1',
-      userId: BUYER,
-      input: saved.input,
-      fingerprint: saved.fingerprint,
-      expiresAt: saved.expiresAt,
-    });
+    quotes.findById.mockResolvedValue(asStored(quotes.create.mock.calls[0][0] as NewCheckoutQuote));
   }
 
   it('BR-ORD-04: a quote checks the trimmed delivery codes and stores nothing when they are refused', async () => {
@@ -291,6 +316,98 @@ describe('Checkout quote and COD placement', () => {
     expect(result.lines[0]).toMatchObject({ variantId: 'variant-1', quantity: 2, availableQuantity: 4 });
   });
 
+  describe('Ticket 130: live GHN shipping fee', () => {
+    const ghnFee = (fee: number) => fulfillment.quoteShippingFee.mockResolvedValue({ fee, isFallback: false });
+
+    it('BR-SHP-01: the quote charges the GHN fee for the ward, the address and weight times quantity', async () => {
+      ghnFee(41_500);
+
+      const { calculation } = await quoteService.quote(request, BUYER);
+
+      expect(calculation).toMatchObject({ shippingFee: 41_500, shippingFeeFallback: false, total: 241_500, totalWeightGrams: 400 });
+      expect(fulfillment.quoteShippingFee).toHaveBeenCalledExactlyOnceWith({
+        wardCode: '26740',
+        address: '123 Nguyen Hue',
+        weightGrams: 400,
+        fallbackFee: 30_000,
+      });
+    });
+
+    it('BR-SHP-02: an order placed with the fallback fee gets one flag, after the order and before the transaction ends', async () => {
+      await storedQuote();
+
+      await placeService.placeCod({ quoteId: 'quote-1' }, 'key-fallback', BUYER);
+
+      expect(orders.create.mock.calls[0][0]).toMatchObject({ shippingFee: 30_000n, shippingFeeFallback: true });
+      expect(flags.flags).toEqual([{ orderId: 'order-1', type: 'SHIPPING_FEE_FALLBACK', details: { shippingFee: 30_000 } }]);
+    });
+
+    it('BR-SHP-02: an order placed with the GHN fee gets no flag', async () => {
+      ghnFee(41_500);
+      await storedQuote();
+
+      await placeService.placeCod({ quoteId: 'quote-1' }, 'key-live', BUYER);
+
+      expect(orders.create.mock.calls[0][0]).toMatchObject({ shippingFee: 41_500n, shippingFeeFallback: false });
+      expect(flags.flags).toEqual([]);
+    });
+
+    it('BR-SHP-03: an order at the threshold after the voucher ships free: GHN is not asked, no fallback, no flag', async () => {
+      catalog.getPurchasableVariants.mockResolvedValue([{ ...variant, price: 260_000n }]);
+      vouchers.evaluate.mockResolvedValue({ id: 'voucher-1', code: 'SALE20', type: 'FIXED', value: 20_000, maxDiscount: null, minSubtotal: 0 });
+      const { calculation } = await quoteService.quote({ ...request, voucherCode: 'SALE20' }, BUYER);
+      quotes.findById.mockResolvedValue(asStored(quotes.create.mock.calls[0][0] as NewCheckoutQuote));
+
+      await placeService.placeCod({ quoteId: 'quote-1' }, 'key-free', BUYER);
+
+      expect(calculation).toMatchObject({ subtotal: 520_000, discount: 20_000, shippingFee: 0, shippingFeeFallback: false });
+      expect(orders.create.mock.calls[0][0]).toMatchObject({ shippingFee: 0n, shippingFeeFallback: false });
+      expect(fulfillment.quoteShippingFee).not.toHaveBeenCalled();
+      expect(flags.flags).toEqual([]);
+    });
+
+    it('BR-ORD-07: placement asks GHN again before it opens the transaction', async () => {
+      ghnFee(41_500);
+      await storedQuote();
+
+      await placeService.placeCod({ quoteId: 'quote-1' }, 'key-order', BUYER);
+
+      expect(fulfillment.quoteShippingFee).toHaveBeenCalledTimes(2);
+      expect(fulfillment.quoteShippingFee.mock.calls[1]).toEqual(fulfillment.quoteShippingFee.mock.calls[0]);
+      expect(fulfillment.quoteShippingFee.mock.invocationCallOrder[1]).toBeLessThan(transactionRunner.run.mock.invocationCallOrder[0]);
+    });
+
+    it.each([
+      ['GHN changed the fee', { fee: 45_000, isFallback: false }],
+      ['GHN stopped answering', { fee: 30_000, isFallback: true }],
+      ['only the source of the same amount changed', { fee: 41_500, isFallback: true }],
+    ])('BR-ORD-07: %s after the quote: 409, request a new quote, nothing written', async (_case, now) => {
+      ghnFee(41_500);
+      await storedQuote();
+      fulfillment.quoteShippingFee.mockResolvedValue(now);
+
+      await expect(placeService.placeCod({ quoteId: 'quote-1' }, 'key-moved', BUYER)).rejects.toThrow(/request a new quote/);
+
+      expect(orders.create).not.toHaveBeenCalled();
+      expect(inventory.commitStockForOrder).not.toHaveBeenCalled();
+      expect(flags.flags).toEqual([]);
+    });
+
+    it.each([
+      ['missing', () => quotes.findById.mockResolvedValue(null), BUYER, 'Checkout quote not found'],
+      ['of another account', () => undefined, 'customer-2', 'different buyer'],
+      ['expired', () => clock.advance(15 * 60_000), BUYER, 'Checkout quote expired'],
+    ])('BR-ORD-07: a quote that is %s is refused without asking GHN', async (_case, arrange, buyer, message) => {
+      await storedQuote();
+      arrange();
+      fulfillment.quoteShippingFee.mockClear();
+
+      await expect(placeService.placeCod({ quoteId: 'quote-1' }, 'key-refused', buyer)).rejects.toThrow(message);
+
+      expect(fulfillment.quoteShippingFee).not.toHaveBeenCalled();
+    });
+  });
+
   it('replays a successful request for the same key and body, and rejects a different body', async () => {
     const response = {
       id: 'order-1',
@@ -318,14 +435,7 @@ describe('Checkout quote and COD placement', () => {
     vouchers.evaluate.mockResolvedValue({ id: 'voucher-1', code: 'SALE20', type: 'FIXED', value: 20_000, maxDiscount: null, minSubtotal: 0 });
     await quoteService.quote({ ...request, voucherCode: 'SALE20' }, BUYER);
     expect(quotes.create.mock.calls[0][0]).toMatchObject({ userId: BUYER });
-    const saved = quotes.create.mock.calls[0][0] as NewCheckoutQuote;
-    quotes.findById.mockResolvedValue({
-      id: 'quote-1',
-      userId: BUYER,
-      input: saved.input,
-      fingerprint: saved.fingerprint,
-      expiresAt: saved.expiresAt,
-    });
+    quotes.findById.mockResolvedValue(asStored(quotes.create.mock.calls[0][0] as NewCheckoutQuote));
 
     await placeService.placeCod({ quoteId: 'quote-1' }, 'key-buyer', BUYER);
 

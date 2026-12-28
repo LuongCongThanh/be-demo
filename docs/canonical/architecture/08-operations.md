@@ -43,6 +43,7 @@ OpenTelemetry trace cho HTTP, Prisma và lời gọi ra ngoài (VNPay, MoMo, GHN
 - Inbox đã ngừng thử mà chưa áp dụng ([luồng dữ liệu §9.3](04-data-flows.md#93-thông-báo-tới-không-theo-thứ-tự)); IPN lỗi chữ ký tăng đột biến.
 - Job định kỳ không chạy đúng lịch (đặc biệt job huỷ đơn và đối soát).
 - GHN (Ticket 128, hiện là log lỗi khoá cố định, chưa có số liệu `/metrics`): `shipment_event_apply_gave_up` (sự kiện GHN ngừng thử áp dụng sau 10 lần hoặc 24 giờ), `shipment_reconciliation_gave_up` (Đối soát ngừng tra một Vận đơn sau 10 lần lỗi tạm thời liên tiếp), `shipment_reconciliation_access_denied` (GHN từ chối quyền hoặc thiếu cấu hình GHN, lượt Đối soát dừng). Job worker: `checkout.apply-shipment-events` mỗi phút, `checkout.reconcile-shipments` mỗi 15 phút ([modules/fulfillment.md §7](modules/fulfillment.md#7-job)).
+- Phí ship dự phòng (Ticket 130, log cảnh báo khoá cố định, chưa có số liệu `/metrics`): `shipping_fee_fallback` kèm mã phường và lý do (GHN lỗi, từ chối, thiếu cấu hình, phường chưa ánh xạ). Log này dày lên là GHN hoặc ánh xạ có vấn đề.
 - Tỷ lệ 5xx, P95 latency vượt ngưỡng ở §15; pool kết nối DB cạn.
 - Readiness thất bại.
 
@@ -66,7 +67,7 @@ Cùng một image NestJS, chạy hai vai trò:
 - **api**: HTTP stateless, nhiều replica.
 - **worker**: outbox dispatcher, consumer BullMQ, job định kỳ ([04](04-data-flows.md)). Scale riêng với API. Entrypoint `dist/worker.js` (`npm run start:worker`; local `npm run start:worker:dev`); image chạy API mặc định, worker đổi lệnh thành `node dist/worker.js`. Nhiều worker chạy song song an toàn: dispatcher khoá dòng bằng `SKIP LOCKED`, job lặp lại chỉ có một lịch.
 
-Lệnh chạy một lần, cùng image: `node dist/sync-ghn-wards.js` (`npm run ghn:sync-wards`) đồng bộ ánh xạ phường/xã sang GHN; chạy tay sau lần triển khai đầu và khi danh mục đổi ([fulfillment.md §10.2](modules/fulfillment.md#102-địa-chỉ-2-cấp-và-ánh-xạ-sang-ghn)).
+Lệnh chạy một lần, cùng image: `node dist/sync-ghn-wards.js` (`npm run ghn:sync-wards`) đồng bộ ánh xạ phường/xã sang GHN; chạy tay sau lần triển khai đầu và khi danh mục đổi ([fulfillment.md §10.2](modules/fulfillment.md#102-địa-chỉ-2-cấp-và-ánh-xạ-sang-ghn)). Phường chưa ánh xạ thì Tính thử dùng Phí ship dự phòng, nên chưa chạy lệnh này thì mọi đơn đều dùng phí dự phòng.
 
 Phụ thuộc: PostgreSQL (nguồn dữ liệu duy nhất), Redis (queue, rate limit, cache), object storage tương thích S3 (ảnh Sản phẩm).
 

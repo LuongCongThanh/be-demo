@@ -7,11 +7,14 @@ import {
   GhnAccessDeniedError,
   GhnClient,
   type GhnCreateResult,
+  type GhnFeeRequest,
+  type GhnFeeResult,
   type GhnOrderLookup,
   type GhnOrderRequest,
 } from '#src/modules/fulfillment/services/contracts/ghn-client.port.js';
 
 const CREATE_PATH = '/shiip/public-api/v2/shipping-order/create';
+const FEE_PATH = '/shiip/public-api/v2/shipping-order/fee';
 const CANCEL_PATH = '/shiip/public-api/v2/switch-status/cancel';
 const DETAIL_PATH = '/shiip/public-api/v2/shipping-order/detail';
 const DETAIL_BY_CLIENT_CODE_PATH = '/shiip/public-api/v2/shipping-order/detail-by-client-code';
@@ -23,6 +26,10 @@ const MAX_CATALOGUE_PAGES = 10;
 const GHN_UNIT_ACTIVE = 1;
 const DEFAULT_URL = 'https://dev-online-gateway.ghn.vn';
 const DEFAULT_TIMEOUT = '10s';
+/** Người mua chờ câu trả lời này nên hạn ngắn hơn `GHN_TIMEOUT` (08-operations §15). */
+const DEFAULT_FEE_TIMEOUT = '3s';
+/** Dài x rộng x cao của gói mặc định, cm (BR-SHP-01): số trong ví dụ của GHN, chủ shop thay sau khi mua hộp. */
+const DEFAULT_PACKAGE_SIZE = '25x20x8';
 const DEFAULT_REQUIRED_NOTE = 'CHOXEMHANGKHONGTHU';
 /** Shop trả phí ship cho GHN; người nhận chỉ trả `cod_amount` (BR-SHP-07). */
 const SHOP_PAYS = 1;
@@ -63,6 +70,25 @@ export class GhnHttpClient extends GhnClient {
     const data = isRecord(answer.data) ? answer.data : {};
     if (typeof data.order_code !== 'string' || data.order_code === '') throw new UnavailableError('GHN returned no order code');
     return { ok: true, orderCode: data.order_code, totalFee: typeof data.total_fee === 'number' ? data.total_fee : null };
+  }
+
+  async quoteFee(request: GhnFeeRequest): Promise<GhnFeeResult> {
+    const [length, width, height] = (this.config.get<string>('GHN_PACKAGE_SIZE_CM') || DEFAULT_PACKAGE_SIZE).split('x').map(Number);
+    const body = {
+      is_new_to_address: true,
+      to_ward_id_v2: request.ghnWardId,
+      to_address_v2: request.address,
+      service_type_id: request.serviceTypeId,
+      weight: request.weightGrams,
+      length,
+      width,
+      height,
+    };
+    const answer = await this.send('POST', FEE_PATH, body, this.duration('GHN_FEE_TIMEOUT', DEFAULT_FEE_TIMEOUT));
+    if (answer.kind === 'rejected') return { ok: false, rejected: answer.reason };
+    const total = isRecord(answer.data) ? answer.data.total : null;
+    if (!Number.isSafeInteger(total) || (total as number) <= 0) throw new UnavailableError('GHN returned no shipping fee');
+    return { ok: true, fee: total as number };
   }
 
   async cancelOrder(orderCode: string): Promise<boolean> {
@@ -120,7 +146,12 @@ export class GhnHttpClient extends GhnClient {
    * GHN trả lời 2xx → `ok`; 4xx trừ 408/429 → `rejected` (gửi lại vẫn bị từ chối); thiếu cấu hình cũng `rejected`.
    * Mạng lỗi, timeout, 408, 429, 5xx hay body lạ → `UnavailableError`: chưa biết GHN đã làm chưa.
    */
-  private async send(method: 'GET' | 'POST', path: string, body?: Record<string, unknown>): Promise<GhnAnswer> {
+  private async send(
+    method: 'GET' | 'POST',
+    path: string,
+    body?: Record<string, unknown>,
+    timeoutMs = this.duration('GHN_TIMEOUT', DEFAULT_TIMEOUT),
+  ): Promise<GhnAnswer> {
     const token = this.config.get<string>('GHN_TOKEN')?.trim();
     const shopId = this.config.get<string>('GHN_SHOP_ID')?.trim();
     if (!token || !shopId) {
@@ -134,7 +165,7 @@ export class GhnHttpClient extends GhnClient {
         method,
         headers: { 'content-type': 'application/json', Token: token, ShopId: shopId },
         ...(body ? { body: JSON.stringify(body) } : {}),
-        signal: AbortSignal.timeout(this.timeoutMs()),
+        signal: AbortSignal.timeout(timeoutMs),
       });
     } catch (error) {
       throw new UnavailableError('GHN is unavailable', { cause: error });
@@ -148,10 +179,9 @@ export class GhnHttpClient extends GhnClient {
     throw new UnavailableError(`GHN returned HTTP ${response.status}`);
   }
 
-  private timeoutMs(): number {
-    const value = this.config.get<string>('GHN_TIMEOUT')?.trim() || DEFAULT_TIMEOUT;
-    const parsed = ms(value as ms.StringValue);
-    return Number.isFinite(parsed) && parsed > 0 ? parsed : ms(DEFAULT_TIMEOUT);
+  private duration(name: 'GHN_TIMEOUT' | 'GHN_FEE_TIMEOUT', fallback: ms.StringValue): number {
+    const parsed = ms((this.config.get<string>(name)?.trim() || fallback) as ms.StringValue);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : ms(fallback);
   }
 }
 

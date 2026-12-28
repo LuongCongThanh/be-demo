@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import type { PrismaTransactionHost } from '#src/infrastructure/database/cls-transaction-runner.js';
 import { CheckoutQuoteRepository } from '#src/modules/checkout/services/contracts/checkout-quote.repository.js';
-import type { CheckoutInput, CheckoutQuote, NewCheckoutQuote } from '#src/modules/checkout/models/checkout.model.js';
+import type { CheckoutInput, CheckoutLine, CheckoutQuote, NewCheckoutQuote } from '#src/modules/checkout/models/checkout.model.js';
 import { asJson } from '#src/modules/checkout/data/checkout-prisma.js';
 
 @Injectable()
@@ -36,6 +36,9 @@ export class PrismaCheckoutQuoteRepository extends CheckoutQuoteRepository {
       id: quote.id,
       userId: quote.userId,
       input: quote.input as unknown as CheckoutInput,
+      lines: quote.lines as unknown as CheckoutLine[],
+      subtotal: Number(quote.subtotal),
+      discount: Number(quote.discount),
       fingerprint: quote.fingerprint,
       expiresAt: quote.expiresAt,
     };

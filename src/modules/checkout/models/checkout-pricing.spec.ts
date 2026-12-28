@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculateShippingFee, calculateVoucherDiscount, distributeDiscount, fingerprint } from '#src/modules/checkout/models/checkout-pricing.js';
+import { calculateVoucherDiscount, distributeDiscount, fingerprint, isShippingFree } from '#src/modules/checkout/models/checkout-pricing.js';
 
 describe('checkout pricing', () => {
   it('calculates integer voucher discounts with a cap and fixed amount', () => {
@@ -13,9 +13,12 @@ describe('checkout pricing', () => {
     expect(calculateVoucherDiscount(subtotal, { type: 'PERCENT', value: 99, maxDiscount: null })).toBe(Number((BigInt(subtotal) * 99n) / 100n));
   });
 
-  it('waives fallback shipping after the voucher discount reaches the threshold', () => {
-    expect(calculateShippingFee(520_000, 20_000)).toBe(0);
-    expect(calculateShippingFee(519_999, 20_000)).toBe(30_000);
+  it.each([
+    [519_999, 499_999, false],
+    [520_000, 500_000, true],
+    [520_001, 500_001, true],
+  ])('BR-SHP-03: a subtotal of %i less a 20.000đ voucher is %i: free shipping %s', (subtotal, _afterVoucher, free) => {
+    expect(isShippingFree(subtotal, 20_000, 500_000)).toBe(free);
   });
 
   it('allocates rounding remainder without exceeding any line total', () => {

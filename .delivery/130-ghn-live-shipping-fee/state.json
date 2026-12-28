@@ -1,0 +1,137 @@
+{
+  "key": "130-ghn-live-shipping-fee",
+  "url": "docs/supporting/plan/tasks/todo/130-ghn-live-shipping-fee.md",
+  "title": "Phí ship GHN thời gian thực",
+  "type": "story",
+  "branch": "feature/130-ghn-live-shipping-fee",
+  "phase": "publish",
+  "mode": "full",
+  "deliveryTarget": "pr",
+  "pushMode": "one-commit",
+  "next": "finish saved delivery target",
+  "gates": {
+    "g1": "2026-12-28",
+    "g2": "2026-12-28"
+  },
+  "bug": null,
+  "slices": [
+    {
+      "id": "S1",
+      "acs": [
+        "AC01"
+      ],
+      "dependsOn": [],
+      "status": "done",
+      "startedAt": "2026-12-28T08:03:51Z",
+      "handoff": "fulfillment.quoteShippingFee xong; S2 nối vào checkout"
+    },
+    {
+      "id": "S2",
+      "acs": [
+        "AC02",
+        "AC03",
+        "AC04"
+      ],
+      "dependsOn": [
+        "S1"
+      ],
+      "status": "done",
+      "startedAt": "2026-12-28T08:10:27Z",
+      "handoff": "checkout dùng phí GHN; mọi spec dọn Cờ trước đơn"
+    }
+  ],
+  "blocked": [],
+  "sources": {
+    "apiContract": null,
+    "ticket": {
+      "kind": "markdown",
+      "url": "docs/supporting/plan/tasks/todo/130-ghn-live-shipping-fee.md",
+      "ref": "docs/supporting/plan/tasks/todo/130-ghn-live-shipping-fee.md",
+      "version": "d6a21e786df6",
+      "snapshot": ".delivery/130-ghn-live-shipping-fee/sources/ticket.md",
+      "sha256": "d6a21e786df6b6154f296f635e90bbe78b45b6d19fa43e79ed4c985e60f0938e",
+      "fetchedAt": "2026-12-28T08:02:46Z"
+    }
+  },
+  "sinceRef": null,
+  "respecFrom": null,
+  "delta": null,
+  "userRequested": [],
+  "acceptedPreexisting": [],
+  "acceptedRedTests": [],
+  "notes": {
+    "Q1": "BR-SHP-01 để chủ shop cập nhật số đo sau khi mua hộp; US-1002 AC1 không liệt kê kích thước gói trong màn cấu hình Admin, nên thêm key settings sẽ đổi contract và CMS. 25x20x8 là số trong ví dụ của GHN, cần thay trước go-live.",
+    "Q8": "Giữ phí cũ khi GHN lỗi sẽ tạo đơn với phí không xác nhận lại được; ADR 0013 chọn từ chối và Tính thử lại."
+  },
+  "commits": [
+    {
+      "sha": "ee93a06da3da8342fd9877b703e4ed0c34b2076d",
+      "date": "2026-12-28T15:23:25+07:00"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "37379cb6-b790-4df4-9771-ccaba63d4f4f",
+      "agent": "claude",
+      "since": "2026-12-28T08:03:23.909Z"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "spec",
+      "to": "plan",
+      "at": "2026-12-28T08:03:23.909Z"
+    },
+    {
+      "from": "plan",
+      "to": "g1",
+      "at": "2026-12-28T08:03:24.004Z"
+    },
+    {
+      "from": "g1",
+      "to": "code",
+      "at": "2026-12-28T08:03:51.827Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2026-12-28T08:14:43.222Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2026-12-28T08:16:17.257Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2026-12-28T08:23:05.393Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2026-12-28T08:23:19.619Z"
+    },
+    {
+      "from": "ship",
+      "to": "publish",
+      "at": "2026-12-28T08:25:01.197Z"
+    }
+  ],
+  "lastTransition": {
+    "from": "ship",
+    "to": "publish",
+    "at": "2026-12-28T08:25:01.197Z",
+    "reason": "current ticket commit created"
+  },
+  "currentSlice": "S2",
+  "deliveryMetrics": {
+    "workers": 0,
+    "reviewFindings": 6,
+    "fixRounds": 1,
+    "firstPass": true
+  },
+  "shipStart": 0,
+  "shipBase": "2a0d07dbfd700647ace3468bc6fd5a940929ff9d",
+  "retroFile": "docs/supporting/reports/retro/tickets/2026-12-28-130-ghn-live-shipping-fee.md"
+}

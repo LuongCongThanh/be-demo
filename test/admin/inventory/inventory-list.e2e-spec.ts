@@ -58,6 +58,7 @@ describe('Inventory — stock list and movement ledger over HTTP (e2e)', () => {
     await prisma.awaitingDispatchItem.deleteMany({ where: { orderId: { in: orderIds } } });
     await prisma.orderItem.deleteMany({ where: { orderId: { in: orderIds } } });
     await prisma.codCollection.deleteMany({ where: { orderId: { in: orderIds } } });
+    await prisma.orderFlag.deleteMany({ where: { orderId: { in: orderIds } } });
     await prisma.order.deleteMany({ where: { id: { in: orderIds } } });
     await prisma.idempotencyKey.deleteMany({ where: { key: { startsWith: IDEMPOTENCY_PREFIX } } });
     await prisma.checkoutQuote.deleteMany({ where: { id: { in: quoteIds } } });

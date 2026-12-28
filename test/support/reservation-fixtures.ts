@@ -71,6 +71,7 @@ export class ReservationFixtures {
     await this.prisma.inventoryReservation.deleteMany({ where: { orderId } });
     await this.prisma.inventoryMovement.deleteMany({ where: { orderId } });
     await this.prisma.awaitingDispatchItem.deleteMany({ where: { orderId } });
+    await this.prisma.orderFlag.deleteMany({ where: { orderId } });
     await this.prisma.order.deleteMany({ where: { id: orderId } });
   }
 }

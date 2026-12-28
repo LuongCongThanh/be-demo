@@ -1,7 +1,7 @@
 ---
 status: accepted
 date: 2026-11-05
-implementation: partial
+implementation: done
 supersedes: []
 superseded-by: []
 ---
@@ -23,8 +23,3 @@ Chỉ so tổng tiền (che giấu thay đổi giá bù trừ nhau giữa các d
 ## Hệ quả
 
 Tính thử là một bản ghi có hạn, đặt đơn cần idempotency key để retry không tạo đơn trùng.
-
-## Trạng thái triển khai
-
-- Đã có: Tính thử lưu ở `checkout_quotes` (có `fingerprint`, hạn 15 phút); đặt đơn COD tính lại trong transaction, so `fingerprint`, bắt buộc `Idempotency-Key` (`PlaceCodOrderService`).
-- Code làm khác: Tính thử chưa gọi GHN; phí ship là mức dự phòng 30.000đ (`DEFAULT_SHIPPING_FEE`) và được đánh dấu trên Tính thử, đơn (`shipping_fee_fallback`). Theo dõi: [Ticket 130](../../supporting/plan/tasks/todo/130-ghn-live-shipping-fee.md).

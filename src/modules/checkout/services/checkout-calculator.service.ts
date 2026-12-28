@@ -1,18 +1,23 @@
 import { Injectable } from '@nestjs/common';
 import { ConflictError, InvalidInputError, NotFoundError } from '#src/common/errors/business-errors.js';
 import { CatalogService } from '#src/modules/catalog/services/catalog.service.js';
+import { FulfillmentService, type ShippingFee } from '#src/modules/fulfillment/services/fulfillment.service.js';
 import { InventoryService } from '#src/modules/inventory/services/inventory.service.js';
 import { VoucherService } from '#src/modules/voucher/services/voucher.service.js';
 import { safeAmount } from '#src/modules/checkout/models/checkout-input.js';
-import { calculateShippingFee, calculateVoucherDiscount, fingerprint } from '#src/modules/checkout/models/checkout-pricing.js';
+import { calculateVoucherDiscount, fingerprint, isShippingFree, totalWeight } from '#src/modules/checkout/models/checkout-pricing.js';
 import { CheckoutSettings } from '#src/modules/checkout/services/contracts/checkout-settings.port.js';
 import type { CheckoutCalculation, CheckoutInput, CheckoutLine, CheckoutVoucher } from '#src/modules/checkout/models/checkout.model.js';
 
 /**
  * Bước gọi tính toán. Cùng một tình huống, Tính thử trả 400/404 còn đặt đơn trả 409 (ADR-0013); đặt đơn
  * còn khoá dòng theo thứ tự Biến thể → tồn kho → Voucher (sau khoá Tính thử), mỗi loại theo id tăng dần.
+ * Đặt đơn đưa vào Phí ship đã hỏi trước (`quoteShipping`), vì trong giao dịch không gọi GHN.
  */
-export type CheckoutStep = 'quote' | 'placement';
+export type CheckoutStep = 'quote' | { placementShipping: ShippingFee };
+
+/** Phần của một đơn quyết định Phí ship: Tính thử đang tính hoặc đã lưu. */
+type ShippingBasis = Pick<CheckoutCalculation, 'lines' | 'subtotal' | 'discount'>;
 
 /** Tính dòng, giảm giá, phí ship, tổng và dấu vân tay từ Catalog, Inventory và Voucher. */
 @Injectable()
@@ -22,10 +27,26 @@ export class CheckoutCalculatorService {
     private readonly inventory: InventoryService,
     private readonly vouchers: VoucherService,
     private readonly settings: CheckoutSettings,
+    private readonly fulfillment: FulfillmentService,
   ) {}
 
+  /**
+   * Phí ship: 0đ khi đạt Ngưỡng miễn phí ship, còn lại là phí GHN hoặc Phí ship dự phòng (BR-SHP-01..03).
+   * Có thể chờ GHN nên gọi ngoài giao dịch.
+   */
+  async quoteShipping(input: CheckoutInput, { lines, subtotal, discount }: ShippingBasis): Promise<ShippingFee> {
+    const { shippingFallbackFee, freeShippingThreshold } = await this.settings.getOperationalSettings();
+    if (isShippingFree(subtotal, discount, freeShippingThreshold)) return { fee: 0, isFallback: false };
+    return this.fulfillment.quoteShippingFee({
+      wardCode: input.shippingWardCode,
+      address: input.shippingAddress,
+      weightGrams: totalWeight(lines),
+      fallbackFee: shippingFallbackFee,
+    });
+  }
+
   async calculate(input: CheckoutInput, userId: string, now: Date, step: CheckoutStep): Promise<CheckoutCalculation> {
-    const placement = step === 'placement';
+    const placement = step !== 'quote';
     const ids = input.items.map(({ variantId }) => variantId);
     const variants = await this.catalog.getPurchasableVariants(ids, { lockForUpdate: placement, at: now });
     if (variants.length !== ids.length) {
@@ -64,15 +85,24 @@ export class CheckoutCalculatorService {
     const subtotal = safeAmount(lines.reduce((sum, line) => sum + BigInt(line.lineTotal), 0n));
     const voucher = await this.findVoucher(input, userId, subtotal, now, placement);
     const discount = calculateVoucherDiscount(subtotal, voucher);
-    // Cấu hình vận hành đọc mỗi lần (Ticket 89 AC11): giá trị thuộc kết quả nên đổi cấu hình làm lệch fingerprint (409).
-    const { shippingFallbackFee, freeShippingThreshold, codMaxOrderTotal: codLimit } = await this.settings.getOperationalSettings();
-    const shippingFee = calculateShippingFee(subtotal, discount, shippingFallbackFee, freeShippingThreshold);
-    const total = safeAmount(BigInt(subtotal) - BigInt(discount) + BigInt(shippingFee));
-    const totalWeightGrams = lines.reduce((sum, line) => sum + line.weightGrams * line.quantity, 0);
+    const totalWeightGrams = totalWeight(lines);
     if (totalWeightGrams > 2_147_483_647) {
       throw new InvalidInputError('Total shipment weight exceeds the supported range');
     }
-    const result = { lines, voucher, subtotal, discount, shippingFee, shippingFeeFallback: true as const, total, codLimit };
+    const shipping = step === 'quote' ? await this.quoteShipping(input, { lines, subtotal, discount }) : step.placementShipping;
+    // Cấu hình vận hành đọc mỗi lần (Ticket 89 AC11): giá trị thuộc kết quả nên đổi cấu hình làm lệch fingerprint (409).
+    const { codMaxOrderTotal: codLimit } = await this.settings.getOperationalSettings();
+    const total = safeAmount(BigInt(subtotal) - BigInt(discount) + BigInt(shipping.fee));
+    const result = {
+      lines,
+      voucher,
+      subtotal,
+      discount,
+      shippingFee: shipping.fee,
+      shippingFeeFallback: shipping.isFallback,
+      total,
+      codLimit,
+    };
     return {
       ...result,
       totalWeightGrams,

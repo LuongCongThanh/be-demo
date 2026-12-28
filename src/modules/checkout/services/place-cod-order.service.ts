@@ -9,6 +9,7 @@ import { VoucherService } from '#src/modules/voucher/services/voucher.service.js
 import { PaymentService } from '#src/modules/payment/services/payment.service.js';
 import { CheckoutCalculatorService } from '#src/modules/checkout/services/checkout-calculator.service.js';
 import { CheckoutQuoteRepository } from '#src/modules/checkout/services/contracts/checkout-quote.repository.js';
+import { OrderFlagRepository } from '#src/modules/checkout/services/contracts/order-flag.repository.js';
 import { OrderNumberGenerator } from '#src/modules/checkout/services/contracts/order-number.port.js';
 import { OrderRepository } from '#src/modules/checkout/services/contracts/order.repository.js';
 import {
@@ -18,14 +19,23 @@ import {
   toOrderConfirmation,
 } from '#src/modules/checkout/models/checkout-input.js';
 import { fingerprint } from '#src/modules/checkout/models/checkout-pricing.js';
-import { OrderStatus, PaymentMethod, type NewOrder, type OrderConfirmation, type PlacedOrder } from '#src/modules/checkout/models/checkout.model.js';
+import {
+  OrderStatus,
+  PaymentMethod,
+  type CheckoutQuote,
+  type NewOrder,
+  type OrderConfirmation,
+  type PlacedOrder,
+} from '#src/modules/checkout/models/checkout.model.js';
+import { OrderFlagType } from '#src/modules/checkout/models/order-flag.model.js';
 
 const IDEMPOTENCY_SCOPE = 'checkout.place-order';
 
 /**
- * Đặt đơn COD từ một Tính thử còn hạn, trong một giao dịch: khoá Tính thử → giỏ (bỏ dòng đã đặt, ADR 0009) → Biến thể
- * → tồn kho → Voucher, tính lại và so dấu vân tay (ADR-0013), tạo đơn, trừ tồn + hàng chờ xuất, ghi lượt dùng Voucher,
- * tạo Khoản thu COD `PENDING` bằng Tổng tiền đơn (T2).
+ * Đặt đơn COD từ một Tính thử còn hạn: hỏi lại Phí ship (GHN, ngoài giao dịch), rồi trong một giao dịch: khoá Tính thử →
+ * giỏ (bỏ dòng đã đặt, ADR 0009) → Biến thể → tồn kho → Voucher, tính lại và so dấu vân tay (ADR-0013), tạo đơn, trừ tồn +
+ * hàng chờ xuất, ghi lượt dùng Voucher, tạo Khoản thu COD `PENDING` bằng Tổng tiền đơn (T2), gắn Cờ khi dùng Phí ship dự
+ * phòng (BR-SHP-02).
  * `Idempotency-Key` bắt buộc: cùng key cùng body trả lại đúng response đã lưu.
  */
 @Injectable()
@@ -40,6 +50,7 @@ export class PlaceCodOrderService {
     private readonly cart: CartService,
     private readonly idempotency: IdempotencyStore,
     private readonly payments: PaymentService,
+    private readonly flags: OrderFlagRepository,
     private readonly transactionRunner: TransactionRunner,
     private readonly clock: Clock,
   ) {}
@@ -50,6 +61,9 @@ export class PlaceCodOrderService {
     const previous = await this.idempotency.find(IDEMPOTENCY_SCOPE, key);
     if (previous) return replay(previous.requestHash, requestHash, previous.response);
 
+    const confirmed = await this.findUsableQuote(dto.quoteId, userId);
+    const placementShipping = await this.calculator.quoteShipping(confirmed.input, confirmed);
+
     return this.transactionRunner.run(async () => {
       if (!(await this.idempotency.start(IDEMPOTENCY_SCOPE, key, requestHash))) {
         // Request cùng key vừa commit trong lúc request này chờ: replay như khi `find` thấy từ đầu.
@@ -59,19 +73,11 @@ export class PlaceCodOrderService {
         return replay(raced.requestHash, requestHash, raced.response);
       }
 
-      const quote = await this.quotes.findById(dto.quoteId, { lockForUpdate: true });
-      if (!quote) throw new NotFoundError('Checkout quote not found');
-      if (quote.userId !== userId) {
-        throw new ForbiddenError('Checkout quote belongs to a different buyer');
-      }
-      if (quote.expiresAt <= this.clock.now()) {
-        throw new ConflictError('Checkout quote expired; request a new quote');
-      }
-
+      const quote = await this.findUsableQuote(dto.quoteId, userId, { lockForUpdate: true });
       const { input } = quote;
       // Khoá giỏ ngay sau Tính thử: thao tác sửa giỏ cùng lúc chờ đơn này; giỏ chỉ đóng khi hết dòng.
       await this.cart.checkOutOrderedItems(userId, input.items);
-      const calculation = await this.calculator.calculate(input, userId, this.clock.now(), 'placement');
+      const calculation = await this.calculator.calculate(input, userId, this.clock.now(), { placementShipping });
       if (calculation.fingerprint !== quote.fingerprint) {
         throw new ConflictError('Price, stock, voucher, or shipping changed; request a new quote');
       }
@@ -107,11 +113,24 @@ export class PlaceCodOrderService {
         await this.vouchers.recordUsage(calculation.voucher.id, order.id, { phone: input.contactPhone, userId }, calculation.discount);
       }
       await this.payments.createCodReceivable({ id: order.id, total: order.total });
+      if (calculation.shippingFeeFallback) {
+        const details = { shippingFee: calculation.shippingFee };
+        await this.flags.add({ orderId: order.id, type: OrderFlagType.SHIPPING_FEE_FALLBACK, details });
+      }
 
       const response = toOrderConfirmation(order);
       await this.idempotency.complete(IDEMPOTENCY_SCOPE, key, 201, toJson(response));
       return response;
     });
+  }
+
+  /** Tính thử của đúng người đặt và còn hạn; kiểm trước khi hỏi GHN và kiểm lại dưới khoá dòng. */
+  private async findUsableQuote(quoteId: string, userId: string, options?: { lockForUpdate: boolean }): Promise<CheckoutQuote> {
+    const quote = await this.quotes.findById(quoteId, options);
+    if (!quote) throw new NotFoundError('Checkout quote not found');
+    if (quote.userId !== userId) throw new ForbiddenError('Checkout quote belongs to a different buyer');
+    if (quote.expiresAt <= this.clock.now()) throw new ConflictError('Checkout quote expired; request a new quote');
+    return quote;
   }
 
   /** Trùng Mã đơn → sinh mã khác, tối đa `MAX_ORDER_NUMBER_ATTEMPTS` lần; hết lượt là lỗi 500 (BR-ORD-03). */

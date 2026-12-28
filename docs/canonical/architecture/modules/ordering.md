@@ -69,7 +69,7 @@ Prefix `/api/v1` ([ADR 0002](../../adr/0002-uri-versioned-api-contract.md)). Chi
 Hai bước theo BR-ORD-07 và [ADR 0013](../../adr/0013-checkout-must-match-confirmed-quote.md):
 
 1. **Tính thử** — backend đọc giỏ, Giá áp dụng (BR-PRC-_), kiểm tra Số lượng bán được (không giữ), Voucher (BR-VCH-_), phí ship GHN theo cân nặng (BR-CAT-06, BR-SHP-*), hạn mức COD (BR-PAY-06), tổng > 0 (BR-ORD-09). Lưu `checkout_quotes` với `fingerprint` = hash chuẩn hoá của (dòng `variant_id`, số lượng, đơn giá, giảm theo dòng, mã Voucher + giảm, phí ship, phương thức, địa chỉ, tổng) và `expires_at`.
-2. **Đặt đơn** — `POST /checkout/orders/COD { quoteId }` với `Idempotency-Key` (đặt đơn online: [Ticket 29](../../../supporting/plan/tasks/todo/29-online-payment/spec.md)). Trong **một transaction**:
+2. **Đặt đơn** — `POST /checkout/orders/COD { quoteId }` với `Idempotency-Key` (đặt đơn online: [Ticket 29](../../../supporting/plan/tasks/todo/29-online-payment/spec.md)). Hỏi lại Phí ship trước, vì giao dịch không chờ GHN; rồi trong **một transaction**:
    1. Khoá `checkout_quotes`: chưa hết hạn và thuộc đúng người đặt; rồi khoá giỏ `active` của người mua qua `CartService.checkOutOrderedItems` (`FOR UPDATE`, ADR 0009).
    2. Tính lại toàn bộ như bước 1 từ dữ liệu hiện tại; so `fingerprint`. **Khác bất kỳ điểm nào → rollback, `409 QUOTE_CHANGED`** kèm Tính thử mới để Người mua xác nhận — kể cả khi tổng không đổi.
    3. Tổng ≤ 0 → `422`, không tạo gì (BR-ORD-09).
@@ -84,7 +84,7 @@ Hai bước theo BR-ORD-07 và [ADR 0013](../../adr/0013-checkout-must-match-con
 ### 5.1a. Slice nguồn hiện tại (task 28)
 
 - `POST /api/v1/checkout/quote` nhận các dòng Biến thể trực tiếp, địa chỉ hai cấp, thông tin liên hệ và tối đa một Voucher. Tính thử chưa đọc giỏ (Ticket 26, module `cart`): vẫn nhận `items` từ client. Đặt đơn trừ khỏi giỏ `active` của người mua đúng các dòng của Tính thử qua `CartService.checkOutOrderedItems` ([Ticket 55](../../../supporting/plan/tasks/done/55-checkout-transaction-hardening.md)); giỏ chỉ đóng khi hết dòng.
-- Giá khuyến mãi đang hiệu lực, tồn kho bán được (`quantity` trừ tổng Giữ hàng `ACTIVE` còn hạn trong `inventory_reservations`, Ticket 88), Voucher, miễn phí ship sau giảm và hạn mức COD được tính ở backend. GHN chưa tích hợp trong source; hiện dùng Phí ship dự phòng 30.000đ và đánh dấu trên quote/đơn.
+- Giá khuyến mãi đang hiệu lực, tồn kho bán được (`quantity` trừ tổng Giữ hàng `ACTIVE` còn hạn trong `inventory_reservations`, Ticket 88), Voucher, miễn phí ship sau giảm và hạn mức COD được tính ở backend. Phí ship hỏi GHN ở cả hai bước qua `FulfillmentService.quoteShippingFee` (Ticket 130); không có phí của GHN thì dùng Phí ship dự phòng, đánh dấu trên quote/đơn và gắn Cờ `shipping_fee_fallback` trong giao dịch đặt đơn (`details.shippingFee`). Phí hoặc dấu dự phòng khác Tính thử → 409.
 - `POST /api/v1/checkout/orders/COD` khoá quote, Biến thể, tồn kho và Voucher; đối chiếu fingerprint trong 15 phút; trong một transaction tạo Order + snapshot dòng, trừ tồn và ghi `awaiting_dispatch_items`, ghi Voucher usage và lưu response idempotency. Chỉ phương thức COD được đặt trong slice này.
 - Code nằm ở module `checkout` (kiến trúc chung, task 46): `CheckoutQuoteService` (Tính thử) và `PlaceCodOrderService` (đặt đơn trong `TransactionRunner.run()`) dùng chung `CheckoutCalculatorService`. Checkout chỉ ghi bảng của mình (`checkout_quotes`, `orders`, `order_items`); dữ liệu và thao tác của module khác đi qua `CatalogService.getPurchasableVariants`, `InventoryService.getAvailability` / `commitStockForOrder`, `VoucherService.evaluate` / `recordUsage` và port `IdempotencyStore`.
 - `quote_id` nullable trong source để giữ tương thích với các Order legacy chưa có quote; mọi Order mới qua checkout có quote duy nhất. Tính thử kiểm mã tỉnh, mã phường theo danh mục hành chính qua `FulfillmentService.assertDeliveryArea`; bước đặt đơn dùng lại địa chỉ đã kiểm của Tính thử. Checkout chỉ cho Khách hàng đã đăng nhập (`@AuthorizeAccountType('CUSTOMER')`, [Ticket 105](../../../supporting/plan/tasks/done/105-remove-guest-checkout.md)); mọi Order mới gắn Tài khoản đặt đơn, còn Order lịch sử chưa gắn vẫn giữ `user_id = null`.
@@ -106,6 +106,7 @@ sequenceDiagram
     O->>DB: lưu checkout_quotes(fingerprint, expires_at)
     O-->>B: Tính thử
     B->>O: POST /checkout/orders/COD {quoteId} + Idempotency-Key
+    O->>CAT: hỏi lại phí ship GHN
     O->>DB: BEGIN
     O->>C: khoá giỏ FOR UPDATE
     O->>CAT: tính lại

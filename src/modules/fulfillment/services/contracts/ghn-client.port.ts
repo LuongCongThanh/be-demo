@@ -16,6 +16,18 @@ export interface GhnOrderRequest {
   items: ShipmentItem[];
 }
 
+/** Câu hỏi phí ship, địa chỉ 2 cấp theo ID phường của GHN (tài liệu tính phí của GHN). */
+export interface GhnFeeRequest {
+  ghnWardId: number;
+  /** Địa chỉ đầy đủ, có tên phường và tỉnh của GHN. */
+  address: string;
+  weightGrams: number;
+  serviceTypeId: 2 | 5;
+}
+
+/** Tổng phí VND, hoặc lời GHN khi từ chối (HTTP 4xx trừ 408/429, thiếu cấu hình). */
+export type GhnFeeResult = { ok: true; fee: number } | { ok: false; rejected: string };
+
 /**
  * `rejected`: GHN từ chối hẳn (HTTP 4xx trừ 408/429), gửi lại y nguyên vẫn bị từ chối. `mayBeAddress`: GHN không có mã riêng
  * cho tên phường/tỉnh sai, nên `true` khi HTTP 400 không nói rõ lỗi ở SĐT, shop hay bảng phí.
@@ -34,6 +46,8 @@ export class GhnAccessDeniedError extends Error {}
  */
 export abstract class GhnClient {
   abstract createOrder(request: GhnOrderRequest): Promise<GhnCreateResult>;
+  /** Phí ship cho một gói kích thước mặc định (BR-SHP-01). Lỗi tạm thời → `UnavailableError`. */
+  abstract quoteFee(request: GhnFeeRequest): Promise<GhnFeeResult>;
   /** `true` khi GHN đã huỷ (hoặc Vận đơn đã huỷ sẵn); `false` khi GHN không cho huỷ (đã lấy hàng). */
   abstract cancelOrder(orderCode: string): Promise<boolean>;
   /** Tra theo mã GHN (Đối soát). Lỗi tạm thời → `UnavailableError`; bị từ chối quyền → `GhnAccessDeniedError`. */

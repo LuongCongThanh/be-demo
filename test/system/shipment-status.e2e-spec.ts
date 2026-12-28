@@ -93,7 +93,9 @@ describe('GHN status applied to orders through the worker (e2e)', () => {
   const codOf = (orderId: string) => prisma.codCollection.findUniqueOrThrow({ where: { orderId }, select: { status: true, collectedAt: true } });
   const historyOf = (orderId: string) =>
     prisma.orderStatusHistory.findMany({ where: { orderId, transition: { in: ['T11', 'T12'] } }, select: { transition: true, actorType: true } });
-  const flagsOf = (orderId: string) => prisma.orderFlag.findMany({ where: { orderId }, select: { type: true, details: true } });
+  /** Cờ do Vận đơn; Tính thử của spec dùng Phí ship dự phòng nên đơn nào cũng có thêm Cờ `SHIPPING_FEE_FALLBACK`. */
+  const flagsOf = (orderId: string) =>
+    prisma.orderFlag.findMany({ where: { orderId, type: { not: 'SHIPPING_FEE_FALLBACK' } }, select: { type: true, details: true } });
   const eventsOf = (orderId: string) => prisma.shipmentEvent.findMany({ where: { shipment: { orderId } }, orderBy: { occurredAt: 'asc' } });
 
   it('T11: delivered makes the COD order DELIVERED with delivered_at at the GHN time and records the COD collected [TC-SHP-019]', async () => {
