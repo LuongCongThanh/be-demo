@@ -95,6 +95,12 @@ enum OrderStatus {
   RETURNED_TO_SENDER
 }
 
+// Hàng của đơn bị huỷ khi Đang giao (T14, business/05 §4.7): còn ở Kho thì chờ nhập lại, mất/hư thì không.
+enum GoodsAtCancel {
+  NOT_LEFT_WAREHOUSE
+  LOST_OR_DAMAGED
+}
+
 // Ai đổi trạng thái Đơn hàng (`order_status_histories.actor_type`, 11-database §4).
 enum OrderActorType {
   BUYER

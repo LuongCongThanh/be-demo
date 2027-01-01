@@ -12,6 +12,7 @@ import { InMemoryAdministrativeUnitRepository } from '#src/modules/fulfillment/t
 import { InMemoryGhnWardMappingRepository } from '#src/modules/fulfillment/testing/in-memory-ghn-ward-mapping.repository.js';
 import { InMemoryShipmentRepository } from '#src/modules/fulfillment/testing/in-memory-shipment.repository.js';
 import { RecordingOutbox } from '#src/modules/fulfillment/testing/recording-outbox.js';
+import { ShipmentStatus } from '#src/modules/fulfillment/models/shipment.model.js';
 
 class InlineTransactionRunner extends TransactionRunner {
   run<T>(work: () => Promise<T>): Promise<T> {
@@ -133,6 +134,36 @@ describe('FulfillmentService hand-over', () => {
 
     expect(ctx.ghn.cancelRequests).toEqual(['GHN9']);
     await expect(ctx.shipments.findByOrderId('order-1')).resolves.toMatchObject({ status: 'CANCELLED' });
+  });
+
+  it('BR-ORD-10.1: every shipment but a failed or cancelled one is in progress; no shipment is not [TC-SOPS-014]', async () => {
+    await expect(ctx.service.hasShipmentInProgress('order-1')).resolves.toBe(false);
+    await ctx.service.requestHandover(handover);
+    const row = ctx.shipments.rows.get('order-1')!;
+    for (const status of Object.values(ShipmentStatus)) {
+      ctx.shipments.rows.set('order-1', { ...row, status });
+      await expect(ctx.service.hasShipmentInProgress('order-1')).resolves.toBe(status !== 'CREATION_FAILED' && status !== 'CANCELLED');
+    }
+  });
+
+  it('T14: only a delivered, returning or returned shipment has a delivery result [TC-SOPS-017]', async () => {
+    await expect(ctx.service.hasDeliveryResult('order-1')).resolves.toBe(false);
+    await ctx.service.requestHandover(handover);
+    const row = ctx.shipments.rows.get('order-1')!;
+    for (const status of Object.values(ShipmentStatus)) {
+      ctx.shipments.rows.set('order-1', { ...row, status });
+      await expect(ctx.service.hasDeliveryResult('order-1')).resolves.toBe(['DELIVERED', 'RETURNING', 'RETURNED'].includes(status));
+    }
+  });
+
+  it('T14: a shipment that is already cancelled is not cancelled at GHN again [TC-SOPS-008]', async () => {
+    await ctx.service.requestHandover(handover);
+    await ctx.shipments.markCreated('order-1', { ghnOrderCode: 'GHN9', carrierFee: null });
+    await ctx.service.cancelShipment('order-1');
+
+    await expect(ctx.service.cancelShipment('order-1')).resolves.toBe(true);
+
+    expect(ctx.ghn.cancelRequests).toEqual(['GHN9']);
   });
 
   it('Mục 4.5: a shipment GHN refuses to cancel keeps its status and records why', async () => {

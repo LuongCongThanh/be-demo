@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "TC-SOPS-008",
+  "title": "T14, BR-SHP-08: an incident is flagged, Staff cancels the order and the worker cancels the GHN shipment once [TC-SOPS-008]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.2,
+  "files": [],
+  "collectedAt": "2027-01-01T04:56:14.590Z"
+}

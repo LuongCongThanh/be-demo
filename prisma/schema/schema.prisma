@@ -439,29 +439,33 @@ model CartItem {
 }
 
 model Order {
-  id                   String        @id @default(uuid()) @db.Uuid
-  orderNumber          String        @unique @map("order_number") @db.VarChar(30)
-  quoteId              String?       @unique @map("quote_id") @db.Uuid
-  userId               String?       @map("user_id") @db.Uuid
-  status               OrderStatus   @default(PLACED)
-  paymentMethod        PaymentMethod @default(COD) @map("payment_method")
-  contactName          String        @map("contact_name") @db.VarChar(255)
-  contactPhone         String        @map("contact_phone") @db.VarChar(30)
-  contactEmail         String?       @map("contact_email") @db.VarChar(255)
-  shippingProvinceCode String        @map("shipping_province_code") @db.VarChar(20)
-  shippingWardCode     String        @map("shipping_ward_code") @db.VarChar(20)
-  shippingAddress      String        @map("shipping_address") @db.VarChar(500)
+  id                   String         @id @default(uuid()) @db.Uuid
+  orderNumber          String         @unique @map("order_number") @db.VarChar(30)
+  quoteId              String?        @unique @map("quote_id") @db.Uuid
+  userId               String?        @map("user_id") @db.Uuid
+  status               OrderStatus    @default(PLACED)
+  paymentMethod        PaymentMethod  @default(COD) @map("payment_method")
+  contactName          String         @map("contact_name") @db.VarChar(255)
+  contactPhone         String         @map("contact_phone") @db.VarChar(30)
+  contactEmail         String?        @map("contact_email") @db.VarChar(255)
+  shippingProvinceCode String         @map("shipping_province_code") @db.VarChar(20)
+  shippingWardCode     String         @map("shipping_ward_code") @db.VarChar(20)
+  shippingAddress      String         @map("shipping_address") @db.VarChar(500)
   subtotal             BigInt
-  discountAmount       BigInt        @default(0) @map("discount_amount")
-  shippingFee          BigInt        @map("shipping_fee")
-  shippingFeeFallback  Boolean       @default(true) @map("shipping_fee_fallback")
+  discountAmount       BigInt         @default(0) @map("discount_amount")
+  shippingFee          BigInt         @map("shipping_fee")
+  shippingFeeFallback  Boolean        @default(true) @map("shipping_fee_fallback")
   total                BigInt
-  totalWeightGrams     Int           @map("total_weight_grams")
-  placedAt             DateTime      @default(now()) @map("placed_at") @db.Timestamptz(6)
+  totalWeightGrams     Int            @map("total_weight_grams")
+  placedAt             DateTime       @default(now()) @map("placed_at") @db.Timestamptz(6)
   /// T11 (Ticket 128); T13 tính 7 × 24 giờ từ đây.
-  deliveredAt          DateTime?     @map("delivered_at") @db.Timestamptz(6)
-  createdAt            DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt            DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deliveredAt          DateTime?      @map("delivered_at") @db.Timestamptz(6)
+  /// T13 (Ticket 33): thời điểm chốt Doanh thu (BR-REV-01).
+  completedAt          DateTime?      @map("completed_at") @db.Timestamptz(6)
+  /// T14 (Ticket 33): hàng ở đâu khi huỷ đơn đang giao; null với mọi đơn khác.
+  goodsAtCancel        GoodsAtCancel? @map("goods_at_cancel")
+  createdAt            DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   quote                 CheckoutQuote?         @relation(fields: [quoteId], references: [id], onDelete: Restrict)
   user                  User?                  @relation(fields: [userId], references: [id], onDelete: Restrict)
@@ -480,6 +484,7 @@ model Order {
 
   @@index([userId, createdAt(sort: Desc)])
   @@index([status, createdAt(sort: Desc)])
+  @@index([status, deliveredAt])
   @@index([contactPhone])
   @@map("orders")
 }
@@ -713,8 +718,8 @@ model Shipment {
   createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  order        Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
-  handedOverBy User? @relation(fields: [handedOverById], references: [id], onDelete: Restrict)
+  order        Order           @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  handedOverBy User?           @relation(fields: [handedOverById], references: [id], onDelete: Restrict)
   events       ShipmentEvent[]
 
   @@index([status, updatedAt])

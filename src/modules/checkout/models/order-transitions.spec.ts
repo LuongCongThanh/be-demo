@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { STAFF_ACTION_TARGETS, findTransition, staffActionsFor } from '#src/modules/checkout/models/order-transitions.js';
+import {
+  STAFF_ACTION_TARGETS,
+  findTransition,
+  returnWindowClosedFor,
+  staffActionsFor,
+  type OrderActor,
+} from '#src/modules/checkout/models/order-transitions.js';
 import { OrderStatus, PaymentMethod } from '#src/modules/checkout/models/checkout.model.js';
 
 describe('order transitions — customer cancel (business/05 §3)', () => {
@@ -43,14 +49,14 @@ describe('order transitions — Staff on COD orders (business/05 §3, Ticket 53)
     [OrderStatus.CONFIRMED, OrderStatus.CONFIRMED],
     [OrderStatus.PLACED, OrderStatus.PACKING],
     [OrderStatus.PACKING, OrderStatus.CONFIRMED],
-    [OrderStatus.SHIPPING, OrderStatus.CANCELLED],
+    [OrderStatus.DELIVERED, OrderStatus.CANCELLED],
     [OrderStatus.CANCELLED, OrderStatus.CONFIRMED],
     [OrderStatus.PENDING_PAYMENT, OrderStatus.CONFIRMED],
   ])('T6, T8, T9: Staff cannot move a COD order from %s to %s [TC-SORD-003]', (from, to) => {
     expect(findTransition({ from, to, actor: 'STAFF', paymentMethod: PaymentMethod.COD })).toBeNull();
   });
 
-  it('T6, T7: Staff transitions on online orders wait for Ticket 29 and 33 [TC-SORD-003]', () => {
+  it('T6, T7: Staff transitions on online orders wait for Ticket 29 and 106 [TC-SORD-003]', () => {
     for (const to of [OrderStatus.CONFIRMED, OrderStatus.CANCELLED]) {
       expect(findTransition({ from: OrderStatus.PLACED, to, actor: 'STAFF', paymentMethod: PaymentMethod.ONLINE })).toBeNull();
     }
@@ -70,7 +76,13 @@ describe('staffActionsFor — allowedActions of the back-office detail', () => {
     [OrderStatus.CANCELLED, PaymentMethod.COD, []],
     [OrderStatus.PLACED, PaymentMethod.ONLINE, []],
   ])('US-602, US-604: an order in %s paid by %s offers %j to Staff [TC-SORD-002]', (status, paymentMethod, actions) => {
-    expect(staffActionsFor(status, paymentMethod)).toEqual(actions);
+    expect(staffActionsFor(status, paymentMethod, false)).toEqual(actions);
+  });
+
+  it('T14, US-609 AC4: only an open shipment exception lets Staff cancel a SHIPPING COD order [TC-SOPS-006]', () => {
+    expect(staffActionsFor(OrderStatus.SHIPPING, PaymentMethod.COD, true)).toEqual(['CANCEL']);
+    expect(staffActionsFor(OrderStatus.SHIPPING, PaymentMethod.ONLINE, true)).toEqual([]);
+    expect(staffActionsFor(OrderStatus.DELIVERED, PaymentMethod.COD, true)).toEqual([]);
   });
 
   it('every action leads to the status of its transition', () => {
@@ -126,4 +138,49 @@ describe('order transitions — GHN delivery outcome (business/05 §3, Ticket 12
     expect(findTransition({ from: OrderStatus.SHIPPING, to: OrderStatus.DELIVERED, actor, paymentMethod: PaymentMethod.COD })).toBeNull();
     expect(findTransition({ from: OrderStatus.SHIPPING, to: OrderStatus.RETURNED_TO_SENDER, actor, paymentMethod: PaymentMethod.COD })).toBeNull();
   });
+});
+
+describe('order transitions — completion and shipment incident (business/05 §3, Ticket 33)', () => {
+  it.each([PaymentMethod.COD, PaymentMethod.ONLINE])('T13: the system completes a DELIVERED %s order [TC-SOPS-010]', (paymentMethod) => {
+    expect(findTransition({ from: OrderStatus.DELIVERED, to: OrderStatus.COMPLETED, actor: 'SYSTEM', paymentMethod })?.id).toBe('T13');
+  });
+
+  it('T13: the return window closes exactly 7 × 24 hours after delivery [TC-SOPS-010]', () => {
+    expect(returnWindowClosedFor(new Date('2027-01-08T10:00:00.000Z'))).toEqual(new Date('2027-01-01T10:00:00.000Z'));
+  });
+
+  it('T14: only Staff cancels a SHIPPING order, and only a COD one until Ticket 106 [TC-SOPS-006]', () => {
+    const cancel = (actor: OrderActor, paymentMethod: PaymentMethod) =>
+      findTransition({ from: OrderStatus.SHIPPING, to: OrderStatus.CANCELLED, actor, paymentMethod });
+    expect(cancel('STAFF', PaymentMethod.COD)).toEqual({ id: 'T14', from: OrderStatus.SHIPPING, to: OrderStatus.CANCELLED });
+    expect([cancel('BUYER', PaymentMethod.COD), cancel('SYSTEM', PaymentMethod.COD), cancel('STAFF', PaymentMethod.ONLINE)]).toEqual([
+      null,
+      null,
+      null,
+    ]);
+  });
+
+  /** business/05 §3, trừ T1, T2 (tạo đơn) và T3–T5 (thanh toán online, Ticket 29 và 106). */
+  const LIFECYCLE = new Set([
+    'PLACED>CONFIRMED',
+    'PLACED>CANCELLED',
+    'CONFIRMED>PACKING',
+    'CONFIRMED>CANCELLED',
+    'PACKING>SHIPPING',
+    'PACKING>CANCELLED',
+    'SHIPPING>DELIVERED',
+    'SHIPPING>RETURNED_TO_SENDER',
+    'SHIPPING>CANCELLED',
+    'DELIVERED>COMPLETED',
+  ]);
+  const STATUSES = Object.values(OrderStatus);
+
+  it.each(STATUSES.flatMap((from) => STATUSES.map((to) => [from, to] as const)))(
+    'Bảng T1–T14: a COD order goes from %s to %s only when the table of business/05 has the pair',
+    (from, to) => {
+      const actors: OrderActor[] = ['BUYER', 'STAFF', 'SYSTEM'];
+      const allowed = actors.some((actor) => findTransition({ from, to, actor, paymentMethod: PaymentMethod.COD }) !== null);
+      expect(allowed).toBe(LIFECYCLE.has(`${from}>${to}`));
+    },
+  );
 });

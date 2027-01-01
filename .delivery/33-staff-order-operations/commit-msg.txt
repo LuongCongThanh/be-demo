@@ -1,0 +1,12 @@
+feat(ordering): let staff resolve flags, cancel incidents and edit contacts (33)
+
+- Filter back-office orders by open flag type, show open flags and resolve them [AC01]
+- Cancel a shipping COD order with an open shipment exception (T14): record where the goods are,
+  cancel the COD receivable, keep stock and the voucher use, ask GHN to cancel the shipment [AC03]
+- Flag the order again when GHN refuses, and refuse T14 once GHN has reported the delivery result
+- Complete delivered orders after 7 x 24 hours in an hourly worker job and store completed_at [AC04]
+- Correct contact name, phone and street address before a shipment exists; the voucher use keeps
+  the phone of the placement [AC06, AC07]
+- Audit every new operation with the actor and the old and new values [AC02, AC08]
+- Count returned-to-sender orders of a phone through a partial index [AC05]
+- The open-return guard of T13 comes with the returns table in ticket 34

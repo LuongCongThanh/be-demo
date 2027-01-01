@@ -17,6 +17,8 @@ export const ERROR_CODES = [
   'invalid_ghn_ward',
   'shipment_in_progress',
   'shipment_creation_pending',
+  'flag_already_resolved',
+  'contact_not_editable',
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 

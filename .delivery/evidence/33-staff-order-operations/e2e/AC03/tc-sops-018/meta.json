@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "TC-SOPS-018",
+  "title": "T14: when GHN refuses to cancel the shipment, the cancelled order is flagged again for Staff [TC-SOPS-018]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2027-01-01T04:56:14.590Z"
+}

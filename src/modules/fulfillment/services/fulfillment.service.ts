@@ -3,8 +3,11 @@ import { ConflictError, InvalidInputError } from '#src/common/errors/business-er
 import { Outbox } from '#src/infrastructure/outbox/outbox.port.js';
 import { isAdministrativeCode } from '#src/modules/fulfillment/models/administrative-unit.model.js';
 import {
+  ShipmentStatus,
+  hasDeliveryResult,
   isCreatedAtGhn,
   isCreationPending,
+  isShipmentInProgress,
   shortError,
   type ShipmentCreation,
   type ShipmentOrder,
@@ -90,6 +93,18 @@ export class FulfillmentService {
     return shipment !== null && isCreationPending(shipment.status);
   }
 
+  /** Đơn có Vận đơn đang tạo hoặc đã tạo và chưa huỷ: guard của sửa thông tin giao hàng (business/05 §4.8). */
+  async hasShipmentInProgress(orderId: string): Promise<boolean> {
+    const shipment = await this.shipments.findByOrderId(orderId);
+    return shipment !== null && isShipmentInProgress(shipment.status);
+  }
+
+  /** GHN đã báo đã giao hoặc hoàn về, kể cả khi đơn chưa kịp áp dụng: guard của T14. */
+  async hasDeliveryResult(orderId: string): Promise<boolean> {
+    const shipment = await this.shipments.findByOrderId(orderId);
+    return shipment !== null && hasDeliveryResult(shipment.status);
+  }
+
   /** Gọi GHN tạo Vận đơn (ngoài giao dịch); idempotent, xem `ShipmentCreationService`. */
   createShipment(order: ShipmentOrder): Promise<ShipmentCreation> {
     return this.creation.create(order);
@@ -100,10 +115,11 @@ export class FulfillmentService {
     return this.shipments.markPendingAs(orderId, 'CREATION_FAILED', error);
   }
 
-  /** Yêu cầu GHN huỷ Vận đơn đã tạo (gọi ngoài giao dịch). `false` khi không có Vận đơn ở GHN hoặc GHN không cho huỷ. */
+  /** Yêu cầu GHN huỷ Vận đơn đã tạo (gọi ngoài giao dịch). `false` khi không có Vận đơn ở GHN hoặc GHN không cho huỷ; đã huỷ rồi thì không gọi GHN. */
   async cancelShipment(orderId: string): Promise<boolean> {
     const shipment = await this.shipments.findByOrderId(orderId);
     if (!shipment?.ghnOrderCode || !isCreatedAtGhn(shipment.status)) return false;
+    if (shipment.status === ShipmentStatus.CANCELLED) return true;
     const cancelled = await this.ghn.cancelOrder(shipment.ghnOrderCode);
     await this.shipments.recordCancellation(orderId, cancelled, cancelled ? null : shortError('GHN refused to cancel the shipment'));
     return cancelled;

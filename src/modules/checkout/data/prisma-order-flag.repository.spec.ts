@@ -6,6 +6,8 @@ function setup(openCount = 0, wardCodes: string[] = []) {
   const prisma = {
     orderFlag: {
       create: vi.fn().mockResolvedValue({}),
+      findFirst: vi.fn().mockResolvedValue(null),
+      updateMany: vi.fn().mockResolvedValue({ count: openCount }),
       count: vi.fn().mockResolvedValue(openCount),
       findMany: vi.fn().mockResolvedValue(wardCodes.map((shippingWardCode) => ({ order: { shippingWardCode } }))),
     },
@@ -31,6 +33,26 @@ describe('PrismaOrderFlagRepository', () => {
 
     await expect(repository.hasOpen('order-1', 'SHIPMENT_EXCEPTION')).resolves.toBe(true);
     expect(prisma.orderFlag.count).toHaveBeenCalledWith({ where: { orderId: 'order-1', type: 'SHIPMENT_EXCEPTION', resolvedAt: null } });
+  });
+
+  it('US-601 AC2: a flag is looked up within its order and only an unresolved one is resolved [TC-SOPS-002]', async () => {
+    const { prisma, repository } = setup(1);
+    const resolution = { resolvedById: 'staff-1', resolvedAt: new Date('2027-01-01T00:00:00Z') };
+
+    await expect(repository.findOfOrder('order-1', 'flag-1')).resolves.toBeNull();
+    await expect(repository.resolve('flag-1', resolution)).resolves.toBe(true);
+    await repository.resolveOpen('order-1', 'SHIPMENT_EXCEPTION', resolution);
+
+    expect(prisma.orderFlag.findFirst).toHaveBeenCalledWith({
+      where: { id: 'flag-1', orderId: 'order-1' },
+      select: { id: true, type: true, resolvedAt: true },
+    });
+    expect(prisma.orderFlag.updateMany.mock.calls).toEqual([
+      [{ where: { id: 'flag-1', resolvedAt: null }, data: resolution }],
+      [{ where: { orderId: 'order-1', type: 'SHIPMENT_EXCEPTION', resolvedAt: null }, data: resolution }],
+    ]);
+    prisma.orderFlag.updateMany.mockResolvedValue({ count: 0 });
+    await expect(repository.resolve('flag-1', resolution)).resolves.toBe(false);
   });
 
   it('US-1004: counts each order once per ward, only for open flags with the reason', async () => {

@@ -13,7 +13,7 @@ import type { CheckoutSettings } from '#src/modules/checkout/services/contracts/
 import { CheckoutCalculatorService } from '#src/modules/checkout/services/checkout-calculator.service.js';
 import { CheckoutQuoteService } from '#src/modules/checkout/services/checkout-quote.service.js';
 import { PlaceCodOrderService } from '#src/modules/checkout/services/place-cod-order.service.js';
-import { OrderFlagRepository } from '#src/modules/checkout/services/contracts/order-flag.repository.js';
+import { InMemoryOrderFlagRepository } from '#src/modules/checkout/testing/in-memory-order-flag.repository.js';
 import type { CheckoutQuoteRepository } from '#src/modules/checkout/services/contracts/checkout-quote.repository.js';
 import type { OrderNumberGenerator } from '#src/modules/checkout/services/contracts/order-number.port.js';
 import type { OrderRepository } from '#src/modules/checkout/services/contracts/order.repository.js';
@@ -58,23 +58,6 @@ const variant = {
   salePrice: null as bigint | null,
 };
 
-class FakeFlags extends OrderFlagRepository {
-  flags: NewOrderFlag[] = [];
-
-  add(flag: NewOrderFlag): Promise<void> {
-    this.flags.push(flag);
-    return Promise.resolve();
-  }
-
-  hasOpen(orderId: string, type: string): Promise<boolean> {
-    return Promise.resolve(this.flags.some((flag) => flag.orderId === orderId && flag.type === type));
-  }
-
-  countOpenByWard(): Promise<Map<string, number>> {
-    return Promise.resolve(new Map());
-  }
-}
-
 /** Tính thử vừa lưu, như đọc lại từ DB. */
 function asStored(saved: NewCheckoutQuote): CheckoutQuote {
   const { userId, input, lines, fingerprint: print, expiresAt } = saved;
@@ -92,7 +75,7 @@ describe('Checkout quote and COD placement', () => {
   const cart = { checkOutOrderedItems: vi.fn() };
   const payments = { createCodReceivable: vi.fn() };
   const fulfillment = { assertDeliveryArea: vi.fn(), quoteShippingFee: vi.fn() };
-  const flags = new FakeFlags();
+  const flags = new InMemoryOrderFlagRepository();
   /** GHN không trả phí: `fulfillment` trả đúng Phí ship dự phòng nó nhận. */
   const ghnDown = ({ fallbackFee }: { fallbackFee: number }) => Promise.resolve({ fee: fallbackFee, isFallback: true });
   const transactionRunner = { run: vi.fn(<T>(work: () => Promise<T>) => work()) };

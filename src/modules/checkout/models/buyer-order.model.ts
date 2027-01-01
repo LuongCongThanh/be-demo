@@ -1,4 +1,4 @@
-import type { OrderStatus, PaymentMethod } from '#src/modules/checkout/models/checkout.model.js';
+import type { GoodsAtCancel, OrderStatus, PaymentMethod } from '#src/modules/checkout/models/checkout.model.js';
 import type { OrderActor } from '#src/modules/checkout/models/order-transitions.js';
 
 /** Một dòng trong danh sách đơn của Khách hàng (US-402 AC1). Tiền đã đổi sang number (VND). */
@@ -54,6 +54,13 @@ export interface LockedOrder {
   id: string;
   status: OrderStatus;
   paymentMethod: PaymentMethod;
+}
+
+/** Cột ghi cùng lúc đổi trạng thái: giờ giao (T11), giờ Hoàn tất (T13), hàng khi huỷ đơn đang giao (T14). */
+export interface OrderStatusEffects {
+  deliveredAt?: Date;
+  completedAt?: Date;
+  goodsAtCancel?: GoodsAtCancel;
 }
 
 /** Một dòng `order_status_histories`. */

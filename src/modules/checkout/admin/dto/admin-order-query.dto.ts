@@ -3,6 +3,7 @@ import { Type } from 'class-transformer';
 import { IsDate, IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 import { PaginationDto } from '#src/common/pagination/pagination.dto.js';
 import { OrderStatus, PaymentMethod } from '#src/modules/checkout/models/checkout.model.js';
+import { OrderFlagType } from '#src/modules/checkout/models/order-flag.model.js';
 
 export class ListAdminOrdersQueryDto extends PaginationDto {
   @ApiPropertyOptional({ enum: OrderStatus, enumName: 'OrderStatus', example: OrderStatus.PLACED })
@@ -37,4 +38,9 @@ export class ListAdminOrdersQueryDto extends PaginationDto {
   @IsOptional()
   @IsUUID()
   customerId?: string;
+
+  @ApiPropertyOptional({ enum: OrderFlagType, enumName: 'OrderFlagType', description: 'Orders with an unresolved flag of this type' })
+  @IsOptional()
+  @IsIn(Object.values(OrderFlagType))
+  flag?: OrderFlagType;
 }

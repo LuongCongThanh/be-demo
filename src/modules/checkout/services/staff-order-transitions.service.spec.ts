@@ -8,12 +8,17 @@ import type { VoucherService } from '#src/modules/voucher/services/voucher.servi
 import type { PaymentService } from '#src/modules/payment/services/payment.service.js';
 import type { FulfillmentService } from '#src/modules/fulfillment/services/fulfillment.service.js';
 import type { AdminOrdersService } from '#src/modules/checkout/services/admin-orders.service.js';
+import { FakeClock } from '#src/infrastructure/clock/testing/fake-clock.js';
+import { Outbox, type OutboxEventInput } from '#src/infrastructure/outbox/outbox.port.js';
+import { InMemoryOrderFlagRepository } from '#src/modules/checkout/testing/in-memory-order-flag.repository.js';
+import { ShipmentIncidentService } from '#src/modules/checkout/services/shipment-incident.service.js';
 import { StaffOrderTransitionsService } from '#src/modules/checkout/services/staff-order-transitions.service.js';
 import { AdminOrderRepository } from '#src/modules/checkout/services/contracts/admin-order.repository.js';
 import type { AdminOrderDetail, AdminOrderRecord, AdminOrderSummary } from '#src/modules/checkout/models/admin-order.model.js';
-import type { LockedOrder, NewOrderStatusChange } from '#src/modules/checkout/models/buyer-order.model.js';
+import type { LockedOrder, NewOrderStatusChange, OrderStatusEffects } from '#src/modules/checkout/models/buyer-order.model.js';
 
 const STAFF = 'staff-1';
+const NOW = new Date('2027-01-01T03:00:00.000Z');
 
 class FakeAdminOrders extends AdminOrderRepository {
   orders = new Map<string, LockedOrder>();
@@ -36,14 +41,27 @@ class FakeAdminOrders extends AdminOrderRepository {
   async lockById(orderId: string): Promise<LockedOrder | null> {
     return this.orders.get(orderId) ?? null;
   }
-  async updateStatusIf(orderId: string, from: LockedOrder['status'], to: LockedOrder['status']): Promise<boolean> {
+  effects: (OrderStatusEffects | undefined)[] = [];
+  async updateStatusIf(orderId: string, from: LockedOrder['status'], to: LockedOrder['status'], effects?: OrderStatusEffects): Promise<boolean> {
     const order = this.orders.get(orderId);
     if (this.concurrentWinner || !order || order.status !== from) return false;
     this.orders.set(orderId, { ...order, status: to });
+    this.effects.push(effects);
     return true;
   }
   async addStatusChange(change: NewOrderStatusChange): Promise<void> {
     this.changes.push(change);
+  }
+  findDeliveredBy(): Promise<string[]> {
+    throw new Error('not used');
+  }
+}
+
+class RecordingOutbox extends Outbox {
+  events: OutboxEventInput[] = [];
+  async publish(event: OutboxEventInput): Promise<string> {
+    this.events.push(event);
+    return 'event-1';
   }
 }
 
@@ -75,7 +93,13 @@ function setup() {
   };
   const reads = { get: async (id: string) => ({ id, status: orders.orders.get(id)?.status }) as AdminOrderDetail };
   const pendingShipments = new Set<string>();
-  const fulfillment = { hasPendingCreation: async (id: string) => pendingShipments.has(id) };
+  const reportedShipments = new Set<string>();
+  const fulfillment = {
+    hasPendingCreation: async (id: string) => pendingShipments.has(id),
+    hasDeliveryResult: async (id: string) => reportedShipments.has(id),
+  };
+  const flags = new InMemoryOrderFlagRepository();
+  const outbox = new RecordingOutbox();
   const service = new StaffOrderTransitionsService(
     orders,
     inventory as unknown as InventoryService,
@@ -85,8 +109,9 @@ function setup() {
     new InlineTransactionRunner(),
     reads as unknown as AdminOrdersService,
     fulfillment as unknown as FulfillmentService,
+    new ShipmentIncidentService(flags, fulfillment as unknown as FulfillmentService, outbox, new FakeClock(NOW)),
   );
-  return { orders, audit, calls, codCancels, service, pendingShipments };
+  return { orders, audit, calls, codCancels, service, pendingShipments, reportedShipments, flags, outbox };
 }
 
 describe('StaffOrderTransitionsService', () => {
@@ -233,5 +258,77 @@ describe('StaffOrderTransitionsService — shipment being created (business/05 �
     const results = await service.changeMany(['o1', 'o2'], 'CANCEL', { actorUserId: STAFF, reason: 'r' });
 
     expect(results.map((result) => result.ok)).toEqual([false, true]);
+  });
+});
+
+describe('StaffOrderTransitionsService — shipment incident (T14, business/05 §4.7)', () => {
+  async function shipping(options: { exception: boolean; paymentMethod?: LockedOrder['paymentMethod'] }) {
+    const ctx = setup();
+    ctx.orders.orders.set('o1', { id: 'o1', status: 'SHIPPING', paymentMethod: options.paymentMethod ?? 'COD' });
+    if (options.exception) await ctx.flags.add({ orderId: 'o1', type: 'SHIPMENT_EXCEPTION', details: { ghnStatus: 'lost' } });
+    return ctx;
+  }
+
+  it.each(['NOT_LEFT_WAREHOUSE', 'LOST_OR_DAMAGED'] as const)(
+    'T14, BR-VCH-08: goods %s cancels the COD receivable, resolves the exception and returns neither stock nor the voucher use [TC-SOPS-006]',
+    async (goods) => {
+      const { orders, audit, calls, codCancels, flags, outbox, service } = await shipping({ exception: true });
+
+      const detail = await service.change('o1', 'CANCEL', { actorUserId: STAFF, reason: 'GHN làm mất', goods });
+
+      expect(detail.status).toBe('CANCELLED');
+      expect(orders.effects).toEqual([{ goodsAtCancel: goods }]);
+      expect([calls, codCancels]).toEqual([[], ['o1']]);
+      expect(flags.resolutions.get('flag-1')).toEqual({ resolvedById: STAFF, resolvedAt: NOW });
+      expect(outbox.events).toEqual([{ type: 'ordering.order-cancelled', aggregateType: 'order', aggregateId: 'o1', payload: { orderId: 'o1' } }]);
+      expect(orders.changes[0]).toMatchObject({ transition: 'T14', fromStatus: 'SHIPPING', reason: 'GHN làm mất' });
+      expect(audit.entries).toEqual([
+        {
+          actorUserId: STAFF,
+          action: 'order.cancel',
+          entityType: 'order',
+          entityId: 'o1',
+          before: { status: 'SHIPPING' },
+          after: { status: 'CANCELLED', goodsAtCancel: goods },
+          reason: 'GHN làm mất',
+        },
+      ]);
+    },
+  );
+
+  it.each([
+    ['no open exception', { exception: false }, 'LOST_OR_DAMAGED', ConflictError],
+    ['an online order (Ticket 106)', { exception: true, paymentMethod: 'ONLINE' }, 'LOST_OR_DAMAGED', ConflictError],
+    ['no goods choice', { exception: true }, undefined, InvalidInputError],
+  ] as const)('T14, US-609 AC3, AC4: %s is rejected with no side effect [TC-SOPS-007]', async (_case, options, goods, expected) => {
+    const { orders, audit, codCancels, flags, outbox, service } = await shipping(options);
+
+    await expect(service.change('o1', 'CANCEL', { actorUserId: STAFF, reason: 'r', goods })).rejects.toBeInstanceOf(expected);
+
+    expect(orders.orders.get('o1')?.status).toBe('SHIPPING');
+    expect([orders.changes, audit.entries, codCancels, flags.resolutions.size, outbox.events]).toEqual([[], [], [], 0, []]);
+  });
+
+  it('T14: an order GHN already reported delivered or returned waits for that result instead of being cancelled [TC-SOPS-017]', async () => {
+    const { orders, codCancels, outbox, reportedShipments, service } = await shipping({ exception: true });
+    reportedShipments.add('o1');
+
+    const error = await service
+      .change('o1', 'CANCEL', { actorUserId: STAFF, reason: 'r', goods: 'LOST_OR_DAMAGED' })
+      .catch((reason: unknown) => reason);
+
+    expect(error).toBeInstanceOf(ConflictError);
+    expect(error).toMatchObject({ code: 'invalid_transition' });
+    expect([orders.orders.get('o1')?.status, codCancels, outbox.events]).toEqual(['SHIPPING', [], []]);
+  });
+
+  it('T9: a goods choice on an order that is not shipping is 400, so Staff is never told it was kept [TC-SOPS-007]', async () => {
+    const { orders, calls, service } = setup();
+    orders.orders.set('o1', { id: 'o1', status: 'PACKING', paymentMethod: 'COD' });
+
+    await expect(service.change('o1', 'CANCEL', { actorUserId: STAFF, reason: 'r', goods: 'NOT_LEFT_WAREHOUSE' })).rejects.toBeInstanceOf(
+      InvalidInputError,
+    );
+    expect([orders.orders.get('o1')?.status, calls]).toEqual(['PACKING', []]);
   });
 });

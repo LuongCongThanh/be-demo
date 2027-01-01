@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "TC-SOPS-007",
+  "title": "T14, US-609 AC2–AC4: no goods, an unknown value or no reason is 400, no open exception 409; goods before shipping is 400 [TC-SOPS-007]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2027-01-01T04:56:14.590Z"
+}

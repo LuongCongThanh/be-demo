@@ -1,0 +1,381 @@
+{
+  "acs": [
+    {
+      "id": "AC01",
+      "traits": [
+        "business-rule",
+        "endpoint-change",
+        "validation"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "open flag of the order",
+            "each flag type as filter"
+          ],
+          "invalid": [
+            "unknown flag type",
+            "flag of another order",
+            "resolved flag",
+            "unknown order"
+          ]
+        }
+      },
+      "cases": [
+        "TC-SOPS-001: the list returns only orders with an open flag of the asked type",
+        "TC-SOPS-002: resolving stores who and when and the flag leaves the detail and the filter",
+        "TC-SOPS-003: 400, 401, 403, 404 and 409 change nothing"
+      ]
+    },
+    {
+      "id": "AC05",
+      "traits": [
+        "endpoint-change"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "other RETURNED_TO_SENDER order with the same phone"
+          ],
+          "invalid": [
+            "the order itself",
+            "another phone",
+            "another status"
+          ]
+        }
+      },
+      "cases": [
+        "TC-SOPS-004: the partial index on contact_phone for RETURNED_TO_SENDER exists",
+        "TC-SORD-005: the count ignores the order itself and never blocks confirmation"
+      ]
+    },
+    {
+      "id": "AC02",
+      "traits": [
+        "business-rule",
+        "endpoint-change"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "flag resolve",
+            "cancel T14",
+            "contact update"
+          ],
+          "invalid": [
+            "rejected operation writes no audit row"
+          ]
+        }
+      },
+      "cases": [
+        "TC-SOPS-005: each new operation writes one audit row with actor, before and after"
+      ]
+    },
+    {
+      "id": "AC03",
+      "traits": [
+        "business-rule",
+        "multi-condition",
+        "workflow",
+        "endpoint-change",
+        "validation"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "decision-table",
+        "state-transition",
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "decision-table": {
+          "conditions": [
+            "status",
+            "openException",
+            "goods"
+          ],
+          "rules": [
+            {
+              "when": {
+                "status": "SHIPPING",
+                "openException": true,
+                "goods": "NOT_LEFT_WAREHOUSE"
+              },
+              "outcome": "T14, goods kept for restocking, stock unchanged"
+            },
+            {
+              "when": {
+                "status": "SHIPPING",
+                "openException": true,
+                "goods": "LOST_OR_DAMAGED"
+              },
+              "outcome": "T14, stock unchanged"
+            },
+            {
+              "when": {
+                "status": "SHIPPING",
+                "openException": true,
+                "goods": "missing"
+              },
+              "outcome": "400 goods missing"
+            },
+            {
+              "when": {
+                "status": "SHIPPING",
+                "openException": false,
+                "goods": "any"
+              },
+              "outcome": "409 invalid_transition"
+            },
+            {
+              "when": {
+                "status": "PACKING",
+                "openException": false,
+                "goods": "any"
+              },
+              "outcome": "400 goods not applicable"
+            }
+          ]
+        },
+        "state-transition": {
+          "valid": [
+            {
+              "from": "SHIPPING",
+              "event": "Staff cancels with an open exception",
+              "to": "CANCELLED",
+              "outcome": "T14"
+            }
+          ],
+          "invalid": [
+            {
+              "from": "DELIVERED",
+              "event": "Staff cancels",
+              "outcome": "409 invalid_transition"
+            }
+          ]
+        },
+        "equivalence-partition": {
+          "valid": [
+            "NOT_LEFT_WAREHOUSE",
+            "LOST_OR_DAMAGED"
+          ],
+          "invalid": [
+            "unknown goods value",
+            "missing reason"
+          ]
+        }
+      },
+      "cases": [
+        "TC-SOPS-006: T14 cancels the COD receivable, resolves the exception, keeps stock and the voucher use",
+        "TC-SOPS-007: 400 and 409 leave the order SHIPPING",
+        "TC-SOPS-008: the worker asks GHN to cancel the shipment once",
+        "TC-SOPS-009: two concurrent T14 apply once",
+        "TC-SOPS-017: a delivery GHN reported but not applied yet rejects T14 and then becomes T11",
+        "TC-SOPS-018: a shipment GHN refuses to cancel flags the cancelled order again"
+      ]
+    },
+    {
+      "id": "AC04",
+      "traits": [
+        "business-rule",
+        "numeric-boundary",
+        "workflow"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "boundary-value",
+        "state-transition"
+      ],
+      "techniqueChecks": {
+        "boundary-value": [
+          {
+            "variable": "now - delivered_at",
+            "points": [
+              "7x24h - 1ms",
+              "7x24h",
+              "7x24h + 1ms"
+            ]
+          }
+        ],
+        "state-transition": {
+          "valid": [
+            {
+              "from": "DELIVERED",
+              "event": "hourly job after 7x24h",
+              "to": "COMPLETED",
+              "outcome": "T13 with completed_at"
+            }
+          ],
+          "invalid": [
+            {
+              "from": "RETURNED_TO_SENDER",
+              "event": "hourly job",
+              "outcome": "unchanged"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "TC-SOPS-010: one millisecond short stays DELIVERED, exactly 7x24h is COMPLETED with completed_at and T13 history",
+        "TC-SOPS-011: overlapping runs complete an order once"
+      ]
+    },
+    {
+      "id": "AC06",
+      "traits": [
+        "business-rule",
+        "multi-condition",
+        "endpoint-change",
+        "validation"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "decision-table",
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "decision-table": {
+          "conditions": [
+            "status",
+            "shipmentInProgress"
+          ],
+          "rules": [
+            {
+              "when": {
+                "status": "PLACED",
+                "shipmentInProgress": false
+              },
+              "outcome": "updated"
+            },
+            {
+              "when": {
+                "status": "CONFIRMED",
+                "shipmentInProgress": false
+              },
+              "outcome": "updated"
+            },
+            {
+              "when": {
+                "status": "PACKING",
+                "shipmentInProgress": false
+              },
+              "outcome": "updated"
+            },
+            {
+              "when": {
+                "status": "PACKING",
+                "shipmentInProgress": true
+              },
+              "outcome": "409 shipment_in_progress"
+            },
+            {
+              "when": {
+                "status": "SHIPPING",
+                "shipmentInProgress": true
+              },
+              "outcome": "409 contact_not_editable"
+            }
+          ]
+        },
+        "equivalence-partition": {
+          "valid": [
+            "one field",
+            "all three fields"
+          ],
+          "invalid": [
+            "empty body",
+            "blank value",
+            "bad phone",
+            "province, ward, item or money field"
+          ]
+        }
+      },
+      "cases": [
+        "TC-SOPS-012: the contact changes in PLACED, CONFIRMED and PACKING",
+        "TC-SOPS-013: 400, 401, 403 and 404",
+        "TC-SOPS-014: 409 outside the window changes nothing"
+      ]
+    },
+    {
+      "id": "AC07",
+      "traits": [
+        "endpoint-change"
+      ],
+      "layers": [
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "new order with phone B"
+          ],
+          "invalid": [
+            "new order with phone A after the edit"
+          ]
+        }
+      },
+      "cases": [
+        "TC-SOPS-015: the voucher use still counts for the phone at placement"
+      ]
+    },
+    {
+      "id": "AC08",
+      "traits": [
+        "business-rule",
+        "endpoint-change"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "changed field"
+          ],
+          "invalid": [
+            "field sent with its current value"
+          ]
+        }
+      },
+      "cases": [
+        "TC-SOPS-016: each edit writes one audit row with only the changed fields"
+      ]
+    }
+  ]
+}

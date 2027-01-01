@@ -45,7 +45,7 @@ Bảng dưới là thiết kế ban đầu; phần hoàn tiền làm ở task sa
 | ------------------------------------------------------------ | ----------------------------------- | ---------------------------------------------------- |
 | `createPending(order)`                                       | `ordering` (T1)                     | Ghi nhận đơn online chờ thanh toán; chưa tạo link    |
 | `createCodReceivable(order)`                                 | `ordering` (T2)                     | Đã có, xem trên                                      |
-| `markCodCollected(orderId)` / `cancelCodReceivable(orderId)` | `ordering` (T11 / T7, T9, T12, T14) | Đã có; T7, T9, T11, T12 đã gọi, T14 chưa             |
+| `markCodCollected(orderId)` / `cancelCodReceivable(orderId)` | `ordering` (T11 / T7, T9, T12, T14) | Đã có; T7, T9, T11, T12, T14 đã gọi                  |
 | `capturedPaymentsOf(orderId)`                                | `refunds-returns`                   | Thanh toán đã nhận tiền để gắn Hoàn tiền (BR-REF-01) |
 
 ## 4. API

@@ -1,13 +1,13 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsNotEmpty, IsString, IsUUID, MaxLength } from 'class-validator';
-import { OrderStatus } from '#src/modules/checkout/models/checkout.model.js';
+import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsIn, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import { GoodsAtCancel, OrderStatus } from '#src/modules/checkout/models/checkout.model.js';
 
 // Request và response của thao tác Staff ở cùng một file: DTO lồng nhau không import chéo giữa hai file.
 
 export const BULK_ORDER_LIMIT = 100;
 
-/** Lý do bắt buộc khi Quản lý shop huỷ (T7, T9; US-604 AC1): lưu vào lịch sử trạng thái và audit. */
+/** Lý do bắt buộc khi Quản lý shop huỷ (T7, T9, T14; US-604 AC1): lưu vào lịch sử trạng thái và audit. */
 export class CancelOrderDto {
   @ApiProperty({ example: 'Khách đổi ý qua điện thoại', maxLength: 500 })
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
@@ -15,6 +15,15 @@ export class CancelOrderDto {
   @IsNotEmpty()
   @MaxLength(500)
   reason!: string;
+
+  @ApiPropertyOptional({
+    enum: GoodsAtCancel,
+    enumName: 'GoodsAtCancel',
+    description: 'Where the goods are. Required to cancel a SHIPPING order (T14), rejected for every other cancel',
+  })
+  @IsOptional()
+  @IsIn(Object.values(GoodsAtCancel))
+  goods?: GoodsAtCancel;
 }
 
 /** Một request cho nhiều đơn (US-602 AC2); mỗi đơn có kết quả riêng. */

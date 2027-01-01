@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "TC-SOPS-004",
+  "title": "T14: only a cancelled order can say where its goods were [TC-SOPS-004]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2027-01-01T04:56:14.590Z"
+}

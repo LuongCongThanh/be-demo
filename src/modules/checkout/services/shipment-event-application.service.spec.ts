@@ -6,7 +6,7 @@ import type { DueShipmentEvent, FulfillmentService } from '#src/modules/fulfillm
 import type { PaymentService } from '#src/modules/payment/services/payment.service.js';
 import { ShipmentEventApplicationService } from '#src/modules/checkout/services/shipment-event-application.service.js';
 import { AdminOrderRepository } from '#src/modules/checkout/services/contracts/admin-order.repository.js';
-import { OrderFlagRepository } from '#src/modules/checkout/services/contracts/order-flag.repository.js';
+import { InMemoryOrderFlagRepository } from '#src/modules/checkout/testing/in-memory-order-flag.repository.js';
 import type { AdminOrderRecord, AdminOrderSummary, OrderShipmentSource } from '#src/modules/checkout/models/admin-order.model.js';
 import type { LockedOrder, NewOrderStatusChange } from '#src/modules/checkout/models/buyer-order.model.js';
 import type { NewOrderFlag, OrderFlagType } from '#src/modules/checkout/models/order-flag.model.js';
@@ -43,17 +43,7 @@ class FakeOrders extends AdminOrderRepository {
   async addStatusChange(change: NewOrderStatusChange): Promise<void> {
     this.changes.push(change);
   }
-}
-
-class FakeFlags extends OrderFlagRepository {
-  flags: NewOrderFlag[] = [];
-  async add(flag: NewOrderFlag): Promise<void> {
-    this.flags.push(flag);
-  }
-  async hasOpen(orderId: string, type: OrderFlagType): Promise<boolean> {
-    return this.flags.some((flag) => flag.orderId === orderId && flag.type === type);
-  }
-  countOpenByWard(): Promise<Map<string, number>> {
+  findDeliveredBy(): Promise<string[]> {
     throw new Error('not used');
   }
 }
@@ -88,7 +78,7 @@ class FakeFulfillmentEvents {
 function setup(paymentMethod: PaymentMethod = 'COD') {
   const orders = new FakeOrders();
   orders.order.paymentMethod = paymentMethod;
-  const flags = new FakeFlags();
+  const flags = new InMemoryOrderFlagRepository();
   const fulfillment = new FakeFulfillmentEvents();
   const calls: string[] = [];
   const payments = {

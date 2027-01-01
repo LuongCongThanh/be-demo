@@ -33,6 +33,16 @@ export function isCreatedAtGhn(status: ShipmentStatus): boolean {
   return !isCreationPending(status) && status !== ShipmentStatus.CREATION_FAILED;
 }
 
+/** GHN đang tạo, chưa rõ đã tạo chưa, hoặc đã có Vận đơn chưa huỷ: thông tin giao hàng chỉ còn sửa được ở GHN (BR-ORD-10). */
+export function isShipmentInProgress(status: ShipmentStatus): boolean {
+  return status !== ShipmentStatus.CREATION_FAILED && status !== ShipmentStatus.CANCELLED;
+}
+
+/** GHN đã báo kết quả giao (đã giao, hoặc đang/đã hoàn về): đơn sẽ sang T11 hoặc T12 khi worker áp dụng sự kiện. */
+export function hasDeliveryResult(status: ShipmentStatus): boolean {
+  return status === ShipmentStatus.DELIVERED || status === ShipmentStatus.RETURNING || status === ShipmentStatus.RETURNED;
+}
+
 /** Một dòng hàng gửi GHN: tên, mã SKU, số lượng, đơn giá (VND). */
 export interface ShipmentItem {
   name: string;

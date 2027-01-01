@@ -6,7 +6,7 @@ import type { PrismaTransactionHost } from '#src/infrastructure/database/cls-tra
 import { AdminOrderRepository } from '#src/modules/checkout/services/contracts/admin-order.repository.js';
 import { ORDER_DETAIL_SELECT, toOrderDetail } from '#src/modules/checkout/data/prisma-buyer-order.repository.js';
 import type { AdminOrderQuery, AdminOrderRecord, AdminOrderSummary, OrderShipmentSource } from '#src/modules/checkout/models/admin-order.model.js';
-import type { LockedOrder, NewOrderStatusChange } from '#src/modules/checkout/models/buyer-order.model.js';
+import type { LockedOrder, NewOrderStatusChange, OrderStatusEffects } from '#src/modules/checkout/models/buyer-order.model.js';
 
 const SUMMARY_SELECT = {
   id: true,
@@ -23,6 +23,12 @@ const RECORD_SELECT = {
   ...ORDER_DETAIL_SELECT,
   id: true,
   userId: true,
+  goodsAtCancel: true,
+  flags: {
+    where: { resolvedAt: null },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    select: { id: true, type: true, details: true, createdAt: true },
+  },
   statusHistory: {
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     select: { fromStatus: true, toStatus: true, transition: true, actorType: true, actorUserId: true, reason: true, createdAt: true },
@@ -65,8 +71,9 @@ export class PrismaAdminOrderRepository extends AdminOrderRepository {
   async findById(orderId: string): Promise<AdminOrderRecord | null> {
     const row = await this.txHost.tx.order.findUnique({ where: { id: orderId }, select: RECORD_SELECT });
     if (!row) return null;
-    const { id, userId, statusHistory, ...detail } = row;
-    return { ...toOrderDetail(detail), id, customerId: userId, statusHistory };
+    const { id, userId, statusHistory, flags, goodsAtCancel, ...detail } = row;
+    const openFlags = flags.map((flag) => ({ ...flag, details: asDetails(flag.details) }));
+    return { ...toOrderDetail(detail), id, customerId: userId, statusHistory, openFlags, goodsAtCancel };
   }
 
   async findShipmentSource(orderId: string): Promise<OrderShipmentSource | null> {
@@ -79,8 +86,25 @@ export class PrismaAdminOrderRepository extends AdminOrderRepository {
     };
   }
 
-  countOtherReturnedToSender(contactPhone: string, orderId: string): Promise<number> {
-    return this.txHost.tx.order.count({ where: { contactPhone, status: 'RETURNED_TO_SENDER', id: { not: orderId } } });
+  /**
+   * SQL thô vì `status` phải là hằng trong câu lệnh: Prisma gửi nó thành tham số ép kiểu, khi đó PostgreSQL không dùng được
+   * partial index `orders_returned_to_sender_contact_phone_idx`.
+   */
+  async countOtherReturnedToSender(contactPhone: string, orderId: string): Promise<number> {
+    const rows = await this.txHost.tx.$queryRaw<{ count: number }[]>`
+      SELECT COUNT(*)::int AS count FROM orders
+      WHERE contact_phone = ${contactPhone} AND status = 'RETURNED_TO_SENDER' AND id <> ${orderId}::uuid`;
+    return rows[0]?.count ?? 0;
+  }
+
+  async findDeliveredBy(deliveredBy: Date, limit: number): Promise<string[]> {
+    const rows = await this.txHost.tx.order.findMany({
+      where: { status: 'DELIVERED', deliveredAt: { lte: deliveredBy } },
+      orderBy: [{ deliveredAt: 'asc' }, { id: 'asc' }],
+      take: limit,
+      select: { id: true },
+    });
+    return rows.map(({ id }) => id);
   }
 
   async lockById(orderId: string): Promise<LockedOrder | null> {
@@ -93,12 +117,7 @@ export class PrismaAdminOrderRepository extends AdminOrderRepository {
     return row ? { id: row.id, status: row.status, paymentMethod: row.payment_method } : null;
   }
 
-  async updateStatusIf(
-    orderId: string,
-    from: LockedOrder['status'],
-    to: LockedOrder['status'],
-    changes: { deliveredAt?: Date } = {},
-  ): Promise<boolean> {
+  async updateStatusIf(orderId: string, from: LockedOrder['status'], to: LockedOrder['status'], changes: OrderStatusEffects = {}): Promise<boolean> {
     const { count } = await this.txHost.tx.order.updateMany({ where: { id: orderId, status: from }, data: { status: to, ...changes } });
     return count === 1;
   }
@@ -109,13 +128,18 @@ export class PrismaAdminOrderRepository extends AdminOrderRepository {
 }
 
 /** `q` khớp đúng Mã đơn (in hoa, BR-ORD-03) hoặc SĐT liên hệ (lưu sau trim), để dùng unique index và index `contact_phone`. */
-function toWhere({ status, paymentMethod, from, to, q, customerId }: AdminOrderQuery): Prisma.OrderWhereInput {
+function toWhere({ status, paymentMethod, from, to, q, customerId, flag }: AdminOrderQuery): Prisma.OrderWhereInput {
   const term = q?.trim();
   return {
     ...(status ? { status } : {}),
     ...(paymentMethod ? { paymentMethod } : {}),
     ...(customerId ? { userId: customerId } : {}),
+    ...(flag ? { flags: { some: { type: flag, resolvedAt: null } } } : {}),
     ...(from || to ? { placedAt: { ...(from ? { gte: from } : {}), ...(to ? { lt: to } : {}) } } : {}),
     ...(term ? { OR: [{ orderNumber: term.toUpperCase() }, { contactPhone: term }] } : {}),
   };
+}
+
+function asDetails(details: Prisma.JsonValue): Record<string, unknown> | null {
+  return details && typeof details === 'object' && !Array.isArray(details) ? details : null;
 }
