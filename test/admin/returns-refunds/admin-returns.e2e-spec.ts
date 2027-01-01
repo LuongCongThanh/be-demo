@@ -168,7 +168,7 @@ describe('Admin — returns (e2e)', () => {
   });
 
   describe('receiving and deciding', () => {
-    it('business/05 §4.4: recorded → received → accepted, with no step skipped or undone; the order stays delivered [TC-RTN-006]', async () => {
+    it('Mục 4.4: recorded → received → accepted, with no step skipped or undone; the order stays delivered [TC-RTN-006]', async () => {
       const order = await returns.delivered(variantId);
       const recorded = await returns.record(order);
       const receive = (id = recorded.id, token?: string | null) => returns.call('post', `returns/${id}/receive`, {}, token);

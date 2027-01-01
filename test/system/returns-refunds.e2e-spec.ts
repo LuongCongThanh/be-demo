@@ -59,7 +59,7 @@ describe('Returns and refunds: completion guard and races (e2e)', () => {
   };
   const refundsOf = (orderId: string) => prisma.refund.findMany({ where: { orderId } });
 
-  it('T13, business/05 §4.4: past 7 days the order waits while a return is recorded, received or still owes a refund [TC-RTN-019]', async () => {
+  it('T13, Mục 4.4: past 7 days the order waits while a return is recorded, received or still owes a refund [TC-RTN-019]', async () => {
     const order = await returns.delivered(variantId, { deliveredAt: DELIVERED_AT });
     clock.set(DELIVERED_AT);
     const recorded = await returns.record(order);

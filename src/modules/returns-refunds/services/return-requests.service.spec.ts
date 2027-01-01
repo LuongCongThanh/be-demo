@@ -103,7 +103,7 @@ describe('ReturnRequestsService', () => {
     await expect(service.record('order-1', input({ reason: 'CHANGED_MIND' }), STAFF)).resolves.toMatchObject({ reason: 'CHANGED_MIND' });
   });
 
-  it.each(['RECEIVED', 'ACCEPTED', 'REJECTED'] as const)('business/05 §4.4: a %s return cannot be received [TC-RTN-006]', async (status) => {
+  it.each(['RECEIVED', 'ACCEPTED', 'REJECTED'] as const)('Mục 4.4: a %s return cannot be received [TC-RTN-006]', async (status) => {
     const id = await inStatus(status);
     await expect(service.receive(id, STAFF)).rejects.toMatchObject({ code: 'invalid_transition' });
     expect(returns.rows.get(id)).toMatchObject({ status });

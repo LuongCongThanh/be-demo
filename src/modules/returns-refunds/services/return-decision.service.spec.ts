@@ -65,7 +65,7 @@ describe('ReturnDecisionService', () => {
     restock,
   });
 
-  it.each(['RECORDED', 'ACCEPTED', 'REJECTED'] as const)('business/05 §4.4: a %s return cannot be decided [TC-RTN-006]', async (status) => {
+  it.each(['RECORDED', 'ACCEPTED', 'REJECTED'] as const)('Mục 4.4: a %s return cannot be decided [TC-RTN-006]', async (status) => {
     const { id } = await received([['line-2', 1]], status);
     await expect(service.decide(id, [accept(id, 1, 1)], STAFF)).rejects.toMatchObject({ code: 'invalid_transition' });
     expect(refunds.rows).toEqual([]);
