@@ -1,0 +1,11 @@
+{
+  "ac": "AC05",
+  "test": "TC-RTN-007",
+  "title": "BR-RET-08, US-606 AC5: receiving keeps stock, and a decision that does not fit the lines is 400 [TC-RTN-007]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2027-01-01T09:07:17.390Z"
+}

@@ -3,7 +3,7 @@
  * Nhóm logic theo tiền tố: CATALOG_*, PRICING_*, OPERATIONS_*, ADMINISTRATION_*. Quyền không lưu trong DB:
  * mỗi Vai trò cố định có hằng số Quyền ở `role-permissions.ts`, tính từ loại Tài khoản (ADR 0022).
  *
- * OPERATIONS_*: Vận hành: Tồn kho (Ticket 51), đơn hàng (Ticket 53).
+ * OPERATIONS_*: Vận hành: Tồn kho (Ticket 51), đơn hàng (Ticket 53), Đổi trả và Hoàn tiền (Ticket 34).
  * Thêm Quyền mới = thêm giá trị ở đây (Admin tự có) + thêm vào `STAFF_PERMISSIONS` nếu ma trận
  * business/02 §3.2 cho Quản lý shop.
  */
@@ -31,6 +31,12 @@ export enum Permission {
   // Operations — Đơn hàng (admin/orders): xem danh sách, chi tiết; xác nhận, đóng gói, huỷ (Ticket 53)
   OPERATIONS_ORDER_VIEW = 'OPERATIONS_ORDER_VIEW',
   OPERATIONS_ORDER_MANAGE = 'OPERATIONS_ORDER_MANAGE',
+  // Operations — Đổi trả (admin/orders/:id/returns, admin/returns): ghi nhận, nhận hàng, quyết định (Ticket 34)
+  OPERATIONS_RETURN_VIEW = 'OPERATIONS_RETURN_VIEW',
+  OPERATIONS_RETURN_MANAGE = 'OPERATIONS_RETURN_MANAGE',
+  // Operations — Hoàn tiền (admin/refunds): danh sách chờ xử lý, ghi nhận đã hoàn (Ticket 34)
+  OPERATIONS_REFUND_VIEW = 'OPERATIONS_REFUND_VIEW',
+  OPERATIONS_REFUND_MANAGE = 'OPERATIONS_REFUND_MANAGE',
 
   // Administration — Tài khoản nội bộ (admin/staff)
   ADMINISTRATION_INTERNAL_ACCOUNT_VIEW = 'ADMINISTRATION_INTERNAL_ACCOUNT_VIEW',

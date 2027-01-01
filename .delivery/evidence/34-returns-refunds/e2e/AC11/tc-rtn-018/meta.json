@@ -1,0 +1,11 @@
+{
+  "ac": "AC11",
+  "test": "TC-RTN-018",
+  "title": "BR-RET-04, BR-RET-05: an exchange is a return and nothing more: no new order, no exchange route, no buyer route [TC-RTN-018]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2027-01-01T09:07:17.390Z"
+}

@@ -10,7 +10,7 @@ import { OrderFlagType } from '#src/modules/checkout/models/order-flag.model.js'
 
 /**
  * Phần riêng của T14, huỷ đơn đang giao khi Vận đơn gặp sự cố (US-609, business/05 §4.7). Gọi trong giao dịch đã khoá đơn.
- * Không đụng Tồn kho và lượt Voucher (BR-VCH-08): hàng chưa rời Kho chờ Quản lý shop xác nhận nhập lại (Ticket 34).
+ * Không đụng Tồn kho và lượt Voucher (BR-VCH-08): hàng chưa rời Kho chờ Quản lý shop xác nhận nhập lại (`OrderRestockService`).
  */
 @Injectable()
 export class ShipmentIncidentService {

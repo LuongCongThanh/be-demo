@@ -67,3 +67,22 @@ export interface ReceivedNotification {
   payment: Payment | null;
   duplicate: boolean;
 }
+
+/**
+ * Khoản tiền đã nhận của đơn: Thanh toán online đã thu, hoặc Khoản thu COD đã thu. `returns-refunds` gắn Hoàn tiền vào đây
+ * (BR-REF-01) và không hoàn quá `amountReceived` (BR-REF-06).
+ */
+export interface MoneyReceipt {
+  kind: 'PAYMENT' | 'COD_COLLECTION';
+  id: string;
+  orderId: string;
+  amountReceived: bigint;
+}
+
+/** Giao dịch gốc ở Cổng, để Staff hoàn đúng khoản. */
+export interface PaymentReference {
+  id: string;
+  orderId: string;
+  gateway: PaymentGatewayName;
+  gatewayTxnRef: string;
+}

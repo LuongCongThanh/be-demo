@@ -11,8 +11,8 @@ export abstract class AdminOrderRepository {
   abstract findShipmentSource(orderId: string): Promise<OrderShipmentSource | null>;
   /** Số đơn **khác** `orderId` ở `RETURNED_TO_SENDER` có `contact_phone` = `contactPhone` (BR-ORD-11). */
   abstract countOtherReturnedToSender(contactPhone: string, orderId: string): Promise<number>;
-  /** Đơn `DELIVERED` có `delivered_at` không sau `deliveredBy`, giao sớm nhất trước (T13). */
-  abstract findDeliveredBy(deliveredBy: Date, limit: number): Promise<string[]>;
+  /** Đơn `DELIVERED` có `delivered_at` không sau `deliveredBy`, giao sớm nhất trước, bỏ các đơn `except` (T13). */
+  abstract findDeliveredBy(deliveredBy: Date, limit: number, except: string[]): Promise<string[]>;
   /** Khoá dòng `orders` (`FOR UPDATE`) tới hết giao dịch; `null` khi không có. Chỉ dùng trong `TransactionRunner.run()`. */
   abstract lockById(orderId: string): Promise<LockedOrder | null>;
   /**

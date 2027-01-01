@@ -19,6 +19,13 @@ export const ERROR_CODES = [
   'shipment_creation_pending',
   'flag_already_resolved',
   'contact_not_editable',
+  'return_not_allowed',
+  'return_quantity_exceeded',
+  'return_reason_not_allowed',
+  'refund_exceeds_received',
+  'refund_already_recorded',
+  'restock_not_awaited',
+  'shipment_exception_open',
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 

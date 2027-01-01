@@ -1,0 +1,11 @@
+{
+  "ac": "AC07",
+  "test": "TC-RTN-009",
+  "title": "BR-RET-08, US-606 AC7: nothing accepted rejects the return without stock or refund; the units can be returned again [TC-RTN-009]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2027-01-01T09:07:17.390Z"
+}

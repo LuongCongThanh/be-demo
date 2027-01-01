@@ -39,14 +39,16 @@ Khoản thu COD ([Ticket 126](../../../supporting/plan/tasks/done/126-cod-receiv
 
 Hai hàm đổi trạng thái trả `true` khi đổi, `false` khi khoản đã ở trạng thái đích; trạng thái cuối còn lại ném `ConflictError` (409); đơn không có khoản thu ném lỗi để giao dịch của caller rollback.
 
-Bảng dưới là thiết kế ban đầu; phần hoàn tiền làm ở task sau.
+Bảng dưới là thiết kế ban đầu.
 
-| Hàm                                                          | Gọi bởi                             | Ghi chú                                              |
-| ------------------------------------------------------------ | ----------------------------------- | ---------------------------------------------------- |
-| `createPending(order)`                                       | `ordering` (T1)                     | Ghi nhận đơn online chờ thanh toán; chưa tạo link    |
-| `createCodReceivable(order)`                                 | `ordering` (T2)                     | Đã có, xem trên                                      |
-| `markCodCollected(orderId)` / `cancelCodReceivable(orderId)` | `ordering` (T11 / T7, T9, T12, T14) | Đã có; T7, T9, T11, T12, T14 đã gọi                  |
-| `capturedPaymentsOf(orderId)`                                | `refunds-returns`                   | Thanh toán đã nhận tiền để gắn Hoàn tiền (BR-REF-01) |
+| Hàm                                                          | Gọi bởi                             | Ghi chú                                                                                                                                               |
+| ------------------------------------------------------------ | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createPending(order)`                                       | `ordering` (T1)                     | Ghi nhận đơn online chờ thanh toán; chưa tạo link                                                                                                     |
+| `createCodReceivable(order)`                                 | `ordering` (T2)                     | Đã có, xem trên                                                                                                                                       |
+| `markCodCollected(orderId)` / `cancelCodReceivable(orderId)` | `ordering` (T11 / T7, T9, T12, T14) | Đã có; T7, T9, T11, T12, T14 đã gọi                                                                                                                   |
+| `lockOrderReceipt(orderId)`                                  | `refunds-returns` (Ticket 34)       | Đã có. Khoá và trả khoản tiền đã nhận của đơn: Khoản thu COD `COLLECTED`, hoặc Thanh toán `SUCCEEDED` sớm nhất; `null` khi chưa nhận tiền (BR-REF-01) |
+| `lockPaymentReceipt(paymentId)`                              | `refunds-returns` (Ticket 34)       | Đã có. Khoá và trả số tiền một Thanh toán đã thu, ở mọi trạng thái (BR-PAY-04, BR-PAY-05)                                                             |
+| `describePayments(paymentIds)`                               | `refunds-returns` (Ticket 34)       | Đã có. Cổng và mã giao dịch gốc, để Staff hoàn đúng khoản                                                                                             |
 
 ## 4. API
 
@@ -85,13 +87,13 @@ sequenceDiagram
     alt không captured
         P->>P: payments failed/giữ pending, không tạo nghĩa vụ hoàn (BR-PAY-04)
     else captured, số tiền khác tổng
-        P->>R: requestRefund(amount_captured, reason=amount_mismatch) + Cờ amount_mismatch
+        O->>R: requestPaymentRefund(reason=amount_mismatch) + Cờ amount_mismatch
     else captured, khớp
         P->>O: onPaymentSucceeded(paymentId)
         alt đơn còn PENDING_PAYMENT (hoặc quá hạn nhưng còn hàng)
             O->>O: T3
         else đơn đã huỷ / đã PLACED bởi lần trả khác
-            O->>R: requestRefund(reason=unexpected_payment) + Cờ unexpected_payment (BR-PAY-05)
+            O->>R: requestPaymentRefund(reason=unexpected_payment) + Cờ unexpected_payment (BR-PAY-05)
         end
     end
 ```

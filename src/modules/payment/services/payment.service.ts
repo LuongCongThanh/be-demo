@@ -8,15 +8,17 @@ import { CodCollectionStatus, type CodCollection, type CodReceivableOrder } from
 import { canStartAttempt, newGatewayTxnRef, paymentLinkExpiresAt } from '#src/modules/payment/models/payment-window.js';
 import {
   PaymentStatus,
+  type MoneyReceipt,
   type PayableOrder,
   type Payment,
   type PaymentGatewayName,
   type PaymentLink,
+  type PaymentReference,
   type ReceivedNotification,
 } from '#src/modules/payment/models/payment.model.js';
 
 /**
- * Class công khai duy nhất của `PaymentModule` (checkout gọi). Không đọc hay ghi bảng của module khác:
+ * Class công khai duy nhất của `PaymentModule` (`checkout` và `returns-refunds` gọi). Không đọc hay ghi bảng của module khác:
  * dữ liệu Đơn hàng do checkout truyền vào. Hàm ghi DB tự nhập vào giao dịch đang mở của caller;
  * hàm gọi Cổng (`issueLink`) không được gọi trong `TransactionRunner.run()`.
  */
@@ -58,6 +60,27 @@ export class PaymentService {
     if (!status) throw new Error(`COD receivable missing for order ${orderId}`);
     if (status === to) return false;
     throw new ConflictError(`COD receivable is ${status}; it cannot become ${to}`);
+  }
+
+  /**
+   * Khoá và trả khoản tiền đã nhận của đơn (BR-REF-01): Khoản thu COD đã thu, hoặc Thanh toán thành công đầu tiên. `null` khi
+   * chưa nhận tiền. Gọi trong giao dịch: khoá giữ tới khi caller ghi xong Hoàn tiền (04-data-flows §5).
+   */
+  async lockOrderReceipt(orderId: string): Promise<MoneyReceipt | null> {
+    const collection = await this.codCollections.lockByOrder(orderId);
+    if (!collection) return this.payments.lockFirstSucceeded(orderId);
+    if (collection.status !== CodCollectionStatus.COLLECTED) return null;
+    return { kind: 'COD_COLLECTION', id: collection.id, orderId, amountReceived: collection.amount };
+  }
+
+  /** Khoá và trả số tiền một Thanh toán đã nhận, kể cả khi không khớp đơn (BR-PAY-04, BR-PAY-05). Gọi trong giao dịch. */
+  lockPaymentReceipt(paymentId: string): Promise<MoneyReceipt | null> {
+    return this.payments.lockCaptured(paymentId);
+  }
+
+  /** Cổng và mã giao dịch gốc theo id Thanh toán. */
+  async describePayments(paymentIds: string[]): Promise<Map<string, PaymentReference>> {
+    return new Map((await this.payments.findReferences(paymentIds)).map((reference) => [reference.id, reference]));
   }
 
   /**

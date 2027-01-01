@@ -1,0 +1,11 @@
+{
+  "ac": "AC13",
+  "test": "TC-RTN-021",
+  "title": "US-607, business/05 §4.7: goods GHN refused to give back wait until Staff resolves the shipment exception [TC-RTN-021]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2027-01-01T09:07:17.390Z"
+}

@@ -1,0 +1,13 @@
+feat(returns-refunds): record returns, restock goods and refund by hand (34)
+
+- Record a return of a delivered order within 7 x 24 hours, with a required reason; items sold at
+  more than 50% off cannot come back for a change of mind [AC01, AC02, AC03]
+- Receive, then accept or reject per line; only accepted goods chosen for restocking go back to
+  stock, and the refund follows what the buyer paid, rounded cumulatively [AC04-AC08]
+- Record refunds by hand: gateway reference online, transfer reference and last 4 account digits
+  for COD; refunds never exceed the money received, also under concurrent calls [AC09, AC10]
+- An exchange stays a return plus a new order of the buyer [AC11]
+- Keep delivered orders open while a return is open (T13) [AC12]
+- List and restock orders returned to sender or cancelled before leaving the warehouse [AC13]
+- New module returns-refunds reads orders through a port wired in the composition root
+- Refund events and emails come with ticket 35, online callers with tickets 29 and 106

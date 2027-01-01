@@ -89,6 +89,16 @@ export const API_TAGS = {
     description:
       'Back-office order list and detail, confirm, start packing and cancel COD orders one by one or in bulk (needs OPERATIONS_ORDER_VIEW to read, OPERATIONS_ORDER_MANAGE to change)',
   },
+  ADMIN_RETURNS: {
+    name: 'Returns',
+    description:
+      'Returns of delivered orders recorded by Staff: record, correct the reason, receive the goods, accept or reject per line (needs OPERATIONS_RETURN_VIEW to read, OPERATIONS_RETURN_MANAGE to change)',
+  },
+  ADMIN_REFUNDS: {
+    name: 'Refunds',
+    description:
+      'Refunds owed and refunds made by hand at the gateway or by bank transfer (needs OPERATIONS_REFUND_VIEW to read, OPERATIONS_REFUND_MANAGE to record)',
+  },
   ADMIN_GHN_WARD_MAPPINGS: {
     name: 'Admin CMS — GHN ward mappings',
     description:

@@ -1,0 +1,11 @@
+{
+  "ac": "AC09",
+  "test": "TC-RTN-015",
+  "title": "BR-REF-01, BR-REF-02, BR-REF-05: each origin refunds its own payment once: the whole total, or what that payment received [TC-RTN-015]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2027-01-01T09:07:17.390Z"
+}

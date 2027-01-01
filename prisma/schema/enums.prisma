@@ -218,3 +218,38 @@ enum ShipmentEventSource {
   WEBHOOK
   RECONCILIATION
 }
+
+// Vòng đời Đổi trả (business/05 §4.4); "Đã hoàn tiền" suy ra từ `refunds`.
+enum ReturnStatus {
+  RECORDED
+  RECEIVED
+  ACCEPTED
+  REJECTED
+}
+
+// Kênh Người mua gửi yêu cầu Đổi trả (BR-RET-04).
+enum ReturnChannel {
+  HOTLINE
+  ZALO
+}
+
+// Lý do Đổi trả (BR-RET-10).
+enum ReturnReason {
+  DEFECTIVE
+  WRONG_ITEM
+  CHANGED_MIND
+}
+
+// Nguồn phát sinh Hoàn tiền (BR-REF-02).
+enum RefundReason {
+  ORDER_CANCELLED
+  RETURNED_TO_SENDER
+  RETURN_ACCEPTED
+  AMOUNT_MISMATCH
+  UNEXPECTED_PAYMENT
+}
+
+enum RefundStatus {
+  REQUESTED
+  REFUNDED
+}

@@ -1,0 +1,148 @@
+{
+  "key": "34-returns-refunds",
+  "url": "docs/supporting/plan/tasks/todo/34-returns-refunds.md",
+  "title": "Hoàn hàng, Đổi trả và Hoàn tiền",
+  "type": "story",
+  "branch": "feature/34-returns-refunds",
+  "phase": "ship",
+  "mode": "full",
+  "deliveryTarget": "pr",
+  "gates": {
+    "g1": "2027-01-01",
+    "g2": "2027-01-01"
+  },
+  "bug": null,
+  "slices": [
+    {
+      "id": "S1",
+      "acs": [
+        "AC01",
+        "AC02",
+        "AC03"
+      ],
+      "dependsOn": [],
+      "status": "done",
+      "startedAt": "2027-01-01T05:54:07Z",
+      "handoff": "Module returns-refunds, Port OrderDirectory (ghép ở src/composition/order-directory.module.ts), CheckoutService chỉ đọc đơn; ReturnRequestsService.record/changeReason/receive/updateNotes"
+    },
+    {
+      "id": "S2",
+      "acs": [
+        "AC04",
+        "AC05",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC10",
+        "AC11"
+      ],
+      "dependsOn": [
+        "S1"
+      ],
+      "status": "done",
+      "startedAt": "2027-01-01T06:08:46Z",
+      "handoff": "ReturnDecisionService.decide, RefundsService.record, ReturnsRefundsService.hasOpen/requestFullRefund/requestPaymentRefund; PaymentService.lockOrderReceipt/lockPaymentReceipt; InventoryService.restockReturned"
+    },
+    {
+      "id": "S3",
+      "acs": [
+        "AC12",
+        "AC13"
+      ],
+      "dependsOn": [
+        "S2"
+      ],
+      "status": "done",
+      "startedAt": "2027-01-01T06:09:33Z",
+      "handoff": "Guard hasOpen ở T13, lọc awaitingRestock, POST /admin/orders/:id/restock, orders.restocked_at"
+    }
+  ],
+  "currentSlice": "S3",
+  "next": "phase 6: source check, commit",
+  "blocked": [],
+  "sources": {
+    "ticket": {
+      "kind": "markdown",
+      "ref": "docs/supporting/plan/tasks/todo/34-returns-refunds.md",
+      "version": "397555dca451e027cfa41211398eb84ccad5847ad2c9a819fce4876f2b82b7fd",
+      "snapshot": ".delivery/34-returns-refunds/sources/ticket.md",
+      "sha256": "397555dca451e027cfa41211398eb84ccad5847ad2c9a819fce4876f2b82b7fd",
+      "fetchedAt": "2027-01-01T05:53:01Z"
+    },
+    "apiContract": null
+  },
+  "sinceRef": null,
+  "respecFrom": null,
+  "delta": null,
+  "userRequested": [],
+  "acceptedPreexisting": [],
+  "acceptedRedTests": [],
+  "notes": {
+    "openPRs": "gh pr list bị broker từ chối, nên không kiểm được PR khác của Ticket 34",
+    "Q7": "(cod null, ORDER_CANCELLED, return null) của hai đơn online khác nhau sẽ trùng khoá nếu UK COD không partial",
+    "Q8": "outbox-processor ném lỗi khi type không có consumer, thử lại rồi FAILED kèm cảnh báo; Ticket 35 thêm phát sự kiện cùng consumer email",
+    "Q9": "worker cần hasOpen, returns-refunds cần khoá và đọc đơn; CheckoutOrdersModule nhẹ để worker không nạp cả CheckoutModule"
+  },
+  "commits": [],
+  "sessions": [
+    {
+      "id": "01a2cfcb-8fb5-75af-93d7-68c945c28ef0",
+      "agent": "claude",
+      "since": "2027-01-01T05:53:01.248Z"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "spec",
+      "to": "plan",
+      "at": "2027-01-01T05:53:01.248Z"
+    },
+    {
+      "from": "plan",
+      "to": "g1",
+      "at": "2027-01-01T05:54:02.682Z"
+    },
+    {
+      "from": "g1",
+      "to": "code",
+      "at": "2027-01-01T05:54:02.697Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2027-01-01T06:10:52.697Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2027-01-01T06:12:10.775Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2027-01-01T09:11:55.298Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2027-01-01T09:11:55.474Z"
+    }
+  ],
+  "lastTransition": {
+    "from": "g2",
+    "to": "ship",
+    "at": "2027-01-01T09:11:55.474Z",
+    "reason": "G2: tự động theo lệnh auto-dev; gate verify, full-check xanh, không còn review gap"
+  },
+  "pushMode": "one-commit",
+  "deliveryMetrics": {
+    "workers": 4,
+    "unnecessaryDelegations": 0,
+    "reviewFindings": 11,
+    "fixRounds": 1,
+    "firstPass": true
+  },
+  "shipStart": 0,
+  "shipBase": "2d992159c736d0abfa3b83dc707634ffe890e6ab"
+}

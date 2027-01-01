@@ -26,6 +26,10 @@ class FakeCodCollections extends CodCollectionRepository {
     return true;
   }
 
+  async lockByOrder(orderId: string): Promise<CodCollection | null> {
+    return this.rows.get(orderId) ?? null;
+  }
+
   async findStatus(orderId: string): Promise<CodCollectionStatus | null> {
     return this.rows.get(orderId)?.status ?? null;
   }
@@ -57,6 +61,7 @@ describe('PaymentService', () => {
     savePaymentUrl: vi.fn((id: string, paymentUrl: string) => Promise.resolve(payment({ id, paymentUrl }))),
     addNotification: vi.fn(),
     markNotificationProcessed: vi.fn(),
+    lockFirstSucceeded: vi.fn(),
   };
   const gateways = { createPaymentLink: vi.fn(), verifyNotification: vi.fn(), queryPayment: vi.fn() };
   const codCollections = new FakeCodCollections();
@@ -213,6 +218,32 @@ describe('PaymentService', () => {
 
       await expect(service.receiveNotification('VNPAY', {})).rejects.toThrow(InvalidInputError);
       expect(payments.addNotification).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('lockOrderReceipt', () => {
+    it('BR-REF-01: a COD order gives its collection once the money is collected, never before or after a cancel [TC-RTN-015]', async () => {
+      await service.createCodReceivable({ id: 'order-cod', total: 230_000n });
+      expect(await service.lockOrderReceipt('order-cod')).toBeNull();
+
+      await service.markCodCollected('order-cod');
+      expect(await service.lockOrderReceipt('order-cod')).toEqual({
+        kind: 'COD_COLLECTION',
+        id: 'cod-order-cod',
+        orderId: 'order-cod',
+        amountReceived: 230_000n,
+      });
+
+      await service.createCodReceivable({ id: 'order-cancelled', total: 1n });
+      await service.cancelCodReceivable('order-cancelled');
+      expect(await service.lockOrderReceipt('order-cancelled')).toBeNull();
+      expect(payments.lockFirstSucceeded).not.toHaveBeenCalled();
+    });
+
+    it('BR-REF-01: an order without a COD collection gives its successful online payment [TC-RTN-015]', async () => {
+      const receipt = { kind: 'PAYMENT', id: 'payment-1', orderId: 'order-1', amountReceived: 230_000n };
+      payments.lockFirstSucceeded.mockResolvedValue(receipt);
+      expect(await service.lockOrderReceipt('order-1')).toEqual(receipt);
     });
   });
 

@@ -1,0 +1,610 @@
+{
+  "acs": [
+    {
+      "id": "AC01",
+      "traits": [
+        "business-rule",
+        "numeric-boundary",
+        "endpoint-change",
+        "validation"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "boundary-value",
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "boundary-value": [
+          {
+            "variable": "time since delivery",
+            "points": [
+              "7x24h - 1ms",
+              "7x24h",
+              "7x24h + 1s"
+            ]
+          },
+          {
+            "variable": "quantity",
+            "points": [
+              "0",
+              "1",
+              "remaining",
+              "remaining + 1"
+            ]
+          }
+        ],
+        "equivalence-partition": {
+          "valid": [
+            "delivered order with remaining quantity"
+          ],
+          "invalid": [
+            "order not delivered",
+            "no delivered_at",
+            "line of another order",
+            "requestedAt in the body"
+          ]
+        }
+      },
+      "cases": [
+        "TC-RTN-001: requested_at is the server time; exactly 7x24h passes, one second later is 409",
+        "TC-RTN-002: 400, 401, 403, 404 and 409 create no row"
+      ]
+    },
+    {
+      "id": "AC02",
+      "traits": [
+        "business-rule",
+        "multi-condition",
+        "endpoint-change"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "decision-table"
+      ],
+      "techniqueChecks": {
+        "decision-table": {
+          "conditions": [
+            "reason",
+            "discount"
+          ],
+          "rules": [
+            {
+              "when": {
+                "reason": "changed_mind",
+                "discount": "over 50%"
+              },
+              "outcome": "409"
+            },
+            {
+              "when": {
+                "reason": "changed_mind",
+                "discount": "exactly 50%"
+              },
+              "outcome": "recorded"
+            },
+            {
+              "when": {
+                "reason": "defective",
+                "discount": "over 50%"
+              },
+              "outcome": "recorded"
+            },
+            {
+              "when": {
+                "reason": "wrong_item",
+                "discount": "over 50%"
+              },
+              "outcome": "recorded"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "TC-RTN-003: the decision table through the API; a missing or unknown reason is 400"
+      ]
+    },
+    {
+      "id": "AC03",
+      "traits": [
+        "business-rule",
+        "multi-condition",
+        "endpoint-change"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "decision-table"
+      ],
+      "techniqueChecks": {
+        "decision-table": {
+          "conditions": [
+            "status",
+            "target",
+            "deepDiscount"
+          ],
+          "rules": [
+            {
+              "when": {
+                "status": "recorded",
+                "target": "changed_mind",
+                "deepDiscount": false
+              },
+              "outcome": "updated and audited"
+            },
+            {
+              "when": {
+                "status": "received",
+                "target": "defective",
+                "deepDiscount": true
+              },
+              "outcome": "updated and audited"
+            },
+            {
+              "when": {
+                "status": "received",
+                "target": "changed_mind",
+                "deepDiscount": true
+              },
+              "outcome": "409, nothing changes"
+            },
+            {
+              "when": {
+                "status": "accepted",
+                "target": "defective",
+                "deepDiscount": false
+              },
+              "outcome": "409, nothing changes"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "TC-RTN-004: each edit writes one audit row with old and new reason",
+        "TC-RTN-005: refused edits change nothing"
+      ]
+    },
+    {
+      "id": "AC04",
+      "traits": [
+        "business-rule",
+        "workflow",
+        "endpoint-change"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "state-transition"
+      ],
+      "techniqueChecks": {
+        "state-transition": {
+          "valid": [
+            {
+              "from": "recorded",
+              "event": "receive",
+              "to": "received",
+              "outcome": "received_by and received_at stored"
+            },
+            {
+              "from": "received",
+              "event": "decide",
+              "to": "accepted",
+              "outcome": "decided_by and decided_at stored"
+            },
+            {
+              "from": "received",
+              "event": "decide",
+              "to": "rejected",
+              "outcome": "no refund"
+            }
+          ],
+          "invalid": [
+            {
+              "from": "recorded",
+              "event": "decide",
+              "outcome": "409"
+            },
+            {
+              "from": "received",
+              "event": "receive",
+              "outcome": "409"
+            },
+            {
+              "from": "accepted",
+              "event": "receive",
+              "outcome": "409"
+            },
+            {
+              "from": "rejected",
+              "event": "decide",
+              "outcome": "409"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "TC-RTN-006: the order stays DELIVERED through the whole life of the return"
+      ]
+    },
+    {
+      "id": "AC05",
+      "traits": [
+        "business-rule",
+        "numeric-boundary",
+        "validation",
+        "endpoint-change"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "boundary-value",
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "boundary-value": [
+          {
+            "variable": "quantityAccepted",
+            "points": [
+              "-1",
+              "0",
+              "returned",
+              "returned + 1"
+            ]
+          }
+        ],
+        "equivalence-partition": {
+          "valid": [
+            "every line once with restock"
+          ],
+          "invalid": [
+            "missing line",
+            "unknown line",
+            "repeated line",
+            "missing restock"
+          ]
+        }
+      },
+      "cases": [
+        "TC-RTN-007: receiving keeps stock; an invalid decision is 400 and changes nothing"
+      ]
+    },
+    {
+      "id": "AC06",
+      "traits": [
+        "business-rule",
+        "endpoint-change"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "accepted and restocked line"
+          ],
+          "invalid": [
+            "accepted without restock",
+            "rejected quantity"
+          ]
+        }
+      },
+      "cases": [
+        "TC-RTN-008: stock grows by the accepted restocked quantity only, with one movement"
+      ]
+    },
+    {
+      "id": "AC07",
+      "traits": [
+        "business-rule",
+        "numeric-boundary",
+        "endpoint-change"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "boundary-value",
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "boundary-value": [
+          {
+            "variable": "accepted so far k",
+            "points": [
+              "0",
+              "1",
+              "q-1",
+              "q"
+            ]
+          }
+        ],
+        "equivalence-partition": {
+          "valid": [
+            "voucher allocated to the line"
+          ],
+          "invalid": [
+            "no accepted line",
+            "shipping fee"
+          ]
+        }
+      },
+      "cases": [
+        "TC-RTN-009: nothing accepted rejects the return without a refund",
+        "TC-RTN-010: returns one by one refund 99, 100, 100 and sum to the amount paid"
+      ]
+    },
+    {
+      "id": "AC08",
+      "traits": [
+        "business-rule",
+        "numeric-boundary",
+        "endpoint-change"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "boundary-value"
+      ],
+      "techniqueChecks": {
+        "boundary-value": [
+          {
+            "variable": "refund total",
+            "points": [
+              "0",
+              "1"
+            ]
+          }
+        ]
+      },
+      "cases": [
+        "TC-RTN-011: a zero refund restocks, creates no refund and is not open"
+      ]
+    },
+    {
+      "id": "AC09",
+      "traits": [
+        "business-rule",
+        "numeric-boundary",
+        "workflow",
+        "validation",
+        "endpoint-change"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "boundary-value",
+        "state-transition",
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "boundary-value": [
+          {
+            "variable": "refund total of a payment",
+            "points": [
+              "received",
+              "received + 1"
+            ]
+          }
+        ],
+        "state-transition": {
+          "valid": [
+            {
+              "from": "requested",
+              "event": "record",
+              "to": "refunded",
+              "outcome": "reference, date and actor stored"
+            }
+          ],
+          "invalid": [
+            {
+              "from": "refunded",
+              "event": "record",
+              "outcome": "409"
+            }
+          ]
+        },
+        "equivalence-partition": {
+          "valid": [
+            "gateway reference and past date"
+          ],
+          "invalid": [
+            "missing reference",
+            "missing date",
+            "future date"
+          ]
+        }
+      },
+      "cases": [
+        "TC-RTN-012: recording an online refund and filtering the list",
+        "TC-RTN-013: 400, 401, 403, 404, 409",
+        "TC-RTN-014: concurrent decisions and requests give one refund within the received amount",
+        "TC-RTN-015: amount per source: full total or captured amount"
+      ]
+    },
+    {
+      "id": "AC10",
+      "traits": [
+        "business-rule",
+        "validation",
+        "endpoint-change"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "bank transfer reference and four digits"
+          ],
+          "invalid": [
+            "three or five digits",
+            "letters",
+            "full account number field",
+            "gateway reference on a COD refund",
+            "amount over the collection",
+            "COD order cancelled before delivery"
+          ]
+        }
+      },
+      "cases": [
+        "TC-RTN-016: COD refund fields and limit",
+        "TC-RTN-017: database constraints and no full account column"
+      ]
+    },
+    {
+      "id": "AC11",
+      "traits": [
+        "endpoint-change"
+      ],
+      "layers": [
+        "service-contract"
+      ],
+      "techniques": [
+        "equivalence-partition"
+      ],
+      "techniqueChecks": {
+        "equivalence-partition": {
+          "valid": [
+            "return with wrong_item"
+          ],
+          "invalid": [
+            "replacement order"
+          ]
+        }
+      },
+      "cases": [
+        "TC-RTN-018: the return ends without a new order and no exchange route exists"
+      ]
+    },
+    {
+      "id": "AC12",
+      "traits": [
+        "business-rule",
+        "workflow"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "state-transition"
+      ],
+      "techniqueChecks": {
+        "state-transition": {
+          "valid": [
+            {
+              "from": "DELIVERED",
+              "event": "job with no open return",
+              "to": "COMPLETED",
+              "outcome": "completed_at stored"
+            }
+          ],
+          "invalid": [
+            {
+              "from": "DELIVERED",
+              "event": "job with an open return",
+              "outcome": "stays DELIVERED"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "TC-RTN-019: recorded, received and accepted with a requested refund hold the order"
+      ]
+    },
+    {
+      "id": "AC13",
+      "traits": [
+        "business-rule",
+        "multi-condition",
+        "endpoint-change"
+      ],
+      "layers": [
+        "unit",
+        "service-contract"
+      ],
+      "techniques": [
+        "decision-table"
+      ],
+      "techniqueChecks": {
+        "decision-table": {
+          "conditions": [
+            "status",
+            "goodsAtCancel",
+            "restocked"
+          ],
+          "rules": [
+            {
+              "when": {
+                "status": "RETURNED_TO_SENDER",
+                "goodsAtCancel": null,
+                "restocked": false
+              },
+              "outcome": "listed, restock allowed"
+            },
+            {
+              "when": {
+                "status": "CANCELLED",
+                "goodsAtCancel": "NOT_LEFT_WAREHOUSE",
+                "restocked": false
+              },
+              "outcome": "listed, restock allowed"
+            },
+            {
+              "when": {
+                "status": "CANCELLED",
+                "goodsAtCancel": "LOST_OR_DAMAGED",
+                "restocked": false
+              },
+              "outcome": "not listed, 409"
+            },
+            {
+              "when": {
+                "status": "CANCELLED",
+                "goodsAtCancel": null,
+                "restocked": false
+              },
+              "outcome": "not listed, 409"
+            },
+            {
+              "when": {
+                "status": "RETURNED_TO_SENDER",
+                "goodsAtCancel": null,
+                "restocked": true
+              },
+              "outcome": "not listed, 409"
+            }
+          ]
+        }
+      },
+      "cases": [
+        "TC-RTN-020: the list and the confirmation",
+        "TC-RTN-021: repeated and concurrent confirmations add stock once"
+      ]
+    }
+  ]
+}

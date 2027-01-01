@@ -110,6 +110,10 @@
             },
             "type": "array"
           },
+          "awaitingRestock": {
+            "description": "Goods wait for Staff to confirm they are back in the warehouse",
+            "type": "boolean"
+          },
           "contactEmail": {
             "nullable": true,
             "type": "string"
@@ -175,6 +179,12 @@
             "nullable": true,
             "type": "number"
           },
+          "restockedAt": {
+            "description": "When the goods of a returned or cancelled shipment went back to stock",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
           "shippingAddress": {
             "type": "string"
           },
@@ -235,6 +245,8 @@
           "statusHistory",
           "openFlags",
           "goodsAtCancel",
+          "awaitingRestock",
+          "restockedAt",
           "allowedActions",
           "previousReturnedToSenderCount"
         ],
@@ -280,6 +292,11 @@
           "colorName": {
             "type": "string"
           },
+          "id": {
+            "description": "orderItemId when recording a return",
+            "format": "uuid",
+            "type": "string"
+          },
           "lineTotal": {
             "type": "number"
           },
@@ -309,6 +326,7 @@
           }
         },
         "required": [
+          "id",
           "productName",
           "sku",
           "sizeName",
@@ -1696,6 +1714,68 @@
         ],
         "type": "object"
       },
+      "CreateReturnDto": {
+        "properties": {
+          "channel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReturnChannel"
+              }
+            ],
+            "description": "How the customer asked",
+            "example": "HOTLINE"
+          },
+          "items": {
+            "example": [
+              {
+                "orderItemId": "3f8b5c1e-2d4a-4b6c-9e7f-1a2b3c4d5e6f",
+                "quantity": 1
+              }
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CreateReturnItemDto"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array"
+          },
+          "reason": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReturnReason"
+              }
+            ],
+            "example": "DEFECTIVE"
+          }
+        },
+        "required": [
+          "reason",
+          "channel",
+          "items"
+        ],
+        "type": "object"
+      },
+      "CreateReturnItemDto": {
+        "properties": {
+          "orderItemId": {
+            "description": "items[].id of the order detail",
+            "example": "3f8b5c1e-2d4a-4b6c-9e7f-1a2b3c4d5e6f",
+            "format": "uuid",
+            "type": "string"
+          },
+          "quantity": {
+            "example": 1,
+            "maximum": 1000000,
+            "minimum": 1,
+            "type": "number"
+          }
+        },
+        "required": [
+          "orderItemId",
+          "quantity"
+        ],
+        "type": "object"
+      },
       "CreateSalePriceDto": {
         "properties": {
           "endsAt": {
@@ -2166,6 +2246,28 @@
         ],
         "type": "object"
       },
+      "DecideReturnDto": {
+        "properties": {
+          "items": {
+            "description": "Exactly one decision per item of the return",
+            "example": [
+              {
+                "quantityAccepted": 1,
+                "restock": true,
+                "returnItemId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+              }
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ReturnItemDecisionDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
       "DisableCustomerDto": {
         "properties": {
           "reason": {
@@ -2219,7 +2321,14 @@
               "shipment_in_progress",
               "shipment_creation_pending",
               "flag_already_resolved",
-              "contact_not_editable"
+              "contact_not_editable",
+              "return_not_allowed",
+              "return_quantity_exceeded",
+              "return_reason_not_allowed",
+              "refund_exceeds_received",
+              "refund_already_recorded",
+              "restock_not_awaited",
+              "shipment_exception_open"
             ],
             "example": "invalid_link",
             "type": "string"
@@ -3224,6 +3333,24 @@
         ],
         "type": "object"
       },
+      "PaginatedRefundsResponseDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/RefundDto"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
       "PaginatedSettingChangesResponseDto": {
         "properties": {
           "data": {
@@ -3323,6 +3450,14 @@
         ],
         "type": "object"
       },
+      "PaymentGateway": {
+        "description": "Gateway to refund at; null for a COD order",
+        "enum": [
+          "VNPAY",
+          "MOMO"
+        ],
+        "type": "string"
+      },
       "PaymentMethod": {
         "enum": [
           "COD",
@@ -3347,6 +3482,10 @@
           "OPERATIONS_INVENTORY_MANAGE",
           "OPERATIONS_ORDER_VIEW",
           "OPERATIONS_ORDER_MANAGE",
+          "OPERATIONS_RETURN_VIEW",
+          "OPERATIONS_RETURN_MANAGE",
+          "OPERATIONS_REFUND_VIEW",
+          "OPERATIONS_REFUND_MANAGE",
           "ADMINISTRATION_INTERNAL_ACCOUNT_VIEW",
           "ADMINISTRATION_INTERNAL_ACCOUNT_MANAGE",
           "ADMINISTRATION_CUSTOMER_ACCOUNT_VIEW",
@@ -4047,6 +4186,37 @@
         ],
         "type": "object"
       },
+      "RecordRefundDto": {
+        "properties": {
+          "bankTransferRef": {
+            "description": "Bank transfer reference; COD refunds only",
+            "example": "FT27001123456",
+            "maxLength": 100,
+            "type": "string"
+          },
+          "gatewayRefundRef": {
+            "description": "Refund reference of the gateway; online refunds only",
+            "example": "VNP14226112",
+            "maxLength": 100,
+            "type": "string"
+          },
+          "receivingAccountLast4": {
+            "description": "Last 4 digits of the receiving account; COD refunds only, never the full number",
+            "example": "6789",
+            "type": "string"
+          },
+          "refundedAt": {
+            "description": "When the money was sent back; not in the future",
+            "example": "2027-01-01T03:00:00.000Z",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "refundedAt"
+        ],
+        "type": "object"
+      },
       "RefreshResponseDto": {
         "properties": {
           "accessToken": {
@@ -4057,6 +4227,114 @@
           "accessToken"
         ],
         "type": "object"
+      },
+      "RefundDto": {
+        "properties": {
+          "amount": {
+            "description": "VND",
+            "type": "number"
+          },
+          "bankTransferRef": {
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "gateway": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentGateway"
+              }
+            ],
+            "description": "Gateway to refund at; null for a COD order",
+            "nullable": true
+          },
+          "gatewayRefundRef": {
+            "nullable": true,
+            "type": "string"
+          },
+          "gatewayTxnRef": {
+            "description": "Reference of the original payment at the gateway",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "orderId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "orderNumber": {
+            "example": "FS2612-7K3QZD",
+            "type": "string"
+          },
+          "reason": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RefundReason"
+              }
+            ]
+          },
+          "receivingAccountLast4": {
+            "nullable": true,
+            "type": "string"
+          },
+          "refundedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "returnId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RefundStatus"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "orderId",
+          "orderNumber",
+          "returnId",
+          "reason",
+          "amount",
+          "status",
+          "gateway",
+          "gatewayTxnRef",
+          "gatewayRefundRef",
+          "bankTransferRef",
+          "receivingAccountLast4",
+          "refundedAt",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "RefundReason": {
+        "enum": [
+          "ORDER_CANCELLED",
+          "RETURNED_TO_SENDER",
+          "RETURN_ACCEPTED",
+          "AMOUNT_MISMATCH",
+          "UNEXPECTED_PAYMENT"
+        ],
+        "type": "string"
+      },
+      "RefundStatus": {
+        "enum": [
+          "REQUESTED",
+          "REFUNDED"
+        ],
+        "type": "string"
       },
       "RegisterDto": {
         "properties": {
@@ -4107,6 +4385,220 @@
           "email"
         ],
         "type": "object"
+      },
+      "ReturnChannel": {
+        "enum": [
+          "HOTLINE",
+          "ZALO"
+        ],
+        "type": "string"
+      },
+      "ReturnDto": {
+        "properties": {
+          "channel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReturnChannel"
+              }
+            ]
+          },
+          "decidedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReturnItemDto"
+            },
+            "type": "array"
+          },
+          "notes": {
+            "nullable": true,
+            "type": "string"
+          },
+          "orderId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "reason": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReturnReason"
+              }
+            ]
+          },
+          "receivedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "refund": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReturnRefundDto"
+              }
+            ],
+            "description": "Null before the decision, for a rejected return and for a refund of 0",
+            "nullable": true,
+            "type": "object"
+          },
+          "requestedAt": {
+            "description": "When the server received the request of Staff",
+            "format": "date-time",
+            "type": "string"
+          },
+          "returnShippingPaidBy": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReturnShippingPayer"
+              }
+            ],
+            "description": "Derived from the reason; the fee is settled outside the system and never part of the refund"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReturnStatus"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "orderId",
+          "status",
+          "requestedAt",
+          "channel",
+          "reason",
+          "returnShippingPaidBy",
+          "notes",
+          "receivedAt",
+          "decidedAt",
+          "items",
+          "refund"
+        ],
+        "type": "object"
+      },
+      "ReturnItemDecisionDto": {
+        "properties": {
+          "quantityAccepted": {
+            "description": "From 0 to the returned quantity",
+            "example": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "restock": {
+            "description": "Put the accepted quantity back in stock; false for defective or damaged goods",
+            "example": true,
+            "type": "boolean"
+          },
+          "returnItemId": {
+            "description": "items[].id of the return",
+            "example": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "returnItemId",
+          "quantityAccepted",
+          "restock"
+        ],
+        "type": "object"
+      },
+      "ReturnItemDto": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "orderItemId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "quantityAccepted": {
+            "description": "Null until the return is decided",
+            "nullable": true,
+            "type": "number"
+          },
+          "quantityReturned": {
+            "type": "number"
+          },
+          "refundAmount": {
+            "description": "Refund of this line in VND; null until decided",
+            "nullable": true,
+            "type": "number"
+          },
+          "restock": {
+            "description": "Whether the accepted quantity went back to stock; null until decided",
+            "nullable": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "orderItemId",
+          "quantityReturned",
+          "quantityAccepted",
+          "restock",
+          "refundAmount"
+        ],
+        "type": "object"
+      },
+      "ReturnReason": {
+        "enum": [
+          "DEFECTIVE",
+          "WRONG_ITEM",
+          "CHANGED_MIND"
+        ],
+        "type": "string"
+      },
+      "ReturnRefundDto": {
+        "properties": {
+          "amount": {
+            "description": "VND",
+            "type": "number"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RefundStatus"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "amount",
+          "status"
+        ],
+        "type": "object"
+      },
+      "ReturnShippingPayer": {
+        "description": "Derived from the reason; the fee is settled outside the system and never part of the refund",
+        "enum": [
+          "SHOP",
+          "CUSTOMER"
+        ],
+        "type": "string"
+      },
+      "ReturnStatus": {
+        "enum": [
+          "RECORDED",
+          "RECEIVED",
+          "ACCEPTED",
+          "REJECTED"
+        ],
+        "type": "string"
       },
       "SalePriceResponseDto": {
         "properties": {
@@ -5442,6 +5934,35 @@
             "type": "number"
           }
         },
+        "type": "object"
+      },
+      "UpdateReturnNotesDto": {
+        "properties": {
+          "notes": {
+            "example": "Gửi lại 1 áo không đạt, khách trả phí ship",
+            "maxLength": 1000,
+            "type": "string"
+          }
+        },
+        "required": [
+          "notes"
+        ],
+        "type": "object"
+      },
+      "UpdateReturnReasonDto": {
+        "properties": {
+          "reason": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReturnReason"
+              }
+            ],
+            "example": "WRONG_ITEM"
+          }
+        },
+        "required": [
+          "reason"
+        ],
         "type": "object"
       },
       "UpdateSalePriceDto": {
@@ -10648,6 +11169,19 @@
             "schema": {
               "$ref": "#/components/schemas/OrderFlagType"
             }
+          },
+          {
+            "description": "Only orders whose goods wait to go back to stock: returned to sender, or cancelled while shipping before leaving the warehouse",
+            "in": "query",
+            "name": "awaitingRestock",
+            "required": false,
+            "schema": {
+              "enum": [
+                "true"
+              ],
+              "example": "true",
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -10707,7 +11241,7 @@
             "bearer": []
           }
         ],
-        "summary": "List orders newest first, filtered by status, payment method, placement window, customer and open flag type, or found by order number or phone",
+        "summary": "List orders newest first, filtered by status, payment method, placement window, customer, open flag type and goods awaiting restock, or found by order number or phone",
         "tags": [
           "Orders"
         ]
@@ -11458,6 +11992,295 @@
         "summary": "Hand a packing order over to GHN: the shipment is created in the background and the order ships once GHN accepts it",
         "tags": [
           "Orders"
+        ]
+      }
+    },
+    "/api/v1/admin/orders/{id}/restock": {
+      "post": {
+        "operationId": "AdminOrdersController_restock_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDetailDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Order not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Order has no goods waiting to go back to stock (code restock_not_awaited), or its shipment exception is still open (code shipment_exception_open)"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Confirm that the goods of an order returned to sender, or cancelled before they left the warehouse, are back: stock grows once, the status stays",
+        "tags": [
+          "Orders"
+        ]
+      }
+    },
+    "/api/v1/admin/orders/{id}/returns": {
+      "get": {
+        "operationId": "AdminOrderReturnsController_list_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ReturnDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Order not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the returns of an order, newest first, with their lines and refund",
+        "tags": [
+          "Returns"
+        ]
+      },
+      "post": {
+        "operationId": "AdminOrderReturnsController_create_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateReturnDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReturnDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input, or an item that is not part of the order"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Order not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Order is not delivered or the 7 days are over (code return_not_allowed), not enough left to return (code return_quantity_exceeded), or an item sold at more than 50% off with reason CHANGED_MIND (code return_reason_not_allowed)"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record a return of a delivered order within 7 x 24 hours of delivery; the request time is set by the server",
+        "tags": [
+          "Returns"
         ]
       }
     },
@@ -13345,6 +14168,633 @@
         "summary": "Set a sale price on one or more variants of a product (all or nothing)",
         "tags": [
           "Admin CMS — Sale prices"
+        ]
+      }
+    },
+    "/api/v1/admin/refunds": {
+      "get": {
+        "operationId": "AdminRefundsController_list_v1",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "example": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "example": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RefundStatus"
+                }
+              ],
+              "example": "REQUESTED"
+            }
+          },
+          {
+            "in": "query",
+            "name": "reason",
+            "required": false,
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RefundReason"
+                }
+              ],
+              "example": "UNEXPECTED_PAYMENT"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedRefundsResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List refunds newest first, filtered by status and reason, with the gateway payment to refund",
+        "tags": [
+          "Refunds"
+        ]
+      }
+    },
+    "/api/v1/admin/refunds/{id}/record": {
+      "post": {
+        "operationId": "AdminRefundsController_record_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordRefundDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input, references that do not fit the payment method, or a date in the future"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Refund not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Refund is already recorded (code refund_already_recorded)"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record a refund made by hand: gatewayRefundRef for an online payment, bankTransferRef and the last 4 account digits for a COD order",
+        "tags": [
+          "Refunds"
+        ]
+      }
+    },
+    "/api/v1/admin/returns/{id}/decide": {
+      "post": {
+        "operationId": "AdminReturnsController_decide_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecideReturnDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReturnDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input, not exactly one decision per item, or more accepted than returned"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Return not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Return is not in RECEIVED (code invalid_transition), or the refund would exceed the amount received (code refund_exceeds_received)"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Accept or reject a received return line by line: restocks the chosen quantity and requests the refund of what the buyer paid",
+        "tags": [
+          "Returns"
+        ]
+      }
+    },
+    "/api/v1/admin/returns/{id}/notes": {
+      "patch": {
+        "operationId": "AdminReturnsController_updateNotes_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateReturnNotesDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReturnDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Return not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set the notes of a return, such as goods sent back to the buyer or a shipping fee repaid outside the system",
+        "tags": [
+          "Returns"
+        ]
+      }
+    },
+    "/api/v1/admin/returns/{id}/reason": {
+      "patch": {
+        "operationId": "AdminReturnsController_changeReason_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateReturnReasonDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReturnDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Return not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Return is already decided (code invalid_transition), or it has an item sold at more than 50% off and the reason would become CHANGED_MIND (code return_reason_not_allowed)"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Correct the reason of a return before it is decided; the old and new values are audited",
+        "tags": [
+          "Returns"
+        ]
+      }
+    },
+    "/api/v1/admin/returns/{id}/receive": {
+      "post": {
+        "operationId": "AdminReturnsController_receive_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReturnDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Return not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Return is not in RECORDED (code invalid_transition)"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Confirm that the returned goods reached the warehouse; stock does not change until the return is decided",
+        "tags": [
+          "Returns"
         ]
       }
     },
@@ -18768,6 +20218,14 @@
     {
       "description": "Back-office order list and detail, confirm, start packing and cancel COD orders one by one or in bulk (needs OPERATIONS_ORDER_VIEW to read, OPERATIONS_ORDER_MANAGE to change)",
       "name": "Orders"
+    },
+    {
+      "description": "Returns of delivered orders recorded by Staff: record, correct the reason, receive the goods, accept or reject per line (needs OPERATIONS_RETURN_VIEW to read, OPERATIONS_RETURN_MANAGE to change)",
+      "name": "Returns"
+    },
+    {
+      "description": "Refunds owed and refunds made by hand at the gateway or by bank transfer (needs OPERATIONS_REFUND_VIEW to read, OPERATIONS_REFUND_MANAGE to record)",
+      "name": "Refunds"
     },
     {
       "description": "Which GHN ward each ward is, wards still unmapped and the orders they block; every edit audited (needs ADMINISTRATION_GHN_WARD_MAPPING_VIEW to read, ADMINISTRATION_GHN_WARD_MAPPING_MANAGE to change)",

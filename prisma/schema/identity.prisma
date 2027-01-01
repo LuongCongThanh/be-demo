@@ -56,6 +56,10 @@ model User {
   orderFlagsResolved   OrderFlag[]
   shipmentsHandedOver  Shipment[]
   ghnWardsVerified     GhnWardMapping[]
+  returnsCreated       Return[]              @relation("ReturnCreatedBy")
+  returnsReceived      Return[]              @relation("ReturnReceivedBy")
+  returnsDecided       Return[]              @relation("ReturnDecidedBy")
+  refundsRecorded      Refund[]
 
   @@map("users")
 }

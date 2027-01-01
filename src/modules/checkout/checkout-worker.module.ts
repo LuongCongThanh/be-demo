@@ -3,6 +3,7 @@ import { OutboxWorkerModule } from '#src/infrastructure/outbox/outbox-worker.mod
 import { FulfillmentModule } from '#src/modules/fulfillment/fulfillment.module.js';
 import { InventoryModule } from '#src/modules/inventory/inventory.module.js';
 import { PaymentModule } from '#src/modules/payment/payment.module.js';
+import { ReturnsRefundsModule } from '#src/modules/returns-refunds/returns-refunds.module.js';
 import { HandoverCompletionService } from '#src/modules/checkout/services/handover-completion.service.js';
 import { OrderCompletionService } from '#src/modules/checkout/services/order-completion.service.js';
 import { ShipmentCancellationService } from '#src/modules/checkout/services/shipment-cancellation.service.js';
@@ -19,7 +20,7 @@ import { PrismaOrderFlagRepository } from '#src/modules/checkout/data/prisma-ord
  * `CheckoutModule` để worker không nạp route, auth hay idempotency của API.
  */
 @Module({
-  imports: [OutboxWorkerModule, FulfillmentModule, InventoryModule, PaymentModule],
+  imports: [OutboxWorkerModule, FulfillmentModule, InventoryModule, PaymentModule, ReturnsRefundsModule],
   providers: [
     HandoverCompletionService,
     ShipmentEventApplicationService,

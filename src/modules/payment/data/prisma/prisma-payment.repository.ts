@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import type { PrismaTransactionHost } from '#src/infrastructure/database/cls-transaction-runner.js';
 import { PaymentRepository, type NewPaymentNotification } from '#src/modules/payment/services/contracts/payment.repository.js';
-import type { NewPayment, Payment } from '#src/modules/payment/models/payment.model.js';
+import type { MoneyReceipt, NewPayment, Payment, PaymentReference } from '#src/modules/payment/models/payment.model.js';
 import { asJson, PAYMENT_SELECT, toPayment } from '#src/modules/payment/data/prisma/payment-prisma.js';
 
 @Injectable()
@@ -47,4 +47,41 @@ export class PrismaPaymentRepository extends PaymentRepository {
   async markNotificationProcessed(id: string, processedAt: Date): Promise<void> {
     await this.txHost.tx.paymentNotification.update({ where: { id }, data: { processedAt } });
   }
+
+  async lockFirstSucceeded(orderId: string): Promise<MoneyReceipt | null> {
+    this.assertTransaction('lockFirstSucceeded');
+    const rows = await this.txHost.tx.$queryRaw<ReceiptRow[]>`
+      SELECT id, order_id, amount_captured FROM payments
+      WHERE order_id = ${orderId}::uuid AND status = 'SUCCEEDED' AND amount_captured > 0
+      ORDER BY succeeded_at, created_at, id LIMIT 1 FOR UPDATE`;
+    return toReceipt(rows[0]);
+  }
+
+  async lockCaptured(paymentId: string): Promise<MoneyReceipt | null> {
+    this.assertTransaction('lockCaptured');
+    const rows = await this.txHost.tx.$queryRaw<ReceiptRow[]>`
+      SELECT id, order_id, amount_captured FROM payments WHERE id = ${paymentId}::uuid AND amount_captured > 0 FOR UPDATE`;
+    return toReceipt(rows[0]);
+  }
+
+  async findReferences(ids: string[]): Promise<PaymentReference[]> {
+    if (ids.length === 0) return [];
+    return this.txHost.tx.payment.findMany({ where: { id: { in: ids } }, select: { id: true, orderId: true, gateway: true, gatewayTxnRef: true } });
+  }
+
+  private assertTransaction(method: string): void {
+    if (!this.txHost.isTransactionActive()) {
+      throw new Error(`${method} requires an active transaction: call it inside TransactionRunner.run()`);
+    }
+  }
+}
+
+interface ReceiptRow {
+  id: string;
+  order_id: string;
+  amount_captured: bigint;
+}
+
+function toReceipt(row: ReceiptRow | undefined): MoneyReceipt | null {
+  return row ? { kind: 'PAYMENT', id: row.id, orderId: row.order_id, amountReceived: row.amount_captured } : null;
 }
