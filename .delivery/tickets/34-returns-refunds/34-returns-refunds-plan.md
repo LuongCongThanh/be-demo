@@ -2,7 +2,7 @@
 
 Spec: [34-returns-refunds-spec.md](34-returns-refunds-spec.md). Mode: full.
 
-Luật: prisma-conventions (ba bảng mới có `created_at`/`updated_at`, `@@map` số nhiều, tiền `BigInt`, FK có index, CHECK và partial UK viết tay; sửa 11-database); module-architecture §7 thêm cạnh `checkout → returns-refunds` và `returns-refunds → payment, inventory, auth`, §9 luật 5 (chỉ import `<m>.module.js`, `<m>.service.js`), `returns-refunds` đọc đơn qua Port `OrderDirectory` ghép ở `src/composition/`; strategy *Tên test*, Port có fake in-memory, e2e route ở `test/admin/returns-refunds/` và `test/admin/checkout/`, e2e có worker, đua, migration ở `test/system/`; mỗi dòng lỗi của bảng API một e2e; `checkout-worker.module.ts` đổi nên chạy thêm `outbox.e2e-spec.ts`, spec có worker; traceability BR-INV-08, BR-REF-01/03/05/06, BR-RET-01, 03..10, mục 4.4 có test PASS (BR-REF-02: phần Đổi trả).
+Luật: prisma-conventions (ba bảng mới có `created_at`/`updated_at`, `@@map` số nhiều, tiền `BigInt`, FK có index, CHECK và partial UK viết tay); module-architecture §7 thêm cạnh `checkout → returns-refunds` và `returns-refunds → payment, inventory, auth`, §9 luật 5 (chỉ import `<m>.module.js`, `<m>.service.js`), `returns-refunds` đọc đơn qua Port `OrderDirectory` ghép ở `src/composition/`; strategy *Tên test*, Port có fake in-memory, e2e đua, worker, migration ở `test/system/`; mỗi dòng lỗi API một e2e; `checkout-worker.module.ts` đổi nên chạy thêm `outbox.e2e-spec.ts`, spec có worker; traceability BR-INV-08, BR-REF-01/03/05/06, BR-RET-01, 03..10, mục 4.4 có test PASS.
 
 ## 0. Slices
 
@@ -16,7 +16,7 @@ Luật: prisma-conventions (ba bảng mới có `created_at`/`updated_at`, `@@ma
 
 | AC | Files (new / changed) | Change | Strings / locale keys | Loading / error / empty |
 | --- | --- | --- | --- | --- |
-| AC01 | schema.prisma, enums.prisma, identity.prisma, 20270101150000_returns_refunds/migration.sql, returns-refunds.module.ts, return.model.ts, refund.model.ts, order-snapshot.model.ts, return-policy.ts, order-directory.port.ts, return.repository.ts, refund.repository.ts, prisma-return.repository.ts, prisma-refund.repository.ts, returns-refunds-prisma.ts, return-requests.service.ts, admin-order-returns.controller.ts, admin-returns.controller.ts, return-request.dto.ts, return-response.dto.ts, return-response.mapper.ts, order-directory.module.ts, checkout-orders.module.ts, checkout.service.ts, order-snapshot.repository.ts, prisma-order-snapshot.repository.ts, app.module.ts, worker.module.ts, permission.enum.ts, role-permissions.ts, role-permissions.spec.ts, business-errors.ts, api-tags.ts, openapi.json, oxlint.json (sinh lại), in-memory-returns-refunds.ts, cod-order-fixtures.ts, return-fixtures.ts, lock-wait.ts | tạo, liệt kê | — | 400, 401, 403, 404, 409 |
+| AC01 | schema.prisma, enums.prisma, identity.prisma, 20270101150000_returns_refunds/migration.sql, returns-refunds.module.ts, return.model.ts, refund.model.ts, order-snapshot.model.ts, return-policy.ts, order-directory.port.ts, return.repository.ts, refund.repository.ts, prisma-return.repository.ts, prisma-refund.repository.ts, returns-refunds-prisma.ts, return-requests.service.ts, admin-order-returns.controller.ts, admin-returns.controller.ts, return-request.dto.ts, return-response.dto.ts, return-response.mapper.ts, order-directory.module.ts, checkout-orders.module.ts, checkout.service.ts, order-snapshot.repository.ts, prisma-order-snapshot.repository.ts, app.module.ts, worker.module.ts, permission.enum.ts, role-permissions.ts, role-permissions.spec.ts, business-errors.ts, api-tags.ts, openapi.json, oxlint.json, in-memory-returns-refunds.ts, cod-order-fixtures.ts, return-fixtures.ts, lock-wait.ts | tạo, liệt kê | — | 400, 401, 403, 404, 409 |
 | AC02 | return-policy.ts, return-requests.service.ts | giảm trên 50% | — | 409 |
 | AC03 | return-requests.service.ts | sửa lý do, audit | — | 404, 409 |
 | AC04 | return-requests.service.ts, return-decision.service.ts | chuyển có điều kiện | — | 409 |
@@ -28,7 +28,7 @@ Luật: prisma-conventions (ba bảng mới có `created_at`/`updated_at`, `@@ma
 | AC10 | refunds.service.ts, refund.dto.ts, migration.sql, cod-collections-migration.e2e-spec.ts (FK mới) | COD | — | 400, 409 |
 | AC11 | admin-returns.e2e-spec.ts | chỉ test | — | — |
 | AC12 | order-completion.service.ts, checkout-worker.module.ts, order-transitions.ts | guard | — | — |
-| AC13 | order-restock.service.ts, admin-order.repository.ts, prisma-admin-order.repository.ts, prisma-buyer-order.repository.ts, admin-order.model.ts, admin-orders.service.ts, admin-orders.service.spec.ts, admin-order-query.dto.ts, admin-order-response.dto.ts, admin-order-response.mapper.ts, admin-orders.controller.ts, checkout.module.ts, shipment-incident.service.ts (chú thích), tài liệu: refunds-returns.md, ordering.md, inventory.md, payments.md, 01-system.md, 03-api.md, 04-data-flows.md, 05-auth-security.md, 11-database.md, module-architecture-conventions.md, module-architecture.md, traceability.md, plan/README.md, 34-returns-refunds.md, 35-order-notifications.md | lọc, xác nhận nhập lại | — | 404, 409 |
+| AC13 | order-restock.service.ts, admin-order.repository.ts, prisma-admin-order.repository.ts, prisma-buyer-order.repository.ts, admin-order.model.ts, admin-orders.service.ts, admin-orders.service.spec.ts, admin-order-query.dto.ts, admin-order-response.dto.ts, admin-order-response.mapper.ts, admin-orders.controller.ts, checkout.module.ts, shipment-incident.service.ts (chú thích), tài liệu: refunds-returns.md, ordering.md, inventory.md, payments.md, 01-system.md, 03-api.md, 04-data-flows.md, 05-auth-security.md, 11-database.md, module-architecture-conventions.md, module-architecture.md, traceability.md, plan/README.md, 34-returns-refunds.md, 35-order-notifications.md, đổi link: 33-staff-order-operations.md, 51-order-stock-movements-and-inventory-history.md, 52-after-delivery-rules-design.md, 02-online-checkout-settlement.md | lọc, xác nhận nhập lại | — | 404, 409 |
 
 Shared files (G1 approves each):
 
@@ -60,7 +60,7 @@ Test design: `.delivery/34-returns-refunds/test-design.json`.
 
 ## 3. Test data (capability `real-api`)
 
-Tắt. Fixture có sẵn, `payments` seed bằng Prisma.
+Tắt.
 
 ## 6. Test → evidence map
 

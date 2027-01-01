@@ -1,11 +1,11 @@
 {
   "ac": "AC04",
   "test": "TC-RTN-006",
-  "title": "business/05 §4.4: recorded → received → accepted, with no step skipped or undone; the order stays delivered [TC-RTN-006]",
+  "title": "Mục 4.4: recorded → received → accepted, with no step skipped or undone; the order stays delivered [TC-RTN-006]",
   "kind": "e2e",
   "result": "PASS",
   "error": "",
   "seconds": 0.1,
   "files": [],
-  "collectedAt": "2027-01-01T09:07:17.390Z"
+  "collectedAt": "2027-01-01T09:16:37.638Z"
 }

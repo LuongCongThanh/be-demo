@@ -2,7 +2,7 @@
 
 |  |  |
 | --- | --- |
-| Ticket | [34](../../../docs/supporting/plan/tasks/todo/34-returns-refunds.md) |
+| Ticket | [34](../../../docs/supporting/plan/tasks/done/34-returns-refunds.md) |
 | Linked docs | BR-RET-01..10, BR-REF-01..06, BR-INV-08; business/05 §4.4, §4.7; US-604..608; `refunds-returns.md`; 11-database §4.8; ADR 0006, 0012, 0017, 0018 |
 | API contract | `docs/openapi/openapi.json`  |
 | External status | — |
