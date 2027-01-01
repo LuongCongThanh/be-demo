@@ -13,7 +13,7 @@ blocked-by:
 
 ## Yêu cầu
 
-**What to build:** Staff xem, xác nhận, đưa vào Đang đóng gói và huỷ đơn COD qua Back-office, không cần GHN. Đơn COD dừng ở Đang đóng gói cho tới khi [33-staff-order-operations](../todo/33-staff-order-operations.md) thêm Bàn giao.
+**What to build:** Staff xem, xác nhận, đưa vào Đang đóng gói và huỷ đơn COD qua Back-office, không cần GHN. Đơn COD dừng ở Đang đóng gói cho tới khi [33-staff-order-operations](33-staff-order-operations.md) thêm Bàn giao.
 
 **Blocked by:** 94-two-fixed-roles, 27-inventory-availability, 28-cod-checkout, 41-migrate-inventory, 51-order-stock-movements-and-inventory-history
 
@@ -56,5 +56,5 @@ Ticket 03 "Xử lý chỗ thiếu của Tier 1":
 
 Còn lại:
 
-- Bàn giao, Vận đơn, Cờ, sửa liên hệ (BR-ORD-10), T14 và chuyển của Staff trên đơn online: [Ticket 33](../todo/33-staff-order-operations.md), sau Ticket 29.
+- Bàn giao, Vận đơn, Cờ, sửa liên hệ (BR-ORD-10), T14: [Ticket 33](33-staff-order-operations.md). Chuyển của Staff trên đơn online: sau Ticket 29; huỷ online: Ticket 106.
 - Email "Đơn đã huỷ": Ticket 35.

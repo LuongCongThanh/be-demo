@@ -141,7 +141,7 @@ sequenceDiagram
 
 ### 5.4. Sửa thông tin giao hàng (BR-ORD-10)
 
-Đã có ([Ticket 33](../../../supporting/plan/tasks/todo/33-staff-order-operations.md)). `PATCH /admin/orders/:id/contact` với `{ contactName?, contactPhone?, shippingAddress? }` (ít nhất một trường; `orders` không có cột người nhận riêng); trường khác (tỉnh/thành, phường/xã, dòng, tiền, email) không có trong DTO nên bị từ chối 400. Use case `OrderContactService`, cho mọi phương thức thanh toán, trong một transaction:
+Đã có ([Ticket 33](../../../supporting/plan/tasks/done/33-staff-order-operations.md)). `PATCH /admin/orders/:id/contact` với `{ contactName?, contactPhone?, shippingAddress? }` (ít nhất một trường; `orders` không có cột người nhận riêng); trường khác (tỉnh/thành, phường/xã, dòng, tiền, email) không có trong DTO nên bị từ chối 400. Use case `OrderContactService`, cho mọi phương thức thanh toán, trong một transaction:
 
 1. Khoá dòng Order (`SELECT … FOR UPDATE`). Cho phép khi `status IN ('PLACED','CONFIRMED','PACKING')` và Vận đơn chưa ở `creating`, `creation_unknown` hay đã tạo: cùng điều kiện với T9 (`fulfillment.hasShipmentInProgress`, [business/05 §4.8](../../business/05-order-lifecycle.md)). Không thoả → `409 contact_not_editable` (trạng thái) hoặc `409 shipment_in_progress` (Vận đơn), không đổi gì.
 2. Chuẩn hoá SĐT như lúc đặt; cập nhật các trường được gửi.

@@ -23,7 +23,7 @@ Luật: prisma-conventions (chỉ thêm cột nullable và index vào `orders`; 
 | AC04 | order-completion.service.ts, order-transitions.ts, admin-order.repository.ts, prisma-admin-order.repository.ts, checkout-worker.module.ts | job `checkout.complete-delivered-orders` (Q9–Q11) | — | một đơn lỗi không chặn đơn khác |
 | AC06 | order-contact.model.ts, order-contact.repository.ts, prisma-order-contact.repository.ts, order-contact.service.ts, order-contact.dto.ts, checkout.module.ts, shipment-handover-race.e2e-spec.ts, fulfillment.service.ts, shipment.model.ts, admin-orders.controller.ts | PATCH (Q12–Q14) | — | 400, 401, 403, 404, 409 |
 | AC07 | admin-order-operations.e2e-spec.ts | chỉ test | — | — |
-| AC08 | order-contact.service.ts, ordering.md, fulfillment.md, payments.md, pricing.md, 04-data-flows.md, 11-database.md, 03-api.md, 08-operations.md, traceability.md, map.md, plan/README.md, prisma-index.md, 34-returns-refunds.md, 33-staff-order-operations.md | audit; tài liệu | — | — |
+| AC08 | order-contact.service.ts, ordering.md, fulfillment.md, payments.md, pricing.md, 04-data-flows.md, 11-database.md, 03-api.md, 08-operations.md, traceability.md, map.md, plan/README.md, prisma-index.md, 34-returns-refunds.md, 33-staff-order-operations.md, đổi link khi đóng Ticket: 116-personal-data-access-logs.md, 32-ghn-fulfillment.md, 52-after-delivery-rules-design.md, 53-staff-cod-order-operations.md, 89-back-office-audit-and-settings.md, 106-buyer-cancellation-online.md | audit; tài liệu | — | — |
 
 Shared files (G1 approves each):
 
