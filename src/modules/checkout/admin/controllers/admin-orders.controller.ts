@@ -10,6 +10,7 @@ import { permissionsOf } from '#src/security/contracts/role-permissions.js';
 import { AdminOrdersService } from '#src/modules/checkout/services/admin-orders.service.js';
 import { OrderHandoverService } from '#src/modules/checkout/services/order-handover.service.js';
 import { OrderContactService } from '#src/modules/checkout/services/order-contact.service.js';
+import { OrderRestockService } from '#src/modules/checkout/services/order-restock.service.js';
 import { OrderFlagResolutionService } from '#src/modules/checkout/services/order-flag-resolution.service.js';
 import { StaffOrderTransitionsService } from '#src/modules/checkout/services/staff-order-transitions.service.js';
 import { ListAdminOrdersQueryDto } from '#src/modules/checkout/admin/dto/admin-order-query.dto.js';
@@ -31,19 +32,21 @@ export class AdminOrdersController {
     private readonly handover: OrderHandoverService,
     private readonly flags: OrderFlagResolutionService,
     private readonly contact: OrderContactService,
+    private readonly restocks: OrderRestockService,
   ) {}
 
   @Get()
   @Authorize(Permission.OPERATIONS_ORDER_VIEW)
   @ApiOperation({
     summary:
-      'List orders newest first, filtered by status, payment method, placement window, customer and open flag type, or found by order number or phone',
+      'List orders newest first, filtered by status, payment method, placement window, customer, open flag type and goods awaiting restock, or found by order number or phone',
   })
   @ApiOkResponse({ type: PaginatedAdminOrdersResponseDto })
   @ApiErrorResponses(400, 401, 403)
   async list(@Query() query: ListAdminOrdersQueryDto, @CurrentUser() user: JwtPayload): Promise<PaginatedAdminOrdersResponseDto> {
     const { page, limit, status, paymentMethod, from, to, q, customerId, flag } = query;
-    const filters = { page, limit, status, paymentMethod, from, to, q, customerId, flag };
+    const awaitingRestock = query.awaitingRestock === 'true';
+    const filters = { page, limit, status, paymentMethod, from, to, q, customerId, flag, awaitingRestock };
     return toAdminOrderPage(await this.orders.list(filters, { actorUserId: user.sub }));
   }
 
@@ -157,6 +160,28 @@ export class AdminOrdersController {
     @CurrentUser() user: JwtPayload,
   ): Promise<AdminOrderDetailDto> {
     return toAdminOrderDetail(await this.flags.resolve(id, flagId, user.sub));
+  }
+
+  @Post(':id/restock')
+  @HttpCode(HttpStatus.OK)
+  @Authorize(Permission.OPERATIONS_ORDER_MANAGE)
+  @ApiOperation({
+    summary:
+      'Confirm that the goods of an order returned to sender, or cancelled before they left the warehouse, are back: stock grows once, the status stays',
+  })
+  @ApiOkResponse({ type: AdminOrderDetailDto })
+  @ApiErrorResponses(
+    400,
+    401,
+    403,
+    [404, 'Order not found'],
+    [
+      409,
+      'Order has no goods waiting to go back to stock (code restock_not_awaited), or its shipment exception is still open (code shipment_exception_open)',
+    ],
+  )
+  async restock(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: JwtPayload): Promise<AdminOrderDetailDto> {
+    return toAdminOrderDetail(await this.restocks.restock(id, user.sub));
   }
 
   @Post(':id/cancel')

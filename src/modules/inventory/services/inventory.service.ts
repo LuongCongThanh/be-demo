@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ConflictError, InvalidInputError } from '#src/common/errors/business-errors.js';
 import { TransactionRunner } from '#src/infrastructure/database/transaction-runner.port.js';
 import { InventoryRepository } from '#src/modules/inventory/services/contracts/inventory.repository.js';
-import { availableQuantity, type StockLine } from '#src/modules/inventory/models/inventory.model.js';
+import { availableQuantity, type InventoryMovementType, type RestockSource, type StockLine } from '#src/modules/inventory/models/inventory.model.js';
 import {
   RESERVATION_RELEASE_STATUSES,
   type ReservationConversion,
@@ -131,30 +131,20 @@ export class InventoryService {
     await this.transactionRunner.run(async () => {
       const lines = await this.inventory.findAwaitingDispatch(orderId);
       if (lines.length === 0) return;
-      const levels = await this.inventory.findLevels(
-        lines.map((line) => line.variantId),
-        { lockForUpdate: true },
-      );
-      const byVariant = new Map(levels.map((level) => [level.variantId, level]));
-      for (const line of lines) {
-        const level = byVariant.get(line.variantId);
-        // Hàng chờ xuất luôn đi kèm dòng tồn (FK cùng Biến thể); thiếu là lỗi dữ liệu, không phải lỗi nghiệp vụ.
-        if (!level) throw new Error(`Missing inventory level for variant ${line.variantId}`);
-        await this.inventory.incrementQuantity(line.variantId, line.quantity);
-        await this.inventory.addMovement({
-          variantId: line.variantId,
-          type: 'CANCEL_RESTOCK',
-          orderId,
-          actorUserId,
-          reason: null,
-          note: null,
-          quantityDelta: line.quantity,
-          beforeQuantity: level.quantity,
-          afterQuantity: level.quantity + line.quantity,
-        });
-      }
+      await this.addBack(lines, { type: 'CANCEL_RESTOCK', orderId, actorUserId });
       await this.inventory.removeAwaitingDispatch(orderId);
     });
+  }
+
+  /**
+   * Hàng trả về Kho mà Quản lý shop xác nhận nhập lại (BR-INV-08): mỗi Biến thể cộng lại và ghi một movement gắn đơn,
+   * `RETURN_TO_SENDER` cho đơn Hoàn hàng, `RETURN_RESTOCK` kèm `returnId` cho Đổi trả. Không tự chống lặp: caller đổi trạng
+   * thái đơn hoặc Đổi trả có điều kiện trong cùng giao dịch.
+   */
+  async restockReturned({ orderId, returnId }: RestockSource, lines: StockLine[], actorUserId: string): Promise<void> {
+    assertValidLines(lines);
+    const type = returnId ? 'RETURN_RESTOCK' : 'RETURN_TO_SENDER';
+    await this.transactionRunner.run(() => this.addBack(lines, { type, orderId, actorUserId, ...(returnId ? { returnId } : {}) }));
   }
 
   /**
@@ -163,6 +153,33 @@ export class InventoryService {
    */
   async clearAwaitingDispatch(orderId: string): Promise<void> {
     await this.inventory.removeAwaitingDispatch(orderId);
+  }
+
+  /** Trong giao dịch đang mở: khoá dòng tồn theo `variant_id`, cộng lại và ghi một movement mỗi Biến thể (BR-INV-09). */
+  private async addBack(
+    lines: StockLine[],
+    movement: { type: InventoryMovementType; orderId: string; returnId?: string; actorUserId: string | null },
+  ): Promise<void> {
+    const levels = await this.inventory.findLevels(
+      lines.map((line) => line.variantId),
+      { lockForUpdate: true },
+    );
+    const byVariant = new Map(levels.map((level) => [level.variantId, level]));
+    for (const line of lines) {
+      const level = byVariant.get(line.variantId);
+      // Hàng đã bán luôn có dòng tồn; thiếu là lỗi dữ liệu, không phải lỗi nghiệp vụ.
+      if (!level) throw new Error(`Missing inventory level for variant ${line.variantId}`);
+      await this.inventory.incrementQuantity(line.variantId, line.quantity);
+      await this.inventory.addMovement({
+        ...movement,
+        variantId: line.variantId,
+        reason: null,
+        note: null,
+        quantityDelta: line.quantity,
+        beforeQuantity: level.quantity,
+        afterQuantity: level.quantity + line.quantity,
+      });
+    }
   }
 
   /** Trong giao dịch đang mở: khoá dòng tồn, trừ có điều kiện, movement `SALE` mỗi Biến thể, rồi Hàng chờ xuất. */

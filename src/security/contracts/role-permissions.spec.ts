@@ -36,6 +36,10 @@ const STAFF_GRANTED = [
   Permission.OPERATIONS_INVENTORY_MANAGE,
   Permission.OPERATIONS_ORDER_VIEW,
   Permission.OPERATIONS_ORDER_MANAGE,
+  Permission.OPERATIONS_RETURN_VIEW,
+  Permission.OPERATIONS_RETURN_MANAGE,
+  Permission.OPERATIONS_REFUND_VIEW,
+  Permission.OPERATIONS_REFUND_MANAGE,
   Permission.ADMINISTRATION_CUSTOMER_ACCOUNT_VIEW,
   Permission.ADMINISTRATION_CUSTOMER_ACCOUNT_MANAGE,
 ];
@@ -77,6 +81,17 @@ describe('role permissions', () => {
       expect(permissionsOf('CUSTOMER')).not.toContain(permission);
     },
   );
+
+  it.each([
+    ['Ghi nhận Hoàn tiền thủ công', Permission.OPERATIONS_REFUND_VIEW],
+    ['Ghi nhận Hoàn tiền thủ công', Permission.OPERATIONS_REFUND_MANAGE],
+    ['Ghi nhận và xử lý Đổi trả (nhận hàng, Chấp nhận theo từng dòng, Từ chối)', Permission.OPERATIONS_RETURN_VIEW],
+    ['Ghi nhận và xử lý Đổi trả (nhận hàng, Chấp nhận theo từng dòng, Từ chối)', Permission.OPERATIONS_RETURN_MANAGE],
+  ])('US-605, US-606: STAFF and ADMIN hold the permission of the ✅ row "%s" (%s), CUSTOMER does not', (_row, permission) => {
+    expect(permissionsOf('STAFF')).toContain(permission);
+    expect(permissionsOf('ADMIN')).toContain(permission);
+    expect(permissionsOf('CUSTOMER')).not.toContain(permission);
+  });
 
   it('STAFF holds exactly the read permissions it needs to operate the shop', () => {
     expect([...STAFF_PERMISSIONS].sort()).toEqual([...STAFF_GRANTED].sort());

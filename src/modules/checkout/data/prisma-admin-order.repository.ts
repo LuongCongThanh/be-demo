@@ -24,6 +24,8 @@ const RECORD_SELECT = {
   id: true,
   userId: true,
   goodsAtCancel: true,
+  restockedAt: true,
+  items: { ...ORDER_DETAIL_SELECT.items, select: { ...ORDER_DETAIL_SELECT.items.select, id: true } },
   flags: {
     where: { resolvedAt: null },
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
@@ -71,9 +73,19 @@ export class PrismaAdminOrderRepository extends AdminOrderRepository {
   async findById(orderId: string): Promise<AdminOrderRecord | null> {
     const row = await this.txHost.tx.order.findUnique({ where: { id: orderId }, select: RECORD_SELECT });
     if (!row) return null;
-    const { id, userId, statusHistory, flags, goodsAtCancel, ...detail } = row;
+    const { id, userId, statusHistory, flags, goodsAtCancel, restockedAt, ...detail } = row;
     const openFlags = flags.map((flag) => ({ ...flag, details: asDetails(flag.details) }));
-    return { ...toOrderDetail(detail), id, customerId: userId, statusHistory, openFlags, goodsAtCancel };
+    const { items, ...order } = toOrderDetail(detail);
+    return {
+      ...order,
+      items: items.map((item, index) => ({ ...item, id: detail.items[index]!.id })),
+      id,
+      customerId: userId,
+      statusHistory,
+      openFlags,
+      goodsAtCancel,
+      restockedAt,
+    };
   }
 
   async findShipmentSource(orderId: string): Promise<OrderShipmentSource | null> {
@@ -97,9 +109,9 @@ export class PrismaAdminOrderRepository extends AdminOrderRepository {
     return rows[0]?.count ?? 0;
   }
 
-  async findDeliveredBy(deliveredBy: Date, limit: number): Promise<string[]> {
+  async findDeliveredBy(deliveredBy: Date, limit: number, except: string[]): Promise<string[]> {
     const rows = await this.txHost.tx.order.findMany({
-      where: { status: 'DELIVERED', deliveredAt: { lte: deliveredBy } },
+      where: { status: 'DELIVERED', deliveredAt: { lte: deliveredBy }, id: { notIn: except } },
       orderBy: [{ deliveredAt: 'asc' }, { id: 'asc' }],
       take: limit,
       select: { id: true },
@@ -127,8 +139,14 @@ export class PrismaAdminOrderRepository extends AdminOrderRepository {
   }
 }
 
+/** Cùng điều kiện với `isAwaitingRestock`; `AND` để không đè `OR` của `q`. */
+const AWAITING_RESTOCK = {
+  restockedAt: null,
+  AND: [{ OR: [{ status: 'RETURNED_TO_SENDER' }, { status: 'CANCELLED', goodsAtCancel: 'NOT_LEFT_WAREHOUSE' }] }],
+} satisfies Prisma.OrderWhereInput;
+
 /** `q` khớp đúng Mã đơn (in hoa, BR-ORD-03) hoặc SĐT liên hệ (lưu sau trim), để dùng unique index và index `contact_phone`. */
-function toWhere({ status, paymentMethod, from, to, q, customerId, flag }: AdminOrderQuery): Prisma.OrderWhereInput {
+function toWhere({ status, paymentMethod, from, to, q, customerId, flag, awaitingRestock }: AdminOrderQuery): Prisma.OrderWhereInput {
   const term = q?.trim();
   return {
     ...(status ? { status } : {}),
@@ -136,6 +154,7 @@ function toWhere({ status, paymentMethod, from, to, q, customerId, flag }: Admin
     ...(customerId ? { userId: customerId } : {}),
     ...(flag ? { flags: { some: { type: flag, resolvedAt: null } } } : {}),
     ...(from || to ? { placedAt: { ...(from ? { gte: from } : {}), ...(to ? { lt: to } : {}) } } : {}),
+    ...(awaitingRestock ? AWAITING_RESTOCK : {}),
     ...(term ? { OR: [{ orderNumber: term.toUpperCase() }, { contactPhone: term }] } : {}),
   };
 }

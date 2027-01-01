@@ -58,6 +58,9 @@ export class CodOrderFixtures {
     await this.prisma.orderStatusHistory.deleteMany({ where: { orderId: { in: orderIds } } });
     await this.prisma.inventoryReservation.deleteMany({ where: { orderId: { in: orderIds } } });
     await this.prisma.inventoryMovement.deleteMany({ where: { orderId: { in: orderIds } } });
+    await this.prisma.refund.deleteMany({ where: { orderId: { in: orderIds } } });
+    await this.prisma.return.deleteMany({ where: { orderId: { in: orderIds } } });
+    await this.prisma.payment.deleteMany({ where: { orderId: { in: orderIds } } });
     await this.prisma.awaitingDispatchItem.deleteMany({ where: { orderId: { in: orderIds } } });
     await this.prisma.voucherUsage.deleteMany({ where: { orderId: { in: orderIds } } });
     await this.prisma.orderItem.deleteMany({ where: { orderId: { in: orderIds } } });

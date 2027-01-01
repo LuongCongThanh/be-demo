@@ -1,0 +1,11 @@
+{
+  "ac": "AC10",
+  "test": "TC-RTN-016",
+  "title": "BR-REF-04: cancelling a COD order before delivery creates no refund [TC-RTN-016]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2027-01-01T09:16:37.638Z"
+}

@@ -375,6 +375,8 @@ model InventoryMovement {
   reason         InventoryAdjustmentReason?
   note           String?                    @db.VarChar(500)
   orderId        String?                    @map("order_id") @db.Uuid
+  /// Đổi trả nhập lại hàng (`RETURN_RESTOCK`, Ticket 34).
+  returnId       String?                    @map("return_id") @db.Uuid
   quantityDelta  Int                        @map("quantity_delta")
   beforeQuantity Int                        @map("before_quantity")
   afterQuantity  Int                        @map("after_quantity")
@@ -383,10 +385,12 @@ model InventoryMovement {
   variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
   actor   User?          @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
   order   Order?         @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  return  Return?        @relation(fields: [returnId], references: [id], onDelete: Restrict)
 
   @@index([variantId, createdAt(sort: Desc)])
   @@index([createdAt(sort: Desc)])
   @@index([orderId])
+  @@index([returnId])
   @@map("inventory_movements")
 }
 
@@ -464,6 +468,8 @@ model Order {
   completedAt          DateTime?      @map("completed_at") @db.Timestamptz(6)
   /// T14 (Ticket 33): hàng ở đâu khi huỷ đơn đang giao; null với mọi đơn khác.
   goodsAtCancel        GoodsAtCancel? @map("goods_at_cancel")
+  /// Hàng của đơn Hoàn hàng hoặc đơn T14 chưa rời Kho đã nhập lại Tồn kho (US-607, Ticket 34).
+  restockedAt          DateTime?      @map("restocked_at") @db.Timestamptz(6)
   createdAt            DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt            DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
 
@@ -481,6 +487,8 @@ model Order {
   dataAccessLogs        DataAccessLog[]
   flags                 OrderFlag[]
   shipment              Shipment?
+  returns               Return[]
+  refunds               Refund[]
 
   @@index([userId, createdAt(sort: Desc)])
   @@index([status, createdAt(sort: Desc)])
@@ -504,8 +512,9 @@ model OrderItem {
   voucherDiscount BigInt   @default(0) @map("voucher_discount")
   createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  order   Order          @relation(fields: [orderId], references: [id], onDelete: Restrict)
-  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  order       Order          @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  variant     ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  returnItems ReturnItem[]
 
   @@unique([orderId, variantId])
   @@index([orderId])
@@ -660,6 +669,7 @@ model Payment {
 
   order         Order                 @relation(fields: [orderId], references: [id], onDelete: Restrict)
   notifications PaymentNotification[]
+  refunds       Refund[]
 
   @@index([orderId, createdAt(sort: Desc)])
   @@index([status, lastReconciledAt, createdAt])
@@ -676,9 +686,98 @@ model CodCollection {
   createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt   DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  order   Order    @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  refunds Refund[]
 
   @@map("cod_collections")
+}
+
+/// Đổi trả do Staff ghi nhận (BR-RET-04, business/05 §4.4); module returns-refunds ghi.
+model Return {
+  id           String        @id @default(uuid()) @db.Uuid
+  orderId      String        @map("order_id") @db.Uuid
+  status       ReturnStatus  @default(RECORDED)
+  /// Lúc server nhận yêu cầu của Staff, không nhận từ request (BR-RET-01).
+  requestedAt  DateTime      @default(now()) @map("requested_at") @db.Timestamptz(6)
+  channel      ReturnChannel
+  reason       ReturnReason
+  notes        String?
+  createdById  String        @map("created_by") @db.Uuid
+  receivedById String?       @map("received_by") @db.Uuid
+  receivedAt   DateTime?     @map("received_at") @db.Timestamptz(6)
+  decidedById  String?       @map("decided_by") @db.Uuid
+  decidedAt    DateTime?     @map("decided_at") @db.Timestamptz(6)
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  order              Order               @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  createdBy          User                @relation("ReturnCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  receivedBy         User?               @relation("ReturnReceivedBy", fields: [receivedById], references: [id], onDelete: Restrict)
+  decidedBy          User?               @relation("ReturnDecidedBy", fields: [decidedById], references: [id], onDelete: Restrict)
+  items              ReturnItem[]
+  refunds            Refund[]
+  inventoryMovements InventoryMovement[]
+
+  @@index([orderId])
+  @@index([createdById])
+  @@index([receivedById])
+  @@index([decidedById])
+  @@map("returns")
+}
+
+/// Dòng hàng trong một Đổi trả. `quantity_accepted`, `restock`, `refund_amount` null tới khi Staff quyết định (BR-RET-08).
+model ReturnItem {
+  id               String   @id @default(uuid()) @db.Uuid
+  returnId         String   @map("return_id") @db.Uuid
+  orderItemId      String   @map("order_item_id") @db.Uuid
+  quantityReturned Int      @map("quantity_returned")
+  quantityAccepted Int?     @map("quantity_accepted")
+  restock          Boolean?
+  refundAmount     BigInt?  @map("refund_amount")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  return    Return    @relation(fields: [returnId], references: [id], onDelete: Cascade)
+  orderItem OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+
+  @@unique([returnId, orderItemId])
+  @@index([orderItemId])
+  @@map("return_items")
+}
+
+/// Yêu cầu Hoàn tiền gắn đúng một nguồn tiền đã nhận (BR-REF-01, ADR 0006). CHECK và hai UK partial
+/// `(payment_id | cod_collection_id, reason, return_id)` (một thao tác một yêu cầu, BR-REF-06) viết tay trong migration.
+model Refund {
+  id                    String       @id @default(uuid()) @db.Uuid
+  orderId               String       @map("order_id") @db.Uuid
+  paymentId             String?      @map("payment_id") @db.Uuid
+  codCollectionId       String?      @map("cod_collection_id") @db.Uuid
+  returnId              String?      @map("return_id") @db.Uuid
+  reason                RefundReason
+  amount                BigInt
+  status                RefundStatus @default(REQUESTED)
+  gatewayRefundRef      String?      @map("gateway_refund_ref")
+  bankTransferRef       String?      @map("bank_transfer_ref")
+  /// Chỉ 4 số cuối: không lưu số tài khoản đầy đủ (ADR 0018).
+  receivingAccountLast4 String?      @map("receiving_account_last4") @db.Char(4)
+  recordedById          String?      @map("recorded_by") @db.Uuid
+  refundedAt            DateTime?    @map("refunded_at") @db.Timestamptz(6)
+  createdAt             DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  order         Order          @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  payment       Payment?       @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  codCollection CodCollection? @relation(fields: [codCollectionId], references: [id], onDelete: Restrict)
+  return        Return?        @relation(fields: [returnId], references: [id], onDelete: Restrict)
+  recordedBy    User?          @relation(fields: [recordedById], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([paymentId])
+  @@index([codCollectionId])
+  @@index([returnId])
+  @@index([recordedById])
+  @@index([status, createdAt(sort: Desc)])
+  @@map("refunds")
 }
 
 /// Cờ cần xử lý của đơn cho Staff (11-database `order_flags`); module ordering (checkout) ghi. Partial IX

@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "TC-RTN-005",
+  "title": "BR-RET-03, BR-RET-10: to a change of mind with an item over 50% off, or once decided, is 409 and changes nothing [TC-RTN-005]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2027-01-01T09:16:37.638Z"
+}

@@ -44,6 +44,9 @@ export class PaginatedAdminOrdersResponseDto {
 
 /** Bản chụp lúc đặt (BR-ORD-02) kèm phần Voucher phân bổ cho dòng (ADR 0012). */
 export class AdminOrderLineDto {
+  @ApiProperty({ format: 'uuid', description: 'orderItemId when recording a return' })
+  id: string;
+
   @ApiProperty()
   productName: string;
 
@@ -183,6 +186,12 @@ export class AdminOrderDetailDto {
     description: 'Where the goods were when Staff cancelled a shipping order (T14); null for every other order',
   })
   goodsAtCancel: GoodsAtCancel | null;
+
+  @ApiProperty({ description: 'Goods wait for Staff to confirm they are back in the warehouse' })
+  awaitingRestock: boolean;
+
+  @ApiProperty({ type: Date, nullable: true, description: 'When the goods of a returned or cancelled shipment went back to stock' })
+  restockedAt: Date | null;
 
   @ApiProperty({
     enum: STAFF_ORDER_ACTIONS,

@@ -12,6 +12,7 @@ import { StaffOrderTransitionsService } from '#src/modules/checkout/services/sta
 import { ShipmentIncidentService } from '#src/modules/checkout/services/shipment-incident.service.js';
 import { OrderHandoverService } from '#src/modules/checkout/services/order-handover.service.js';
 import { OrderContactService } from '#src/modules/checkout/services/order-contact.service.js';
+import { OrderRestockService } from '#src/modules/checkout/services/order-restock.service.js';
 import { OrderFlagResolutionService } from '#src/modules/checkout/services/order-flag-resolution.service.js';
 import { GhnWardMappingsService } from '#src/modules/checkout/services/ghn-ward-mappings.service.js';
 import { BuyerOrdersService } from '#src/modules/checkout/services/buyer-orders.service.js';
@@ -24,12 +25,14 @@ import { CheckoutQuoteRepository } from '#src/modules/checkout/services/contract
 import { OrderContactRepository } from '#src/modules/checkout/services/contracts/order-contact.repository.js';
 import { OrderFlagRepository } from '#src/modules/checkout/services/contracts/order-flag.repository.js';
 import { OrderNumberGenerator } from '#src/modules/checkout/services/contracts/order-number.port.js';
+import { OrderSnapshotRepository } from '#src/modules/checkout/services/contracts/order-snapshot.repository.js';
 import { OrderRepository } from '#src/modules/checkout/services/contracts/order.repository.js';
 import { PrismaAdminOrderRepository } from '#src/modules/checkout/data/prisma-admin-order.repository.js';
 import { PrismaBuyerOrderRepository } from '#src/modules/checkout/data/prisma-buyer-order.repository.js';
 import { PrismaCheckoutQuoteRepository } from '#src/modules/checkout/data/prisma-checkout-quote.repository.js';
 import { PrismaOrderContactRepository } from '#src/modules/checkout/data/prisma-order-contact.repository.js';
 import { PrismaOrderFlagRepository } from '#src/modules/checkout/data/prisma-order-flag.repository.js';
+import { PrismaOrderSnapshotRepository } from '#src/modules/checkout/data/prisma-order-snapshot.repository.js';
 import { PrismaOrderRepository } from '#src/modules/checkout/data/prisma-order.repository.js';
 import { RandomOrderNumberGenerator } from '#src/modules/checkout/data/random-order-number.generator.js';
 import { AdminGhnWardMappingsController } from '#src/modules/checkout/admin/controllers/admin-ghn-ward-mappings.controller.js';
@@ -43,7 +46,7 @@ import { VoucherModule } from '#src/modules/voucher/voucher.module.js';
 
 /**
  * Tính thử và đặt đơn COD (ADR-0013); Khách hàng xem và huỷ đơn của mình; Quản lý shop xem và xử lý đơn COD trên
- * back-office (Ticket 53) và bàn giao cho GHN (Ticket 32; phần worker ở `CheckoutWorkerModule`), gỡ Cờ, huỷ đơn gặp sự cố vận chuyển và sửa thông tin giao hàng (Ticket 33); Admin ánh xạ phường/xã
+ * back-office (Ticket 53) và bàn giao cho GHN (Ticket 32; phần worker ở `CheckoutWorkerModule`), gỡ Cờ, huỷ đơn gặp sự cố vận chuyển và sửa thông tin giao hàng (Ticket 33), xác nhận nhập lại hàng (Ticket 34); Admin ánh xạ phường/xã
  * sang GHN (Ticket 129). Gọi Cart/Catalog/Inventory/Voucher/User-profile/Payment/Fulfillment qua class công khai của từng module.
  */
 @Module({
@@ -73,9 +76,12 @@ import { VoucherModule } from '#src/modules/voucher/voucher.module.js';
     OrderHandoverService,
     OrderFlagResolutionService,
     OrderContactService,
+    OrderRestockService,
     GhnWardMappingsService,
     PrismaOrderContactRepository,
     { provide: OrderContactRepository, useExisting: PrismaOrderContactRepository },
+    PrismaOrderSnapshotRepository,
+    { provide: OrderSnapshotRepository, useExisting: PrismaOrderSnapshotRepository },
     PrismaOrderFlagRepository,
     { provide: OrderFlagRepository, useExisting: PrismaOrderFlagRepository },
     PrismaAdminOrderRepository,

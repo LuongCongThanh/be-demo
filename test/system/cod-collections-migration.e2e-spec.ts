@@ -36,6 +36,8 @@ it('BR-SHP-07 AC05: the migration backfills PENDING for open COD orders, CANCELL
     );
   try {
     await db.query('BEGIN');
+    // `refunds` ra đời sau migration này (Ticket 34) và trỏ tới `cod_collections`.
+    await db.query('ALTER TABLE refunds DROP CONSTRAINT refunds_cod_collection_id_fkey');
     await db.query('DROP TABLE cod_collections');
     await db.query('DROP TYPE "CodCollectionStatus"');
     for (const [n, { status }] of COD_CASES.entries()) await insertOrder(n, 'COD', status, 100_000 + n);

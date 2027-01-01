@@ -43,4 +43,13 @@ export class ListAdminOrdersQueryDto extends PaginationDto {
   @IsOptional()
   @IsIn(Object.values(OrderFlagType))
   flag?: OrderFlagType;
+
+  @ApiPropertyOptional({
+    enum: ['true'],
+    example: 'true',
+    description: 'Only orders whose goods wait to go back to stock: returned to sender, or cancelled while shipping before leaving the warehouse',
+  })
+  @IsOptional()
+  @IsIn(['true'])
+  awaitingRestock?: 'true';
 }

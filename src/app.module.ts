@@ -21,9 +21,11 @@ import { AllExceptionsFilter } from '#src/http/filters/all-exceptions.filter.js'
 import { RequestIdMiddleware } from '#src/http/middleware/request-id.middleware.js';
 import { CartModule } from '#src/modules/cart/cart.module.js';
 import { FulfillmentModule } from '#src/modules/fulfillment/fulfillment.module.js';
+import { ReturnsRefundsModule } from '#src/modules/returns-refunds/returns-refunds.module.js';
 import { InventoryModule } from '#src/modules/inventory/inventory.module.js';
 import { ConsentEvidenceModule } from '#src/composition/consent-evidence.module.js';
 import { InventoryDirectoriesModule } from '#src/composition/inventory-directories.module.js';
+import { OrderDirectoryModule } from '#src/composition/order-directory.module.js';
 import { CheckoutSettingsModule } from '#src/composition/checkout-settings.module.js';
 
 @Module({
@@ -54,9 +56,11 @@ import { CheckoutSettingsModule } from '#src/composition/checkout-settings.modul
     CartModule,
     InventoryModule,
     FulfillmentModule,
+    ReturnsRefundsModule,
     ConsentEvidenceModule,
     InventoryDirectoriesModule,
     CheckoutSettingsModule,
+    OrderDirectoryModule,
   ],
   providers: [
     // `useExisting` (not `useClass`) so `ThrottlerGuard` is also reachable as

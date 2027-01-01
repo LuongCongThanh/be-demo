@@ -68,6 +68,8 @@ export interface NewInventoryMovement {
   reason: AdjustmentReason | null;
   note: string | null;
   orderId: string | null;
+  /** Đổi trả nhập lại hàng; chỉ có với `RETURN_RESTOCK`. */
+  returnId?: string;
   quantityDelta: number;
   beforeQuantity: number;
   afterQuantity: number;
@@ -77,4 +79,10 @@ export interface NewInventoryMovement {
 export interface StockLine {
   variantId: string;
   quantity: number;
+}
+
+/** Nguồn của hàng trả về Kho: cả đơn Hoàn hàng (hoặc T14 chưa rời Kho), hay một Đổi trả của đơn khi có `returnId`. */
+export interface RestockSource {
+  orderId: string;
+  returnId?: string;
 }

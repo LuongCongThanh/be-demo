@@ -1,0 +1,172 @@
+{
+  "key": "34-returns-refunds",
+  "url": "docs/supporting/plan/tasks/done/34-returns-refunds.md",
+  "title": "Hoàn hàng, Đổi trả và Hoàn tiền",
+  "type": "story",
+  "branch": "feature/34-returns-refunds",
+  "phase": "publish",
+  "mode": "full",
+  "deliveryTarget": "pr",
+  "gates": {
+    "g1": "2027-01-01",
+    "g2": "2027-01-01"
+  },
+  "bug": null,
+  "slices": [
+    {
+      "id": "S1",
+      "acs": [
+        "AC01",
+        "AC02",
+        "AC03"
+      ],
+      "dependsOn": [],
+      "status": "done",
+      "startedAt": "2027-01-01T05:54:07Z",
+      "handoff": "Module returns-refunds, Port OrderDirectory (ghép ở src/composition/order-directory.module.ts), CheckoutService chỉ đọc đơn; ReturnRequestsService.record/changeReason/receive/updateNotes"
+    },
+    {
+      "id": "S2",
+      "acs": [
+        "AC04",
+        "AC05",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC10",
+        "AC11"
+      ],
+      "dependsOn": [
+        "S1"
+      ],
+      "status": "done",
+      "startedAt": "2027-01-01T06:08:46Z",
+      "handoff": "ReturnDecisionService.decide, RefundsService.record, ReturnsRefundsService.hasOpen/requestFullRefund/requestPaymentRefund; PaymentService.lockOrderReceipt/lockPaymentReceipt; InventoryService.restockReturned"
+    },
+    {
+      "id": "S3",
+      "acs": [
+        "AC12",
+        "AC13"
+      ],
+      "dependsOn": [
+        "S2"
+      ],
+      "status": "done",
+      "startedAt": "2027-01-01T06:09:33Z",
+      "handoff": "Guard hasOpen ở T13, lọc awaitingRestock, POST /admin/orders/:id/restock, orders.restocked_at"
+    }
+  ],
+  "currentSlice": "S3",
+  "next": "PR #366 đã mở; auto-dev theo dõi CI. CI đỏ hoặc conflict: sửa trên nhánh này rồi push. Không merge.",
+  "blocked": [],
+  "sources": {
+    "ticket": {
+      "kind": "markdown",
+      "ref": "docs/supporting/plan/tasks/done/34-returns-refunds.md",
+      "version": "0d81de260940bc8fa19066309afe05002cdae4dc326bdd92ed024a86411e597f",
+      "snapshot": ".delivery/34-returns-refunds/sources/ticket.md",
+      "sha256": "0d81de260940bc8fa19066309afe05002cdae4dc326bdd92ed024a86411e597f",
+      "fetchedAt": "2027-01-01T05:53:01Z"
+    },
+    "apiContract": null
+  },
+  "sinceRef": null,
+  "respecFrom": null,
+  "delta": null,
+  "userRequested": [],
+  "acceptedPreexisting": [],
+  "acceptedRedTests": [],
+  "notes": {
+    "openPRs": "gh pr list bị broker từ chối, nên không kiểm được PR khác của Ticket 34",
+    "Q7": "(cod null, ORDER_CANCELLED, return null) của hai đơn online khác nhau sẽ trùng khoá nếu UK COD không partial",
+    "Q8": "outbox-processor ném lỗi khi type không có consumer, thử lại rồi FAILED kèm cảnh báo; Ticket 35 thêm phát sự kiện cùng consumer email",
+    "Q9": "worker cần hasOpen, returns-refunds cần khoá và đọc đơn; CheckoutOrdersModule nhẹ để worker không nạp cả CheckoutModule",
+    "status": "Xong: code, review, PR #366, Ticket done, traceability PASS",
+    "constraints": "Nhánh đã push: không amend, không force push; sửa bằng commit mới. Không merge. Thứ tự khoá: orders → returns → inventories → payments/cod_collections. UK của refunds phải partial. Traceability trỏ tới SHA của commit test",
+    "open": "Chưa có thao tác đóng Đổi trả khi Người mua không gửi hàng (chủ dự án quyết); email và sự kiện Hoàn tiền: Ticket 35; nơi gọi requestFullRefund: 106, requestPaymentRefund: 29"
+  },
+  "commits": [
+    {
+      "sha": "3659ef2f2d0b3ca2688cf7e50a6c6dcd13635252",
+      "date": "2027-01-01T16:12:01+07:00"
+    },
+    {
+      "sha": "a90518113619a894b78631065eac43009614c9ba",
+      "date": "2027-01-01T16:15:08+07:00",
+      "note": "test titles follow traceability codes"
+    },
+    {
+      "sha": "a84bad0a18ae246d43ca42336494e0522d77d9e3",
+      "date": "2027-01-01T16:23:50+07:00",
+      "note": "closing commit: ticket done, traceability PASS"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "01a2cfcb-8fb5-75af-93d7-68c945c28ef0",
+      "agent": "claude",
+      "since": "2027-01-01T05:53:01.248Z"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "spec",
+      "to": "plan",
+      "at": "2027-01-01T05:53:01.248Z"
+    },
+    {
+      "from": "plan",
+      "to": "g1",
+      "at": "2027-01-01T05:54:02.682Z"
+    },
+    {
+      "from": "g1",
+      "to": "code",
+      "at": "2027-01-01T05:54:02.697Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2027-01-01T06:10:52.697Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2027-01-01T06:12:10.775Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2027-01-01T09:11:55.298Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2027-01-01T09:11:55.474Z"
+    },
+    {
+      "from": "ship",
+      "to": "publish",
+      "at": "2027-01-01T09:14:13.333Z"
+    }
+  ],
+  "lastTransition": {
+    "from": "ship",
+    "to": "publish",
+    "at": "2027-01-01T09:14:13.333Z",
+    "reason": "current ticket commit created"
+  },
+  "pushMode": "one-commit",
+  "deliveryMetrics": {
+    "workers": 4,
+    "unnecessaryDelegations": 0,
+    "reviewFindings": 11,
+    "fixRounds": 1,
+    "firstPass": true
+  },
+  "shipStart": 0,
+  "shipBase": "2d992159c736d0abfa3b83dc707634ffe890e6ab",
+  "retroFile": "docs/supporting/reports/retro/tickets/2027-01-01-34-returns-refunds.md"
+}

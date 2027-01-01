@@ -24,6 +24,14 @@ export class PrismaCodCollectionRepository extends CodCollectionRepository {
     return count === 1;
   }
 
+  async lockByOrder(orderId: string): Promise<CodCollection | null> {
+    if (!this.txHost.isTransactionActive()) {
+      throw new Error('lockByOrder requires an active transaction: call it inside TransactionRunner.run()');
+    }
+    await this.txHost.tx.$queryRaw`SELECT id FROM cod_collections WHERE order_id = ${orderId}::uuid FOR UPDATE`;
+    return this.txHost.tx.codCollection.findUnique({ where: { orderId }, select: COD_COLLECTION_SELECT });
+  }
+
   async findStatus(orderId: string): Promise<CodCollectionStatus | null> {
     const row = await this.txHost.tx.codCollection.findUnique({ where: { orderId }, select: { status: true } });
     return row?.status ?? null;

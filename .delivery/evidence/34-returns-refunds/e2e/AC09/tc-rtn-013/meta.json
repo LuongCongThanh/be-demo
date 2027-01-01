@@ -1,0 +1,11 @@
+{
+  "ac": "AC09",
+  "test": "TC-RTN-013",
+  "title": "BR-REF-03: no reference or date, a future date or a COD reference is 400; 401, 403, 404; recording again is 409 [TC-RTN-013]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.2,
+  "files": [],
+  "collectedAt": "2027-01-01T09:16:37.638Z"
+}

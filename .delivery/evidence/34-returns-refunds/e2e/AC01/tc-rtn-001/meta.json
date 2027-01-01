@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "TC-RTN-001",
+  "title": "BR-RET-01, US-606 AC1: at exactly 7 x 24 hours the return is recorded with the server time, one second later it is 409 [TC-RTN-001]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.2,
+  "files": [],
+  "collectedAt": "2027-01-01T09:16:37.638Z"
+}

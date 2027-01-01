@@ -66,6 +66,7 @@ export function toAdminOrderDetail(order: AdminOrderDetail): AdminOrderDetailDto
     total: order.total,
     voucherCode: order.voucherCode,
     items: order.items.map((item) => ({
+      id: item.id,
       productName: item.productName,
       sku: item.sku,
       sizeName: item.sizeName,
@@ -87,6 +88,8 @@ export function toAdminOrderDetail(order: AdminOrderDetail): AdminOrderDetailDto
     })),
     openFlags: order.openFlags.map(({ id, type, details, createdAt }) => ({ id, type, details, createdAt })),
     goodsAtCancel: order.goodsAtCancel,
+    awaitingRestock: order.awaitingRestock,
+    restockedAt: order.restockedAt,
     allowedActions: order.allowedActions,
     previousReturnedToSenderCount: order.previousReturnedToSenderCount,
   };

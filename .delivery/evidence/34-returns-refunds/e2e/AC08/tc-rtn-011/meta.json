@@ -1,0 +1,11 @@
+{
+  "ac": "AC08",
+  "test": "TC-RTN-011",
+  "title": "BR-RET-07: a refund of 0 VND still restocks but creates no refund [TC-RTN-011]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2027-01-01T09:16:37.638Z"
+}

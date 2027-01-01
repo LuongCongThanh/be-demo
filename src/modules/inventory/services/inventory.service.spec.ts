@@ -168,6 +168,44 @@ describe('InventoryService.returnAwaitingDispatch', () => {
   });
 });
 
+describe('InventoryService.restockReturned', () => {
+  it.each([
+    [{ orderId: ORDER }, { type: 'RETURN_TO_SENDER', orderId: ORDER }],
+    [
+      { orderId: ORDER, returnId: 'return-1' },
+      { type: 'RETURN_RESTOCK', orderId: ORDER, returnId: 'return-1' },
+    ],
+  ])('BR-INV-08, BR-INV-09: goods of %j go back to stock with one movement per variant [TC-RTN-008]', async (source, movement) => {
+    const { service, repository } = setup();
+    repository.findLevels.mockResolvedValue([{ variantId: A, quantity: 6, reserved: 2 }]);
+
+    await service.restockReturned(source, [{ variantId: A, quantity: 2 }], 'staff-1');
+
+    expect(repository.findLevels).toHaveBeenCalledWith([A], { lockForUpdate: true });
+    expect(repository.incrementQuantity.mock.calls).toEqual([[A, 2]]);
+    expect(repository.addMovement.mock.calls).toEqual([
+      [
+        {
+          ...movement,
+          variantId: A,
+          actorUserId: 'staff-1',
+          reason: null,
+          note: null,
+          quantityDelta: 2,
+          beforeQuantity: 6,
+          afterQuantity: 8,
+        },
+      ],
+    ]);
+  });
+
+  it('BR-INV-08: a quantity that is not a positive integer is refused before any change [TC-RTN-008]', async () => {
+    const { service, repository } = setup();
+    await expect(service.restockReturned({ orderId: ORDER }, [{ variantId: A, quantity: 0 }], 'staff-1')).rejects.toBeInstanceOf(InvalidInputError);
+    expect(repository.incrementQuantity).not.toHaveBeenCalled();
+  });
+});
+
 const EXPIRES_AT = new Date('2026-12-22T10:15:00Z');
 
 describe('InventoryService.reserve', () => {

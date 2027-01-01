@@ -9,5 +9,7 @@ export abstract class CodCollectionRepository {
    * Hai lời gọi đồng thời: lời sau chờ khoá dòng, thấy trạng thái mới và đổi 0 dòng.
    */
   abstract changeFromPending(orderId: string, to: Exclude<CodCollectionStatus, 'PENDING'>, collectedAt: Date | null): Promise<boolean>;
+  /** Khoá khoản thu của đơn (`FOR UPDATE`) tới hết giao dịch; `null` khi đơn không có. Chỉ dùng trong giao dịch. */
+  abstract lockByOrder(orderId: string): Promise<CodCollection | null>;
   abstract findStatus(orderId: string): Promise<CodCollectionStatus | null>;
 }

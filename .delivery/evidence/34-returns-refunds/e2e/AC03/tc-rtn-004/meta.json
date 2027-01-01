@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "TC-RTN-004",
+  "title": "BR-RET-06, BR-RET-10: the reason changes while recorded and received, each edit audited with old and new [TC-RTN-004]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2027-01-01T09:16:37.638Z"
+}

@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "TC-RTN-008",
+  "title": "BR-INV-08, BR-RET-08, BR-RET-09: only the accepted and restocked quantity returns to stock; notes change no stock [TC-RTN-008]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2027-01-01T09:16:37.638Z"
+}

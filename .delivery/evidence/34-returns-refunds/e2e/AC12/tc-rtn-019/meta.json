@@ -1,0 +1,11 @@
+{
+  "ac": "AC12",
+  "test": "TC-RTN-019",
+  "title": "T13, BR-RET-01: a return and the completion job on one order wait for each other, so only the first one wins [TC-RTN-019]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.2,
+  "files": [],
+  "collectedAt": "2027-01-01T09:16:37.638Z"
+}

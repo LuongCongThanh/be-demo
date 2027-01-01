@@ -1,4 +1,4 @@
-import type { NewPayment, Payment, PaymentGatewayName } from '#src/modules/payment/models/payment.model.js';
+import type { MoneyReceipt, NewPayment, Payment, PaymentGatewayName, PaymentReference } from '#src/modules/payment/models/payment.model.js';
 
 export interface NewPaymentNotification {
   gateway: PaymentGatewayName;
@@ -20,4 +20,9 @@ export abstract class PaymentRepository {
    */
   abstract addNotification(notification: NewPaymentNotification): Promise<{ id: string; processedAt: Date | null }>;
   abstract markNotificationProcessed(id: string, processedAt: Date): Promise<void>;
+  /** Khoá Thanh toán `SUCCEEDED` sớm nhất của đơn, khoản đã đưa đơn vào `PLACED`; `null` khi chưa có. Trong giao dịch. */
+  abstract lockFirstSucceeded(orderId: string): Promise<MoneyReceipt | null>;
+  /** Khoá Thanh toán đã thu được tiền, ở mọi trạng thái; `null` khi chưa thu đồng nào. Trong giao dịch. */
+  abstract lockCaptured(paymentId: string): Promise<MoneyReceipt | null>;
+  abstract findReferences(ids: string[]): Promise<PaymentReference[]>;
 }

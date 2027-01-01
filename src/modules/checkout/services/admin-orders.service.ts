@@ -8,6 +8,7 @@ import type { AdminOrderDetail, AdminOrderQuery, AdminOrderSummary } from '#src/
 import { PaymentMethod } from '#src/modules/checkout/models/checkout.model.js';
 import { phoneQueryOf } from '#src/modules/checkout/models/admin-order-search.js';
 import { OrderFlagType } from '#src/modules/checkout/models/order-flag.model.js';
+import { isAwaitingRestock } from '#src/modules/checkout/models/order-snapshot.model.js';
 import { staffActionsFor } from '#src/modules/checkout/models/order-transitions.js';
 
 export const ORDER_NOT_FOUND = 'Order not found';
@@ -55,6 +56,7 @@ export class AdminOrdersService {
         actorName: change.actorUserId ? (names.get(change.actorUserId) ?? null) : null,
       })),
       allowedActions: canManage ? staffActionsFor(order.status, order.paymentMethod, hasShipmentException) : [],
+      awaitingRestock: isAwaitingRestock(order),
       previousReturnedToSenderCount: isCod ? await this.orders.countOtherReturnedToSender(order.contactPhone, order.id) : null,
     };
   }

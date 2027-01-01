@@ -1,0 +1,11 @@
+{
+  "ac": "AC10",
+  "test": "TC-RTN-017",
+  "title": "US-607: only an order with goods to put back can be marked as restocked [TC-RTN-017]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2027-01-01T09:16:37.638Z"
+}

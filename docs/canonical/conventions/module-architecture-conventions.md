@@ -120,10 +120,11 @@ Một cách duy nhất cho toàn app: "hộp giao dịch" dựa trên `AsyncLoca
 - **Chiều gọi một chiều, không vòng:**
 
   ```text
-  checkout     ──> cart, catalog, inventory, voucher, user-profile, payment, fulfillment, auth (guard)
+  checkout     ──> cart, catalog, inventory, voucher, user-profile, payment, fulfillment, returns-refunds, auth (guard)
   cart         ──> catalog, inventory, auth (guard)
   user-profile ──> auth, fulfillment
   catalog      ──> inventory
+  returns-refunds ──> inventory, payment, auth (guard); đọc đơn qua Port `OrderDirectory` ghép ở `src/composition/`
   inventory, voucher, fulfillment ──> không gọi module nghiệp vụ nào
   ```
 

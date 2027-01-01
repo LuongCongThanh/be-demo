@@ -30,6 +30,7 @@ function record(overrides: Partial<AdminOrderRecord> = {}): AdminOrderRecord {
     statusHistory: [],
     openFlags: [],
     goodsAtCancel: null,
+    restockedAt: null,
     ...overrides,
   };
 }
