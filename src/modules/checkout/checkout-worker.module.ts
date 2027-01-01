@@ -4,6 +4,8 @@ import { FulfillmentModule } from '#src/modules/fulfillment/fulfillment.module.j
 import { InventoryModule } from '#src/modules/inventory/inventory.module.js';
 import { PaymentModule } from '#src/modules/payment/payment.module.js';
 import { HandoverCompletionService } from '#src/modules/checkout/services/handover-completion.service.js';
+import { OrderCompletionService } from '#src/modules/checkout/services/order-completion.service.js';
+import { ShipmentCancellationService } from '#src/modules/checkout/services/shipment-cancellation.service.js';
 import { ShipmentEventApplicationService } from '#src/modules/checkout/services/shipment-event-application.service.js';
 import { ShipmentReconciliationService } from '#src/modules/checkout/services/shipment-reconciliation.service.js';
 import { AdminOrderRepository } from '#src/modules/checkout/services/contracts/admin-order.repository.js';
@@ -13,7 +15,7 @@ import { PrismaOrderFlagRepository } from '#src/modules/checkout/data/prisma-ord
 
 /**
  * Phần `checkout` chạy trong tiến trình worker (ADR 0003): consumer tạo Vận đơn GHN và chuyển T10 (Ticket 32), job áp
- * dụng sự kiện GHN vào đơn (T11, T12, Cờ) và Đối soát 15 phút (Ticket 128). Tách khỏi
+ * dụng sự kiện GHN vào đơn (T11, T12, Cờ) và Đối soát 15 phút (Ticket 128), huỷ Vận đơn sau T14 và job Hoàn tất mỗi giờ (T13, Ticket 33). Tách khỏi
  * `CheckoutModule` để worker không nạp route, auth hay idempotency của API.
  */
 @Module({
@@ -22,6 +24,8 @@ import { PrismaOrderFlagRepository } from '#src/modules/checkout/data/prisma-ord
     HandoverCompletionService,
     ShipmentEventApplicationService,
     ShipmentReconciliationService,
+    ShipmentCancellationService,
+    OrderCompletionService,
     PrismaAdminOrderRepository,
     { provide: AdminOrderRepository, useExisting: PrismaAdminOrderRepository },
     PrismaOrderFlagRepository,

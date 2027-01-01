@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "TC-SOPS-006",
+  "title": "T14, BR-SHP-08, BR-VCH-08: goods LOST_OR_DAMAGED cancels the order, keeps stock and the voucher use, and closes the flag [TC-SOPS-006]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2027-01-01T04:56:14.590Z"
+}

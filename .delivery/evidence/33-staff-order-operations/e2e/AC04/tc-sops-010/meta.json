@@ -1,0 +1,11 @@
+{
+  "ac": "AC04",
+  "test": "TC-SOPS-010",
+  "title": "T13: an order completes once 7 × 24 hours have passed since delivery, with the time revenue is recorded [TC-SOPS-010]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2027-01-01T04:56:14.590Z"
+}

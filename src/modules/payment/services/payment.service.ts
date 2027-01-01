@@ -35,7 +35,7 @@ export class PaymentService {
   }
 
   /**
-   * Huỷ khoản thu COD khi huỷ đơn (T7, T9; sau này T12, T14). `true` khi lời gọi này đổi `PENDING` → `CANCELLED`;
+   * Huỷ khoản thu COD khi huỷ đơn (T7, T9, T12, T14). `true` khi lời gọi này đổi `PENDING` → `CANCELLED`;
    * đã `CANCELLED` (lời gọi khác thắng trước) → `false`, không đổi gì; đã thu → `ConflictError`.
    */
   cancelCodReceivable(orderId: string): Promise<boolean> {

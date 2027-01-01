@@ -33,6 +33,8 @@ export function decideShipmentOutcome(
   outcome: GhnOrderOutcome,
 ): ShipmentOutcomeDecision {
   if (BEFORE_SHIPPING.has(order.status)) return { action: 'wait' };
+  // GHN báo đã huỷ Vận đơn của đơn đã huỷ: đúng việc hệ thống yêu cầu (T14, §4.5), không cần Staff xử lý.
+  if (outcome === 'cancelled' && order.status === OrderStatus.CANCELLED) return { action: 'skip', reason: 'already_applied' };
   const target = TARGET[outcome];
   if (!target) {
     const flaggable = order.status === OrderStatus.SHIPPING || order.status === OrderStatus.CANCELLED;

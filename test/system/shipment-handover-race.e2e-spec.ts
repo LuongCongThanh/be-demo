@@ -62,4 +62,24 @@ describe('Shipment hand-over race (e2e)', () => {
     expect(await prisma.shipment.count({ where: { orderId: order.id } })).toBe(1);
     expect(await prisma.outboxEvent.count({ where: { aggregateId: order.id, type: 'fulfillment.handover-requested' } })).toBe(1);
   });
+
+  it('BR-ORD-10.1: a contact edit racing the hand-over is either in the order before GHN gets it or refused [TC-SOPS-014]', async () => {
+    const order = await orders.place(buyer.token, [{ variantId, quantity: 1 }]);
+    await prisma.order.update({ where: { id: order.id }, data: { status: 'PACKING' } });
+
+    const [edit, handOver] = await Promise.all([
+      request(server()).patch(`/api/v1/admin/orders/${order.id}/contact`).set(auth(staff.token)).send({ contactName: 'Edited' }),
+      request(server()).post(`/api/v1/admin/orders/${order.id}/hand-over`).set(auth(otherStaff.token)),
+    ]);
+
+    expect(handOver.status).toBe(202);
+    expect([200, 409]).toContain(edit.status);
+    const { contactName } = await prisma.order.findUniqueOrThrow({ where: { id: order.id } });
+    expect(contactName === 'Edited').toBe(edit.status === 200);
+    const [edited, handedOver] = await Promise.all(
+      ['order.contact-update', 'order.hand-over'].map((action) => prisma.auditLog.findFirst({ where: { entityId: order.id, action } })),
+    );
+    if (edit.status === 200) expect(edited!.createdAt.getTime()).toBeLessThanOrEqual(handedOver!.createdAt.getTime());
+    else expect([edited, edit.body.code]).toEqual([null, 'shipment_in_progress']);
+  });
 });

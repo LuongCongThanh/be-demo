@@ -28,6 +28,8 @@ function record(overrides: Partial<AdminOrderRecord> = {}): AdminOrderRecord {
     voucherCode: null,
     items: [],
     statusHistory: [],
+    openFlags: [],
+    goodsAtCancel: null,
     ...overrides,
   };
 }
@@ -61,6 +63,9 @@ class FakeAdminOrders extends AdminOrderRepository {
     throw new Error('not used');
   }
   addStatusChange(): Promise<void> {
+    throw new Error('not used');
+  }
+  findDeliveredBy(): Promise<string[]> {
     throw new Error('not used');
   }
 }
@@ -110,6 +115,15 @@ describe('AdminOrdersService', () => {
     expect(nameCalls).toEqual([['staff-1']]);
     expect(detail.statusHistory.map(({ actorName }) => actorName)).toEqual(['Shop Manager', null]);
     expect(detail.allowedActions).toEqual(['START_PACKING', 'CANCEL']);
+  });
+
+  it('US-601 AC2: the detail keeps the open flags with their details [TC-SOPS-001]', async () => {
+    const { orders, service } = setup();
+    const openFlags = [
+      { id: 'flag-1', type: 'SHIPMENT_CREATION_FAILED' as const, details: { error: 'PHONE_INVALID' }, createdAt: new Date('2026-12-22T00:00:00Z') },
+    ];
+    orders.orders.set('order-1', record({ openFlags }));
+    expect((await service.get('order-1', { canManage: false })).openFlags).toEqual(openFlags);
   });
 
   it('US-602, US-604: a caller without OPERATIONS_ORDER_MANAGE gets no action [TC-SORD-002]', async () => {

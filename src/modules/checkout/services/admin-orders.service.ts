@@ -7,6 +7,7 @@ import { AdminOrderRepository } from '#src/modules/checkout/services/contracts/a
 import type { AdminOrderDetail, AdminOrderQuery, AdminOrderSummary } from '#src/modules/checkout/models/admin-order.model.js';
 import { PaymentMethod } from '#src/modules/checkout/models/checkout.model.js';
 import { phoneQueryOf } from '#src/modules/checkout/models/admin-order-search.js';
+import { OrderFlagType } from '#src/modules/checkout/models/order-flag.model.js';
 import { staffActionsFor } from '#src/modules/checkout/models/order-transitions.js';
 
 export const ORDER_NOT_FOUND = 'Order not found';
@@ -45,6 +46,7 @@ export class AdminOrdersService {
     if (!order) throw new NotFoundError(ORDER_NOT_FOUND);
     const actorIds = order.statusHistory.flatMap(({ actorUserId }) => (actorUserId ? [actorUserId] : []));
     const names = actorIds.length > 0 ? await this.profiles.fullNamesOf(actorIds) : new Map<string, string | null>();
+    const hasShipmentException = order.openFlags.some(({ type }) => type === OrderFlagType.SHIPMENT_EXCEPTION);
     const isCod = order.paymentMethod === PaymentMethod.COD;
     return {
       ...order,
@@ -52,7 +54,7 @@ export class AdminOrdersService {
         ...change,
         actorName: change.actorUserId ? (names.get(change.actorUserId) ?? null) : null,
       })),
-      allowedActions: canManage ? staffActionsFor(order.status, order.paymentMethod) : [],
+      allowedActions: canManage ? staffActionsFor(order.status, order.paymentMethod, hasShipmentException) : [],
       previousReturnedToSenderCount: isCod ? await this.orders.countOtherReturnedToSender(order.contactPhone, order.id) : null,
     };
   }

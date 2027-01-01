@@ -19,7 +19,7 @@ docs/supporting/plan/
 
 | Thư mục                           | Số nhiệm vụ | Ý nghĩa                                                         |
 | --------------------------------- | ----------- | --------------------------------------------------------------- |
-| [tasks/todo/](./tasks/todo)       | 10          | Chưa hoàn tất: 8 `todo`, 2 `in-progress` (36, 104).             |
+| [tasks/todo/](./tasks/todo)       | 10          | Chưa hoàn tất: 7 `todo`, 3 `in-progress` (33, 36, 104).         |
 | [tasks/done/](./tasks/done)       | 100         | Đã hợp nhất.                                                    |
 | [tasks/wontfix/](./tasks/wontfix) | 19          | Không làm hoặc đã gộp vào Ticket khác; lý do trong file Ticket. |
 
@@ -72,7 +72,7 @@ Nhóm theo module đích ở [01-system.md §7](../../canonical/architecture/01-
 
 | #   | Nhiệm vụ                                                                                                    | Trạng thái                 | Phụ thuộc                                                                                                                                                                             |
 | --- | ----------------------------------------------------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 33  | [Nghiệp vụ Staff xử lý đơn](./tasks/todo/33-staff-order-operations.md)                                      | todo                       | 27-inventory-availability, 41-migrate-inventory, 32-ghn-fulfillment, 94-two-fixed-roles, 52-after-delivery-rules-design, 53-staff-cod-order-operations, 128-ghn-status-reconciliation |
+| 33  | [Nghiệp vụ Staff xử lý đơn](./tasks/todo/33-staff-order-operations.md)                                      | in-progress                | 27-inventory-availability, 41-migrate-inventory, 32-ghn-fulfillment, 94-two-fixed-roles, 52-after-delivery-rules-design, 53-staff-cod-order-operations, 128-ghn-status-reconciliation |
 | 106 | [Huỷ đơn online (Khách hàng và Staff) và nghĩa vụ hoàn tiền](./tasks/todo/106-buyer-cancellation-online.md) | todo (tạm dừng tới sau 29) | 29-online-payment, 30-buyer-orders-view-and-cod-cancel                                                                                                                                |
 
 #### `payment`

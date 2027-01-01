@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "TC-SOPS-013",
+  "title": "BR-ORD-10.2, US-610 AC2: province, ward, items, money, an empty body and bad values are 400; 401, 403, 404 [TC-SOPS-013]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2027-01-01T04:56:14.590Z"
+}

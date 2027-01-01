@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "TC-SOPS-002",
+  "title": "US-601 AC2: Staff resolves a flag; the row keeps who and when and the order leaves the filter [TC-SOPS-002]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2027-01-01T04:56:14.590Z"
+}

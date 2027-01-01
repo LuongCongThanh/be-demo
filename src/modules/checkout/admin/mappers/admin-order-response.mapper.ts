@@ -85,6 +85,8 @@ export function toAdminOrderDetail(order: AdminOrderDetail): AdminOrderDetailDto
       reason: change.reason,
       createdAt: change.createdAt,
     })),
+    openFlags: order.openFlags.map(({ id, type, details, createdAt }) => ({ id, type, details, createdAt })),
+    goodsAtCancel: order.goodsAtCancel,
     allowedActions: order.allowedActions,
     previousReturnedToSenderCount: order.previousReturnedToSenderCount,
   };

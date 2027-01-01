@@ -28,6 +28,10 @@ describe('decideShipmentOutcome (04-data-flows §9.3)', () => {
     expect(decideShipmentOutcome(order(OrderStatus.CANCELLED), 'incident')).toEqual({ action: 'flag' });
   });
 
+  it('T14: GHN confirming the cancellation of an already cancelled order raises no new flag', () => {
+    expect(decideShipmentOutcome(order(OrderStatus.CANCELLED), 'cancelled')).toEqual({ action: 'skip', reason: 'already_applied' });
+  });
+
   it.each(EARLY.flatMap((status) => (['delivered', 'returned', 'incident', 'cancelled'] as const).map((outcome) => [status, outcome] as const)))(
     'BR-SHP-06: an event for an order still in %s (%s) arrived before T10 and waits',
     (status, outcome) => {

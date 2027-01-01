@@ -100,4 +100,24 @@ describe('Staff order transition race (system)', () => {
     expect(await prisma.order.findUniqueOrThrow({ where: { id: placed.id } })).toMatchObject({ status: 'CANCELLED' });
     await expectSideEffectsOnce(placed.id, variantId, voucherId);
   });
+
+  it('T14: concurrent cancels of a shipping order with an exception apply once and ask GHN once [TC-SOPS-009]', async () => {
+    const { placed, variantId, voucherId } = await placedWithVoucher();
+    await prisma.order.update({ where: { id: placed.id }, data: { status: 'SHIPPING' } });
+    await prisma.orderFlag.create({ data: { orderId: placed.id, type: 'SHIPMENT_EXCEPTION', details: { ghnStatus: 'lost' } } });
+    const stock = await prisma.inventory.findUniqueOrThrow({ where: { variantId } });
+    const cancel = () =>
+      request(app.getHttpServer())
+        .post(`/api/v1/admin/orders/${placed.id}/cancel`)
+        .set({ Authorization: `Bearer ${staff.token}` })
+        .send({ reason: 'race', goods: 'NOT_LEFT_WAREHOUSE' });
+
+    const responses = await together([cancel, cancel, cancel]);
+
+    expect(responses.map(({ status }) => status).sort()).toEqual([200, 409, 409]);
+    expect(await prisma.orderStatusHistory.count({ where: { orderId: placed.id, transition: 'T14' } })).toBe(1);
+    expect(await prisma.outboxEvent.count({ where: { aggregateId: placed.id, type: 'ordering.order-cancelled' } })).toBe(1);
+    expect(await prisma.inventory.findUniqueOrThrow({ where: { variantId } })).toMatchObject({ quantity: stock.quantity });
+    expect(await prisma.voucher.findUniqueOrThrow({ where: { id: voucherId } })).toMatchObject({ usedCount: 1 });
+  });
 });

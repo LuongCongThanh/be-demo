@@ -1,0 +1,11 @@
+{
+  "ac": "AC03",
+  "test": "TC-SOPS-017",
+  "title": "T14, T11: a delivery GHN reported but the worker has not applied yet wins over the cancel [TC-SOPS-017]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2027-01-01T04:56:14.590Z"
+}

@@ -1,0 +1,11 @@
+{
+  "ac": "AC02",
+  "test": "TC-SOPS-005",
+  "title": "US-601 AC2, US-609, US-610 AC5: resolving a flag, a T14 cancel and a contact edit each leave an audit row with actor, before and after [TC-SOPS-005]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.1,
+  "files": [],
+  "collectedAt": "2027-01-01T04:56:14.590Z"
+}

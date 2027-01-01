@@ -1,5 +1,5 @@
 ---
-status: todo
+status: in-progress
 pr:
 blocked-by:
   - 27-inventory-availability
@@ -31,3 +31,12 @@ blocked-by:
 - [ ] `PATCH /admin/orders/:id/contact` sửa họ tên, SĐT, địa chỉ chi tiết khi đơn ở `PLACED`/`CONFIRMED`/`PACKING` và `fulfillment.hasShipmentInProgress` là `false`; ngoài điều kiện đó trả 409 và không đổi gì; tỉnh/thành, phường/xã, dòng, tiền không có trong DTO (US-610 AC1–AC2, BR-ORD-10, [ordering.md](../../../../canonical/architecture/modules/ordering.md) mục 5.4).
 - [ ] Đơn đặt bằng số A, Staff sửa sang số B: lượt dùng Voucher vẫn đếm theo số A (US-610 AC4, BR-VCH-07). Tra cứu đơn bằng Mã đơn + số điện thoại (US-610 AC3) đã bỏ theo [ADR 0027](../../../../canonical/adr/0027-customer-account-required-to-buy.md).
 - [ ] Mỗi lần sửa ghi một dòng `audit_logs` `order.contact-update` với giá trị cũ và mới của trường đổi (US-610 AC5).
+
+## Kế hoạch
+
+Spec và plan: [.delivery/tickets/33-staff-order-operations/](../../../../../.delivery/tickets/33-staff-order-operations/33-staff-order-operations-spec.md).
+
+- Cờ: query `flag` ở danh sách, `openFlags` ở chi tiết, `POST /admin/orders/:id/flags/:flagId/resolve`.
+- T14 (đơn COD): route huỷ nhận `goods`, chỉ khi có Cờ sự cố còn mở; worker huỷ Vận đơn ở GHN qua outbox `ordering.order-cancelled`.
+- T13: job worker mỗi giờ, ghi `orders.completed_at`. Guard "không còn Đổi trả mở" vào [Ticket 34](34-returns-refunds.md) cùng bảng `returns`: trước đó chưa có Đổi trả nào.
+- `PATCH /admin/orders/:id/contact`; partial index cho `previousReturnedToSenderCount`.

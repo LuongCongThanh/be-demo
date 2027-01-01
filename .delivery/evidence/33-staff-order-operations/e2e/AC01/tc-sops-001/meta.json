@@ -1,0 +1,11 @@
+{
+  "ac": "AC01",
+  "test": "TC-SOPS-001",
+  "title": "US-601 AC2: the list filters orders by the type of an open flag and the detail shows it [TC-SOPS-001]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0.2,
+  "files": [],
+  "collectedAt": "2027-01-01T04:56:14.590Z"
+}

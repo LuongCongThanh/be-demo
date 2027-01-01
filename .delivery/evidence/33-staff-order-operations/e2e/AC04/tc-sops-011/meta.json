@@ -1,0 +1,11 @@
+{
+  "ac": "AC04",
+  "test": "TC-SOPS-011",
+  "title": "T13: two overlapping runs complete an order once [TC-SOPS-011]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2027-01-01T04:56:14.590Z"
+}

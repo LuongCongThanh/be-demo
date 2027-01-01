@@ -1,0 +1,11 @@
+{
+  "ac": "AC06",
+  "test": "TC-SOPS-012",
+  "title": "BR-ORD-10.1: an order whose shipment creation failed can be corrected before it is handed over again [TC-SOPS-012]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2027-01-01T04:56:14.590Z"
+}

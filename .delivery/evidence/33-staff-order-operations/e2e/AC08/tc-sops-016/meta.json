@@ -1,0 +1,11 @@
+{
+  "ac": "AC08",
+  "test": "TC-SOPS-016",
+  "title": "US-610 AC5, BR-ORD-10.3: each edit adds one audit row with the changed fields; repeating it adds none [TC-SOPS-016]",
+  "kind": "e2e",
+  "result": "PASS",
+  "error": "",
+  "seconds": 0,
+  "files": [],
+  "collectedAt": "2027-01-01T04:56:14.590Z"
+}

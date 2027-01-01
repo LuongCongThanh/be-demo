@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { PaginationMetaDto } from '#src/common/pagination/pagination-meta.dto.js';
-import { OrderStatus, PaymentMethod } from '#src/modules/checkout/models/checkout.model.js';
+import { GoodsAtCancel, OrderStatus, PaymentMethod } from '#src/modules/checkout/models/checkout.model.js';
+import { OrderFlagType } from '#src/modules/checkout/models/order-flag.model.js';
 
 // Các DTO response lồng nhau ở cùng một file: import chéo giữa hai file DTO làm class còn `undefined` lúc nạp.
 
@@ -94,6 +95,26 @@ export class AdminOrderStatusChangeDto {
   createdAt: Date;
 }
 
+export class AdminOrderFlagDto {
+  @ApiProperty({ format: 'uuid' })
+  id: string;
+
+  @ApiProperty({ enum: OrderFlagType, enumName: 'OrderFlagType' })
+  type: OrderFlagType;
+
+  @ApiProperty({
+    type: 'object',
+    additionalProperties: true,
+    nullable: true,
+    example: { ghnStatus: 'lost' },
+    description: 'Why the order was flagged; holds no personal data',
+  })
+  details: Record<string, unknown> | null;
+
+  @ApiProperty()
+  createdAt: Date;
+}
+
 export class AdminOrderDetailDto {
   @ApiProperty({ format: 'uuid' })
   id: string;
@@ -152,11 +173,22 @@ export class AdminOrderDetailDto {
   @ApiProperty({ type: [AdminOrderStatusChangeDto], description: 'Status changes, oldest first' })
   statusHistory: AdminOrderStatusChangeDto[];
 
+  @ApiProperty({ type: [AdminOrderFlagDto], description: 'Unresolved flags, oldest first' })
+  openFlags: AdminOrderFlagDto[];
+
+  @ApiProperty({
+    enum: GoodsAtCancel,
+    enumName: 'GoodsAtCancel',
+    nullable: true,
+    description: 'Where the goods were when Staff cancelled a shipping order (T14); null for every other order',
+  })
+  goodsAtCancel: GoodsAtCancel | null;
+
   @ApiProperty({
     enum: STAFF_ORDER_ACTIONS,
     enumName: 'StaffOrderAction',
     isArray: true,
-    description: 'Actions the caller may take now, computed from the status, payment method and permissions',
+    description: 'Actions the caller may take now, computed from the status, payment method, open flags and permissions',
   })
   allowedActions: (typeof STAFF_ORDER_ACTIONS)[number][];
 

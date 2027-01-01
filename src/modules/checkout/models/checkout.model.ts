@@ -15,6 +15,10 @@ export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus];
 export const PaymentMethod = { COD: 'COD', ONLINE: 'ONLINE' } as const;
 export type PaymentMethod = (typeof PaymentMethod)[keyof typeof PaymentMethod];
 
+/** Hàng của đơn bị huỷ khi Đang giao (T14, business/05 §4.7). Cùng giá trị với enum Prisma. */
+export const GoodsAtCancel = { NOT_LEFT_WAREHOUSE: 'NOT_LEFT_WAREHOUSE', LOST_OR_DAMAGED: 'LOST_OR_DAMAGED' } as const;
+export type GoodsAtCancel = (typeof GoodsAtCancel)[keyof typeof GoodsAtCancel];
+
 /** Đầu vào đã chuẩn hoá; lưu nguyên trong Tính thử (JSON) để đặt đơn tính lại. */
 export interface CheckoutInput {
   items: { variantId: string; quantity: number }[];

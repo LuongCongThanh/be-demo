@@ -53,6 +53,9 @@ class FakeOrders extends AdminOrderRepository {
   async addStatusChange(change: NewOrderStatusChange): Promise<void> {
     this.changes.push(change);
   }
+  findDeliveredBy(): Promise<string[]> {
+    throw new Error('not used');
+  }
 }
 
 class FakeAudit extends AuditLog {

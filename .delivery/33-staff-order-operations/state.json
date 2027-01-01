@@ -1,0 +1,145 @@
+{
+  "key": "33-staff-order-operations",
+  "url": "docs/supporting/plan/tasks/todo/33-staff-order-operations.md",
+  "title": "Nghiệp vụ Staff xử lý đơn",
+  "type": "story",
+  "branch": "feature/33-staff-order-operations",
+  "phase": "ship",
+  "mode": "full",
+  "deliveryTarget": "pr",
+  "gates": {
+    "g1": "2027-01-01",
+    "g2": "2027-01-01"
+  },
+  "bug": null,
+  "slices": [
+    {
+      "id": "S1",
+      "acs": [
+        "AC01",
+        "AC05"
+      ],
+      "dependsOn": [],
+      "status": "done",
+      "startedAt": "2027-01-01T04:35:25Z",
+      "handoff": "OrderFlagRepository.findOfOrder/resolve/resolveOpen; InMemoryOrderFlagRepository (flag-n). updateStatusIf nhận OrderStatusEffects {deliveredAt, completedAt, goodsAtCancel}. AdminOrderRepository.findDeliveredBy(cutoff, limit). Mã lỗi shipment_exception_required, contact_not_editable đã khai."
+    },
+    {
+      "id": "S2",
+      "acs": [
+        "AC02",
+        "AC03",
+        "AC04"
+      ],
+      "dependsOn": [
+        "S1"
+      ],
+      "status": "done",
+      "startedAt": "2027-01-01T04:40:20Z",
+      "handoff": "ShipmentIncidentService (T14), ShipmentCancellationService (consumer ordering.order-cancelled), OrderCompletionService (T13 mỗi giờ). StaffActor.goods. e2e chung: test/admin/checkout/admin-order-operations.e2e-spec.ts (helper order, flag, post, detail, auditOf). TC-SOPS-005 (audit cả ba thao tác) viết ở S3."
+    },
+    {
+      "id": "S3",
+      "acs": [
+        "AC06",
+        "AC07",
+        "AC08"
+      ],
+      "dependsOn": [
+        "S2"
+      ],
+      "status": "done",
+      "startedAt": "2027-01-01T04:43:59Z",
+      "handoff": "OrderContactService + OrderContactRepository; fulfillment.hasShipmentInProgress. Tài liệu đã cập nhật; Ticket 34 nhận guard hasOpen của T13."
+    }
+  ],
+  "currentSlice": "S3",
+  "next": "phase 6: source check, then commit",
+  "blocked": [],
+  "sources": {
+    "ticket": {
+      "kind": "markdown",
+      "ref": "docs/supporting/plan/tasks/todo/33-staff-order-operations.md",
+      "version": "57c73d660a089bc64d79de367e9cf35aa903e4e2ba11ed1218b5c91efa3c04f7",
+      "snapshot": ".delivery/33-staff-order-operations/sources/ticket.md",
+      "sha256": "57c73d660a089bc64d79de367e9cf35aa903e4e2ba11ed1218b5c91efa3c04f7",
+      "fetchedAt": "2027-01-01T04:34:08Z"
+    },
+    "apiContract": null
+  },
+  "sinceRef": null,
+  "respecFrom": null,
+  "delta": null,
+  "userRequested": [],
+  "acceptedPreexisting": [],
+  "acceptedRedTests": [],
+  "notes": {
+    "openPRs": "gh pr list bị broker từ chối, nên không kiểm được PR khác của Ticket 33",
+    "Q6": "để mở thì đơn đã huỷ vẫn nằm trong bộ lọc Cờ; GHN báo sự cố sau đó sẽ gắn Cờ mới (decideShipmentOutcome với CANCELLED)",
+    "Q7": "GHN có thể lỗi tạm thời: outbox thử lại; không giữ request của Staff. Chỉ T14 phát, vì T7/T9 chưa có Vận đơn ở GHN; Ticket 35 mở rộng cho email",
+    "Q9": "33 chặn 34, nên trước 34 không có cách nào ghi Đổi trả; thêm mục guard hasOpen vào Ticket 34",
+    "status": "Code xong, 2 lượt review xong, full-check test:e2e/test/test:scripts/typecheck xanh. Còn: commit, push, PR, commit đóng Ticket (done, traceability PASS)"
+  },
+  "commits": [],
+  "pushMode": "one-commit",
+  "sessions": [
+    {
+      "id": "01a2cf84-a9c1-72ba-a90e-459e7c6039d2",
+      "agent": "claude",
+      "since": "2027-01-01T04:35:18.419Z"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "spec",
+      "to": "plan",
+      "at": "2027-01-01T04:35:18.419Z"
+    },
+    {
+      "from": "plan",
+      "to": "g1",
+      "at": "2027-01-01T04:35:25.191Z"
+    },
+    {
+      "from": "g1",
+      "to": "code",
+      "at": "2027-01-01T04:35:25.199Z"
+    },
+    {
+      "from": "code",
+      "to": "verify",
+      "at": "2027-01-01T04:47:29.926Z"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "at": "2027-01-01T04:56:15.013Z"
+    },
+    {
+      "from": "review",
+      "to": "g2",
+      "at": "2027-01-01T04:56:27.974Z"
+    },
+    {
+      "from": "g2",
+      "to": "ship",
+      "at": "2027-01-01T04:56:28.141Z"
+    }
+  ],
+  "lastTransition": {
+    "from": "g2",
+    "to": "ship",
+    "at": "2027-01-01T04:56:28.141Z",
+    "reason": "G2: automatic, checks pass, both review axes reported, no open review gap, scope = ACs, owner approved the ticket"
+  },
+  "retroFile": "docs/supporting/reports/retro/tickets/2027-01-01-33-staff-order-operations.md",
+  "deliveryMetrics": {
+    "workers": 2,
+    "unnecessaryDelegations": 0,
+    "reviewFindings": 6,
+    "fixRounds": 1,
+    "firstPass": true
+  },
+  "shipStart": 0,
+  "shipBase": "45be5110a240af32b839b7a5b93c0e37f3a3fa9e"
+}

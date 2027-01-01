@@ -1,8 +1,9 @@
 import type { BuyerOrderDetail } from '#src/modules/checkout/models/buyer-order.model.js';
-import type { OrderStatus, PaymentMethod } from '#src/modules/checkout/models/checkout.model.js';
+import type { GoodsAtCancel, OrderStatus, PaymentMethod } from '#src/modules/checkout/models/checkout.model.js';
+import type { OpenOrderFlag, OrderFlagType } from '#src/modules/checkout/models/order-flag.model.js';
 import type { OrderActor, StaffOrderAction } from '#src/modules/checkout/models/order-transitions.js';
 
-/** Bộ lọc danh sách đơn của Quản lý shop (US-601 AC1). `from` gồm, `to` không gồm, theo `placed_at`. */
+/** Bộ lọc danh sách đơn của Quản lý shop (US-601). `from` gồm, `to` không gồm, theo `placed_at`. */
 export interface AdminOrderQuery {
   page: number;
   limit: number;
@@ -13,6 +14,8 @@ export interface AdminOrderQuery {
   /** Mã đơn (không phân biệt hoa thường) hoặc số điện thoại liên hệ, khớp đúng. */
   q?: string;
   customerId?: string;
+  /** Đơn có Cờ loại này chưa gỡ (US-601 AC2). */
+  flag?: OrderFlagType;
 }
 
 /** Dòng danh sách đã chốt: Mã đơn, thời điểm đặt, tên và SĐT Buyer, tổng, trạng thái, phương thức thanh toán. */
@@ -43,6 +46,10 @@ export interface AdminOrderRecord extends BuyerOrderDetail {
   id: string;
   customerId: string | null;
   statusHistory: OrderStatusChange[];
+  /** Cờ chưa gỡ, cũ nhất trước. */
+  openFlags: OpenOrderFlag[];
+  /** Staff xác nhận ở T14; `null` với mọi đơn khác. */
+  goodsAtCancel: GoodsAtCancel | null;
 }
 
 /** Chi tiết đơn cho back-office: lịch sử kèm họ tên người thực hiện, thao tác được phép và lịch sử Hoàn hàng COD. */

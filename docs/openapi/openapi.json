@@ -104,7 +104,7 @@
       "AdminOrderDetailDto": {
         "properties": {
           "allowedActions": {
-            "description": "Actions the caller may take now, computed from the status, payment method and permissions",
+            "description": "Actions the caller may take now, computed from the status, payment method, open flags and permissions",
             "items": {
               "$ref": "#/components/schemas/StaffOrderAction"
             },
@@ -129,6 +129,15 @@
           "discount": {
             "type": "number"
           },
+          "goodsAtCancel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoodsAtCancel"
+              }
+            ],
+            "description": "Where the goods were when Staff cancelled a shipping order (T14); null for every other order",
+            "nullable": true
+          },
           "id": {
             "format": "uuid",
             "type": "string"
@@ -136,6 +145,13 @@
           "items": {
             "items": {
               "$ref": "#/components/schemas/AdminOrderLineDto"
+            },
+            "type": "array"
+          },
+          "openFlags": {
+            "description": "Unresolved flags, oldest first",
+            "items": {
+              "$ref": "#/components/schemas/AdminOrderFlagDto"
             },
             "type": "array"
           },
@@ -217,8 +233,45 @@
           "voucherCode",
           "items",
           "statusHistory",
+          "openFlags",
+          "goodsAtCancel",
           "allowedActions",
           "previousReturnedToSenderCount"
+        ],
+        "type": "object"
+      },
+      "AdminOrderFlagDto": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "details": {
+            "additionalProperties": true,
+            "description": "Why the order was flagged; holds no personal data",
+            "example": {
+              "ghnStatus": "lost"
+            },
+            "nullable": true,
+            "type": "object"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderFlagType"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "details",
+          "createdAt"
         ],
         "type": "object"
       },
@@ -814,6 +867,14 @@
       },
       "CancelOrderDto": {
         "properties": {
+          "goods": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoodsAtCancel"
+              }
+            ],
+            "description": "Where the goods are. Required to cancel a SHIPPING order (T14), rejected for every other cancel"
+          },
           "reason": {
             "example": "Khách đổi ý qua điện thoại",
             "maxLength": 500,
@@ -2156,7 +2217,9 @@
               "invalid_ward",
               "invalid_ghn_ward",
               "shipment_in_progress",
-              "shipment_creation_pending"
+              "shipment_creation_pending",
+              "flag_already_resolved",
+              "contact_not_editable"
             ],
             "example": "invalid_link",
             "type": "string"
@@ -2458,6 +2521,14 @@
           "Time"
         ],
         "type": "object"
+      },
+      "GoodsAtCancel": {
+        "description": "Where the goods were when Staff cancelled a shipping order (T14); null for every other order",
+        "enum": [
+          "NOT_LEFT_WAREHOUSE",
+          "LOST_OR_DAMAGED"
+        ],
+        "type": "string"
       },
       "GoogleLoginDto": {
         "properties": {
@@ -2928,6 +2999,16 @@
           "BUYER",
           "STAFF",
           "SYSTEM"
+        ],
+        "type": "string"
+      },
+      "OrderFlagType": {
+        "enum": [
+          "SHIPPING_FEE_FALLBACK",
+          "AMOUNT_MISMATCH",
+          "UNEXPECTED_PAYMENT",
+          "SHIPMENT_CREATION_FAILED",
+          "SHIPMENT_EXCEPTION"
         ],
         "type": "string"
       },
@@ -4421,7 +4502,7 @@
         "type": "string"
       },
       "StaffOrderAction": {
-        "description": "Actions the caller may take now, computed from the status, payment method and permissions",
+        "description": "Actions the caller may take now, computed from the status, payment method, open flags and permissions",
         "enum": [
           "CONFIRM",
           "START_PACKING",
@@ -5267,6 +5348,25 @@
           "phone": {
             "description": "Customer accounts only",
             "example": "0912345678",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateOrderContactDto": {
+        "properties": {
+          "contactName": {
+            "example": "Nguyen Van A",
+            "maxLength": 255,
+            "type": "string"
+          },
+          "contactPhone": {
+            "example": "0901234567",
+            "type": "string"
+          },
+          "shippingAddress": {
+            "example": "123 Nguyen Hue, Ben Nghe",
+            "maxLength": 500,
             "type": "string"
           }
         },
@@ -10539,6 +10639,15 @@
               "format": "uuid",
               "type": "string"
             }
+          },
+          {
+            "description": "Orders with an unresolved flag of this type",
+            "in": "query",
+            "name": "flag",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/OrderFlagType"
+            }
           }
         ],
         "responses": {
@@ -10598,7 +10707,7 @@
             "bearer": []
           }
         ],
-        "summary": "List orders newest first, filtered by status, payment method, placement window and customer, or found by order number or phone",
+        "summary": "List orders newest first, filtered by status, payment method, placement window, customer and open flag type, or found by order number or phone",
         "tags": [
           "Orders"
         ]
@@ -10886,7 +10995,7 @@
                 }
               }
             },
-            "description": "Invalid input (validation failed or malformed id)"
+            "description": "Invalid input, goods missing for a shipping order, or goods sent for another order"
           },
           "401": {
             "content": {
@@ -10944,7 +11053,7 @@
             "bearer": []
           }
         ],
-        "summary": "Cancel a placed, confirmed or packing COD order with a reason (T7, T9); returns stock and the voucher use once",
+        "summary": "Cancel a COD order with a reason: placed, confirmed or packing (T7, T9) returns stock and the voucher use once; shipping (T14) needs an open shipment exception and where the goods are",
         "tags": [
           "Orders"
         ]
@@ -11041,6 +11150,216 @@
           }
         ],
         "summary": "Confirm a placed COD order (T6) and record the change in its history and the audit log",
+        "tags": [
+          "Orders"
+        ]
+      }
+    },
+    "/api/v1/admin/orders/{id}/contact": {
+      "patch": {
+        "operationId": "AdminOrdersController_updateContact_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOrderContactDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDetailDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Order not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Order is past packing (code contact_not_editable) or already has a shipment in progress (code shipment_in_progress)"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Correct the contact name, phone or street address of an order before it has a shipment; the old and new values are audited",
+        "tags": [
+          "Orders"
+        ]
+      }
+    },
+    "/api/v1/admin/orders/{id}/flags/{flagId}/resolve": {
+      "post": {
+        "operationId": "AdminOrdersController_resolveFlag_v1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "flagId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDetailDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Invalid input (validation failed or malformed id)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, invalid, or expired access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Authenticated user lacks the required permission or account type"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Order not found, or the order has no such flag"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Flag is already resolved (code flag_already_resolved)"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Rate limit exceeded — retry after the window resets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Resolve an order flag once it is handled; the flag is kept with who resolved it and when",
         "tags": [
           "Orders"
         ]
